@@ -34,6 +34,12 @@ jobs:
           version="$(grep '^mod_version=' gradle.properties | cut -d= -f2)"
           test "v$version" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME does not match mod_version $version"; exit 1; }
 
+      - name: Release notes from the changelog
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          awk -v heading="## ${GITHUB_REF_NAME#v}" '$0 == heading { found = 1; next } /^## / { found = 0 } found' CHANGELOG.md > build/release-notes.md
+          grep -q '[^[:space:]]' build/release-notes.md || { echo "CHANGELOG.md has no section for $GITHUB_REF_NAME"; exit 1; }
+
       - name: Checksum
         run: |
           cd build/libs
@@ -52,4 +58,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" build/libs/equivalent_access-*.jar build/libs/SHA256SUMS \
-            --title "Equivalent Access ${GITHUB_REF_NAME#v}" --notes-file CHANGELOG.md
+            --title "Equivalent Access ${GITHUB_REF_NAME#v}" --notes-file build/release-notes.md
