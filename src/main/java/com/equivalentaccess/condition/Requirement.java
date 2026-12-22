@@ -19,7 +19,8 @@ public sealed interface Requirement permits Requirement.Stat, Requirement.Minimu
         @Override
         public Optional<Unmet> unmet(FactSource facts) {
             if (facts.stat(stat).compareTo(BigInteger.valueOf(value)) >= 0) return Optional.empty();
-            return Optional.of(new Unmet("Reach " + facts.describeStat(stat, value) + " to unlock", facts.describeStatBrief(stat, value)));
+            String sentence = KilledStat.entity(stat).isPresent() ? "Unlocked by " + facts.describeStat(stat, value) : "Reach " + facts.describeStat(stat, value) + " to unlock";
+            return Optional.of(new Unmet(sentence, facts.describeStatBrief(stat, value)));
         }
     }
 

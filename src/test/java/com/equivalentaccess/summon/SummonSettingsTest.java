@@ -35,6 +35,28 @@ class SummonSettingsTest {
     }
 
     @Test
+    void lootCutsThinOutOnlyTheNamedDropsOfTheNamedCreatures() {
+        SummonSettings s = parse("{\"lootCuts\": [{\"entities\": [\"m:goblin\"], \"items\": [\"m:stone\"], \"keep\": 0.25}]}");
+        assertEquals(0.25, s.keepChance("m:goblin", "m:stone"));
+        assertEquals(1.0, s.keepChance("m:goblin", "minecraft:bone"), "other items are untouched");
+        assertEquals(1.0, s.keepChance("m:dragon", "m:stone"), "other creatures are untouched");
+    }
+
+    @Test
+    void aCutWithoutItemsAppliesToEveryItemAndCutsMultiply() {
+        SummonSettings s = parse("{\"lootCuts\": [{\"entities\": [\"m:a\"], \"keep\": 0.5}, {\"entities\": [\"m:a\"], \"items\": [\"m:x\"], \"keep\": 0.5}]}");
+        assertEquals(0.5, s.keepChance("m:a", "m:y"));
+        assertEquals(0.25, s.keepChance("m:a", "m:x"));
+    }
+
+    @Test
+    void keepIsClampedAndNoCutsMeansEverythingIsKept() {
+        assertEquals(1.0, parse("{}").keepChance("m:a", "m:x"));
+        assertEquals(0.0, parse("{\"lootCuts\": [{\"entities\": [\"m:a\"], \"keep\": -3}]}").keepChance("m:a", "m:x"));
+        assertEquals(1.0, parse("{\"lootCuts\": [{\"entities\": [\"m:a\"], \"keep\": 7}]}").keepChance("m:a", "m:x"));
+    }
+
+    @Test
     void anEmptyFileAndTheSampleAreHarmless() {
         assertTrue(SummonSettings.parse(new JsonObject()).allowed().isEmpty());
         SummonSettings sample = parse(SummonSettings.SAMPLE);
