@@ -1,6 +1,7 @@
 package com.equivalentaccess.shop;
 
 import com.equivalentaccess.core.EquivalentAccess;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -45,7 +46,7 @@ public final class ShopPayloads {
 
     /** One row as the player sees it: the real stack, the price, a lock reason ("" when unlocked) and whether they already have it. */
     public record Entry(String id, String category, ItemStack stack, String name, String note, long price,
-                        String lock, int bought, int limit, boolean owned, boolean teaches) {
+                        String lock, String lockBrief, int bought, int limit, boolean owned, boolean teaches, List<String> details) {
         public static final StreamCodec<RegistryFriendlyByteBuf, Entry> CODEC = StreamCodec.of(
                 (buf, e) -> {
                     buf.writeUtf(e.id());
@@ -55,17 +56,20 @@ public final class ShopPayloads {
                     buf.writeUtf(e.note());
                     buf.writeVarLong(e.price());
                     buf.writeUtf(e.lock());
+                    buf.writeUtf(e.lockBrief());
                     buf.writeVarInt(e.bought());
                     buf.writeVarInt(e.limit());
                     buf.writeBoolean(e.owned());
                     buf.writeBoolean(e.teaches());
+                    buf.writeCollection(e.details(), FriendlyByteBuf::writeUtf);
                 },
                 buf -> new Entry(buf.readUtf(), buf.readUtf(), ItemStack.OPTIONAL_STREAM_CODEC.decode(buf), buf.readUtf(),
-                        buf.readUtf(), buf.readVarLong(), buf.readUtf(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean()));
+                        buf.readUtf(), buf.readVarLong(), buf.readUtf(), buf.readUtf(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean(),
+                        buf.readList(FriendlyByteBuf::readUtf)));
 
         /** Same entry, same state: used to decide if the screen must be rebuilt. */
         public boolean sameView(Entry o) {
-            return id.equals(o.id) && lock.equals(o.lock) && bought == o.bought && price == o.price && owned == o.owned;
+            return id.equals(o.id) && lock.equals(o.lock) && lockBrief.equals(o.lockBrief) && bought == o.bought && price == o.price && owned == o.owned;
         }
     }
 

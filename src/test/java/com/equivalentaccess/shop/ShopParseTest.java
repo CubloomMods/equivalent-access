@@ -35,6 +35,13 @@ class ShopParseTest {
     }
 
     @Test
+    void detailsAreExtraTooltipLinesAndOptional() {
+        Shop shop = parse(SHOP.replace("\"price\": 3000,", "\"price\": 3000, \"details\": [\"Mana cost: 10\", \"Water\"],"));
+        assertEquals(java.util.List.of("Mana cost: 10", "Water"), shop.entries().get(0).details());
+        assertTrue(shop.entries().get(1).details().isEmpty());
+    }
+
+    @Test
     void factsAndRequirementsAreLoaded() {
         Shop shop = parse(SHOP);
         assertEquals("a.b.water", shop.facts().get("water"));

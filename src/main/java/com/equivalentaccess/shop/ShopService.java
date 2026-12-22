@@ -59,7 +59,8 @@ final class ShopService {
             Optional<ItemStack> stack = resolve(player.registryAccess(), e.stack());
             if (stack.isEmpty()) continue;   // a broken entry is skipped here and reported by /equivalentaccess shop check
             rows.add(new ShopPayloads.Entry(e.id(), e.category(), stack.get(), e.name(), e.note(), e.price(),
-                    lockText(facts, e), bought(player, shopId, e.id()), e.limit(), isOwned(facts, e, bought(player, shopId, e.id())), e.runsCommands()));
+                    lockText(facts, e), Requirements.firstUnmetBrief(e.requires(), facts), bought(player, shopId, e.id()), e.limit(),
+                    isOwned(facts, e, bought(player, shopId, e.id())), e.runsCommands(), e.details()));
         }
         PacketDistributor.sendToPlayer(player, new ShopPayloads.State(shop.id(), shop.title(), cats, rows));
     }

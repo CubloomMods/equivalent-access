@@ -5,7 +5,7 @@
 - Estate: virtual generators, deeds, per-minute income paid every few ticks.
 - Data-driven shops (`shops/*.json`), one tab per file, with unlocks and purchase limits.
 - Shop entries can **teach** instead of give: `commands` run as the buyer, charged only if they succeed (refunded otherwise).
-- Shop **requirements**: `facts` name places in the player's saved data, and `requires` entries demand a stat, a minimum value, N known values of a list, or the absence of a value ("Already learned"). The server re-checks them on purchase. The Codex shows what a locked row is missing, and "Learned" / "Owned" for what the player already has.
+- Shop **requirements**: `facts` name places in the player's saved data, and `requires` entries demand a stat, a minimum value, N known values of a list, or the absence of a value ("Already learned"). The server re-checks them on purchase. The Codex shows what a locked row is missing (brief on the row, the full sentence in the tooltip), and "Learned" / "Owned" for what the player already has. Entries may add tooltip `details`.
 - EMC Vouchers (five tiers), Knowledge Scrolls and knowledge sets, milestones on emc / income / generators / earned.
 - One-time Summoning Sigils and the Surveyor's Compass.
 - `/equivalentaccess learn` and `/equivalentaccess shop check` (also parses shop commands and validates fact paths).

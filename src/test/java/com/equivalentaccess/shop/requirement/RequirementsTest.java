@@ -29,6 +29,7 @@ class RequirementsTest {
         @Override public Set<String> values(String id) { return lists.getOrDefault(id, Set.of()); }
         @Override public BigInteger stat(String stat) { return BigInteger.valueOf(stats.getOrDefault(stat, 0L)); }
         @Override public String describeStat(String stat, long value) { return value + " " + stat; }
+        @Override public String describeStatBrief(String stat, long value) { return value + " " + stat; }
     }
 
     static JsonObject json(String text) {
@@ -44,6 +45,40 @@ class RequirementsTest {
     @Test
     void anEntryWithoutConditionsIsAlwaysAvailable() {
         assertEquals("", Requirements.firstUnmet(parse("{}"), new FakeFacts()));
+    }
+
+    @Test
+    void everyReasonHasABriefFormForNarrowPlaces() {
+        var reqs = parse("{\"requires\": [{\"fact\": \"water\", \"min\": 25, \"label\": \"Water proficiency\", \"short\": \"Water\"}]}");
+        assertEquals("Water 25", Requirements.firstUnmetBrief(reqs, new FakeFacts()));
+        assertTrue(Requirements.firstUnmet(reqs, new FakeFacts()).startsWith("Needs Water proficiency 25"), "the sentence stays available");
+    }
+
+    @Test
+    void theBriefNameDefaultsToTheFirstWordOfTheLabel() {
+        var reqs = parse("{\"requires\": [{\"fact\": \"water\", \"min\": 25, \"label\": \"Water proficiency\"}]}");
+        assertEquals("Water 25", Requirements.firstUnmetBrief(reqs, new FakeFacts()));
+    }
+
+    @Test
+    void knownHasAnExplicitOrADefaultBriefForm() {
+        var explicit = parse("{\"requires\": [{\"known\": \"spells\", \"count\": 2, \"of\": [\"a:x\", \"a:y\"], \"label\": \"Elementary Water spells\", \"short\": \"Know 2 Elem.\"}]}");
+        assertEquals("Know 2 Elem.", Requirements.firstUnmetBrief(explicit, new FakeFacts()));
+        var implicit = parse("{\"requires\": [{\"known\": \"spells\", \"count\": 3, \"of\": [\"a:x\", \"a:y\"], \"label\": \"spells\"}]}");
+        assertEquals("Know 2", Requirements.firstUnmetBrief(implicit, new FakeFacts()), "never asks for more than exists, even in brief");
+    }
+
+    @Test
+    void aMetRequirementHasNoBriefReason() {
+        assertEquals("", Requirements.firstUnmetBrief(parse("{}"), new FakeFacts()));
+    }
+
+    @Test
+    void statAndLacksBriefForms() {
+        FakeFacts facts = new FakeFacts();
+        assertEquals("100 income", Requirements.firstUnmetBrief(parse("{\"unlock\": {\"stat\": \"income\", \"value\": 100}}"), facts));
+        facts.lists.put("spells", Set.of("a:x"));
+        assertEquals("Already learned", Requirements.firstUnmetBrief(parse("{\"requires\": [{\"lacks\": \"spells\", \"value\": \"a:x\", \"label\": \"Already learned\"}]}"), facts));
     }
 
     @Test

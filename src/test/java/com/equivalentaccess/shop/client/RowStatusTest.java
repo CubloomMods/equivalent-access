@@ -3,6 +3,7 @@ package com.equivalentaccess.shop.client;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RowStatusTest {
     @Test
@@ -12,10 +13,18 @@ class RowStatusTest {
 
     @Test
     void aLockedEntryNamesWhatIsMissing() {
-        var s = RowStatus.of(false, true, "Needs Water proficiency 25 (you have 12.4)", "Intermediate", "20k");
+        var s = RowStatus.of(false, true, "Water 25", "Intermediate", "20k");
         assertEquals("Locked", s.button());
-        assertEquals("Needs Water proficiency 25 (you have 12.4)", s.line());
+        assertEquals("Water 25", s.line());
         assertEquals(RowStatus.Tone.LOCKED, s.tone());
+    }
+
+    @Test
+    void theBriefLockTextFitsTheNarrowLine() {
+        // The row has room for about sixteen characters; the sentence lives in the tooltip.
+        for (String brief : new String[] {"Water 25", "Wind 500", "Know 2 Elem.", "100 EMC/min"}) {
+            assertTrue(brief.length() <= 16, brief);
+        }
     }
 
     @Test

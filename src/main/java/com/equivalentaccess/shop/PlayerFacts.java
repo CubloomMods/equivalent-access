@@ -72,6 +72,11 @@ final class PlayerFacts implements FactSource {
         return PlayerStats.describe(stat, value);
     }
 
+    @Override
+    public String describeStatBrief(String stat, long value) {
+        return PlayerStats.describeBrief(stat, value);
+    }
+
     /** Pack makers: tells whether every fact path of a shop is syntactically valid. */
     static List<String> invalidPaths(Map<String, String> paths) {
         return paths.entrySet().stream().filter(e -> {

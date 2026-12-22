@@ -16,4 +16,7 @@ public interface FactSource {
     BigInteger stat(String stat);
 
     String describeStat(String stat, long value);
+
+    /** The same as a few characters, e.g. "100 EMC/min". */
+    String describeStatBrief(String stat, long value);
 }

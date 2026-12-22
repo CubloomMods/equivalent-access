@@ -49,14 +49,16 @@ A shop may declare **facts**: names for places in the player's saved data (the s
 ...
 "requires": [
   { "stat": "income", "min": 100 },
-  { "fact": "water", "min": 25, "label": "Water proficiency" },
-  { "known": "spells", "count": 2, "of": ["mod:a", "mod:b", "mod:c"], "label": "Elementary Water spells" },
+  { "fact": "water", "min": 25, "label": "Water proficiency", "short": "Water" },
+  { "known": "spells", "count": 2, "of": ["mod:a", "mod:b", "mod:c"], "label": "Elementary Water spells", "short": "Know 2 Elem." },
   { "lacks": "spells", "value": "mod:water_ball", "label": "Already learned" } ]
 ```
 - `stat`: one of Equivalent Access's own statistics (emc, income, generators, earned).
 - `fact` + `min`: a number at the fact's path. Missing data counts as 0.
 - `known` + `count` + `of`: at least `count` of the listed values are in a list at the fact's path (never more than the list has).
 - `lacks` + `value`: the value must **not** be in the list yet. When it is, the row shows as owned ("Learned" for command entries).
+Every reason exists in two sizes. The row under an entry's name has room for roughly sixteen characters, so it shows the **brief** form ("Water 25", "Know 2 Elem."); the full sentence ("Needs Water proficiency 25 (you have 12.4)") is in the tooltip of the row and its button. `short` sets the brief name; without it a `fact` uses the first word of its `label` and a `known` says "Know N".
+An entry may also list `"details": ["Mana cost: 22"]`: extra lines added to its tooltip, so the row itself can stay short (keep `note` to a single word or two).
 The server re-checks every requirement when a player buys, so a modified client cannot skip them. To find a path, run `/data get entity @s neoforge:attachments` in a world with cheats. An empty list is not saved at all, which the shop treats as "nothing yet".
 
 ## Rules of thumb

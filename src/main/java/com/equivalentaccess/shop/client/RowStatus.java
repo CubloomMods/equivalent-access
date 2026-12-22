@@ -7,9 +7,10 @@ package com.equivalentaccess.shop.client;
 record RowStatus(String button, String line, Tone tone) {
     enum Tone { NORMAL, LOCKED, DONE }
 
-    static RowStatus of(boolean owned, boolean teaches, String lock, String note, String price) {
+    /** `lockBrief` is the short form of the lock reason: the row has room for about sixteen characters, the tooltip carries the sentence. */
+    static RowStatus of(boolean owned, boolean teaches, String lockBrief, String note, String price) {
         if (owned) return new RowStatus(teaches ? "Learned" : "Owned", note, Tone.DONE);
-        if (!lock.isEmpty()) return new RowStatus("Locked", lock, Tone.LOCKED);
+        if (!lockBrief.isEmpty()) return new RowStatus("Locked", lockBrief, Tone.LOCKED);
         return new RowStatus(price, note, Tone.NORMAL);
     }
 }

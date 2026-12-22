@@ -5,31 +5,37 @@ import java.util.List;
 import java.util.Optional;
 import java.util.OptionalDouble;
 
-/** A condition a shop entry may demand before it can be bought. `unmet` returns the reason shown to the player, empty when satisfied. */
+/**
+ * A condition a shop entry may demand before it can be bought. `unmet` says why it is not satisfied, empty when it is.
+ * Every reason comes in two sizes: a full sentence for tooltips and a brief form for the narrow line under an entry's name.
+ */
 public sealed interface Requirement permits Requirement.Stat, Requirement.Minimum, Requirement.Known, Requirement.Lacks {
-    Optional<String> unmet(FactSource facts);
+    Optional<Unmet> unmet(FactSource facts);
+
+    record Unmet(String full, String brief) {}
 
     /** An Equivalent Access statistic must reach a value (this is what the older `unlock` field means). */
     record Stat(String stat, long value) implements Requirement {
         @Override
-        public Optional<String> unmet(FactSource facts) {
+        public Optional<Unmet> unmet(FactSource facts) {
             if (facts.stat(stat).compareTo(BigInteger.valueOf(value)) >= 0) return Optional.empty();
-            return Optional.of("Reach " + facts.describeStat(stat, value) + " to unlock");
+            return Optional.of(new Unmet("Reach " + facts.describeStat(stat, value) + " to unlock", facts.describeStatBrief(stat, value)));
         }
     }
 
-    /** A numeric fact must be at least `min`, e.g. proficiency in a school of magic. */
-    record Minimum(String fact, double min, String label) implements Requirement {
+    /** A numeric fact must be at least `min`, e.g. proficiency in a school of magic. `brief` names it in a few letters ("Water"). */
+    record Minimum(String fact, double min, String label, String brief) implements Requirement {
         @Override
-        public Optional<String> unmet(FactSource facts) {
+        public Optional<Unmet> unmet(FactSource facts) {
             OptionalDouble have = facts.number(fact);
             if (have.isPresent() && have.getAsDouble() >= min) return Optional.empty();
-            return Optional.of("Needs " + label + " " + Numbers.plain(min) + " (you have " + Numbers.plain(have.orElse(0)) + ")");
+            return Optional.of(new Unmet("Needs " + label + " " + Numbers.plain(min) + " (you have " + Numbers.plain(have.orElse(0)) + ")",
+                    brief + " " + Numbers.plain(min)));
         }
     }
 
     /** At least `count` of the listed values must be present in a list fact, e.g. two known spells of the previous rank. */
-    record Known(String fact, int count, List<String> of, String label) implements Requirement {
+    record Known(String fact, int count, List<String> of, String label, String brief) implements Requirement {
         public int needed() {
             return Math.min(count, of.size());
         }
@@ -40,18 +46,18 @@ public sealed interface Requirement permits Requirement.Stat, Requirement.Minimu
         }
 
         @Override
-        public Optional<String> unmet(FactSource facts) {
+        public Optional<Unmet> unmet(FactSource facts) {
             int have = have(facts);
             if (have >= needed()) return Optional.empty();
-            return Optional.of("Needs " + needed() + " " + label + " (you know " + have + ")");
+            return Optional.of(new Unmet("Needs " + needed() + " " + label + " (you know " + have + ")", brief));
         }
     }
 
     /** `value` must NOT be in a list fact yet: keeps a player from paying for something they already have. */
     record Lacks(String fact, String value, String reason) implements Requirement {
         @Override
-        public Optional<String> unmet(FactSource facts) {
-            return facts.values(fact).contains(value) ? Optional.of(reason) : Optional.empty();
+        public Optional<Unmet> unmet(FactSource facts) {
+            return facts.values(fact).contains(value) ? Optional.of(new Unmet(reason, reason)) : Optional.empty();
         }
     }
 }

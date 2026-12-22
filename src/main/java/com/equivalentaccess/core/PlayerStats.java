@@ -19,6 +19,17 @@ public final class PlayerStats {
         };
     }
 
+    /** The same in a few characters, for narrow lines: "100 EMC/min". */
+    public static String describeBrief(String stat, long value) {
+        String n = String.format(java.util.Locale.US, "%,d", value);
+        return switch (stat) {
+            case "income" -> n + " EMC/min";
+            case "generators" -> n + " generators";
+            case "earned" -> n + " earned";
+            default -> n + " EMC";
+        };
+    }
+
     /** Human wording for a requirement, e.g. "an income of 1,000 EMC/min". */
     public static String describe(String stat, long value) {
         String n = String.format(java.util.Locale.US, "%,d", value);

@@ -63,7 +63,7 @@ final class ShopPanel implements CodexPanel {
     }
 
     private static RowStatus statusOf(ShopPayloads.Entry e) {
-        return RowStatus.of(e.owned() || soldOut(e), e.teaches(), e.lock(), e.note(), Fmt.compact(e.price()));
+        return RowStatus.of(e.owned() || soldOut(e), e.teaches(), e.lockBrief(), e.note(), Fmt.compact(e.price()));
     }
 
     private static boolean soldOut(ShopPayloads.Entry e) {
@@ -145,6 +145,7 @@ final class ShopPanel implements CodexPanel {
         g.fill(ox + ENTRY_X - 4, oy + TOP_Y, ox + ENTRY_X - 3, oy + TOP_Y + ROWS * ROW_H, 0xFF5A4020);
 
         ItemStack hovered = ItemStack.EMPTY;
+        ShopPayloads.Entry hoveredEntry = null;
         for (int i = 0; i < ROWS; i++) {
             int idx = page * ROWS + i;
             if (idx >= shown.size()) break;
@@ -158,10 +159,17 @@ final class ShopPanel implements CodexPanel {
             g.drawString(host.font(), host.font().plainSubstrByWidth(name, textWidth), ox + ENTRY_X + 20, y + 5, dim ? 0x806850 : 0xE8E0C8, false);
             int lineColor = switch (status.tone()) { case LOCKED -> 0xC87860; case DONE -> 0x78C878; default -> 0xA89870; };
             g.drawString(host.font(), host.font().plainSubstrByWidth(status.line(), textWidth), ox + ENTRY_X + 20, y + 16, lineColor, false);
-            if (mx >= ox + ENTRY_X && mx < ox + ENTRY_X + 90 && my >= y && my < y + ROW_H) hovered = e.stack();
+            if (mx >= ox + ENTRY_X && mx < ox + ENTRY_X + 90 && my >= y && my < y + ROW_H) { hovered = e.stack(); hoveredEntry = e; }
         }
         g.drawString(host.font(), Component.literal("Page " + (page + 1) + " / " + pageCount()),
                 ox + ENTRY_X + 56, oy + TOP_Y + ROWS * ROW_H + 8, 0xA89870, false);
-        if (!hovered.isEmpty()) g.renderTooltip(host.font(), hovered, mx, my);
+        if (!hovered.isEmpty()) {
+            List<Component> lines = new ArrayList<>(net.minecraft.client.gui.screens.Screen.getTooltipFromItem(net.minecraft.client.Minecraft.getInstance(), hovered));
+            if (hoveredEntry != null) {
+                hoveredEntry.details().forEach(d -> lines.add(Component.literal(d)));
+                if (!hoveredEntry.lock().isEmpty() && !hoveredEntry.owned()) lines.add(Component.literal(hoveredEntry.lock()));
+            }
+            g.renderComponentTooltip(host.font(), lines, mx, my);
+        }
     }
 }
