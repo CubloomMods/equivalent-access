@@ -1,4 +1,4 @@
-package com.equivalentaccess.shop.requirement;
+package com.equivalentaccess.condition;
 
 import java.math.BigInteger;
 import java.util.List;
@@ -9,7 +9,7 @@ import java.util.OptionalDouble;
  * A condition a shop entry may demand before it can be bought. `unmet` says why it is not satisfied, empty when it is.
  * Every reason comes in two sizes: a full sentence for tooltips and a brief form for the narrow line under an entry's name.
  */
-public sealed interface Requirement permits Requirement.Stat, Requirement.Minimum, Requirement.Known, Requirement.Lacks {
+public sealed interface Requirement permits Requirement.Stat, Requirement.Minimum, Requirement.Below, Requirement.Known, Requirement.Lacks {
     Optional<Unmet> unmet(FactSource facts);
 
     record Unmet(String full, String brief) {}
@@ -19,7 +19,8 @@ public sealed interface Requirement permits Requirement.Stat, Requirement.Minimu
         @Override
         public Optional<Unmet> unmet(FactSource facts) {
             if (facts.stat(stat).compareTo(BigInteger.valueOf(value)) >= 0) return Optional.empty();
-            return Optional.of(new Unmet("Reach " + facts.describeStat(stat, value) + " to unlock", facts.describeStatBrief(stat, value)));
+            String sentence = KilledStat.entity(stat).isPresent() ? "Unlocked by " + facts.describeStat(stat, value) : "Reach " + facts.describeStat(stat, value) + " to unlock";
+            return Optional.of(new Unmet(sentence, facts.describeStatBrief(stat, value)));
         }
     }
 
@@ -31,6 +32,18 @@ public sealed interface Requirement permits Requirement.Stat, Requirement.Minimu
             if (have.isPresent() && have.getAsDouble() >= min) return Optional.empty();
             return Optional.of(new Unmet("Needs " + label + " " + Numbers.plain(min) + " (you have " + Numbers.plain(have.orElse(0)) + ")",
                     brief + " " + Numbers.plain(min)));
+        }
+    }
+
+    /**
+     * A numeric fact must stay below `max` (missing data counts as 0), e.g. a step that is only open until a value is reached. `label` is
+     * the reason shown when it is not, and `brief` its short form.
+     */
+    record Below(String fact, double max, String label, String brief) implements Requirement {
+        @Override
+        public Optional<Unmet> unmet(FactSource facts) {
+            if (facts.number(fact).orElse(0) < max) return Optional.empty();
+            return Optional.of(new Unmet(label, brief));
         }
     }
 

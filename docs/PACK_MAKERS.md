@@ -3,24 +3,24 @@
 Equivalent Access is a small ProjectE add-on (NeoForge 1.21.1). It depends only on NeoForge and ProjectE. Everything below is plain JSON under `config/equivalent_access/`, hot-reloaded while the game runs, and every file is created with a harmless sample if missing.
 
 ## The Codex (one key, tabs)
-Press the Codex key (default apostrophe). It opens ProjectE's Transmutation menu with our window on top: tab **Transmute** (ProjectE's slots, our layout), **Estate** (generators) and one tab per shop file. ProjectE's rules and syncing are untouched.
+Press the Codex key (default apostrophe). It opens ProjectE's Transmutation menu with our window on top: tab **Transmute** (ProjectE's slots, our layout), **Estate** (generators) and one tab per shop file. ProjectE's rules and syncing are untouched. Opening a Transmutation Table or tablet shows ProjectE's own screen.
 
 ## Files
 | File | What it does |
 |---|---|
 | `income.json` | `baseEmcPerMinute` for everyone, `intervalTicks` between payouts (10 = twice a second; the rate is per minute, the fraction is carried so nothing is lost). Base is 0 by default. |
 | `generators.json` | The Estate: `{id, name, icon, baseCost, incomePerMinute, costGrowth}`. The next one costs `baseCost * costGrowth^owned`. |
-| `milestones.json` | `{id, stat, emc (threshold), knowledge (set id, optional), commands, message}`. `stat` is `emc`, `income`, `generators` or `earned`. Runs once per player; `%player%` is replaced in commands. |
+| `milestones.json` | `{"facts": {...}, "milestones": [...]}`. A milestone is `{id, stat, emc (threshold), requires, knowledge (set id, optional), commands, message}`: `stat` is `emc`, `income`, `generators` or `earned` (checked every 2 seconds); `requires` is a list of the same conditions shops use (see Requirements below) that may read the player's saved data through the file's `facts` (checked every 5 seconds). All conditions must hold. Runs once per player; `%player%` is replaced in commands. A path that does not exist (yet) reads as missing data. |
 | `knowledge_sets.json` | Named lists of items a Knowledge Scroll or milestone teaches (`#tag` entries allowed; items without EMC are skipped). |
 | `shops/<name>.json` | A shop tab: categories and entries, see below. |
 | `chat_filters.json` | `{"hide": ["^Learned spell: "]}`: regular expressions; any system chat line that matches is hidden on the client (messages above the hotbar are never touched). Use it for noisy lines another mod prints, e.g. a raw id after a command your shop ran. Default: nothing hidden. Invalid expressions are skipped and logged. |
-| `summon.json`, `locator.json` | Whitelist of summonable entities for Summoning Sigils; EMC cost and radius of the Surveyor's Compass. |
+| `summon.json`, `locator.json` | Whitelist of summonable entities for Summoning Sigils (`"noLoot": true` makes what a sigil summoned drop no items and no experience, so sigils can be sold for training without becoming a source of drops); EMC cost and radius of the Surveyor's Compass. |
 
 ## Items (give with `/give` or as quest rewards)
 - `equivalent_access:emc_voucher_<bronze|silver|gold|platinum|diamond>[equivalent_access:emc=5000]`
 - `equivalent_access:generator_deed[equivalent_access:generator="workshop"]`
 - `equivalent_access:knowledge_scroll[equivalent_access:set="starter"]`
-- `equivalent_access:summon_sigil[equivalent_access:summon="mod:entity"]` (single use, whitelisted)
+- `equivalent_access:summon_sigil[equivalent_access:summon="mod:entity"]` (whitelisted; right-click a block to summon it there, one sigil per summon, stacks to 64)
 - `equivalent_access:surveyor_compass[equivalent_access:locate="minecraft:ancient_city"]` (or `"#ns:tag"`)
 
 ## A shop file
@@ -57,10 +57,22 @@ A shop may declare **facts**: names for places in the player's saved data (the s
 - `stat`: one of Equivalent Access's own statistics (emc, income, generators, earned).
 - `fact` + `min`: a number at the fact's path. Missing data counts as 0.
 - `known` + `count` + `of`: at least `count` of the listed values are in a list at the fact's path (never more than the list has).
+- `fact` + `below`: a number that must stay under the bound (missing data counts as 0). Together with `min` it makes a window, e.g. "at least 10 and under 40"; `label` is the reason shown outside it.
 - `lacks` + `value`: the value must **not** be in the list yet. When it is, the row shows as owned ("Learned" for command entries).
 Every reason exists in two sizes. The row under an entry's name has room for roughly sixteen characters, so it shows the **brief** form ("Water 25", "Know 2 Elem."); the full sentence ("Needs Water proficiency 25 (you have 12.4)") is in the tooltip of the row and its button. `short` sets the brief name; without it a `fact` uses the first word of its `label` and a `known` says "Know N".
 An entry may also list `"details": ["Mana cost: 22"]`: extra lines added to its tooltip, so the row itself can stay short (keep `note` to a single word or two).
 The server re-checks every requirement when a player buys, so a modified client cannot skip them. To find a path, run `/data get entity @s neoforge:attachments` in a world with cheats. An empty list is not saved at all, which the shop treats as "nothing yet".
+
+
+### Prices that follow the player: `price` as an object
+`price` is a number, or an amount **per unit still missing** from a numeric fact up to a target:
+```json
+"price": { "perMissing": 60, "fact": "water", "target": 40 }
+```
+The server computes `ceil((target - value) * perMissing)` (at least 1 while anything is missing, 0 when nothing is) from the player's own data each time it shows or sells the entry; missing data counts as 0. Pair it with `"requires": [{"fact": "water", "below": 40}]` so a finished step cannot be bought again, and with a command that sets the value to the target, e.g. `mod stat water set 40`.
+
+### Checking that the commands worked: `verify`
+`"verify": [ {"fact": "water", "min": 40, "label": "Water"} ]` lists conditions checked **after** an entry's commands, with a fresh read of the player's data. If one does not hold, the purchase is refunded ("That did not take effect"). Use it for commands that report success without doing anything. An entry with `verify` must have `commands`.
 
 ## Rules of thumb
 - Never give EMC to an item that a shop also sells at a lower price (burning it would be an exploit). In the reference pack, spell tomes and treatises have no EMC for exactly this reason.

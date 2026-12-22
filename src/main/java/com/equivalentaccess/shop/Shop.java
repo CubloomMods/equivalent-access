@@ -1,7 +1,7 @@
 package com.equivalentaccess.shop;
 
-import com.equivalentaccess.shop.requirement.Requirement;
-import com.equivalentaccess.shop.requirement.Requirements;
+import com.equivalentaccess.condition.Requirement;
+import com.equivalentaccess.condition.Requirements;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -21,13 +21,15 @@ import java.util.Map;
  * An entry may list "details": extra lines shown in its tooltip (e.g. "Mana cost: 10"), so the row itself can stay short.
  * An entry with "commands": ["mushoku spell give mod:x"] runs them as the player (%player% = their name, permission level 4)
  * instead of giving the stack; the stack is then only its icon. The purchase is charged only if every command succeeds.
- * Optional "facts" ({"id": "<nbt path in the player's saved data>"}) and per-entry "requires" are described in requirement/Requirements.
+ * A "price" is a number, or {"perMissing": 60, "fact": "id", "target": 40} (see Price). An entry with commands may list "verify": conditions
+ * checked with a fresh read of the player's data after the commands ran; if they do not hold the purchase is refunded.
+ * Optional "facts" ({"id": "<nbt path in the player's saved data>"}) and per-entry "requires" are described in condition/Requirements.
  */
 public record Shop(String id, String title, String icon, int order, Map<String, String> facts, List<Category> categories, List<Entry> entries) {
     public record Category(String id, String name, String icon) {}
 
-    public record Entry(String id, String category, String name, String note, long price, JsonObject stack,
-                        List<Requirement> requires, int limit, List<String> commands, List<String> details) {
+    public record Entry(String id, String category, String name, String note, Price price, JsonObject stack,
+                        List<Requirement> requires, int limit, List<String> commands, List<String> details, List<Requirement> verify) {
         /** Entries with commands teach or trigger something instead of handing over their stack (which is then only the icon). */
         public boolean runsCommands() {
             return !commands.isEmpty();
@@ -46,9 +48,14 @@ public record Shop(String id, String title, String icon, int order, Map<String, 
         for (JsonElement e : arr(o, "entries")) {
             JsonObject x = e.getAsJsonObject();
             String id = x.get("id").getAsString();
+            List<String> commands = strings(x, "commands");
+            List<Requirement> verify = Requirements.parseList(id, arr(x, "verify"), facts);
+            if (!verify.isEmpty() && commands.isEmpty()) {
+                throw new IllegalArgumentException("entry '" + id + "': \"verify\" checks what commands did, but the entry has no commands");
+            }
             entries.add(new Entry(id, str(x, "category", ""), str(x, "name", ""), str(x, "note", ""),
-                    x.get("price").getAsLong(), x.getAsJsonObject("stack"), Requirements.parse(id, x, facts),
-                    x.has("limit") ? x.get("limit").getAsInt() : 0, strings(x, "commands"), strings(x, "details")));
+                    Price.parse(id, x.get("price"), facts), x.getAsJsonObject("stack"), Requirements.parse(id, x, facts),
+                    x.has("limit") ? x.get("limit").getAsInt() : 0, commands, strings(x, "details"), verify));
         }
         return new Shop(o.get("id").getAsString(), str(o, "title", o.get("id").getAsString()), str(o, "icon", "minecraft:book"),
                 o.has("order") ? o.get("order").getAsInt() : 30, Map.copyOf(facts), cats, entries);

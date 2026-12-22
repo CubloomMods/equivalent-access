@@ -77,7 +77,7 @@ public final class CodexScreen extends PEContainerScreen<TransmutationContainer>
     public void init() {
         super.init();
         drawn.clear();
-        add(new TabBarWidget(leftPos, topPos - TabBarWidget.TAB_H - 2, () -> currentTab, this::select));
+        add(new TabBarWidget(leftPos, topPos - TabBarWidget.TAB_H - 2, W, () -> currentTab, this::select));
         panel(currentTab).init(this);
     }
 

@@ -5,7 +5,7 @@ A small, pack-friendly **ProjectE add-on** for Minecraft 1.21.1 (NeoForge). It g
 It depends only on **NeoForge** and **ProjectE (1.1.0+)**. Everything is configured with plain JSON, hot-reloaded while the game runs.
 
 ## What it adds
-- **The Codex** (one key, default apostrophe): ProjectE's own Transmutation menu in a cleaner window with tabs. ProjectE keeps doing all the rules; we only change what is drawn.
+- **The Codex** (one key, default apostrophe): ProjectE's own Transmutation menu in a cleaner window with tabs. ProjectE keeps doing all the rules; we only change what is drawn. The Transmutation Table and tablet keep ProjectE's own screen.
   - **Transmute**: ProjectE's slots in a tidy grid: learned items, a separate fuel group, burn, forget, lock, inputs.
   - **Estate**: virtual generators bought with EMC. They exist only in your account and pay out every few ticks. The next one of a kind costs `baseCost * growth^owned`.
   - **Shop tabs**: every file in `config/equivalent_access/shops/` becomes a tab that sells item stacks (including data components) for EMC, with unlock conditions, requirements read from the player's data, purchase limits, and entries that run commands (e.g. teach a skill) instead of giving an item.
@@ -16,7 +16,7 @@ It depends only on **NeoForge** and **ProjectE (1.1.0+)**. Everything is configu
 
 ## For pack makers
 ## Releasing
-The jar is reproducible (the same sources give the same SHA-256). Set `mod_version` in `gradle.properties`, update `CHANGELOG.md`, commit, then push a tag with the same number, for example `v0.1.0`. `.github/workflows/build.yml` builds, tests, checks that the tag equals `mod_version`, and publishes a release with the jar and a `SHA256SUMS` file. A pack pins that asset by its SHA-256.
+The jar is reproducible (the same sources give the same SHA-256). Nothing has been released yet, so `mod_version` is the placeholder `0.0.0-dev`. To release, set `mod_version` to the real number in `gradle.properties`, rename the "Unreleased" changelog heading to it, commit, then push a tag with the same number, for example `v1.0.0`. `.github/workflows/build.yml` builds, tests, checks that the tag equals `mod_version`, and publishes a release with the jar and a `SHA256SUMS` file. A pack pins that asset by its SHA-256.
 
 See [docs/PACK_MAKERS.md](docs/PACK_MAKERS.md): every config file, every item, and a worked shop example.
 

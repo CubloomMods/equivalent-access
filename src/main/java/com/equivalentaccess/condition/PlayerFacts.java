@@ -1,8 +1,7 @@
-package com.equivalentaccess.shop;
+package com.equivalentaccess.condition;
 
 import com.equivalentaccess.core.EquivalentAccess;
 import com.equivalentaccess.core.PlayerStats;
-import com.equivalentaccess.shop.requirement.FactSource;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.arguments.NbtPathArgument;
 import net.minecraft.nbt.CompoundTag;
@@ -21,22 +20,33 @@ import java.util.Set;
 
 /**
  * Facts of one player, read from a single snapshot of their saved data (the same data `/data get entity` shows, including mod
- * attachments). One snapshot serves every entry of a refresh, so a shop with hundreds of requirements costs one serialisation.
+ * attachments; see SnapshotScope for when only the attachments are read). One snapshot serves every entry of a refresh, so a shop with hundreds of requirements costs one serialisation.
  */
-final class PlayerFacts implements FactSource {
+public final class PlayerFacts implements FactSource {
     private final ServerPlayer player;
     private final Map<String, String> paths;
+    private final SnapshotScope scope;
     private CompoundTag snapshot;
 
-    PlayerFacts(ServerPlayer player, Map<String, String> paths) {
+    public PlayerFacts(ServerPlayer player, Map<String, String> paths) {
         this.player = player;
         this.paths = paths;
+        this.scope = SnapshotScope.of(paths.values());
+    }
+
+    /** Only the mod attachments when every path lives there (much cheaper), otherwise the whole player; both give the same values for those paths. */
+    private CompoundTag takeSnapshot() {
+        if (scope == SnapshotScope.FULL) return player.saveWithoutId(new CompoundTag());
+        CompoundTag root = new CompoundTag();
+        CompoundTag attachments = player.serializeAttachments(player.registryAccess());
+        if (attachments != null) root.put(SnapshotScope.ATTACHMENTS_KEY, attachments);
+        return root;
     }
 
     private List<Tag> find(String factId) {
         String path = paths.get(factId);
         if (path == null) return List.of();
-        if (snapshot == null) snapshot = player.saveWithoutId(new CompoundTag());
+        if (snapshot == null) snapshot = takeSnapshot();
         try {
             return NbtPathArgument.NbtPath.of(path).get(snapshot);
         } catch (CommandSyntaxException ex) {
@@ -78,7 +88,7 @@ final class PlayerFacts implements FactSource {
     }
 
     /** Pack makers: tells whether every fact path of a shop is syntactically valid. */
-    static List<String> invalidPaths(Map<String, String> paths) {
+    public static List<String> invalidPaths(Map<String, String> paths) {
         return paths.entrySet().stream().filter(e -> {
             try {
                 NbtPathArgument.NbtPath.of(e.getValue());

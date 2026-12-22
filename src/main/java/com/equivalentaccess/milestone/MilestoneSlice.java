@@ -34,5 +34,6 @@ public final class MilestoneSlice implements FeatureSlice {
     public void registerCommon(IEventBus modBus) {
         ATTACHMENTS.register(modBus);
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, e -> MilestoneService.onServerTick(e.getServer()));
+        QuestProgressBridge.register();
     }
 }

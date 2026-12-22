@@ -1,6 +1,6 @@
 name: build
 
-# Every push and pull request is built and tested. Pushing a tag such as v0.1.0 also publishes a release with the jar and its checksum.
+# Every push and pull request is built and tested. Pushing a version tag (`vX.Y.Z`, for the first release) also publishes a release with the jar and its checksum.
 on:
   push:
     branches: [main]

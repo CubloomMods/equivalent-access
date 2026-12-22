@@ -11,11 +11,12 @@
   "message.equivalent_access.command_learned": "Taught %s item(s) across %s player(s)",
   "item.equivalent_access.summon_sigil": "Summoning Sigil",
   "item.equivalent_access.summon_sigil.named": "Sigil of %s",
-  "tooltip.equivalent_access.sigil": "Right-click to summon it next to you.",
-  "tooltip.equivalent_access.sigil_once": "Single use. Be ready.",
+  "tooltip.equivalent_access.sigil": "Right-click a block to summon it there.",
+  "tooltip.equivalent_access.sigil_once": "One sigil is used up each time.",
   "message.equivalent_access.summon_not_allowed": "This cannot be summoned here (%s).",
   "message.equivalent_access.summon_unknown": "Unknown creature '%s'.",
   "message.equivalent_access.summon_peaceful": "The sigil fizzles. This world is set to peaceful.",
+  "message.equivalent_access.summon_aim": "Aim at a block to summon it there.",
   "message.equivalent_access.summon_failed": "The sigil fizzles. Find open ground and try again.",
   "item.equivalent_access.surveyor_compass": "Surveyor's Compass",
   "item.equivalent_access.surveyor_compass.named": "Surveyor's Compass: %s",
@@ -68,5 +69,6 @@
   "message.equivalent_access.shop_limit": "You already own the most you can buy.",
   "message.equivalent_access.shop_broken": "This shop entry is broken (ask the pack maker).",
   "message.equivalent_access.shop_learned": "You learned %s.",
-  "message.equivalent_access.shop_command_failed": "That did not work, so you were not charged."
+  "message.equivalent_access.shop_command_failed": "That did not work, so you were not charged.",
+  "message.equivalent_access.shop_verify_failed": "That did not take effect, so you were not charged."
 }

@@ -1,8 +1,8 @@
 package com.equivalentaccess.milestone;
 
+import com.equivalentaccess.condition.PlayerFacts;
 import com.equivalentaccess.core.ConfigFile;
 import com.equivalentaccess.core.EquivalentAccess;
-import com.equivalentaccess.core.PlayerStats;
 import com.equivalentaccess.knowledge.KnowledgeSlice;
 import com.equivalentaccess.projecte.ProjectEBridge;
 import net.minecraft.ChatFormatting;
@@ -10,31 +10,49 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
-import java.math.BigInteger;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** Checks each online player's EMC against the milestone list and applies each milestone once. */
+/**
+ * Checks each online player against the milestone list and applies each milestone once. Statistics (cheap) are checked every
+ * STATISTICS_TICKS; milestones that read the player's saved data every SAVED_DATA_TICKS, with one lazy snapshot per player per pass and none
+ * when the player has nothing left to reach.
+ */
 final class MilestoneService {
-    private static final ConfigFile<List<Milestone>> MILESTONES =
-            new ConfigFile<>("milestones.json", Milestone.SAMPLE, Milestone::parseAll);
+    static final int STATISTICS_TICKS = 40;
+    static final int SAVED_DATA_TICKS = 100;
+    private static final int PASS_TICKS = 20;   // both intervals are multiples of this
+
+    private static final ConfigFile<MilestoneSet> MILESTONES =
+            new ConfigFile<>("milestones.json", MilestoneSet.SAMPLE, MilestoneSet::parse);
 
     private MilestoneService() {}
 
-    static void onServerTick(MinecraftServer server) {
-        if (server.getTickCount() % 40 != 0) return;
-        List<Milestone> all = MILESTONES.get();
-        if (all.isEmpty()) return;
-        for (ServerPlayer player : server.getPlayerList().getPlayers()) check(server, player, all);
+    /** The milestones as the file holds them now. */
+    static MilestoneSet current() {
+        return MILESTONES.get();
     }
 
-    private static void check(MinecraftServer server, ServerPlayer player, List<Milestone> all) {
-        BigInteger emc = ProjectEBridge.emc(player).orElse(null);
-        if (emc == null) return;
+    static void onServerTick(MinecraftServer server) {
+        int tick = server.getTickCount();
+        if (tick % PASS_TICKS != 0) return;
+        boolean statistics = tick % STATISTICS_TICKS == 0;
+        boolean savedData = tick % SAVED_DATA_TICKS == 0;
+        if (!statistics && !savedData) return;
+        MilestoneSet set = MILESTONES.get();
+        if (set.milestones().isEmpty()) return;
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) check(server, player, set, statistics, savedData);
+    }
+
+    private static void check(MinecraftServer server, ServerPlayer player, MilestoneSet set, boolean statistics, boolean savedData) {
+        if (ProjectEBridge.emc(player).isEmpty()) return;
         Set<String> reached = player.getData(MilestoneSlice.REACHED.get());
-        for (Milestone m : all) {
-            if (reached.contains(m.id()) || PlayerStats.get(player, m.stat()).compareTo(BigInteger.valueOf(m.emc())) < 0) continue;
+        List<Milestone> pending = set.pending(reached, statistics, savedData);
+        if (pending.isEmpty()) return;
+        PlayerFacts facts = new PlayerFacts(player, set.facts());   // reads nothing until a condition asks, then once
+        for (Milestone m : pending) {
+            if (!m.reachedBy(facts)) continue;
             Set<String> updated = new HashSet<>(reached);
             updated.add(m.id());
             player.setData(MilestoneSlice.REACHED.get(), updated);

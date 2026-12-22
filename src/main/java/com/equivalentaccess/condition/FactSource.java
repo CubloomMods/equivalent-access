@@ -1,4 +1,4 @@
-package com.equivalentaccess.shop.requirement;
+package com.equivalentaccess.condition;
 
 import java.math.BigInteger;
 import java.util.OptionalDouble;

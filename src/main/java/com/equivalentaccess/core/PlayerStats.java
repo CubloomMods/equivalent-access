@@ -2,7 +2,11 @@ package com.equivalentaccess.core;
 
 import com.equivalentaccess.income.Ledger;
 import com.equivalentaccess.projecte.ProjectEBridge;
+import com.equivalentaccess.condition.KilledStat;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.stats.Stats;
 
 import java.math.BigInteger;
 
@@ -11,6 +15,13 @@ public final class PlayerStats {
     private PlayerStats() {}
 
     public static BigInteger get(ServerPlayer player, String stat) {
+        var killed = KilledStat.entity(stat);
+        if (killed.isPresent()) {
+            ResourceLocation id = ResourceLocation.tryParse(killed.get());
+            if (id == null) return BigInteger.ZERO;
+            return BuiltInRegistries.ENTITY_TYPE.getOptional(id)
+                    .map(type -> BigInteger.valueOf(player.getStats().getValue(Stats.ENTITY_KILLED.get(type)))).orElse(BigInteger.ZERO);
+        }
         return switch (stat) {
             case "income" -> BigInteger.valueOf(Ledger.ratePerMinute(player));
             case "generators" -> BigInteger.valueOf(Ledger.totalOwned(player));
@@ -21,6 +32,8 @@ public final class PlayerStats {
 
     /** The same in a few characters, for narrow lines: "100 EMC/min". */
     public static String describeBrief(String stat, long value) {
+        var killed = KilledStat.entity(stat);
+        if (killed.isPresent()) return KilledStat.brief(killed.get(), value);
         String n = String.format(java.util.Locale.US, "%,d", value);
         return switch (stat) {
             case "income" -> n + " EMC/min";
@@ -32,6 +45,8 @@ public final class PlayerStats {
 
     /** Human wording for a requirement, e.g. "an income of 1,000 EMC/min". */
     public static String describe(String stat, long value) {
+        var killed = KilledStat.entity(stat);
+        if (killed.isPresent()) return KilledStat.describe(killed.get(), value);
         String n = String.format(java.util.Locale.US, "%,d", value);
         return switch (stat) {
             case "income" -> "an income of " + n + " EMC/min";
