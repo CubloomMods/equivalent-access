@@ -98,7 +98,7 @@ final class ShopPanel implements CodexPanel {
                             x -> PacketDistributor.sendToServer(new ShopPayloads.Buy(shopId, e.id())))
                     .bounds(host.left() + host.width() - 76, host.top() + TOP_Y + i * ROW_H + 3, 66, 20).build());
             if (!e.lock().isEmpty() && !e.owned()) b.setTooltip(Tooltip.create(Component.literal(e.lock())));
-            else b.setTooltip(Tooltip.create(Component.literal(Fmt.full(e.price()) + " EMC")));
+            else if (!e.owned() && !soldOut(e)) b.setTooltip(Tooltip.create(Component.literal(Fmt.full(e.price()) + " EMC")));
             b.active = !e.owned() && e.lock().isEmpty() && !soldOut(e) && host.emc() >= e.price();
             buttons.add(b);
         }
@@ -140,7 +140,7 @@ final class ShopPanel implements CodexPanel {
             int y = oy + TOP_Y + i * CAT_H;
             boolean selected = c.id().equals(category);
             if (selected) g.fill(ox + CAT_X - 2, y, ox + CAT_X + CAT_W, y + CAT_H - 1, 0xFF503018);
-            g.drawString(host.font(), c.name(), ox + CAT_X + 2, y + 3, selected ? 0xE8C060 : 0xA89870, false);
+            g.drawString(host.font(), host.font().plainSubstrByWidth(c.name(), CAT_W - 4), ox + CAT_X + 2, y + 3, selected ? 0xE8C060 : 0xA89870, false);
         }
         g.fill(ox + ENTRY_X - 4, oy + TOP_Y, ox + ENTRY_X - 3, oy + TOP_Y + ROWS * ROW_H, 0xFF5A4020);
 
