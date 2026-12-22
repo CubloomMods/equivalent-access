@@ -1,23 +1,16 @@
 # Changelog
 
 ## Unreleased
-- Summoning Sigils stack to 64 and summon where you click, like a spawn egg: on top of the block you right-click (in place of one you can walk through). Aimed at the air a sigil does nothing and is kept. One sigil is used up per summon.
-- `summon.json` gets `noLoot`: when true, a creature summoned by a sigil drops no items and no experience.
-- Shops: a `price` may scale with the player (`{"perMissing", "fact", "target"}`), requirements may bound a fact from above (`below`), and a command entry may `verify` its result with a fresh read of the player's data, refunding the purchase if it did not take effect.
-- Milestones can require saved player data: `milestones.json` takes `facts` and a `requires` list (the same conditions shops use) next to the older `stat`/`emc` form. Statistics are checked every 2 seconds, saved-data conditions every 5, with one lazy snapshot per player and none once everything is reached.
-- A milestone may name a `task`: the code of the FTB Quests custom task it completes. That task then shows a progress bar for the milestone's first condition ("12 / 50"), updated every 5 seconds; FTB Quests is reached by reflection, so it stays optional.
-- `loot cuts`: `summon.json` `lootCuts` thin out named drops of summoned creatures; the statistic `killed:<entity id>` lets a shop row require a kill.
-- Fact paths that all live in mod attachments are read from the attachments alone (about six times cheaper than serialising the whole player, same values).
-No version has been released yet. `mod_version` is the placeholder `0.0.0-dev` until the first release, which picks its real number.
 
-- Codex window with tabs, opened by its own key. ProjectE's Transmutation Table and tablet keep ProjectE's screen.
-- Estate: virtual generators, deeds, per-minute income paid every few ticks.
-- Data-driven shops (`shops/*.json`), one tab per file, with unlocks and purchase limits.
-- Shop entries can **teach** instead of give: `commands` run as the buyer, charged only if they succeed (refunded otherwise).
-- Shop **requirements**: `facts` name places in the player's saved data, and `requires` entries demand a stat, a minimum value, N known values of a list, or the absence of a value ("Already learned"). The server re-checks them on purchase. The Codex shows what a locked row is missing (brief on the row, the full sentence in the tooltip), and "Learned" / "Owned" for what the player already has. Entries may add tooltip `details`.
-- `chat_filters.json`: a client-side list of regular expressions for chat lines to hide (default: none).
-- EMC Vouchers (five tiers), Knowledge Scrolls and knowledge sets, milestones on emc / income / generators / earned.
-- One-time Summoning Sigils and the Surveyor's Compass.
-- `/equivalentaccess learn` and `/equivalentaccess shop check` (also parses shop commands and validates fact paths).
-- Reproducible jar (identical bytes from identical sources) and a GitHub Actions workflow that builds, tests and, on a `vX.Y.Z` tag, publishes the jar with its SHA-256.
-- Unit tests (JUnit 5) for requirements, purchase rules, shop parsing and row text.
+### Added
+- Codex: a window with tabs over ProjectE's Transmutation menu, opened by its own key (default apostrophe). The Transmutation Table and tablet keep ProjectE's screen.
+- Estate: virtual generators bought with EMC that pay an income every few ticks. Generator Deeds grant one.
+- Shops: every file in `config/equivalent_access/shops/` is a tab that sells items for EMC, with unlock conditions and purchase limits.
+- Shop entries can run `commands` instead of giving an item. A failed command refunds the purchase, and `verify` can also check that the command took effect.
+- Shop `requires` conditions read the player's saved data, the Codex shows what a locked entry is missing, and a `price` can scale with how far the player is from a target.
+- Milestones: reaching a threshold or meeting saved-data conditions grants a knowledge set, runs commands and shows a message. A milestone can also complete an FTB Quests custom task and show its progress.
+- EMC Vouchers (five tiers) and Knowledge Scrolls, which teach the item sets in `knowledge_sets.json`.
+- Summoning Sigils: whitelisted creatures, summoned where you click, one sigil per summon, stacking to 64. `summon.json` can remove their drops (`noLoot`) or thin out named ones (`lootCuts`), and shops can require a kill (`killed:<entity id>`).
+- Surveyor's Compass, which finds the nearest structure.
+- `chat_filters.json` hides chat lines matching your patterns.
+- Commands: `/equivalentaccess learn` and `/equivalentaccess shop check`.
