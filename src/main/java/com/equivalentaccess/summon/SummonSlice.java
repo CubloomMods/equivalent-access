@@ -6,7 +6,11 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -34,5 +38,7 @@ public final class SummonSlice implements FeatureSlice {
     public void registerCommon(IEventBus modBus) {
         COMPONENTS.register(modBus);
         ITEMS.register(modBus);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, LivingDropsEvent.class, SummonedLoot::onDrops);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, LivingExperienceDropEvent.class, SummonedLoot::onExperience);
     }
 }

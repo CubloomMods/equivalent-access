@@ -16,7 +16,10 @@ import java.util.Optional;
 
 /** Validates and performs a summon. Returns an error message key on failure, empty on success. */
 final class SummonService {
-    private static final ConfigFile<SummonSettings> SETTINGS =
+    /** Marks what a sigil summoned, in the creature's own saved data, so it survives restarts. */
+    static final String SUMMONED_TAG = "equivalent_access_summoned";
+
+    static final ConfigFile<SummonSettings> SETTINGS =
             new ConfigFile<>("summon.json", SummonSettings.SAMPLE, SummonSettings::parse);
 
     Optional<Component> summon(ServerPlayer player, ResourceLocation entityId) {
@@ -36,6 +39,7 @@ final class SummonService {
         if (spawned == null) {
             return Optional.of(Component.translatable("message.equivalent_access.summon_failed"));
         }
+        spawned.getPersistentData().putBoolean(SUMMONED_TAG, true);
         return Optional.empty();
     }
 }
