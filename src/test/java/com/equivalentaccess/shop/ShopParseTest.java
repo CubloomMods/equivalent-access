@@ -55,6 +55,42 @@ class ShopParseTest {
         assertTrue(error.getMessage().contains("ball"));
     }
 
+    static final String STUDY = """
+            {"id": "lib", "facts": {"water": "a.b.water"},
+             "entries": [
+               {"id": "study", "name": "Study", "price": {"perMissing": 60, "fact": "water", "target": 40},
+                "stack": {"id": "minecraft:book", "count": 1},
+                "commands": ["mushoku knowledge water set 40"],
+                "requires": [{"fact": "water", "below": 40, "label": "Studied"}],
+                "verify": [{"fact": "water", "min": 40, "label": "Water"}]}
+             ]}""";
+
+    @Test
+    void aScaledPriceAndAVerifyListAreLoaded() {
+        Shop.Entry entry = parse(STUDY).entries().get(0);
+        assertEquals(new Price.PerMissing("water", 40, 60), entry.price());
+        assertEquals(1, entry.verify().size());
+        assertEquals(1, entry.requires().size());
+    }
+
+    @Test
+    void anEntryWithoutVerifyHasAnEmptyList() {
+        assertTrue(parse(SHOP).entries().get(0).verify().isEmpty());
+        assertEquals(new Price.Fixed(3000), parse(SHOP).entries().get(0).price());
+    }
+
+    @Test
+    void verifyWithoutCommandsIsRefusedBecauseThereIsNothingToCheck() {
+        var error = assertThrows(IllegalArgumentException.class, () -> parse(STUDY.replace("\"commands\": [\"mushoku knowledge water set 40\"],", "")));
+        assertTrue(error.getMessage().contains("study"));
+    }
+
+    @Test
+    void aScaledPriceOnAnUndeclaredFactNamesTheEntry() {
+        var error = assertThrows(IllegalArgumentException.class, () -> parse(STUDY.replace("\"fact\": \"water\", \"target\"", "\"fact\": \"ghost\", \"target\"")));
+        assertTrue(error.getMessage().contains("study"));
+    }
+
     @Test
     void placeholdersInCommandsAreFilledWithThePlayerName() {
         assertEquals("execute as Steve run x", Placeholders.fill("execute as %player% run x", "Steve"));

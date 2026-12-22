@@ -57,10 +57,22 @@ A shop may declare **facts**: names for places in the player's saved data (the s
 - `stat`: one of Equivalent Access's own statistics (emc, income, generators, earned).
 - `fact` + `min`: a number at the fact's path. Missing data counts as 0.
 - `known` + `count` + `of`: at least `count` of the listed values are in a list at the fact's path (never more than the list has).
+- `fact` + `below`: a number that must stay under the bound (missing data counts as 0). Together with `min` it makes a window, e.g. "at least 10 and under 40"; `label` is the reason shown outside it.
 - `lacks` + `value`: the value must **not** be in the list yet. When it is, the row shows as owned ("Learned" for command entries).
 Every reason exists in two sizes. The row under an entry's name has room for roughly sixteen characters, so it shows the **brief** form ("Water 25", "Know 2 Elem."); the full sentence ("Needs Water proficiency 25 (you have 12.4)") is in the tooltip of the row and its button. `short` sets the brief name; without it a `fact` uses the first word of its `label` and a `known` says "Know N".
 An entry may also list `"details": ["Mana cost: 22"]`: extra lines added to its tooltip, so the row itself can stay short (keep `note` to a single word or two).
 The server re-checks every requirement when a player buys, so a modified client cannot skip them. To find a path, run `/data get entity @s neoforge:attachments` in a world with cheats. An empty list is not saved at all, which the shop treats as "nothing yet".
+
+
+### Prices that follow the player: `price` as an object
+`price` is a number, or an amount **per unit still missing** from a numeric fact up to a target:
+```json
+"price": { "perMissing": 60, "fact": "water", "target": 40 }
+```
+The server computes `ceil((target - value) * perMissing)` (at least 1 while anything is missing, 0 when nothing is) from the player's own data each time it shows or sells the entry; missing data counts as 0. Pair it with `"requires": [{"fact": "water", "below": 40}]` so a finished step cannot be bought again, and with a command that sets the value to the target, e.g. `mod stat water set 40`.
+
+### Checking that the commands worked: `verify`
+`"verify": [ {"fact": "water", "min": 40, "label": "Water"} ]` lists conditions checked **after** an entry's commands, with a fresh read of the player's data. If one does not hold, the purchase is refunded ("That did not take effect"). Use it for commands that report success without doing anything. An entry with `verify` must have `commands`.
 
 ## Rules of thumb
 - Never give EMC to an item that a shop also sells at a lower price (burning it would be an exploit). In the reference pack, spell tomes and treatises have no EMC for exactly this reason.

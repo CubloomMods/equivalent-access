@@ -59,7 +59,7 @@ final class ShopService {
         for (Shop.Entry e : shop.entries()) {
             Optional<ItemStack> stack = resolve(player.registryAccess(), e.stack());
             if (stack.isEmpty()) continue;   // a broken entry is skipped here and reported by /equivalentaccess shop check
-            rows.add(new ShopPayloads.Entry(e.id(), e.category(), stack.get(), e.name(), e.note(), e.price(),
+            rows.add(new ShopPayloads.Entry(e.id(), e.category(), stack.get(), e.name(), e.note(), e.price().of(facts),
                     lockText(facts, e), Requirements.firstUnmetBrief(e.requires(), facts), bought(player, shopId, e.id()), e.limit(),
                     isOwned(facts, e, bought(player, shopId, e.id())), e.runsCommands(), e.details()));
         }
@@ -76,11 +76,13 @@ final class ShopService {
             sendState(player, shopId);
             return;
         }
-        PurchaseFlow.Result result = PurchaseFlow.buy(entry.price(), entry.limit(), bought(player, shopId, entryId),
-                lockText(new PlayerFacts(player, shop.facts()), entry), entry.commands(), new PurchaseFlow.Wallet() {
+        PlayerFacts facts = new PlayerFacts(player, shop.facts());
+        PurchaseFlow.Result result = PurchaseFlow.buy(entry.price().of(facts), entry.limit(), bought(player, shopId, entryId),
+                lockText(facts, entry), entry.commands(), new PurchaseFlow.Wallet() {
                     @Override public boolean tryCharge(long emc) { return ProjectEBridge.tryRemoveEmc(player, emc); }
                     @Override public void refund(long emc) { ProjectEBridge.addEmc(player, emc); }
-                }, new ServerCommands(player), () -> {
+                }, new ServerCommands(player),
+                () -> Requirements.firstUnmet(entry.verify(), new PlayerFacts(player, shop.facts())).isEmpty(), () -> {
                     ItemStack give = stack.get().copy();
                     if (!player.getInventory().add(give)) player.drop(give, false);
                 });
@@ -98,6 +100,10 @@ final class ShopService {
             case LOCKED -> player.displayClientMessage(Component.translatable("message.equivalent_access.shop_locked"), true);
             case LIMIT_REACHED -> player.displayClientMessage(Component.translatable("message.equivalent_access.shop_limit"), true);
             case CANNOT_AFFORD -> player.displayClientMessage(Component.translatable("message.equivalent_access.shop_cannot_afford"), true);
+            case VERIFY_FAILED -> {
+                EquivalentAccess.LOG.warn("Shop '{}' entry '{}': the commands ran but the player's data does not show the result, the purchase was refunded", shopId, entryId);
+                player.displayClientMessage(Component.translatable("message.equivalent_access.shop_verify_failed"), true);
+            }
             case COMMAND_FAILED -> {
                 EquivalentAccess.LOG.warn("Shop '{}' entry '{}': a command failed, the purchase was refunded", shopId, entryId);
                 player.displayClientMessage(Component.translatable("message.equivalent_access.shop_command_failed"), true);

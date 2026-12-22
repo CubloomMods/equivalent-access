@@ -28,11 +28,21 @@ public final class Requirements {
             JsonObject unlock = entry.getAsJsonObject("unlock");
             out.add(new Requirement.Stat(unlock.get("stat").getAsString(), unlock.get("value").getAsLong()));
         }
-        JsonArray list = entry.has("requires") ? entry.getAsJsonArray("requires") : new JsonArray();
+        out.addAll(parseList(entryId, entry.has("requires") ? entry.getAsJsonArray("requires") : new JsonArray(), facts));
+        return List.copyOf(out);
+    }
+
+    /** A list of conditions as written in "requires" (or "verify"): every element is one condition. */
+    public static List<Requirement> parseList(String entryId, JsonArray list, Map<String, String> facts) {
+        List<Requirement> out = new ArrayList<>();
         for (JsonElement element : list) {
             JsonObject r = element.getAsJsonObject();
             if (r.has("stat")) {
                 out.add(new Requirement.Stat(r.get("stat").getAsString(), r.get("min").getAsLong()));
+            } else if (r.has("fact") && r.has("below")) {
+                String label = text(r, "label", r.get("fact").getAsString());
+                out.add(new Requirement.Below(known(entryId, facts, r.get("fact").getAsString()), r.get("below").getAsDouble(),
+                        label, text(r, "short", firstWords(label))));
             } else if (r.has("fact")) {
                 String label = text(r, "label", r.get("fact").getAsString());
                 out.add(new Requirement.Minimum(known(entryId, facts, r.get("fact").getAsString()), r.get("min").getAsDouble(),

@@ -68,5 +68,6 @@
   "message.equivalent_access.shop_limit": "You already own the most you can buy.",
   "message.equivalent_access.shop_broken": "This shop entry is broken (ask the pack maker).",
   "message.equivalent_access.shop_learned": "You learned %s.",
-  "message.equivalent_access.shop_command_failed": "That did not work, so you were not charged."
+  "message.equivalent_access.shop_command_failed": "That did not work, so you were not charged.",
+  "message.equivalent_access.shop_verify_failed": "That did not take effect, so you were not charged."
 }

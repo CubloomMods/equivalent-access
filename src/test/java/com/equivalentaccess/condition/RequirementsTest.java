@@ -43,6 +43,38 @@ class RequirementsTest {
     }
 
     @Test
+    void belowIsMetWhileTheValueIsUnderTheBoundAndMissingDataCountsAsZero() {
+        var reqs = parse("{\"requires\": [{\"fact\": \"water\", \"below\": 40, \"label\": \"Already studied\", \"short\": \"Studied\"}]}");
+        var facts = new FakeFacts();
+        assertEquals("", Requirements.firstUnmet(reqs, facts), "no data yet is 0, which is below 40");
+        facts.numbers.put("water", 39.99);
+        assertEquals("", Requirements.firstUnmet(reqs, facts));
+        facts.numbers.put("water", 40.0);
+        assertEquals("Already studied", Requirements.firstUnmet(reqs, facts));
+        assertEquals("Studied", Requirements.firstUnmetBrief(reqs, facts));
+        facts.numbers.put("water", 90.0);
+        assertEquals("Already studied", Requirements.firstUnmet(reqs, facts));
+    }
+
+    @Test
+    void aWindowIsOneMinimumAndOneBelow() {
+        var reqs = parse("{\"requires\": [{\"fact\": \"water\", \"min\": 10, \"label\": \"Elementary study\"},"
+                + "{\"fact\": \"water\", \"below\": 40, \"label\": \"Already studied\"}]}");
+        var facts = new FakeFacts();
+        facts.numbers.put("water", 5.0);
+        assertTrue(Requirements.firstUnmet(reqs, facts).startsWith("Needs Elementary study 10"));
+        facts.numbers.put("water", 28.0);
+        assertEquals("", Requirements.firstUnmet(reqs, facts));
+        facts.numbers.put("water", 40.0);
+        assertEquals("Already studied", Requirements.firstUnmet(reqs, facts));
+    }
+
+    @Test
+    void belowOnAnUndeclaredFactIsRejectedAtLoadTime() {
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"requires\": [{\"fact\": \"ghost\", \"below\": 3}]}"));
+    }
+
+    @Test
     void anEntryWithoutConditionsIsAlwaysAvailable() {
         assertEquals("", Requirements.firstUnmet(parse("{}"), new FakeFacts()));
     }

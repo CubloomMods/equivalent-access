@@ -35,8 +35,10 @@ class PurchaseFlowTest {
         balance = 1_000;
     }
 
+    boolean verifies = true;
+
     Result buy(long price, int limit, int bought, String lock, List<String> commands) {
-        return PurchaseFlow.buy(price, limit, bought, lock, commands, wallet, runner, () -> delivered++);
+        return PurchaseFlow.buy(price, limit, bought, lock, commands, wallet, runner, () -> verifies, () -> delivered++);
     }
 
     @Test
@@ -83,6 +85,22 @@ class PurchaseFlowTest {
         assertEquals(1_000, balance, "nobody pays for something they did not get");
         assertEquals(List.of("first"), ran, "commands after the failing one never run");
         assertEquals(0, delivered);
+    }
+
+    @Test
+    void commandsThatDidNotTakeEffectRefundTheCharge() {
+        verifies = false;
+        assertEquals(Result.VERIFY_FAILED, buy(300, 1, 0, "", List.of("first")));
+        assertEquals(1_000, balance, "nobody pays for something that did not happen");
+        assertEquals(List.of("first"), ran);
+        assertEquals(0, delivered);
+    }
+
+    @Test
+    void verificationOnlyHappensAfterTheCommandsRan() {
+        failOn = "first";
+        verifies = false;
+        assertEquals(Result.COMMAND_FAILED, buy(300, 1, 0, "", List.of("first")));
     }
 
     @Test
