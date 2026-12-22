@@ -34,9 +34,10 @@ final class QuestProgressBridge {
             Class<?> actorClass = Class.forName("dev.architectury.event.EventActor", true, loader);
             Object event = eventClass.getField("EVENT").get(null);
             Method register = Class.forName("dev.architectury.event.Event", true, loader).getMethod("register", Object.class);
+            Object pass = Class.forName("dev.architectury.event.EventResult", true, loader).getMethod("pass").invoke(null);
             Object actor = Proxy.newProxyInstance(loader, new Class<?>[]{actorClass}, (proxy, method, args) -> {
                 if (method.getName().equals("act")) onTask(loader, args[0]);
-                return null;
+                return pass;   // an actor answers with a result: pass, so FTB Quests and every other listener carry on
             });
             register.invoke(event, actor);
             EquivalentAccess.LOG.info("Quest progress bars: listening for FTB Quests custom tasks");
@@ -58,7 +59,7 @@ final class QuestProgressBridge {
             Class<?> checkClass = Class.forName("dev.ftb.mods.ftbquests.quest.task.CustomTask$Check", true, loader);
             Object check = Proxy.newProxyInstance(loader, new Class<?>[]{checkClass}, new Check(code));
             taskClass.getMethod("setCheck", checkClass).invoke(task, check);
-        } catch (ReflectiveOperationException | RuntimeException ex) {
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError ex) {
             EquivalentAccess.LOG.warn("Quest progress: could not set up a custom task ({})", ex.toString());
         }
     }
