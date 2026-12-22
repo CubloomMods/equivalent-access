@@ -6,7 +6,7 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 
 /** A condition a shop entry may demand before it can be bought. `unmet` returns the reason shown to the player, empty when satisfied. */
-public sealed interface Requirement permits Requirement.Stat, Requirement.Minimum, Requirement.Known {
+public sealed interface Requirement permits Requirement.Stat, Requirement.Minimum, Requirement.Known, Requirement.Lacks {
     Optional<String> unmet(FactSource facts);
 
     /** An Equivalent Access statistic must reach a value (this is what the older `unlock` field means). */
@@ -44,6 +44,14 @@ public sealed interface Requirement permits Requirement.Stat, Requirement.Minimu
             int have = have(facts);
             if (have >= needed()) return Optional.empty();
             return Optional.of("Needs " + needed() + " " + label + " (you know " + have + ")");
+        }
+    }
+
+    /** `value` must NOT be in a list fact yet: keeps a player from paying for something they already have. */
+    record Lacks(String fact, String value, String reason) implements Requirement {
+        @Override
+        public Optional<String> unmet(FactSource facts) {
+            return facts.values(fact).contains(value) ? Optional.of(reason) : Optional.empty();
         }
     }
 }

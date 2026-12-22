@@ -18,13 +18,20 @@ import java.util.Map;
  *   "entries": [ {"id": "x", "category": "fire", "name": "Fire Ball", "note": "Elementary", "price": 15000,
  *                 "stack": {"id": "mod:item", "count": 1, "components": {...}},
  *                 "unlock": {"stat": "income", "value": 100}, "limit": 1} ] }
+ * An entry with "commands": ["mushoku spell give mod:x"] runs them as the player (%player% = their name, permission level 4)
+ * instead of giving the stack; the stack is then only its icon. The purchase is charged only if every command succeeds.
  * Optional "facts" ({"id": "<nbt path in the player's saved data>"}) and per-entry "requires" are described in requirement/Requirements.
  */
 public record Shop(String id, String title, String icon, int order, Map<String, String> facts, List<Category> categories, List<Entry> entries) {
     public record Category(String id, String name, String icon) {}
 
     public record Entry(String id, String category, String name, String note, long price, JsonObject stack,
-                        List<Requirement> requires, int limit) {}
+                        List<Requirement> requires, int limit, List<String> commands) {
+        /** Entries with commands teach or trigger something instead of handing over their stack (which is then only the icon). */
+        public boolean runsCommands() {
+            return !commands.isEmpty();
+        }
+    }
 
     public static Shop parse(JsonObject o) {
         List<Category> cats = new ArrayList<>();
@@ -40,10 +47,16 @@ public record Shop(String id, String title, String icon, int order, Map<String, 
             String id = x.get("id").getAsString();
             entries.add(new Entry(id, str(x, "category", ""), str(x, "name", ""), str(x, "note", ""),
                     x.get("price").getAsLong(), x.getAsJsonObject("stack"), Requirements.parse(id, x, facts),
-                    x.has("limit") ? x.get("limit").getAsInt() : 0));
+                    x.has("limit") ? x.get("limit").getAsInt() : 0, strings(x, "commands")));
         }
         return new Shop(o.get("id").getAsString(), str(o, "title", o.get("id").getAsString()), str(o, "icon", "minecraft:book"),
                 o.has("order") ? o.get("order").getAsInt() : 30, Map.copyOf(facts), cats, entries);
+    }
+
+    private static List<String> strings(JsonObject o, String key) {
+        List<String> out = new ArrayList<>();
+        for (JsonElement e : arr(o, key)) out.add(e.getAsString());
+        return List.copyOf(out);
     }
 
     private static JsonArray arr(JsonObject o, String key) {

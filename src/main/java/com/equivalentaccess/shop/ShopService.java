@@ -3,6 +3,8 @@ package com.equivalentaccess.shop;
 import com.equivalentaccess.core.EquivalentAccess;
 import com.equivalentaccess.core.PlayerStats;
 import com.equivalentaccess.projecte.ProjectEBridge;
+import com.equivalentaccess.shop.purchase.Placeholders;
+import com.equivalentaccess.shop.purchase.PurchaseFlow;
 import com.equivalentaccess.shop.requirement.Requirements;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
@@ -62,31 +64,56 @@ final class ShopService {
         Shop.Entry entry = shop == null ? null : shop.entries().stream().filter(x -> x.id().equals(entryId)).findFirst().orElse(null);
         if (entry == null) return;
         Optional<ItemStack> stack = resolve(player.registryAccess(), entry.stack());
-        String reason = null;
-        if (stack.isEmpty()) reason = "message.equivalent_access.shop_broken";
-        else if (!lockText(new PlayerFacts(player, shop.facts()), entry).isEmpty()) reason = "message.equivalent_access.shop_locked";
-        else if (entry.limit() > 0 && bought(player, shopId, entryId) >= entry.limit()) reason = "message.equivalent_access.shop_limit";
-        else if (!ProjectEBridge.tryRemoveEmc(player, entry.price())) reason = "message.equivalent_access.shop_cannot_afford";
-        if (reason != null) {
-            player.displayClientMessage(Component.translatable(reason), true);
-        } else {
-            ItemStack give = stack.get().copy();
-            if (!player.getInventory().add(give)) player.drop(give, false);
-            if (entry.limit() > 0) {
-                Map<String, Integer> map = new HashMap<>(player.getData(ShopSlice.PURCHASES.get()));
-                map.merge(key(shopId, entryId), 1, Integer::sum);
-                player.setData(ShopSlice.PURCHASES.get(), map);
+        if (stack.isEmpty()) {
+            player.displayClientMessage(Component.translatable("message.equivalent_access.shop_broken"), true);
+            sendState(player, shopId);
+            return;
+        }
+        PurchaseFlow.Result result = PurchaseFlow.buy(entry.price(), entry.limit(), bought(player, shopId, entryId),
+                lockText(new PlayerFacts(player, shop.facts()), entry), entry.commands(), new PurchaseFlow.Wallet() {
+                    @Override public boolean tryCharge(long emc) { return ProjectEBridge.tryRemoveEmc(player, emc); }
+                    @Override public void refund(long emc) { ProjectEBridge.addEmc(player, emc); }
+                }, new ServerCommands(player), () -> {
+                    ItemStack give = stack.get().copy();
+                    if (!player.getInventory().add(give)) player.drop(give, false);
+                });
+        switch (result) {
+            case BOUGHT -> {
+                if (entry.limit() > 0) {
+                    Map<String, Integer> map = new HashMap<>(player.getData(ShopSlice.PURCHASES.get()));
+                    map.merge(key(shopId, entryId), 1, Integer::sum);
+                    player.setData(ShopSlice.PURCHASES.get(), map);
+                }
+                player.displayClientMessage(Component.translatable(
+                        entry.runsCommands() ? "message.equivalent_access.shop_learned" : "message.equivalent_access.shop_bought",
+                        entry.runsCommands() ? Component.literal(entry.name()) : stack.get().getHoverName()), true);
             }
-            player.displayClientMessage(Component.translatable("message.equivalent_access.shop_bought", stack.get().getHoverName()), true);
+            case LOCKED -> player.displayClientMessage(Component.translatable("message.equivalent_access.shop_locked"), true);
+            case LIMIT_REACHED -> player.displayClientMessage(Component.translatable("message.equivalent_access.shop_limit"), true);
+            case CANNOT_AFFORD -> player.displayClientMessage(Component.translatable("message.equivalent_access.shop_cannot_afford"), true);
+            case COMMAND_FAILED -> {
+                EquivalentAccess.LOG.warn("Shop '{}' entry '{}': a command failed, the purchase was refunded", shopId, entryId);
+                player.displayClientMessage(Component.translatable("message.equivalent_access.shop_command_failed"), true);
+            }
         }
         sendState(player, shopId);
     }
 
     /** Resolves every entry of a shop; returns the ids that fail. Used by /equivalentaccess shop check. */
-    static List<String> check(HolderLookup.Provider registries, Shop shop) {
+    static List<String> check(net.minecraft.commands.CommandSourceStack source, Shop shop) {
+        HolderLookup.Provider registries = source.registryAccess();
         List<String> bad = new ArrayList<>();
         for (Shop.Entry e : shop.entries()) {
             if (resolve(registries, e.stack()).isEmpty()) bad.add(e.id());
+        }
+        for (Shop.Entry e : shop.entries()) {
+            for (String command : e.commands()) {
+                var parsed = source.getServer().getCommands().getDispatcher().parse(Placeholders.fill(command, "Dev"), source.withPermission(4));
+                if (parsed.getReader().canRead() || !parsed.getExceptions().isEmpty()) {
+                    EquivalentAccess.LOG.warn("Shop '{}' entry '{}': command does not parse: {}", shop.id(), e.id(), command);
+                    bad.add("cmd:" + e.id());
+                }
+            }
         }
         bad.addAll(PlayerFacts.invalidPaths(shop.facts()).stream().map(f -> "fact:" + f).toList());
         if (!bad.isEmpty()) EquivalentAccess.LOG.warn("Shop '{}': {} entr(ies) do not resolve", shop.id(), bad.size());

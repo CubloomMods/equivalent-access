@@ -13,7 +13,8 @@ import java.util.Map;
  *   "unlock":   {"stat": "income", "value": 100}                                   (older form, still supported)
  *   "requires": [ {"stat": "income", "min": 100},
  *                 {"fact": "water", "min": 25, "label": "Water proficiency"},
- *                 {"known": "spells", "count": 2, "of": ["mod:a", "mod:b"], "label": "Elementary Water spells"} ]
+ *                 {"known": "spells", "count": 2, "of": ["mod:a", "mod:b"], "label": "Elementary Water spells"},
+ *                 {"lacks": "spells", "value": "mod:a", "label": "Already learned"} ]
  * `fact` and `known` refer to ids declared in the shop's "facts" object ({"water": "<nbt path of the player's data>"}).
  */
 public final class Requirements {
@@ -38,8 +39,11 @@ public final class Requirements {
                 for (JsonElement v : r.getAsJsonArray("of")) of.add(v.getAsString());
                 out.add(new Requirement.Known(known(entryId, facts, r.get("known").getAsString()), r.get("count").getAsInt(), List.copyOf(of),
                         text(r, "label", "of the required entries")));
+            } else if (r.has("lacks")) {
+                out.add(new Requirement.Lacks(known(entryId, facts, r.get("lacks").getAsString()), r.get("value").getAsString(),
+                        text(r, "label", "Already owned")));
             } else {
-                throw new IllegalArgumentException("entry '" + entryId + "': a requirement needs one of stat, fact or known: " + r);
+                throw new IllegalArgumentException("entry '" + entryId + "': a requirement needs one of stat, fact, known or lacks: " + r);
             }
         }
         return List.copyOf(out);

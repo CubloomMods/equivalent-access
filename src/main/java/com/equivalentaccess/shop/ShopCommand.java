@@ -25,7 +25,7 @@ final class ShopCommand {
             source.sendFailure(Component.literal("Unknown shop '" + shopId + "'"));
             return 0;
         }
-        List<String> bad = ShopService.check(source.registryAccess(), shop);
+        List<String> bad = ShopService.check(source, shop);
         int total = shop.entries().size();
         if (bad.isEmpty()) {
             source.sendSuccess(() -> Component.literal("Shop '" + shopId + "': all " + total + " entries resolve."), false);

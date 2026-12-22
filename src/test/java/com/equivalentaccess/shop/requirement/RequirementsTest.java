@@ -108,6 +108,26 @@ class RequirementsTest {
     }
 
     @Test
+    void lacksBlocksWhatThePlayerAlreadyHas() {
+        var reqs = parse("{\"requires\": [{\"lacks\": \"spells\", \"value\": \"a:x\", \"label\": \"Already learned\"}]}");
+        FakeFacts facts = new FakeFacts();
+        assertEquals("", Requirements.firstUnmet(reqs, facts));
+        facts.lists.put("spells", Set.of("a:y"));
+        assertEquals("", Requirements.firstUnmet(reqs, facts), "other values do not matter");
+        facts.lists.put("spells", Set.of("a:x"));
+        assertEquals("Already learned", Requirements.firstUnmet(reqs, facts));
+    }
+
+    @Test
+    void lacksHasADefaultReasonAndNeedsADeclaredFact() {
+        var reqs = parse("{\"requires\": [{\"lacks\": \"spells\", \"value\": \"a:x\"}]}");
+        FakeFacts facts = new FakeFacts();
+        facts.lists.put("spells", Set.of("a:x"));
+        assertEquals("Already owned", Requirements.firstUnmet(reqs, facts));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"requires\": [{\"lacks\": \"ghost\", \"value\": \"a:x\"}]}"));
+    }
+
+    @Test
     void anUndeclaredFactIsRejectedAtLoadTimeAndNamesTheEntry() {
         var error = assertThrows(IllegalArgumentException.class,
                 () -> parse("{\"requires\": [{\"fact\": \"ghost\", \"min\": 1}]}"));

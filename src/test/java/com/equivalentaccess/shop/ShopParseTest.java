@@ -1,0 +1,55 @@
+package com.equivalentaccess.shop;
+
+import com.equivalentaccess.shop.purchase.Placeholders;
+import com.google.gson.JsonParser;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class ShopParseTest {
+    static Shop parse(String json) {
+        return Shop.parse(JsonParser.parseString(json).getAsJsonObject());
+    }
+
+    static final String SHOP = """
+            {"id": "lib", "title": "Library", "facts": {"water": "a.b.water", "spells": "a.b.spells"},
+             "categories": [{"id": "w", "name": "Water"}],
+             "entries": [
+               {"id": "ball", "category": "w", "name": "Water Ball", "price": 3000, "limit": 1,
+                "stack": {"id": "minecraft:book", "count": 1},
+                "commands": ["execute as %player% run mushoku spell give a:ball"],
+                "requires": [{"fact": "water", "min": 0, "label": "Water"}, {"lacks": "spells", "value": "a:ball"}]},
+               {"id": "plain", "category": "w", "name": "Plain", "price": 5, "stack": {"id": "minecraft:stone", "count": 1}}
+             ]}""";
+
+    @Test
+    void commandEntriesAreRecognisedAndPlainEntriesAreNot() {
+        Shop shop = parse(SHOP);
+        assertTrue(shop.entries().get(0).runsCommands());
+        assertEquals(1, shop.entries().get(0).commands().size());
+        assertFalse(shop.entries().get(1).runsCommands());
+        assertEquals(0, shop.entries().get(1).requires().size());
+    }
+
+    @Test
+    void factsAndRequirementsAreLoaded() {
+        Shop shop = parse(SHOP);
+        assertEquals("a.b.water", shop.facts().get("water"));
+        assertEquals(2, shop.entries().get(0).requires().size());
+        assertEquals(1, shop.entries().get(0).limit());
+    }
+
+    @Test
+    void aShopWithABadRequirementFailsToLoadAndNamesTheEntry() {
+        var error = assertThrows(IllegalArgumentException.class, () -> parse(SHOP.replace("\"fact\": \"water\"", "\"fact\": \"nope\"")));
+        assertTrue(error.getMessage().contains("ball"));
+    }
+
+    @Test
+    void placeholdersInCommandsAreFilledWithThePlayerName() {
+        assertEquals("execute as Steve run x", Placeholders.fill("execute as %player% run x", "Steve"));
+    }
+}
