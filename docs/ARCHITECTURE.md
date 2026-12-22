@@ -9,6 +9,8 @@ core/          EquivalentAccess (@Mod entry)   FeatureSlice (interface: name / r
                PlayerStats (emc | income | generators | earned, used by milestones and shop unlocks)
 core/hub/      HubTab (id, title, icon, order, panel factory), HubTabs (client registry), CodexPanel (one tab's content),
                CodexHost (what a panel may ask of the window), TabBarWidget, Fmt (number formatting)
+condition/     Requirement (sealed: Stat, Minimum, Known, Lacks), Requirements (parse and evaluate JSON conditions), FactSource (what a condition may ask
+               about a player), PlayerFacts (the game adapter: one lazy snapshot of the player's saved data), Numbers. Used by shops; milestones are next.
 projecte/      ProjectEBridge: the ONLY class that touches ProjectE's player data (EMC add/remove, learn an item)
 transmutation/ TransmutationSlice, OpenTransmutationPayload, TransmutationOpener (server: opens ProjectE's own menu),
                TransmutationKeyClient (client: the Codex key, the Transmute tab, the screen swap),
@@ -16,7 +18,7 @@ transmutation/ TransmutationSlice, OpenTransmutationPayload, TransmutationOpener
 income/        IncomeSlice, Ledger (public API: owned, rate, earned, buy, grant), Generator, GeneratorCatalog (generators.json),
                IncomeService (pays base + generators every few ticks, with a lossless carry), GeneratorDeedItem,
                LedgerPayloads / LedgerService (network), client/EstatePanel + LedgerClient (Estate tab)
-shop/          ShopSlice, Shop (parsed shops/*.json), ShopCatalog, ShopService (state, purchases, limits), ShopPayloads,
+shop/          ShopSlice, Shop (parsed shops/*.json), ShopCatalog, ShopService (state, purchases, limits), ShopPayloads, purchase/PurchaseFlow,
                ShopCommand (/equivalentaccess shop check), client/ShopClient + ShopPanel (one Codex tab per shop file)
 voucher/       VoucherSlice, EmcVoucherItem (five tiers, data component equivalent_access:emc)
 knowledge/     KnowledgeSlice, KnowledgeScrollItem, KnowledgeSetRepository, KnowledgeCommand

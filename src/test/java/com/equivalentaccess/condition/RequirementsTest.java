@@ -1,4 +1,4 @@
-package com.equivalentaccess.shop.requirement;
+package com.equivalentaccess.condition;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;

@@ -1,11 +1,12 @@
 package com.equivalentaccess.shop;
 
+import com.equivalentaccess.condition.PlayerFacts;
+import com.equivalentaccess.condition.Requirements;
 import com.equivalentaccess.core.EquivalentAccess;
 import com.equivalentaccess.core.PlayerStats;
 import com.equivalentaccess.projecte.ProjectEBridge;
 import com.equivalentaccess.shop.purchase.Placeholders;
 import com.equivalentaccess.shop.purchase.PurchaseFlow;
-import com.equivalentaccess.shop.requirement.Requirements;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.core.HolderLookup;

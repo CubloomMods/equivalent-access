@@ -1,4 +1,4 @@
-package com.equivalentaccess.shop.requirement;
+package com.equivalentaccess.condition;
 
 /** Number formatting for requirement texts: whole numbers without decimals, others with one. */
 final class Numbers {

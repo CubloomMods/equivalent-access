@@ -1,7 +1,7 @@
 package com.equivalentaccess.shop;
 
-import com.equivalentaccess.shop.requirement.Requirement;
-import com.equivalentaccess.shop.requirement.Requirements;
+import com.equivalentaccess.condition.Requirement;
+import com.equivalentaccess.condition.Requirements;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;

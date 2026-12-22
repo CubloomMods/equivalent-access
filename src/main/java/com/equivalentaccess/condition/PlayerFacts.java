@@ -1,8 +1,7 @@
-package com.equivalentaccess.shop;
+package com.equivalentaccess.condition;
 
 import com.equivalentaccess.core.EquivalentAccess;
 import com.equivalentaccess.core.PlayerStats;
-import com.equivalentaccess.shop.requirement.FactSource;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.arguments.NbtPathArgument;
 import net.minecraft.nbt.CompoundTag;
@@ -23,12 +22,12 @@ import java.util.Set;
  * Facts of one player, read from a single snapshot of their saved data (the same data `/data get entity` shows, including mod
  * attachments). One snapshot serves every entry of a refresh, so a shop with hundreds of requirements costs one serialisation.
  */
-final class PlayerFacts implements FactSource {
+public final class PlayerFacts implements FactSource {
     private final ServerPlayer player;
     private final Map<String, String> paths;
     private CompoundTag snapshot;
 
-    PlayerFacts(ServerPlayer player, Map<String, String> paths) {
+    public PlayerFacts(ServerPlayer player, Map<String, String> paths) {
         this.player = player;
         this.paths = paths;
     }
@@ -78,7 +77,7 @@ final class PlayerFacts implements FactSource {
     }
 
     /** Pack makers: tells whether every fact path of a shop is syntactically valid. */
-    static List<String> invalidPaths(Map<String, String> paths) {
+    public static List<String> invalidPaths(Map<String, String> paths) {
         return paths.entrySet().stream().filter(e -> {
             try {
                 NbtPathArgument.NbtPath.of(e.getValue());
