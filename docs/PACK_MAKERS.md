@@ -20,7 +20,7 @@ Press the Codex key (default apostrophe). It opens ProjectE's Transmutation menu
 - `equivalent_access:emc_voucher_<bronze|silver|gold|platinum|diamond>[equivalent_access:emc=5000]`
 - `equivalent_access:generator_deed[equivalent_access:generator="workshop"]`
 - `equivalent_access:knowledge_scroll[equivalent_access:set="starter"]`
-- `equivalent_access:summon_sigil[equivalent_access:summon="mod:entity"]` (single use, whitelisted)
+- `equivalent_access:summon_sigil[equivalent_access:summon="mod:entity"]` (whitelisted; right-click a block to summon it there, one sigil per summon, stacks to 64)
 - `equivalent_access:surveyor_compass[equivalent_access:locate="minecraft:ancient_city"]` (or `"#ns:tag"`)
 
 ## A shop file

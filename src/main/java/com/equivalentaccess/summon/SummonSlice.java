@@ -27,7 +27,7 @@ public final class SummonSlice implements FeatureSlice {
             COMPONENTS.registerComponentType("summon", b -> b.persistent(ResourceLocation.CODEC).networkSynchronized(ResourceLocation.STREAM_CODEC));
 
     public static final DeferredHolder<Item, SummonSigilItem> SIGIL =
-            ITEMS.register("summon_sigil", () -> new SummonSigilItem(new Item.Properties().stacksTo(1)));
+            ITEMS.register("summon_sigil", () -> new SummonSigilItem(new Item.Properties().stacksTo(SummonSigilItem.MAX_STACK)));
 
     @Override
     public String name() {

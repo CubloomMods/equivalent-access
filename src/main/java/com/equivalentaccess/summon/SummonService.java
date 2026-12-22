@@ -14,7 +14,7 @@ import net.minecraft.world.entity.MobSpawnType;
 
 import java.util.Optional;
 
-/** Validates and performs a summon. Returns an error message key on failure, empty on success. */
+/** Validates and performs a summon at `spot`. Returns an error message on failure, empty on success. */
 final class SummonService {
     /** Marks what a sigil summoned, in the creature's own saved data, so it survives restarts. */
     static final String SUMMONED_TAG = "equivalent_access_summoned";
@@ -22,7 +22,7 @@ final class SummonService {
     static final ConfigFile<SummonSettings> SETTINGS =
             new ConfigFile<>("summon.json", SummonSettings.SAMPLE, SummonSettings::parse);
 
-    Optional<Component> summon(ServerPlayer player, ResourceLocation entityId) {
+    Optional<Component> summon(ServerPlayer player, ResourceLocation entityId, BlockPos spot, boolean onTop) {
         if (!SETTINGS.get().allowed().contains(entityId.toString())) {
             return Optional.of(Component.translatable("message.equivalent_access.summon_not_allowed", entityId.toString()));
         }
@@ -34,8 +34,7 @@ final class SummonService {
         if (level.getDifficulty() == Difficulty.PEACEFUL && !type.getCategory().isFriendly()) {
             return Optional.of(Component.translatable("message.equivalent_access.summon_peaceful"));
         }
-        BlockPos spot = player.blockPosition().relative(player.getDirection(), 4);
-        Entity spawned = type.spawn(level, spot, MobSpawnType.MOB_SUMMONED);
+        Entity spawned = type.spawn(level, null, player, spot, MobSpawnType.MOB_SUMMONED, true, onTop);
         if (spawned == null) {
             return Optional.of(Component.translatable("message.equivalent_access.summon_failed"));
         }

@@ -6,19 +6,29 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
 import java.util.List;
 import java.util.Optional;
 
-/** One use. Right-click to summon the entity stored on the sigil next to you; consumed only if the summon succeeds. */
+/**
+ * Right-click a block to summon the entity stored on the sigil where you clicked, like a spawn egg (on top of a solid block, in place of a
+ * block you can walk through). One sigil is used up per summon, and only if it succeeds. Sigils stack to 64.
+ */
 public final class SummonSigilItem extends Item {
+    /** Sigils are bought and used in numbers, so a slot holds many. */
+    public static final int MAX_STACK = 64;
+
     private final SummonService service = new SummonService();
 
     public SummonSigilItem(Properties properties) {
@@ -29,22 +39,41 @@ public final class SummonSigilItem extends Item {
         return Optional.ofNullable(stack.get(SummonSlice.TARGET.get()));
     }
 
+    /** Where a summon lands for a click on `clicked`: on top of (or beside) a solid block, in place of one that can be walked through. */
+    static BlockPos spotFor(BlockPos clicked, Direction face, boolean solid) {
+        return solid ? clicked.relative(face) : clicked;
+    }
+
+    @Override
+    public InteractionResult useOn(UseOnContext context) {
+        Level level = context.getLevel();
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
+        if (!(context.getPlayer() instanceof ServerPlayer player)) return InteractionResult.FAIL;
+        ItemStack stack = context.getItemInHand();
+        Optional<ResourceLocation> target = targetOf(stack);
+        if (target.isEmpty()) return InteractionResult.FAIL;
+
+        BlockPos clicked = context.getClickedPos();
+        boolean solid = !level.getBlockState(clicked).getCollisionShape(level, clicked).isEmpty();
+        BlockPos spot = spotFor(clicked, context.getClickedFace(), solid);
+        Optional<Component> error = service.summon(player, target.get(), spot, solid && context.getClickedFace() == Direction.UP);
+        if (error.isPresent()) {
+            player.displayClientMessage(error.get().copy().withStyle(ChatFormatting.RED), true);
+            return InteractionResult.FAIL;
+        }
+        stack.shrink(1);
+        level.playSound(null, spot, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.0f, 0.6f);
+        return InteractionResult.CONSUME;
+    }
+
+    /** Aimed at the air there is nowhere to put it: say so, and keep the sigil. */
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (level.isClientSide()) return InteractionResultHolder.sidedSuccess(stack, true);
-        if (!(player instanceof ServerPlayer sp)) return InteractionResultHolder.fail(stack);
-
-        Optional<ResourceLocation> target = targetOf(stack);
-        if (target.isEmpty()) return InteractionResultHolder.fail(stack);
-        Optional<Component> error = service.summon(sp, target.get());
-        if (error.isPresent()) {
-            sp.displayClientMessage(error.get().copy().withStyle(ChatFormatting.RED), true);
-            return InteractionResultHolder.fail(stack);
+        if (!level.isClientSide() && player instanceof ServerPlayer sp) {
+            sp.displayClientMessage(Component.translatable("message.equivalent_access.summon_aim").withStyle(ChatFormatting.YELLOW), true);
         }
-        stack.shrink(1);
-        level.playSound(null, sp.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.0f, 0.6f);
-        return InteractionResultHolder.sidedSuccess(stack, false);
+        return InteractionResultHolder.fail(stack);
     }
 
     @Override

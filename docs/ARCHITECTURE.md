@@ -24,7 +24,7 @@ voucher/       VoucherSlice, EmcVoucherItem (five tiers, data component equivale
 knowledge/     KnowledgeSlice, KnowledgeScrollItem, KnowledgeSetRepository, KnowledgeCommand
 milestone/     MilestoneSlice, MilestoneService (statistics every 2 s, saved-data conditions every 5 s, one lazy snapshot per player per pass), MilestoneSet (milestones.json: shared facts + milestones),
                Milestone (conditions -> knowledge set + commands + message, once per player)
-summon/        SummonSlice, SummonSigilItem, SummonService (one-time sigil, whitelist in summon.json; marks what it summoned), SummonedLoot (no drops from those when summon.json says noLoot)
+summon/        SummonSlice, SummonSigilItem, SummonService (a sigil summons where you click and stacks to 64, whitelist in summon.json; marks what it summoned), SummonedLoot (no drops from those when summon.json says noLoot)
 locator/       LocatorSlice, SurveyorCompassItem, LocatorService (nearest structure; locator.json: EMC cost, radius)
 ```
 Adding a feature = add a package with a `*Slice implements FeatureSlice` and list it in `EquivalentAccess`.
