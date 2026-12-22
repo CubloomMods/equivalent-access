@@ -37,6 +37,12 @@ dependencies {
 
 tasks.test { useJUnitPlatform() }
 
+// Reproducible jars: the same sources always give the same bytes, so a published release can be pinned by its hash.
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
 tasks.withType(ProcessResources).configureEach {
     var props = [mod_id: mod_id, mod_name: mod_name, mod_version: mod_version]
     inputs.properties props

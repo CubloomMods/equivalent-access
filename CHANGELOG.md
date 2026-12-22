@@ -10,4 +10,5 @@
 - EMC Vouchers (five tiers), Knowledge Scrolls and knowledge sets, milestones on emc / income / generators / earned.
 - One-time Summoning Sigils and the Surveyor's Compass.
 - `/equivalentaccess learn` and `/equivalentaccess shop check` (also parses shop commands and validates fact paths).
+- Reproducible jar (identical bytes from identical sources) and a GitHub Actions workflow that builds, tests and, on a `vX.Y.Z` tag, publishes the jar with its SHA-256.
 - Unit tests (JUnit 5) for requirements, purchase rules, shop parsing and row text.
