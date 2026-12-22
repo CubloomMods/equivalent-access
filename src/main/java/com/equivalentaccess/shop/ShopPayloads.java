@@ -43,9 +43,9 @@ public final class ShopPayloads {
                 ByteBufCodecs.STRING_UTF8, Category::icon, Category::new);
     }
 
-    /** One row as the player sees it: the real stack, the price, and a lock reason ("" when unlocked). */
+    /** One row as the player sees it: the real stack, the price, a lock reason ("" when unlocked) and whether they already have it. */
     public record Entry(String id, String category, ItemStack stack, String name, String note, long price,
-                        String lock, int bought, int limit) {
+                        String lock, int bought, int limit, boolean owned, boolean teaches) {
         public static final StreamCodec<RegistryFriendlyByteBuf, Entry> CODEC = StreamCodec.of(
                 (buf, e) -> {
                     buf.writeUtf(e.id());
@@ -57,13 +57,15 @@ public final class ShopPayloads {
                     buf.writeUtf(e.lock());
                     buf.writeVarInt(e.bought());
                     buf.writeVarInt(e.limit());
+                    buf.writeBoolean(e.owned());
+                    buf.writeBoolean(e.teaches());
                 },
                 buf -> new Entry(buf.readUtf(), buf.readUtf(), ItemStack.OPTIONAL_STREAM_CODEC.decode(buf), buf.readUtf(),
-                        buf.readUtf(), buf.readVarLong(), buf.readUtf(), buf.readVarInt(), buf.readVarInt()));
+                        buf.readUtf(), buf.readVarLong(), buf.readUtf(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean()));
 
         /** Same entry, same state: used to decide if the screen must be rebuilt. */
         public boolean sameView(Entry o) {
-            return id.equals(o.id) && lock.equals(o.lock) && bought == o.bought && price == o.price;
+            return id.equals(o.id) && lock.equals(o.lock) && bought == o.bought && price == o.price && owned == o.owned;
         }
     }
 

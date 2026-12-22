@@ -57,9 +57,13 @@ final class ShopPanel implements CodexPanel {
             long emc = host.emc();
             for (int i = 0; i < buttons.size(); i++) {
                 ShopPayloads.Entry e = shown.get(page * ROWS + i);
-                buttons.get(i).active = e.lock().isEmpty() && !soldOut(e) && emc >= e.price();
+                buttons.get(i).active = !e.owned() && e.lock().isEmpty() && !soldOut(e) && emc >= e.price();
             }
         }
+    }
+
+    private static RowStatus statusOf(ShopPayloads.Entry e) {
+        return RowStatus.of(e.owned() || soldOut(e), e.teaches(), e.lock(), e.note(), Fmt.compact(e.price()));
     }
 
     private static boolean soldOut(ShopPayloads.Entry e) {
@@ -88,13 +92,14 @@ final class ShopPanel implements CodexPanel {
             int idx = page * ROWS + i;
             if (idx >= shown.size()) break;
             ShopPayloads.Entry e = shown.get(idx);
-            String label = soldOut(e) ? "Owned" : !e.lock().isEmpty() ? "Locked" : Fmt.compact(e.price());
+            RowStatus status = statusOf(e);
+            String label = status.button();
             Button b = host.add(Button.builder(Component.literal(label),
                             x -> PacketDistributor.sendToServer(new ShopPayloads.Buy(shopId, e.id())))
                     .bounds(host.left() + host.width() - 76, host.top() + TOP_Y + i * ROW_H + 3, 66, 20).build());
-            if (!e.lock().isEmpty()) b.setTooltip(Tooltip.create(Component.literal(e.lock())));
+            if (!e.lock().isEmpty() && !e.owned()) b.setTooltip(Tooltip.create(Component.literal(e.lock())));
             else b.setTooltip(Tooltip.create(Component.literal(Fmt.full(e.price()) + " EMC")));
-            b.active = e.lock().isEmpty() && !soldOut(e) && host.emc() >= e.price();
+            b.active = !e.owned() && e.lock().isEmpty() && !soldOut(e) && host.emc() >= e.price();
             buttons.add(b);
         }
         int by = host.top() + TOP_Y + ROWS * ROW_H + 4;
@@ -145,11 +150,14 @@ final class ShopPanel implements CodexPanel {
             if (idx >= shown.size()) break;
             ShopPayloads.Entry e = shown.get(idx);
             int y = oy + TOP_Y + i * ROW_H;
-            boolean locked = !e.lock().isEmpty();
+            RowStatus status = statusOf(e);
+            boolean dim = status.tone() == RowStatus.Tone.LOCKED;
+            int textWidth = host.width() - ENTRY_X - 20 - 84;     // room left of the buy button
             g.renderItem(e.stack(), ox + ENTRY_X, y + 6);
             String name = e.name().isEmpty() ? e.stack().getHoverName().getString() : e.name();
-            g.drawString(host.font(), host.font().plainSubstrByWidth(name, 70), ox + ENTRY_X + 20, y + 5, locked ? 0x806850 : 0xE8E0C8, false);
-            g.drawString(host.font(), host.font().plainSubstrByWidth(e.note(), 70), ox + ENTRY_X + 20, y + 16, locked ? 0x605040 : 0xA89870, false);
+            g.drawString(host.font(), host.font().plainSubstrByWidth(name, textWidth), ox + ENTRY_X + 20, y + 5, dim ? 0x806850 : 0xE8E0C8, false);
+            int lineColor = switch (status.tone()) { case LOCKED -> 0xC87860; case DONE -> 0x78C878; default -> 0xA89870; };
+            g.drawString(host.font(), host.font().plainSubstrByWidth(status.line(), textWidth), ox + ENTRY_X + 20, y + 16, lineColor, false);
             if (mx >= ox + ENTRY_X && mx < ox + ENTRY_X + 90 && my >= y && my < y + ROW_H) hovered = e.stack();
         }
         g.drawString(host.font(), Component.literal("Page " + (page + 1) + " / " + pageCount()),

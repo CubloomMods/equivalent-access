@@ -35,6 +35,11 @@ final class ShopService {
         return Requirements.firstUnmet(e.requires(), facts);
     }
 
+    /** Already bought up to its limit, or something the entry offers is already in the player's data. */
+    static boolean isOwned(PlayerFacts facts, Shop.Entry e, int bought) {
+        return (e.limit() > 0 && bought >= e.limit()) || Requirements.isOwned(e.requires(), facts);
+    }
+
     private static String key(String shopId, String entryId) {
         return shopId + "/" + entryId;
     }
@@ -54,7 +59,7 @@ final class ShopService {
             Optional<ItemStack> stack = resolve(player.registryAccess(), e.stack());
             if (stack.isEmpty()) continue;   // a broken entry is skipped here and reported by /equivalentaccess shop check
             rows.add(new ShopPayloads.Entry(e.id(), e.category(), stack.get(), e.name(), e.note(), e.price(),
-                    lockText(facts, e), bought(player, shopId, e.id()), e.limit()));
+                    lockText(facts, e), bought(player, shopId, e.id()), e.limit(), isOwned(facts, e, bought(player, shopId, e.id())), e.runsCommands()));
         }
         PacketDistributor.sendToPlayer(player, new ShopPayloads.State(shop.id(), shop.title(), cats, rows));
     }

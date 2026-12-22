@@ -30,7 +30,34 @@ Press the Codex key (default apostrophe). It opens ProjectE's Transmutation menu
                  "stack": {"id": "mod:item", "count": 1, "components": {"mod:component": "value"}},
                  "unlock": {"stat": "income", "value": 100}, "limit": 1 } ] }
 ```
-`stack` is a full item stack with data components, so one item id can be sold as many different things (spell tomes, enchanted books...). `unlock` is optional (same stats as milestones). `limit` is optional (max purchases per player). Check a file from the console or in game: `/equivalentaccess shop check <id>` lists entries that do not resolve.
+`stack` is a full item stack with data components, so one item id can be sold as many different things (spell tomes, enchanted books...). `unlock` is optional (same stats as milestones). `limit` is optional (max purchases per player). Check a file from the console or in game: `/equivalentaccess shop check <id>` lists entries that do not resolve, commands that do not parse and facts with invalid data paths.
+
+### Teaching instead of giving: `commands`
+An entry with `commands` runs them as the buyer (permission level 4, `%player%` = their name) instead of handing over its stack, which then serves only as the icon:
+```json
+{ "id": "water_ball", "category": "water", "name": "Water Ball", "note": "Elementary", "price": 3000, "limit": 1,
+  "stack": {"id": "mod:tome", "count": 1},
+  "commands": ["execute as %player% run mod spell give mod:water_ball"] }
+```
+The EMC is charged first and **refunded if a command fails** (an exception or a result of 0); commands after the failing one do not run, but earlier ones have already run, so keep it to one command per entry when you can. Many commands report success even when nothing changed, so also add a `lacks` requirement (below) to stop players from paying for what they already have.
+
+### Requirements: `facts` and `requires`
+A shop may declare **facts**: names for places in the player's saved data (the same data `/data get entity @s` prints, including mod attachments). Entries then list conditions that must hold, and the Codex shows what is missing ("Needs Water proficiency 25 (you have 12.4)"):
+```json
+"facts": { "water": "neoforge:attachments.\"mod:magic\".proficiency.water",
+           "spells": "neoforge:attachments.\"mod:magic\".spells" },
+...
+"requires": [
+  { "stat": "income", "min": 100 },
+  { "fact": "water", "min": 25, "label": "Water proficiency" },
+  { "known": "spells", "count": 2, "of": ["mod:a", "mod:b", "mod:c"], "label": "Elementary Water spells" },
+  { "lacks": "spells", "value": "mod:water_ball", "label": "Already learned" } ]
+```
+- `stat`: one of Equivalent Access's own statistics (emc, income, generators, earned).
+- `fact` + `min`: a number at the fact's path. Missing data counts as 0.
+- `known` + `count` + `of`: at least `count` of the listed values are in a list at the fact's path (never more than the list has).
+- `lacks` + `value`: the value must **not** be in the list yet. When it is, the row shows as owned ("Learned" for command entries).
+The server re-checks every requirement when a player buys, so a modified client cannot skip them. To find a path, run `/data get entity @s neoforge:attachments` in a world with cheats. An empty list is not saved at all, which the shop treats as "nothing yet".
 
 ## Rules of thumb
 - Never give EMC to an item that a shop also sells at a lower price (burning it would be an exploit). In the reference pack, spell tomes and treatises have no EMC for exactly this reason.

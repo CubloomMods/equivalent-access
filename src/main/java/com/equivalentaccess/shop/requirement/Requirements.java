@@ -58,6 +58,11 @@ public final class Requirements {
         return "";
     }
 
+    /** True when a "lacks" requirement fails: the player already has what the entry offers. */
+    public static boolean isOwned(List<Requirement> requirements, FactSource facts) {
+        return requirements.stream().anyMatch(r -> r instanceof Requirement.Lacks && r.unmet(facts).isPresent());
+    }
+
     private static String known(String entryId, Map<String, String> facts, String id) {
         if (!facts.containsKey(id)) throw new IllegalArgumentException("entry '" + entryId + "' uses the undeclared fact '" + id + "'");
         return id;

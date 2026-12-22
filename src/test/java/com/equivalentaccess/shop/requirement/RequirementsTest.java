@@ -119,6 +119,15 @@ class RequirementsTest {
     }
 
     @Test
+    void isOwnedOnlyReactsToLacks() {
+        var reqs = parse("{\"requires\": [{\"fact\": \"water\", \"min\": 99, \"label\": \"Water\"}, {\"lacks\": \"spells\", \"value\": \"a:x\"}]}");
+        FakeFacts facts = new FakeFacts();
+        assertFalse(Requirements.isOwned(reqs, facts), "a missing prerequisite is a lock, not ownership");
+        facts.lists.put("spells", Set.of("a:x"));
+        assertTrue(Requirements.isOwned(reqs, facts));
+    }
+
+    @Test
     void lacksHasADefaultReasonAndNeedsADeclaredFact() {
         var reqs = parse("{\"requires\": [{\"lacks\": \"spells\", \"value\": \"a:x\"}]}");
         FakeFacts facts = new FakeFacts();
