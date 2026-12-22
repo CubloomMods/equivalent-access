@@ -10,7 +10,7 @@ Press the Codex key (default apostrophe). It opens ProjectE's Transmutation menu
 |---|---|
 | `income.json` | `baseEmcPerMinute` for everyone, `intervalTicks` between payouts (10 = twice a second; the rate is per minute, the fraction is carried so nothing is lost). Base is 0 by default. |
 | `generators.json` | The Estate: `{id, name, icon, baseCost, incomePerMinute, costGrowth}`. The next one costs `baseCost * costGrowth^owned`. |
-| `milestones.json` | `{id, stat, emc (threshold), knowledge (set id, optional), commands, message}`. `stat` is `emc`, `income`, `generators` or `earned`. Runs once per player; `%player%` is replaced in commands. |
+| `milestones.json` | `{"facts": {...}, "milestones": [...]}`. A milestone is `{id, stat, emc (threshold), requires, knowledge (set id, optional), commands, message}`: `stat` is `emc`, `income`, `generators` or `earned` (checked every 2 seconds); `requires` is a list of the same conditions shops use (see Requirements below) that may read the player's saved data through the file's `facts` (checked every 5 seconds). All conditions must hold. Runs once per player; `%player%` is replaced in commands. A path that does not exist (yet) reads as missing data. |
 | `knowledge_sets.json` | Named lists of items a Knowledge Scroll or milestone teaches (`#tag` entries allowed; items without EMC are skipped). |
 | `shops/<name>.json` | A shop tab: categories and entries, see below. |
 | `chat_filters.json` | `{"hide": ["^Learned spell: "]}`: regular expressions; any system chat line that matches is hidden on the client (messages above the hotbar are never touched). Use it for noisy lines another mod prints, e.g. a raw id after a command your shop ran. Default: nothing hidden. Invalid expressions are skipped and logged. |

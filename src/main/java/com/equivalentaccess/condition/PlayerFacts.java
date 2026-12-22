@@ -20,22 +20,33 @@ import java.util.Set;
 
 /**
  * Facts of one player, read from a single snapshot of their saved data (the same data `/data get entity` shows, including mod
- * attachments). One snapshot serves every entry of a refresh, so a shop with hundreds of requirements costs one serialisation.
+ * attachments; see SnapshotScope for when only the attachments are read). One snapshot serves every entry of a refresh, so a shop with hundreds of requirements costs one serialisation.
  */
 public final class PlayerFacts implements FactSource {
     private final ServerPlayer player;
     private final Map<String, String> paths;
+    private final SnapshotScope scope;
     private CompoundTag snapshot;
 
     public PlayerFacts(ServerPlayer player, Map<String, String> paths) {
         this.player = player;
         this.paths = paths;
+        this.scope = SnapshotScope.of(paths.values());
+    }
+
+    /** Only the mod attachments when every path lives there (much cheaper), otherwise the whole player; both give the same values for those paths. */
+    private CompoundTag takeSnapshot() {
+        if (scope == SnapshotScope.FULL) return player.saveWithoutId(new CompoundTag());
+        CompoundTag root = new CompoundTag();
+        CompoundTag attachments = player.serializeAttachments(player.registryAccess());
+        if (attachments != null) root.put(SnapshotScope.ATTACHMENTS_KEY, attachments);
+        return root;
     }
 
     private List<Tag> find(String factId) {
         String path = paths.get(factId);
         if (path == null) return List.of();
-        if (snapshot == null) snapshot = player.saveWithoutId(new CompoundTag());
+        if (snapshot == null) snapshot = takeSnapshot();
         try {
             return NbtPathArgument.NbtPath.of(path).get(snapshot);
         } catch (CommandSyntaxException ex) {

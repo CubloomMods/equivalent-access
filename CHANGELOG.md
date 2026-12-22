@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Milestones can require saved player data: `milestones.json` takes `facts` and a `requires` list (the same conditions shops use) next to the older `stat`/`emc` form. Statistics are checked every 2 seconds, saved-data conditions every 5, with one lazy snapshot per player and none once everything is reached.
+- Fact paths that all live in mod attachments are read from the attachments alone (about six times cheaper than serialising the whole player, same values).
 No version has been released yet. `mod_version` is the placeholder `0.0.0-dev` until the first release, which picks its real number.
 
 - Codex window replacing ProjectE's Transmutation screen on the client, with tabs.

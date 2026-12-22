@@ -22,7 +22,8 @@ shop/          ShopSlice, Shop (parsed shops/*.json), ShopCatalog, ShopService (
                ShopCommand (/equivalentaccess shop check), client/ShopClient + ShopPanel (one Codex tab per shop file)
 voucher/       VoucherSlice, EmcVoucherItem (five tiers, data component equivalent_access:emc)
 knowledge/     KnowledgeSlice, KnowledgeScrollItem, KnowledgeSetRepository, KnowledgeCommand
-milestone/     MilestoneSlice, MilestoneService, Milestone (thresholds on a stat -> knowledge set + commands + message, once per player)
+milestone/     MilestoneSlice, MilestoneService (statistics every 2 s, saved-data conditions every 5 s, one lazy snapshot per player per pass), MilestoneSet (milestones.json: shared facts + milestones),
+               Milestone (conditions -> knowledge set + commands + message, once per player)
 summon/        SummonSlice, SummonSigilItem, SummonService (one-time sigil, whitelist in summon.json)
 locator/       LocatorSlice, SurveyorCompassItem, LocatorService (nearest structure; locator.json: EMC cost, radius)
 ```
