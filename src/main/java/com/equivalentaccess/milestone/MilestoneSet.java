@@ -31,6 +31,11 @@ public record MilestoneSet(Map<String, String> facts, List<Milestone> milestones
         return new MilestoneSet(Map.copyOf(facts), List.copyOf(out));
     }
 
+    /** The milestones that complete the quest task with this code (several when one goal can be reached in different ways). */
+    public List<Milestone> forTask(String taskCode) {
+        return milestones.stream().filter(m -> taskCode.equalsIgnoreCase(m.task())).toList();
+    }
+
     /**
      * The milestones a player has not reached yet, limited to the kinds this pass checks: statistics are cheap and checked often, the
      * ones that read saved data less often.

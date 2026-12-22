@@ -29,6 +29,11 @@ final class MilestoneService {
 
     private MilestoneService() {}
 
+    /** The milestones as the file holds them now. */
+    static MilestoneSet current() {
+        return MILESTONES.get();
+    }
+
     static void onServerTick(MinecraftServer server) {
         int tick = server.getTickCount();
         if (tick % PASS_TICKS != 0) return;

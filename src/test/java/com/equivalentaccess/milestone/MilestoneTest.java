@@ -24,13 +24,14 @@ class MilestoneTest {
     static final class Facts implements FactSource {
         final Map<String, Double> numbers = new HashMap<>();
         final Map<String, Long> stats = new HashMap<>();
+        final Map<String, Set<String>> lists = new HashMap<>();
         int dataReads;
 
         @Override public OptionalDouble number(String id) {
             dataReads++;
             return numbers.containsKey(id) ? OptionalDouble.of(numbers.get(id)) : OptionalDouble.empty();
         }
-        @Override public Set<String> values(String id) { dataReads++; return Set.of(); }
+        @Override public Set<String> values(String id) { dataReads++; return lists.getOrDefault(id, Set.of()); }
         @Override public BigInteger stat(String stat) { return BigInteger.valueOf(stats.getOrDefault(stat, 0L)); }
         @Override public String describeStat(String stat, long value) { return stat + " " + value; }
         @Override public String describeStatBrief(String stat, long value) { return stat + " " + value; }
