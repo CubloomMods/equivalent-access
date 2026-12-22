@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## Unreleased
+No version has been released yet. `mod_version` is the placeholder `0.0.0-dev` until the first release, which picks its real number.
+
 - Codex window replacing ProjectE's Transmutation screen on the client, with tabs.
 - Estate: virtual generators, deeds, per-minute income paid every few ticks.
 - Data-driven shops (`shops/*.json`), one tab per file, with unlocks and purchase limits.

@@ -16,7 +16,7 @@ It depends only on **NeoForge** and **ProjectE (1.1.0+)**. Everything is configu
 
 ## For pack makers
 ## Releasing
-The jar is reproducible (the same sources give the same SHA-256). Set `mod_version` in `gradle.properties`, update `CHANGELOG.md`, commit, then push a tag with the same number, for example `v0.1.0`. `.github/workflows/build.yml` builds, tests, checks that the tag equals `mod_version`, and publishes a release with the jar and a `SHA256SUMS` file. A pack pins that asset by its SHA-256.
+The jar is reproducible (the same sources give the same SHA-256). Nothing has been released yet, so `mod_version` is the placeholder `0.0.0-dev`. To release, set `mod_version` to the real number in `gradle.properties`, rename the "Unreleased" changelog heading to it, commit, then push a tag with the same number, for example `v1.0.0`. `.github/workflows/build.yml` builds, tests, checks that the tag equals `mod_version`, and publishes a release with the jar and a `SHA256SUMS` file. A pack pins that asset by its SHA-256.
 
 See [docs/PACK_MAKERS.md](docs/PACK_MAKERS.md): every config file, every item, and a worked shop example.
 
