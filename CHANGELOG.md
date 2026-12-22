@@ -10,7 +10,7 @@
 - Fact paths that all live in mod attachments are read from the attachments alone (about six times cheaper than serialising the whole player, same values).
 No version has been released yet. `mod_version` is the placeholder `0.0.0-dev` until the first release, which picks its real number.
 
-- Codex window replacing ProjectE's Transmutation screen on the client, with tabs.
+- Codex window with tabs, opened by its own key. ProjectE's Transmutation Table and tablet keep ProjectE's screen.
 - Estate: virtual generators, deeds, per-minute income paid every few ticks.
 - Data-driven shops (`shops/*.json`), one tab per file, with unlocks and purchase limits.
 - Shop entries can **teach** instead of give: `commands` run as the buyer, charged only if they succeed (refunded otherwise).

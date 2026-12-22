@@ -3,7 +3,7 @@
 Equivalent Access is a small ProjectE add-on (NeoForge 1.21.1). It depends only on NeoForge and ProjectE. Everything below is plain JSON under `config/equivalent_access/`, hot-reloaded while the game runs, and every file is created with a harmless sample if missing.
 
 ## The Codex (one key, tabs)
-Press the Codex key (default apostrophe). It opens ProjectE's Transmutation menu with our window on top: tab **Transmute** (ProjectE's slots, our layout), **Estate** (generators) and one tab per shop file. ProjectE's rules and syncing are untouched.
+Press the Codex key (default apostrophe). It opens ProjectE's Transmutation menu with our window on top: tab **Transmute** (ProjectE's slots, our layout), **Estate** (generators) and one tab per shop file. ProjectE's rules and syncing are untouched. Opening a Transmutation Table or tablet shows ProjectE's own screen.
 
 ## Files
 | File | What it does |
