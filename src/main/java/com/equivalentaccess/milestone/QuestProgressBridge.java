@@ -23,6 +23,7 @@ import java.util.List;
 final class QuestProgressBridge {
     private static final String MOD = "ftbquests";
     private static final int CHECK_TICKS = 100;
+    private static final java.util.concurrent.atomic.AtomicInteger SET_UP = new java.util.concurrent.atomic.AtomicInteger();
 
     private QuestProgressBridge() {}
 
@@ -59,6 +60,8 @@ final class QuestProgressBridge {
             Class<?> checkClass = Class.forName("dev.ftb.mods.ftbquests.quest.task.CustomTask$Check", true, loader);
             Object check = Proxy.newProxyInstance(loader, new Class<?>[]{checkClass}, new Check(code));
             taskClass.getMethod("setCheck", checkClass).invoke(task, check);
+            if (SET_UP.incrementAndGet() == 1) EquivalentAccess.LOG.info("Quest progress: first progress bar set up (task {}, length {})", code, Progress.maxOf(milestones.get(0).requires()));
+            EquivalentAccess.LOG.debug("Quest progress: task {} follows milestone {}", code, milestones.get(0).id());
         } catch (ReflectiveOperationException | RuntimeException | LinkageError ex) {
             EquivalentAccess.LOG.warn("Quest progress: could not set up a custom task ({})", ex.toString());
         }
