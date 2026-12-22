@@ -13,6 +13,7 @@ Press the Codex key (default apostrophe). It opens ProjectE's Transmutation menu
 | `milestones.json` | `{id, stat, emc (threshold), knowledge (set id, optional), commands, message}`. `stat` is `emc`, `income`, `generators` or `earned`. Runs once per player; `%player%` is replaced in commands. |
 | `knowledge_sets.json` | Named lists of items a Knowledge Scroll or milestone teaches (`#tag` entries allowed; items without EMC are skipped). |
 | `shops/<name>.json` | A shop tab: categories and entries, see below. |
+| `chat_filters.json` | `{"hide": ["^Learned spell: "]}`: regular expressions; any system chat line that matches is hidden on the client (messages above the hotbar are never touched). Use it for noisy lines another mod prints, e.g. a raw id after a command your shop ran. Default: nothing hidden. Invalid expressions are skipped and logged. |
 | `summon.json`, `locator.json` | Whitelist of summonable entities for Summoning Sigils; EMC cost and radius of the Surveyor's Compass. |
 
 ## Items (give with `/give` or as quest rewards)

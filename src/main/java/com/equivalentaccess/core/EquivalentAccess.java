@@ -1,5 +1,6 @@
 package com.equivalentaccess.core;
 
+import com.equivalentaccess.chat.ChatSlice;
 import com.equivalentaccess.income.IncomeSlice;
 import com.equivalentaccess.knowledge.KnowledgeSlice;
 import com.equivalentaccess.locator.LocatorSlice;
@@ -31,7 +32,8 @@ public final class EquivalentAccess {
             new MilestoneSlice(),
             new SummonSlice(),
             new LocatorSlice(),
-            new ShopSlice());
+            new ShopSlice(),
+            new ChatSlice());
 
     public EquivalentAccess(IEventBus modBus) {
         for (FeatureSlice slice : slices) {

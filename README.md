@@ -11,6 +11,7 @@ It depends only on **NeoForge** and **ProjectE (1.1.0+)**. Everything is configu
   - **Shop tabs**: every file in `config/equivalent_access/shops/` becomes a tab that sells item stacks (including data components) for EMC, with unlock conditions, requirements read from the player's data, purchase limits, and entries that run commands (e.g. teach a skill) instead of giving an item.
 - **Items for rewards**: EMC Vouchers (five tiers, any amount), Generator Deeds, Knowledge Scrolls, one-time Summoning Sigils, Surveyor's Compasses (find the nearest structure).
 - **Milestones**: when a player's EMC, income, generators or lifetime earnings reach a threshold, grant a knowledge set, run commands, show a message. Great for completing quests automatically.
+- **Chat filter**: `chat_filters.json` hides chat lines other mods print that a pack does not want to see.
 - **Commands**: `/equivalentaccess learn <set> [players]`, `/equivalentaccess shop check <shop>`.
 
 ## For pack makers
