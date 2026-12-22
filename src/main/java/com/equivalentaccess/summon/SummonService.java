@@ -1,0 +1,41 @@
+package com.equivalentaccess.summon;
+
+import com.equivalentaccess.core.ConfigFile;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobSpawnType;
+
+import java.util.Optional;
+
+/** Validates and performs a summon. Returns an error message key on failure, empty on success. */
+final class SummonService {
+    private static final ConfigFile<SummonSettings> SETTINGS =
+            new ConfigFile<>("summon.json", SummonSettings.SAMPLE, SummonSettings::parse);
+
+    Optional<Component> summon(ServerPlayer player, ResourceLocation entityId) {
+        if (!SETTINGS.get().allowed().contains(entityId.toString())) {
+            return Optional.of(Component.translatable("message.equivalent_access.summon_not_allowed", entityId.toString()));
+        }
+        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getOptional(entityId).orElse(null);
+        if (type == null) {
+            return Optional.of(Component.translatable("message.equivalent_access.summon_unknown", entityId.toString()));
+        }
+        ServerLevel level = player.serverLevel();
+        if (level.getDifficulty() == Difficulty.PEACEFUL && !type.getCategory().isFriendly()) {
+            return Optional.of(Component.translatable("message.equivalent_access.summon_peaceful"));
+        }
+        BlockPos spot = player.blockPosition().relative(player.getDirection(), 4);
+        Entity spawned = type.spawn(level, spot, MobSpawnType.MOB_SUMMONED);
+        if (spawned == null) {
+            return Optional.of(Component.translatable("message.equivalent_access.summon_failed"));
+        }
+        return Optional.empty();
+    }
+}

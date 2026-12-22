@@ -1,0 +1,50 @@
+package com.equivalentaccess.shop;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * One shop = one tab in the Codex, defined by config/equivalent_access/shops/<name>.json:
+ * { "id": "library", "title": "Library", "icon": "mod:item", "order": 20,
+ *   "categories": [ {"id": "fire", "name": "Fire", "icon": "mod:item"} ],
+ *   "entries": [ {"id": "x", "category": "fire", "name": "Fire Ball", "note": "Elementary", "price": 15000,
+ *                 "stack": {"id": "mod:item", "count": 1, "components": {...}},
+ *                 "unlock": {"stat": "income", "value": 100}, "limit": 1} ] }
+ */
+public record Shop(String id, String title, String icon, int order, List<Category> categories, List<Entry> entries) {
+    public record Category(String id, String name, String icon) {}
+
+    public record Entry(String id, String category, String name, String note, long price, JsonObject stack,
+                        String unlockStat, long unlockValue, int limit) {}
+
+    public static Shop parse(JsonObject o) {
+        List<Category> cats = new ArrayList<>();
+        for (JsonElement e : arr(o, "categories")) {
+            JsonObject c = e.getAsJsonObject();
+            cats.add(new Category(c.get("id").getAsString(), c.get("name").getAsString(), str(c, "icon", "minecraft:book")));
+        }
+        List<Entry> entries = new ArrayList<>();
+        for (JsonElement e : arr(o, "entries")) {
+            JsonObject x = e.getAsJsonObject();
+            JsonObject unlock = x.has("unlock") ? x.getAsJsonObject("unlock") : null;
+            entries.add(new Entry(x.get("id").getAsString(), str(x, "category", ""), str(x, "name", ""), str(x, "note", ""),
+                    x.get("price").getAsLong(), x.getAsJsonObject("stack"),
+                    unlock == null ? "" : unlock.get("stat").getAsString(), unlock == null ? 0 : unlock.get("value").getAsLong(),
+                    x.has("limit") ? x.get("limit").getAsInt() : 0));
+        }
+        return new Shop(o.get("id").getAsString(), str(o, "title", o.get("id").getAsString()), str(o, "icon", "minecraft:book"),
+                o.has("order") ? o.get("order").getAsInt() : 30, cats, entries);
+    }
+
+    private static JsonArray arr(JsonObject o, String key) {
+        return o.has(key) ? o.getAsJsonArray(key) : new JsonArray();
+    }
+
+    private static String str(JsonObject o, String key, String fallback) {
+        return o.has(key) ? o.get(key).getAsString() : fallback;
+    }
+}

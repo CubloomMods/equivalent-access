@@ -1,0 +1,1 @@
+{ "parent": "minecraft:item/generated", "textures": { "layer0": "equivalent_access:item/emc_voucher_bronze" } }

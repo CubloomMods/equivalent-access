@@ -1,0 +1,38 @@
+package com.equivalentaccess.summon;
+
+import com.equivalentaccess.core.EquivalentAccess;
+import com.equivalentaccess.core.FeatureSlice;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/**
+ * Slice: one-time Summoning Sigils. equivalent_access:summon_sigil[equivalent_access:summon="mod:entity"].
+ * Entities must be on the whitelist in config/equivalent_access/summon.json.
+ */
+public final class SummonSlice implements FeatureSlice {
+    private static final DeferredRegister.DataComponents COMPONENTS =
+            DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, EquivalentAccess.MOD_ID);
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(EquivalentAccess.MOD_ID);
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>> TARGET =
+            COMPONENTS.registerComponentType("summon", b -> b.persistent(ResourceLocation.CODEC).networkSynchronized(ResourceLocation.STREAM_CODEC));
+
+    public static final DeferredHolder<Item, SummonSigilItem> SIGIL =
+            ITEMS.register("summon_sigil", () -> new SummonSigilItem(new Item.Properties().stacksTo(1)));
+
+    @Override
+    public String name() {
+        return "summon";
+    }
+
+    @Override
+    public void registerCommon(IEventBus modBus) {
+        COMPONENTS.register(modBus);
+        ITEMS.register(modBus);
+    }
+}
