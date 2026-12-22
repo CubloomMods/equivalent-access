@@ -1,11 +1,15 @@
 package com.equivalentaccess.shop;
 
+import com.equivalentaccess.shop.requirement.Requirement;
+import com.equivalentaccess.shop.requirement.Requirements;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * One shop = one tab in the Codex, defined by config/equivalent_access/shops/<name>.json:
@@ -14,12 +18,13 @@ import java.util.List;
  *   "entries": [ {"id": "x", "category": "fire", "name": "Fire Ball", "note": "Elementary", "price": 15000,
  *                 "stack": {"id": "mod:item", "count": 1, "components": {...}},
  *                 "unlock": {"stat": "income", "value": 100}, "limit": 1} ] }
+ * Optional "facts" ({"id": "<nbt path in the player's saved data>"}) and per-entry "requires" are described in requirement/Requirements.
  */
-public record Shop(String id, String title, String icon, int order, List<Category> categories, List<Entry> entries) {
+public record Shop(String id, String title, String icon, int order, Map<String, String> facts, List<Category> categories, List<Entry> entries) {
     public record Category(String id, String name, String icon) {}
 
     public record Entry(String id, String category, String name, String note, long price, JsonObject stack,
-                        String unlockStat, long unlockValue, int limit) {}
+                        List<Requirement> requires, int limit) {}
 
     public static Shop parse(JsonObject o) {
         List<Category> cats = new ArrayList<>();
@@ -27,17 +32,18 @@ public record Shop(String id, String title, String icon, int order, List<Categor
             JsonObject c = e.getAsJsonObject();
             cats.add(new Category(c.get("id").getAsString(), c.get("name").getAsString(), str(c, "icon", "minecraft:book")));
         }
+        Map<String, String> facts = new LinkedHashMap<>();
+        if (o.has("facts")) o.getAsJsonObject("facts").entrySet().forEach(f -> facts.put(f.getKey(), f.getValue().getAsString()));
         List<Entry> entries = new ArrayList<>();
         for (JsonElement e : arr(o, "entries")) {
             JsonObject x = e.getAsJsonObject();
-            JsonObject unlock = x.has("unlock") ? x.getAsJsonObject("unlock") : null;
-            entries.add(new Entry(x.get("id").getAsString(), str(x, "category", ""), str(x, "name", ""), str(x, "note", ""),
-                    x.get("price").getAsLong(), x.getAsJsonObject("stack"),
-                    unlock == null ? "" : unlock.get("stat").getAsString(), unlock == null ? 0 : unlock.get("value").getAsLong(),
+            String id = x.get("id").getAsString();
+            entries.add(new Entry(id, str(x, "category", ""), str(x, "name", ""), str(x, "note", ""),
+                    x.get("price").getAsLong(), x.getAsJsonObject("stack"), Requirements.parse(id, x, facts),
                     x.has("limit") ? x.get("limit").getAsInt() : 0));
         }
         return new Shop(o.get("id").getAsString(), str(o, "title", o.get("id").getAsString()), str(o, "icon", "minecraft:book"),
-                o.has("order") ? o.get("order").getAsInt() : 30, cats, entries);
+                o.has("order") ? o.get("order").getAsInt() : 30, Map.copyOf(facts), cats, entries);
     }
 
     private static JsonArray arr(JsonObject o, String key) {

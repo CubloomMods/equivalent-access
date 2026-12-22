@@ -1,0 +1,128 @@
+package com.equivalentaccess.shop.requirement;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import org.junit.jupiter.api.Test;
+
+import java.math.BigInteger;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.OptionalDouble;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class RequirementsTest {
+    /** A player whose data is whatever the test says. */
+    static final class FakeFacts implements FactSource {
+        final Map<String, Double> numbers = new HashMap<>();
+        final Map<String, Set<String>> lists = new HashMap<>();
+        final Map<String, Long> stats = new HashMap<>();
+
+        @Override public OptionalDouble number(String id) {
+            return numbers.containsKey(id) ? OptionalDouble.of(numbers.get(id)) : OptionalDouble.empty();
+        }
+        @Override public Set<String> values(String id) { return lists.getOrDefault(id, Set.of()); }
+        @Override public BigInteger stat(String stat) { return BigInteger.valueOf(stats.getOrDefault(stat, 0L)); }
+        @Override public String describeStat(String stat, long value) { return value + " " + stat; }
+    }
+
+    static JsonObject json(String text) {
+        return JsonParser.parseString(text).getAsJsonObject();
+    }
+
+    static final Map<String, String> FACTS = Map.of("water", "a.b.water", "spells", "a.b.spells");
+
+    static List<Requirement> parse(String entry) {
+        return Requirements.parse("test_entry", json(entry), FACTS);
+    }
+
+    @Test
+    void anEntryWithoutConditionsIsAlwaysAvailable() {
+        assertEquals("", Requirements.firstUnmet(parse("{}"), new FakeFacts()));
+    }
+
+    @Test
+    void theOlderUnlockFieldStillMeansAStatRequirement() {
+        var reqs = parse("{\"unlock\": {\"stat\": \"income\", \"value\": 100}}");
+        FakeFacts facts = new FakeFacts();
+        facts.stats.put("income", 99L);
+        assertEquals("Reach 100 income to unlock", Requirements.firstUnmet(reqs, facts));
+        facts.stats.put("income", 100L);
+        assertEquals("", Requirements.firstUnmet(reqs, facts));
+    }
+
+    @Test
+    void aNumericFactMustReachItsMinimum() {
+        var reqs = parse("{\"requires\": [{\"fact\": \"water\", \"min\": 25, \"label\": \"Water proficiency\"}]}");
+        FakeFacts facts = new FakeFacts();
+        facts.numbers.put("water", 12.4);
+        assertEquals("Needs Water proficiency 25 (you have 12.4)", Requirements.firstUnmet(reqs, facts));
+        facts.numbers.put("water", 25.0);
+        assertEquals("", Requirements.firstUnmet(reqs, facts), "exactly the minimum is enough");
+    }
+
+    @Test
+    void missingDataCountsAsZeroNotAsAnError() {
+        var reqs = parse("{\"requires\": [{\"fact\": \"water\", \"min\": 25, \"label\": \"Water\"}]}");
+        assertEquals("Needs Water 25 (you have 0)", Requirements.firstUnmet(reqs, new FakeFacts()));
+    }
+
+    @Test
+    void knownRequiresEnoughOfTheListedValues() {
+        var reqs = parse("{\"requires\": [{\"known\": \"spells\", \"count\": 2, \"of\": [\"a:x\", \"a:y\", \"a:z\"], \"label\": \"Elementary Water spells\"}]}");
+        FakeFacts facts = new FakeFacts();
+        assertEquals("Needs 2 Elementary Water spells (you know 0)", Requirements.firstUnmet(reqs, facts));
+        facts.lists.put("spells", Set.of("a:x", "other:thing"));
+        assertEquals("Needs 2 Elementary Water spells (you know 1)", Requirements.firstUnmet(reqs, facts), "values outside the list do not count");
+        facts.lists.put("spells", Set.of("a:x", "a:z"));
+        assertEquals("", Requirements.firstUnmet(reqs, facts));
+    }
+
+    @Test
+    void knownNeverDemandsMoreThanExists() {
+        var reqs = parse("{\"requires\": [{\"known\": \"spells\", \"count\": 2, \"of\": [\"a:only\"], \"label\": \"spells\"}]}");
+        FakeFacts facts = new FakeFacts();
+        assertFalse(Requirements.firstUnmet(reqs, facts).isEmpty());
+        facts.lists.put("spells", Set.of("a:only"));
+        assertEquals("", Requirements.firstUnmet(reqs, facts), "a school with one spell per rank needs just that one");
+    }
+
+    @Test
+    void knownWithNothingToKnowIsAlwaysMet() {
+        assertEquals("", Requirements.firstUnmet(parse("{\"requires\": [{\"known\": \"spells\", \"count\": 2, \"of\": [], \"label\": \"x\"}]}"), new FakeFacts()));
+    }
+
+    @Test
+    void theFirstUnmetRequirementIsReported() {
+        var reqs = parse("{\"requires\": [{\"fact\": \"water\", \"min\": 25, \"label\": \"Water\"}, {\"stat\": \"income\", \"min\": 100}]}");
+        FakeFacts facts = new FakeFacts();
+        facts.numbers.put("water", 30.0);
+        assertEquals("Reach 100 income to unlock", Requirements.firstUnmet(reqs, facts));
+        facts.numbers.put("water", 3.0);
+        assertTrue(Requirements.firstUnmet(reqs, facts).startsWith("Needs Water 25"));
+    }
+
+    @Test
+    void anUndeclaredFactIsRejectedAtLoadTimeAndNamesTheEntry() {
+        var error = assertThrows(IllegalArgumentException.class,
+                () -> parse("{\"requires\": [{\"fact\": \"ghost\", \"min\": 1}]}"));
+        assertTrue(error.getMessage().contains("test_entry") && error.getMessage().contains("ghost"));
+    }
+
+    @Test
+    void aRequirementWithoutAKindIsRejected() {
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"requires\": [{\"min\": 5}]}"));
+    }
+
+    @Test
+    void numbersShowWholeValuesWithoutDecimals() {
+        assertEquals("25", Numbers.plain(25.0));
+        assertEquals("0.3", Numbers.plain(0.25));
+        assertEquals("38.3", Numbers.plain(38.27));
+    }
+}
