@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0
 
 ### Added
 - Codex: a window with tabs over ProjectE's Transmutation menu, opened by its own key (default apostrophe). The Transmutation Table and tablet keep ProjectE's screen.

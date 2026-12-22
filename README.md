@@ -15,10 +15,12 @@ It depends only on **NeoForge** and **ProjectE (1.1.0+)**. Everything is configu
 - **Commands**: `/equivalentaccess learn <set> [players]`, `/equivalentaccess shop check <shop>`.
 
 ## For pack makers
-## Releasing
-The jar is reproducible (the same sources give the same SHA-256). Nothing has been released yet, so `mod_version` is the placeholder `0.0.0-dev`. To release, set `mod_version` to the real number in `gradle.properties`, rename the "Unreleased" changelog heading to it, commit, then push a tag with the same number, for example `v1.0.0`. `.github/workflows/build.yml` builds, tests, checks that the tag equals `mod_version`, and publishes a release with the jar and a `SHA256SUMS` file. A pack pins that asset by its SHA-256.
-
 See [docs/PACK_MAKERS.md](docs/PACK_MAKERS.md): every config file, every item, and a worked shop example.
+
+## Releasing
+The jar is reproducible (the same sources give the same SHA-256). To release, set the number in `gradle.properties` and add a `## X.Y.Z` section to the changelog, merge that into `main`, then tag the merged commit `vX.Y.Z` and push the tag. `.github/workflows/build.yml` builds, tests, checks that the tag equals `mod_version`, and publishes a release with the jar, a `SHA256SUMS` file and that changelog section as the release notes. A pack pins that asset by its SHA-256.
+
+Each changelog section groups its bullets under `### Added`, `### Changed`, `### Fixed` or `### Removed`, using only the headings that have entries.
 
 ## For developers
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). In short: vertical slices, each implementing `FeatureSlice`, composed by `EquivalentAccess`. The Codex window is a `CodexScreen` that hosts `CodexPanel`s registered by the slices.
