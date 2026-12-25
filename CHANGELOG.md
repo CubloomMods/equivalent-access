@@ -12,6 +12,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - Gold, silver and copper coins with icons.
 - Favourite items, search by mod and prices on hover.
 - Locks against selling: one single item when it does not stack, otherwise every one of its kind.
+- Potions, tipped arrows and enchanted books sell as glass bottle, arrow and book.
 - A confirmation before selling a filled, damaged, enchanted or renamed item.
 - Coin and page-turn sounds, with a client setting.
 - A fantasy library look that a resource pack can replace.

@@ -5,6 +5,7 @@ import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.account.Account;
 import com.equivalentaccess.features.account.Accounts;
 import com.equivalentaccess.features.codex.domain.Room;
+import com.equivalentaccess.features.trade.domain.SoldAs;
 import com.equivalentaccess.features.trade.domain.TradeStack;
 import com.equivalentaccess.features.trade.usecases.BuyParams;
 import com.equivalentaccess.features.trade.usecases.BuyResult;
@@ -138,7 +139,9 @@ final class CodexTrading {
         if (stack.isEmpty()) return;
         if (stack.getMaxStackSize() > 1) {
             accounts.of(player)
-                    .toggleLock(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+                    .toggleLock(
+                            SoldAs.itemId(
+                                    BuiltInRegistries.ITEM.getKey(stack.getItem()).toString()));
             sendMarks(player);
             return;
         }

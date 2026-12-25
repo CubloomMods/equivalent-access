@@ -1,5 +1,6 @@
 package com.equivalentaccess.features.codex.integration;
 
+import com.equivalentaccess.features.trade.domain.SoldAs;
 import com.equivalentaccess.features.trade.domain.TradeStack;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,7 +30,7 @@ public final class ItemTradeStacks {
                 .getItems()
                 .forEach(inside -> contents.add(of(inside)));
         return new TradeStack(
-                BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(),
+                SoldAs.itemId(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString()),
                 stack.getCount(),
                 wears ? stack.getMaxDamage() - stack.getDamageValue() : 0,
                 wears ? stack.getMaxDamage() : 0,
