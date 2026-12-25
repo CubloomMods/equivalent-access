@@ -34,7 +34,8 @@ public final class ItemTradeStacks {
                 wears ? stack.getMaxDamage() - stack.getDamageValue() : 0,
                 wears ? stack.getMaxDamage() : 0,
                 altered(stack),
-                contents);
+                contents,
+                stack.has(DataComponents.INTANGIBLE_PROJECTILE));
     }
 
     /** True when the stack differs from a new one in more than wear and contents. */
