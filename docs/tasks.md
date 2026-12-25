@@ -5,7 +5,7 @@ Every task of Equivalent Access, its status and its pull requests. An ID is neve
 | Task | What | Status | Pull requests |
 | --- | --- | --- | --- |
 | [0001](tasks/0001.md) | Adopt the shared standards and refactor | In review | #4 |
-| [0002](tasks/0002.md) | Trade items in our own Codex | In review | #13 |
+| [0002](tasks/0002.md) | Trade items in our own Codex | Done | #13 |
 | [0003](tasks/0003.md) | Value every survival-obtainable vanilla item | Planned | |
 | [0004](tasks/0004.md) | Open the Codex by table, tablet or key | Planned | |
 | [0005](tasks/0005.md) | Run without ProjectE | Dropped | |
