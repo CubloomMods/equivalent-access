@@ -55,7 +55,7 @@
   "screen.equivalent_access.ledger.balance": "Balance: %s",
   "screen.equivalent_access.ledger.rate": "Income: %s/min",
   "screen.equivalent_access.ledger.earned": "Earned in total: %s",
-  "screen.equivalent_access.ledger.row": "x%s   +%s/min each",
+  "screen.equivalent_access.ledger.row": "x%s  +%s/min",
   "screen.equivalent_access.ledger.page": "Page %s / %s",
   "key.equivalent_access.open_codex": "Open Codex",
   "tab.equivalent_access.collection": "Collection",

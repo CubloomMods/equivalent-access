@@ -24,7 +24,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** A shop tab: categories on the left, the selected category's entries on the right. */
+/** A shop tab: categories across the top, the selected category's entries below. */
 final class ShopPanel implements CodexPanel {
     private final String shopId;
     private Optional<ShopStatePayload> state = Optional.empty();
@@ -85,17 +85,13 @@ final class ShopPanel implements CodexPanel {
         int by = host.top() + rowY(ShopConstants.ROWS_PER_PAGE) + 4;
         host.add(
                                 Button.builder(Component.literal("<"), b -> turn(-1))
-                                        .bounds(host.left() + ShopConstants.ENTRY_X, by, 22, 16)
+                                        .bounds(host.left() + ShopConstants.MARGIN, by, 22, 16)
                                         .build())
                         .active =
                 page > 0;
         host.add(
                                 Button.builder(Component.literal(">"), b -> turn(1))
-                                        .bounds(
-                                                host.left() + ShopConstants.ENTRY_X + 26,
-                                                by,
-                                                22,
-                                                16)
+                                        .bounds(host.left() + ShopConstants.MARGIN + 26, by, 22, 16)
                                         .build())
                         .active =
                 page < pageCount() - 1;
@@ -105,13 +101,12 @@ final class ShopPanel implements CodexPanel {
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         if (state.isEmpty() || host.isEmpty() || button != 0) return false;
-        int ox = host.get().left();
-        int oy = host.get().top();
         List<ShopCategoryPayload> categories = state.get().categories();
         for (int i = 0; i < categories.size(); i++) {
-            int y = oy + ShopConstants.TOP_Y + i * ShopConstants.CATEGORY_HEIGHT;
-            if (mx >= ox + ShopConstants.CATEGORY_X
-                    && mx < ox + ShopConstants.CATEGORY_X + ShopConstants.CATEGORY_WIDTH
+            int x = categoryLeft(host.get(), i, categories.size());
+            int y = host.get().top() + ShopConstants.CATEGORY_Y;
+            if (mx >= x
+                    && mx < x + categoryWidth(host.get(), categories.size())
                     && my >= y
                     && my < y + ShopConstants.CATEGORY_HEIGHT) {
                 category = Optional.of(categories.get(i).id());
@@ -123,39 +118,48 @@ final class ShopPanel implements CodexPanel {
         return false;
     }
 
+    private static int categoryWidth(CodexHost host, int count) {
+        return (host.width() - 2 * ShopConstants.MARGIN) / Math.max(1, count);
+    }
+
+    private static int categoryLeft(CodexHost host, int index, int count) {
+        return host.left() + ShopConstants.MARGIN + index * categoryWidth(host, count);
+    }
+
     /** Draws the header, the categories, the rows and the tooltip of the row under the mouse. */
     @Override
     public void render(CodexHost host, GuiGraphics g, int mx, int my, float pt) {
         int ox = host.left();
         int oy = host.top();
         Component title = Component.literal(state.map(ShopStatePayload::title).orElse("..."));
-        g.drawString(host.font(), title, ox + 10, oy + 8, host.theme().title(), false);
+        g.drawString(
+                host.font(), title, ox + ShopConstants.MARGIN, oy + 6, host.theme().title(), false);
         Component balance = CoinLabels.component(host.balance());
         g.drawString(
                 host.font(),
                 balance,
-                ox + host.width() - 10 - host.font().width(balance),
-                oy + 8,
+                ox + host.width() - ShopConstants.MARGIN - host.font().width(balance),
+                oy + 6,
                 host.theme().balance(),
                 false);
         if (state.isEmpty()) {
-            g.drawString(host.font(), "Opening...", ox + 10, oy + 30, host.theme().muted(), false);
+            g.drawString(
+                    host.font(),
+                    "Opening...",
+                    ox + ShopConstants.MARGIN,
+                    oy + 30,
+                    host.theme().muted(),
+                    false);
             return;
         }
         drawCategories(host, g, state.get().categories());
-        g.fill(
-                ox + ShopConstants.ENTRY_X - 4,
-                oy + ShopConstants.TOP_Y,
-                ox + ShopConstants.ENTRY_X - 3,
-                oy + rowY(ShopConstants.ROWS_PER_PAGE),
-                host.theme().line());
         Optional<ShopEntryPayload> hovered = Optional.empty();
         List<ShopEntryPayload> rows = visible();
         for (int i = 0; i < rows.size(); i++) {
             int y = oy + rowY(i);
             drawRow(host, g, rows.get(i), y);
-            if (mx >= ox + ShopConstants.ENTRY_X
-                    && mx < ox + ShopConstants.ENTRY_X + 90
+            if (mx >= ox + ShopConstants.MARGIN
+                    && mx < ox + host.width() - ShopConstants.MARGIN - ShopConstants.BUTTON_WIDTH
                     && my >= y
                     && my < y + ShopConstants.ROW_HEIGHT) {
                 hovered = Optional.of(rows.get(i));
@@ -164,7 +168,7 @@ final class ShopPanel implements CodexPanel {
         g.drawString(
                 host.font(),
                 Component.literal("Page " + (page + 1) + " / " + pageCount()),
-                ox + ShopConstants.ENTRY_X + 56,
+                ox + ShopConstants.MARGIN + 56,
                 oy + rowY(ShopConstants.ROWS_PER_PAGE) + 8,
                 host.theme().muted(),
                 false);
@@ -173,21 +177,21 @@ final class ShopPanel implements CodexPanel {
 
     private void drawCategories(
             CodexHost host, GuiGraphics g, List<ShopCategoryPayload> categories) {
-        int x = host.left() + ShopConstants.CATEGORY_X;
+        int width = categoryWidth(host, categories.size());
+        int y = host.top() + ShopConstants.CATEGORY_Y;
         for (int i = 0; i < categories.size(); i++) {
             ShopCategoryPayload c = categories.get(i);
-            int y = host.top() + ShopConstants.TOP_Y + i * ShopConstants.CATEGORY_HEIGHT;
+            int x = categoryLeft(host, i, categories.size());
             boolean selected = category.filter(c.id()::equals).isPresent();
             if (selected) {
                 g.fill(
-                        x - 2,
+                        x,
                         y,
-                        x + ShopConstants.CATEGORY_WIDTH,
-                        y + ShopConstants.CATEGORY_HEIGHT - 1,
+                        x + width - 1,
+                        y + ShopConstants.CATEGORY_HEIGHT,
                         host.theme().selection());
             }
-            String name =
-                    host.font().plainSubstrByWidth(c.name(), ShopConstants.CATEGORY_WIDTH - 4);
+            String name = host.font().plainSubstrByWidth(c.name(), width - 4);
             g.drawString(
                     host.font(),
                     name,
@@ -199,10 +203,15 @@ final class ShopPanel implements CodexPanel {
     }
 
     private static void drawRow(CodexHost host, GuiGraphics g, ShopEntryPayload e, int y) {
-        int x = host.left() + ShopConstants.ENTRY_X;
+        int x = host.left() + ShopConstants.MARGIN;
         RowStatus status = statusOf(e);
         boolean dim = status.tone() == Enums.RowTone.LOCKED;
-        int textWidth = host.width() - ShopConstants.ENTRY_X - 20 - 84; // room left of the button
+        int textWidth =
+                host.width()
+                        - 2 * ShopConstants.MARGIN
+                        - 20
+                        - ShopConstants.BUTTON_WIDTH
+                        - 3; // room left of the button
         g.renderItem(e.stack(), x, y + 6);
         String name = e.name().orElseGet(() -> e.stack().getHoverName().getString());
         g.drawString(
@@ -245,9 +254,12 @@ final class ShopPanel implements CodexPanel {
                                                 PacketDistributor.sendToServer(
                                                         new ShopBuyPayload(shopId, e.id())))
                                 .bounds(
-                                        host.left() + host.width() - 76,
+                                        host.left()
+                                                + host.width()
+                                                - ShopConstants.MARGIN
+                                                - ShopConstants.BUTTON_WIDTH,
                                         host.top() + rowY(index) + 3,
-                                        66,
+                                        ShopConstants.BUTTON_WIDTH,
                                         20)
                                 .build());
         if (e.lock().isPresent() && !e.owned()) {

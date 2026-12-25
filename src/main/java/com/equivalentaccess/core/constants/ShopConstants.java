@@ -12,25 +12,25 @@ public final class ShopConstants {
     public static final double PRICE_NOISE = 1e-9;
 
     /** Height of one entry row, in pixels. */
-    public static final int ROW_HEIGHT = 28;
+    public static final int ROW_HEIGHT = 26;
 
     /** Entry rows on one page. */
     public static final int ROWS_PER_PAGE = 6;
 
-    /** Pixels from the top of the window to the first row. */
-    public static final int TOP_Y = 26;
+    /** Pixels from the top of the window to the row of categories. */
+    public static final int CATEGORY_Y = 18;
 
-    /** Left edge of the category list. */
-    public static final int CATEGORY_X = 10;
+    /** Height of the row of categories. */
+    public static final int CATEGORY_HEIGHT = 14;
 
-    /** Width of the category list. */
-    public static final int CATEGORY_WIDTH = 64;
+    /** Pixels from the top of the window to the first entry. */
+    public static final int TOP_Y = 35;
 
-    /** Height of one category. */
-    public static final int CATEGORY_HEIGHT = 15;
+    /** Space left and right of the content. */
+    public static final int MARGIN = 9;
 
-    /** Left edge of the entries. */
-    public static final int ENTRY_X = 80;
+    /** Width of a row's buy button. */
+    public static final int BUTTON_WIDTH = 64;
 
     /** How many stack texts stay parsed; far more than a pack's shops hold. */
     public static final int PARSED_STACKS = 4_096;

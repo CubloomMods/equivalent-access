@@ -73,16 +73,16 @@ final class EstatePanel implements CodexPanel {
                                                     PacketDistributor.sendToServer(
                                                             new LedgerBuyPayload(row.id())))
                                     .bounds(
-                                            host.left() + host.width() - 96,
+                                            host.left() + host.width() - 73,
                                             host.top() + rowY(i) + 2,
-                                            86,
+                                            64,
                                             18)
                                     .build());
             buy.active = host.balance() >= row.cost();
             buyButtons.add(buy);
             buyCosts.add(row.cost());
         }
-        int by = host.top() + rowY(IncomeConstants.ROWS_PER_PAGE) + 6;
+        int by = host.top() + rowY(IncomeConstants.ROWS_PER_PAGE) + 2;
         host.add(
                                 Button.builder(Component.literal("<"), b -> turn(-1))
                                         .bounds(host.left() + 10, by, 24, 18)
@@ -105,8 +105,8 @@ final class EstatePanel implements CodexPanel {
         g.drawString(
                 host.font(),
                 Component.translatable("screen.equivalent_access.ledger"),
-                ox + 10,
-                oy + 8,
+                ox + 9,
+                oy + 6,
                 host.theme().title(),
                 false);
         if (state.isEmpty()) {
@@ -125,8 +125,8 @@ final class EstatePanel implements CodexPanel {
                 Component.translatable(
                         "screen.equivalent_access.ledger.balance",
                         CoinLabels.component(host.balance())),
-                ox + 10,
-                oy + 22,
+                ox + 9,
+                oy + 19,
                 host.theme().balance(),
                 false);
         g.drawString(
@@ -134,21 +134,15 @@ final class EstatePanel implements CodexPanel {
                 Component.translatable(
                         "screen.equivalent_access.ledger.rate",
                         CoinLabels.component(current.ratePerMinute())),
-                ox + 10,
-                oy + 34,
+                ox + 9,
+                oy + 30,
                 host.theme().text(),
                 false);
         Component earned =
                 Component.translatable(
                         "screen.equivalent_access.ledger.earned",
                         CoinLabels.component(current.earned()));
-        g.drawString(
-                host.font(),
-                earned,
-                ox + host.width() - 10 - host.font().width(earned),
-                oy + 34,
-                host.theme().muted(),
-                false);
+        g.drawString(host.font(), earned, ox + 9, oy + 41, host.theme().muted(), false);
 
         List<LedgerRow> rows = visibleRows();
         for (int i = 0; i < rows.size(); i++) drawRow(host, g, rows.get(i), oy + rowY(i));
@@ -157,22 +151,22 @@ final class EstatePanel implements CodexPanel {
                 Component.translatable(
                         "screen.equivalent_access.ledger.page", page + 1, pageCount()),
                 ox + 70,
-                oy + rowY(IncomeConstants.ROWS_PER_PAGE) + 11,
+                oy + rowY(IncomeConstants.ROWS_PER_PAGE) + 7,
                 host.theme().muted(),
                 false);
     }
 
     private static void drawRow(CodexHost host, GuiGraphics g, LedgerRow row, int y) {
         int ox = host.left();
-        Icons.of(row.icon()).ifPresent(icon -> g.renderItem(icon, ox + 10, y + 3));
-        g.drawString(host.font(), row.name(), ox + 32, y + 2, host.theme().text(), false);
+        Icons.of(row.icon()).ifPresent(icon -> g.renderItem(icon, ox + 9, y + 3));
+        g.drawString(host.font(), row.name(), ox + 28, y + 2, host.theme().text(), false);
         g.drawString(
                 host.font(),
                 Component.translatable(
                         "screen.equivalent_access.ledger.row",
                         row.owned(),
                         CoinLabels.component(row.income())),
-                ox + 32,
+                ox + 28,
                 y + 13,
                 host.theme().muted(),
                 false);
