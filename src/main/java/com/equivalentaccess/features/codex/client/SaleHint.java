@@ -24,8 +24,7 @@ final class SaleHint {
                 || whole.learns().stream().anyMatch(locked)) {
             return List.of(
                     Component.translatable("screen.equivalent_access.locked")
-                            .withStyle(ChatFormatting.GOLD),
-                    hint("screen.equivalent_access.hint_unlock"));
+                            .withStyle(ChatFormatting.GOLD));
         }
         SaleQuote one = appraiser.appraise(ItemTradeStacks.of(stack.copyWithCount(1)));
         List<Component> lines = new ArrayList<>();
@@ -49,11 +48,6 @@ final class SaleHint {
                                     CoinLabels.component(whole.total()))
                             .withStyle(ChatFormatting.GRAY));
         }
-        lines.add(hint("screen.equivalent_access.hint_lock"));
         return lines;
-    }
-
-    private static Component hint(String key) {
-        return Component.translatable(key).withStyle(ChatFormatting.DARK_GRAY);
     }
 }

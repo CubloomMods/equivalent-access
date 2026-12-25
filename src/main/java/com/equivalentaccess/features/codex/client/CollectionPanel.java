@@ -15,7 +15,7 @@ import com.equivalentaccess.shared.platform.CoinLabels;
 import com.equivalentaccess.shared.platform.ModIds;
 import java.util.List;
 import java.util.OptionalInt;
-import net.minecraft.ChatFormatting;
+import java.util.stream.Stream;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -201,6 +201,7 @@ final class CollectionPanel implements CodexPanel {
         int right = ox + host.width() - CodexConstants.GRID_X;
         g.drawString(
                 host.font(), screen.getTitle(), ox + CodexConstants.GRID_X, oy + 6, theme.title());
+        boolean help = helpMark(host, g, mx, my);
         Component balance = CoinLabels.component(host.balance());
         g.drawString(
                 host.font(), balance, right - host.font().width(balance), oy + 6, theme.balance());
@@ -209,6 +210,7 @@ final class CollectionPanel implements CodexPanel {
         scrollbar(host, g);
         if (shown.isEmpty()) emptyMessage(host, g);
         codex.notice().ifPresent(notice -> notice(host, g, notice));
+        if (help) shortcuts(host, g, mx, my);
         OptionalInt hovered = entryAt(mx, my);
         if (hovered.isPresent()) {
             CatalogEntry entry = shown.get(hovered.getAsInt());
@@ -236,6 +238,25 @@ final class CollectionPanel implements CodexPanel {
         strip(g, left - 3, y - 2, right + 2, y + 10, host.theme().selection(), host.theme().good());
         g.drawString(host.font(), amount, left, y, host.theme().good());
         g.pose().popPose();
+    }
+
+    /** Draws the question mark beside the title and says whether the mouse is on it. */
+    private boolean helpMark(CodexHost host, GuiGraphics g, int mx, int my) {
+        int x = host.left() + CodexConstants.GRID_X + host.font().width(screen.getTitle()) + 5;
+        int y = host.top() + 6;
+        boolean over = mx >= x - 2 && mx < x + 8 && my >= y - 2 && my < y + 10;
+        g.drawString(
+                host.font(), "?", x, y, over ? host.theme().title() : host.theme().muted(), false);
+        return over;
+    }
+
+    private static void shortcuts(CodexHost host, GuiGraphics g, int mx, int my) {
+        List<Component> lines =
+                Stream.of("buy", "stack", "sell", "one", "favourite", "lock", "search")
+                        .<Component>map(key ->
+                                Component.translatable("screen.equivalent_access.help_" + key))
+                        .toList();
+        g.renderComponentTooltip(host.font(), lines, mx, my);
     }
 
     /** Says why the grid is empty. */
@@ -342,9 +363,7 @@ final class CollectionPanel implements CodexPanel {
                                 CoinLabels.component(entry.sell())),
                         Component.translatable(
                                 "screen.equivalent_access.can_buy",
-                                CatalogView.affordable(host.balance(), entry.buy())),
-                        Component.translatable("screen.equivalent_access.hint_favourite")
-                                .withStyle(ChatFormatting.DARK_GRAY)),
+                                CatalogView.affordable(host.balance(), entry.buy()))),
                 mx,
                 my);
     }
