@@ -60,7 +60,7 @@ public final class CodexConstants {
     public static final int SELL_Y = 19;
 
     /** Top of the line that says why a trade failed, inside the window. */
-    public static final int NOTICE_Y = 106;
+    public static final int NOTICE_Y = 110;
 
     /** Client ticks that line stays. */
     public static final int NOTICE_TICKS = 80;

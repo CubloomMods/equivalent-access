@@ -212,6 +212,13 @@ final class CollectionPanel implements CodexPanel {
         }
     }
 
+    /** A solid box with a thin edge, for words that float over the page. */
+    private static void strip(
+            GuiGraphics g, int left, int top, int right, int bottom, int fill, int edge) {
+        g.fill(left, top, right, bottom, edge);
+        g.fill(left + 1, top + 1, right - 1, bottom - 1, fill);
+    }
+
     /** The amount of the last sales, rising under the balance. */
     private void saleFloat(CodexHost host, GuiGraphics g, int right, int top) {
         if (!codex.sale().showing()) return;
@@ -219,12 +226,10 @@ final class CollectionPanel implements CodexPanel {
                 Component.literal("+").append(CoinLabels.component(codex.sale().amount()));
         g.pose().pushPose();
         g.pose().translate(0, 0, 300);
-        g.drawString(
-                host.font(),
-                amount,
-                right - host.font().width(amount),
-                top + 24 - codex.sale().rise(),
-                host.theme().good());
+        int left = right - host.font().width(amount);
+        int y = top + 24 - codex.sale().rise();
+        strip(g, left - 3, y - 2, right + 2, y + 10, host.theme().selection(), host.theme().good());
+        g.drawString(host.font(), amount, left, y, host.theme().good());
         g.pose().popPose();
     }
 
@@ -252,10 +257,11 @@ final class CollectionPanel implements CodexPanel {
         int y = host.top() + CodexConstants.NOTICE_Y;
         g.pose().pushPose();
         g.pose().translate(0, 0, 300);
-        g.blitSprite(ModIds.id("codex/panel"), x, y, width, Math.max(22, lines.size() * 10 + 12));
+        int bottom = y + lines.size() * 10 + 8;
+        strip(g, x, y, x + width, bottom, host.theme().selection(), host.theme().bad());
         for (int i = 0; i < lines.size(); i++) {
             g.drawCenteredString(
-                    host.font(), lines.get(i), x + width / 2, y + 7 + i * 10, host.theme().bad());
+                    host.font(), lines.get(i), x + width / 2, y + 5 + i * 10, host.theme().bad());
         }
         g.pose().popPose();
     }
@@ -293,7 +299,8 @@ final class CollectionPanel implements CodexPanel {
         g.pose().pushPose();
         g.pose().translate(0, 0, 200);
         if (CatalogView.affordable(host.balance(), entry.buy()) == 0) {
-            g.blitSprite(ModIds.id("codex/dim"), x + 1, y + 1, 16, 16);
+            // a fill blends with the icon under it, which a sprite drawn here would cover
+            g.fill(x + 1, y + 1, x + 17, y + 17, host.theme().tooDear());
         }
         if (codex.isFavourite(entry.itemId())) {
             g.blitSprite(ModIds.id("codex/star"), x + 10, y + 1, 7, 7);
