@@ -1,5 +1,6 @@
 package com.equivalentaccess.features.value;
 
+import com.equivalentaccess.core.constants.ModConstants;
 import com.equivalentaccess.core.constants.ValueConstants;
 import com.google.gson.JsonObject;
 
@@ -11,7 +12,9 @@ public record EconomyModel(int buyPercent, int sellPercent) {
                 new EconomyModel(
                         percent(root, "buyPercent", ValueConstants.DEFAULT_BUY_PERCENT),
                         percent(root, "sellPercent", ValueConstants.DEFAULT_SELL_PERCENT));
-        model.toEntity(); // rejects a wrong pair here, where a failed read keeps the last good one
+        if (model.toEntity().sellsAboveBuying()) { // toEntity rejects a wrong number here
+            ModConstants.LOG.warn("economy.json sells above buying: trading back and forth earns");
+        }
         return model;
     }
 
@@ -24,7 +27,7 @@ public record EconomyModel(int buyPercent, int sellPercent) {
         return percent;
     }
 
-    /** The settings the file defines; a pair that would make money is rejected. */
+    /** The settings the file defines; a number out of range is rejected. */
     public EconomySettings toEntity() {
         return new EconomySettings(buyPercent, sellPercent);
     }

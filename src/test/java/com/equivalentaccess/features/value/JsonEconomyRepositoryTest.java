@@ -61,7 +61,7 @@ class JsonEconomyRepositoryTest {
         void readAfterAWrongChangeKeepsTheLastGoodValue() {
             write("{\"buyPercent\":90,\"sellPercent\":40}");
             assertEquals(new EconomySettings(90, 40), repository.get());
-            write("{\"buyPercent\":10,\"sellPercent\":40}");
+            write("{\"buyPercent\":0,\"sellPercent\":40}");
             assertEquals(new EconomySettings(90, 40), repository.get());
         }
     }

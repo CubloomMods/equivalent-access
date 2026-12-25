@@ -5,7 +5,8 @@ import java.math.BigInteger;
 /**
  * Turns item values into prices in whole copper. Every price rounds up, for one item, so that
  * buying many and selling them one by one never pays more than it cost while selling is no dearer
- * than buying. Results too large for a long stay at {@link Long#MAX_VALUE}.
+ * than buying (a pack may choose otherwise). Results too large for a long stay at {@link
+ * Long#MAX_VALUE}.
  */
 public final class Pricing {
     private static final BigInteger HUNDRED = BigInteger.valueOf(100);

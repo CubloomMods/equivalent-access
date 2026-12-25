@@ -17,14 +17,26 @@ class EconomySettingsTest {
         }
 
         @Test
-        void constructorWithSellAboveBuyThrows() {
-            assertThrows(IllegalArgumentException.class, () -> new EconomySettings(50, 51));
+        void constructorWithSellAboveBuyKeepsBoth() {
+            assertEquals(51, new EconomySettings(50, 51).sellPercent());
         }
 
         @Test
         void constructorWithNothingToPayThrows() {
             assertThrows(IllegalArgumentException.class, () -> new EconomySettings(0, 0));
             assertThrows(IllegalArgumentException.class, () -> new EconomySettings(100, -1));
+        }
+    }
+
+    @Nested
+    @DisplayName("Method sellsAboveBuying() behaves correctly")
+    class SellsAboveBuying {
+        @Test
+        void sellsAboveBuyingIsTrueOnlyAboveTheBuyPercentage() {
+            org.junit.jupiter.api.Assertions.assertTrue(
+                    new EconomySettings(50, 51).sellsAboveBuying());
+            org.junit.jupiter.api.Assertions.assertFalse(
+                    new EconomySettings(50, 50).sellsAboveBuying());
         }
     }
 }

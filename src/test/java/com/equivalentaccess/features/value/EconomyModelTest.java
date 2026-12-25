@@ -34,8 +34,8 @@ class EconomyModelTest {
         }
 
         @Test
-        void fromJsonWithAPairThatWouldMakeMoneyThrows() {
-            assertThrows(IllegalArgumentException.class, () -> read("{\"sellPercent\":101}"));
+        void fromJsonWithANumberOutOfRangeThrows() {
+            assertThrows(IllegalArgumentException.class, () -> read("{\"sellPercent\":-1}"));
             assertThrows(IllegalArgumentException.class, () -> read("{\"buyPercent\":0}"));
         }
 
