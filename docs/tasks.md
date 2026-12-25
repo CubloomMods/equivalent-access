@@ -6,7 +6,7 @@ Every task of Equivalent Access, its status and its pull requests. An ID is neve
 | --- | --- | --- | --- |
 | [0001](tasks/0001.md) | Adopt the shared standards and refactor | Done | #4 |
 | [0002](tasks/0002.md) | Trade items in our own Codex | Done | #13 |
-| [0003](tasks/0003.md) | Value every survival-obtainable vanilla item | In progress | |
+| [0003](tasks/0003.md) | Value every survival-obtainable vanilla item | In review | #14 |
 | [0004](tasks/0004.md) | Open the Codex by table, tablet or key | Planned | |
 | [0005](tasks/0005.md) | Run without ProjectE | Dropped | |
 | [0006](tasks/0006.md) | Unlock the Bestiary and buy sigils | Planned | |
