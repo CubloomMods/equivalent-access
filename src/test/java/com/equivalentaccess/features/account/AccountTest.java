@@ -15,6 +15,8 @@ class AccountTest {
     private long balance = 100;
     private int writes;
     private final Set<String> learned = new HashSet<>();
+    private Set<String> favourites = new HashSet<>();
+    private Set<String> locked = new HashSet<>();
 
     private final Account account =
             new Account(
@@ -39,6 +41,26 @@ class AccountTest {
                         public void addLearned(Set<String> itemIds) {
                             learned.addAll(itemIds);
                             writes++;
+                        }
+
+                        @Override
+                        public Set<String> favourites() {
+                            return favourites;
+                        }
+
+                        @Override
+                        public void setFavourites(Set<String> itemIds) {
+                            favourites = itemIds;
+                        }
+
+                        @Override
+                        public Set<String> locked() {
+                            return locked;
+                        }
+
+                        @Override
+                        public void setLocked(Set<String> itemIds) {
+                            locked = itemIds;
                         }
                     });
 
@@ -116,6 +138,41 @@ class AccountTest {
             account.learn(List.of("a:a"));
             account.learn(List.of("a:a"));
             assertEquals(1, writes);
+        }
+    }
+
+    @Nested
+    @DisplayName("Method toggleFavourite() behaves correctly")
+    class ToggleFavourite {
+        @Test
+        void toggleFavouriteOfALearnedItemAddsThenRemovesIt() {
+            account.learn(List.of("a:a"));
+
+            account.toggleFavourite("a:a");
+            assertTrue(account.favourites().contains("a:a"));
+
+            account.toggleFavourite("a:a");
+            assertTrue(account.favourites().isEmpty());
+        }
+
+        @Test
+        void toggleFavouriteOfAnUnlearnedItemChangesNothing() {
+            account.toggleFavourite("a:a");
+
+            assertTrue(account.favourites().isEmpty());
+        }
+    }
+
+    @Nested
+    @DisplayName("Method toggleLock() behaves correctly")
+    class ToggleLock {
+        @Test
+        void toggleLockLocksAnyItemThenUnlocksIt() {
+            account.toggleLock("a:a");
+            assertTrue(account.locked().contains("a:a"));
+
+            account.toggleLock("a:a");
+            assertTrue(account.locked().isEmpty());
         }
     }
 }

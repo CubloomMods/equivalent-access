@@ -18,7 +18,10 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
-/** Every player's balance and learned items: saved with the player and kept after death. */
+/**
+ * Every player's balance, learned, favourite and locked items: saved with the player and kept after
+ * death.
+ */
 public final class AccountSlice implements FeatureSlice {
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, ModConstants.MOD_ID);
@@ -32,20 +35,28 @@ public final class AccountSlice implements FeatureSlice {
                                     .copyOnDeath()
                                     .build());
 
-    static final Supplier<AttachmentType<Set<String>>> LEARNED =
-            ATTACHMENTS.register(
-                    "learned_items",
-                    () ->
-                            AttachmentType.<Set<String>>builder(
-                                            () -> (Set<String>) new HashSet<String>())
-                                    .serialize(
-                                            Codec.STRING
-                                                    .listOf()
-                                                    .xmap(
-                                                            l -> (Set<String>) new HashSet<>(l),
-                                                            ArrayList::new))
-                                    .copyOnDeath()
-                                    .build());
+    static final Supplier<AttachmentType<Set<String>>> LEARNED = itemIds("learned_items");
+
+    static final Supplier<AttachmentType<Set<String>>> FAVOURITES = itemIds("favourite_items");
+
+    static final Supplier<AttachmentType<Set<String>>> LOCKED = itemIds("locked_items");
+
+    /** A saved set of item ids that stays with the player after death. */
+    private static Supplier<AttachmentType<Set<String>>> itemIds(String name) {
+        return ATTACHMENTS.register(
+                name,
+                () ->
+                        AttachmentType.<Set<String>>builder(
+                                        () -> (Set<String>) new HashSet<String>())
+                                .serialize(
+                                        Codec.STRING
+                                                .listOf()
+                                                .xmap(
+                                                        l -> (Set<String>) new HashSet<>(l),
+                                                        ArrayList::new))
+                                .copyOnDeath()
+                                .build());
+    }
 
     private final Accounts accounts = new Accounts();
     private final ClientAccount client = new ClientAccount();

@@ -7,6 +7,7 @@ import com.equivalentaccess.features.value.domain.PriceList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 import net.minecraft.network.chat.Component;
 
@@ -15,6 +16,8 @@ public final class ClientCodex {
     private List<CatalogEntry> catalog = List.of();
     private Optional<ConfirmSalePayload> question = Optional.empty();
     private int revision;
+    private Set<String> favourites = Set.of();
+    private Set<String> locked = Set.of();
     private Optional<PriceList> prices = Optional.empty();
     private final NewItems fresh = new NewItems();
     private Optional<Component> notice = Optional.empty();
@@ -48,6 +51,22 @@ public final class ClientCodex {
     /** Drops the question once it is answered. */
     public void answered() {
         question = Optional.empty();
+    }
+
+    /** True when the player put the item first. */
+    public boolean isFavourite(String itemId) {
+        return favourites.contains(itemId);
+    }
+
+    /** True when the player keeps the item from being sold. */
+    public boolean isLocked(String itemId) {
+        return locked.contains(itemId);
+    }
+
+    void setMarks(MarksPayload payload) {
+        favourites = Set.copyOf(payload.favourites());
+        locked = Set.copyOf(payload.locked());
+        revision++;
     }
 
     /** The server's prices, once it has sent them. */

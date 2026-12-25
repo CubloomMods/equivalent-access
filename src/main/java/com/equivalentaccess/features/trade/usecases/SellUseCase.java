@@ -33,6 +33,9 @@ public final class SellUseCase {
         if (!quote.untradable().isEmpty()) {
             return new SellResult(quote, Failure.of(Enums.FailureReason.CONTENT_NOT_TRADABLE));
         }
+        if (quote.learns().stream().anyMatch(params.account().locked()::contains)) {
+            return new SellResult(quote, Failure.of(Enums.FailureReason.ITEM_LOCKED));
+        }
         if (stack.needsConfirmation() && !params.confirmed()) {
             return new SellResult(quote, Failure.of(Enums.FailureReason.NOT_CONFIRMED));
         }

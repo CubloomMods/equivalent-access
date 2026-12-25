@@ -108,6 +108,23 @@ public final class CodexSlice implements FeatureSlice {
                                                                 menu,
                                                                 p.question(),
                                                                 p.sell()))));
+        registrar.playToServer(
+                ToggleMarkPayload.TYPE,
+                ToggleMarkPayload.CODEC,
+                (p, ctx) ->
+                        GameThread.run(
+                                ctx,
+                                () ->
+                                        inMenu(
+                                                ctx.player(),
+                                                p.containerId(),
+                                                (player, menu) ->
+                                                        trading.toggle(
+                                                                player, p.itemId(), p.lock()))));
+        registrar.playToClient(
+                MarksPayload.TYPE,
+                MarksPayload.CODEC,
+                (p, ctx) -> GameThread.run(ctx, () -> client.setMarks(p)));
         registrar.playToClient(
                 ValuesPayload.TYPE,
                 ValuesPayload.CODEC,
@@ -144,6 +161,7 @@ public final class CodexSlice implements FeatureSlice {
                         (id, inventory, p) -> new CodexMenu(id, inventory, Optional.of(trading)),
                         Component.translatable("container.equivalent_access.codex")));
         trading.sendValues(sp);
+        trading.sendMarks(sp);
         trading.sendCatalog(sp);
     }
 }

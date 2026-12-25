@@ -6,6 +6,7 @@ import com.equivalentaccess.features.codex.integration.ClientCodex;
 import com.equivalentaccess.features.codex.integration.CodexMenu;
 import com.equivalentaccess.features.codex.integration.ConfirmAnswerPayload;
 import com.equivalentaccess.features.codex.integration.ConfirmSalePayload;
+import com.equivalentaccess.features.codex.integration.ToggleMarkPayload;
 import com.equivalentaccess.shared.codex.CodexHost;
 import com.equivalentaccess.shared.codex.CodexPanel;
 import com.equivalentaccess.shared.codex.CodexTheme;
@@ -27,6 +28,7 @@ import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
@@ -167,6 +169,7 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         super.render(g, mx, my, pt);
+        padlocks(g);
         panel(currentTab).render(this, g, mx, my, pt);
         Optional<ConfirmSalePayload> asked = codex.question(menu.containerId);
         if (asked.isPresent()) {
@@ -177,11 +180,45 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
         }
     }
 
+    private static String itemId(ItemStack stack) {
+        return BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+    }
+
+    /** Alt-click on an inventory item locks or unlocks it. */
+    private boolean toggleLockAt(double mx, double my) {
+        if (!onCollection() || !menu.getCarried().isEmpty()) return false;
+        for (Slot slot : menu.slots) {
+            if (slot.index < CodexConstants.INVENTORY_SLOTS
+                    && slot.hasItem()
+                    && isHovering(slot.x, slot.y, 16, 16, mx, my)) {
+                PacketDistributor.sendToServer(
+                        new ToggleMarkPayload(menu.containerId, itemId(slot.getItem()), true));
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Draws a padlock on every inventory stack of a locked item. */
+    private void padlocks(GuiGraphics g) {
+        if (!onCollection()) return;
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 300); // above slot items, below the carried stack and tooltips
+        for (Slot slot : menu.slots) {
+            ItemStack stack = slot.getItem();
+            if (!stack.isEmpty() && codex.isLocked(itemId(stack))) {
+                g.blitSprite(ModIds.id("codex/lock"), leftPos + slot.x + 10, topPos + slot.y, 6, 8);
+            }
+        }
+        g.pose().popPose();
+    }
+
     /** Adds what selling a hovered item would pay. */
     @Override
     protected List<Component> getTooltipFromContainerItem(ItemStack stack) {
         List<Component> lines = new ArrayList<>(super.getTooltipFromContainerItem(stack));
-        codex.prices().ifPresent(prices -> lines.addAll(SaleHint.lines(prices, stack)));
+        codex.prices()
+                .ifPresent(prices -> lines.addAll(SaleHint.lines(prices, codex::isLocked, stack)));
         return lines;
     }
 
@@ -234,6 +271,10 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
             box.setFocused(false);
             setFocused(null);
         }
+        if (button == 0 && hasAltDown() && toggleLockAt(mx, my)) {
+            swallowRelease = true;
+            return true;
+        }
         if (panel(currentTab).mouseClicked(mx, my, button)) {
             swallowRelease = true;
             return true;
@@ -255,6 +296,7 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
 
     @Override
     public boolean mouseReleased(double mx, double my, int button) {
+        panel(currentTab).mouseReleased();
         if (swallowRelease) {
             swallowRelease = false;
             return true;

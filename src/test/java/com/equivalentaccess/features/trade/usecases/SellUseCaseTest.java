@@ -21,6 +21,8 @@ import org.junit.jupiter.api.Test;
 class SellUseCaseTest {
     private long balance;
     private final Set<String> learned = new HashSet<>();
+    private Set<String> favourites = new HashSet<>();
+    private Set<String> locked = new HashSet<>();
     private final Account account =
             new Account(
                     new AccountData() {
@@ -42,6 +44,26 @@ class SellUseCaseTest {
                         @Override
                         public void addLearned(Set<String> itemIds) {
                             learned.addAll(itemIds);
+                        }
+
+                        @Override
+                        public Set<String> favourites() {
+                            return favourites;
+                        }
+
+                        @Override
+                        public void setFavourites(Set<String> itemIds) {
+                            favourites = itemIds;
+                        }
+
+                        @Override
+                        public Set<String> locked() {
+                            return locked;
+                        }
+
+                        @Override
+                        public void setLocked(Set<String> itemIds) {
+                            locked = itemIds;
                         }
                     });
     private final PriceList prices =
@@ -80,6 +102,26 @@ class SellUseCaseTest {
             sold(plain("a:dust", 5), false);
 
             assertEquals(5, balance);
+        }
+
+        @Test
+        void executeOfALockedItemChangesNothing() {
+            locked.add("a:gem");
+
+            SellResult result = sold(plain("a:gem", 1), true);
+
+            assertEquals(Failure.of(Enums.FailureReason.ITEM_LOCKED), result.failure());
+            assertEquals(0, balance);
+            assertTrue(learned.isEmpty());
+        }
+
+        @Test
+        void executeRefusesALockedContentBeforeAskingToConfirm() {
+            locked.add("a:gem");
+
+            SellResult result = sold(box(1, plain("a:gem", 1)), false);
+
+            assertEquals(Failure.of(Enums.FailureReason.ITEM_LOCKED), result.failure());
         }
 
         @Test

@@ -6,6 +6,7 @@ import com.equivalentaccess.features.codex.domain.Scrollbar;
 import com.equivalentaccess.features.codex.integration.BuyPayload;
 import com.equivalentaccess.features.codex.integration.CatalogEntry;
 import com.equivalentaccess.features.codex.integration.ClientCodex;
+import com.equivalentaccess.features.codex.integration.ToggleMarkPayload;
 import com.equivalentaccess.shared.codex.CodexHost;
 import com.equivalentaccess.shared.codex.CodexPanel;
 import com.equivalentaccess.shared.codex.CodexTheme;
@@ -14,6 +15,7 @@ import com.equivalentaccess.shared.platform.CoinLabels;
 import com.equivalentaccess.shared.platform.ModIds;
 import java.util.List;
 import java.util.OptionalInt;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -73,7 +75,7 @@ final class CollectionPanel implements CodexPanel {
                                 e -> name(e.itemId()),
                                 CatalogEntry::itemId,
                                 query),
-                        e -> false,
+                        e -> codex.isFavourite(e.itemId()),
                         CatalogEntry::buy,
                         e -> name(e.itemId()));
         scroll(0);
@@ -95,12 +97,25 @@ final class CollectionPanel implements CodexPanel {
         }
         OptionalInt index = entryAt(mx, my);
         if (index.isEmpty()) return false;
+        if (Screen.hasAltDown()) {
+            PacketDistributor.sendToServer(
+                    new ToggleMarkPayload(
+                            screen.getMenu().containerId,
+                            shown.get(index.getAsInt()).itemId(),
+                            false));
+            return true;
+        }
         PacketDistributor.sendToServer(
                 new BuyPayload(
                         screen.getMenu().containerId,
                         shown.get(index.getAsInt()).itemId(),
                         Screen.hasShiftDown()));
         return true;
+    }
+
+    @Override
+    public void mouseReleased() {
+        dragging = false;
     }
 
     @Override
@@ -263,6 +278,9 @@ final class CollectionPanel implements CodexPanel {
         if (CatalogView.affordable(host.balance(), entry.buy()) == 0) {
             g.blitSprite(ModIds.id("codex/dim"), x + 1, y + 1, 16, 16);
         }
+        if (codex.isFavourite(entry.itemId())) {
+            g.blitSprite(ModIds.id("codex/star"), x + 10, y + 1, 7, 7);
+        }
         if (codex.newItems().isNew(entry.itemId())) {
             g.blitSprite(ModIds.id("codex/sparkle"), x + 12, y + 1, 5, 5);
             g.blitSprite(ModIds.id("codex/sparkle"), x + 1, y + 11, 5, 5);
@@ -298,7 +316,9 @@ final class CollectionPanel implements CodexPanel {
                                 CoinLabels.component(entry.sell())),
                         Component.translatable(
                                 "screen.equivalent_access.can_buy",
-                                CatalogView.affordable(host.balance(), entry.buy()))),
+                                CatalogView.affordable(host.balance(), entry.buy())),
+                        Component.translatable("screen.equivalent_access.hint_favourite")
+                                .withStyle(ChatFormatting.DARK_GRAY)),
                 mx,
                 my);
     }

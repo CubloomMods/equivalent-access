@@ -35,4 +35,24 @@ final class PlayerAccountData implements AccountData {
         all.addAll(itemIds);
         player.setData(AccountSlice.LEARNED.get(), all);
     }
+
+    @Override
+    public Set<String> favourites() {
+        return Set.copyOf(player.getData(AccountSlice.FAVOURITES.get()));
+    }
+
+    @Override
+    public void setFavourites(Set<String> itemIds) {
+        player.setData(AccountSlice.FAVOURITES.get(), new HashSet<>(itemIds));
+    }
+
+    @Override
+    public Set<String> locked() {
+        return Set.copyOf(player.getData(AccountSlice.LOCKED.get()));
+    }
+
+    @Override
+    public void setLocked(Set<String> itemIds) {
+        player.setData(AccountSlice.LOCKED.get(), new HashSet<>(itemIds));
+    }
 }

@@ -7,6 +7,7 @@ import com.equivalentaccess.features.value.domain.PriceList;
 import com.equivalentaccess.shared.platform.CoinLabels;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -16,8 +17,16 @@ final class SaleHint {
     private SaleHint() {}
 
     /** What one and the whole stack would pay, or why it cannot be sold. */
-    static List<Component> lines(PriceList prices, ItemStack stack) {
+    static List<Component> lines(PriceList prices, Predicate<String> locked, ItemStack stack) {
         Appraiser appraiser = new Appraiser(prices);
+        SaleQuote whole = appraiser.appraise(ItemTradeStacks.of(stack));
+        if (locked.test(ItemTradeStacks.of(stack).itemId())
+                || whole.learns().stream().anyMatch(locked)) {
+            return List.of(
+                    Component.translatable("screen.equivalent_access.locked")
+                            .withStyle(ChatFormatting.GOLD),
+                    hint("screen.equivalent_access.hint_unlock"));
+        }
         SaleQuote one = appraiser.appraise(ItemTradeStacks.of(stack.copyWithCount(1)));
         List<Component> lines = new ArrayList<>();
         if (!one.untradable().isEmpty()) {
@@ -34,12 +43,17 @@ final class SaleHint {
                                 CoinLabels.component(one.total()))
                         .withStyle(ChatFormatting.GRAY));
         if (stack.getCount() > 1) {
-            long all = appraiser.appraise(ItemTradeStacks.of(stack)).total();
             lines.add(
                     Component.translatable(
-                                    "screen.equivalent_access.sell_all", CoinLabels.component(all))
+                                    "screen.equivalent_access.sell_all",
+                                    CoinLabels.component(whole.total()))
                             .withStyle(ChatFormatting.GRAY));
         }
+        lines.add(hint("screen.equivalent_access.hint_lock"));
         return lines;
+    }
+
+    private static Component hint(String key) {
+        return Component.translatable(key).withStyle(ChatFormatting.DARK_GRAY);
     }
 }

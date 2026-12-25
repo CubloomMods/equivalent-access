@@ -38,6 +38,32 @@ public final class Account implements Wallet {
         return true;
     }
 
+    /** The items shown first. */
+    public Set<String> favourites() {
+        return data.favourites();
+    }
+
+    /** The items that must not be sold. */
+    public Set<String> locked() {
+        return data.locked();
+    }
+
+    /** Makes a learned item a favourite, or no longer one; an unlearned item stays as it is. */
+    public void toggleFavourite(String itemId) {
+        if (knows(itemId)) data.setFavourites(toggled(data.favourites(), itemId));
+    }
+
+    /** Locks an item against selling, or unlocks it. */
+    public void toggleLock(String itemId) {
+        data.setLocked(toggled(data.locked(), itemId));
+    }
+
+    private static Set<String> toggled(Set<String> ids, String itemId) {
+        Set<String> changed = new HashSet<>(ids);
+        if (!changed.remove(itemId)) changed.add(itemId);
+        return changed;
+    }
+
     /** Every learned item id. */
     public Set<String> learned() {
         return data.learned();

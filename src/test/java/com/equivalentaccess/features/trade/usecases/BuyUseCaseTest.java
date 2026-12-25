@@ -21,6 +21,8 @@ import org.junit.jupiter.api.Test;
 class BuyUseCaseTest {
     private long balance;
     private final Set<String> learned = new HashSet<>();
+    private Set<String> favourites = new HashSet<>();
+    private Set<String> locked = new HashSet<>();
     private final Account account =
             new Account(
                     new AccountData() {
@@ -42,6 +44,26 @@ class BuyUseCaseTest {
                         @Override
                         public void addLearned(Set<String> itemIds) {
                             learned.addAll(itemIds);
+                        }
+
+                        @Override
+                        public Set<String> favourites() {
+                            return favourites;
+                        }
+
+                        @Override
+                        public void setFavourites(Set<String> itemIds) {
+                            favourites = itemIds;
+                        }
+
+                        @Override
+                        public Set<String> locked() {
+                            return locked;
+                        }
+
+                        @Override
+                        public void setLocked(Set<String> itemIds) {
+                            locked = itemIds;
                         }
                     });
     private final PriceList prices =

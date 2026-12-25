@@ -18,6 +18,8 @@ public final class Enums {
         NOT_TRADABLE,
         /** Something inside the item has no value. */
         CONTENT_NOT_TRADABLE,
+        /** The player locked the item against selling. */
+        ITEM_LOCKED,
         /** The sale waits for the player to agree. */
         NOT_CONFIRMED,
         /** The player has not learned the item. */

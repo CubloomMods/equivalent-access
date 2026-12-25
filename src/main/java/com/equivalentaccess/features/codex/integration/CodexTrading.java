@@ -115,6 +115,30 @@ final class CodexTrading {
         menu.broadcastChanges();
     }
 
+    /** Flips a favourite or lock mark of an item that exists. */
+    void toggle(ServerPlayer player, String itemId, boolean lock) {
+        boolean exists =
+                Optional.ofNullable(ResourceLocation.tryParse(itemId))
+                        .flatMap(BuiltInRegistries.ITEM::getOptional)
+                        .isPresent();
+        if (!exists) return;
+        Account account = accounts.of(player);
+        if (lock) {
+            account.toggleLock(itemId);
+        } else {
+            account.toggleFavourite(itemId);
+        }
+        sendMarks(player);
+    }
+
+    /** Tells the client the player's favourites and locks. */
+    void sendMarks(ServerPlayer player) {
+        Account account = accounts.of(player);
+        PacketDistributor.sendToPlayer(
+                player,
+                new MarksPayload(List.copyOf(account.favourites()), List.copyOf(account.locked())));
+    }
+
     /** Tells the client the values, so that hovering an item can show what it pays. */
     void sendValues(ServerPlayer player) {
         List<ValueLine> lines =
