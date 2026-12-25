@@ -9,13 +9,15 @@ com/equivalentaccess/
   EquivalentAccess   builds the shared services and composes the features
   app/               FeatureSlice, the contract every feature registers through
   core/              constants, enums and failures
-  shared/            config reading, a bounded cache, Codex tabs, EMC wallet, ProjectE adapter, number and name formatting
+  shared/            config reading, a bounded cache, Codex tabs and theme, wallet contract, coin and name formatting
   features/          one folder per capability
 ```
 
 | Feature | Owns |
 | --- | --- |
+| `account` | Each player's balance and learned items |
 | `chat` | The client-side chat filter |
+| `codex` | The Codex menu, window, collection page and key |
 | `condition` | Requirements on statistics and saved player data |
 | `income` | Generators, passive income, deeds and the Estate tab |
 | `knowledge` | Knowledge sets, scrolls and the learn command |
@@ -23,8 +25,9 @@ com/equivalentaccess/
 | `milestone` | Once-per-player rewards and FTB Quests progress |
 | `shop` | Shop files, purchases and the shop tabs |
 | `summon` | Summoning Sigils and their drops |
-| `transmutation` | The Codex window and its key |
-| `voucher` | EMC vouchers |
+| `trade` | The rules of selling and buying |
+| `value` | Item values and the buy and sell percentages |
+| `voucher` | Coin vouchers |
 
 ## Inside a feature
 
@@ -44,7 +47,7 @@ item or message  ->  use case  ->  domain interfaces  <-  game adapters and repo
 
 ## Composition
 
-- `EquivalentAccess` creates the ProjectE adapter and the player statistics, then each feature.
+- `EquivalentAccess` creates the value and account features, the player statistics and then each other feature.
 - A feature's `*Slice` creates its repositories and use cases and passes them on.
 - To add a feature, add a folder with a `FeatureSlice` and list it in `EquivalentAccess`.
 
@@ -56,7 +59,9 @@ item or message  ->  use case  ->  domain interfaces  <-  game adapters and repo
 | `shop`, `milestone` | `condition` | `PlayerStats` and `PlayerFacts` |
 | `milestone` | `knowledge` | `KnowledgeTeacher` |
 | `shop`, `milestone` | `condition` | `RequirementModel` and `FactsModel`, to read conditions from their files |
-| features with a tab | `transmutation` | `HubTabs` |
+| features with a tab | `codex` | `HubTabs` and `CodexHost` in `shared/codex` |
+| `codex` | `trade`, `value`, `account` | `SellUseCase`, `BuyUseCase`, `PriceList`, `Accounts` |
+| `income`, `locator`, `shop`, `voucher`, `knowledge` | `account` | `Accounts` |
 
 ## Config files
 
@@ -64,16 +69,15 @@ A `ReloadingConfig` looks at its source at most once a second. A file that canno
 
 ## The Codex window
 
-The server opens ProjectE's Transmutation menu as usual. On the client, `ScreenEvent.Opening` swaps ProjectE's screen for `CodexScreen`, built on the same menu.
+The key sends `OpenCodexPayload`, and the server opens `CodexMenu`: the player's inventory and a sell slot.
 
-The swap happens only for the screen the Codex key asked for, within 5 seconds. The Transmutation Table and tablet keep ProjectE's own screen.
+- The sell slot never holds an item. A click on it, or a shift-click in the inventory, offers the stack where it is.
+- The client sends what it wants to buy, never a price. The server sends the catalog of learned items with their prices.
+- A sale that loses something is answered with a numbered question, and the answer must carry the same number.
 
-Only the screen is replaced, because slot positions are `final` and the server decides the menu type. Burning, learning, EMC rules and syncing stay ProjectE's.
-
-ProjectE exposes 16 output slots per page: 12 regular and 4 fuel. A larger scrollable catalog would need the mod's own engine.
+The other tabs are panels that features add through `HubTabs`. They hide the menu's slots.
 
 ## Notes worth knowing
 
-- ProjectE's output slots are indexed inside one combined inventory, so the first output slot is not index 0.
 - Income is set per minute but paid every `intervalTicks`; a carry counter keeps the fraction.
 - FTB Quests parses ids typed in commands as signed 64-bit numbers, so pack tooling must generate ids below 2^63.
