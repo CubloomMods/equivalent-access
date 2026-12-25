@@ -1,4 +1,4 @@
-"""Generates the two 16x16 item textures (original pixel art). Run: python make_textures.py"""
+"""Generates the mod's 16x16 item and block textures (original pixel art). Run: python make_textures.py"""
 from PIL import Image
 import os
 out = os.path.join(os.path.dirname(__file__), '..', 'src/main/resources/assets/equivalent_access/textures/item')
@@ -43,3 +43,32 @@ for t, (edge, dark, paper) in TIER.items():
     draw(voucher, tp).save(os.path.join(out, 'coin_voucher_%s.png' % t))
 draw(scroll, pal).save(os.path.join(out, 'knowledge_scroll.png'))
 print('textures written')
+
+import random
+block_out = os.path.join(os.path.dirname(__file__), '..', 'src/main/resources/assets/equivalent_access/textures/block')
+os.makedirs(block_out, exist_ok=True)
+
+def grain(colour, noise, seed, planks=False):
+    """A 16x16 tile of one colour with a little speckle, and plank seams for wood."""
+    rng = random.Random(seed)
+    im = Image.new('RGBA', (16, 16))
+    base = H(colour)
+    for y in range(16):
+        row = rng.randint(-noise, noise)
+        for x in range(16):
+            n = rng.randint(-noise, noise) // 2 + (row if planks else 0)
+            if planks and y % 4 == 3:
+                n -= 14
+            im.putpixel((x, y), tuple(max(0, min(255, c + n)) for c in base[:3]) + (255,))
+    return im
+
+TABLE = {'wood': grain('#4A3018', 10, 1, True), 'shelf': grain('#6B4A28', 10, 2, True),
+         'leather': grain('#7A2E24', 7, 3), 'cover': grain('#382808', 5, 4), 'iron': grain('#C4C4C8', 14, 5),
+         'gold': grain('#E8C060', 14, 6), 'pages': grain('#E8DCB0', 4, 7)}
+for y in (6, 8, 10):
+    for x in (5, 6, 9, 10):
+        TABLE['pages'].putpixel((x, y), H('#6A5030'))
+TABLE['top'] = TABLE['wood'].copy()
+TABLE['top'].paste(TABLE['leather'].crop((2, 2, 14, 14)), (2, 2))
+for name, image in TABLE.items():
+    image.save(os.path.join(block_out, 'codex_table_%s.png' % name))

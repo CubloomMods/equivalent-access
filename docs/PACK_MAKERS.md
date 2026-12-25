@@ -5,7 +5,11 @@ Every config file, item and command a pack maker uses.
 Equivalent Access needs only NeoForge 21.1 for Minecraft 1.21.1. Everything below is plain JSON under `config/equivalent_access/`, hot-reloaded while the game runs, and every file is created with a sample if missing.
 
 ## The Codex (one key, tabs)
-Press the Codex key (default apostrophe).
+Press the Codex key (default apostrophe), or right-click a Codex Table.
+
+- The table is crafted from 2 iron ingots, 1 book and 5 planks.
+- A datapack recipe at `equivalent_access:codex_table` replaces that one.
+- Its value comes from its recipe, like any crafted item.
 
 - **Collection**: every item you have learned, favourites first and then the most expensive.
   - Click buys one onto the cursor, and shift-click buys a full stack. Items you cannot afford are greyed.

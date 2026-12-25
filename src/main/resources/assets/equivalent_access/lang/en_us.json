@@ -1,5 +1,6 @@
 {
   "key.categories.equivalent_access": "Equivalent Access",
+  "block.equivalent_access.codex_table": "Codex Table",
   "message.equivalent_access.codex_off": "This way into the Codex is turned off.",
   "item.equivalent_access.coin_voucher.named": "%s Coin Voucher (%s)",
   "item.equivalent_access.knowledge_scroll": "Knowledge Scroll",
