@@ -2,6 +2,7 @@ package com.equivalentaccess.features.codex.integration;
 
 import com.equivalentaccess.core.constants.CodexConstants;
 import java.util.Optional;
+import java.util.function.Predicate;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -18,14 +19,23 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class CodexMenu extends AbstractContainerMenu {
     private final Optional<CodexTrading> trading;
+    private final Predicate<Player> stillOpen;
     private Optional<PendingSale> pending = Optional.empty();
     private boolean slotsShown = true;
     private int questions;
 
-    /** {@code trading} is there on the server and empty on the client. */
-    CodexMenu(int containerId, Inventory inventory, Optional<CodexTrading> trading) {
+    /**
+     * {@code trading} is there on the server and empty on the client. {@code stillOpen} says
+     * whether the way the player came in still holds.
+     */
+    CodexMenu(
+            int containerId,
+            Inventory inventory,
+            Optional<CodexTrading> trading,
+            Predicate<Player> stillOpen) {
         super(CodexSlice.MENU.get(), containerId);
         this.trading = trading;
+        this.stillOpen = stillOpen;
         for (int i = 0; i < CodexConstants.INVENTORY_SLOTS; i++) {
             // the main inventory first, then the hotbar, as vanilla lays them out
             int index = i < 27 ? i + 9 : i - 27;
@@ -104,6 +114,6 @@ public final class CodexMenu extends AbstractContainerMenu {
     /** Open as long as the player could open it. */
     @Override
     public boolean stillValid(Player player) {
-        return player.isAlive() && !player.isSpectator();
+        return player.isAlive() && !player.isSpectator() && stillOpen.test(player);
     }
 }

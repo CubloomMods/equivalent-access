@@ -17,7 +17,7 @@ com/equivalentaccess/
 | --- | --- |
 | `account` | Each player's balance, learned items, favourites and locked item kinds |
 | `chat` | The client-side chat filter |
-| `codex` | The Codex menu, window, collection page, key and the lock on a single item |
+| `codex` | The Codex menu, the ways into it, window, collection page, key and the lock on a single item |
 | `condition` | Requirements on statistics and saved player data |
 | `income` | Generators, passive income, deeds and the Estate tab |
 | `knowledge` | Knowledge sets, scrolls and the learn command |
@@ -72,6 +72,8 @@ A `ReloadingConfig` looks at its source at most once a second. A file that canno
 ## The Codex window
 
 The key sends `OpenCodexPayload`, and the server opens `CodexMenu`: the player's inventory and a sell slot.
+
+- The server opens it only by a way that `access.json` leaves on, and closes it when that way no longer holds.
 
 - The sell slot never holds an item. A click on it, or a shift-click in the inventory, offers the stack where it is.
 - The client sends what it wants to buy, never a price. The server sends the catalog of learned items with their prices.

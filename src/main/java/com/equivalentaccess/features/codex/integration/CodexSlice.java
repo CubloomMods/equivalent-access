@@ -1,16 +1,23 @@
 package com.equivalentaccess.features.codex.integration;
 
 import com.equivalentaccess.app.FeatureSlice;
+import com.equivalentaccess.core.constants.CodexConstants;
+import com.equivalentaccess.core.constants.Enums.CodexWay;
 import com.equivalentaccess.core.constants.ModConstants;
 import com.equivalentaccess.features.account.Accounts;
 import com.equivalentaccess.features.account.ClientAccount;
 import com.equivalentaccess.features.codex.client.CodexWindow;
+import com.equivalentaccess.features.codex.data.AccessModel;
+import com.equivalentaccess.features.codex.data.JsonAccessRepository;
+import com.equivalentaccess.features.codex.domain.AccessRepository;
 import com.equivalentaccess.features.trade.usecases.BuyUseCase;
 import com.equivalentaccess.features.trade.usecases.SellUseCase;
 import com.equivalentaccess.features.value.domain.PriceList;
 import com.equivalentaccess.shared.codex.CodexThemes;
 import com.equivalentaccess.shared.codex.HubTabs;
+import com.equivalentaccess.shared.config.JsonFileSource;
 import com.equivalentaccess.shared.platform.GameThread;
+import com.equivalentaccess.shared.platform.ModPaths;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
@@ -59,8 +66,16 @@ public final class CodexSlice implements FeatureSlice {
                     "codex",
                     () ->
                             IMenuTypeExtension.create((id, inventory, data) ->
-                                    new CodexMenu(id, inventory, Optional.empty())));
+                                    new CodexMenu(
+                                            id, inventory, Optional.empty(), player -> true)));
 
+    private final AccessRepository access =
+            new JsonAccessRepository(
+                    new JsonFileSource<>(
+                            ModPaths.config(CodexConstants.ACCESS_FILE),
+                            CodexConstants.SAMPLE_ACCESS,
+                            AccessModel::fromJson),
+                    System::currentTimeMillis);
     private final CodexTrading trading;
     private final ValueSync values;
     private final ClientCodex client = new ClientCodex();
@@ -104,7 +119,7 @@ public final class CodexSlice implements FeatureSlice {
         registrar.playToServer(
                 OpenCodexPayload.TYPE,
                 OpenCodexPayload.CODEC,
-                (p, ctx) -> GameThread.run(ctx, () -> open(ctx.player())));
+                (p, ctx) -> GameThread.run(ctx, () -> open(ctx.player(), CodexWay.KEY)));
         registrar.playToServer(
                 BuyPayload.TYPE,
                 BuyPayload.CODEC,
@@ -214,11 +229,21 @@ public final class CodexSlice implements FeatureSlice {
                 .forEach(drop -> drop.set(LOCKED.get(), Unit.INSTANCE));
     }
 
-    private void open(Player player) {
+    private void open(Player player, CodexWay way) {
         if (!(player instanceof ServerPlayer sp) || !sp.isAlive() || sp.isSpectator()) return;
+        if (!access.get().allows(way)) {
+            sp.displayClientMessage(
+                    Component.translatable("message.equivalent_access.codex_off"), true);
+            return;
+        }
         sp.openMenu(
                 new SimpleMenuProvider(
-                        (id, inventory, p) -> new CodexMenu(id, inventory, Optional.of(trading)),
+                        (id, inventory, p) ->
+                                new CodexMenu(
+                                        id,
+                                        inventory,
+                                        Optional.of(trading),
+                                        holder -> access.get().allows(way)),
                         Component.translatable("container.equivalent_access.codex")));
         trading.sendMarks(sp);
         trading.sendCatalog(sp);

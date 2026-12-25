@@ -92,5 +92,18 @@ public final class CodexConstants {
     /** How often the server looks whether prices changed, in ticks. */
     public static final int VALUE_CHECK_TICKS = 20;
 
+    /** The file that turns the ways into the Codex on and off. */
+    public static final String ACCESS_FILE = "access.json";
+
+    /** What a new pack finds in {@code access.json}: every way on. */
+    public static final String SAMPLE_ACCESS =
+            """
+            {
+                "table": true,
+                "tablet": true,
+                "key": true
+            }
+            """;
+
     private CodexConstants() {}
 }
