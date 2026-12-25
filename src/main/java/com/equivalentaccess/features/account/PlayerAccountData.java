@@ -1,7 +1,6 @@
 package com.equivalentaccess.features.account;
 
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -35,6 +34,5 @@ final class PlayerAccountData implements AccountData {
         Set<String> all = new HashSet<>(player.getData(AccountSlice.LEARNED.get()));
         all.addAll(itemIds);
         player.setData(AccountSlice.LEARNED.get(), all);
-        PacketDistributor.sendToPlayer(player, new LearnedPayload(List.copyOf(all)));
     }
 }

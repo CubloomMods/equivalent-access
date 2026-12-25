@@ -5,6 +5,7 @@ import com.equivalentaccess.core.constants.ModConstants;
 import com.equivalentaccess.features.account.AccountSlice;
 import com.equivalentaccess.features.account.Accounts;
 import com.equivalentaccess.features.chat.ChatSlice;
+import com.equivalentaccess.features.codex.integration.CodexSlice;
 import com.equivalentaccess.features.condition.integration.PlayerStats;
 import com.equivalentaccess.features.income.integration.IncomeSlice;
 import com.equivalentaccess.features.knowledge.integration.KnowledgeSlice;
@@ -52,6 +53,7 @@ public final class EquivalentAccess {
                 values,
                 account,
                 new TransmutationSlice(account.client()),
+                new CodexSlice(accounts, values.prices()),
                 new VoucherSlice(accounts),
                 knowledge,
                 income,

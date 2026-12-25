@@ -23,5 +23,26 @@ public final class CodexConstants {
     /** How long after the key press the next transmutation screen is still the Codex. */
     public static final long REQUEST_LIFETIME_MILLIS = 5_000;
 
+    /** Slots of the player's inventory in the menu; they come first. */
+    public static final int INVENTORY_SLOTS = 36;
+
+    /** The menu's sell slot. */
+    public static final int SELL_SLOT = INVENTORY_SLOTS;
+
+    /** Stands for the cursor where a slot index is expected. */
+    public static final int CURSOR = -1;
+
+    /** Left edge of the inventory inside the window. */
+    public static final int INVENTORY_X = 10;
+
+    /** Top edge of the inventory inside the window. */
+    public static final int INVENTORY_Y = 140;
+
+    /** Left edge of the sell slot. */
+    public static final int SELL_X = 208;
+
+    /** Top edge of the sell slot. */
+    public static final int SELL_Y = 160;
+
     private CodexConstants() {}
 }

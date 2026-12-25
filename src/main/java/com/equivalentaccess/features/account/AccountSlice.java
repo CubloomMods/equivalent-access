@@ -6,7 +6,6 @@ import com.equivalentaccess.shared.platform.GameThread;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
 import net.minecraft.server.level.ServerPlayer;
@@ -79,19 +78,13 @@ public final class AccountSlice implements FeatureSlice {
                             BalancePayload.TYPE,
                             BalancePayload.CODEC,
                             (p, ctx) -> GameThread.run(ctx, () -> client.setBalance(p.balance())));
-                    registrar.playToClient(
-                            LearnedPayload.TYPE,
-                            LearnedPayload.CODEC,
-                            (p, ctx) -> GameThread.run(ctx, () -> client.setLearned(p.itemIds())));
                 });
         NeoForge.EVENT_BUS.addListener(
                 PlayerEvent.PlayerLoggedInEvent.class,
                 event -> {
                     if (!(event.getEntity() instanceof ServerPlayer player)) return;
-                    Account account = accounts.of(player);
-                    PacketDistributor.sendToPlayer(player, new BalancePayload(account.balance()));
-                    PacketDistributor.sendToPlayer(
-                            player, new LearnedPayload(List.copyOf(player.getData(LEARNED.get()))));
+                    long balance = accounts.of(player).balance();
+                    PacketDistributor.sendToPlayer(player, new BalancePayload(balance));
                 });
     }
 }

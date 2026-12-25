@@ -1,0 +1,32 @@
+package com.equivalentaccess.features.codex.integration;
+
+import com.equivalentaccess.shared.platform.ModIds;
+import java.util.List;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+
+/** Server to client: every item the player can buy. */
+public record CatalogPayload(List<CatalogEntry> entries) implements CustomPacketPayload {
+    /** Keeps its own copy. */
+    public CatalogPayload {
+        entries = List.copyOf(entries);
+    }
+
+    /** The message's registry name. */
+    public static final Type<CatalogPayload> TYPE = new Type<>(ModIds.id("catalog"));
+
+    /** How it goes over the network. */
+    public static final StreamCodec<RegistryFriendlyByteBuf, CatalogPayload> CODEC =
+            StreamCodec.composite(
+                    CatalogEntry.CODEC.apply(ByteBufCodecs.list()),
+                    CatalogPayload::entries,
+                    CatalogPayload::new);
+
+    /** Which message this is. */
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
+    }
+}

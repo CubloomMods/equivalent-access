@@ -38,6 +38,11 @@ public final class Account implements Wallet {
         return true;
     }
 
+    /** Every learned item id. */
+    public Set<String> learned() {
+        return data.learned();
+    }
+
     /** True when the item has been learned. */
     public boolean knows(String itemId) {
         return data.learned().contains(itemId);
