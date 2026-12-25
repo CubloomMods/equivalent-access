@@ -32,6 +32,9 @@ public final class ShopConstants {
     /** Width of a row's buy button. */
     public static final int BUTTON_WIDTH = 64;
 
+    /** Width of the padlock button of a locked row. */
+    public static final int LOCKED_BUTTON_WIDTH = 20;
+
     /** How many stack texts stay parsed; far more than a pack's shops hold. */
     public static final int PARSED_STACKS = 4_096;
 

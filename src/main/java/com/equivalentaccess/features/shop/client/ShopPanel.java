@@ -13,6 +13,7 @@ import com.equivalentaccess.shared.codex.Pages;
 import com.equivalentaccess.shared.money.CoinText;
 import com.equivalentaccess.shared.money.Coins;
 import com.equivalentaccess.shared.platform.CoinLabels;
+import com.equivalentaccess.shared.platform.ModIds;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -158,8 +159,13 @@ final class ShopPanel implements CodexPanel {
         for (int i = 0; i < rows.size(); i++) {
             int y = oy + rowY(i);
             drawRow(host, g, rows.get(i), y);
+            if (isLocked(rows.get(i))) padlock(host, g, y);
             if (mx >= ox + ShopConstants.MARGIN
-                    && mx < ox + host.width() - ShopConstants.MARGIN - ShopConstants.BUTTON_WIDTH
+                    && mx
+                            < ox
+                                    + host.width()
+                                    - ShopConstants.MARGIN
+                                    - RowWidths.button(isLocked(rows.get(i)))
                     && my >= y
                     && my < y + ShopConstants.ROW_HEIGHT) {
                 hovered = Optional.of(rows.get(i));
@@ -206,12 +212,7 @@ final class ShopPanel implements CodexPanel {
         int x = host.left() + ShopConstants.MARGIN;
         RowStatus status = statusOf(e);
         boolean dim = status.tone() == Enums.RowTone.LOCKED;
-        int textWidth =
-                host.width()
-                        - 2 * ShopConstants.MARGIN
-                        - 20
-                        - ShopConstants.BUTTON_WIDTH
-                        - 3; // room left of the button
+        int textWidth = RowWidths.text(host.width(), dim);
         g.renderItem(e.stack(), x, y + 6);
         String name = e.name().orElseGet(() -> e.stack().getHoverName().getString());
         g.drawString(
@@ -246,20 +247,20 @@ final class ShopPanel implements CodexPanel {
     }
 
     private Button button(CodexHost host, ShopEntryPayload e, int index) {
+        boolean locked = isLocked(e);
+        int width = RowWidths.button(locked);
         Button button =
                 host.add(
                         Button.builder(
-                                        Component.literal(statusOf(e).button()),
+                                        // the padlock drawn over it says locked
+                                        Component.literal(locked ? "" : statusOf(e).button()),
                                         x ->
                                                 PacketDistributor.sendToServer(
                                                         new ShopBuyPayload(shopId, e.id())))
                                 .bounds(
-                                        host.left()
-                                                + host.width()
-                                                - ShopConstants.MARGIN
-                                                - ShopConstants.BUTTON_WIDTH,
+                                        host.left() + host.width() - ShopConstants.MARGIN - width,
                                         host.top() + rowY(index) + 3,
-                                        ShopConstants.BUTTON_WIDTH,
+                                        width,
                                         20)
                                 .build());
         if (e.lock().isPresent() && !e.owned()) {
@@ -269,6 +270,21 @@ final class ShopPanel implements CodexPanel {
         }
         button.active = canBuy(e, host.balance());
         return button;
+    }
+
+    private static boolean isLocked(ShopEntryPayload e) {
+        return statusOf(e).tone() == Enums.RowTone.LOCKED;
+    }
+
+    /** Drawn after the widgets, so that it sits on the row's button. */
+    private static void padlock(CodexHost host, GuiGraphics g, int rowTop) {
+        int x = host.left() + host.width() - ShopConstants.MARGIN;
+        g.blitSprite(
+                ModIds.id("codex/lock"),
+                x - ShopConstants.LOCKED_BUTTON_WIDTH + 7,
+                rowTop + 9,
+                6,
+                8);
     }
 
     private static boolean changed(List<ShopEntryPayload> old, List<ShopEntryPayload> fresh) {
