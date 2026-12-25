@@ -26,7 +26,7 @@ com/equivalentaccess/
 | `shop` | Shop files, purchases and the shop tabs |
 | `summon` | Summoning Sigils and their drops |
 | `trade` | The rules of selling and buying |
-| `value` | Item values and the buy and sell percentages |
+| `value` | Item values, shipped, changed by the pack and derived from recipes, and the buy and sell percentages |
 | `voucher` | Coin vouchers |
 
 ## Inside a feature

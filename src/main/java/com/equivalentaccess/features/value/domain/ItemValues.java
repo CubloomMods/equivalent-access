@@ -1,16 +1,20 @@
 package com.equivalentaccess.features.value.domain;
 
 import com.equivalentaccess.shared.money.Copper;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 
 /**
- * The value of every item: the mod's own, changed by the pack. Worked out again when the pack's
- * changes or the game's tags and recipes do, and otherwise kept.
+ * The value of every item: the mod's own, changed by the pack, and those that follow from recipes.
+ * Worked out again when the pack's changes or the game's tags and recipes do, and otherwise kept.
  */
 public final class ItemValues implements ValueRepository {
-    private final Map<String, Copper> defaults;
+    private final ShippedValues shipped;
     private final OverrideRepository overrides;
     private final GameItems game;
     private Map<String, Copper> values = Map.of();
@@ -18,9 +22,9 @@ public final class ItemValues implements ValueRepository {
     private long generation;
     private boolean built;
 
-    /** Starts from {@code defaults} and applies the changes of {@code overrides}. */
-    public ItemValues(Map<String, Copper> defaults, OverrideRepository overrides, GameItems game) {
-        this.defaults = Map.copyOf(defaults);
+    /** Starts from {@code shipped} and applies the changes of {@code overrides}. */
+    public ItemValues(ShippedValues shipped, OverrideRepository overrides, GameItems game) {
+        this.shipped = shipped;
         this.overrides = overrides;
         this.game = game;
     }
@@ -45,14 +49,18 @@ public final class ItemValues implements ValueRepository {
                 .forEach((tag, value) -> game.tagged(tag).forEach(id -> chosen.put(id, value)));
         chosen.putAll(changes.items());
 
-        Map<String, Copper> result = new HashMap<>(defaults);
+        Map<String, Copper> fixed = new HashMap<>(shipped.values());
+        Set<String> removed = new HashSet<>();
         chosen.forEach((id, value) -> {
             if (value > 0) {
-                result.put(id, Copper.of(value));
+                fixed.put(id, Copper.of(value));
             } else {
-                result.remove(id);
+                fixed.remove(id);
+                removed.add(id);
             }
         });
-        return Map.copyOf(result);
+        List<Recipe> recipes = new ArrayList<>(shipped.recipes());
+        recipes.addAll(game.recipes());
+        return ValueSolver.solve(fixed, removed, recipes, game::leftBehind);
     }
 }

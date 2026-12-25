@@ -21,8 +21,15 @@ Press the Codex key (default apostrophe).
 ## Money
 The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. Prices in every file are in copper.
 
+## Values
+- The mod sets what is dug, gathered or looted.
+- A crafted item is worth what its cheapest recipe uses up, shared over how many it makes, and may be a fraction of a copper.
+- Crafting, smelting, stonecutting and smithing recipes count, those of mods and datapacks included.
+- Your `values.json` entries replace both, and everything made from them follows.
+- Vanilla items left without a value are listed in the server log.
+
 ## Selling rules
-- A price is the item's value times the buy or sell percentage, rounded **up** to a whole copper for each item.
+- A price is the item's value times the buy or sell percentage. A purchase or sale is rounded **up** to a whole copper once, on its total.
 - A damaged item pays by the durability left.
 - A loaded crossbow pays for the arrows it used; the two extra arrows of multishot pay nothing.
 - A locked item, or a container holding one, is not sold. A locked shulker box keeps its lock when placed and broken.

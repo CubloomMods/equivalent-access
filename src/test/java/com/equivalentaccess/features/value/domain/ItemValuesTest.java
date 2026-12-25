@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 import com.equivalentaccess.shared.money.Copper;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -15,15 +17,29 @@ class ItemValuesTest {
     private ValueOverrides changes = ValueOverrides.NONE;
     private Map<String, Set<String>> tags = Map.of();
     private long generation;
+    private List<Recipe> recipes = List.of();
 
     private final ItemValues values =
             new ItemValues(
-                    Map.of("a:log", Copper.of(4), "a:gem", Copper.of(500)),
+                    new ShippedValues(
+                            Map.of("a:log", Copper.of(4), "a:gem", Copper.of(500)),
+                            List.of(new Recipe("a:plank", 4, List.of(List.of("a:log")))),
+                            Set.of()),
                     () -> changes,
                     new GameItems() {
                         @Override
                         public Set<String> tagged(String tagId) {
                             return tags.getOrDefault(tagId, Set.of());
+                        }
+
+                        @Override
+                        public List<Recipe> recipes() {
+                            return recipes;
+                        }
+
+                        @Override
+                        public Optional<String> leftBehind(String itemId) {
+                            return Optional.empty();
                         }
 
                         @Override
@@ -87,6 +103,22 @@ class ItemValuesTest {
             changes = new ValueOverrides(Map.of("a:log", 0L), Map.of("c:logs", 6L));
 
             assertFalse(values.all().containsKey("a:log"));
+        }
+
+        @Test
+        void allPricesFromShippedAndGameRecipesAndTheChanges() {
+            recipes = List.of(new Recipe("a:table", 1, List.of(List.of("a:plank"))));
+            changes = new ValueOverrides(Map.of("a:log", 8L), Map.of());
+
+            assertEquals(Copper.of(2), values.all().get("a:plank"));
+            assertEquals(Copper.of(2), values.all().get("a:table"));
+        }
+
+        @Test
+        void allGivesARemovedItemNoValueFromARecipeEither() {
+            changes = new ValueOverrides(Map.of("a:plank", 0L), Map.of());
+
+            assertFalse(values.all().containsKey("a:plank"));
         }
 
         @Test
