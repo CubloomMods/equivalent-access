@@ -1,6 +1,5 @@
 package com.equivalentaccess.features.value.domain;
 
-import com.equivalentaccess.core.constants.TradeConstants;
 import com.equivalentaccess.shared.money.Copper;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -20,6 +19,7 @@ public final class ItemValues implements ValueRepository {
     private final OverrideRepository overrides;
     private final GameItems game;
     private Map<String, Copper> values = Map.of();
+    private Map<String, String> traded = Map.of();
     private ValueOverrides applied = ValueOverrides.NONE;
     private long generation;
     private boolean built;
@@ -36,7 +36,7 @@ public final class ItemValues implements ValueRepository {
         ValueOverrides current = overrides.get();
         long loaded = game.generation();
         if (!built || !current.equals(applied) || loaded != generation) {
-            values = build(current);
+            build(current);
             applied = current;
             generation = loaded;
             built = true;
@@ -44,7 +44,13 @@ public final class ItemValues implements ValueRepository {
         return values;
     }
 
-    private Map<String, Copper> build(ValueOverrides changes) {
+    @Override
+    public synchronized Map<String, String> sellsAs() {
+        all();
+        return traded;
+    }
+
+    private void build(ValueOverrides changes) {
         // tags in name order, so that an item in two of them always gets the same value
         Map<String, Long> chosen = new HashMap<>();
         new TreeMap<>(changes.tags())
@@ -61,17 +67,38 @@ public final class ItemValues implements ValueRepository {
                 removed.add(id);
             }
         });
-        List<Recipe> recipes = new ArrayList<>(shipped.recipes());
-        recipes.addAll(game.recipes());
+        List<Recipe> recipes = new ArrayList<>(game.recipes());
+        shipped.follows()
+                .forEach(
+                        (item, other) -> recipes.add(new Recipe(item, 1, List.of(List.of(other)))));
         Map<String, Copper> solved =
                 new HashMap<>(ValueSolver.solve(fixed, removed, recipes, game::leftBehind));
-        // a variant is worth what its base is, unless the pack has its own word on it
-        TradeConstants.TRADED_AS.forEach((variant, base) -> {
-            if (fixed.containsKey(variant) || removed.contains(variant)) return;
+
+        traded = traded(changes);
+        // what sells as another item is worth what that is, unless the pack priced it itself
+        traded.forEach((item, base) -> {
+            if (chosen.containsKey(item)) return;
             Optional.ofNullable(solved.get(base))
-                    .ifPresentOrElse(
-                            value -> solved.put(variant, value), () -> solved.remove(variant));
+                    .ifPresentOrElse(value -> solved.put(item, value), () -> solved.remove(item));
         });
-        return Map.copyOf(solved);
+        values = Map.copyOf(solved);
+    }
+
+    /** Who trades as whom, each followed to the end; a pack's entry beats the shipped one. */
+    private Map<String, String> traded(ValueOverrides changes) {
+        Map<String, String> named = new HashMap<>(shipped.sellsAs());
+        named.putAll(changes.sellsAs());
+        Map<String, String> result = new HashMap<>();
+        named.keySet()
+                .forEach(item -> {
+                    Set<String> seen = new HashSet<>();
+                    String last = item;
+                    while (named.containsKey(last) && seen.add(last)) {
+                        last = named.get(last);
+                    }
+                    // entries that lead round in a circle are ignored
+                    if (!seen.contains(last)) result.put(item, last);
+                });
+        return Map.copyOf(result);
     }
 }

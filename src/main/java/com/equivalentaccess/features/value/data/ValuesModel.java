@@ -9,32 +9,43 @@ import java.util.Map;
 
 /**
  * {@code values.json}: an object {@code values} of item id, or {@code #} and a tag id, to whole
- * copper.
+ * copper; an item id may instead have {@code {"sells_as": id}}.
+ *
+ * @param values the entries that are a number
+ * @param sellsAs the entries that name what an item trades as
  */
-public record ValuesModel(Map<String, Long> values) {
-    /** Keeps its own copy. */
+public record ValuesModel(Map<String, Long> values, Map<String, String> sellsAs) {
+    /** Keeps its own copies. */
     public ValuesModel {
         values = Map.copyOf(values);
+        sellsAs = Map.copyOf(sellsAs);
     }
 
-    /** Reads the file; an entry that is not a whole number of 0 or more is logged and left out. */
+    /** Reads the file; an entry of no known form is logged and left out. */
     public static ValuesModel fromJson(JsonObject root) {
-        Map<String, Long> read = new LinkedHashMap<>();
+        Map<String, Long> numbers = new LinkedHashMap<>();
+        Map<String, String> sellsAs = new LinkedHashMap<>();
         for (Map.Entry<String, JsonElement> entry : root.getAsJsonObject("values").entrySet()) {
+            String key = entry.getKey();
             try {
-                long value = entry.getValue().getAsBigDecimal().longValueExact();
-                if (value < 0) throw new ArithmeticException("below 0");
-                read.put(entry.getKey(), value);
+                JsonElement value = entry.getValue();
+                if (value.isJsonObject() && !key.startsWith("#")) {
+                    sellsAs.put(key, value.getAsJsonObject().get("sells_as").getAsString());
+                    continue;
+                }
+                long copper = value.getAsBigDecimal().longValueExact();
+                if (copper < 0) throw new ArithmeticException("below 0");
+                numbers.put(key, copper);
             } catch (RuntimeException ex) {
                 ModConstants.LOG.warn(
-                        "Left out the value of '{}': not a whole number of 0 or more",
-                        entry.getKey());
+                        "Left out the value of '{}': not a whole number of 0 or more, or sells_as",
+                        key);
             }
         }
-        return new ValuesModel(read);
+        return new ValuesModel(numbers, sellsAs);
     }
 
-    /** The entries split into items and tags. */
+    /** The entries split into items, tags and what sells as something else. */
     public ValueOverrides toOverrides() {
         Map<String, Long> items = new LinkedHashMap<>();
         Map<String, Long> tags = new LinkedHashMap<>();
@@ -45,6 +56,6 @@ public record ValuesModel(Map<String, Long> values) {
                 items.put(key, value);
             }
         });
-        return new ValueOverrides(items, tags);
+        return new ValueOverrides(items, tags, sellsAs);
     }
 }

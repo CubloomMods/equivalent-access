@@ -7,4 +7,9 @@ import java.util.Map;
 public interface ValueRepository {
     /** Item id to value, each above nothing. */
     Map<String, Copper> all();
+
+    /** For each item that trades as another one, which. */
+    default Map<String, String> sellsAs() {
+        return Map.of();
+    }
 }

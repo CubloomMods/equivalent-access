@@ -13,7 +13,6 @@ import com.equivalentaccess.features.trade.usecases.SellParams;
 import com.equivalentaccess.features.trade.usecases.SellResult;
 import com.equivalentaccess.features.trade.usecases.SellUseCase;
 import com.equivalentaccess.features.value.domain.PriceList;
-import com.equivalentaccess.features.value.domain.SoldAs;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -52,7 +51,7 @@ final class CodexTrading {
         TradeStack offered =
                 ItemTradeStacks.of(stack.copyWithCount(count), player.registryAccess());
         Account account = accounts.of(player);
-        boolean taught = account.knows(SoldAs.itemId(offered.itemId()));
+        boolean taught = account.knows(prices.soldAs(offered.itemId()));
         SellResult result = sell.execute(new SellParams(offered, confirmed, account));
         if (result.failure().isEmpty()) {
             stack.shrink(count);
@@ -142,7 +141,7 @@ final class CodexTrading {
         if (stack.getMaxStackSize() > 1) {
             accounts.of(player)
                     .toggleLock(
-                            SoldAs.itemId(
+                            prices.soldAs(
                                     BuiltInRegistries.ITEM.getKey(stack.getItem()).toString()));
             sendMarks(player);
             return;

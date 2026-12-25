@@ -3,6 +3,7 @@ package com.equivalentaccess.features.trade.domain;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.equivalentaccess.features.value.domain.EconomySettings;
+import com.equivalentaccess.features.value.domain.FixedValues;
 import com.equivalentaccess.features.value.domain.PriceList;
 import com.equivalentaccess.shared.money.Copper;
 import java.util.List;
@@ -70,13 +71,15 @@ class AppraiserTest {
             Appraiser books =
                     new Appraiser(
                             new PriceList(
-                                    () -> Map.of("minecraft:enchanted_book", Copper.of(20)),
+                                    new FixedValues(
+                                            Map.of("a:fancy", Copper.of(20)),
+                                            Map.of("a:fancy", "a:book")),
                                     () -> new EconomySettings(100, 100)));
 
-            SaleQuote quote = books.appraise(stack("minecraft:enchanted_book", 1));
+            SaleQuote quote = books.appraise(stack("a:fancy", 1));
 
             assertEquals(20, quote.total());
-            assertEquals(Set.of("minecraft:book"), quote.learns());
+            assertEquals(Set.of("a:book"), quote.learns());
         }
     }
 }

@@ -17,14 +17,14 @@ class ItemValuesTest {
     private ValueOverrides changes = ValueOverrides.NONE;
     private Map<String, Set<String>> tags = Map.of();
     private long generation;
-    private List<Recipe> recipes = List.of();
+    private List<Recipe> recipes = List.of(new Recipe("a:plank", 4, List.of(List.of("a:log"))));
 
     private final ItemValues values =
             new ItemValues(
                     new ShippedValues(
                             Map.of("a:log", Copper.of(4), "a:gem", Copper.of(500)),
-                            List.of(new Recipe("a:plank", 4, List.of(List.of("a:log")))),
-                            Set.of()),
+                            Map.of("a:wet", "a:gem"),
+                            Map.of("a:fancy", "a:gem")),
                     () -> changes,
                     new GameItems() {
                         @Override
@@ -48,6 +48,10 @@ class ItemValuesTest {
                         }
                     });
 
+    private static ValueOverrides changed(Map<String, Long> items, Map<String, Long> tags) {
+        return new ValueOverrides(items, tags, Map.of());
+    }
+
     @Nested
     @DisplayName("Method all() behaves correctly")
     class All {
@@ -58,7 +62,7 @@ class ItemValuesTest {
 
         @Test
         void allReplacesAndAddsItemValues() {
-            changes = new ValueOverrides(Map.of("a:gem", 800L, "b:new", 2L), Map.of());
+            changes = changed(Map.of("a:gem", 800L, "b:new", 2L), Map.of());
 
             assertEquals(Copper.of(800), values.all().get("a:gem"));
             assertEquals(Copper.of(2), values.all().get("b:new"));
@@ -66,7 +70,7 @@ class ItemValuesTest {
 
         @Test
         void allLeavesOutAnItemSetToZero() {
-            changes = new ValueOverrides(Map.of("a:gem", 0L), Map.of());
+            changes = changed(Map.of("a:gem", 0L), Map.of());
 
             assertFalse(values.all().containsKey("a:gem"));
         }
@@ -74,7 +78,7 @@ class ItemValuesTest {
         @Test
         void allPrefersAnItemOverItsTag() {
             tags = Map.of("c:logs", Set.of("a:log", "a:other"));
-            changes = new ValueOverrides(Map.of("a:log", 9L), Map.of("c:logs", 6L));
+            changes = changed(Map.of("a:log", 9L), Map.of("c:logs", 6L));
 
             assertEquals(Copper.of(9), values.all().get("a:log"));
             assertEquals(Copper.of(6), values.all().get("a:other"));
@@ -83,7 +87,7 @@ class ItemValuesTest {
         @Test
         void allTakesTheLaterNamedOfTwoTags() {
             tags = Map.of("c:a", Set.of("a:log"), "c:b", Set.of("a:log"));
-            changes = new ValueOverrides(Map.of(), Map.of("c:b", 7L, "c:a", 6L));
+            changes = changed(Map.of(), Map.of("c:b", 7L, "c:a", 6L));
 
             assertEquals(Copper.of(7), values.all().get("a:log"));
         }
@@ -91,7 +95,7 @@ class ItemValuesTest {
         @Test
         void allLetsATagAddAndRemoveItems() {
             tags = Map.of("c:new", Set.of("b:new"), "c:gems", Set.of("a:gem"));
-            changes = new ValueOverrides(Map.of(), Map.of("c:new", 3L, "c:gems", 0L));
+            changes = changed(Map.of(), Map.of("c:new", 3L, "c:gems", 0L));
 
             assertEquals(Copper.of(3), values.all().get("b:new"));
             assertFalse(values.all().containsKey("a:gem"));
@@ -100,15 +104,18 @@ class ItemValuesTest {
         @Test
         void allLetsAnItemSetToZeroBeatItsTag() {
             tags = Map.of("c:logs", Set.of("a:log"));
-            changes = new ValueOverrides(Map.of("a:log", 0L), Map.of("c:logs", 6L));
+            changes = changed(Map.of("a:log", 0L), Map.of("c:logs", 6L));
 
             assertFalse(values.all().containsKey("a:log"));
         }
 
         @Test
-        void allPricesFromShippedAndGameRecipesAndTheChanges() {
-            recipes = List.of(new Recipe("a:table", 1, List.of(List.of("a:plank"))));
-            changes = new ValueOverrides(Map.of("a:log", 8L), Map.of());
+        void allPricesFromGameRecipesAndTheChanges() {
+            recipes =
+                    List.of(
+                            new Recipe("a:plank", 4, List.of(List.of("a:log"))),
+                            new Recipe("a:table", 1, List.of(List.of("a:plank"))));
+            changes = changed(Map.of("a:log", 8L), Map.of());
 
             assertEquals(Copper.of(2), values.all().get("a:plank"));
             assertEquals(Copper.of(2), values.all().get("a:table"));
@@ -116,38 +123,31 @@ class ItemValuesTest {
 
         @Test
         void allGivesARemovedItemNoValueFromARecipeEither() {
-            changes = new ValueOverrides(Map.of("a:plank", 0L), Map.of());
+            changes = changed(Map.of("a:plank", 0L), Map.of());
 
             assertFalse(values.all().containsKey("a:plank"));
         }
 
         @Test
-        void allGivesAVariantItsBasesValue() {
-            changes = new ValueOverrides(Map.of("minecraft:book", 12L), Map.of());
+        void allLetsAFollowingItemFollowUntilItIsPriced() {
+            changes = changed(Map.of("a:gem", 7L), Map.of());
+            assertEquals(Copper.of(7), values.all().get("a:wet"));
 
-            assertEquals(Copper.of(12), values.all().get("minecraft:enchanted_book"));
+            changes = changed(Map.of("a:gem", 7L, "a:wet", 9L), Map.of());
+            assertEquals(Copper.of(9), values.all().get("a:wet"));
         }
 
         @Test
-        void allLetsAVariantBeRemovedOrPricedWithoutItsBase() {
-            changes =
-                    new ValueOverrides(
-                            Map.of(
-                                    "minecraft:book", 12L,
-                                    "minecraft:enchanted_book", 0L,
-                                    "minecraft:arrow", 14L,
-                                    "minecraft:tipped_arrow", 20L),
-                            Map.of());
+        void allLetsWhatSellsAsAnotherItemBeRemovedOrPricedByItself() {
+            assertEquals(Copper.of(500), values.all().get("a:fancy"));
 
-            assertFalse(values.all().containsKey("minecraft:enchanted_book"));
-            assertEquals(Copper.of(12), values.all().get("minecraft:book"));
-            assertEquals(Copper.of(20), values.all().get("minecraft:tipped_arrow"));
-            assertEquals(Copper.of(14), values.all().get("minecraft:arrow"));
-        }
+            changes = changed(Map.of("a:fancy", 0L), Map.of());
+            assertFalse(values.all().containsKey("a:fancy"));
+            assertEquals(Copper.of(500), values.all().get("a:gem"));
 
-        @Test
-        void allLeavesAVariantOfAnUnvaluedBaseUnvalued() {
-            assertFalse(values.all().containsKey("minecraft:potion"));
+            changes = changed(Map.of("a:fancy", 900L), Map.of());
+            assertEquals(Copper.of(900), values.all().get("a:fancy"));
+            assertEquals("a:gem", values.sellsAs().get("a:fancy"));
         }
 
         @Test
@@ -156,12 +156,33 @@ class ItemValuesTest {
             assertSame(first, values.all());
 
             tags = Map.of("c:logs", Set.of("a:log"));
-            changes = new ValueOverrides(Map.of(), Map.of("c:logs", 6L));
+            changes = changed(Map.of(), Map.of("c:logs", 6L));
             assertEquals(Copper.of(6), values.all().get("a:log"));
 
             tags = Map.of();
             generation++;
             assertEquals(Copper.of(4), values.all().get("a:log"));
+        }
+    }
+
+    @Nested
+    @DisplayName("Method sellsAs() behaves correctly")
+    class SellsAs {
+        @Test
+        void sellsAsLetsThePackSendAnItemElsewhereAndFollowsChains() {
+            changes =
+                    new ValueOverrides(
+                            Map.of(), Map.of(), Map.of("a:fancy", "a:log", "a:new", "a:fancy"));
+
+            assertEquals(Map.of("a:fancy", "a:log", "a:new", "a:log"), values.sellsAs());
+            assertEquals(Copper.of(4), values.all().get("a:new"));
+        }
+
+        @Test
+        void sellsAsIgnoresEntriesThatLeadInACircle() {
+            changes = new ValueOverrides(Map.of(), Map.of(), Map.of("a:x", "a:y", "a:y", "a:x"));
+
+            assertEquals(Map.of("a:fancy", "a:gem"), values.sellsAs());
         }
     }
 }

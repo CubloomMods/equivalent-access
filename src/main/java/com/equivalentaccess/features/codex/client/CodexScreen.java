@@ -8,7 +8,6 @@ import com.equivalentaccess.features.codex.integration.CodexSlice;
 import com.equivalentaccess.features.codex.integration.ConfirmAnswerPayload;
 import com.equivalentaccess.features.codex.integration.ConfirmSalePayload;
 import com.equivalentaccess.features.codex.integration.ToggleLockPayload;
-import com.equivalentaccess.features.value.domain.SoldAs;
 import com.equivalentaccess.shared.codex.CodexHost;
 import com.equivalentaccess.shared.codex.CodexPanel;
 import com.equivalentaccess.shared.codex.CodexTheme;
@@ -217,7 +216,7 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
             ItemStack stack = slot.getItem();
             if (!stack.isEmpty()
                     && (stack.has(CodexSlice.LOCKED.get())
-                            || codex.isLocked(SoldAs.itemId(itemId(stack))))) {
+                            || codex.isLocked(codex.soldAs(itemId(stack))))) {
                 g.blitSprite(ModIds.id("codex/lock"), leftPos + slot.x + 10, topPos + slot.y, 6, 8);
             }
         }

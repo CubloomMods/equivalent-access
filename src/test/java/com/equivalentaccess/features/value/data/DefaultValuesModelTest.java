@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.equivalentaccess.core.constants.ValueConstants;
-import com.equivalentaccess.features.value.domain.Recipe;
 import com.equivalentaccess.features.value.domain.ShippedValues;
 import com.equivalentaccess.shared.config.ConfigException;
 import com.equivalentaccess.shared.config.JsonResourceSource;
@@ -16,7 +15,6 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
@@ -32,23 +30,18 @@ class DefaultValuesModelTest {
     @DisplayName("Method fromJson() behaves correctly")
     class FromJson {
         @Test
-        void fromJsonReadsValuesRecipesAndWhatCannotBeObtained() {
+        void fromJsonReadsPricesFollowersAndWhatSellsAsAnother() {
             ShippedValues read =
-                    read(
-                            "{\"values\":{\"a:b\":2},\"recipes\":[{\"result\":\"a:c\",\"count\":3,"
-                                    + "\"ingredients\":[[\"a:b\",\"a:d\"]]}],\"unobtainable\":[\"a:e\"]}");
+                    read("{\"values\":{\"a:b\":2,\"a:c\":\"a:b\",\"a:d\":{\"sells_as\":\"a:b\"}}}");
 
             assertEquals(Map.of("a:b", Copper.of(2)), read.values());
-            assertEquals(
-                    List.of(new Recipe("a:c", 3, List.of(List.of("a:b", "a:d")))), read.recipes());
-            assertEquals(Set.of("a:e"), read.unobtainable());
+            assertEquals(Map.of("a:c", "a:b"), read.follows());
+            assertEquals(Map.of("a:d", "a:b"), read.sellsAs());
         }
 
         @Test
         void fromJsonOfAFractionalValueThrows() {
-            assertThrows(
-                    ArithmeticException.class,
-                    () -> read("{\"values\":{\"a:b\":1.5},\"recipes\":[],\"unobtainable\":[]}"));
+            assertThrows(ArithmeticException.class, () -> read("{\"values\":{\"a:b\":1.5}}"));
         }
 
         @Test

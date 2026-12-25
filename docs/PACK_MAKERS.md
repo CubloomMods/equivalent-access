@@ -27,14 +27,13 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 - A crafted item is worth what its cheapest recipe uses up, shared over how many it makes, and may be a fraction of a copper.
 - Crafting, smelting, stonecutting and smithing recipes count, those of mods and datapacks included.
 - Your `values.json` entries replace both, and everything made from them follows.
-- Vanilla items left without a value are listed in the server log.
 
 ## Selling rules
+- A potion, a tipped arrow and an enchanted book sell as the glass bottle, the arrow and the book: the player learns that item.
+- They are worth what it is, until you give them a number of their own, which changes only them.
+- A price above the glass bottle's for `minecraft:potion` lets players earn by filling bottles with water.
 - A price is the item's value times the buy or sell percentage. A purchase or sale is rounded **up** to a whole copper once, on its total.
 - A damaged item pays by the durability left.
-- A potion pays for and teaches the glass bottle, a tipped arrow the arrow and an enchanted book the book.
-- Each is worth what its base item is. A `values.json` entry or a value command for the potion, arrow or enchanted book itself changes only that one.
-- A value above the glass bottle's for `minecraft:potion` lets players earn by filling bottles with water.
 - A loaded crossbow pays for the arrows it used; the two extra arrows of multishot pay nothing.
 - A modded item that has things inside is not sold. It is asked through NeoForge's item capability and the items named in its data, with nothing made for a particular mod.
 - A modded item that cannot say, but carries a storage id, is sold only after a warning that anything inside is destroyed.
@@ -45,7 +44,7 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 ## Files
 | File | What it does |
 |---|---|
-| `values.json` | Your changes to item values, in copper: `{"values": {"minecraft:diamond": 800, "minecraft:elytra": 0, "#minecraft:logs": 6}}`. `0` means it cannot be traded, `#` names an item tag, and an item beats its tag. |
+| `values.json` | Only your changes: `{"values": {"minecraft:diamond": 800, "minecraft:elytra": 0, "#minecraft:logs": 6}}`. A number is the price in copper, `0` means it cannot be traded, `#` names an item tag, and an item beats its tag. `{"sells_as": "minecraft:book"}` makes an item trade as another one. |
 | `economy.json` | `buyPercent` (default 100, at least 1) and `sellPercent` (default 75, at least 0). Selling above buying is allowed and logged as a warning, since players can then earn by trading back and forth. |
 | `income.json` | `baseCoinsPerMinute` for everyone, `intervalTicks` between payouts (10 = twice a second; the rate is per minute, the fraction is carried so nothing is lost). Base is 0 by default. |
 | `generators.json` | The Estate: `{id, name, icon, baseCost, incomePerMinute, costGrowth}`. The next one costs `baseCost * costGrowth^owned`. |

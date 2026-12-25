@@ -1,18 +1,22 @@
 package com.equivalentaccess.features.codex.integration;
 
 import com.equivalentaccess.shared.platform.ModIds;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /** Server to client: every item value and the percentages, so that hovering can show prices. */
-public record ValuesPayload(List<ValueLine> values, int buyPercent, int sellPercent)
+public record ValuesPayload(
+        List<ValueLine> values, Map<String, String> sellsAs, int buyPercent, int sellPercent)
         implements CustomPacketPayload {
     /** Keeps its own copy. */
     public ValuesPayload {
         values = List.copyOf(values);
+        sellsAs = Map.copyOf(sellsAs);
     }
 
     /** The message's registry name. */
@@ -23,6 +27,9 @@ public record ValuesPayload(List<ValueLine> values, int buyPercent, int sellPerc
             StreamCodec.composite(
                     ValueLine.CODEC.apply(ByteBufCodecs.list()),
                     ValuesPayload::values,
+                    ByteBufCodecs.map(
+                            HashMap::new, ByteBufCodecs.STRING_UTF8, ByteBufCodecs.STRING_UTF8),
+                    ValuesPayload::sellsAs,
                     ByteBufCodecs.VAR_INT,
                     ValuesPayload::buyPercent,
                     ByteBufCodecs.VAR_INT,

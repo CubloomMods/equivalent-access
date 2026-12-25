@@ -57,5 +57,15 @@ class ValuesModelTest {
             assertEquals(Map.of("a:b", 3L), overrides.items());
             assertEquals(Map.of("c:d", 4L), overrides.tags());
         }
+
+        @Test
+        void toOverridesKeepsWhatAnItemSellsAs() {
+            ValueOverrides overrides =
+                    read("{\"values\":{\"a:b\":{\"sells_as\":\"c:d\"},\"#e:f\":{\"sells_as\":\"c:d\"}}}")
+                            .toOverrides();
+
+            assertEquals(Map.of("a:b", "c:d"), overrides.sellsAs());
+            assertEquals(Map.of(), overrides.items());
+        }
     }
 }

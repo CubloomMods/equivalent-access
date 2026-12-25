@@ -19,6 +19,16 @@ public final class PriceList {
         return values.all();
     }
 
+    /** Which items trade as another one. */
+    public Map<String, String> sellsAs() {
+        return values.sellsAs();
+    }
+
+    /** The item a sale of this one teaches and locks; most items are their own. */
+    public String soldAs(String itemId) {
+        return values.sellsAs().getOrDefault(itemId, itemId);
+    }
+
     /** The percentages in use. */
     public EconomySettings settings() {
         return economy.get();

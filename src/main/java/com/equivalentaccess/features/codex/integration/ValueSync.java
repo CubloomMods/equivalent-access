@@ -18,6 +18,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 final class ValueSync {
     private final PriceList prices;
     private Map<String, Copper> sent = Map.of();
+    private Map<String, String> sentSellsAs = Map.of();
     private EconomySettings sentSettings = new EconomySettings(1, 0);
 
     ValueSync(PriceList prices) {
@@ -41,7 +42,13 @@ final class ValueSync {
                     }
                     Map<String, Copper> values = prices.values();
                     EconomySettings settings = prices.settings();
-                    if (values.equals(sent) && settings.equals(sentSettings)) return;
+                    Map<String, String> sellsAs = prices.sellsAs();
+                    if (values.equals(sent)
+                            && sellsAs.equals(sentSellsAs)
+                            && settings.equals(sentSettings)) {
+                        return;
+                    }
+                    sentSellsAs = sellsAs;
                     sent = values;
                     sentSettings = settings;
                     PacketDistributor.sendToAllPlayers(payload());
@@ -54,6 +61,7 @@ final class ValueSync {
                 prices.values().entrySet().stream()
                         .map(e -> new ValueLine(e.getKey(), e.getValue()))
                         .toList(),
+                prices.sellsAs(),
                 settings.buyPercent(),
                 settings.sellPercent());
     }

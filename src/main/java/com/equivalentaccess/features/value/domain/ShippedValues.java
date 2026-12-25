@@ -1,23 +1,21 @@
 package com.equivalentaccess.features.value.domain;
 
 import com.equivalentaccess.shared.money.Copper;
-import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * What the mod ships about values.
  *
  * @param values what is dug, gathered or looted
- * @param recipes ways to make items that the game has no recipe to read for
- * @param unobtainable items survival cannot get, so that they are not reported as missing
+ * @param follows items the game has no recipe to read for, each worth what the named item is
+ * @param sellsAs items that trade as another one, such as an enchanted book as a book
  */
 public record ShippedValues(
-        Map<String, Copper> values, List<Recipe> recipes, Set<String> unobtainable) {
+        Map<String, Copper> values, Map<String, String> follows, Map<String, String> sellsAs) {
     /** Keeps its own copies. */
     public ShippedValues {
         values = Map.copyOf(values);
-        recipes = List.copyOf(recipes);
-        unobtainable = Set.copyOf(unobtainable);
+        follows = Map.copyOf(follows);
+        sellsAs = Map.copyOf(sellsAs);
     }
 }
