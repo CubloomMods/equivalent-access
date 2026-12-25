@@ -39,13 +39,6 @@ public final class SurveyorCompassItem extends Item {
         return stack.getOrDefault(LocatorSlice.TARGET.get(), "");
     }
 
-    /** The last path segment as words, for messages. */
-    static String prettyName(String target) {
-        String t = target.startsWith("#") ? target.substring(1) : target;
-        String path = t.substring(t.indexOf(':') + 1);
-        return Names.capitalized(path.substring(path.lastIndexOf('/') + 1));
-    }
-
     /** Searches, reports and rests for a short while. */
     @Override
     public InteractionResultHolder<ItemStack> use(
@@ -102,7 +95,7 @@ public final class SurveyorCompassItem extends Item {
             StructureSpot spot = result.spot().get();
             return Component.translatable(
                     "message.equivalent_access.locate_found",
-                    prettyName(target),
+                    Names.lastSegment(target),
                     bearing.distance(),
                     Component.translatable("direction.equivalent_access." + bearing.direction()),
                     spot.x(),

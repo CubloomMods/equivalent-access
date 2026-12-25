@@ -19,15 +19,13 @@ import com.equivalentaccess.features.income.usecases.PayIncomeParams;
 import com.equivalentaccess.features.income.usecases.PayIncomeUseCase;
 import com.equivalentaccess.shared.codex.HubTabs;
 import com.equivalentaccess.shared.config.JsonFileSource;
-import com.equivalentaccess.shared.config.ReloadingConfig;
+import com.equivalentaccess.shared.platform.CountCodec;
 import com.equivalentaccess.shared.platform.GameThread;
 import com.equivalentaccess.shared.platform.ModPaths;
 import com.equivalentaccess.shared.platform.ProjectE;
-import com.google.gson.JsonObject;
 import com.mojang.serialization.Codec;
 import java.math.BigInteger;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -61,33 +59,24 @@ public final class IncomeSlice implements FeatureSlice {
             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, ModConstants.MOD_ID);
 
     /** Which generator a deed gives. */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>>
-            DEED_GENERATOR =
-                    COMPONENTS.registerComponentType(
-                            "generator",
-                            b ->
-                                    b.persistent(Codec.STRING)
-                                            .networkSynchronized(ByteBufCodecs.STRING_UTF8));
+    static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> DEED_GENERATOR =
+            COMPONENTS.registerComponentType(
+                    "generator",
+                    b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
 
     /** Generators owned, by id. */
-    public static final Supplier<AttachmentType<Map<String, Integer>>> OWNED =
+    static final Supplier<AttachmentType<Map<String, Integer>>> OWNED =
             ATTACHMENTS.register(
                     "generators_owned",
                     () ->
                             AttachmentType.<Map<String, Integer>>builder(
                                             () -> new HashMap<String, Integer>())
-                                    .serialize(
-                                            Codec.unboundedMap(Codec.STRING, Codec.INT)
-                                                    .xmap(
-                                                            m ->
-                                                                    (Map<String, Integer>)
-                                                                            new HashMap<>(m),
-                                                            m -> m))
+                                    .serialize(CountCodec.INSTANCE)
                                     .copyOnDeath()
                                     .build());
 
     /** EMC the estate has ever paid. */
-    public static final Supplier<AttachmentType<Long>> EARNED =
+    static final Supplier<AttachmentType<Long>> EARNED =
             ATTACHMENTS.register(
                     "income_earned",
                     () ->
@@ -97,7 +86,7 @@ public final class IncomeSlice implements FeatureSlice {
                                     .build());
 
     /** The fraction of an EMC not yet paid, in EMC-ticks. */
-    public static final Supplier<AttachmentType<Long>> CARRY =
+    static final Supplier<AttachmentType<Long>> CARRY =
             ATTACHMENTS.register(
                     "income_carry",
                     () ->
@@ -109,24 +98,18 @@ public final class IncomeSlice implements FeatureSlice {
     private final DeferredRegister.Items items = DeferredRegister.createItems(ModConstants.MOD_ID);
     private final GeneratorRepository generators =
             new JsonGeneratorRepository(
-                    new ReloadingConfig<>(
-                            new JsonFileSource<>(
-                                    ModPaths.config("generators.json"),
-                                    IncomeConstants.GENERATORS_SAMPLE,
-                                    GeneratorsModel::fromJson),
-                            GeneratorsModel::toEntity,
-                            List.of(),
-                            System::currentTimeMillis));
+                    new JsonFileSource<>(
+                            ModPaths.config("generators.json"),
+                            IncomeConstants.GENERATORS_SAMPLE,
+                            GeneratorsModel::fromJson),
+                    () -> System.nanoTime() / 1_000_000);
     private final IncomeSettingsRepository settings =
             new JsonIncomeSettingsRepository(
-                    new ReloadingConfig<>(
-                            new JsonFileSource<>(
-                                    ModPaths.config("income.json"),
-                                    IncomeConstants.INCOME_SAMPLE,
-                                    IncomeSettingsModel::fromJson),
-                            IncomeSettingsModel::toEntity,
-                            IncomeSettingsModel.fromJson(new JsonObject()).toEntity(),
-                            System::currentTimeMillis));
+                    new JsonFileSource<>(
+                            ModPaths.config("income.json"),
+                            IncomeConstants.INCOME_SAMPLE,
+                            IncomeSettingsModel::fromJson),
+                    () -> System.nanoTime() / 1_000_000);
     private final IncomeRate rate = new IncomeRate(generators, settings);
     private final PayIncomeUseCase pay = new PayIncomeUseCase(settings, rate);
     private final ProjectE projectE;
@@ -192,7 +175,7 @@ public final class IncomeSlice implements FeatureSlice {
 
     private void onTick(MinecraftServer server) {
         int tick = server.getTickCount();
-        if (!pay.isDue(tick)) return;
+        if (!settings.get().isDue(tick)) return;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             pay.execute(
                     new PayIncomeParams(tick, new PlayerEstate(player), projectE.wallet(player)));

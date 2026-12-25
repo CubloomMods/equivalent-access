@@ -3,12 +3,18 @@ package com.equivalentaccess.features.knowledge.data;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 /** The whole of {@code knowledge_sets.json}: set id to item ids and tags. */
 public record KnowledgeSetsModel(Map<String, List<String>> sets) {
+    /** Keeps its own copies of what it is given. */
+    public KnowledgeSetsModel {
+        sets = Collections.unmodifiableMap(new LinkedHashMap<>(sets));
+    }
+
     /** Reads the file. */
     public static KnowledgeSetsModel fromJson(JsonObject root) {
         Map<String, List<String>> out = new LinkedHashMap<>();

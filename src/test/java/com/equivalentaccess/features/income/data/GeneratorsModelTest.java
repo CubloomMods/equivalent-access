@@ -1,7 +1,6 @@
 package com.equivalentaccess.features.income.data;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.equivalentaccess.features.income.domain.Generator;
@@ -49,12 +48,17 @@ class GeneratorsModelTest {
             assertTrue(GeneratorsModel.fromJson(new JsonObject()).toEntity().isEmpty());
         }
 
-        /** A generator without a price would be free. */
+        /** One bad record must not take the others with it. */
         @Test
-        void fromJsonThrowsWhenACostIsMissing() {
-            assertThrows(
-                    RuntimeException.class,
-                    () -> parse("{\"generators\":[{\"id\":\"a\",\"name\":\"A\"}]}"));
+        void fromJsonSkipsOnlyTheGeneratorThatIsWrong() {
+            List<Generator> found =
+                    parse(
+                            "{\"generators\":[{\"id\":\"a\",\"name\":\"A\"},"
+                                    + "{\"id\":\"b\",\"name\":\"B\",\"baseCost\":-1,\"incomePerMinute\":1},"
+                                    + "{\"id\":\"c\",\"name\":\"C\",\"baseCost\":1,\"incomePerMinute\":1},"
+                                    + "{\"id\":\"c\",\"name\":\"D\",\"baseCost\":1,\"incomePerMinute\":1}]}");
+
+            assertEquals(List.of("c"), found.stream().map(Generator::id).toList());
         }
     }
 }

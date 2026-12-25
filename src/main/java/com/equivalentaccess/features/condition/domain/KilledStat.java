@@ -1,5 +1,7 @@
 package com.equivalentaccess.features.condition.domain;
 
+import com.equivalentaccess.core.constants.ConditionConstants;
+import com.equivalentaccess.shared.text.Fmt;
 import java.util.Locale;
 import java.util.Optional;
 
@@ -9,15 +11,15 @@ import java.util.Optional;
  * those who have faced the creature.
  */
 public final class KilledStat {
-    /** How a killed statistic starts. */
-    public static final String PREFIX = "killed:";
 
     private KilledStat() {}
 
     /** The entity id when `stat` is a killed statistic. */
     public static Optional<String> entity(String stat) {
-        if (!stat.startsWith(PREFIX) || stat.length() == PREFIX.length()) return Optional.empty();
-        return Optional.of(stat.substring(PREFIX.length()));
+        if (!stat.startsWith(ConditionConstants.KILLED_PREFIX)
+                || stat.length() == ConditionConstants.KILLED_PREFIX.length())
+            return Optional.empty();
+        return Optional.of(stat.substring(ConditionConstants.KILLED_PREFIX.length()));
     }
 
     /** "Goblin" for "mushoku_tensei:goblin". */
@@ -39,7 +41,7 @@ public final class KilledStat {
     public static String describe(String entityId, long value) {
         return "defeating "
                 + name(entityId)
-                + (value == 1 ? " once" : " " + String.format(Locale.US, "%,d", value) + " times");
+                + (value == 1 ? " once" : " " + Fmt.full(value) + " times");
     }
 
     /** The short form, such as "Defeat Goblin x3". */

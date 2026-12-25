@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.condition.domain;
 
-import java.util.Locale;
+import com.equivalentaccess.shared.text.Fmt;
 import java.util.Optional;
 
 /** How requirements on statistics are worded. */
@@ -11,7 +11,7 @@ public final class StatText {
     public static String brief(String stat, long value) {
         Optional<String> killed = KilledStat.entity(stat);
         if (killed.isPresent()) return KilledStat.brief(killed.get(), value);
-        String n = String.format(Locale.US, "%,d", value);
+        String n = Fmt.full(value);
         return switch (stat) {
             case "income" -> n + " EMC/min";
             case "generators" -> n + " generators";
@@ -24,7 +24,7 @@ public final class StatText {
     public static String full(String stat, long value) {
         Optional<String> killed = KilledStat.entity(stat);
         if (killed.isPresent()) return KilledStat.describe(killed.get(), value);
-        String n = String.format(Locale.US, "%,d", value);
+        String n = Fmt.full(value);
         return switch (stat) {
             case "income" -> "an income of " + n + " EMC/min";
             case "generators" -> n + " generators";

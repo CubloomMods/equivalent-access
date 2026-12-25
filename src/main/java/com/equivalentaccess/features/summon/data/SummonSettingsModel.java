@@ -11,6 +11,12 @@ import java.util.Set;
 /** {@code summon.json}. */
 public record SummonSettingsModel(
         Set<String> allowed, boolean noLoot, List<LootCutModel> lootCuts) {
+    /** Keeps its own copies of what it is given. */
+    public SummonSettingsModel {
+        allowed = Set.copyOf(allowed);
+        lootCuts = List.copyOf(lootCuts);
+    }
+
     /** Reads the file, filling in what it leaves out. */
     public static SummonSettingsModel fromJson(JsonObject root) {
         Set<String> ids = new HashSet<>();

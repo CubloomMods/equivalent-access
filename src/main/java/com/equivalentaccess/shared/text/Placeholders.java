@@ -1,4 +1,4 @@
-package com.equivalentaccess.features.shop.domain;
+package com.equivalentaccess.shared.text;
 
 /** The only placeholder shop commands know: %player% is the buyer's name. */
 public final class Placeholders {

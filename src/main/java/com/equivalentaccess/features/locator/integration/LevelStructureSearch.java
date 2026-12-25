@@ -1,5 +1,6 @@
 package com.equivalentaccess.features.locator.integration;
 
+import com.equivalentaccess.core.constants.ModConstants;
 import com.equivalentaccess.features.locator.domain.StructureSearch;
 import com.equivalentaccess.features.locator.domain.StructureSpot;
 import java.util.Optional;
@@ -31,6 +32,15 @@ final class LevelStructureSearch implements StructureSearch {
     /** Uses the level generator, so it can take a while for a large radius. */
     @Override
     public Optional<StructureSpot> nearest(String target, int radiusChunks) {
+        try {
+            return search(target, radiusChunks);
+        } catch (RuntimeException ex) {
+            ModConstants.LOG.error("Could not search for {}", target, ex);
+            return Optional.empty();
+        }
+    }
+
+    private Optional<StructureSpot> search(String target, int radiusChunks) {
         ServerLevel level = player.serverLevel();
         return resolve(target)
                 .flatMap(set ->

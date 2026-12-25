@@ -20,7 +20,7 @@ public final class ShopClient {
     }
 
     /** The tab id of a shop. */
-    public static String tabId(String shopId) {
+    static String tabId(String shopId) {
         return "shop:" + shopId;
     }
 

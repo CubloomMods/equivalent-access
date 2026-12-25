@@ -19,6 +19,12 @@ record MilestoneModel(
         List<String> commands,
         Optional<String> message,
         Optional<String> task) {
+    /** Keeps its own copies of what it is given. */
+    public MilestoneModel {
+        requires = List.copyOf(requires);
+        commands = List.copyOf(commands);
+    }
+
     /** Reads one element of the file; a missing required field throws. */
     static MilestoneModel fromJson(JsonObject o, Map<String, String> facts) {
         String id = o.get("id").getAsString();

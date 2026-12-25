@@ -8,10 +8,8 @@ import com.equivalentaccess.features.locator.data.LocatorSettingsModel;
 import com.equivalentaccess.features.locator.domain.LocatorSettingsRepository;
 import com.equivalentaccess.features.locator.usecases.LocateStructureUseCase;
 import com.equivalentaccess.shared.config.JsonFileSource;
-import com.equivalentaccess.shared.config.ReloadingConfig;
 import com.equivalentaccess.shared.platform.ModPaths;
 import com.equivalentaccess.shared.platform.ProjectE;
-import com.google.gson.JsonObject;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -32,7 +30,7 @@ public final class LocatorSlice implements FeatureSlice {
                     Registries.DATA_COMPONENT_TYPE, ModConstants.MOD_ID);
 
     /** What a compass looks for. */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> TARGET =
+    static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> TARGET =
             COMPONENTS.registerComponentType(
                     "locate",
                     b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
@@ -40,14 +38,11 @@ public final class LocatorSlice implements FeatureSlice {
     private final DeferredRegister.Items items = DeferredRegister.createItems(ModConstants.MOD_ID);
     private final LocatorSettingsRepository settings =
             new JsonLocatorSettingsRepository(
-                    new ReloadingConfig<>(
-                            new JsonFileSource<>(
-                                    ModPaths.config("locator.json"),
-                                    LocatorConstants.SAMPLE,
-                                    LocatorSettingsModel::fromJson),
-                            LocatorSettingsModel::toEntity,
-                            LocatorSettingsModel.fromJson(new JsonObject()).toEntity(),
-                            System::currentTimeMillis));
+                    new JsonFileSource<>(
+                            ModPaths.config("locator.json"),
+                            LocatorConstants.SAMPLE,
+                            LocatorSettingsModel::fromJson),
+                    () -> System.nanoTime() / 1_000_000);
 
     /** A compass whose searches are paid through ProjectE. */
     public LocatorSlice(ProjectE projectE) {

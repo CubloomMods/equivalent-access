@@ -30,7 +30,7 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
  * to the clients itself, and the progress is the team's, as for any task.
  */
 final class QuestProgressBridge {
-    private static final java.util.concurrent.atomic.AtomicInteger SET_UP =
+    private final java.util.concurrent.atomic.AtomicInteger setUp =
             new java.util.concurrent.atomic.AtomicInteger();
 
     private final MilestoneRepository milestones;
@@ -100,7 +100,7 @@ final class QuestProgressBridge {
             Object check =
                     Proxy.newProxyInstance(loader, new Class<?>[] {checkClass}, new Check(code));
             taskClass.getMethod("setCheck", checkClass).invoke(task, check);
-            if (SET_UP.incrementAndGet() == 1)
+            if (setUp.incrementAndGet() == 1)
                 ModConstants.LOG.info(
                         "Quest progress: first progress bar set up (task {}, length {})",
                         code,
@@ -128,6 +128,15 @@ final class QuestProgressBridge {
         /** Writes the player progress when it moved forward. */
         @Override
         public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
+            try {
+                return check(method, args);
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError ex) {
+                ModConstants.LOG.warn("Quest progress: could not check a task", ex);
+                return null; // FTB Quests expects nothing back
+            }
+        }
+
+        private Object check(Method method, Object[] args) throws ReflectiveOperationException {
             if (!method.getName().equals("check")) return null;
             Object data = args[0];
             ServerPlayer player = (ServerPlayer) args[1];

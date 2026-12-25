@@ -2,6 +2,7 @@ package com.equivalentaccess.features.shop.integration;
 
 import com.equivalentaccess.features.condition.integration.PlayerFacts;
 import com.equivalentaccess.features.condition.integration.PlayerStats;
+import com.equivalentaccess.features.shop.data.ItemStacks;
 import com.equivalentaccess.features.shop.domain.Shop;
 import com.equivalentaccess.features.shop.domain.ShopEntry;
 import com.equivalentaccess.features.shop.usecases.BuyShopEntryParams;
@@ -76,12 +77,13 @@ final class ShopService {
         if (result.failure().isEmpty()) {
             if (entry.runsCommands()) {
                 return Component.translatable(
-                        "message.equivalent_access.shop_learned", Component.literal(entry.name()));
+                        "message.equivalent_access.shop_learned",
+                        Component.literal(entry.name().orElse("")));
             }
             Component bought =
                     ItemStacks.resolve(player.registryAccess(), entry.stackJson())
                             .map(ItemStack::getHoverName)
-                            .orElse(Component.literal(entry.name()));
+                            .orElse(Component.literal(entry.name().orElse("")));
             return Component.translatable("message.equivalent_access.shop_bought", bought);
         }
         String key =

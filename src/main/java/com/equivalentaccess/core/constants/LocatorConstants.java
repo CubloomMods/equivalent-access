@@ -17,5 +17,17 @@ public final class LocatorConstants {
     /** Ticks the compass rests after a search. */
     public static final int COOLDOWN_TICKS = 40;
 
+    /** Compass directions clockwise from south, which is towards growing z. */
+    public static final java.util.List<String> DIRECTIONS =
+            java.util.List.of(
+                    "south",
+                    "south-west",
+                    "west",
+                    "north-west",
+                    "north",
+                    "north-east",
+                    "east",
+                    "south-east");
+
     private LocatorConstants() {}
 }

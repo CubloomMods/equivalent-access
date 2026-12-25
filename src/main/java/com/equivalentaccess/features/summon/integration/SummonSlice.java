@@ -8,9 +8,7 @@ import com.equivalentaccess.features.summon.data.SummonSettingsModel;
 import com.equivalentaccess.features.summon.domain.SummonSettingsRepository;
 import com.equivalentaccess.features.summon.usecases.SummonCreatureUseCase;
 import com.equivalentaccess.shared.config.JsonFileSource;
-import com.equivalentaccess.shared.config.ReloadingConfig;
 import com.equivalentaccess.shared.platform.ModPaths;
-import com.google.gson.JsonObject;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -34,25 +32,21 @@ public final class SummonSlice implements FeatureSlice {
                     Registries.DATA_COMPONENT_TYPE, ModConstants.MOD_ID);
 
     /** Which creature a sigil summons. */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>>
-            TARGET =
-                    COMPONENTS.registerComponentType(
-                            "summon",
-                            b ->
-                                    b.persistent(ResourceLocation.CODEC)
-                                            .networkSynchronized(ResourceLocation.STREAM_CODEC));
+    static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>> TARGET =
+            COMPONENTS.registerComponentType(
+                    "summon",
+                    b ->
+                            b.persistent(ResourceLocation.CODEC)
+                                    .networkSynchronized(ResourceLocation.STREAM_CODEC));
 
     private final DeferredRegister.Items items = DeferredRegister.createItems(ModConstants.MOD_ID);
     private final SummonSettingsRepository settings =
             new JsonSummonSettingsRepository(
-                    new ReloadingConfig<>(
-                            new JsonFileSource<>(
-                                    ModPaths.config("summon.json"),
-                                    SummonConstants.SAMPLE,
-                                    SummonSettingsModel::fromJson),
-                            SummonSettingsModel::toEntity,
-                            SummonSettingsModel.fromJson(new JsonObject()).toEntity(),
-                            System::currentTimeMillis));
+                    new JsonFileSource<>(
+                            ModPaths.config("summon.json"),
+                            SummonConstants.SAMPLE,
+                            SummonSettingsModel::fromJson),
+                    () -> System.nanoTime() / 1_000_000);
 
     /** Registers the sigil item. */
     public SummonSlice() {

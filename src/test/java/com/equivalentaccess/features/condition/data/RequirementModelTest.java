@@ -79,7 +79,8 @@ class RequirementModelTest {
             var reqs =
                     parse(
                             "{\"requires\": [{\"fact\": \"water\", \"min\": 25, \"label\": \"Water proficiency\"}]}");
-            assertEquals("Water 25", Requirements.firstUnmetBrief(reqs, new FakeFacts()));
+            assertEquals(
+                    "Water 25", Requirements.firstUnmetBrief(reqs, new FakeFacts()).orElse(""));
         }
 
         /** Below on an undeclared fact is rejected at load time. */

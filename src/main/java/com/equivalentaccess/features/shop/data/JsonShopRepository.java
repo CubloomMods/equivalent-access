@@ -2,16 +2,23 @@ package com.equivalentaccess.features.shop.data;
 
 import com.equivalentaccess.features.shop.domain.Shop;
 import com.equivalentaccess.features.shop.domain.ShopRepository;
+import com.equivalentaccess.shared.config.ConfigSource;
 import com.equivalentaccess.shared.config.ReloadingConfig;
 import java.util.List;
+import java.util.function.LongSupplier;
 
 /** The shops of {@code config/equivalent_access/shops/}. */
 public final class JsonShopRepository implements ShopRepository {
     private final ReloadingConfig<List<ShopModel>, List<Shop>> config;
 
-    /** Serves what {@code config} holds. */
-    public JsonShopRepository(ReloadingConfig<List<ShopModel>, List<Shop>> config) {
-        this.config = config;
+    /** Reads {@code source}, looking at it no more often than {@code clock} allows. */
+    public JsonShopRepository(ConfigSource<List<ShopModel>> source, LongSupplier clock) {
+        this.config =
+                new ReloadingConfig<>(
+                        source,
+                        models -> models.stream().map(ShopModel::toEntity).toList(),
+                        List.of(),
+                        clock);
     }
 
     /** The shops of the last good read. */

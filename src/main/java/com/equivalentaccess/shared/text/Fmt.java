@@ -1,4 +1,4 @@
-package com.equivalentaccess.shared.codex;
+package com.equivalentaccess.shared.text;
 
 import java.text.NumberFormat;
 import java.util.Locale;

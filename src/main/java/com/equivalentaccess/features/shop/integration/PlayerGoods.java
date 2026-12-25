@@ -1,5 +1,6 @@
 package com.equivalentaccess.features.shop.integration;
 
+import com.equivalentaccess.features.shop.data.ItemStacks;
 import com.equivalentaccess.features.shop.domain.Goods;
 import com.equivalentaccess.features.shop.domain.ShopEntry;
 import net.minecraft.server.level.ServerPlayer;

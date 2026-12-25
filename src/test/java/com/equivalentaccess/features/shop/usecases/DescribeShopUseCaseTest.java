@@ -32,9 +32,9 @@ class DescribeShopUseCaseTest {
             List<Requirement> verify) {
         return new ShopEntry(
                 id,
-                "c",
-                id,
-                "",
+                Optional.of("c"),
+                Optional.of(id),
+                Optional.empty(),
                 new FixedPrice(price),
                 "{}",
                 requires,
@@ -124,8 +124,8 @@ class DescribeShopUseCaseTest {
             ShopRow row = describe("s", entry).orElseThrow().rows().get(0);
 
             assertEquals(5, row.price());
-            assertEquals("Reach 11 emc to unlock", row.lock());
-            assertEquals("11emc", row.lockBrief());
+            assertEquals("Reach 11 emc to unlock", row.lock().orElse(""));
+            assertEquals("11emc", row.lockBrief().orElse(""));
             assertEquals(1, row.bought());
             assertTrue(row.owned());
         }

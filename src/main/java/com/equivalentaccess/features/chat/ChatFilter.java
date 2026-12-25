@@ -28,9 +28,4 @@ public final class ChatFilter {
     public List<String> rejected() {
         return rejected;
     }
-
-    /** How many patterns are in use. */
-    public int size() {
-        return hide.size();
-    }
 }

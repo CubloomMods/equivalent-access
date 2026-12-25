@@ -1,4 +1,4 @@
-package com.equivalentaccess.features.shop.domain;
+package com.equivalentaccess.shared.text;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

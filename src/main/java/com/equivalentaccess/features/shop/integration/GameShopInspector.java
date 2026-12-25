@@ -1,8 +1,9 @@
 package com.equivalentaccess.features.shop.integration;
 
 import com.equivalentaccess.features.condition.integration.PlayerFacts;
-import com.equivalentaccess.features.shop.domain.Placeholders;
+import com.equivalentaccess.features.shop.data.ItemStacks;
 import com.equivalentaccess.features.shop.domain.ShopInspector;
+import com.equivalentaccess.shared.text.Placeholders;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.commands.CommandSourceStack;

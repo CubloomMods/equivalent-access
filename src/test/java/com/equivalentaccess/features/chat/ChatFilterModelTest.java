@@ -26,7 +26,6 @@ class ChatFilterModelTest {
         @Test
         void fromJsonReadsTheSampleAsHidingNothing() {
             ChatFilter filter = parse(ChatConstants.SAMPLE);
-            assertEquals(0, filter.size());
             assertFalse(filter.hides("Learned spell: mushoku_tensei:water_ball"));
         }
 
@@ -73,7 +72,6 @@ class ChatFilterModelTest {
         void toEntitySetsInvalidPatternsAside() {
             ChatFilter filter = parse("{\"hide\": [\"[unclosed\", \"^ok\"]}");
             assertEquals(List.of("[unclosed"), filter.rejected());
-            assertEquals(1, filter.size());
             assertTrue(filter.hides("ok then"));
         }
     }

@@ -79,15 +79,15 @@ class BelowRequirementTest {
             var facts = new FakeFacts();
             assertEquals(
                     "",
-                    Requirements.firstUnmet(reqs, facts),
+                    Requirements.firstUnmet(reqs, facts).orElse(""),
                     "no data yet is 0, which is below 40");
             facts.numbers.put("water", 39.99);
-            assertEquals("", Requirements.firstUnmet(reqs, facts));
+            assertEquals("", Requirements.firstUnmet(reqs, facts).orElse(""));
             facts.numbers.put("water", 40.0);
-            assertEquals("Already studied", Requirements.firstUnmet(reqs, facts));
-            assertEquals("Studied", Requirements.firstUnmetBrief(reqs, facts));
+            assertEquals("Already studied", Requirements.firstUnmet(reqs, facts).orElse(""));
+            assertEquals("Studied", Requirements.firstUnmetBrief(reqs, facts).orElse(""));
             facts.numbers.put("water", 90.0);
-            assertEquals("Already studied", Requirements.firstUnmet(reqs, facts));
+            assertEquals("Already studied", Requirements.firstUnmet(reqs, facts).orElse(""));
         }
 
         /** A window is one minimum and one below. */
@@ -100,11 +100,13 @@ class BelowRequirementTest {
             var facts = new FakeFacts();
             facts.numbers.put("water", 5.0);
             assertTrue(
-                    Requirements.firstUnmet(reqs, facts).startsWith("Needs Elementary study 10"));
+                    Requirements.firstUnmet(reqs, facts)
+                            .orElse("")
+                            .startsWith("Needs Elementary study 10"));
             facts.numbers.put("water", 28.0);
-            assertEquals("", Requirements.firstUnmet(reqs, facts));
+            assertEquals("", Requirements.firstUnmet(reqs, facts).orElse(""));
             facts.numbers.put("water", 40.0);
-            assertEquals("Already studied", Requirements.firstUnmet(reqs, facts));
+            assertEquals("Already studied", Requirements.firstUnmet(reqs, facts).orElse(""));
         }
     }
 }

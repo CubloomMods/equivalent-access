@@ -14,6 +14,12 @@ public record ShopStatePayload(
         List<ShopCategoryPayload> categories,
         List<ShopEntryPayload> entries)
         implements CustomPacketPayload {
+    /** Keeps its own copies of what it is given. */
+    public ShopStatePayload {
+        categories = List.copyOf(categories);
+        entries = List.copyOf(entries);
+    }
+
     /** The message's registry name. */
     public static final Type<ShopStatePayload> TYPE = new Type<>(ModIds.id("shop_state"));
 

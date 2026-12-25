@@ -2,16 +2,24 @@ package com.equivalentaccess.features.locator.data;
 
 import com.equivalentaccess.features.locator.domain.LocatorSettings;
 import com.equivalentaccess.features.locator.domain.LocatorSettingsRepository;
+import com.equivalentaccess.shared.config.ConfigSource;
 import com.equivalentaccess.shared.config.ReloadingConfig;
+import com.google.gson.JsonObject;
+import java.util.function.LongSupplier;
 
 /** The settings of {@code locator.json}. */
 public final class JsonLocatorSettingsRepository implements LocatorSettingsRepository {
     private final ReloadingConfig<LocatorSettingsModel, LocatorSettings> config;
 
-    /** Serves what {@code config} holds. */
+    /** Reads {@code source}, looking at it no more often than {@code clock} allows. */
     public JsonLocatorSettingsRepository(
-            ReloadingConfig<LocatorSettingsModel, LocatorSettings> config) {
-        this.config = config;
+            ConfigSource<LocatorSettingsModel> source, LongSupplier clock) {
+        this.config =
+                new ReloadingConfig<>(
+                        source,
+                        LocatorSettingsModel::toEntity,
+                        LocatorSettingsModel.fromJson(new JsonObject()).toEntity(),
+                        clock);
     }
 
     /** The settings of the last good read. */

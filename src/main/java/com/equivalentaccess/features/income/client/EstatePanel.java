@@ -7,20 +7,19 @@ import com.equivalentaccess.features.income.integration.LedgerRow;
 import com.equivalentaccess.features.income.integration.LedgerStatePayload;
 import com.equivalentaccess.shared.codex.CodexHost;
 import com.equivalentaccess.shared.codex.CodexPanel;
-import com.equivalentaccess.shared.codex.Fmt;
+import com.equivalentaccess.shared.codex.Icons;
+import com.equivalentaccess.shared.codex.Pages;
+import com.equivalentaccess.shared.text.Fmt;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /** The Estate tab: every generator with its price, how many you own and its income. */
-public final class EstatePanel implements CodexPanel {
+final class EstatePanel implements CodexPanel {
     private Optional<LedgerStatePayload> state = Optional.empty();
     private Optional<CodexHost> host = Optional.empty();
     private int page;
@@ -31,7 +30,7 @@ public final class EstatePanel implements CodexPanel {
     /**
      * Stores a fresh state. True if rows, owned counts or prices changed and it must be rebuilt.
      */
-    public boolean update(LedgerStatePayload fresh) {
+    boolean update(LedgerStatePayload fresh) {
         boolean structural = state.map(s -> !s.rows().equals(fresh.rows())).orElse(true);
         state = Optional.of(fresh);
         return structural;
@@ -161,10 +160,7 @@ public final class EstatePanel implements CodexPanel {
 
     private static void drawRow(CodexHost host, GuiGraphics g, LedgerRow row, int y) {
         int ox = host.left();
-        Optional.ofNullable(ResourceLocation.tryParse(row.icon()))
-                .flatMap(BuiltInRegistries.ITEM::getOptional)
-                .map(ItemStack::new)
-                .ifPresent(icon -> g.renderItem(icon, ox + 10, y + 3));
+        Icons.of(row.icon()).ifPresent(icon -> g.renderItem(icon, ox + 10, y + 3));
         g.drawString(host.font(), row.name(), ox + 32, y + 2, 0xE8E0C8, false);
         g.drawString(
                 host.font(),
@@ -183,19 +179,19 @@ public final class EstatePanel implements CodexPanel {
     }
 
     private int pageCount() {
-        int rows = state.map(s -> s.rows().size()).orElse(0);
-        return Math.max(
-                1, (rows + IncomeConstants.ROWS_PER_PAGE - 1) / IncomeConstants.ROWS_PER_PAGE);
+        return Pages.count(rows().size(), IncomeConstants.ROWS_PER_PAGE);
     }
 
     private List<LedgerRow> visibleRows() {
-        List<LedgerRow> rows = state.map(LedgerStatePayload::rows).orElse(List.of());
-        int from = Math.min(rows.size(), page * IncomeConstants.ROWS_PER_PAGE);
-        return rows.subList(from, Math.min(rows.size(), from + IncomeConstants.ROWS_PER_PAGE));
+        return Pages.visible(rows(), page, IncomeConstants.ROWS_PER_PAGE);
+    }
+
+    private List<LedgerRow> rows() {
+        return state.map(LedgerStatePayload::rows).orElse(List.of());
     }
 
     private void turn(int by) {
-        page = Math.max(0, Math.min(pageCount() - 1, page + by));
+        page = Pages.clamp(page + by, rows().size(), IncomeConstants.ROWS_PER_PAGE);
         host.ifPresent(CodexHost::rebuild);
     }
 }

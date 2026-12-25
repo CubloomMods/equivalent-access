@@ -2,16 +2,18 @@ package com.equivalentaccess.features.income.data;
 
 import com.equivalentaccess.features.income.domain.Generator;
 import com.equivalentaccess.features.income.domain.GeneratorRepository;
+import com.equivalentaccess.shared.config.ConfigSource;
 import com.equivalentaccess.shared.config.ReloadingConfig;
 import java.util.List;
+import java.util.function.LongSupplier;
 
 /** The generators of {@code generators.json}. */
 public final class JsonGeneratorRepository implements GeneratorRepository {
     private final ReloadingConfig<GeneratorsModel, List<Generator>> config;
 
-    /** Serves what {@code config} holds. */
-    public JsonGeneratorRepository(ReloadingConfig<GeneratorsModel, List<Generator>> config) {
-        this.config = config;
+    /** Reads {@code source}, looking at it no more often than {@code clock} allows. */
+    public JsonGeneratorRepository(ConfigSource<GeneratorsModel> source, LongSupplier clock) {
+        this.config = new ReloadingConfig<>(source, GeneratorsModel::toEntity, List.of(), clock);
     }
 
     /** The generators of the last good read. */

@@ -3,6 +3,7 @@ package com.equivalentaccess.shared.config;
 import com.equivalentaccess.core.constants.ModConstants;
 import com.google.gson.JsonObject;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -59,6 +60,7 @@ public final class JsonDirectorySource<M> implements ConfigSource<List<M>> {
             try {
                 models.add(files.apply(file).read());
             } catch (ConfigException ex) {
+                if (ex.getCause() instanceof IOException) throw ex; // keep the previous files
                 ModConstants.LOG.error("Could not read {}", file, ex);
             }
         }
@@ -68,7 +70,7 @@ public final class JsonDirectorySource<M> implements ConfigSource<List<M>> {
     private List<Path> list() throws ConfigException {
         try (Stream<Path> entries = Files.list(directory)) {
             return entries.filter(f -> f.toString().endsWith(".json")).sorted().toList();
-        } catch (IOException ex) {
+        } catch (IOException | UncheckedIOException ex) {
             throw new ConfigException("Could not list " + directory, ex);
         }
     }

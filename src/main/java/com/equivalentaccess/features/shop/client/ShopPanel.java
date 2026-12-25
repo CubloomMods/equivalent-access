@@ -9,7 +9,8 @@ import com.equivalentaccess.features.shop.integration.ShopRequestPayload;
 import com.equivalentaccess.features.shop.integration.ShopStatePayload;
 import com.equivalentaccess.shared.codex.CodexHost;
 import com.equivalentaccess.shared.codex.CodexPanel;
-import com.equivalentaccess.shared.codex.Fmt;
+import com.equivalentaccess.shared.codex.Pages;
+import com.equivalentaccess.shared.text.Fmt;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -26,7 +27,7 @@ final class ShopPanel implements CodexPanel {
     private final String shopId;
     private Optional<ShopStatePayload> state = Optional.empty();
     private Optional<CodexHost> host = Optional.empty();
-    private String category = "";
+    private Optional<String> category = Optional.empty();
     private int page;
     private int ticks;
     private final List<Button> buttons = new ArrayList<>();
@@ -42,7 +43,7 @@ final class ShopPanel implements CodexPanel {
         boolean structural = state.map(old -> changed(old.entries(), fresh.entries())).orElse(true);
         state = Optional.of(fresh);
         if (category.isEmpty() && !fresh.categories().isEmpty()) {
-            category = fresh.categories().get(0).id();
+            category = Optional.of(fresh.categories().get(0).id());
         }
         return structural;
     }
@@ -111,7 +112,7 @@ final class ShopPanel implements CodexPanel {
                     && mx < ox + ShopConstants.CATEGORY_X + ShopConstants.CATEGORY_WIDTH
                     && my >= y
                     && my < y + ShopConstants.CATEGORY_HEIGHT) {
-                category = categories.get(i).id();
+                category = Optional.of(categories.get(i).id());
                 page = 0;
                 host.get().rebuild();
                 return true;
@@ -174,7 +175,7 @@ final class ShopPanel implements CodexPanel {
         for (int i = 0; i < categories.size(); i++) {
             ShopCategoryPayload c = categories.get(i);
             int y = host.top() + ShopConstants.TOP_Y + i * ShopConstants.CATEGORY_HEIGHT;
-            boolean selected = c.id().equals(category);
+            boolean selected = category.filter(c.id()::equals).isPresent();
             if (selected) {
                 g.fill(
                         x - 2,
@@ -195,7 +196,7 @@ final class ShopPanel implements CodexPanel {
         boolean dim = status.tone() == Enums.RowTone.LOCKED;
         int textWidth = host.width() - ShopConstants.ENTRY_X - 20 - 84; // room left of the button
         g.renderItem(e.stack(), x, y + 6);
-        String name = e.name().isEmpty() ? e.stack().getHoverName().getString() : e.name();
+        String name = e.name().orElseGet(() -> e.stack().getHoverName().getString());
         g.drawString(
                 host.font(),
                 host.font().plainSubstrByWidth(name, textWidth),
@@ -223,7 +224,7 @@ final class ShopPanel implements CodexPanel {
         List<Component> lines =
                 new ArrayList<>(Screen.getTooltipFromItem(Minecraft.getInstance(), e.stack()));
         e.details().forEach(d -> lines.add(Component.literal(d)));
-        if (!e.lock().isEmpty() && !e.owned()) lines.add(Component.literal(e.lock()));
+        if (!e.owned()) e.lock().ifPresent(lock -> lines.add(Component.literal(lock)));
         g.renderComponentTooltip(host.font(), lines, mx, my);
     }
 
@@ -241,8 +242,8 @@ final class ShopPanel implements CodexPanel {
                                         66,
                                         20)
                                 .build());
-        if (!e.lock().isEmpty() && !e.owned()) {
-            button.setTooltip(Tooltip.create(Component.literal(e.lock())));
+        if (e.lock().isPresent() && !e.owned()) {
+            button.setTooltip(Tooltip.create(Component.literal(e.lock().get())));
         } else if (!e.owned() && !soldOut(e)) {
             button.setTooltip(Tooltip.create(Component.literal(Fmt.full(e.price()) + " EMC")));
         }
@@ -280,17 +281,15 @@ final class ShopPanel implements CodexPanel {
     }
 
     private int pageCount() {
-        return Math.max(
-                1, (shown.size() + ShopConstants.ROWS_PER_PAGE - 1) / ShopConstants.ROWS_PER_PAGE);
+        return Pages.count(shown.size(), ShopConstants.ROWS_PER_PAGE);
     }
 
     private List<ShopEntryPayload> visible() {
-        int from = Math.min(shown.size(), page * ShopConstants.ROWS_PER_PAGE);
-        return shown.subList(from, Math.min(shown.size(), from + ShopConstants.ROWS_PER_PAGE));
+        return Pages.visible(shown, page, ShopConstants.ROWS_PER_PAGE);
     }
 
     private void turn(int by) {
-        page = Math.max(0, Math.min(pageCount() - 1, page + by));
+        page = Pages.clamp(page + by, shown.size(), ShopConstants.ROWS_PER_PAGE);
         host.ifPresent(CodexHost::rebuild);
     }
 }

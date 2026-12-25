@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Config changes are picked up within a second.
+- A wrong generator or a repeated shop entry is skipped and logged, and the rest still load.
+
+### Fixed
+
+- An error from ProjectE, a modded creature or a command no longer breaks the whole action.
+
 ## 0.1.0 - 2026-12-22
 
 ### Added

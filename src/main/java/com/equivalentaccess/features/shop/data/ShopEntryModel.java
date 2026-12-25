@@ -8,13 +8,14 @@ import com.google.gson.JsonObject;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /** One element of {@code entries}. */
 record ShopEntryModel(
         String id,
-        String category,
-        String name,
-        String note,
+        Optional<String> category,
+        Optional<String> name,
+        Optional<String> note,
         PriceModel price,
         String stackJson,
         List<RequirementModel> requires,
@@ -22,6 +23,14 @@ record ShopEntryModel(
         List<String> commands,
         List<String> details,
         List<RequirementModel> verify) {
+    /** Keeps its own copies of what it is given. */
+    public ShopEntryModel {
+        requires = List.copyOf(requires);
+        commands = List.copyOf(commands);
+        details = List.copyOf(details);
+        verify = List.copyOf(verify);
+    }
+
     /** Reads one element of the file; a missing required field throws. */
     static ShopEntryModel fromJson(JsonObject o, Map<String, String> facts) {
         String id = o.get("id").getAsString();
@@ -64,8 +73,10 @@ record ShopEntryModel(
                 verify.stream().map(RequirementModel::toEntity).toList());
     }
 
-    private static String text(JsonObject o, String key) {
-        return o.has(key) ? o.get(key).getAsString() : "";
+    private static Optional<String> text(JsonObject o, String key) {
+        return o.has(key)
+                ? Optional.of(o.get(key).getAsString()).filter(t -> !t.isEmpty())
+                : Optional.empty();
     }
 
     private static List<String> strings(JsonObject o, String key) {

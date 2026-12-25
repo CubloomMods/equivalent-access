@@ -4,17 +4,15 @@ import com.equivalentaccess.app.FeatureSlice;
 import com.equivalentaccess.core.constants.MilestoneConstants;
 import com.equivalentaccess.core.constants.ModConstants;
 import com.equivalentaccess.features.condition.integration.PlayerStats;
-import com.equivalentaccess.features.knowledge.integration.KnowledgeSlice;
+import com.equivalentaccess.features.knowledge.integration.KnowledgeTeacher;
 import com.equivalentaccess.features.milestone.data.JsonMilestoneRepository;
 import com.equivalentaccess.features.milestone.data.MilestoneSetModel;
 import com.equivalentaccess.features.milestone.domain.MilestoneRepository;
 import com.equivalentaccess.features.milestone.usecases.AwardMilestonesUseCase;
 import com.equivalentaccess.features.milestone.usecases.QuestProgressUseCase;
 import com.equivalentaccess.shared.config.JsonFileSource;
-import com.equivalentaccess.shared.config.ReloadingConfig;
 import com.equivalentaccess.shared.platform.ModPaths;
 import com.equivalentaccess.shared.platform.ProjectE;
-import com.google.gson.JsonObject;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -36,7 +34,7 @@ public final class MilestoneSlice implements FeatureSlice {
             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, ModConstants.MOD_ID);
 
     /** The ids of the milestones a player has reached. */
-    public static final Supplier<AttachmentType<Set<String>>> REACHED =
+    static final Supplier<AttachmentType<Set<String>>> REACHED =
             ATTACHMENTS.register(
                     "milestones_reached",
                     () ->
@@ -53,19 +51,16 @@ public final class MilestoneSlice implements FeatureSlice {
 
     private final MilestoneRepository milestones =
             new JsonMilestoneRepository(
-                    new ReloadingConfig<>(
-                            new JsonFileSource<>(
-                                    ModPaths.config("milestones.json"),
-                                    MilestoneConstants.SAMPLE,
-                                    MilestoneSetModel::fromJson),
-                            MilestoneSetModel::toEntity,
-                            MilestoneSetModel.fromJson(new JsonObject()).toEntity(),
-                            System::currentTimeMillis));
+                    new JsonFileSource<>(
+                            ModPaths.config("milestones.json"),
+                            MilestoneConstants.SAMPLE,
+                            MilestoneSetModel::fromJson),
+                    () -> System.nanoTime() / 1_000_000);
     private final MilestoneService service;
     private final QuestProgressBridge quests;
 
     /** Milestones that read {@code stats} and teach through {@code knowledge}. */
-    public MilestoneSlice(PlayerStats stats, ProjectE projectE, KnowledgeSlice knowledge) {
+    public MilestoneSlice(PlayerStats stats, ProjectE projectE, KnowledgeTeacher knowledge) {
         this.service =
                 new MilestoneService(
                         milestones,

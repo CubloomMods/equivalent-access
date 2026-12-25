@@ -7,14 +7,15 @@ import java.util.Optional;
 public final class Requirements {
     private Requirements() {}
 
-    /** The full reason of the first unmet requirement, or an empty string when all are met. */
-    public static String firstUnmet(List<Requirement> requirements, FactSource facts) {
-        return first(requirements, facts).map(UnmetRequirement::full).orElse("");
+    /** The full reason of the first unmet requirement; empty when all are met. */
+    public static Optional<String> firstUnmet(List<Requirement> requirements, FactSource facts) {
+        return first(requirements, facts).map(UnmetRequirement::full);
     }
 
     /** The same reason in its brief form, for narrow places. */
-    public static String firstUnmetBrief(List<Requirement> requirements, FactSource facts) {
-        return first(requirements, facts).map(UnmetRequirement::brief).orElse("");
+    public static Optional<String> firstUnmetBrief(
+            List<Requirement> requirements, FactSource facts) {
+        return first(requirements, facts).map(UnmetRequirement::brief);
     }
 
     /** True when a "lacks" requirement fails: the player already has what is offered. */

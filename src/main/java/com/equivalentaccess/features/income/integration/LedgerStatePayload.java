@@ -10,6 +10,11 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 /** Server to client: everything the Estate tab shows. */
 public record LedgerStatePayload(List<LedgerRow> rows, long emc, long ratePerMinute, long earned)
         implements CustomPacketPayload {
+    /** Keeps its own copies of what it is given. */
+    public LedgerStatePayload {
+        rows = List.copyOf(rows);
+    }
+
     /** The message's registry name. */
     public static final Type<LedgerStatePayload> TYPE = new Type<>(ModIds.id("ledger_state"));
 

@@ -3,6 +3,7 @@ package com.equivalentaccess.features.income.usecases;
 import com.equivalentaccess.core.constants.IncomeConstants;
 import com.equivalentaccess.features.income.domain.Estate;
 import com.equivalentaccess.features.income.domain.IncomeRate;
+import com.equivalentaccess.features.income.domain.IncomeSettings;
 import com.equivalentaccess.features.income.domain.IncomeSettingsRepository;
 
 /**
@@ -19,16 +20,12 @@ public final class PayIncomeUseCase {
         this.rate = rate;
     }
 
-    /** True when this tick pays. */
-    public boolean isDue(int serverTick) {
-        return serverTick % settings.get().intervalTicks() == 0;
-    }
-
     /** Pays one interval's income if the tick is due. */
     public void execute(PayIncomeParams params) {
-        if (!isDue(params.serverTick())) return;
+        IncomeSettings current = settings.get();
+        if (!current.isDue(params.serverTick())) return;
         Estate estate = params.estate();
-        long carry = estate.carry() + rate.perMinute(estate) * settings.get().intervalTicks();
+        long carry = estate.carry() + rate.perMinute(estate) * current.intervalTicks();
         long pay = carry / IncomeConstants.TICKS_PER_MINUTE;
         estate.setCarry(carry % IncomeConstants.TICKS_PER_MINUTE);
         if (pay > 0 && params.wallet().add(pay)) estate.addEarned(pay);

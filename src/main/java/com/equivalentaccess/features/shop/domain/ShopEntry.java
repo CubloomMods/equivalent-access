@@ -2,6 +2,7 @@ package com.equivalentaccess.features.shop.domain;
 
 import com.equivalentaccess.features.condition.domain.Requirement;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * One thing a shop sells.
@@ -14,9 +15,9 @@ import java.util.List;
  */
 public record ShopEntry(
         String id,
-        String category,
-        String name,
-        String note,
+        Optional<String> category,
+        Optional<String> name,
+        Optional<String> note,
         Price price,
         String stackJson,
         List<Requirement> requires,

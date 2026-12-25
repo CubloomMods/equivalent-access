@@ -1,9 +1,10 @@
 package com.equivalentaccess.features.milestone.integration;
 
 import com.equivalentaccess.core.constants.MilestoneConstants;
+import com.equivalentaccess.core.constants.ModConstants;
 import com.equivalentaccess.features.condition.integration.PlayerFacts;
 import com.equivalentaccess.features.condition.integration.PlayerStats;
-import com.equivalentaccess.features.knowledge.integration.KnowledgeSlice;
+import com.equivalentaccess.features.knowledge.integration.KnowledgeTeacher;
 import com.equivalentaccess.features.milestone.domain.MilestoneRepository;
 import com.equivalentaccess.features.milestone.usecases.AwardMilestonesParams;
 import com.equivalentaccess.features.milestone.usecases.AwardMilestonesUseCase;
@@ -20,7 +21,7 @@ final class MilestoneService {
     private final AwardMilestonesUseCase award;
     private final PlayerStats stats;
     private final ProjectE projectE;
-    private final KnowledgeSlice knowledge;
+    private final KnowledgeTeacher knowledge;
 
     /** Awards through {@code award} on the server tick. */
     MilestoneService(
@@ -28,7 +29,7 @@ final class MilestoneService {
             AwardMilestonesUseCase award,
             PlayerStats stats,
             ProjectE projectE,
-            KnowledgeSlice knowledge) {
+            KnowledgeTeacher knowledge) {
         this.milestones = milestones;
         this.award = award;
         this.stats = stats;
@@ -46,14 +47,20 @@ final class MilestoneService {
         if (milestones.current().milestones().isEmpty()) return;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             if (projectE.emc(player).isEmpty()) continue;
-            award.execute(
-                    new AwardMilestonesParams(
-                            facts -> new PlayerFacts(player, facts, stats),
-                            new PlayerReached(player),
-                            new PlayerRewards(player, knowledge),
-                            statistics,
-                            savedData,
-                            player.getGameProfile().getName()));
+            try {
+                award.execute(
+                        new AwardMilestonesParams(
+                                facts -> new PlayerFacts(player, facts, stats),
+                                new PlayerReached(player),
+                                new PlayerRewards(player, knowledge),
+                                statistics,
+                                savedData,
+                                player.getGameProfile().getName()));
+            } catch (RuntimeException ex) {
+                // Saved data and rewards come from other mods: skip this player for this pass.
+                ModConstants.LOG.error(
+                        "Milestones failed for {}", player.getGameProfile().getName(), ex);
+            }
         }
     }
 }

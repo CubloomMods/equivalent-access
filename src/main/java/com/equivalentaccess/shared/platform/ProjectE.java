@@ -68,7 +68,7 @@ public final class ProjectE {
                                 knowledge(player)
                                         .map(k -> {
                                             k.setEmc(k.getEmc().add(BigInteger.valueOf(amount)));
-                                            k.syncEmc(player);
+                                            sync(k, player);
                                             return true;
                                         })
                                         .orElse(false))
@@ -85,11 +85,20 @@ public final class ProjectE {
                                             BigInteger cost = BigInteger.valueOf(amount);
                                             if (k.getEmc().compareTo(cost) < 0) return false;
                                             k.setEmc(k.getEmc().subtract(cost));
-                                            k.syncEmc(player);
+                                            sync(k, player);
                                             return true;
                                         })
                                         .orElse(false))
                 .orElse(false);
+    }
+
+    // The EMC has already changed here, so a failing sync must not report the change as not made.
+    private static void sync(IKnowledgeProvider k, ServerPlayer player) {
+        try {
+            k.syncEmc(player);
+        } catch (RuntimeException ex) {
+            ModConstants.LOG.error("ProjectE failed to sync EMC", ex);
+        }
     }
 
     private static Optional<IKnowledgeProvider> knowledge(ServerPlayer player) {

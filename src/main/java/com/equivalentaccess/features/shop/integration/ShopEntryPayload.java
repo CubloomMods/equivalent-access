@@ -1,6 +1,7 @@
 package com.equivalentaccess.features.shop.integration;
 
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -15,18 +16,23 @@ import net.minecraft.world.item.ItemStack;
  */
 public record ShopEntryPayload(
         String id,
-        String category,
+        Optional<String> category,
         ItemStack stack,
-        String name,
-        String note,
+        Optional<String> name,
+        Optional<String> note,
         long price,
-        String lock,
-        String lockBrief,
+        Optional<String> lock,
+        Optional<String> lockBrief,
         int bought,
         int limit,
         boolean owned,
         boolean teaches,
         List<String> details) {
+    /** Keeps its own copies of what it is given. */
+    public ShopEntryPayload {
+        details = List.copyOf(details);
+    }
+
     /** How it goes over the network. */
     public static final StreamCodec<RegistryFriendlyByteBuf, ShopEntryPayload> CODEC =
             StreamCodec.of(ShopEntryPayload::write, ShopEntryPayload::read);
@@ -43,13 +49,13 @@ public record ShopEntryPayload(
 
     private static void write(RegistryFriendlyByteBuf buf, ShopEntryPayload e) {
         buf.writeUtf(e.id());
-        buf.writeUtf(e.category());
+        buf.writeUtf(e.category().orElse(""));
         ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, e.stack());
-        buf.writeUtf(e.name());
-        buf.writeUtf(e.note());
+        buf.writeUtf(e.name().orElse(""));
+        buf.writeUtf(e.note().orElse(""));
         buf.writeVarLong(e.price());
-        buf.writeUtf(e.lock());
-        buf.writeUtf(e.lockBrief());
+        buf.writeUtf(e.lock().orElse(""));
+        buf.writeUtf(e.lockBrief().orElse(""));
         buf.writeVarInt(e.bought());
         buf.writeVarInt(e.limit());
         buf.writeBoolean(e.owned());
@@ -60,17 +66,22 @@ public record ShopEntryPayload(
     private static ShopEntryPayload read(RegistryFriendlyByteBuf buf) {
         return new ShopEntryPayload(
                 buf.readUtf(),
-                buf.readUtf(),
+                optional(buf),
                 ItemStack.OPTIONAL_STREAM_CODEC.decode(buf),
-                buf.readUtf(),
-                buf.readUtf(),
+                optional(buf),
+                optional(buf),
                 buf.readVarLong(),
-                buf.readUtf(),
-                buf.readUtf(),
+                optional(buf),
+                optional(buf),
                 buf.readVarInt(),
                 buf.readVarInt(),
                 buf.readBoolean(),
                 buf.readBoolean(),
                 buf.readList(FriendlyByteBuf::readUtf));
+    }
+
+    // An empty string on the wire stands for a missing value.
+    private static Optional<String> optional(RegistryFriendlyByteBuf buf) {
+        return Optional.of(buf.readUtf()).filter(t -> !t.isEmpty());
     }
 }

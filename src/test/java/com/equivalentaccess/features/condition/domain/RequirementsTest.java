@@ -74,7 +74,7 @@ class RequirementsTest {
         /** An entry without conditions is always available. */
         @Test
         void firstUnmetIsEmptyWithoutConditions() {
-            assertEquals("", Requirements.firstUnmet(parse("{}"), new FakeFacts()));
+            assertEquals("", Requirements.firstUnmet(parse("{}"), new FakeFacts()).orElse(""));
         }
 
         /** The first unmet requirement is reported. */
@@ -85,9 +85,11 @@ class RequirementsTest {
                             "{\"requires\": [{\"fact\": \"water\", \"min\": 25, \"label\": \"Water\"}, {\"stat\": \"income\", \"min\": 100}]}");
             FakeFacts facts = new FakeFacts();
             facts.numbers.put("water", 30.0);
-            assertEquals("Reach 100 income to unlock", Requirements.firstUnmet(reqs, facts));
+            assertEquals(
+                    "Reach 100 income to unlock", Requirements.firstUnmet(reqs, facts).orElse(""));
             facts.numbers.put("water", 3.0);
-            assertTrue(Requirements.firstUnmet(reqs, facts).startsWith("Needs Water 25"));
+            assertTrue(
+                    Requirements.firstUnmet(reqs, facts).orElse("").startsWith("Needs Water 25"));
         }
     }
 
@@ -98,7 +100,7 @@ class RequirementsTest {
         /** A met requirement has no brief reason. */
         @Test
         void firstUnmetBriefIsEmptyWithoutConditions() {
-            assertEquals("", Requirements.firstUnmetBrief(parse("{}"), new FakeFacts()));
+            assertEquals("", Requirements.firstUnmetBrief(parse("{}"), new FakeFacts()).orElse(""));
         }
 
         /** Stat and lacks brief forms. */
@@ -108,14 +110,17 @@ class RequirementsTest {
             assertEquals(
                     "100 income",
                     Requirements.firstUnmetBrief(
-                            parse("{\"unlock\": {\"stat\": \"income\", \"value\": 100}}"), facts));
+                                    parse("{\"unlock\": {\"stat\": \"income\", \"value\": 100}}"),
+                                    facts)
+                            .orElse(""));
             facts.lists.put("spells", Set.of("a:x"));
             assertEquals(
                     "Already learned",
                     Requirements.firstUnmetBrief(
-                            parse(
-                                    "{\"requires\": [{\"lacks\": \"spells\", \"value\": \"a:x\", \"label\": \"Already learned\"}]}"),
-                            facts));
+                                    parse(
+                                            "{\"requires\": [{\"lacks\": \"spells\", \"value\": \"a:x\", \"label\": \"Already learned\"}]}"),
+                                    facts)
+                            .orElse(""));
         }
     }
 

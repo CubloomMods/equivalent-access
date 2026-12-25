@@ -12,13 +12,11 @@ import com.equivalentaccess.features.shop.usecases.CheckShopUseCase;
 import com.equivalentaccess.features.shop.usecases.DescribeShopUseCase;
 import com.equivalentaccess.shared.codex.HubTabs;
 import com.equivalentaccess.shared.config.JsonDirectorySource;
-import com.equivalentaccess.shared.config.ReloadingConfig;
+import com.equivalentaccess.shared.platform.CountCodec;
 import com.equivalentaccess.shared.platform.GameThread;
 import com.equivalentaccess.shared.platform.ModPaths;
 import com.equivalentaccess.shared.platform.ProjectE;
-import com.mojang.serialization.Codec;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -40,30 +38,20 @@ public final class ShopSlice implements FeatureSlice {
             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, ModConstants.MOD_ID);
 
     /** "shop/entry" to times bought, kept only for entries that have a limit. */
-    public static final Supplier<AttachmentType<Map<String, Integer>>> PURCHASES =
+    static final Supplier<AttachmentType<Map<String, Integer>>> PURCHASES =
             ATTACHMENTS.register(
                     "shop_purchases",
                     () ->
                             AttachmentType.<Map<String, Integer>>builder(
                                             () -> new HashMap<String, Integer>())
-                                    .serialize(
-                                            Codec.unboundedMap(Codec.STRING, Codec.INT)
-                                                    .xmap(
-                                                            m ->
-                                                                    (Map<String, Integer>)
-                                                                            new HashMap<>(m),
-                                                            m -> m))
+                                    .serialize(CountCodec.INSTANCE)
                                     .copyOnDeath()
                                     .build());
 
     private final ShopRepository shops =
             new JsonShopRepository(
-                    new ReloadingConfig<>(
-                            new JsonDirectorySource<>(
-                                    ModPaths.config("shops"), ShopModel::fromJson),
-                            models -> models.stream().map(ShopModel::toEntity).toList(),
-                            List.of(),
-                            System::currentTimeMillis));
+                    new JsonDirectorySource<>(ModPaths.config("shops"), ShopModel::fromJson),
+                    () -> System.nanoTime() / 1_000_000);
     private final ShopService service;
     private Optional<ShopClient> client = Optional.empty();
 

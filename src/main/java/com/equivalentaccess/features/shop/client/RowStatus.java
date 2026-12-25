@@ -1,6 +1,7 @@
 package com.equivalentaccess.features.shop.client;
 
 import com.equivalentaccess.core.constants.Enums;
+import java.util.Optional;
 
 /**
  * What a shop row says about itself, free of Minecraft types so it can be tested. A locked row
@@ -11,11 +12,17 @@ record RowStatus(String button, String line, Enums.RowTone tone) {
      * {@code lockBrief} is the short lock reason: the row has room for about sixteen characters.
      */
     static RowStatus of(
-            boolean owned, boolean teaches, String lockBrief, String note, String price) {
+            boolean owned,
+            boolean teaches,
+            Optional<String> lockBrief,
+            Optional<String> note,
+            String price) {
         if (owned) {
-            return new RowStatus(teaches ? "Learned" : "Owned", note, Enums.RowTone.DONE);
+            return new RowStatus(
+                    teaches ? "Learned" : "Owned", note.orElse(""), Enums.RowTone.DONE);
         }
-        if (!lockBrief.isEmpty()) return new RowStatus("Locked", lockBrief, Enums.RowTone.LOCKED);
-        return new RowStatus(price, note, Enums.RowTone.NORMAL);
+        return lockBrief
+                .map(brief -> new RowStatus("Locked", brief, Enums.RowTone.LOCKED))
+                .orElseGet(() -> new RowStatus(price, note.orElse(""), Enums.RowTone.NORMAL));
     }
 }

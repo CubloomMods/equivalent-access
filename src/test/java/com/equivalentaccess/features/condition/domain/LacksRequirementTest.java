@@ -77,11 +77,14 @@ class LacksRequirementTest {
                     parse(
                             "{\"requires\": [{\"lacks\": \"spells\", \"value\": \"a:x\", \"label\": \"Already learned\"}]}");
             FakeFacts facts = new FakeFacts();
-            assertEquals("", Requirements.firstUnmet(reqs, facts));
+            assertEquals("", Requirements.firstUnmet(reqs, facts).orElse(""));
             facts.lists.put("spells", Set.of("a:y"));
-            assertEquals("", Requirements.firstUnmet(reqs, facts), "other values do not matter");
+            assertEquals(
+                    "",
+                    Requirements.firstUnmet(reqs, facts).orElse(""),
+                    "other values do not matter");
             facts.lists.put("spells", Set.of("a:x"));
-            assertEquals("Already learned", Requirements.firstUnmet(reqs, facts));
+            assertEquals("Already learned", Requirements.firstUnmet(reqs, facts).orElse(""));
         }
 
         /** Lacks has a default reason and needs a declared fact. */
@@ -90,7 +93,7 @@ class LacksRequirementTest {
             var reqs = parse("{\"requires\": [{\"lacks\": \"spells\", \"value\": \"a:x\"}]}");
             FakeFacts facts = new FakeFacts();
             facts.lists.put("spells", Set.of("a:x"));
-            assertEquals("Already owned", Requirements.firstUnmet(reqs, facts));
+            assertEquals("Already owned", Requirements.firstUnmet(reqs, facts).orElse(""));
             assertThrows(
                     IllegalArgumentException.class,
                     () -> parse("{\"requires\": [{\"lacks\": \"ghost\", \"value\": \"a:x\"}]}"));

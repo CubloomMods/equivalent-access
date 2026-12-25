@@ -14,15 +14,23 @@ record GeneratorModel(
         double costGrowth) {
     /** Reads one element of the file; a missing required field throws. */
     static GeneratorModel fromJson(JsonObject o) {
-        return new GeneratorModel(
-                o.get("id").getAsString(),
-                o.get("name").getAsString(),
-                o.has("icon") ? o.get("icon").getAsString() : IncomeConstants.DEFAULT_ICON,
-                o.get("baseCost").getAsLong(),
-                o.get("incomePerMinute").getAsLong(),
-                o.has("costGrowth")
-                        ? o.get("costGrowth").getAsDouble()
-                        : IncomeConstants.DEFAULT_COST_GROWTH);
+        GeneratorModel model =
+                new GeneratorModel(
+                        o.get("id").getAsString(),
+                        o.get("name").getAsString(),
+                        o.has("icon") ? o.get("icon").getAsString() : IncomeConstants.DEFAULT_ICON,
+                        o.get("baseCost").getAsLong(),
+                        o.get("incomePerMinute").getAsLong(),
+                        o.has("costGrowth")
+                                ? o.get("costGrowth").getAsDouble()
+                                : IncomeConstants.DEFAULT_COST_GROWTH);
+        if (model.baseCost < 0 || model.incomePerMinute < 0 || model.costGrowth <= 0) {
+            throw new IllegalArgumentException(
+                    "'"
+                            + model.id
+                            + "' needs a cost and income of at least 0 and a growth above 0");
+        }
+        return model;
     }
 
     /** The domain value of what was read. */

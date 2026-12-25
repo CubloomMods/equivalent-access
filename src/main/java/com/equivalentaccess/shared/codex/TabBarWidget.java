@@ -9,10 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
 
 /** The row of tabs above the Codex window. Reads the registry; reports clicks to the window. */
 public final class TabBarWidget extends AbstractWidget {
@@ -69,16 +66,8 @@ public final class TabBarWidget extends AbstractWidget {
                     x + tabWidth - 3,
                     getY() + CodexConstants.TAB_HEIGHT,
                     selected ? 0xFFD8C898 : hover ? 0xFF684828 : 0xFF503018);
-            ResourceLocation iconId = ResourceLocation.tryParse(tab.iconItem());
-            ItemStack icon =
-                    iconId == null
-                            ? ItemStack.EMPTY
-                            : BuiltInRegistries.ITEM
-                                    .getOptional(iconId)
-                                    .map(ItemStack::new)
-                                    .orElse(ItemStack.EMPTY);
-            if (!icon.isEmpty())
-                g.renderItem(icon, iconOnly ? x + (tabWidth - 18) / 2 : x + 4, getY() + 2);
+            int iconX = iconOnly ? x + (tabWidth - 18) / 2 : x + 4;
+            Icons.of(tab.iconItem()).ifPresent(icon -> g.renderItem(icon, iconX, getY() + 2));
             if (!iconOnly)
                 g.drawString(
                         mc.font,

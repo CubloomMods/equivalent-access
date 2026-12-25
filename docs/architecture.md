@@ -32,7 +32,7 @@ A small feature is flat. A larger one has these folders:
 
 | Folder | Holds |
 | --- | --- |
-| `domain/` | Entities, rules, and interfaces to repositories and the game, without Minecraft where possible |
+| `domain/` | Entities, rules, and interfaces to repositories and the game, without Minecraft |
 | `usecases/` | One class per multi-step operation, with its params |
 | `data/` | JSON models and repositories for config files |
 | `integration/` | Items, registrations, messages and adapters that talk to the game |
@@ -54,7 +54,8 @@ item or message  ->  use case  ->  domain interfaces  <-  game adapters and repo
 | --- | --- | --- |
 | `income` | `condition` | `StatSource`: income, generators and earned |
 | `shop`, `milestone` | `condition` | `PlayerStats` and `PlayerFacts` |
-| `milestone` | `knowledge` | `KnowledgeSlice.learn` |
+| `milestone` | `knowledge` | `KnowledgeTeacher` |
+| `shop`, `milestone` | `condition` | `RequirementModel` and `FactsModel`, to read conditions from their files |
 | features with a tab | `transmutation` | `HubTabs` |
 
 ## Config files

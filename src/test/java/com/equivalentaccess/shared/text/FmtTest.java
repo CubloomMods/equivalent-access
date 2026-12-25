@@ -1,4 +1,4 @@
-package com.equivalentaccess.shared.codex;
+package com.equivalentaccess.shared.text;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

@@ -99,9 +99,9 @@ class BuyShopEntryUseCaseTest {
             List<Requirement> verify) {
         return new ShopEntry(
                 id,
-                "c",
-                id,
-                "",
+                Optional.of("c"),
+                Optional.of(id),
+                Optional.empty(),
                 new FixedPrice(price),
                 "{}",
                 requires,
@@ -190,7 +190,7 @@ class BuyShopEntryUseCaseTest {
 
         /** The stack of a command entry is only its icon. */
         @Test
-        void executeRunsCommandsInOrderWithoutGivingAnItem() {
+        void executeRunsTheCommandsInOrderWithTheCorrectParameters() {
             assertEquals(Optional.empty(), buy(commands("first", "second")));
             assertEquals(List.of("first", "second"), ran);
             assertTrue(given.isEmpty());

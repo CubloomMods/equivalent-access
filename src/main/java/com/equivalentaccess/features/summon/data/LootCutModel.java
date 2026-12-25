@@ -8,6 +8,12 @@ import java.util.Set;
 
 /** One element of {@code lootCuts}. */
 record LootCutModel(Set<String> entities, Set<String> items, double keep) {
+    /** Keeps its own copies of what it is given. */
+    public LootCutModel {
+        entities = Set.copyOf(entities);
+        items = Set.copyOf(items);
+    }
+
     /** Reads one element of the file; a missing required field throws. */
     static LootCutModel fromJson(JsonObject o) {
         double keep = Math.max(0, Math.min(1, o.get("keep").getAsDouble()));

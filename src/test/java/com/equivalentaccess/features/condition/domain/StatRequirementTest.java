@@ -75,9 +75,10 @@ class StatRequirementTest {
             var reqs = parse("{\"unlock\": {\"stat\": \"income\", \"value\": 100}}");
             FakeFacts facts = new FakeFacts();
             facts.stats.put("income", 99L);
-            assertEquals("Reach 100 income to unlock", Requirements.firstUnmet(reqs, facts));
+            assertEquals(
+                    "Reach 100 income to unlock", Requirements.firstUnmet(reqs, facts).orElse(""));
             facts.stats.put("income", 100L);
-            assertEquals("", Requirements.firstUnmet(reqs, facts));
+            assertEquals("", Requirements.firstUnmet(reqs, facts).orElse(""));
         }
     }
 }

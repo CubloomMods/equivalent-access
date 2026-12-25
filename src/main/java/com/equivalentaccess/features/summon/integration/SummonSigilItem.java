@@ -1,6 +1,7 @@
 package com.equivalentaccess.features.summon.integration;
 
 import com.equivalentaccess.core.errors.Failure;
+import com.equivalentaccess.features.summon.domain.SummonPlacement;
 import com.equivalentaccess.features.summon.usecases.SummonCreatureParams;
 import com.equivalentaccess.features.summon.usecases.SummonCreatureUseCase;
 import java.util.List;
@@ -44,14 +45,6 @@ public final class SummonSigilItem extends Item {
         return Optional.ofNullable(stack.get(SummonSlice.TARGET.get()));
     }
 
-    /**
-     * Where a summon lands for a click on `clicked`: on top of (or beside) a solid block, in place
-     * of one that can be walked through.
-     */
-    static BlockPos spotFor(BlockPos clicked, Direction face, boolean solid) {
-        return solid ? clicked.relative(face) : clicked;
-    }
-
     /** Summons at the clicked block; the sigil is used up only on success. */
     @Override
     public InteractionResult useOn(UseOnContext context) {
@@ -64,15 +57,15 @@ public final class SummonSigilItem extends Item {
 
         BlockPos clicked = context.getClickedPos();
         boolean solid = !level.getBlockState(clicked).getCollisionShape(level, clicked).isEmpty();
-        BlockPos spot = spotFor(clicked, context.getClickedFace(), solid);
+        SummonPlacement placement =
+                SummonPlacement.of(solid, context.getClickedFace() == Direction.UP);
+        BlockPos spot =
+                placement.besideClicked() ? clicked.relative(context.getClickedFace()) : clicked;
         Optional<Failure> failure =
                 summon.execute(
                         new SummonCreatureParams(
                                 target.get().toString(),
-                                new LevelSummonWorld(
-                                        player,
-                                        spot,
-                                        solid && context.getClickedFace() == Direction.UP)));
+                                new LevelSummonWorld(player, spot, placement.onTop())));
         if (failure.isPresent()) {
             player.displayClientMessage(
                     message(failure.get(), target.get()).withStyle(ChatFormatting.RED), true);

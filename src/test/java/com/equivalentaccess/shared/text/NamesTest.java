@@ -24,4 +24,15 @@ class NamesTest {
             assertEquals("", Names.capitalized(""));
         }
     }
+
+    /** Cases for {@code lastSegment()}. */
+    @Nested
+    @DisplayName("Method lastSegment() behaves correctly")
+    class LastSegmentCalls {
+        /** Compass messages name the structure, not its namespace or folder. */
+        @Test
+        void lastSegmentNamesOnlyTheEndOfATag() {
+            assertEquals("Plains", Names.lastSegment("#minecraft:village/plains"));
+        }
+    }
 }

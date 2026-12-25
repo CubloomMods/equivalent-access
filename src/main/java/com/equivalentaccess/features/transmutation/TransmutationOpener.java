@@ -11,7 +11,7 @@ public final class TransmutationOpener {
             Component.translatable("container.equivalent_access.transmutation");
 
     /** False for dead players and spectators. */
-    public boolean canOpen(ServerPlayer player) {
+    private boolean canOpen(ServerPlayer player) {
         return player.isAlive() && !player.isSpectator();
     }
 

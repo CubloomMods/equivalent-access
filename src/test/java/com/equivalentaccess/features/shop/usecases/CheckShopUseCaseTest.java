@@ -26,9 +26,9 @@ class CheckShopUseCaseTest {
             List<Requirement> verify) {
         return new ShopEntry(
                 id,
-                "c",
-                id,
-                "",
+                Optional.of("c"),
+                Optional.of(id),
+                Optional.empty(),
                 new FixedPrice(price),
                 "{}",
                 requires,

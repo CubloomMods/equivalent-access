@@ -76,13 +76,15 @@ class KnownRequirementTest {
             var explicit =
                     parse(
                             "{\"requires\": [{\"known\": \"spells\", \"count\": 2, \"of\": [\"a:x\", \"a:y\"], \"label\": \"Elementary Water spells\", \"short\": \"Know 2 Elem.\"}]}");
-            assertEquals("Know 2 Elem.", Requirements.firstUnmetBrief(explicit, new FakeFacts()));
+            assertEquals(
+                    "Know 2 Elem.",
+                    Requirements.firstUnmetBrief(explicit, new FakeFacts()).orElse(""));
             var implicit =
                     parse(
                             "{\"requires\": [{\"known\": \"spells\", \"count\": 3, \"of\": [\"a:x\", \"a:y\"], \"label\": \"spells\"}]}");
             assertEquals(
                     "Know 2",
-                    Requirements.firstUnmetBrief(implicit, new FakeFacts()),
+                    Requirements.firstUnmetBrief(implicit, new FakeFacts()).orElse(""),
                     "never asks for more than exists, even in brief");
         }
 
@@ -95,14 +97,14 @@ class KnownRequirementTest {
             FakeFacts facts = new FakeFacts();
             assertEquals(
                     "Needs 2 Elementary Water spells (you know 0)",
-                    Requirements.firstUnmet(reqs, facts));
+                    Requirements.firstUnmet(reqs, facts).orElse(""));
             facts.lists.put("spells", Set.of("a:x", "other:thing"));
             assertEquals(
                     "Needs 2 Elementary Water spells (you know 1)",
-                    Requirements.firstUnmet(reqs, facts),
+                    Requirements.firstUnmet(reqs, facts).orElse(""),
                     "values outside the list do not count");
             facts.lists.put("spells", Set.of("a:x", "a:z"));
-            assertEquals("", Requirements.firstUnmet(reqs, facts));
+            assertEquals("", Requirements.firstUnmet(reqs, facts).orElse(""));
         }
 
         /** Known never demands more than exists. */
@@ -112,11 +114,11 @@ class KnownRequirementTest {
                     parse(
                             "{\"requires\": [{\"known\": \"spells\", \"count\": 2, \"of\": [\"a:only\"], \"label\": \"spells\"}]}");
             FakeFacts facts = new FakeFacts();
-            assertFalse(Requirements.firstUnmet(reqs, facts).isEmpty());
+            assertFalse(Requirements.firstUnmet(reqs, facts).orElse("").isEmpty());
             facts.lists.put("spells", Set.of("a:only"));
             assertEquals(
                     "",
-                    Requirements.firstUnmet(reqs, facts),
+                    Requirements.firstUnmet(reqs, facts).orElse(""),
                     "a school with one spell per rank needs just that one");
         }
 
@@ -126,9 +128,10 @@ class KnownRequirementTest {
             assertEquals(
                     "",
                     Requirements.firstUnmet(
-                            parse(
-                                    "{\"requires\": [{\"known\": \"spells\", \"count\": 2, \"of\": [], \"label\": \"x\"}]}"),
-                            new FakeFacts()));
+                                    parse(
+                                            "{\"requires\": [{\"known\": \"spells\", \"count\": 2, \"of\": [], \"label\": \"x\"}]}"),
+                                    new FakeFacts())
+                            .orElse(""));
         }
     }
 }

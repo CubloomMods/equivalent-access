@@ -3,7 +3,7 @@ package com.equivalentaccess.features.shop.integration;
 import com.equivalentaccess.core.constants.ModConstants;
 import com.equivalentaccess.core.errors.CommandFailedException;
 import com.equivalentaccess.features.shop.domain.CommandRunner;
-import com.equivalentaccess.features.shop.domain.Placeholders;
+import com.equivalentaccess.shared.text.Placeholders;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerPlayer;

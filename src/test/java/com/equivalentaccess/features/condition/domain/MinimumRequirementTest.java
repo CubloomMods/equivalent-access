@@ -76,9 +76,11 @@ class MinimumRequirementTest {
             var reqs =
                     parse(
                             "{\"requires\": [{\"fact\": \"water\", \"min\": 25, \"label\": \"Water proficiency\", \"short\": \"Water\"}]}");
-            assertEquals("Water 25", Requirements.firstUnmetBrief(reqs, new FakeFacts()));
+            assertEquals(
+                    "Water 25", Requirements.firstUnmetBrief(reqs, new FakeFacts()).orElse(""));
             assertTrue(
                     Requirements.firstUnmet(reqs, new FakeFacts())
+                            .orElse("")
                             .startsWith("Needs Water proficiency 25"),
                     "the sentence stays available");
         }
@@ -93,9 +95,12 @@ class MinimumRequirementTest {
             facts.numbers.put("water", 12.4);
             assertEquals(
                     "Needs Water proficiency 25 (you have 12.4)",
-                    Requirements.firstUnmet(reqs, facts));
+                    Requirements.firstUnmet(reqs, facts).orElse(""));
             facts.numbers.put("water", 25.0);
-            assertEquals("", Requirements.firstUnmet(reqs, facts), "exactly the minimum is enough");
+            assertEquals(
+                    "",
+                    Requirements.firstUnmet(reqs, facts).orElse(""),
+                    "exactly the minimum is enough");
         }
 
         /** Missing data counts as zero not as an error. */
@@ -105,7 +110,8 @@ class MinimumRequirementTest {
                     parse(
                             "{\"requires\": [{\"fact\": \"water\", \"min\": 25, \"label\": \"Water\"}]}");
             assertEquals(
-                    "Needs Water 25 (you have 0)", Requirements.firstUnmet(reqs, new FakeFacts()));
+                    "Needs Water 25 (you have 0)",
+                    Requirements.firstUnmet(reqs, new FakeFacts()).orElse(""));
         }
     }
 }

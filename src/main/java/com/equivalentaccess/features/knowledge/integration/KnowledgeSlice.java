@@ -9,11 +9,9 @@ import com.equivalentaccess.features.knowledge.domain.KnowledgeSetRepository;
 import com.equivalentaccess.features.knowledge.usecases.LearnKnowledgeSetParams;
 import com.equivalentaccess.features.knowledge.usecases.LearnKnowledgeSetUseCase;
 import com.equivalentaccess.shared.config.JsonFileSource;
-import com.equivalentaccess.shared.config.ReloadingConfig;
 import com.equivalentaccess.shared.platform.ModPaths;
 import com.equivalentaccess.shared.platform.ProjectE;
 import com.mojang.serialization.Codec;
-import java.util.Map;
 import java.util.Optional;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -33,13 +31,13 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * Knowledge Scrolls, the sets file and the learn command. A scroll is {@code
  * equivalent_access:knowledge_scroll[equivalent_access:set="starter"]}.
  */
-public final class KnowledgeSlice implements FeatureSlice {
+public final class KnowledgeSlice implements FeatureSlice, KnowledgeTeacher {
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(
                     Registries.DATA_COMPONENT_TYPE, ModConstants.MOD_ID);
 
     /** Which set a scroll teaches. */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> SET =
+    static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> SET =
             COMPONENTS.registerComponentType(
                     "set",
                     b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
@@ -47,14 +45,11 @@ public final class KnowledgeSlice implements FeatureSlice {
     private final DeferredRegister.Items items = DeferredRegister.createItems(ModConstants.MOD_ID);
     private final KnowledgeSetRepository sets =
             new JsonKnowledgeSetRepository(
-                    new ReloadingConfig<>(
-                            new JsonFileSource<>(
-                                    ModPaths.config("knowledge_sets.json"),
-                                    KnowledgeConstants.SAMPLE,
-                                    KnowledgeSetsModel::fromJson),
-                            KnowledgeSetsModel::toEntity,
-                            Map.of(),
-                            System::currentTimeMillis));
+                    new JsonFileSource<>(
+                            ModPaths.config("knowledge_sets.json"),
+                            KnowledgeConstants.SAMPLE,
+                            KnowledgeSetsModel::fromJson),
+                    () -> System.nanoTime() / 1_000_000);
     private final LearnKnowledgeSetUseCase learn = new LearnKnowledgeSetUseCase(sets);
     private final ProjectE projectE;
     private final DeferredHolder<Item, KnowledgeScrollItem> scroll;
@@ -75,7 +70,8 @@ public final class KnowledgeSlice implements FeatureSlice {
                                         projectE));
     }
 
-    /** Teaches a set to a player; empty when there is no such set. Other features call this. */
+    /** Teaches a set to a player; empty when there is no such set. */
+    @Override
     public Optional<Integer> learn(ServerPlayer player, String setId) {
         return learn.execute(
                 new LearnKnowledgeSetParams(setId, new PlayerLearner(projectE, player)));

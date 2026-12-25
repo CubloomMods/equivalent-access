@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.voucher;
 
-import com.equivalentaccess.shared.codex.Fmt;
 import com.equivalentaccess.shared.platform.ProjectE;
+import com.equivalentaccess.shared.text.Fmt;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -33,7 +33,7 @@ public final class EmcVoucherItem extends Item {
     }
 
     /** The EMC on the stack, 0 when it has none. */
-    public static long amountOf(ItemStack stack) {
+    static long amountOf(ItemStack stack) {
         return stack.getOrDefault(VoucherSlice.EMC.get(), 0L);
     }
 
