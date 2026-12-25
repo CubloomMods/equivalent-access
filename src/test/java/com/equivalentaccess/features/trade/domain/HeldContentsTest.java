@@ -20,7 +20,19 @@ class HeldContentsTest {
         @Test
         void judgeBelievesAnItemThatCanSay() {
             assertEquals(Enums.Holding.HOLDS, HeldContents.judge(false, Optional.of(true), false));
-            assertEquals(Enums.Holding.EMPTY, HeldContents.judge(false, Optional.of(false), true));
+            assertEquals(Enums.Holding.EMPTY, HeldContents.judge(false, Optional.of(false), false));
+        }
+
+        @Test
+        void judgeOfAnEmptyAnswerWithAnIdCannotTell() {
+            assertEquals(
+                    Enums.Holding.UNKNOWN, HeldContents.judge(false, Optional.of(false), true));
+        }
+
+        @Test
+        void judgeOfAnItemKnownToHoldSaysSoDespiteAnId() {
+            assertEquals(Enums.Holding.HOLDS, HeldContents.judge(true, Optional.of(false), true));
+            assertEquals(Enums.Holding.HOLDS, HeldContents.judge(false, Optional.of(true), true));
         }
 
         @Test

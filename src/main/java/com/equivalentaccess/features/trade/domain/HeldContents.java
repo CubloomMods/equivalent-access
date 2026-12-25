@@ -20,8 +20,8 @@ public final class HeldContents {
     public static Enums.Holding judge(
             boolean namesAnItem, Optional<Boolean> reportsItems, boolean carriesAnId) {
         if (namesAnItem) return Enums.Holding.HOLDS;
-        return reportsItems
-                .map(items -> items ? Enums.Holding.HOLDS : Enums.Holding.EMPTY)
-                .orElse(carriesAnId ? Enums.Holding.UNKNOWN : Enums.Holding.EMPTY);
+        if (reportsItems.orElse(false)) return Enums.Holding.HOLDS;
+        // an empty answer may cover only a part of what the id points at
+        return carriesAnId ? Enums.Holding.UNKNOWN : Enums.Holding.EMPTY;
     }
 }

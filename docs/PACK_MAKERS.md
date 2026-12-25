@@ -36,7 +36,7 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 - A damaged item pays by the durability left.
 - A loaded crossbow pays for the arrows it used; the two extra arrows of multishot pay nothing.
 - A modded item that has things inside is not sold. It is asked through NeoForge's item capability and the items named in its data, with nothing made for a particular mod.
-- A modded item that cannot say, but carries a storage id, is sold only after a warning that anything inside is destroyed.
+- A modded item that carries a storage id, and reports nothing inside or cannot say, is sold only after a warning that anything inside is destroyed.
 - A locked item, or a container holding one, is not sold. A locked shulker box keeps its lock when placed and broken.
 - A filled container pays for itself and its contents and teaches both. It cannot be sold while anything inside has no value.
 - Filled, damaged, enchanted and renamed items are sold only after a confirmation. Buying back gives a plain new item. What a mod writes on an item merely for having it does not count as a change.
