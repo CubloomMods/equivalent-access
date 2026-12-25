@@ -52,6 +52,9 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 
 ## Commands (op level 2)
 
+- `/equivalentaccess value set <item> <copper>` gives an item a value, written to `values.json`.
+- `/equivalentaccess value reset <item>` takes that entry out again.
+- `/equivalentaccess value remove <item>` stops the item being traded.
 - `/equivalentaccess learn <set> [players]` teaches a knowledge set.
 - `/equivalentaccess shop check <shop>` lists what does not work in a shop file.
 

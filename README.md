@@ -13,7 +13,7 @@ It depends only on **NeoForge**. Everything is configured with plain JSON, hot-r
 - **Items for rewards**: Coin Vouchers (five tiers, any amount), Generator Deeds, Knowledge Scrolls, one-time Summoning Sigils, Surveyor's Compasses (find the nearest structure).
 - **Milestones**: when a player's coins, income, generators or lifetime earnings reach a threshold, grant a knowledge set, run commands, show a message. Great for completing quests automatically.
 - **Chat filter**: `chat_filters.json` hides chat lines other mods print that a pack does not want to see.
-- **Commands**: `/equivalentaccess learn <set> [players]`, `/equivalentaccess shop check <shop>`.
+- **Commands**: `/equivalentaccess value set|reset|remove <item>`, `/equivalentaccess learn <set> [players]`, `/equivalentaccess shop check <shop>`.
 
 ## For pack makers
 See [docs/PACK_MAKERS.md](docs/PACK_MAKERS.md): every config file, every item, and a worked shop example.

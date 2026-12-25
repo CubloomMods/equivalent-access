@@ -1,23 +1,51 @@
 package com.equivalentaccess.features.value.data;
 
+import com.equivalentaccess.core.constants.Enums;
+import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.errors.Failure;
+import com.equivalentaccess.features.value.domain.OverrideEditor;
 import com.equivalentaccess.features.value.domain.OverrideRepository;
 import com.equivalentaccess.features.value.domain.ValueOverrides;
+import com.equivalentaccess.shared.config.ConfigException;
 import com.equivalentaccess.shared.config.ConfigSource;
 import com.equivalentaccess.shared.config.ReloadingConfig;
+import com.google.gson.JsonObject;
+import java.util.Optional;
 import java.util.function.LongSupplier;
 
 /** The changes of {@code values.json}. */
-public final class JsonOverrideRepository implements OverrideRepository {
+public final class JsonOverrideRepository implements OverrideRepository, OverrideEditor {
     private final ReloadingConfig<ValuesModel, ValueOverrides> config;
+    private final ValuesFile file;
 
-    /** Reads {@code source}, looking at it no more often than {@code clock} allows. */
-    public JsonOverrideRepository(ConfigSource<ValuesModel> source, LongSupplier clock) {
+    /**
+     * Reads {@code source}, looking at it no more often than {@code clock} allows, and writes
+     * changes to {@code file}.
+     */
+    public JsonOverrideRepository(
+            ConfigSource<ValuesModel> source, ValuesFile file, LongSupplier clock) {
         this.config =
                 new ReloadingConfig<>(source, ValuesModel::toOverrides, ValueOverrides.NONE, clock);
+        this.file = file;
     }
 
     @Override
     public ValueOverrides get() {
         return config.get();
+    }
+
+    @Override
+    public Optional<Failure> change(String itemId, Optional<Long> value) {
+        try {
+            JsonObject root = file.read();
+            JsonObject values = root.getAsJsonObject("values");
+            value.ifPresentOrElse(
+                    copper -> values.addProperty(itemId, copper), () -> values.remove(itemId));
+            file.write(root);
+            return Optional.empty();
+        } catch (ConfigException ex) {
+            ModConstants.LOG.error("Could not change the value of {}", itemId, ex);
+            return Failure.of(Enums.FailureReason.BROKEN);
+        }
     }
 }
