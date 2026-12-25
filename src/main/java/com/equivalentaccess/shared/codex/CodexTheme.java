@@ -1,0 +1,69 @@
+package com.equivalentaccess.shared.codex;
+
+import com.equivalentaccess.core.constants.ModConstants;
+import com.google.gson.JsonObject;
+
+/** The colours of the Codex's text and lines, as ARGB. A resource pack changes them. */
+public record CodexTheme(
+        int title,
+        int text,
+        int muted,
+        int disabled,
+        int balance,
+        int good,
+        int bad,
+        int line,
+        int selection,
+        int highlight,
+        int tabText,
+        int selectedTabText) {
+    private static final int OPAQUE = 0xFF000000;
+
+    /** The fantasy library colours, used for whatever the file leaves out or gets wrong. */
+    public static final CodexTheme DEFAULT =
+            new CodexTheme(
+                    0xFFE8C060,
+                    0xFFE8E0C8,
+                    0xFFA89870,
+                    0xFF806850,
+                    0xFFF0D890,
+                    0xFF78C878,
+                    0xFFC87860,
+                    0xFF5A4020,
+                    0xFF503018,
+                    0x80FFFFFF,
+                    0xFFE8D8B0,
+                    0xFF382808);
+
+    /** Reads {@code codex_theme.json}: colours written as #RRGGBB or #AARRGGBB. */
+    public static CodexTheme fromJson(JsonObject root) {
+        return new CodexTheme(
+                colour(root, "title", DEFAULT.title),
+                colour(root, "text", DEFAULT.text),
+                colour(root, "muted", DEFAULT.muted),
+                colour(root, "disabled", DEFAULT.disabled),
+                colour(root, "balance", DEFAULT.balance),
+                colour(root, "good", DEFAULT.good),
+                colour(root, "bad", DEFAULT.bad),
+                colour(root, "line", DEFAULT.line),
+                colour(root, "selection", DEFAULT.selection),
+                colour(root, "highlight", DEFAULT.highlight),
+                colour(root, "tabText", DEFAULT.tabText),
+                colour(root, "selectedTabText", DEFAULT.selectedTabText));
+    }
+
+    private static int colour(JsonObject root, String key, int otherwise) {
+        if (!root.has(key)) return otherwise;
+        try {
+            String text = root.get(key).getAsString();
+            if (!text.matches("#(\\p{XDigit}{6}|\\p{XDigit}{8})")) {
+                throw new IllegalArgumentException(text);
+            }
+            int value = Integer.parseUnsignedInt(text.substring(1), 16);
+            return text.length() == 7 ? OPAQUE | value : value;
+        } catch (RuntimeException ex) {
+            ModConstants.LOG.warn("Codex theme: '{}' is not a colour like #RRGGBB", key);
+            return otherwise;
+        }
+    }
+}

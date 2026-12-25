@@ -13,9 +13,9 @@ import com.equivalentaccess.features.locator.integration.LocatorSlice;
 import com.equivalentaccess.features.milestone.integration.MilestoneSlice;
 import com.equivalentaccess.features.shop.integration.ShopSlice;
 import com.equivalentaccess.features.summon.integration.SummonSlice;
-import com.equivalentaccess.features.transmutation.TransmutationSlice;
 import com.equivalentaccess.features.value.integration.ValueSlice;
 import com.equivalentaccess.features.voucher.VoucherSlice;
+import com.equivalentaccess.shared.codex.CodexThemes;
 import com.equivalentaccess.shared.codex.HubTabs;
 import java.math.BigInteger;
 import java.util.List;
@@ -41,6 +41,7 @@ public final class EquivalentAccess {
     }
 
     private static List<FeatureSlice> slices() {
+        CodexThemes themes = new CodexThemes();
         ValueSlice values = new ValueSlice();
         AccountSlice account = new AccountSlice();
         Accounts accounts = account.accounts();
@@ -52,8 +53,7 @@ public final class EquivalentAccess {
         return List.of(
                 values,
                 account,
-                new TransmutationSlice(account.client()),
-                new CodexSlice(accounts, values.prices()),
+                new CodexSlice(accounts, values.prices(), account.client(), themes),
                 new VoucherSlice(accounts),
                 knowledge,
                 income,

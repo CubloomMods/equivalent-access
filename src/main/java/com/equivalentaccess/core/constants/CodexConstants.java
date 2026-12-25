@@ -6,7 +6,7 @@ public final class CodexConstants {
     public static final int WIDTH = 262;
 
     /** Window height in pixels. */
-    public static final int HEIGHT = 226;
+    public static final int HEIGHT = 222;
 
     /** Height of the tab row in pixels. */
     public static final int TAB_HEIGHT = 20;
@@ -17,11 +17,26 @@ public final class CodexConstants {
     /** A tab narrower than this shows only its icon. */
     public static final int ICON_ONLY_BELOW = 70;
 
-    /** The tab id of the transmutation slots. */
-    public static final String TRANSMUTATION_TAB = "transmutation";
+    /** The tab id of the collection, the first page. */
+    public static final String COLLECTION_TAB = "collection";
 
-    /** How long after the key press the next transmutation screen is still the Codex. */
-    public static final long REQUEST_LIFETIME_MILLIS = 5_000;
+    /** Width of one cell of the catalog grid. */
+    public static final int CELL = 20;
+
+    /** Columns of the catalog grid. */
+    public static final int GRID_COLUMNS = 12;
+
+    /** Rows of the catalog grid that are shown at once. */
+    public static final int GRID_ROWS = 4;
+
+    /** Left edge of the grid inside the window. */
+    public static final int GRID_X = 11;
+
+    /** Top edge of the grid inside the window. */
+    public static final int GRID_Y = 40;
+
+    /** Names listed in the question before a sale; the rest are counted. */
+    public static final int LISTED_CONTENTS = 5;
 
     /** Slots of the player's inventory in the menu; they come first. */
     public static final int INVENTORY_SLOTS = 36;

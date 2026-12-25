@@ -41,7 +41,8 @@ public final class ShopClient {
     public void handle(ShopStatePayload state) {
         if (Minecraft.getInstance().screen instanceof CodexHost host
                 && host.panel(tabId(state.shopId())) instanceof ShopPanel panel
-                && panel.update(state)) {
+                && panel.update(state)
+                && host.shows(tabId(state.shopId()))) {
             host.rebuild();
         }
     }

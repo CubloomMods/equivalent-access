@@ -1,6 +1,7 @@
 package com.equivalentaccess.shared.codex;
 
 import com.equivalentaccess.core.constants.CodexConstants;
+import com.equivalentaccess.shared.platform.ModIds;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -18,10 +19,12 @@ public final class TabBarWidget extends AbstractWidget {
     private final Consumer<HubTab> onSelect;
 
     private final HubTabs tabs;
+    private final CodexThemes themes;
 
     /** A bar over the window for {@code tabs}. */
     public TabBarWidget(
             HubTabs tabs,
+            CodexThemes themes,
             int x,
             int y,
             int width,
@@ -34,6 +37,7 @@ public final class TabBarWidget extends AbstractWidget {
                 CodexConstants.TAB_HEIGHT,
                 Component.empty());
         this.tabs = tabs;
+        this.themes = themes;
         this.tabWidth = TabLayout.tabWidthFor(width, tabs.all().size());
         this.current = current;
         this.onSelect = onSelect;
@@ -59,13 +63,8 @@ public final class TabBarWidget extends AbstractWidget {
                 hovered =
                         Optional.of(
                                 Component.translatableWithFallback(tab.titleKey(), tab.titleKey()));
-            g.fill(x, getY(), x + tabWidth - 2, getY() + CodexConstants.TAB_HEIGHT, 0xFFB88830);
-            g.fill(
-                    x + 1,
-                    getY() + 1,
-                    x + tabWidth - 3,
-                    getY() + CodexConstants.TAB_HEIGHT,
-                    selected ? 0xFFD8C898 : hover ? 0xFF684828 : 0xFF503018);
+            String sprite = selected || hover ? "codex/tab_selected" : "codex/tab";
+            g.blitSprite(ModIds.id(sprite), x, getY(), tabWidth - 2, CodexConstants.TAB_HEIGHT);
             int iconX = iconOnly ? x + (tabWidth - 18) / 2 : x + 4;
             Icons.of(tab.iconItem()).ifPresent(icon -> g.renderItem(icon, iconX, getY() + 2));
             if (!iconOnly)
@@ -74,7 +73,9 @@ public final class TabBarWidget extends AbstractWidget {
                         Component.translatableWithFallback(tab.titleKey(), tab.titleKey()),
                         x + 23,
                         getY() + 6,
-                        selected ? 0xFF382808 : 0xFFE8D8B0,
+                        selected || hover
+                                ? themes.current().selectedTabText()
+                                : themes.current().tabText(),
                         false);
         }
         if (iconOnly) hovered.ifPresent(h -> g.renderTooltip(mc.font, h, mx, my));

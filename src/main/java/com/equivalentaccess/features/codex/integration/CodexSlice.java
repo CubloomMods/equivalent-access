@@ -3,9 +3,13 @@ package com.equivalentaccess.features.codex.integration;
 import com.equivalentaccess.app.FeatureSlice;
 import com.equivalentaccess.core.constants.ModConstants;
 import com.equivalentaccess.features.account.Accounts;
+import com.equivalentaccess.features.account.ClientAccount;
+import com.equivalentaccess.features.codex.client.CodexWindow;
 import com.equivalentaccess.features.trade.usecases.BuyUseCase;
 import com.equivalentaccess.features.trade.usecases.SellUseCase;
 import com.equivalentaccess.features.value.domain.PriceList;
+import com.equivalentaccess.shared.codex.CodexThemes;
+import com.equivalentaccess.shared.codex.HubTabs;
 import com.equivalentaccess.shared.platform.GameThread;
 import java.util.Optional;
 import java.util.function.BiConsumer;
@@ -35,9 +39,14 @@ public final class CodexSlice implements FeatureSlice {
 
     private final CodexTrading trading;
     private final ClientCodex client = new ClientCodex();
+    private final ClientAccount account;
+    private final CodexThemes themes;
 
     /** A Codex that trades at {@code prices} with the players' {@code accounts}. */
-    public CodexSlice(Accounts accounts, PriceList prices) {
+    public CodexSlice(
+            Accounts accounts, PriceList prices, ClientAccount account, CodexThemes themes) {
+        this.account = account;
+        this.themes = themes;
         this.trading =
                 new CodexTrading(accounts, prices, new SellUseCase(prices), new BuyUseCase(prices));
     }
@@ -53,6 +62,12 @@ public final class CodexSlice implements FeatureSlice {
     public void registerCommon(IEventBus modBus) {
         MENUS.register(modBus);
         modBus.addListener(RegisterPayloadHandlersEvent.class, this::registerMessages);
+    }
+
+    /** Adds the key, the window and the theme. */
+    @Override
+    public void registerClient(IEventBus modBus, HubTabs tabs) {
+        CodexWindow.register(modBus, tabs, themes, MENU, account, client);
     }
 
     private void registerMessages(RegisterPayloadHandlersEvent event) {

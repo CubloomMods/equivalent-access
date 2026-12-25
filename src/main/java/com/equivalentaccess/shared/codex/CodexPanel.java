@@ -22,4 +22,9 @@ public interface CodexPanel {
     default boolean mouseClicked(double mouseX, double mouseY, int button) {
         return false;
     }
+
+    /** The mouse wheel over the window. Return true if handled. */
+    default boolean mouseScrolled(double mouseX, double mouseY, double amount) {
+        return false;
+    }
 }

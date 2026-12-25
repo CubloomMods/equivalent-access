@@ -1,0 +1,54 @@
+package com.equivalentaccess.features.codex.client;
+
+import com.equivalentaccess.core.constants.CodexConstants;
+import com.equivalentaccess.features.account.ClientAccount;
+import com.equivalentaccess.features.codex.integration.ClientCodex;
+import com.equivalentaccess.features.codex.integration.CodexMenu;
+import com.equivalentaccess.shared.codex.CodexThemes;
+import com.equivalentaccess.shared.codex.HubTab;
+import com.equivalentaccess.shared.codex.HubTabs;
+import java.util.function.Supplier;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.MenuType;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.common.NeoForge;
+
+/** What a physical client adds for the Codex: the key, the collection tab, the screen and theme. */
+public final class CodexWindow {
+    private CodexWindow() {}
+
+    /** Registers them all. */
+    public static void register(
+            IEventBus modBus,
+            HubTabs tabs,
+            CodexThemes themes,
+            Supplier<MenuType<CodexMenu>> menu,
+            ClientAccount account,
+            ClientCodex codex) {
+        tabs.register(
+                new HubTab(
+                        CodexConstants.COLLECTION_TAB,
+                        "tab.equivalent_access.collection",
+                        "minecraft:book",
+                        0,
+                        host -> new CollectionPanel((CodexScreen) host, codex)));
+        modBus.addListener(RegisterKeyMappingsEvent.class, e -> e.register(CodexKey.KEY));
+        modBus.addListener(
+                RegisterClientReloadListenersEvent.class, e -> e.registerReloadListener(themes));
+        modBus.addListener(
+                RegisterMenuScreensEvent.class,
+                e ->
+                        e.register(
+                                menu.get(),
+                                (CodexMenu opened, Inventory inventory, Component title) ->
+                                        new CodexScreen(
+                                                tabs, themes, account, codex, opened, inventory,
+                                                title)));
+        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> CodexKey.onTick());
+    }
+}
