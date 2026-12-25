@@ -9,6 +9,7 @@ import com.equivalentaccess.features.condition.domain.Requirements;
 import com.equivalentaccess.features.shop.domain.Shop;
 import com.equivalentaccess.features.shop.domain.ShopEntry;
 import com.equivalentaccess.features.shop.domain.ShopRepository;
+import com.equivalentaccess.shared.economy.Wallet;
 import java.util.Optional;
 
 /**
@@ -55,11 +56,21 @@ public final class BuyShopEntryUseCase {
             failure = Failure.of(Enums.FailureReason.COMMAND_FAILED);
         }
         if (failure.isPresent()) {
-            params.wallet().add(price);
+            refund(params.wallet(), price, shop, entry);
         } else if (entry.limit() > 0) {
             params.records().record(shop.id(), entry.id());
         }
         return failure;
+    }
+
+    // A refund can be refused by ProjectE; the log is then the only trace of the lost EMC.
+    private static void refund(Wallet wallet, long price, Shop shop, ShopEntry entry) {
+        if (wallet.add(price)) return;
+        ModConstants.LOG.error(
+                "Shop '{}' entry '{}': the refund of {} EMC was refused, the player did not get it back",
+                shop.id(),
+                entry.id(),
+                price);
     }
 
     private static Optional<Failure> deliver(

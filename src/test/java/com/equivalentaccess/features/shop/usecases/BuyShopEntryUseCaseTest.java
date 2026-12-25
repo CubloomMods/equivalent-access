@@ -45,6 +45,7 @@ class BuyShopEntryUseCaseTest {
                 /** Adds to what is kept. */
                 @Override
                 public boolean add(long emc) {
+                    if (!refunds) return false;
                     balance += emc;
                     return true;
                 }
@@ -55,6 +56,7 @@ class BuyShopEntryUseCaseTest {
     private final Map<String, Integer> counts = new HashMap<>();
     private String failOn = "";
     private boolean exists = true;
+    private boolean refunds = true;
 
     private final PurchaseRecords records =
             new PurchaseRecords() {
@@ -253,6 +255,17 @@ class BuyShopEntryUseCaseTest {
                     buy(commands("first", "second", "third")));
             assertEquals(1_000, balance);
             assertEquals(List.of("first"), ran);
+            assertTrue(counts.isEmpty());
+        }
+
+        /** A lost refund must still end as a failed purchase that counts nothing. */
+        @Test
+        void executeStillReportsTheFailureWhenTheRefundIsRefused() {
+            failOn = "first";
+            refunds = false;
+
+            assertEquals(Optional.of(Enums.FailureReason.COMMAND_FAILED), buy(commands("first")));
+            assertEquals(700, balance);
             assertTrue(counts.isEmpty());
         }
 
