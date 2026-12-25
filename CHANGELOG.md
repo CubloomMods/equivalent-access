@@ -10,7 +10,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - `values.json` for item values and `economy.json` for the buy and sell percentages.
 - Gold, silver and copper coins with icons.
 - Favourite items, search by mod and prices on hover.
-- Locks against selling: an item that does not stack is locked on its own (the `locked` component), a stacking item by its kind.
+- Locks against selling: one single item when it does not stack, otherwise every one of its kind.
 - A confirmation before selling a filled, damaged, enchanted or renamed item.
 - Coin and page-turn sounds, with a client setting.
 - A fantasy library look that a resource pack can replace.
