@@ -12,10 +12,15 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModLoadingContext;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.gui.ConfigurationScreen;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 
 /** What a physical client adds for the Codex: the key, the collection tab, the screen and theme. */
@@ -30,6 +35,10 @@ public final class CodexWindow {
             Supplier<MenuType<CodexMenu>> menu,
             ClientAccount account,
             ClientCodex codex) {
+        CodexSounds sounds = new CodexSounds();
+        ModContainer mod = ModLoadingContext.get().getActiveContainer();
+        mod.registerConfig(ModConfig.Type.CLIENT, sounds.spec());
+        mod.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         tabs.register(
                 new HubTab(
                         CodexConstants.COLLECTION_TAB,
@@ -47,8 +56,8 @@ public final class CodexWindow {
                                 menu.get(),
                                 (CodexMenu opened, Inventory inventory, Component title) ->
                                         new CodexScreen(
-                                                tabs, themes, account, codex, opened, inventory,
-                                                title)));
+                                                tabs, themes, account, codex, sounds, opened,
+                                                inventory, title)));
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> CodexKey.onTick());
     }
 }

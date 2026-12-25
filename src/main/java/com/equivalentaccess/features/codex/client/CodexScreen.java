@@ -49,12 +49,15 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
     private final ClientCodex codex;
     private String currentTab = CodexConstants.COLLECTION_TAB;
     private boolean swallowRelease;
+    private final CodexSounds sounds;
+    private int heard;
 
     CodexScreen(
             HubTabs tabs,
             CodexThemes themes,
             ClientAccount account,
             ClientCodex codex,
+            CodexSounds sounds,
             CodexMenu menu,
             Inventory inventory,
             Component title) {
@@ -63,6 +66,8 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
         this.themes = themes;
         this.account = account;
         this.codex = codex;
+        this.sounds = sounds;
+        this.heard = codex.sale().sales();
         this.imageWidth = CodexConstants.WIDTH;
         this.imageHeight = CodexConstants.HEIGHT;
     }
@@ -153,6 +158,7 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
     private void select(HubTab tab) {
         if (tab.id().equals(currentTab)) return;
         currentTab = tab.id();
+        sounds.page();
         setFocused(null);
         rebuildWidgets();
         panel(currentTab).onShow();
@@ -162,6 +168,10 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
     protected void containerTick() {
         super.containerTick();
         codex.tick();
+        if (heard != codex.sale().sales()) {
+            heard = codex.sale().sales();
+            sounds.coins();
+        }
         panel(currentTab).tick();
     }
 

@@ -53,6 +53,7 @@ final class CodexTrading {
         SellResult result = sell.execute(new SellParams(offered, confirmed, account));
         if (result.failure().isEmpty()) {
             stack.shrink(count);
+            PacketDistributor.sendToPlayer(player, new SoldPayload(result.quote().total()));
             if (source != CodexConstants.CURSOR) menu.getSlot(source).setChanged();
             if (!taught || !offered.contents().isEmpty()) sendCatalog(player);
         } else if (result.failure().get().reason() == Enums.FailureReason.NOT_CONFIRMED) {

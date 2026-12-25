@@ -74,5 +74,14 @@ public final class CodexConstants {
     /** The thumb of the scrollbar is never shorter than this. */
     public static final int SMALLEST_THUMB = 8;
 
+    /** Client ticks a sale's amount floats. */
+    public static final int FLOAT_TICKS = 40;
+
+    /** The farthest it rises, in pixels. */
+    public static final int FLOAT_RISE = 10;
+
+    /** How loud the Codex plays when the player has not chosen, in percent. */
+    public static final int DEFAULT_VOLUME = 60;
+
     private CodexConstants() {}
 }

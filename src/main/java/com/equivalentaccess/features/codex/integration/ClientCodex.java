@@ -2,6 +2,7 @@ package com.equivalentaccess.features.codex.integration;
 
 import com.equivalentaccess.core.constants.CodexConstants;
 import com.equivalentaccess.features.codex.domain.NewItems;
+import com.equivalentaccess.features.codex.domain.SaleFloat;
 import com.equivalentaccess.features.value.domain.EconomySettings;
 import com.equivalentaccess.features.value.domain.PriceList;
 import java.util.List;
@@ -16,6 +17,7 @@ public final class ClientCodex {
     private List<CatalogEntry> catalog = List.of();
     private Optional<ConfirmSalePayload> question = Optional.empty();
     private int revision;
+    private final SaleFloat sale = new SaleFloat();
     private Set<String> favourites = Set.of();
     private Set<String> locked = Set.of();
     private Optional<PriceList> prices = Optional.empty();
@@ -40,6 +42,7 @@ public final class ClientCodex {
 
     /** Counts the notice down by one client tick. */
     public void tick() {
+        sale.tick();
         if (noticeTicks > 0 && --noticeTicks == 0) notice = Optional.empty();
     }
 
@@ -82,6 +85,11 @@ public final class ClientCodex {
         prices = Optional.of(new PriceList(() -> values, () -> settings));
     }
 
+    /** The amount floating after a sale. */
+    public SaleFloat sale() {
+        return sale;
+    }
+
     /** The items learned while the window is open. */
     public NewItems newItems() {
         return fresh;
@@ -93,6 +101,7 @@ public final class ClientCodex {
         notice = Optional.empty();
         noticeTicks = 0;
         fresh.reset();
+        sale.clear();
         catalog = List.of();
         revision++;
     }

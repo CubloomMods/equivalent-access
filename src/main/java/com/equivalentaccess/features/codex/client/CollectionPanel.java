@@ -200,6 +200,7 @@ final class CollectionPanel implements CodexPanel {
         g.drawString(
                 host.font(), balance, right - host.font().width(balance), oy + 6, theme.balance());
         grid(host, g, mx, my);
+        saleFloat(host, g, right, oy);
         scrollbar(host, g);
         if (shown.isEmpty()) emptyMessage(host, g);
         codex.notice().ifPresent(notice -> notice(host, g, notice));
@@ -209,6 +210,22 @@ final class CollectionPanel implements CodexPanel {
             codex.newItems().seen(entry.itemId());
             if (screen.getMenu().getCarried().isEmpty()) price(host, g, entry, mx, my);
         }
+    }
+
+    /** The amount of the last sales, rising under the balance. */
+    private void saleFloat(CodexHost host, GuiGraphics g, int right, int top) {
+        if (!codex.sale().showing()) return;
+        Component amount =
+                Component.literal("+").append(CoinLabels.component(codex.sale().amount()));
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 300);
+        g.drawString(
+                host.font(),
+                amount,
+                right - host.font().width(amount),
+                top + 24 - codex.sale().rise(),
+                host.theme().good());
+        g.pose().popPose();
     }
 
     /** Says why the grid is empty. */
