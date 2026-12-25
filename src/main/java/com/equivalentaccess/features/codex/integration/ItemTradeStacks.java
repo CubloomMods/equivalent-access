@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.codex.integration;
 
-import com.equivalentaccess.features.trade.domain.SoldAs;
 import com.equivalentaccess.features.trade.domain.TradeStack;
+import com.equivalentaccess.features.value.domain.SoldAs;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -42,7 +42,8 @@ public final class ItemTradeStacks {
                 contents,
                 stack.has(DataComponents.INTANGIBLE_PROJECTILE),
                 stack.has(CodexSlice.LOCKED.get()),
-                ItemHoldings.of(stack, registries, !contents.isEmpty()));
+                ItemHoldings.of(
+                        stack, registries, contents.stream().mapToInt(TradeStack::count).sum()));
     }
 
     /** True when the stack differs from a new one in more than wear, contents and the lock. */

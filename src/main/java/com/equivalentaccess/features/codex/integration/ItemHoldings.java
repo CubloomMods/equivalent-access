@@ -33,17 +33,17 @@ final class ItemHoldings {
     /**
      * What the stack keeps besides what vanilla containers hold.
      *
-     * @param counted whether contents were already read from the stack's vanilla containers, which
-     *     its capability would only report again
+     * @param counted how many items were already read from the stack's vanilla containers; its
+     *     capability only holds something else when it reports more than these
      */
-    static Enums.Holding of(ItemStack stack, HolderLookup.Provider registries, boolean counted) {
+    static Enums.Holding of(ItemStack stack, HolderLookup.Provider registries, int counted) {
         // another mod's code runs here and must not stop the server
         try {
             List<Tag> data = moddedData(stack, registries);
             return HeldContents.judge(
                     data.stream().anyMatch(ItemHoldings::namesAnItem),
-                    counted ? Optional.empty() : reportsItems(stack),
-                    !counted && data.stream().anyMatch(ItemHoldings::isAnId));
+                    reportsMore(stack, counted),
+                    data.stream().anyMatch(ItemHoldings::isAnId));
         } catch (RuntimeException ex) {
             ModConstants.LOG.warn("Could not look inside {}", stack.getItem(), ex);
             return Enums.Holding.UNKNOWN;
@@ -98,14 +98,17 @@ final class ItemHoldings {
         return false;
     }
 
-    /** Whether the item says it has items inside; empty when it has no way to say. */
-    private static Optional<Boolean> reportsItems(ItemStack stack) {
+    /**
+     * Whether the item says it has more inside than was counted; empty when it has no way to say.
+     */
+    private static Optional<Boolean> reportsMore(ItemStack stack, int counted) {
         // a copy, since looking may make the item set itself up
         IItemHandler inside = stack.copy().getCapability(Capabilities.ItemHandler.ITEM);
         if (inside == null || inside.getSlots() == 0) return Optional.empty();
+        long reported = 0;
         for (int slot = 0; slot < inside.getSlots(); slot++) {
-            if (!inside.getStackInSlot(slot).isEmpty()) return Optional.of(true);
+            reported += inside.getStackInSlot(slot).getCount();
         }
-        return Optional.of(false);
+        return Optional.of(reported > counted);
     }
 }

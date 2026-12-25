@@ -20,6 +20,8 @@ final class PriceTooltips {
         var level = game.level;
         // tooltips are also built while the game loads, before there is a world or a price
         if (level == null || event.getItemStack().isEmpty()) return;
+        // without a player the game is indexing tooltips for the creative search, off this thread
+        if (event.getEntity() == null) return;
         boolean inCodex = game.screen instanceof CodexScreen;
         if (!inCodex && !settings.priceTooltips()) return;
         codex.prices()

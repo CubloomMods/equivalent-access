@@ -33,6 +33,7 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 - A price is the item's value times the buy or sell percentage. A purchase or sale is rounded **up** to a whole copper once, on its total.
 - A damaged item pays by the durability left.
 - A potion pays for and teaches the glass bottle, a tipped arrow the arrow and an enchanted book the book.
+- To change what one of these pays, set the value of its base item; the value commands do so for you.
 - A loaded crossbow pays for the arrows it used; the two extra arrows of multishot pay nothing.
 - A modded item that has things inside is not sold. It is asked through NeoForge's item capability and the items named in its data, with nothing made for a particular mod.
 - A modded item that cannot say, but carries a storage id, is sold only after a warning that anything inside is destroyed.

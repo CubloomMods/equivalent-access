@@ -8,7 +8,7 @@ import com.equivalentaccess.features.codex.integration.CodexSlice;
 import com.equivalentaccess.features.codex.integration.ConfirmAnswerPayload;
 import com.equivalentaccess.features.codex.integration.ConfirmSalePayload;
 import com.equivalentaccess.features.codex.integration.ToggleLockPayload;
-import com.equivalentaccess.features.trade.domain.SoldAs;
+import com.equivalentaccess.features.value.domain.SoldAs;
 import com.equivalentaccess.shared.codex.CodexHost;
 import com.equivalentaccess.shared.codex.CodexPanel;
 import com.equivalentaccess.shared.codex.CodexTheme;

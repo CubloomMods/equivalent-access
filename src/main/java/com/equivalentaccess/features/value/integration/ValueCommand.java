@@ -1,5 +1,6 @@
 package com.equivalentaccess.features.value.integration;
 
+import com.equivalentaccess.features.value.domain.SoldAs;
 import com.equivalentaccess.features.value.usecases.ChangeValueParams;
 import com.equivalentaccess.features.value.usecases.ChangeValueUseCase;
 import com.mojang.brigadier.CommandDispatcher;
@@ -71,11 +72,13 @@ final class ValueCommand {
 
     private int run(CommandContext<CommandSourceStack> context, Optional<Long> value, String done)
             throws CommandSyntaxException {
+        // a potion or an enchanted book trades as its base, so that is what has a value to change
         String id =
-                ResourceArgument.getResource(context, "item", Registries.ITEM)
-                        .key()
-                        .location()
-                        .toString();
+                SoldAs.itemId(
+                        ResourceArgument.getResource(context, "item", Registries.ITEM)
+                                .key()
+                                .location()
+                                .toString());
         CommandSourceStack source = context.getSource();
         if (change.execute(new ChangeValueParams(id, value)).isPresent()) {
             source.sendFailure(

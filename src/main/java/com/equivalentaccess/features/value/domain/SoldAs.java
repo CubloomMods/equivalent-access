@@ -1,10 +1,10 @@
-package com.equivalentaccess.features.trade.domain;
+package com.equivalentaccess.features.value.domain;
 
 import com.equivalentaccess.core.constants.TradeConstants;
 
 /**
- * Which item a sale counts as. What a potion, a tipped arrow or an enchanted book adds pays nothing
- * and is not remembered, so each is traded as what it was made on.
+ * Which item a sale or a value change counts as. What a potion, a tipped arrow or an enchanted book
+ * adds pays nothing and is not remembered, so each is traded as what it was made on.
  */
 public final class SoldAs {
     private SoldAs() {}
