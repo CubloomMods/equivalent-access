@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
@@ -30,7 +31,7 @@ final class SaleHint {
             boolean inCodex,
             boolean shift) {
         Appraiser appraiser = new Appraiser(prices);
-        TradeStack offered = ItemTradeStacks.of(stack, registries);
+        TradeStack offered = of(stack, registries);
         SaleQuote whole = appraiser.appraise(offered);
         if (offered.worstHolding() == Enums.Holding.HOLDS) {
             return why(inCodex, "screen.equivalent_access.holds_items", ChatFormatting.RED);
@@ -48,7 +49,7 @@ final class SaleHint {
                             : "screen.equivalent_access.unsellable";
             return why(inCodex, key, ChatFormatting.RED);
         }
-        SaleQuote one = appraiser.appraise(ItemTradeStacks.of(stack.copyWithCount(1), registries));
+        SaleQuote one = appraiser.appraise(of(stack.copyWithCount(1), registries));
         return PriceLines.of(
                 PriceHint.held(
                         whole.total(),
@@ -56,6 +57,11 @@ final class SaleHint {
                         one.total(),
                         stack.getCount(),
                         shift));
+    }
+
+    /** Whether it is altered only decides about asking, which the server does: prices ignore it. */
+    private static TradeStack of(ItemStack stack, HolderLookup.Provider registries) {
+        return ItemTradeStacks.of(stack, registries, item -> DataComponentPatch.EMPTY);
     }
 
     private static List<Component> why(boolean inCodex, String key, ChatFormatting colour) {

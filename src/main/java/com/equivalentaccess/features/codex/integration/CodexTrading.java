@@ -49,7 +49,10 @@ final class CodexTrading {
         int count = Math.min(amount, stack.getCount());
         if (stack.isEmpty() || count <= 0) return;
         TradeStack offered =
-                ItemTradeStacks.of(stack.copyWithCount(count), player.registryAccess());
+                ItemTradeStacks.of(
+                        stack.copyWithCount(count),
+                        player.registryAccess(),
+                        item -> BrandNew.of(item, player));
         Account account = accounts.of(player);
         boolean taught = account.knows(prices.soldAs(offered.itemId()));
         SellResult result = sell.execute(new SellParams(offered, confirmed, account));
