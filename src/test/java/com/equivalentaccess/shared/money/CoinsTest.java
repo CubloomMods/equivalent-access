@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 class CoinsTest {
-    private static final CoinSymbols SYMBOLS = new CoinSymbols("g", "s", "c");
+    private static final CoinFormats SYMBOLS = new CoinFormats("%sg", "%ss", "%sc");
 
     @Nested
     @DisplayName("Method split() behaves correctly")
@@ -48,8 +48,8 @@ class CoinsTest {
         }
 
         @Test
-        void splitUsesTheGivenSymbols() {
-            assertEquals("1cr 1s 1b", Coins.split(10_101, new CoinSymbols("cr", "s", "b")));
+        void splitUsesTheGivenFormats() {
+            assertEquals("cr1 1s 1b", Coins.split(10_101, new CoinFormats("cr%s", "%ss", "%sb")));
         }
     }
 

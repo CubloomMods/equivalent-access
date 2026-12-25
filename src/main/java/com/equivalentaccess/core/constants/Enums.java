@@ -12,7 +12,7 @@ public final class Enums {
         LOCKED,
         /** It was already bought as often as allowed. */
         LIMIT_REACHED,
-        /** The player does not have the EMC. */
+        /** The player does not have the coins. */
         CANNOT_AFFORD,
         /** The pack does not allow it. */
         NOT_ALLOWED,
@@ -24,7 +24,7 @@ public final class Enums {
         COMMAND_FAILED,
         /** The commands ran but did not do what was promised. */
         VERIFY_FAILED,
-        /** The purchase failed and the EMC taken for it could not be returned. */
+        /** The purchase failed and the coins taken for it could not be returned. */
         REFUND_FAILED
     }
 
@@ -44,6 +44,16 @@ public final class Enums {
         ATTACHMENTS,
         /** The whole player. */
         FULL
+    }
+
+    /** The coins of the one balance, highest first. */
+    public enum Coin {
+        /** Worth a hundred silver. */
+        GOLD,
+        /** Worth a hundred copper. */
+        SILVER,
+        /** The unit the balance is kept in. */
+        COPPER
     }
 
     private Enums() {}

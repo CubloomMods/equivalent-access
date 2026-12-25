@@ -1,8 +1,9 @@
-package com.equivalentaccess.features.value;
+package com.equivalentaccess.features.value.data;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import com.equivalentaccess.features.value.domain.EconomySettings;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;

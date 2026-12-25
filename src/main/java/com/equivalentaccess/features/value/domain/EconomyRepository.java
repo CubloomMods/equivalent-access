@@ -1,4 +1,4 @@
-package com.equivalentaccess.features.value;
+package com.equivalentaccess.features.value.domain;
 
 /** Where the economy settings come from. */
 public interface EconomyRepository {

@@ -6,7 +6,7 @@ import com.equivalentaccess.features.income.domain.Generator;
 import com.equivalentaccess.features.income.domain.GeneratorRepository;
 import java.util.Optional;
 
-/** Buys one generator with EMC. */
+/** Buys one generator with copper. */
 public final class BuyGeneratorUseCase {
     private final GeneratorRepository generators;
 

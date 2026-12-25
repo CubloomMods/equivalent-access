@@ -1,9 +1,10 @@
 package com.equivalentaccess.features.knowledge.integration;
 
 import com.equivalentaccess.core.constants.KnowledgeConstants;
+import com.equivalentaccess.features.account.Accounts;
 import com.equivalentaccess.features.knowledge.usecases.LearnKnowledgeSetParams;
 import com.equivalentaccess.features.knowledge.usecases.LearnKnowledgeSetUseCase;
-import com.equivalentaccess.shared.platform.ProjectE;
+import com.equivalentaccess.features.value.domain.PriceList;
 import com.equivalentaccess.shared.text.Names;
 import java.util.List;
 import java.util.Optional;
@@ -23,13 +24,19 @@ import net.minecraft.world.level.Level;
 /** Right-click to learn every item of the scroll's knowledge set. */
 public final class KnowledgeScrollItem extends Item {
     private final LearnKnowledgeSetUseCase learn;
-    private final ProjectE projectE;
+    private final Accounts accounts;
+    private final PriceList prices;
 
     /** A scroll that teaches through {@code learn}. */
-    KnowledgeScrollItem(Properties properties, LearnKnowledgeSetUseCase learn, ProjectE projectE) {
+    KnowledgeScrollItem(
+            Properties properties,
+            LearnKnowledgeSetUseCase learn,
+            Accounts accounts,
+            PriceList prices) {
         super(properties);
         this.learn = learn;
-        this.projectE = projectE;
+        this.accounts = accounts;
+        this.prices = prices;
     }
 
     /** The set the stack teaches, the starter set when it names none. */
@@ -47,7 +54,9 @@ public final class KnowledgeScrollItem extends Item {
 
         String setId = setOf(stack);
         Optional<Integer> learned =
-                learn.execute(new LearnKnowledgeSetParams(setId, new PlayerLearner(projectE, sp)));
+                learn.execute(
+                        new LearnKnowledgeSetParams(
+                                setId, new PlayerLearner(accounts, prices, sp)));
         if (learned.isEmpty()) {
             sp.displayClientMessage(
                     Component.translatable("message.equivalent_access.unknown_set", setId)

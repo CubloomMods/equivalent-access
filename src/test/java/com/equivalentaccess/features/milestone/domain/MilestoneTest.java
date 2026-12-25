@@ -89,13 +89,13 @@ class MilestoneTest {
         void reachedByNeedsEveryCondition() {
             MilestoneSet s =
                     set(
-                            "{\"facts\":{\"water\":\"p\"},\"milestones\":[{\"id\":\"w\",\"stat\":\"emc\",\"emc\":100,"
+                            "{\"facts\":{\"water\":\"p\"},\"milestones\":[{\"id\":\"w\",\"stat\":\"coins\",\"coins\":100,"
                                     + "\"requires\":[{\"fact\":\"water\",\"min\":25}]}]}");
             Facts facts = new Facts();
             facts.numbers.put("water", 30.0);
-            facts.stats.put("emc", 50L);
+            facts.stats.put("coins", 50L);
             assertFalse(s.milestones().get(0).reachedBy(facts));
-            facts.stats.put("emc", 100L);
+            facts.stats.put("coins", 100L);
             assertTrue(s.milestones().get(0).reachedBy(facts));
         }
 
@@ -103,9 +103,9 @@ class MilestoneTest {
         @Test
         void reachedByReadsNoSavedDataForStatistics() {
             Facts facts = new Facts();
-            facts.stats.put("emc", 500L);
+            facts.stats.put("coins", 500L);
             assertTrue(
-                    set("{\"milestones\":[{\"id\":\"a\",\"emc\":100}]}")
+                    set("{\"milestones\":[{\"id\":\"a\",\"coins\":100}]}")
                             .milestones()
                             .get(0)
                             .reachedBy(facts));

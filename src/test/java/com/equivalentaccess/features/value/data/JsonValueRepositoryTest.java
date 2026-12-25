@@ -1,10 +1,11 @@
-package com.equivalentaccess.features.value;
+package com.equivalentaccess.features.value.data;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.equivalentaccess.shared.config.ConfigException;
 import com.equivalentaccess.shared.config.ConfigSource;
 import com.google.gson.JsonParser;
+import java.util.Map;
 import java.util.OptionalLong;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
@@ -12,15 +13,15 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-class JsonEconomyRepositoryTest {
+class JsonValueRepositoryTest {
     private final AtomicReference<String> file = new AtomicReference<>();
     private final AtomicLong time = new AtomicLong();
     private long stamp;
 
-    private final JsonEconomyRepository repository = new JsonEconomyRepository(source(), time::get);
+    private final JsonValueRepository repository = new JsonValueRepository(source(), time::get);
 
-    private ConfigSource<EconomyModel> source() {
-        return new ConfigSource<EconomyModel>() {
+    private ConfigSource<ValuesModel> source() {
+        return new ConfigSource<ValuesModel>() {
             @Override
             public String name() {
                 return "test";
@@ -32,9 +33,9 @@ class JsonEconomyRepositoryTest {
             }
 
             @Override
-            public EconomyModel read() throws ConfigException {
+            public ValuesModel read() throws ConfigException {
                 try {
-                    return EconomyModel.fromJson(
+                    return ValuesModel.fromJson(
                             JsonParser.parseString(file.get()).getAsJsonObject());
                 } catch (RuntimeException ex) {
                     throw new ConfigException("bad", ex);
@@ -50,19 +51,19 @@ class JsonEconomyRepositoryTest {
     }
 
     @Nested
-    @DisplayName("Method get() behaves correctly")
+    @DisplayName("Method all() behaves correctly")
     class Read {
         @Test
         void readWithNoFileReturnsTheStartingValue() {
-            assertEquals(new EconomySettings(100, 75), repository.get());
+            assertEquals(Map.of(), repository.all());
         }
 
         @Test
         void readAfterAWrongChangeKeepsTheLastGoodValue() {
-            write("{\"buyPercent\":90,\"sellPercent\":40}");
-            assertEquals(new EconomySettings(90, 40), repository.get());
-            write("{\"buyPercent\":0,\"sellPercent\":40}");
-            assertEquals(new EconomySettings(90, 40), repository.get());
+            write("{\"values\":{\"a:b\":3}}");
+            assertEquals(Map.of("a:b", 3L), repository.all());
+            write("{}");
+            assertEquals(Map.of("a:b", 3L), repository.all());
         }
     }
 }

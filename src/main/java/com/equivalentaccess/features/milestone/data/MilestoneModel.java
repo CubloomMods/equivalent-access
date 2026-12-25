@@ -28,21 +28,21 @@ record MilestoneModel(
     /** Reads one element of the file; a missing required field throws. */
     static MilestoneModel fromJson(JsonObject o, Map<String, String> facts) {
         String id = o.get("id").getAsString();
-        if (o.has("stat") && !o.has("emc")) {
+        if (o.has("stat") && !o.has("coins")) {
             throw new IllegalArgumentException(
-                    "milestone '" + id + "' names a \"stat\" without the \"emc\" threshold");
+                    "milestone '" + id + "' names a \"stat\" without the \"coins\" threshold");
         }
         List<Requirement> requires = new ArrayList<>();
-        if (o.has("emc")) {
-            String stat = o.has("stat") ? o.get("stat").getAsString() : "emc";
-            requires.add(new StatRequirement(stat, o.get("emc").getAsLong()));
+        if (o.has("coins")) {
+            String stat = o.has("stat") ? o.get("stat").getAsString() : "coins";
+            requires.add(new StatRequirement(stat, o.get("coins").getAsLong()));
         }
         RequirementModel.fromEntry(id, o, facts).forEach(r -> requires.add(r.toEntity()));
         if (requires.isEmpty()) {
             throw new IllegalArgumentException(
                     "milestone '"
                             + id
-                            + "' needs \"emc\" (with an optional \"stat\")"
+                            + "' needs \"coins\" (with an optional \"stat\")"
                             + " or a \"requires\" list");
         }
         List<String> commands = new ArrayList<>();

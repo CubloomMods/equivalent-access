@@ -1,14 +1,14 @@
 package com.equivalentaccess.features.income.domain;
 
 /**
- * A virtual generator, bought with EMC. Each one owned adds income, and the next one costs {@code
- * baseCost * costGrowth^owned}.
+ * A virtual generator, bought with copper. Each one owned adds income, and the next one costs
+ * {@code baseCost * costGrowth^owned}.
  *
  * @param id the name the pack and saved data use
  * @param name what the player reads
  * @param icon an item id
- * @param baseCost EMC for the first one
- * @param incomePerMinute EMC per minute each one pays
+ * @param baseCost Copper for the first one
+ * @param incomePerMinute Copper per minute each one pays
  * @param costGrowth how much more each further one costs
  */
 public record Generator(

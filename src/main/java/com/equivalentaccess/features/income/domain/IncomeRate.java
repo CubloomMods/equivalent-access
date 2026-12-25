@@ -11,9 +11,9 @@ public final class IncomeRate {
         this.settings = settings;
     }
 
-    /** EMC per minute. */
+    /** Copper per minute. */
     public long perMinute(Estate estate) {
-        long rate = settings.get().baseEmcPerMinute();
+        long rate = settings.get().baseCoinsPerMinute();
         for (Generator g : generators.all()) {
             rate += g.incomePerMinute() * estate.owned(g.id());
         }

@@ -7,6 +7,6 @@ import com.equivalentaccess.features.condition.domain.FactSource;
  * shows or sells the entry.
  */
 public sealed interface Price permits FixedPrice, PerMissingPrice {
-    /** The price in EMC for the player the facts describe. */
+    /** The price in coins for the player the facts describe. */
     long of(FactSource facts);
 }

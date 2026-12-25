@@ -1,8 +1,9 @@
 package com.equivalentaccess.features.knowledge.integration;
 
 import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.features.account.Accounts;
 import com.equivalentaccess.features.knowledge.domain.Learner;
-import com.equivalentaccess.shared.platform.ProjectE;
+import com.equivalentaccess.features.value.domain.PriceList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
@@ -14,14 +15,16 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 
-/** Teaches one player through ProjectE, turning ids and tags into the game's items. */
+/** Teaches one player, turning ids and tags into the game's items. */
 final class PlayerLearner implements Learner {
-    private final ProjectE projectE;
+    private final Accounts accounts;
+    private final PriceList prices;
     private final ServerPlayer player;
 
-    /** Teaches this player. */
-    PlayerLearner(ProjectE projectE, ServerPlayer player) {
-        this.projectE = projectE;
+    /** Teaches this player the items that have a value. */
+    PlayerLearner(Accounts accounts, PriceList prices, ServerPlayer player) {
+        this.accounts = accounts;
+        this.prices = prices;
         this.player = player;
     }
 
@@ -30,11 +33,12 @@ final class PlayerLearner implements Learner {
     public int learn(String setId, List<String> entries) {
         Set<Item> items = new LinkedHashSet<>();
         for (String entry : entries) add(items, setId, entry);
-        int learned = 0;
-        for (Item item : items) {
-            if (projectE.learn(player, item)) learned++;
-        }
-        return learned;
+        List<String> tradable =
+                items.stream()
+                        .map(item -> BuiltInRegistries.ITEM.getKey(item).toString())
+                        .filter(prices::hasValue)
+                        .toList();
+        return accounts.of(player).learn(tradable);
     }
 
     private static void add(Set<Item> out, String setId, String entry) {

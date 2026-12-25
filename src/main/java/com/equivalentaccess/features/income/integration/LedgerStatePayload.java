@@ -8,7 +8,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /** Server to client: everything the Estate tab shows. */
-public record LedgerStatePayload(List<LedgerRow> rows, long emc, long ratePerMinute, long earned)
+public record LedgerStatePayload(List<LedgerRow> rows, long ratePerMinute, long earned)
         implements CustomPacketPayload {
     /** Keeps its own copies of what it is given. */
     public LedgerStatePayload {
@@ -23,8 +23,6 @@ public record LedgerStatePayload(List<LedgerRow> rows, long emc, long ratePerMin
             StreamCodec.composite(
                     LedgerRow.CODEC.apply(ByteBufCodecs.list()),
                     LedgerStatePayload::rows,
-                    ByteBufCodecs.VAR_LONG,
-                    LedgerStatePayload::emc,
                     ByteBufCodecs.VAR_LONG,
                     LedgerStatePayload::ratePerMinute,
                     ByteBufCodecs.VAR_LONG,

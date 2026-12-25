@@ -10,7 +10,9 @@ import com.equivalentaccess.features.shop.integration.ShopStatePayload;
 import com.equivalentaccess.shared.codex.CodexHost;
 import com.equivalentaccess.shared.codex.CodexPanel;
 import com.equivalentaccess.shared.codex.Pages;
-import com.equivalentaccess.shared.text.Fmt;
+import com.equivalentaccess.shared.money.CoinText;
+import com.equivalentaccess.shared.money.Coins;
+import com.equivalentaccess.shared.platform.CoinLabels;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -54,15 +56,15 @@ final class ShopPanel implements CodexPanel {
         PacketDistributor.sendToServer(new ShopRequestPayload(shopId));
     }
 
-    /** Asks for the state once a second and keeps the buttons in step with the player's EMC. */
+    /** Asks for the state once a second and keeps the buttons in step with the player's balance. */
     @Override
     public void tick() {
         if (++ticks % 20 == 0) PacketDistributor.sendToServer(new ShopRequestPayload(shopId));
         host.ifPresent(current -> {
-            long emc = current.emc();
+            long balance = current.balance();
             for (int i = 0; i < buttons.size(); i++) {
                 ShopEntryPayload e = shown.get(page * ShopConstants.ROWS_PER_PAGE + i);
-                buttons.get(i).active = canBuy(e, emc);
+                buttons.get(i).active = canBuy(e, balance);
             }
         });
     }
@@ -128,11 +130,11 @@ final class ShopPanel implements CodexPanel {
         int oy = host.top();
         Component title = Component.literal(state.map(ShopStatePayload::title).orElse("..."));
         g.drawString(host.font(), title, ox + 10, oy + 8, 0xE8C060, false);
-        Component emc = Component.literal("EMC: " + Fmt.full(host.emc()));
+        Component balance = CoinLabels.component(host.balance());
         g.drawString(
                 host.font(),
-                emc,
-                ox + host.width() - 10 - host.font().width(emc),
+                balance,
+                ox + host.width() - 10 - host.font().width(balance),
                 oy + 8,
                 0x5CC8E8,
                 false);
@@ -224,7 +226,7 @@ final class ShopPanel implements CodexPanel {
         List<Component> lines =
                 new ArrayList<>(Screen.getTooltipFromItem(Minecraft.getInstance(), e.stack()));
         e.details().forEach(d -> lines.add(Component.literal(d)));
-        if (!e.owned()) e.lock().ifPresent(lock -> lines.add(Component.literal(lock)));
+        if (!e.owned()) e.lock().ifPresent(lock -> lines.add(Component.literal(coins(lock))));
         g.renderComponentTooltip(host.font(), lines, mx, my);
     }
 
@@ -243,11 +245,11 @@ final class ShopPanel implements CodexPanel {
                                         20)
                                 .build());
         if (e.lock().isPresent() && !e.owned()) {
-            button.setTooltip(Tooltip.create(Component.literal(e.lock().get())));
+            button.setTooltip(Tooltip.create(Component.literal(coins(e.lock().get()))));
         } else if (!e.owned() && !soldOut(e)) {
-            button.setTooltip(Tooltip.create(Component.literal(Fmt.full(e.price()) + " EMC")));
+            button.setTooltip(Tooltip.create(CoinLabels.component(e.price())));
         }
-        button.active = canBuy(e, host.emc());
+        button.active = canBuy(e, host.balance());
         return button;
     }
 
@@ -259,17 +261,22 @@ final class ShopPanel implements CodexPanel {
         return false;
     }
 
-    private static boolean canBuy(ShopEntryPayload e, long emc) {
-        return !e.owned() && e.lock().isEmpty() && !soldOut(e) && emc >= e.price();
+    private static boolean canBuy(ShopEntryPayload e, long balance) {
+        return !e.owned() && e.lock().isEmpty() && !soldOut(e) && balance >= e.price();
     }
 
     private static RowStatus statusOf(ShopEntryPayload e) {
         return RowStatus.of(
                 e.owned() || soldOut(e),
                 e.teaches(),
-                e.lockBrief(),
-                e.note(),
-                Fmt.compact(e.price()));
+                e.lockBrief().map(ShopPanel::coins),
+                e.note().map(ShopPanel::coins),
+                Coins.split(e.price(), CoinLabels.formats()));
+    }
+
+    /** Writes the coin amounts the server left as marks. */
+    private static String coins(String text) {
+        return CoinText.expand(text, CoinLabels.formats());
     }
 
     private static boolean soldOut(ShopEntryPayload e) {

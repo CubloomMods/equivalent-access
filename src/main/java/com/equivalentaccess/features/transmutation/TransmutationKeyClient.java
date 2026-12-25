@@ -1,6 +1,7 @@
 package com.equivalentaccess.features.transmutation;
 
 import com.equivalentaccess.core.constants.CodexConstants;
+import com.equivalentaccess.features.account.ClientAccount;
 import com.equivalentaccess.shared.codex.HubTab;
 import com.equivalentaccess.shared.codex.HubTabs;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -35,10 +36,12 @@ final class TransmutationKeyClient {
 
     private final CodexRequest request = new CodexRequest();
     private final HubTabs tabs;
+    private final ClientAccount account;
 
     /** Adds its tab to {@code tabs}. */
-    TransmutationKeyClient(HubTabs tabs) {
+    TransmutationKeyClient(HubTabs tabs, ClientAccount account) {
         this.tabs = tabs;
+        this.account = account;
     }
 
     /** Registers the key, the tab and the screen swap. */
@@ -76,6 +79,7 @@ final class TransmutationKeyClient {
             event.setNewScreen(
                     new CodexScreen(
                             tabs,
+                            account,
                             original.getMenu(),
                             mc.player.getInventory(),
                             original.getTitle()));

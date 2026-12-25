@@ -9,7 +9,7 @@ import com.equivalentaccess.shared.codex.CodexHost;
 import com.equivalentaccess.shared.codex.CodexPanel;
 import com.equivalentaccess.shared.codex.Icons;
 import com.equivalentaccess.shared.codex.Pages;
-import com.equivalentaccess.shared.text.Fmt;
+import com.equivalentaccess.shared.platform.CoinLabels;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -41,9 +41,9 @@ final class EstatePanel implements CodexPanel {
     public void tick() {
         if (++ticks % 10 == 0) PacketDistributor.sendToServer(new LedgerRequestPayload());
         host.ifPresent(current -> {
-            long emc = current.emc();
+            long balance = current.balance();
             for (int i = 0; i < buyButtons.size(); i++) {
-                buyButtons.get(i).active = emc >= buyCosts.get(i);
+                buyButtons.get(i).active = balance >= buyCosts.get(i);
             }
         });
     }
@@ -68,7 +68,7 @@ final class EstatePanel implements CodexPanel {
             Button buy =
                     host.add(
                             Button.builder(
-                                            Component.literal(Fmt.full(row.cost())),
+                                            CoinLabels.component(row.cost()),
                                             b ->
                                                     PacketDistributor.sendToServer(
                                                             new LedgerBuyPayload(row.id())))
@@ -78,7 +78,7 @@ final class EstatePanel implements CodexPanel {
                                             86,
                                             18)
                                     .build());
-            buy.active = host.emc() >= row.cost();
+            buy.active = host.balance() >= row.cost();
             buyButtons.add(buy);
             buyCosts.add(row.cost());
         }
@@ -122,7 +122,9 @@ final class EstatePanel implements CodexPanel {
         LedgerStatePayload current = state.get();
         g.drawString(
                 host.font(),
-                Component.translatable("screen.equivalent_access.ledger.emc", Fmt.full(host.emc())),
+                Component.translatable(
+                        "screen.equivalent_access.ledger.balance",
+                        CoinLabels.component(host.balance())),
                 ox + 10,
                 oy + 22,
                 0x5CC8E8,
@@ -130,14 +132,16 @@ final class EstatePanel implements CodexPanel {
         g.drawString(
                 host.font(),
                 Component.translatable(
-                        "screen.equivalent_access.ledger.rate", Fmt.full(current.ratePerMinute())),
+                        "screen.equivalent_access.ledger.rate",
+                        CoinLabels.component(current.ratePerMinute())),
                 ox + 10,
                 oy + 34,
                 0xD8C898,
                 false);
         Component earned =
                 Component.translatable(
-                        "screen.equivalent_access.ledger.earned", Fmt.full(current.earned()));
+                        "screen.equivalent_access.ledger.earned",
+                        CoinLabels.component(current.earned()));
         g.drawString(
                 host.font(),
                 earned,
@@ -167,7 +171,7 @@ final class EstatePanel implements CodexPanel {
                 Component.translatable(
                         "screen.equivalent_access.ledger.row",
                         row.owned(),
-                        Fmt.compactThousands(row.income())),
+                        CoinLabels.component(row.income())),
                 ox + 32,
                 y + 13,
                 0xA89870,

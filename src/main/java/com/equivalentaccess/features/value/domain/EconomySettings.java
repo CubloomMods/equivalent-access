@@ -1,4 +1,4 @@
-package com.equivalentaccess.features.value;
+package com.equivalentaccess.features.value.domain;
 
 /**
  * What the economy takes for a purchase and gives for a sale, as percentages of an item's value. A

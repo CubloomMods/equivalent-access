@@ -1,4 +1,4 @@
-package com.equivalentaccess.features.value;
+package com.equivalentaccess.features.value.domain;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;

@@ -1,6 +1,7 @@
 package com.equivalentaccess.features.transmutation;
 
 import com.equivalentaccess.app.FeatureSlice;
+import com.equivalentaccess.features.account.ClientAccount;
 import com.equivalentaccess.shared.codex.HubTabs;
 import com.equivalentaccess.shared.platform.GameThread;
 import net.neoforged.bus.api.IEventBus;
@@ -9,6 +10,12 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 /** Slice: open the Transmutation interface from a rebindable key. */
 public final class TransmutationSlice implements FeatureSlice {
     private final TransmutationOpener opener = new TransmutationOpener();
+    private final ClientAccount account;
+
+    /** A Codex that shows the balance of {@code account}. */
+    public TransmutationSlice(ClientAccount account) {
+        this.account = account;
+    }
 
     /** Returns "transmutation". */
     @Override
@@ -43,6 +50,6 @@ public final class TransmutationSlice implements FeatureSlice {
     /** Adds what only a physical client has. */
     @Override
     public void registerClient(IEventBus modBus, HubTabs tabs) {
-        new TransmutationKeyClient(tabs).register(modBus);
+        new TransmutationKeyClient(tabs, account).register(modBus);
     }
 }

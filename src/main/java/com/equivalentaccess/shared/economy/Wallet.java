@@ -1,10 +1,10 @@
 package com.equivalentaccess.shared.economy;
 
-/** A player's EMC, as far as an operation that charges or pays needs it. */
+/** A player's coins, in copper, as far as an operation that charges or pays needs them. */
 public interface Wallet {
-    /** Takes the EMC if the player has it; takes nothing otherwise. */
-    boolean tryCharge(long emc);
+    /** Takes the copper if the player has it; takes nothing otherwise. */
+    boolean tryCharge(long copper);
 
-    /** Gives EMC; false when the player has no account. */
-    boolean add(long emc);
+    /** Gives copper; false when the amount is negative. */
+    boolean add(long copper);
 }

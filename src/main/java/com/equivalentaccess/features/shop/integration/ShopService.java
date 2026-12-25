@@ -1,5 +1,6 @@
 package com.equivalentaccess.features.shop.integration;
 
+import com.equivalentaccess.features.account.Accounts;
 import com.equivalentaccess.features.condition.integration.PlayerFacts;
 import com.equivalentaccess.features.condition.integration.PlayerStats;
 import com.equivalentaccess.features.shop.data.ItemStacks;
@@ -12,7 +13,6 @@ import com.equivalentaccess.features.shop.usecases.DescribeShopParams;
 import com.equivalentaccess.features.shop.usecases.DescribeShopUseCase;
 import com.equivalentaccess.features.shop.usecases.ShopRow;
 import com.equivalentaccess.features.shop.usecases.ShopView;
-import com.equivalentaccess.shared.platform.ProjectE;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.network.chat.Component;
@@ -25,7 +25,7 @@ final class ShopService {
     private final DescribeShopUseCase describe;
     private final BuyShopEntryUseCase buy;
     private final PlayerStats stats;
-    private final ProjectE projectE;
+    private final Accounts accounts;
     private final ItemStacks stacks;
 
     /** Describes and sells through the two use cases. */
@@ -33,12 +33,12 @@ final class ShopService {
             DescribeShopUseCase describe,
             BuyShopEntryUseCase buy,
             PlayerStats stats,
-            ProjectE projectE,
+            Accounts accounts,
             ItemStacks stacks) {
         this.describe = describe;
         this.buy = buy;
         this.stats = stats;
-        this.projectE = projectE;
+        this.accounts = accounts;
         this.stacks = stacks;
     }
 
@@ -64,7 +64,7 @@ final class ShopService {
                                 entryId,
                                 shop -> facts(player, shop),
                                 shop -> facts(player, shop),
-                                projectE.wallet(player),
+                                accounts.of(player),
                                 new PlayerPurchases(player),
                                 goods,
                                 new ServerCommands(player)));

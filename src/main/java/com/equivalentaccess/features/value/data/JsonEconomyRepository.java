@@ -1,6 +1,8 @@
-package com.equivalentaccess.features.value;
+package com.equivalentaccess.features.value.data;
 
 import com.equivalentaccess.core.constants.ValueConstants;
+import com.equivalentaccess.features.value.domain.EconomyRepository;
+import com.equivalentaccess.features.value.domain.EconomySettings;
 import com.equivalentaccess.shared.config.ConfigSource;
 import com.equivalentaccess.shared.config.ReloadingConfig;
 import java.util.function.LongSupplier;

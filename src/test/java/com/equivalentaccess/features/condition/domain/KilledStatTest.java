@@ -20,7 +20,7 @@ class KilledStatTest {
             assertEquals(
                     Optional.of("mushoku_tensei:goblin"),
                     KilledStat.entity("killed:mushoku_tensei:goblin"));
-            assertEquals(Optional.empty(), KilledStat.entity("emc"));
+            assertEquals(Optional.empty(), KilledStat.entity("coins"));
             assertEquals(Optional.empty(), KilledStat.entity("killed:"));
         }
     }

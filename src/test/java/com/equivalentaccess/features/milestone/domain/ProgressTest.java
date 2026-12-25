@@ -104,10 +104,10 @@ class ProgressTest {
             assertEquals(
                     new Progress(3, 10),
                     Progress.of(List.of(new StatRequirement("generators", 10)), f));
-            f.stats.put("emc", 5_000_000_000L);
+            f.stats.put("coins", 5_000_000_000L);
             assertEquals(
                     new Progress(2_500, 2_500),
-                    Progress.of(List.of(new StatRequirement("emc", 2_500)), f));
+                    Progress.of(List.of(new StatRequirement("coins", 2_500)), f));
         }
 
         /** A list fact counts the entries that are present. */

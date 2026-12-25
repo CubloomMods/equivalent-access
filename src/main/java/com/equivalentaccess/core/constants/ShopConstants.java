@@ -8,7 +8,7 @@ public final class ShopConstants {
     /** Where a shop's tab goes when its file does not say. */
     public static final int DEFAULT_ORDER = 30;
 
-    /** A rounding remainder this small does not cost a whole extra EMC. */
+    /** A rounding remainder this small does not cost a whole extra copper. */
     public static final double PRICE_NOISE = 1e-9;
 
     /** Height of one entry row, in pixels. */

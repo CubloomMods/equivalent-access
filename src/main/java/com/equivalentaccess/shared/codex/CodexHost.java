@@ -23,11 +23,8 @@ public interface CodexHost {
     /** Inner height of the window. */
     int height();
 
-    /**
-     * The player's EMC right now (kept in sync by the game, so it moves as income is paid). Clamped
-     * to a long.
-     */
-    long emc();
+    /** The copper the player holds, as the server last said. */
+    long balance();
 
     /** The font panels draw with. */
     Font font();

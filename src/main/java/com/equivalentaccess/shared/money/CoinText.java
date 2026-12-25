@@ -1,0 +1,34 @@
+package com.equivalentaccess.shared.money;
+
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Text written on the server with coin amounts left as marks, so that the client writes them with
+ * its own language.
+ */
+public final class CoinText {
+    private static final Pattern MARK = Pattern.compile("\\{coins:(\\d{1,19})}");
+
+    private CoinText() {}
+
+    /** The mark that stands for an amount of copper. */
+    public static String mark(long copper) {
+        return "{coins:" + Math.max(0, copper) + "}";
+    }
+
+    /**
+     * The text with every mark written as coins; a number too large for a long is left as it is.
+     */
+    public static String expand(String text, CoinFormats formats) {
+        return MARK.matcher(text)
+                .replaceAll(found -> {
+                    try {
+                        long copper = Long.parseLong(found.group(1));
+                        return Matcher.quoteReplacement(Coins.split(copper, formats));
+                    } catch (NumberFormatException ex) {
+                        return Matcher.quoteReplacement(found.group());
+                    }
+                });
+    }
+}

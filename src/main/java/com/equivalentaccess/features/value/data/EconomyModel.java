@@ -1,7 +1,8 @@
-package com.equivalentaccess.features.value;
+package com.equivalentaccess.features.value.data;
 
 import com.equivalentaccess.core.constants.ModConstants;
 import com.equivalentaccess.core.constants.ValueConstants;
+import com.equivalentaccess.features.value.domain.EconomySettings;
 import com.google.gson.JsonObject;
 
 /** {@code economy.json}. */

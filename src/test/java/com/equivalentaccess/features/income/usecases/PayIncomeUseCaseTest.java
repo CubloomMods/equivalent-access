@@ -24,16 +24,16 @@ class PayIncomeUseCaseTest {
             new Wallet() {
                 /** Takes from the balance when it is enough. */
                 @Override
-                public boolean tryCharge(long emc) {
-                    if (balance < emc) return false;
-                    balance -= emc;
+                public boolean tryCharge(long copper) {
+                    if (balance < copper) return false;
+                    balance -= copper;
                     return true;
                 }
 
                 /** Adds to what is kept. */
                 @Override
-                public boolean add(long emc) {
-                    balance += emc;
+                public boolean add(long copper) {
+                    balance += copper;
                     return true;
                 }
             };
@@ -69,8 +69,8 @@ class PayIncomeUseCaseTest {
 
         /** Test double: adds to the total. */
         @Override
-        public void addEarned(long emc) {
-            earned += emc;
+        public void addEarned(long copper) {
+            earned += copper;
         }
 
         /** Test double: the fraction kept in memory. */
@@ -81,8 +81,8 @@ class PayIncomeUseCaseTest {
 
         /** Test double: keeps the fraction. */
         @Override
-        public void setCarry(long emcTicks) {
-            carry = emcTicks;
+        public void setCarry(long copperTicks) {
+            carry = copperTicks;
         }
     }
 
@@ -124,7 +124,7 @@ class PayIncomeUseCaseTest {
             assertEquals(0, estate.carry());
         }
 
-        /** Lifetime earnings only count EMC that arrived. */
+        /** Lifetime earnings only count copper that arrived. */
         @Test
         void executeCountsNothingAsEarnedWhenTheAccountRefuses() {
             estate.add("g");
@@ -132,13 +132,13 @@ class PayIncomeUseCaseTest {
                     new Wallet() {
                         /** Takes from the balance when it is enough. */
                         @Override
-                        public boolean tryCharge(long emc) {
+                        public boolean tryCharge(long copper) {
                             return false;
                         }
 
                         /** Adds to what is kept. */
                         @Override
-                        public boolean add(long emc) {
+                        public boolean add(long copper) {
                             return false;
                         }
                     };

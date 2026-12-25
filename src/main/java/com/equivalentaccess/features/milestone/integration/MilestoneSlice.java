@@ -12,7 +12,6 @@ import com.equivalentaccess.features.milestone.usecases.AwardMilestonesUseCase;
 import com.equivalentaccess.features.milestone.usecases.QuestProgressUseCase;
 import com.equivalentaccess.shared.config.JsonFileSource;
 import com.equivalentaccess.shared.platform.ModPaths;
-import com.equivalentaccess.shared.platform.ProjectE;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -60,14 +59,10 @@ public final class MilestoneSlice implements FeatureSlice {
     private final QuestProgressBridge quests;
 
     /** Milestones that read {@code stats} and teach through {@code knowledge}. */
-    public MilestoneSlice(PlayerStats stats, ProjectE projectE, KnowledgeTeacher knowledge) {
+    public MilestoneSlice(PlayerStats stats, KnowledgeTeacher knowledge) {
         this.service =
                 new MilestoneService(
-                        milestones,
-                        new AwardMilestonesUseCase(milestones),
-                        stats,
-                        projectE,
-                        knowledge);
+                        milestones, new AwardMilestonesUseCase(milestones), stats, knowledge);
         this.quests =
                 new QuestProgressBridge(milestones, new QuestProgressUseCase(milestones), stats);
     }

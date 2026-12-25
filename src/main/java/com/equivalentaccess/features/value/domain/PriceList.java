@@ -1,4 +1,4 @@
-package com.equivalentaccess.features.value;
+package com.equivalentaccess.features.value.domain;
 
 import com.equivalentaccess.shared.money.Pricing;
 

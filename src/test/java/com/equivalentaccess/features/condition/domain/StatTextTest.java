@@ -16,10 +16,10 @@ class StatTextTest {
         /** Narrow lines still have to say what is counted. */
         @Test
         void briefNamesTheUnitOfEachStatistic() {
-            assertEquals("1,000 EMC/min", StatText.brief("income", 1_000));
+            assertEquals("{coins:1000}/min", StatText.brief("income", 1_000));
             assertEquals("3 generators", StatText.brief("generators", 3));
-            assertEquals("5 earned", StatText.brief("earned", 5));
-            assertEquals("7 EMC", StatText.brief("emc", 7));
+            assertEquals("{coins:5} earned", StatText.brief("earned", 5));
+            assertEquals("{coins:7}", StatText.brief("coins", 7));
         }
 
         /** Kills are worded by creature, not by unit. */
@@ -36,9 +36,10 @@ class StatTextTest {
         /** Tooltips need wording that fits after "Reach". */
         @Test
         void fullWordsEachStatisticForASentence() {
-            assertEquals("an income of 1,000 EMC/min", StatText.full("income", 1_000));
-            assertEquals("5 EMC earned in total", StatText.full("earned", 5));
-            assertEquals("7 EMC in your account", StatText.full("emc", 7));
+            assertEquals("an income of {coins:1000}/min", StatText.full("income", 1_000));
+            assertEquals("{coins:5} earned in total", StatText.full("earned", 5));
+            assertEquals("{coins:7} in your account", StatText.full("coins", 7));
+            assertEquals("3 generators", StatText.full("generators", 3));
         }
     }
 }

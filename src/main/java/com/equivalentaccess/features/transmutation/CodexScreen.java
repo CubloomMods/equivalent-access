@@ -1,6 +1,7 @@
 package com.equivalentaccess.features.transmutation;
 
 import com.equivalentaccess.core.constants.CodexConstants;
+import com.equivalentaccess.features.account.ClientAccount;
 import com.equivalentaccess.shared.codex.CodexHost;
 import com.equivalentaccess.shared.codex.CodexPanel;
 import com.equivalentaccess.shared.codex.HubTab;
@@ -39,11 +40,18 @@ public final class CodexScreen extends PEContainerScreen<TransmutationContainer>
     private String currentTab = CodexConstants.TRANSMUTATION_TAB;
 
     private final HubTabs tabs;
+    private final ClientAccount account;
 
     /** The window over {@code menu} with the tabs of {@code tabs}. */
-    CodexScreen(HubTabs tabs, TransmutationContainer menu, Inventory inventory, Component title) {
+    CodexScreen(
+            HubTabs tabs,
+            ClientAccount account,
+            TransmutationContainer menu,
+            Inventory inventory,
+            Component title) {
         super(menu, inventory, Component.translatable("container.equivalent_access.transmutation"));
         this.tabs = tabs;
+        this.account = account;
         this.imageWidth = CodexConstants.WIDTH;
         this.imageHeight = CodexConstants.HEIGHT;
     }
@@ -73,10 +81,10 @@ public final class CodexScreen extends PEContainerScreen<TransmutationContainer>
         return CodexConstants.HEIGHT;
     }
 
-    /** EMC as the ProjectE menu knows it. */
+    /** The copper the server last reported. */
     @Override
-    public long emc() {
-        return menu.transmutationInventory.getAvailableEmcAsLong();
+    public long balance() {
+        return account.balance();
     }
 
     /** The screen font. */

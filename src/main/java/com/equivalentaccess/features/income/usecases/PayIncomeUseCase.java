@@ -8,7 +8,7 @@ import com.equivalentaccess.features.income.domain.IncomeSettingsRepository;
 
 /**
  * Pays passive income every few ticks. The rate is per minute, so each payout adds rate times the
- * interval to a carry and pays the whole EMC in it, which loses nothing to rounding.
+ * interval to a carry and pays the whole copper in it, which loses nothing to rounding.
  */
 public final class PayIncomeUseCase {
     private final IncomeSettingsRepository settings;

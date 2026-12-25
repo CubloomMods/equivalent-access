@@ -48,7 +48,7 @@ class IncomeRateTest {
 
                         /** Not needed here. */
                         @Override
-                        public void addEarned(long emc) {}
+                        public void addEarned(long copper) {}
 
                         /** No fraction. */
                         @Override
@@ -58,7 +58,7 @@ class IncomeRateTest {
 
                         /** Not needed here. */
                         @Override
-                        public void setCarry(long emcTicks) {}
+                        public void setCarry(long copperTicks) {}
                     };
 
             assertEquals(150, rate.perMinute(estate));

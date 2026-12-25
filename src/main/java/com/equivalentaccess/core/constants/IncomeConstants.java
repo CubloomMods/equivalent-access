@@ -14,7 +14,7 @@ public final class IncomeConstants {
     public static final String INCOME_SAMPLE =
             """
             {
-              "baseEmcPerMinute": 0,
+              "baseCoinsPerMinute": 0,
               "intervalTicks": 20
             }
             """;

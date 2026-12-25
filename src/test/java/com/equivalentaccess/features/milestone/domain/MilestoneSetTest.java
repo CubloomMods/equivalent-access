@@ -28,7 +28,7 @@ class MilestoneSetTest {
             MilestoneSet s =
                     set(
                             "{\"facts\":{\"w\":\"p\"},\"milestones\":["
-                                    + "{\"id\":\"stat\",\"emc\":1},{\"id\":\"data\",\"requires\":[{\"fact\":\"w\",\"min\":1}]},{\"id\":\"done\",\"emc\":2}]}");
+                                    + "{\"id\":\"stat\",\"coins\":1},{\"id\":\"data\",\"requires\":[{\"fact\":\"w\",\"min\":1}]},{\"id\":\"done\",\"coins\":2}]}");
             assertEquals(
                     List.of("stat", "done"),
                     s.pending(Set.of(), true, false).stream().map(Milestone::id).toList());

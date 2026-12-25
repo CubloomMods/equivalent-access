@@ -1,13 +1,12 @@
 package com.equivalentaccess.features.income.integration;
 
+import com.equivalentaccess.features.account.Accounts;
 import com.equivalentaccess.features.income.domain.Estate;
 import com.equivalentaccess.features.income.domain.Generator;
 import com.equivalentaccess.features.income.domain.GeneratorRepository;
 import com.equivalentaccess.features.income.domain.IncomeRate;
 import com.equivalentaccess.features.income.usecases.BuyGeneratorParams;
 import com.equivalentaccess.features.income.usecases.BuyGeneratorUseCase;
-import com.equivalentaccess.shared.platform.ProjectE;
-import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.network.chat.Component;
@@ -19,18 +18,18 @@ final class LedgerService {
     private final GeneratorRepository generators;
     private final IncomeRate rate;
     private final BuyGeneratorUseCase buy;
-    private final ProjectE projectE;
+    private final Accounts accounts;
 
     /** Reads generators and rates, buys through {@code buy}. */
     LedgerService(
             GeneratorRepository generators,
             IncomeRate rate,
             BuyGeneratorUseCase buy,
-            ProjectE projectE) {
+            Accounts accounts) {
         this.generators = generators;
         this.rate = rate;
         this.buy = buy;
-        this.projectE = projectE;
+        this.accounts = accounts;
     }
 
     /** Sends the player what the Estate tab shows. */
@@ -48,11 +47,8 @@ final class LedgerService {
                             g.incomePerMinute(),
                             owned));
         }
-        BigInteger emc = projectE.emc(player).orElse(BigInteger.ZERO);
-        long shown = emc.bitLength() > 62 ? Long.MAX_VALUE / 4 : emc.longValue();
         PacketDistributor.sendToPlayer(
-                player,
-                new LedgerStatePayload(rows, shown, rate.perMinute(estate), estate.earned()));
+                player, new LedgerStatePayload(rows, rate.perMinute(estate), estate.earned()));
     }
 
     /** Buys one generator, tells the player and sends the new state. */
@@ -60,9 +56,7 @@ final class LedgerService {
         boolean bought =
                 buy.execute(
                                 new BuyGeneratorParams(
-                                        generatorId,
-                                        new PlayerEstate(player),
-                                        projectE.wallet(player)))
+                                        generatorId, new PlayerEstate(player), accounts.of(player)))
                         .isEmpty();
         String key = bought ? "generator_bought" : "generator_cannot_buy";
         player.displayClientMessage(

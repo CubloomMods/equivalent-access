@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.voucher;
 
-import com.equivalentaccess.shared.platform.ProjectE;
-import com.equivalentaccess.shared.text.Fmt;
+import com.equivalentaccess.features.account.Accounts;
+import com.equivalentaccess.shared.platform.CoinLabels;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -17,27 +17,27 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
 /**
- * Right-click to bank the voucher's EMC into your ProjectE account. The tier only changes the look
- * and name; the amount is a data component.
+ * Right-click to bank the voucher's coins. The tier only changes the look and name; the amount is a
+ * data component.
  */
-public final class EmcVoucherItem extends Item {
+public final class CoinVoucherItem extends Item {
     private final String tier;
 
-    private final ProjectE projectE;
+    private final Accounts accounts;
 
-    /** A voucher of one tier, banked through {@code projectE}. */
-    EmcVoucherItem(Properties properties, String tier, ProjectE projectE) {
+    /** A voucher of one tier, banked in {@code accounts}. */
+    CoinVoucherItem(Properties properties, String tier, Accounts accounts) {
         super(properties);
-        this.projectE = projectE;
+        this.accounts = accounts;
         this.tier = tier;
     }
 
-    /** The EMC on the stack, 0 when it has none. */
+    /** The copper on the stack, 0 when it has none. */
     static long amountOf(ItemStack stack) {
-        return stack.getOrDefault(VoucherSlice.EMC.get(), 0L);
+        return stack.getOrDefault(VoucherSlice.COINS.get(), 0L);
     }
 
-    /** Banks the EMC and uses up one voucher. */
+    /** Banks the coins and uses up one voucher. */
     @Override
     public InteractionResultHolder<ItemStack> use(
             Level level, Player player, InteractionHand hand) {
@@ -46,12 +46,12 @@ public final class EmcVoucherItem extends Item {
         if (amount <= 0) return InteractionResultHolder.fail(stack);
         if (level.isClientSide()) return InteractionResultHolder.sidedSuccess(stack, true);
 
-        if (player instanceof ServerPlayer sp && projectE.wallet(sp).add(amount)) {
+        if (player instanceof ServerPlayer sp && accounts.of(sp).add(amount)) {
             stack.shrink(1);
             sp.displayClientMessage(
                     Component.translatable(
                             "message.equivalent_access.voucher_redeemed",
-                            Component.literal(Fmt.full(amount)).withStyle(ChatFormatting.AQUA)),
+                            CoinLabels.component(amount).withStyle(ChatFormatting.AQUA)),
                     true);
             level.playSound(
                     null,
@@ -69,9 +69,9 @@ public final class EmcVoucherItem extends Item {
     @Override
     public Component getName(ItemStack stack) {
         return Component.translatable(
-                "item.equivalent_access.emc_voucher.named",
+                "item.equivalent_access.coin_voucher.named",
                 Component.translatable("tier.equivalent_access." + tier),
-                Fmt.full(amountOf(stack)));
+                CoinLabels.component(amountOf(stack)));
     }
 
     /** Says in the tooltip what using the item does. */
@@ -81,7 +81,7 @@ public final class EmcVoucherItem extends Item {
         tooltip.add(
                 Component.translatable(
                                 "tooltip.equivalent_access.voucher",
-                                Component.literal(Fmt.full(amountOf(stack)))
+                                CoinLabels.component(amountOf(stack))
                                         .withStyle(ChatFormatting.AQUA))
                         .withStyle(ChatFormatting.GRAY));
     }

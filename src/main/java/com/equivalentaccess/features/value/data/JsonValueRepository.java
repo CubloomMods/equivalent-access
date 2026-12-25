@@ -1,5 +1,6 @@
-package com.equivalentaccess.features.value;
+package com.equivalentaccess.features.value.data;
 
+import com.equivalentaccess.features.value.domain.ValueRepository;
 import com.equivalentaccess.shared.config.ConfigSource;
 import com.equivalentaccess.shared.config.ReloadingConfig;
 import java.util.Map;

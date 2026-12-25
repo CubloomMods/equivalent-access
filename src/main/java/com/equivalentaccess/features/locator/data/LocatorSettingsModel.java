@@ -5,10 +5,10 @@ import com.equivalentaccess.features.locator.domain.LocatorSettings;
 import com.google.gson.JsonObject;
 
 /** {@code locator.json}. */
-public record LocatorSettingsModel(long emcCost, int searchRadiusChunks) {
+public record LocatorSettingsModel(long cost, int searchRadiusChunks) {
     /** Reads the file, filling in what it leaves out. */
     public static LocatorSettingsModel fromJson(JsonObject root) {
-        long cost = root.has("emcCost") ? Math.max(0, root.get("emcCost").getAsLong()) : 0;
+        long cost = root.has("cost") ? Math.max(0, root.get("cost").getAsLong()) : 0;
         int radius =
                 root.has("searchRadiusChunks")
                         ? Math.max(1, root.get("searchRadiusChunks").getAsInt())
@@ -18,6 +18,6 @@ public record LocatorSettingsModel(long emcCost, int searchRadiusChunks) {
 
     /** The settings the file defines. */
     public LocatorSettings toEntity() {
-        return new LocatorSettings(emcCost, searchRadiusChunks);
+        return new LocatorSettings(cost, searchRadiusChunks);
     }
 }

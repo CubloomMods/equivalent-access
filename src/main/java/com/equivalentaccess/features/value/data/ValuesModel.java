@@ -1,4 +1,4 @@
-package com.equivalentaccess.features.value;
+package com.equivalentaccess.features.value.data;
 
 import com.equivalentaccess.core.constants.ModConstants;
 import com.google.gson.JsonElement;

@@ -119,13 +119,19 @@ class DescribeShopUseCaseTest {
         @Test
         void executeDescribesPriceLockAndOwnership() {
             ShopEntry entry =
-                    entry("e", 5, 1, List.of(), List.of(new StatRequirement("emc", 11)), List.of());
+                    entry(
+                            "e",
+                            5,
+                            1,
+                            List.of(),
+                            List.of(new StatRequirement("coins", 11)),
+                            List.of());
 
             ShopRow row = describe("s", entry).orElseThrow().rows().get(0);
 
             assertEquals(5, row.price());
-            assertEquals("Reach 11 emc to unlock", row.lock().orElse(""));
-            assertEquals("11emc", row.lockBrief().orElse(""));
+            assertEquals("Reach 11 coins to unlock", row.lock().orElse(""));
+            assertEquals("11coins", row.lockBrief().orElse(""));
             assertEquals(1, row.bought());
             assertTrue(row.owned());
         }

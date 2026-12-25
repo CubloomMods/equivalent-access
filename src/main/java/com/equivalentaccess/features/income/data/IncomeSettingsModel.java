@@ -5,10 +5,11 @@ import com.equivalentaccess.features.income.domain.IncomeSettings;
 import com.google.gson.JsonObject;
 
 /** {@code income.json}. The old key {@code intervalSeconds} is still read. */
-public record IncomeSettingsModel(long baseEmcPerMinute, int intervalTicks) {
+public record IncomeSettingsModel(long baseCoinsPerMinute, int intervalTicks) {
     /** Reads the file, filling in what it leaves out. */
     public static IncomeSettingsModel fromJson(JsonObject root) {
-        long base = root.has("baseEmcPerMinute") ? root.get("baseEmcPerMinute").getAsLong() : 0L;
+        long base =
+                root.has("baseCoinsPerMinute") ? root.get("baseCoinsPerMinute").getAsLong() : 0L;
         int ticks = IncomeConstants.DEFAULT_INTERVAL_TICKS;
         if (root.has("intervalTicks")) {
             ticks = root.get("intervalTicks").getAsInt();
@@ -20,6 +21,6 @@ public record IncomeSettingsModel(long baseEmcPerMinute, int intervalTicks) {
 
     /** The settings the file defines. */
     public IncomeSettings toEntity() {
-        return new IncomeSettings(baseEmcPerMinute, intervalTicks);
+        return new IncomeSettings(baseCoinsPerMinute, intervalTicks);
     }
 }

@@ -4,7 +4,7 @@ import com.equivalentaccess.core.constants.ShopConstants;
 import com.equivalentaccess.features.condition.domain.FactSource;
 
 /**
- * {@code perMissing} EMC for each unit between a numeric fact and {@code target}, rounded up.
+ * {@code perMissing} coins for each unit between a numeric fact and {@code target}, rounded up.
  * Missing data counts as 0, and nothing missing costs nothing.
  */
 public record PerMissingPrice(String fact, double target, double perMissing) implements Price {

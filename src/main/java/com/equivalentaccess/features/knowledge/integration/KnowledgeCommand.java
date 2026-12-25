@@ -1,9 +1,10 @@
 package com.equivalentaccess.features.knowledge.integration;
 
+import com.equivalentaccess.features.account.Accounts;
 import com.equivalentaccess.features.knowledge.domain.KnowledgeSetRepository;
 import com.equivalentaccess.features.knowledge.usecases.LearnKnowledgeSetParams;
 import com.equivalentaccess.features.knowledge.usecases.LearnKnowledgeSetUseCase;
-import com.equivalentaccess.shared.platform.ProjectE;
+import com.equivalentaccess.features.value.domain.PriceList;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import java.util.Collection;
@@ -19,14 +20,19 @@ import net.minecraft.server.level.ServerPlayer;
 final class KnowledgeCommand {
     private final KnowledgeSetRepository sets;
     private final LearnKnowledgeSetUseCase learn;
-    private final ProjectE projectE;
+    private final Accounts accounts;
+    private final PriceList prices;
 
     /** Teaches sets of {@code sets} through {@code learn}. */
     KnowledgeCommand(
-            KnowledgeSetRepository sets, LearnKnowledgeSetUseCase learn, ProjectE projectE) {
+            KnowledgeSetRepository sets,
+            LearnKnowledgeSetUseCase learn,
+            Accounts accounts,
+            PriceList prices) {
         this.sets = sets;
         this.learn = learn;
-        this.projectE = projectE;
+        this.accounts = accounts;
+        this.prices = prices;
     }
 
     /** Adds the learn subcommand. */
@@ -80,7 +86,7 @@ final class KnowledgeCommand {
             total +=
                     learn.execute(
                                     new LearnKnowledgeSetParams(
-                                            setId, new PlayerLearner(projectE, player)))
+                                            setId, new PlayerLearner(accounts, prices, player)))
                             .orElse(0);
         }
         int shown = total;
