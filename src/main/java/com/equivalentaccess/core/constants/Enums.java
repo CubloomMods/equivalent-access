@@ -14,6 +14,16 @@ public final class Enums {
         LIMIT_REACHED,
         /** The player does not have the coins. */
         CANNOT_AFFORD,
+        /** The item has no value, so it cannot be traded. */
+        NOT_TRADABLE,
+        /** Something inside the item has no value. */
+        CONTENT_NOT_TRADABLE,
+        /** The sale waits for the player to agree. */
+        NOT_CONFIRMED,
+        /** The player has not learned the item. */
+        NOT_LEARNED,
+        /** There is nowhere to put what was bought. */
+        NO_ROOM,
         /** The pack does not allow it. */
         NOT_ALLOWED,
         /** The world is peaceful and the creature is not. */
