@@ -77,7 +77,8 @@ public final class ItemValues implements ValueRepository {
         traded = traded(changes);
         // what sells as another item is worth what that is, unless the pack priced it itself
         traded.forEach((item, base) -> {
-            if (chosen.containsKey(item)) return;
+            // the item's own sells_as entry beats a price its tag gives it
+            if (chosen.containsKey(item) && !changes.sellsAs().containsKey(item)) return;
             Optional.ofNullable(solved.get(base))
                     .ifPresentOrElse(value -> solved.put(item, value), () -> solved.remove(item));
         });

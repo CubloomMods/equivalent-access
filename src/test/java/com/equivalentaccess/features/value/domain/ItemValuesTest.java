@@ -179,6 +179,14 @@ class ItemValuesTest {
         }
 
         @Test
+        void sellsAsOfAnItemBeatsThePriceOfItsTag() {
+            tags = Map.of("c:t", Set.of("a:new"));
+            changes = new ValueOverrides(Map.of(), Map.of("c:t", 99L), Map.of("a:new", "a:log"));
+
+            assertEquals(Copper.of(4), values.all().get("a:new"));
+        }
+
+        @Test
         void sellsAsIgnoresEntriesThatLeadInACircle() {
             changes = new ValueOverrides(Map.of(), Map.of(), Map.of("a:x", "a:y", "a:y", "a:x"));
 
