@@ -41,7 +41,8 @@ final class SaleQuestion {
                     i == 0 ? host.theme().title() : host.theme().text());
         }
         button(host, g, "screen.equivalent_access.keep", keepLeft(), mx, my);
-        button(host, g, "screen.equivalent_access.sell_it", sellLeft(), mx, my);
+        String sell = sale.unchecked() ? "sell_anyway" : "sell_it";
+        button(host, g, "screen.equivalent_access." + sell, sellLeft(), mx, my);
         g.pose().popPose();
     }
 
@@ -85,11 +86,16 @@ final class SaleQuestion {
 
     private static List<Component> lines(ConfirmSalePayload sale) {
         List<Component> lines = new ArrayList<>();
-        lines.add(
-                Component.translatable(
-                        sale.contents().isEmpty()
-                                ? "screen.equivalent_access.confirm_altered"
-                                : "screen.equivalent_access.confirm_filled"));
+        if (sale.unchecked()) {
+            lines.add(Component.translatable("screen.equivalent_access.confirm_unchecked"));
+            lines.add(Component.translatable("screen.equivalent_access.confirm_destroyed"));
+        } else {
+            lines.add(
+                    Component.translatable(
+                            sale.contents().isEmpty()
+                                    ? "screen.equivalent_access.confirm_altered"
+                                    : "screen.equivalent_access.confirm_filled"));
+        }
         lines.add(item(sale.itemId(), sale.count()));
         sale.contents().stream()
                 .limit(CodexConstants.LISTED_CONTENTS)

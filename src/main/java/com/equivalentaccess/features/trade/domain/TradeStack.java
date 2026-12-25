@@ -1,5 +1,6 @@
 package com.equivalentaccess.features.trade.domain;
 
+import com.equivalentaccess.core.constants.Enums;
 import java.util.List;
 
 /**
@@ -13,6 +14,7 @@ import java.util.List;
  * @param contents what each one holds; copies the game made are left out
  * @param conjured a copy the game made without using an item, such as the extra arrows of multishot
  * @param locked this very item is locked against selling
+ * @param holding what the item keeps outside its {@code contents}
  */
 public record TradeStack(
         String itemId,
@@ -22,10 +24,33 @@ public record TradeStack(
         boolean altered,
         List<TradeStack> contents,
         boolean conjured,
-        boolean locked) {
+        boolean locked,
+        Enums.Holding holding) {
     /** Keeps its own copy of the contents, without what is conjured: nobody paid for it. */
     public TradeStack {
         contents = contents.stream().filter(inside -> !inside.conjured()).toList();
+    }
+
+    /** A stack that keeps nothing outside its contents. */
+    public TradeStack(
+            String itemId,
+            int count,
+            int remaining,
+            int maxDurability,
+            boolean altered,
+            List<TradeStack> contents,
+            boolean conjured,
+            boolean locked) {
+        this(
+                itemId,
+                count,
+                remaining,
+                maxDurability,
+                altered,
+                contents,
+                conjured,
+                locked,
+                Enums.Holding.EMPTY);
     }
 
     /** A stack of unlocked items that were really used to make it. */
@@ -44,8 +69,18 @@ public record TradeStack(
         return locked || contents.stream().anyMatch(TradeStack::holdsALock);
     }
 
+    /** The worst of what this item and everything inside it keeps outside their contents. */
+    public Enums.Holding worstHolding() {
+        return contents.stream()
+                .map(TradeStack::worstHolding)
+                .reduce(holding, (a, b) -> a.compareTo(b) >= 0 ? a : b);
+    }
+
     /** True when selling loses something that buying back does not give. */
     public boolean needsConfirmation() {
-        return altered || !contents.isEmpty() || (maxDurability > 0 && remaining < maxDurability);
+        return altered
+                || !contents.isEmpty()
+                || worstHolding() == Enums.Holding.UNKNOWN
+                || (maxDurability > 0 && remaining < maxDurability);
     }
 }

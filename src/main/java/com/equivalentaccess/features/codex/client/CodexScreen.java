@@ -230,8 +230,17 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
     @Override
     protected List<Component> getTooltipFromContainerItem(ItemStack stack) {
         List<Component> lines = new ArrayList<>(super.getTooltipFromContainerItem(stack));
-        codex.prices()
-                .ifPresent(prices -> lines.addAll(SaleHint.lines(prices, codex::isLocked, stack)));
+        var level = Minecraft.getInstance().level;
+        if (level != null) {
+            codex.prices()
+                    .ifPresent(prices ->
+                            lines.addAll(
+                                    SaleHint.lines(
+                                            prices,
+                                            codex::isLocked,
+                                            stack,
+                                            level.registryAccess())));
+        }
         return lines;
     }
 

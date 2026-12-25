@@ -18,6 +18,8 @@ public final class Enums {
         NOT_TRADABLE,
         /** Something inside the item has no value. */
         CONTENT_NOT_TRADABLE,
+        /** The item has things inside that a sale would destroy unpaid. */
+        HOLDS_ITEMS,
         /** The player locked the item against selling. */
         ITEM_LOCKED,
         /** The sale waits for the player to agree. */
@@ -38,6 +40,16 @@ public final class Enums {
         VERIFY_FAILED,
         /** The purchase failed and the coins taken for it could not be returned. */
         REFUND_FAILED
+    }
+
+    /** What an item keeps besides what a vanilla container holds, worst last. */
+    public enum Holding {
+        /** Nothing that a sale would lose. */
+        EMPTY,
+        /** It cannot be told. */
+        UNKNOWN,
+        /** Something that a sale would destroy without paying for it. */
+        HOLDS
     }
 
     /** What a shop row is telling the player. */

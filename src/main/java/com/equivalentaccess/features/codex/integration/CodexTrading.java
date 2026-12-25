@@ -49,7 +49,8 @@ final class CodexTrading {
         ItemStack stack = at(menu, source);
         int count = Math.min(amount, stack.getCount());
         if (stack.isEmpty() || count <= 0) return;
-        TradeStack offered = ItemTradeStacks.of(stack.copyWithCount(count));
+        TradeStack offered =
+                ItemTradeStacks.of(stack.copyWithCount(count), player.registryAccess());
         Account account = accounts.of(player);
         boolean taught = account.knows(offered.itemId());
         SellResult result = sell.execute(new SellParams(offered, confirmed, account));
@@ -69,7 +70,8 @@ final class CodexTrading {
                             offered.itemId(),
                             count,
                             result.quote().total(),
-                            lines(offered)));
+                            lines(offered),
+                            offered.worstHolding() == Enums.Holding.UNKNOWN));
         } else {
             refuse(player, result.failure().get().reason(), result.quote().untradable());
         }

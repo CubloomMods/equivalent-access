@@ -146,6 +146,40 @@ class SellUseCaseTest {
         }
 
         @Test
+        void executeOfAnItemHoldingThingsChangesNothingEvenWhenConfirmed() {
+            TradeStack bag =
+                    new TradeStack(
+                            "a:gem", 1, 0, 0, false, List.of(), false, false, Enums.Holding.HOLDS);
+
+            SellResult result = sold(box(1, bag), true);
+
+            assertEquals(Failure.of(Enums.FailureReason.HOLDS_ITEMS), result.failure());
+            assertEquals(0, balance);
+            assertTrue(learned.isEmpty());
+        }
+
+        @Test
+        void executeOfAnUncheckableItemSellsOnlyWhenConfirmed() {
+            TradeStack bag =
+                    new TradeStack(
+                            "a:gem",
+                            1,
+                            0,
+                            0,
+                            false,
+                            List.of(),
+                            false,
+                            false,
+                            Enums.Holding.UNKNOWN);
+
+            assertEquals(Failure.of(Enums.FailureReason.NOT_CONFIRMED), sold(bag, false).failure());
+            assertEquals(
+                    Failure.of(Enums.FailureReason.NOT_CONFIRMED),
+                    sold(box(1, bag), false).failure());
+            assertTrue(sold(bag, true).failure().isEmpty());
+        }
+
+        @Test
         void executeOfAnItemWithoutValueChangesNothing() {
             SellResult result = sold(plain("a:rock", 1), true);
 

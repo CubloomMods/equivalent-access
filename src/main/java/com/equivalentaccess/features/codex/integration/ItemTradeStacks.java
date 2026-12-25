@@ -5,6 +5,7 @@ import com.equivalentaccess.features.trade.domain.TradeStack;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
@@ -16,19 +17,22 @@ import net.minecraft.world.item.component.ItemContainerContents;
 public final class ItemTradeStacks {
     private ItemTradeStacks() {}
 
-    /** The stack as the trading rules see it, with everything it holds. */
-    public static TradeStack of(ItemStack stack) {
+    /**
+     * The stack as the trading rules see it, with everything it holds. {@code registries} are
+     * needed to read the data of other mods.
+     */
+    public static TradeStack of(ItemStack stack, HolderLookup.Provider registries) {
         boolean wears = stack.isDamageableItem();
         List<TradeStack> contents = new ArrayList<>();
         stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
                 .nonEmptyItems()
-                .forEach(inside -> contents.add(of(inside)));
+                .forEach(inside -> contents.add(of(inside, registries)));
         stack.getOrDefault(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY)
                 .items()
-                .forEach(inside -> contents.add(of(inside)));
+                .forEach(inside -> contents.add(of(inside, registries)));
         stack.getOrDefault(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY)
                 .getItems()
-                .forEach(inside -> contents.add(of(inside)));
+                .forEach(inside -> contents.add(of(inside, registries)));
         return new TradeStack(
                 SoldAs.itemId(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString()),
                 stack.getCount(),
@@ -37,7 +41,8 @@ public final class ItemTradeStacks {
                 altered(stack),
                 contents,
                 stack.has(DataComponents.INTANGIBLE_PROJECTILE),
-                stack.has(CodexSlice.LOCKED.get()));
+                stack.has(CodexSlice.LOCKED.get()),
+                ItemHoldings.of(stack, registries, !contents.isEmpty()));
     }
 
     /** True when the stack differs from a new one in more than wear, contents and the lock. */

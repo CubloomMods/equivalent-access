@@ -14,6 +14,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - Locks against selling: one single item when it does not stack, otherwise every one of its kind.
 - Commands to set, reset or remove an item's value.
 - Potions, tipped arrows and enchanted books sell as glass bottle, arrow and book.
+- Modded containers with things inside cannot be sold; uncheckable ones warn first.
 - A confirmation before selling a filled, damaged, enchanted or renamed item.
 - Coin and page-turn sounds, with a client setting.
 - A fantasy library look that a resource pack can replace.
