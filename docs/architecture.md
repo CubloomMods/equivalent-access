@@ -77,6 +77,8 @@ The key sends `OpenCodexPayload`, and the server opens `CodexMenu`: the player's
 
 The other tabs are panels that features add through `HubTabs`. They hide the menu's slots.
 
+The client gets the item values to show prices on hover, using the same `Appraiser` as a sale. It never decides one.
+
 ## Notes worth knowing
 
 - Income is set per minute but paid every `intervalTicks`; a carry counter keeps the fraction.

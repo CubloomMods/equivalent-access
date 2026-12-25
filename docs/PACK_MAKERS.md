@@ -7,10 +7,14 @@ Equivalent Access needs only NeoForge 21.1 for Minecraft 1.21.1. Everything belo
 ## The Codex (one key, tabs)
 Press the Codex key (default apostrophe).
 
-- **Collection**: every item you have learned, with search.
-  - Click buys one onto the cursor, and shift-click buys a full stack.
+- **Collection**: every item you have learned, favourites first and then the most expensive.
+  - Click buys one onto the cursor, and shift-click buys a full stack. Items you cannot afford are greyed.
   - Shift-click an inventory item, or put it on the sell slot, to sell it. Right-click on the sell slot sells one.
   - Selling one item learns it.
+  - Hover any item to see its prices.
+  - Search by name, or by mod with `@modid`.
+  - Alt-click a learned item to make it a favourite.
+  - Alt-click an inventory item to lock that item against selling.
 - **Estate**: generators.
 - One tab per shop file.
 
@@ -107,13 +111,16 @@ A resource pack replaces any of these, with no change to the mod:
 
 | File under `assets/` | What it is |
 |---|---|
-| `equivalent_access/textures/gui/sprites/codex/*.png` | Window, slots, sell slot and tabs |
+| `equivalent_access/textures/gui/sprites/codex/*.png` | Window, slots, sell slot, tabs, scrollbar, star, padlock and sparkle |
 | `equivalent_access/codex_theme.json` | Text and line colours, as `#RRGGBB` or `#AARRGGBB` |
 | `equivalent_access/textures/font/coins.png` | The gold, silver and copper coin icons, 8x8 each |
 | `equivalent_access/textures/item/*.png` | Item icons |
 | `equivalent_access/lang/*.json` | All wording, including how each coin is written (`coin.equivalent_access.*`) |
+| `equivalent_access/sounds.json` | The coin and page-turn sounds |
 
 Buttons and the search box are Minecraft's own, so a pack restyles them the vanilla way.
+
+Players turn the sounds off or change their volume in the mod's settings or `config/equivalent_access-client.toml`.
 
 ## Rules of thumb
 - Size prices with a simulation of an efficient player (cumulative coins earned per hour), not by feel. A cost growth of about 1.25x per unit owned gave a calm curve in the reference pack.
