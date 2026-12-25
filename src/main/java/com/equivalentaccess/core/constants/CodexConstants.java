@@ -3,10 +3,10 @@ package com.equivalentaccess.core.constants;
 /** Sizes and names of the Codex window. */
 public final class CodexConstants {
     /** Window width in pixels. */
-    public static final int WIDTH = 262;
+    public static final int WIDTH = 180;
 
     /** Window height in pixels. */
-    public static final int HEIGHT = 222;
+    public static final int HEIGHT = 216;
 
     /** Height of the tab row in pixels. */
     public static final int TAB_HEIGHT = 20;
@@ -21,19 +21,19 @@ public final class CodexConstants {
     public static final String COLLECTION_TAB = "collection";
 
     /** Width of one cell of the catalog grid. */
-    public static final int CELL = 20;
+    public static final int CELL = 18;
 
     /** Columns of the catalog grid. */
-    public static final int GRID_COLUMNS = 12;
+    public static final int GRID_COLUMNS = 9;
 
     /** Rows of the catalog grid that are shown at once. */
-    public static final int GRID_ROWS = 4;
+    public static final int GRID_ROWS = 5;
 
     /** Left edge of the grid inside the window. */
-    public static final int GRID_X = 11;
+    public static final int GRID_X = 9;
 
     /** Top edge of the grid inside the window. */
-    public static final int GRID_Y = 40;
+    public static final int GRID_Y = 39;
 
     /** Names listed in the question before a sale; the rest are counted. */
     public static final int LISTED_CONTENTS = 5;
@@ -51,19 +51,28 @@ public final class CodexConstants {
     public static final int INVENTORY_X = 10;
 
     /** Top edge of the inventory inside the window. */
-    public static final int INVENTORY_Y = 140;
+    public static final int INVENTORY_Y = 133;
 
     /** Left edge of the sell slot. */
-    public static final int SELL_X = 208;
+    public static final int SELL_X = 154;
 
     /** Top edge of the sell slot. */
-    public static final int SELL_Y = 160;
+    public static final int SELL_Y = 19;
 
     /** Top of the line that says why a trade failed, inside the window. */
-    public static final int NOTICE_Y = 126;
+    public static final int NOTICE_Y = 106;
 
     /** Client ticks that line stays. */
     public static final int NOTICE_TICKS = 80;
+
+    /** Left edge of the scrollbar inside the window. */
+    public static final int SCROLL_X = 173;
+
+    /** Width of the scrollbar. */
+    public static final int SCROLL_WIDTH = 4;
+
+    /** The thumb of the scrollbar is never shorter than this. */
+    public static final int SMALLEST_THUMB = 8;
 
     private CodexConstants() {}
 }

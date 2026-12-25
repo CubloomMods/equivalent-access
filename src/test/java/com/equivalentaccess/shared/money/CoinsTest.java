@@ -2,7 +2,6 @@ package com.equivalentaccess.shared.money;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.util.Locale;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -50,27 +49,6 @@ class CoinsTest {
         @Test
         void splitUsesTheGivenFormats() {
             assertEquals("cr1 1s 1b", Coins.split(10_101, new CoinFormats("cr%s", "%ss", "%sb")));
-        }
-    }
-
-    @Nested
-    @DisplayName("Method decimal() behaves correctly")
-    class Decimal {
-        @Test
-        void decimalOfNothingWritesZero() {
-            assertEquals("0.0000", Coins.decimal(0, Locale.US));
-            assertEquals("0.0000", Coins.decimal(-5, Locale.US));
-        }
-
-        @Test
-        void decimalUsesTheSeparatorsOfTheLocale() {
-            assertEquals("1,234.5600", Coins.decimal(12_345_600, Locale.US));
-            assertEquals("1.234,5600", Coins.decimal(12_345_600, Locale.GERMANY));
-        }
-
-        @Test
-        void decimalOfASingleCopperKeepsIt() {
-            assertEquals("0.0001", Coins.decimal(1, Locale.US));
         }
     }
 }

@@ -2,6 +2,7 @@ package com.equivalentaccess.features.codex.client;
 
 import com.equivalentaccess.core.constants.CodexConstants;
 import com.equivalentaccess.features.codex.domain.CatalogView;
+import com.equivalentaccess.features.codex.domain.Scrollbar;
 import com.equivalentaccess.features.codex.integration.BuyPayload;
 import com.equivalentaccess.features.codex.integration.CatalogEntry;
 import com.equivalentaccess.features.codex.integration.ClientCodex;
@@ -9,16 +10,15 @@ import com.equivalentaccess.shared.codex.CodexHost;
 import com.equivalentaccess.shared.codex.CodexPanel;
 import com.equivalentaccess.shared.codex.CodexTheme;
 import com.equivalentaccess.shared.codex.Icons;
-import com.equivalentaccess.shared.money.Coins;
 import com.equivalentaccess.shared.platform.CoinLabels;
 import com.equivalentaccess.shared.platform.ModIds;
 import java.util.List;
-import java.util.Locale;
 import java.util.OptionalInt;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /** The collection: every learned item, searchable, bought with a click. */
@@ -29,6 +29,7 @@ final class CollectionPanel implements CodexPanel {
     private int firstRow;
     private int seen = -1;
     private List<CatalogEntry> shown = List.of();
+    private boolean dragging;
 
     CollectionPanel(CodexScreen screen, ClientCodex codex) {
         this.screen = screen;
@@ -42,9 +43,9 @@ final class CollectionPanel implements CodexPanel {
                 host.add(
                         new EditBox(
                                 host.font(),
-                                host.left() + 10,
-                                host.top() + 22,
-                                150,
+                                host.left() + CodexConstants.GRID_X,
+                                host.top() + 21,
+                                140,
                                 14,
                                 Component.translatable("screen.equivalent_access.search")));
         search.setValue(query);
@@ -82,17 +83,66 @@ final class CollectionPanel implements CodexPanel {
         return Icons.of(itemId).map(s -> s.getHoverName().getString()).orElse(itemId);
     }
 
-    /** Buys what was clicked: one to the cursor, or with shift a stack to the inventory. */
+    /** Buys what was clicked, one to the cursor or with shift a stack, or takes the scrollbar. */
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
+        dragging = false;
+        if (button != 0) return false;
+        if (onScrollbar(mx, my)) {
+            dragging = true;
+            mouseDragged(mx, my);
+            return true;
+        }
         OptionalInt index = entryAt(mx, my);
-        if (button != 0 || index.isEmpty()) return false;
+        if (index.isEmpty()) return false;
         PacketDistributor.sendToServer(
                 new BuyPayload(
                         screen.getMenu().containerId,
                         shown.get(index.getAsInt()).itemId(),
                         Screen.hasShiftDown()));
         return true;
+    }
+
+    @Override
+    public void mouseDragged(double mx, double my) {
+        if (!dragging) return;
+        int row =
+                Scrollbar.rowAt(
+                        my - screen.top() - CodexConstants.GRID_Y,
+                        trackHeight(),
+                        thumbHeight(),
+                        lastRow());
+        scroll(row - firstRow);
+    }
+
+    private boolean onScrollbar(double mx, double my) {
+        double x = mx - screen.left() - CodexConstants.SCROLL_X;
+        double y = my - screen.top() - CodexConstants.GRID_Y;
+        return lastRow() > 0
+                && x >= 0
+                && x < CodexConstants.SCROLL_WIDTH
+                && y >= 0
+                && y < trackHeight();
+    }
+
+    private static int trackHeight() {
+        return CodexConstants.GRID_ROWS * CodexConstants.CELL;
+    }
+
+    private int totalRows() {
+        return (shown.size() + CodexConstants.GRID_COLUMNS - 1) / CodexConstants.GRID_COLUMNS;
+    }
+
+    private int lastRow() {
+        return Math.max(0, totalRows() - CodexConstants.GRID_ROWS);
+    }
+
+    private int thumbHeight() {
+        return Scrollbar.thumbHeight(
+                trackHeight(),
+                totalRows(),
+                CodexConstants.GRID_ROWS,
+                CodexConstants.SMALLEST_THUMB);
     }
 
     /** Moves the grid a row for each notch of the wheel. */
@@ -122,80 +172,117 @@ final class CollectionPanel implements CodexPanel {
                 shown.size());
     }
 
-    /** Draws the balance, the grid and the price of the item under the mouse. */
+    /** Draws the title, the balance, the grid and what the mouse is over. */
     @Override
     public void render(CodexHost host, GuiGraphics g, int mx, int my, float pt) {
         CodexTheme theme = host.theme();
         int ox = host.left();
         int oy = host.top();
-        g.drawString(host.font(), screen.getTitle(), ox + 10, oy + 8, theme.title(), false);
-        Component balance = CoinLabels.component(host.balance());
-        int balanceX = ox + host.width() - 10 - host.font().width(balance);
-        g.drawString(host.font(), balance, balanceX, oy + 8, theme.balance(), false);
-        grid(host, g, mx, my);
-        if (shown.isEmpty()) emptyMessage(host, g);
-        codex.notice()
-                .ifPresent(notice ->
-                        g.drawCenteredString(
-                                host.font(),
-                                notice,
-                                ox + host.width() / 2,
-                                oy + CodexConstants.NOTICE_Y,
-                                theme.bad()));
+        int right = ox + host.width() - CodexConstants.GRID_X;
         g.drawString(
-                host.font(),
-                Component.translatable("screen.equivalent_access.sell"),
-                ox + CodexConstants.SELL_X - 4,
-                oy + CodexConstants.SELL_Y - 12,
-                theme.muted(),
-                false);
-        if (mx >= balanceX && mx < ox + host.width() - 10 && my >= oy + 6 && my < oy + 18) {
-            Locale locale = host.minecraft().getLocale();
-            g.renderTooltip(
-                    host.font(),
-                    Component.translatable(
-                            "screen.equivalent_access.balance_in_gold",
-                            Coins.decimal(host.balance(), locale)),
-                    mx,
-                    my);
-        }
+                host.font(), screen.getTitle(), ox + CodexConstants.GRID_X, oy + 6, theme.title());
+        Component balance = CoinLabels.component(host.balance());
+        g.drawString(
+                host.font(), balance, right - host.font().width(balance), oy + 6, theme.balance());
+        grid(host, g, mx, my);
+        scrollbar(host, g);
+        if (shown.isEmpty()) emptyMessage(host, g);
+        codex.notice().ifPresent(notice -> notice(host, g, notice));
         OptionalInt hovered = entryAt(mx, my);
-        if (hovered.isPresent() && screen.getMenu().getCarried().isEmpty()) {
-            price(host, g, shown.get(hovered.getAsInt()), mx, my);
+        if (hovered.isPresent()) {
+            CatalogEntry entry = shown.get(hovered.getAsInt());
+            codex.newItems().seen(entry.itemId());
+            if (screen.getMenu().getCarried().isEmpty()) price(host, g, entry, mx, my);
         }
     }
 
-    /** Says why the grid is empty, on its own strip so that the cells do not cross the words. */
+    /** Says why the grid is empty. */
     private void emptyMessage(CodexHost host, GuiGraphics g) {
-        int x = host.left() + CodexConstants.GRID_X + 20;
-        int y = host.top() + CodexConstants.GRID_Y + 30;
-        int width = CodexConstants.GRID_COLUMNS * CodexConstants.CELL - 40;
-        g.blitSprite(ModIds.id("codex/panel"), x, y, width, 22);
-        g.drawCenteredString(
-                host.font(),
+        Component message =
                 Component.translatable(
                         codex.catalog().isEmpty()
                                 ? "screen.equivalent_access.collection_empty"
-                                : "screen.equivalent_access.no_match"),
-                x + width / 2,
-                y + 7,
-                host.theme().muted());
+                                : "screen.equivalent_access.no_match");
+        g.drawString(
+                host.font(),
+                message,
+                host.left() + (host.width() - host.font().width(message)) / 2,
+                host.top() + CodexConstants.GRID_Y + 40,
+                host.theme().selectedTabText(),
+                false);
+    }
+
+    /** A strip over the foot of the grid, with as many lines as the words need. */
+    private static void notice(CodexHost host, GuiGraphics g, Component notice) {
+        int width = CodexConstants.GRID_COLUMNS * CodexConstants.CELL;
+        List<FormattedCharSequence> lines = host.font().split(notice, width - 12);
+        int x = host.left() + CodexConstants.GRID_X;
+        int y = host.top() + CodexConstants.NOTICE_Y;
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 300);
+        g.blitSprite(ModIds.id("codex/panel"), x, y, width, Math.max(22, lines.size() * 10 + 12));
+        for (int i = 0; i < lines.size(); i++) {
+            g.drawCenteredString(
+                    host.font(), lines.get(i), x + width / 2, y + 7 + i * 10, host.theme().bad());
+        }
+        g.pose().popPose();
     }
 
     private void grid(CodexHost host, GuiGraphics g, int mx, int my) {
+        int x0 = host.left() + CodexConstants.GRID_X;
+        int y0 = host.top() + CodexConstants.GRID_Y;
+        g.blitSprite(
+                ModIds.id("codex/paper"),
+                x0,
+                y0,
+                CodexConstants.GRID_COLUMNS * CodexConstants.CELL,
+                trackHeight());
         int first = firstRow * CodexConstants.GRID_COLUMNS;
+        int rows =
+                CatalogView.shownRows(
+                        shown.size(), CodexConstants.GRID_COLUMNS, CodexConstants.GRID_ROWS);
         OptionalInt hovered = entryAt(mx, my);
-        for (int i = 0; i < CodexConstants.GRID_COLUMNS * CodexConstants.GRID_ROWS; i++) {
-            int x = host.left() + CodexConstants.GRID_X + i % CodexConstants.GRID_COLUMNS * 20;
-            int y = host.top() + CodexConstants.GRID_Y + i / CodexConstants.GRID_COLUMNS * 20;
-            g.blitSprite(ModIds.id("codex/slot"), x + 1, y + 1, 18, 18);
+        for (int i = 0; i < rows * CodexConstants.GRID_COLUMNS; i++) {
+            int x = x0 + i % CodexConstants.GRID_COLUMNS * CodexConstants.CELL;
+            int y = y0 + i / CodexConstants.GRID_COLUMNS * CodexConstants.CELL;
+            g.blitSprite(ModIds.id("codex/cell"), x, y, CodexConstants.CELL, CodexConstants.CELL);
             if (first + i >= shown.size()) continue;
-            Icons.of(shown.get(first + i).itemId())
-                    .ifPresent(stack -> g.renderItem(stack, x + 2, y + 2));
+            CatalogEntry entry = shown.get(first + i);
+            Icons.of(entry.itemId()).ifPresent(stack -> g.renderItem(stack, x + 1, y + 1));
+            marks(host, g, entry, x, y);
             if (hovered.isPresent() && hovered.getAsInt() == first + i) {
-                g.fill(x + 2, y + 2, x + 18, y + 18, host.theme().highlight());
+                g.fill(x + 1, y + 1, x + 17, y + 17, host.theme().highlight());
             }
         }
+    }
+
+    /** What is drawn over an item's icon: greyed when too dear, a sparkle when new. */
+    private void marks(CodexHost host, GuiGraphics g, CatalogEntry entry, int x, int y) {
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 200);
+        if (CatalogView.affordable(host.balance(), entry.buy()) == 0) {
+            g.blitSprite(ModIds.id("codex/dim"), x + 1, y + 1, 16, 16);
+        }
+        if (codex.newItems().isNew(entry.itemId())) {
+            g.blitSprite(ModIds.id("codex/sparkle"), x + 12, y + 1, 5, 5);
+            g.blitSprite(ModIds.id("codex/sparkle"), x + 1, y + 11, 5, 5);
+        }
+        g.pose().popPose();
+    }
+
+    private void scrollbar(CodexHost host, GuiGraphics g) {
+        if (lastRow() == 0) return;
+        int x = host.left() + CodexConstants.SCROLL_X;
+        int y = host.top() + CodexConstants.GRID_Y;
+        int thumb = thumbHeight();
+        g.blitSprite(
+                ModIds.id("codex/scroll_track"), x, y, CodexConstants.SCROLL_WIDTH, trackHeight());
+        g.blitSprite(
+                ModIds.id("codex/scroll_thumb"),
+                x,
+                y + Scrollbar.thumbTop(trackHeight(), thumb, firstRow, lastRow()),
+                CodexConstants.SCROLL_WIDTH,
+                thumb);
     }
 
     private void price(CodexHost host, GuiGraphics g, CatalogEntry entry, int mx, int my) {
@@ -208,7 +295,10 @@ final class CollectionPanel implements CodexPanel {
                                 CoinLabels.component(entry.buy())),
                         Component.translatable(
                                 "screen.equivalent_access.sell_price",
-                                CoinLabels.component(entry.sell()))),
+                                CoinLabels.component(entry.sell())),
+                        Component.translatable(
+                                "screen.equivalent_access.can_buy",
+                                CatalogView.affordable(host.balance(), entry.buy()))),
                 mx,
                 my);
     }

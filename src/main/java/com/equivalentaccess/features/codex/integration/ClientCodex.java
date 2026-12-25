@@ -1,6 +1,7 @@
 package com.equivalentaccess.features.codex.integration;
 
 import com.equivalentaccess.core.constants.CodexConstants;
+import com.equivalentaccess.features.codex.domain.NewItems;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.network.chat.Component;
@@ -10,6 +11,7 @@ public final class ClientCodex {
     private List<CatalogEntry> catalog = List.of();
     private Optional<ConfirmSalePayload> question = Optional.empty();
     private int revision;
+    private final NewItems fresh = new NewItems();
     private Optional<Component> notice = Optional.empty();
     private int noticeTicks;
 
@@ -43,15 +45,24 @@ public final class ClientCodex {
         question = Optional.empty();
     }
 
+    /** The items learned while the window is open. */
+    public NewItems newItems() {
+        return fresh;
+    }
+
     /** Forgets what belonged to a window that closed. */
     public void closed() {
         question = Optional.empty();
         notice = Optional.empty();
         noticeTicks = 0;
+        fresh.reset();
+        catalog = List.of();
+        revision++;
     }
 
     void setCatalog(List<CatalogEntry> entries) {
         catalog = List.copyOf(entries);
+        fresh.receive(entries.stream().map(CatalogEntry::itemId).toList());
         revision++;
     }
 

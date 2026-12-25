@@ -15,8 +15,8 @@ import net.minecraft.world.item.ItemStack;
 
 /** The question drawn over the Codex before a sale that loses something. */
 final class SaleQuestion {
-    private static final int WIDTH = 200;
-    private static final int BUTTON_WIDTH = 80;
+    private static final int WIDTH = 172;
+    private static final int BUTTON_WIDTH = 68;
     private static final int BUTTON_HEIGHT = 16;
 
     private int left;

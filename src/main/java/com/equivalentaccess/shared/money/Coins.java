@@ -2,7 +2,6 @@ package com.equivalentaccess.shared.money;
 
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.constants.MoneyConstants;
-import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
@@ -38,13 +37,5 @@ public final class Coins {
             text.add(String.format(Locale.US, formats.of(part.coin()), part.number()));
         }
         return text.toString();
-    }
-
-    /** As gold with the separators of {@code locale}, such as {@code 1.234,5600}. */
-    public static String decimal(long copper, Locale locale) {
-        NumberFormat format = NumberFormat.getNumberInstance(locale);
-        format.setMinimumFractionDigits(MoneyConstants.GOLD_DECIMALS);
-        format.setMaximumFractionDigits(MoneyConstants.GOLD_DECIMALS);
-        return format.format(BigDecimal.valueOf(Math.max(0, copper), MoneyConstants.GOLD_DECIMALS));
     }
 }

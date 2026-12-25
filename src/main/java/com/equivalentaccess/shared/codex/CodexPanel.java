@@ -23,6 +23,9 @@ public interface CodexPanel {
         return false;
     }
 
+    /** The mouse moving with a button held, after this panel took the click. */
+    default void mouseDragged(double mouseX, double mouseY) {}
+
     /** The mouse wheel over the window. Return true if handled. */
     default boolean mouseScrolled(double mouseX, double mouseY, double amount) {
         return false;

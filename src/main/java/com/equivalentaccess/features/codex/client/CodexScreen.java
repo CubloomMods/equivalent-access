@@ -170,6 +170,16 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
             question.render(this, g, asked.get(), mx, my);
         } else {
             renderTooltip(g, mx, my);
+            sellHint(g, mx, my);
+        }
+    }
+
+    /** Names the sell slot when the empty cursor is over it. */
+    private void sellHint(GuiGraphics g, int mx, int my) {
+        if (hoveredSlot != null
+                && hoveredSlot.index == CodexConstants.SELL_SLOT
+                && menu.getCarried().isEmpty()) {
+            g.renderTooltip(font, Component.translatable("screen.equivalent_access.sell"), mx, my);
         }
     }
 
@@ -182,6 +192,12 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
                 CodexConstants.WIDTH,
                 CodexConstants.HEIGHT);
         if (!onCollection()) return;
+        g.fill(
+                leftPos + CodexConstants.GRID_X,
+                topPos + 17,
+                leftPos + CodexConstants.WIDTH - CodexConstants.GRID_X,
+                topPos + 18,
+                theme().line());
         for (Slot slot : menu.slots) {
             String sprite =
                     slot.index == CodexConstants.SELL_SLOT ? "codex/sell_slot" : "codex/slot";
@@ -215,6 +231,15 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
         // the tabs are outside the window, where letting go would throw what the cursor holds
         swallowRelease = handled && my < topPos;
         return handled;
+    }
+
+    @Override
+    public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+        if (swallowRelease) {
+            panel(currentTab).mouseDragged(mx, my);
+            return true;
+        }
+        return super.mouseDragged(mx, my, button, dx, dy);
     }
 
     @Override
