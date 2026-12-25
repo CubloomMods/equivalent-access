@@ -15,7 +15,6 @@ import com.equivalentaccess.shared.platform.CoinLabels;
 import com.equivalentaccess.shared.platform.ModIds;
 import java.util.List;
 import java.util.OptionalInt;
-import java.util.stream.Stream;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -248,13 +247,10 @@ final class CollectionPanel implements CodexPanel {
         return over;
     }
 
+    /** The one shortcut a player would not guess. */
     private static void shortcuts(CodexHost host, GuiGraphics g, int mx, int my) {
-        List<Component> lines =
-                Stream.of("buy", "stack", "sell", "one", "favourite", "lock", "search")
-                        .<Component>map(key ->
-                                Component.translatable("screen.equivalent_access.help_" + key))
-                        .toList();
-        g.renderComponentTooltip(host.font(), lines, mx, my);
+        g.renderTooltip(
+                host.font(), Component.translatable("screen.equivalent_access.help_lock"), mx, my);
     }
 
     /** Says why the grid is empty. */

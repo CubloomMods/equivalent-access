@@ -11,7 +11,7 @@ Press the Codex key (default apostrophe).
   - Click buys one onto the cursor, and shift-click buys a full stack. Items you cannot afford are greyed.
   - Shift-click an inventory item, or put it on the sell slot, to sell it. Right-click on the sell slot sells one.
   - Selling one item learns it.
-  - Hover any item to see its prices. The **?** beside the title lists the shortcuts.
+  - Hover any item to see its prices. The **?** beside the title explains locking.
   - Search by name, or by mod with `@modid`.
   - Alt-click a learned item to make it a favourite.
   - Alt-click an inventory item to lock that item against selling.
