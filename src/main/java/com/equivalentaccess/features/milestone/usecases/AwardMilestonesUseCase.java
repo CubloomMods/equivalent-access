@@ -30,7 +30,7 @@ public final class AwardMilestonesUseCase {
             if (!m.reachedBy(facts)) continue;
             // Recorded before the rewards, so a failing reward is not granted again and again.
             params.reached().add(m.id());
-            ModConstants.LOG.info("Milestone '{}' reached by {}", m.id(), params.playerName());
+            ModConstants.LOG.info("Milestone '{}' reached", m.id());
             reward(params.rewards(), m);
             granted.add(m.id());
         }

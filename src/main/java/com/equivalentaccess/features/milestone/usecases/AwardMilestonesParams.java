@@ -18,5 +18,4 @@ public record AwardMilestonesParams(
         ReachedMilestones reached,
         MilestoneRewards rewards,
         boolean statistics,
-        boolean savedData,
-        String playerName) {}
+        boolean savedData) {}

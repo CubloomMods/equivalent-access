@@ -54,12 +54,10 @@ final class MilestoneService {
                                 new PlayerReached(player),
                                 new PlayerRewards(player, knowledge),
                                 statistics,
-                                savedData,
-                                player.getGameProfile().getName()));
+                                savedData));
             } catch (RuntimeException ex) {
                 // Saved data and rewards come from other mods: skip this player for this pass.
-                ModConstants.LOG.error(
-                        "Milestones failed for {}", player.getGameProfile().getName(), ex);
+                ModConstants.LOG.error("Milestones failed for a player", ex);
             }
         }
     }

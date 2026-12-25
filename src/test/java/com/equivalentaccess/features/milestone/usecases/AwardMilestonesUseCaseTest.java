@@ -110,7 +110,7 @@ class AwardMilestonesUseCaseTest {
         return new AwardMilestonesUseCase(() -> set)
                 .execute(
                         new AwardMilestonesParams(
-                                facts -> new NoFacts(), store, rewardsGiven, true, false, "p"));
+                                facts -> new NoFacts(), store, rewardsGiven, true, false));
     }
 
     /** Cases for {@code execute()}. */
