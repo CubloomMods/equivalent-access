@@ -1,14 +1,16 @@
 package com.equivalentaccess.shop.client;
 
-import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
 
 class RowStatusTest {
     @Test
     void anAvailableEntryShowsItsPriceAndNote() {
-        assertEquals(new RowStatus("3.0k", "Elementary", RowStatus.Tone.NORMAL), RowStatus.of(false, true, "", "Elementary", "3.0k"));
+        assertEquals(
+                new RowStatus("3.0k", "Elementary", RowStatus.Tone.NORMAL),
+                RowStatus.of(false, true, "", "Elementary", "3.0k"));
     }
 
     @Test

@@ -3,6 +3,7 @@ package com.equivalentaccess.locator;
 import com.equivalentaccess.core.ConfigFile;
 import com.equivalentaccess.projecte.ProjectEBridge;
 import com.mojang.datafixers.util.Pair;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
@@ -16,13 +17,16 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.levelgen.structure.Structure;
 
-import java.util.Optional;
-
-/** Finds the nearest structure (or structure tag, written "#ns:tag") and reports direction and distance. */
+/**
+ * Finds the nearest structure (or structure tag, written "#ns:tag") and reports direction and
+ * distance.
+ */
 final class LocatorService {
     private static final ConfigFile<LocatorSettings> SETTINGS =
             new ConfigFile<>("locator.json", LocatorSettings.SAMPLE, LocatorSettings::parse);
-    private static final String[] DIRECTIONS = {"south", "south-west", "west", "north-west", "north", "north-east", "east", "south-east"};
+    private static final String[] DIRECTIONS = {
+        "south", "south-west", "west", "north-west", "north", "north-east", "east", "south-east"
+    };
 
     /** Returns the message to show, and whether the search succeeded. */
     Result locate(ServerPlayer player, String target) {
@@ -30,20 +34,46 @@ final class LocatorService {
         ServerLevel level = player.serverLevel();
         Registry<Structure> registry = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
         HolderSet<Structure> set = resolve(registry, target);
-        if (set == null) return new Result(false, Component.translatable("message.equivalent_access.locate_unknown", target));
+        if (set == null)
+            return new Result(
+                    false,
+                    Component.translatable("message.equivalent_access.locate_unknown", target));
 
-        Pair<BlockPos, Holder<Structure>> found = level.getChunkSource().getGenerator()
-                .findNearestMapStructure(level, set, player.blockPosition(), settings.searchRadiusChunks(), false);
-        if (found == null) return new Result(false, Component.translatable("message.equivalent_access.locate_none"));
+        Pair<BlockPos, Holder<Structure>> found =
+                level.getChunkSource()
+                        .getGenerator()
+                        .findNearestMapStructure(
+                                level,
+                                set,
+                                player.blockPosition(),
+                                settings.searchRadiusChunks(),
+                                false);
+        if (found == null)
+            return new Result(
+                    false, Component.translatable("message.equivalent_access.locate_none"));
         if (!ProjectEBridge.tryRemoveEmc(player, settings.emcCost())) {
-            return new Result(false, Component.translatable("message.equivalent_access.locate_cost", settings.emcCost()));
+            return new Result(
+                    false,
+                    Component.translatable(
+                            "message.equivalent_access.locate_cost", settings.emcCost()));
         }
         BlockPos pos = found.getFirst();
         double dx = pos.getX() - player.getX(), dz = pos.getZ() - player.getZ();
         int distance = (int) Math.round(Math.sqrt(dx * dx + dz * dz));
-        String dir = DIRECTIONS[(int) Math.floorMod(Math.round(Math.toDegrees(Math.atan2(-dx, dz)) / 45.0), 8)];
-        return new Result(true, Component.translatable("message.equivalent_access.locate_found",
-                prettyName(target), distance, Component.translatable("direction.equivalent_access." + dir), pos.getX(), pos.getZ()));
+        String dir =
+                DIRECTIONS[
+                        (int)
+                                Math.floorMod(
+                                        Math.round(Math.toDegrees(Math.atan2(-dx, dz)) / 45.0), 8)];
+        return new Result(
+                true,
+                Component.translatable(
+                        "message.equivalent_access.locate_found",
+                        prettyName(target),
+                        distance,
+                        Component.translatable("direction.equivalent_access." + dir),
+                        pos.getX(),
+                        pos.getZ()));
     }
 
     static String prettyName(String target) {
@@ -58,10 +88,13 @@ final class LocatorService {
         ResourceLocation id = ResourceLocation.tryParse(tag ? target.substring(1) : target);
         if (id == null) return null;
         if (tag) {
-            Optional<HolderSet.Named<Structure>> named = registry.getTag(TagKey.create(Registries.STRUCTURE, id));
+            Optional<HolderSet.Named<Structure>> named =
+                    registry.getTag(TagKey.create(Registries.STRUCTURE, id));
             return named.orElse(null);
         }
-        return registry.getHolder(ResourceKey.create(Registries.STRUCTURE, id)).map(HolderSet::direct).orElse(null);
+        return registry.getHolder(ResourceKey.create(Registries.STRUCTURE, id))
+                .map(HolderSet::direct)
+                .orElse(null);
     }
 
     record Result(boolean success, Component message) {}

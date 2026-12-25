@@ -1,9 +1,9 @@
 package com.equivalentaccess.core.hub;
 
-import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
 
 class TabLayoutTest {
     @Test
@@ -19,7 +19,8 @@ class TabLayoutTest {
 
     @Test
     void allTabsAlwaysFitInsideTheWindow() {
-        for (int tabs = 1; tabs <= 12; tabs++) assertTrue(TabLayout.tabWidthFor(262, tabs) * tabs <= 262, "tabs " + tabs);
+        for (int tabs = 1; tabs <= 12; tabs++)
+            assertTrue(TabLayout.tabWidthFor(262, tabs) * tabs <= 262, "tabs " + tabs);
     }
 
     @Test

@@ -1,15 +1,14 @@
 package com.equivalentaccess.shop.purchase;
 
-import com.equivalentaccess.shop.purchase.PurchaseFlow.CommandFailed;
-import com.equivalentaccess.shop.purchase.PurchaseFlow.Result;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
-import java.util.ArrayList;
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.equivalentaccess.shop.purchase.PurchaseFlow.CommandFailed;
+import com.equivalentaccess.shop.purchase.PurchaseFlow.Result;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 class PurchaseFlowTest {
     long balance;
@@ -17,18 +16,25 @@ class PurchaseFlowTest {
     int delivered;
     String failOn = null;
 
-    final PurchaseFlow.Wallet wallet = new PurchaseFlow.Wallet() {
-        @Override public boolean tryCharge(long emc) {
-            if (balance < emc) return false;
-            balance -= emc;
-            return true;
-        }
-        @Override public void refund(long emc) { balance += emc; }
-    };
-    final PurchaseFlow.CommandRunner runner = command -> {
-        if (command.equals(failOn)) throw new CommandFailed("boom");
-        ran.add(command);
-    };
+    final PurchaseFlow.Wallet wallet =
+            new PurchaseFlow.Wallet() {
+                @Override
+                public boolean tryCharge(long emc) {
+                    if (balance < emc) return false;
+                    balance -= emc;
+                    return true;
+                }
+
+                @Override
+                public void refund(long emc) {
+                    balance += emc;
+                }
+            };
+    final PurchaseFlow.CommandRunner runner =
+            command -> {
+                if (command.equals(failOn)) throw new CommandFailed("boom");
+                ran.add(command);
+            };
 
     @BeforeEach
     void setUp() {
@@ -38,7 +44,16 @@ class PurchaseFlowTest {
     boolean verifies = true;
 
     Result buy(long price, int limit, int bought, String lock, List<String> commands) {
-        return PurchaseFlow.buy(price, limit, bought, lock, commands, wallet, runner, () -> verifies, () -> delivered++);
+        return PurchaseFlow.buy(
+                price,
+                limit,
+                bought,
+                lock,
+                commands,
+                wallet,
+                runner,
+                () -> verifies,
+                () -> delivered++);
     }
 
     @Test
@@ -81,7 +96,8 @@ class PurchaseFlowTest {
     @Test
     void aFailingCommandRefundsTheChargeAndStopsTheRest() {
         failOn = "second";
-        assertEquals(Result.COMMAND_FAILED, buy(300, 1, 0, "", List.of("first", "second", "third")));
+        assertEquals(
+                Result.COMMAND_FAILED, buy(300, 1, 0, "", List.of("first", "second", "third")));
         assertEquals(1_000, balance, "nobody pays for something they did not get");
         assertEquals(List.of("first"), ran, "commands after the failing one never run");
         assertEquals(0, delivered);

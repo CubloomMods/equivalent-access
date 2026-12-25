@@ -1,7 +1,6 @@
 package com.equivalentaccess.shop;
 
 import com.equivalentaccess.core.ConfigDirectory;
-
 import java.util.List;
 import java.util.Optional;
 

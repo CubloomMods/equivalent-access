@@ -1,7 +1,6 @@
 package com.equivalentaccess.income;
 
 import com.equivalentaccess.core.ConfigFile;
-
 import java.util.List;
 import java.util.Optional;
 

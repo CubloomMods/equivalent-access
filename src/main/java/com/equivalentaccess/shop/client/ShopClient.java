@@ -16,10 +16,19 @@ public final class ShopClient {
         return "shop:" + shopId;
     }
 
-    /** Reads the shop files that ship with the pack (the client has the same config) and registers a tab for each. */
+    /**
+     * Reads the shop files that ship with the pack (the client has the same config) and registers a
+     * tab for each.
+     */
     public static void register() {
         for (Shop shop : ShopCatalog.all()) {
-            HubTabs.register(new HubTab(tabId(shop.id()), shop.title(), shop.icon(), shop.order(), host -> new ShopPanel(shop.id())));
+            HubTabs.register(
+                    new HubTab(
+                            tabId(shop.id()),
+                            shop.title(),
+                            shop.icon(),
+                            shop.order(),
+                            host -> new ShopPanel(shop.id())));
         }
     }
 

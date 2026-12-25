@@ -5,7 +5,10 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
-/** Client-side registry of Codex tabs (Exchange, Estate, Library...). Slices register theirs in registerClient. */
+/**
+ * Client-side registry of Codex tabs (Exchange, Estate, Library...). Slices register theirs in
+ * registerClient.
+ */
 public final class HubTabs {
     private static final List<HubTab> TABS = new ArrayList<>();
 

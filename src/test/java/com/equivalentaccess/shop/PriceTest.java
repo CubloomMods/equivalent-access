@@ -1,26 +1,44 @@
 package com.equivalentaccess.shop;
 
-import com.equivalentaccess.condition.FactSource;
-import com.google.gson.JsonParser;
-import org.junit.jupiter.api.Test;
-
-import java.math.BigInteger;
-import java.util.Map;
-import java.util.OptionalDouble;
-import java.util.Set;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import com.equivalentaccess.condition.FactSource;
+import com.google.gson.JsonParser;
+import java.math.BigInteger;
+import java.util.Map;
+import java.util.OptionalDouble;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+
 class PriceTest {
     static FactSource with(Double value) {
         return new FactSource() {
-            @Override public OptionalDouble number(String id) { return value == null ? OptionalDouble.empty() : OptionalDouble.of(value); }
-            @Override public Set<String> values(String id) { return Set.of(); }
-            @Override public BigInteger stat(String stat) { return BigInteger.ZERO; }
-            @Override public String describeStat(String stat, long value) { return stat; }
-            @Override public String describeStatBrief(String stat, long value) { return stat; }
+            @Override
+            public OptionalDouble number(String id) {
+                return value == null ? OptionalDouble.empty() : OptionalDouble.of(value);
+            }
+
+            @Override
+            public Set<String> values(String id) {
+                return Set.of();
+            }
+
+            @Override
+            public BigInteger stat(String stat) {
+                return BigInteger.ZERO;
+            }
+
+            @Override
+            public String describeStat(String stat, long value) {
+                return stat;
+            }
+
+            @Override
+            public String describeStatBrief(String stat, long value) {
+                return stat;
+            }
         };
     }
 
@@ -43,7 +61,7 @@ class PriceTest {
 
     @Test
     void partOfAPointIsRoundedUp() {
-        assertEquals(60 * 11 + 6, KNOWLEDGE.of(with(28.9)));   // 11.1 missing = 666
+        assertEquals(60 * 11 + 6, KNOWLEDGE.of(with(28.9))); // 11.1 missing = 666
     }
 
     @Test
@@ -66,14 +84,33 @@ class PriceTest {
     void aNumberParsesToAFixedPriceAndAnObjectToAScaledOne() {
         Map<String, String> facts = Map.of("water", "p");
         assertEquals(new Price.Fixed(5), Price.parse("e", JsonParser.parseString("5"), facts));
-        assertInstanceOf(Price.PerMissing.class,
-                Price.parse("e", JsonParser.parseString("{\"perMissing\":60,\"fact\":\"water\",\"target\":40}"), facts));
+        assertInstanceOf(
+                Price.PerMissing.class,
+                Price.parse(
+                        "e",
+                        JsonParser.parseString(
+                                "{\"perMissing\":60,\"fact\":\"water\",\"target\":40}"),
+                        facts));
     }
 
     @Test
     void aScaledPriceOnAnUndeclaredFactOrWithoutARateIsRefused() {
         Map<String, String> facts = Map.of("water", "p");
-        assertThrows(IllegalArgumentException.class, () -> Price.parse("e", JsonParser.parseString("{\"perMissing\":60,\"fact\":\"ghost\",\"target\":40}"), facts));
-        assertThrows(IllegalArgumentException.class, () -> Price.parse("e", JsonParser.parseString("{\"perMissing\":0,\"fact\":\"water\",\"target\":40}"), facts));
+        assertThrows(
+                IllegalArgumentException.class,
+                () ->
+                        Price.parse(
+                                "e",
+                                JsonParser.parseString(
+                                        "{\"perMissing\":60,\"fact\":\"ghost\",\"target\":40}"),
+                                facts));
+        assertThrows(
+                IllegalArgumentException.class,
+                () ->
+                        Price.parse(
+                                "e",
+                                JsonParser.parseString(
+                                        "{\"perMissing\":0,\"fact\":\"water\",\"target\":40}"),
+                                facts));
     }
 }

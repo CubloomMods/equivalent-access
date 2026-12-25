@@ -2,12 +2,14 @@ package com.equivalentaccess.income;
 
 import com.equivalentaccess.core.ConfigFile;
 import com.equivalentaccess.projecte.ProjectEBridge;
-import net.minecraft.server.level.ServerPlayer;
-
 import java.util.HashMap;
 import java.util.Map;
+import net.minecraft.server.level.ServerPlayer;
 
-/** A player's estate: which generators they own, their income rate and lifetime earnings. Public API for other slices. */
+/**
+ * A player's estate: which generators they own, their income rate and lifetime earnings. Public API
+ * for other slices.
+ */
 public final class Ledger {
     private static final ConfigFile<IncomeSettings> SETTINGS =
             new ConfigFile<>("income.json", IncomeSettings.SAMPLE, IncomeSettings::parse);
@@ -23,7 +25,9 @@ public final class Ledger {
     }
 
     public static int totalOwned(ServerPlayer player) {
-        return player.getData(IncomeSlice.OWNED.get()).values().stream().mapToInt(Integer::intValue).sum();
+        return player.getData(IncomeSlice.OWNED.get()).values().stream()
+                .mapToInt(Integer::intValue)
+                .sum();
     }
 
     /** EMC per minute: the config base (the "soul income") plus every generator owned. */

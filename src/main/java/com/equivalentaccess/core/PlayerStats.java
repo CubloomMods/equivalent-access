@@ -1,16 +1,18 @@
 package com.equivalentaccess.core;
 
+import com.equivalentaccess.condition.KilledStat;
 import com.equivalentaccess.income.Ledger;
 import com.equivalentaccess.projecte.ProjectEBridge;
-import com.equivalentaccess.condition.KilledStat;
+import java.math.BigInteger;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
 
-import java.math.BigInteger;
-
-/** The player statistics that unlock things (milestones, shop entries): emc, income, generators, earned. */
+/**
+ * The player statistics that unlock things (milestones, shop entries): emc, income, generators,
+ * earned.
+ */
 public final class PlayerStats {
     private PlayerStats() {}
 
@@ -19,8 +21,12 @@ public final class PlayerStats {
         if (killed.isPresent()) {
             ResourceLocation id = ResourceLocation.tryParse(killed.get());
             if (id == null) return BigInteger.ZERO;
-            return BuiltInRegistries.ENTITY_TYPE.getOptional(id)
-                    .map(type -> BigInteger.valueOf(player.getStats().getValue(Stats.ENTITY_KILLED.get(type)))).orElse(BigInteger.ZERO);
+            return BuiltInRegistries.ENTITY_TYPE
+                    .getOptional(id)
+                    .map(type ->
+                            BigInteger.valueOf(
+                                    player.getStats().getValue(Stats.ENTITY_KILLED.get(type))))
+                    .orElse(BigInteger.ZERO);
         }
         return switch (stat) {
             case "income" -> BigInteger.valueOf(Ledger.ratePerMinute(player));

@@ -11,13 +11,22 @@ public final class LedgerClient {
     public static final String TAB_ID = "estate";
 
     public void register() {
-        HubTabs.register(new HubTab(TAB_ID, "tab.equivalent_access.estate", "equivalent_access:generator_deed", 10,
-                host -> new EstatePanel()));
+        HubTabs.register(
+                new HubTab(
+                        TAB_ID,
+                        "tab.equivalent_access.estate",
+                        "equivalent_access:generator_deed",
+                        10,
+                        host -> new EstatePanel()));
     }
 
-    /** Called when the server sends a state: hand it to the Estate panel of the open Codex window, if any. */
+    /**
+     * Called when the server sends a state: hand it to the Estate panel of the open Codex window,
+     * if any.
+     */
     public static void handle(LedgerPayloads.State state) {
-        if (Minecraft.getInstance().screen instanceof CodexHost host && host.panel(TAB_ID) instanceof EstatePanel panel) {
+        if (Minecraft.getInstance().screen instanceof CodexHost host
+                && host.panel(TAB_ID) instanceof EstatePanel panel) {
             if (panel.update(state)) host.rebuild();
         }
     }

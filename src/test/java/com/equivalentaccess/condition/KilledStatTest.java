@@ -1,15 +1,16 @@
 package com.equivalentaccess.condition;
 
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.junit.jupiter.api.Test;
 
 class KilledStatTest {
     @Test
     void onlyKilledStatsAreRecognised() {
-        assertEquals(Optional.of("mushoku_tensei:goblin"), KilledStat.entity("killed:mushoku_tensei:goblin"));
+        assertEquals(
+                Optional.of("mushoku_tensei:goblin"),
+                KilledStat.entity("killed:mushoku_tensei:goblin"));
         assertEquals(Optional.empty(), KilledStat.entity("emc"));
         assertEquals(Optional.empty(), KilledStat.entity("killed:"));
     }

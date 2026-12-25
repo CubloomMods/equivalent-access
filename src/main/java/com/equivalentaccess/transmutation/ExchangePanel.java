@@ -2,6 +2,11 @@ package com.equivalentaccess.transmutation;
 
 import com.equivalentaccess.core.hub.CodexHost;
 import com.equivalentaccess.core.hub.CodexPanel;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import moze_intel.projecte.gameObjs.container.inventory.TransmutationInventory;
 import moze_intel.projecte.gameObjs.container.slots.transmutation.SlotConsume;
 import moze_intel.projecte.gameObjs.container.slots.transmutation.SlotInput;
@@ -17,15 +22,10 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-
 /**
- * The Exchange tab: ProjectE's own slots (outputs, inputs, lock, burn, unlearn, player inventory) laid out in our grid.
- * Nothing here changes ProjectE's rules; it only decides where each existing slot is drawn and clicked.
+ * The Exchange tab: ProjectE's own slots (outputs, inputs, lock, burn, unlearn, player inventory)
+ * laid out in our grid. Nothing here changes ProjectE's rules; it only decides where each existing
+ * slot is drawn and clicked.
  */
 final class ExchangePanel implements CodexPanel, SlotPanel {
     private final CodexScreen screen;
@@ -44,13 +44,30 @@ final class ExchangePanel implements CodexPanel, SlotPanel {
     @Override
     public void init(CodexHost host) {
         layoutSlots(host);
-        search = host.add(new EditBox(host.font(), host.left() + 10, host.top() + 22, 140, 14, Component.empty()));
+        search =
+                host.add(
+                        new EditBox(
+                                host.font(),
+                                host.left() + 10,
+                                host.top() + 22,
+                                140,
+                                14,
+                                Component.empty()));
         search.setValue(searchText);
-        search.setResponder(text -> { searchText = text; inv.updateFilter(text); });
-        previous = host.add(Button.builder(Component.literal("<"), b -> inv.previousPage())
-                .bounds(host.left() + 156, host.top() + 21, 20, 16).build());
-        next = host.add(Button.builder(Component.literal(">"), b -> inv.nextPage())
-                .bounds(host.left() + 180, host.top() + 21, 20, 16).build());
+        search.setResponder(text -> {
+            searchText = text;
+            inv.updateFilter(text);
+        });
+        previous =
+                host.add(
+                        Button.builder(Component.literal("<"), b -> inv.previousPage())
+                                .bounds(host.left() + 156, host.top() + 21, 20, 16)
+                                .build());
+        next =
+                host.add(
+                        Button.builder(Component.literal(">"), b -> inv.nextPage())
+                                .bounds(host.left() + 180, host.top() + 21, 20, 16)
+                                .build());
         tick();
     }
 
@@ -67,17 +84,22 @@ final class ExchangePanel implements CodexPanel, SlotPanel {
             else if (s instanceof SlotLock) lock = s;
             else if (s instanceof SlotConsume) consume = s;
             else if (s instanceof SlotUnlearn) unlearn = s;
-            else if (s.container instanceof Inventory) (s.getContainerSlot() < 9 ? hotbar : main).add(s);
+            else if (s.container instanceof Inventory)
+                (s.getContainerSlot() < 9 ? hotbar : main).add(s);
         }
-        // ProjectE fills output slots by their handler index; its ring layout adds them to the menu in a different order,
-        // so sorting by menu index leaves gaps in a grid. Sort by handler index to keep the items contiguous.
+        // ProjectE fills output slots by their handler index; its ring layout adds them to the menu
+        // in a different order,
+        // so sorting by menu index leaves gaps in a grid. Sort by handler index to keep the items
+        // contiguous.
         outputs.sort(Comparator.comparingInt(Slot::getSlotIndex));
         inputs.sort(Comparator.comparingInt(Slot::getSlotIndex));
         main.sort(Comparator.comparingInt(Slot::getContainerSlot));
         hotbar.sort(Comparator.comparingInt(Slot::getContainerSlot));
 
-        // ProjectE fills handler slots 0-11 with normal items and 12-15 with fuel (the collector_fuel tag: coal, redstone...).
-        // getSlotIndex() is the index inside ProjectE's COMBINED inventory (inputs, lock, burn, unlearn, then outputs), so the
+        // ProjectE fills handler slots 0-11 with normal items and 12-15 with fuel (the
+        // collector_fuel tag: coal, redstone...).
+        // getSlotIndex() is the index inside ProjectE's COMBINED inventory (inputs, lock, burn,
+        // unlearn, then outputs), so the
         // first output is not 0: make it relative to the lowest output index.
         int firstOutput = outputs.isEmpty() ? 0 : outputs.get(0).getSlotIndex();
         for (Slot out : outputs) {
@@ -85,12 +107,14 @@ final class ExchangePanel implements CodexPanel, SlotPanel {
             if (h < 12) put(out, ox + 10 + (h % 6) * 20, oy + 50 + (h / 6) * 20);
             else put(out, ox + 146 + ((h - 12) % 2) * 20, oy + 50 + ((h - 12) / 2) * 20);
         }
-        for (int i = 0; i < inputs.size(); i++) put(inputs.get(i), ox + 10 + (i % 8) * 20, oy + 108 + (i / 8) * 20);
+        for (int i = 0; i < inputs.size(); i++)
+            put(inputs.get(i), ox + 10 + (i % 8) * 20, oy + 108 + (i / 8) * 20);
         if (consume != null) put(consume, ox + 196, oy + 52);
         unlearnSlot = unlearn;
         if (unlearn != null) put(unlearn, ox + 196, oy + 76);
         if (lock != null) put(lock, ox + 196, oy + 100);
-        for (int i = 0; i < main.size(); i++) put(main.get(i), ox + 10 + (i % 9) * 18, oy + 142 + (i / 9) * 18);
+        for (int i = 0; i < main.size(); i++)
+            put(main.get(i), ox + 10 + (i % 9) * 18, oy + 142 + (i / 9) * 18);
         for (int i = 0; i < hotbar.size(); i++) put(hotbar.get(i), ox + 10 + i * 18, oy + 200);
     }
 
@@ -117,15 +141,38 @@ final class ExchangePanel implements CodexPanel, SlotPanel {
     public void render(CodexHost host, GuiGraphics g, int mx, int my, float pt) {
         int ox = host.left(), oy = host.top();
         g.drawString(host.font(), screen.getTitle(), ox + 10, oy + 8, 0xE8C060, false);
-        Component emc = Component.literal("EMC: ").append(TransmutationEMCFormatter.formatEMC(inv.getAvailableEmc()));
-        g.drawString(host.font(), emc, ox + CodexScreen.W - 10 - host.font().width(emc), oy + 8, 0x5CC8E8, false);
+        Component emc =
+                Component.literal("EMC: ")
+                        .append(TransmutationEMCFormatter.formatEMC(inv.getAvailableEmc()));
+        g.drawString(
+                host.font(),
+                emc,
+                ox + CodexScreen.W - 10 - host.font().width(emc),
+                oy + 8,
+                0x5CC8E8,
+                false);
 
         label(host, g, "Learned items", ox + 10, oy + 39);
         label(host, g, "Fuel", ox + 146, oy + 39);
         label(host, g, "Inputs", ox + 10, oy + 97);
-        label(host, g, inv.learnFlag > 0 ? "Learned!" : "Burn", ox + 218, oy + 56, inv.learnFlag > 0 ? 0x66FF66 : 0xA89870);
-        boolean forgotten = unlearnSlot != null && unlearnSlot.hasItem();   // ProjectE keeps the item in the slot once it is forgotten
-        label(host, g, forgotten ? "Forgot!" : "Forget", ox + 218, oy + 80, forgotten ? 0xFF6666 : 0xA89870);
+        label(
+                host,
+                g,
+                inv.learnFlag > 0 ? "Learned!" : "Burn",
+                ox + 218,
+                oy + 56,
+                inv.learnFlag > 0 ? 0x66FF66 : 0xA89870);
+        boolean forgotten =
+                unlearnSlot != null
+                        && unlearnSlot.hasItem(); // ProjectE keeps the item in the slot once it is
+        // forgotten
+        label(
+                host,
+                g,
+                forgotten ? "Forgot!" : "Forget",
+                ox + 218,
+                oy + 80,
+                forgotten ? 0xFF6666 : 0xA89870);
         label(host, g, "Lock", ox + 218, oy + 104);
 
         for (Map.Entry<Slot, int[]> e : positions.entrySet()) {
@@ -137,7 +184,8 @@ final class ExchangePanel implements CodexPanel, SlotPanel {
                 g.renderItem(stack, x, y);
                 g.renderItemDecorations(host.font(), stack, x, y);
             }
-            if (e.getKey() == screen.hoveredSlotForPanel()) g.fill(x, y, x + 16, y + 16, 0x80FFFFFF);
+            if (e.getKey() == screen.hoveredSlotForPanel())
+                g.fill(x, y, x + 16, y + 16, 0x80FFFFFF);
         }
     }
 

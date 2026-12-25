@@ -3,14 +3,13 @@ package com.equivalentaccess.knowledge;
 import com.equivalentaccess.projecte.ProjectEBridge;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import java.util.Collection;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
-
-import java.util.Collection;
 
 /** /equivalentaccess learn <set> [targets]: teach a knowledge set directly (op level 2). */
 final class KnowledgeCommand {
@@ -21,22 +20,52 @@ final class KnowledgeCommand {
     }
 
     void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(Commands.literal("equivalentaccess")
-                .requires(s -> s.hasPermission(2))
-                .then(Commands.literal("learn")
-                        .then(Commands.argument("set", StringArgumentType.word())
-                                .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(repository.ids(), b))
-                                .executes(c -> learn(c.getSource(), StringArgumentType.getString(c, "set"),
-                                        java.util.List.of(c.getSource().getPlayerOrException())))
-                                .then(Commands.argument("targets", EntityArgument.players())
-                                        .executes(c -> learn(c.getSource(), StringArgumentType.getString(c, "set"),
-                                                EntityArgument.getPlayers(c, "targets")))))));
+        dispatcher.register(
+                Commands.literal("equivalentaccess")
+                        .requires(s -> s.hasPermission(2))
+                        .then(
+                                Commands.literal("learn")
+                                        .then(
+                                                Commands.argument("set", StringArgumentType.word())
+                                                        .suggests((c, b) ->
+                                                                net.minecraft.commands
+                                                                        .SharedSuggestionProvider
+                                                                        .suggest(
+                                                                                repository.ids(),
+                                                                                b))
+                                                        .executes(c ->
+                                                                learn(
+                                                                        c.getSource(),
+                                                                        StringArgumentType
+                                                                                .getString(
+                                                                                        c, "set"),
+                                                                        java.util.List.of(
+                                                                                c.getSource()
+                                                                                        .getPlayerOrException())))
+                                                        .then(
+                                                                Commands.argument(
+                                                                                "targets",
+                                                                                EntityArgument
+                                                                                        .players())
+                                                                        .executes(c ->
+                                                                                learn(
+                                                                                        c
+                                                                                                .getSource(),
+                                                                                        StringArgumentType
+                                                                                                .getString(
+                                                                                                        c,
+                                                                                                        "set"),
+                                                                                        EntityArgument
+                                                                                                .getPlayers(
+                                                                                                        c,
+                                                                                                        "targets")))))));
     }
 
     private int learn(CommandSourceStack source, String setId, Collection<ServerPlayer> targets) {
         var items = repository.resolve(setId);
         if (items.isEmpty()) {
-            source.sendFailure(Component.translatable("message.equivalent_access.unknown_set", setId));
+            source.sendFailure(
+                    Component.translatable("message.equivalent_access.unknown_set", setId));
             return 0;
         }
         int total = 0;
@@ -44,7 +73,11 @@ final class KnowledgeCommand {
             for (Item item : items.get()) if (ProjectEBridge.learn(p, item)) total++;
         }
         int shown = total;
-        source.sendSuccess(() -> Component.translatable("message.equivalent_access.command_learned", shown, targets.size()), true);
+        source.sendSuccess(
+                () ->
+                        Component.translatable(
+                                "message.equivalent_access.command_learned", shown, targets.size()),
+                true);
         return total;
     }
 }

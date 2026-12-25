@@ -1,40 +1,62 @@
 package com.equivalentaccess.milestone;
 
-import com.equivalentaccess.condition.FactSource;
-import com.equivalentaccess.condition.Requirement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-import org.junit.jupiter.api.Test;
-
-import java.math.BigInteger;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.OptionalDouble;
-import java.util.Set;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.equivalentaccess.condition.FactSource;
+import com.equivalentaccess.condition.Requirement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.math.BigInteger;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.OptionalDouble;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+
 class MilestoneTest {
-    /** A player whose numbers and statistics are whatever the test says; counts how often saved data was read. */
+    /**
+     * A player whose numbers and statistics are whatever the test says; counts how often saved data
+     * was read.
+     */
     static final class Facts implements FactSource {
         final Map<String, Double> numbers = new HashMap<>();
         final Map<String, Long> stats = new HashMap<>();
         final Map<String, Set<String>> lists = new HashMap<>();
         int dataReads;
 
-        @Override public OptionalDouble number(String id) {
+        @Override
+        public OptionalDouble number(String id) {
             dataReads++;
-            return numbers.containsKey(id) ? OptionalDouble.of(numbers.get(id)) : OptionalDouble.empty();
+            return numbers.containsKey(id)
+                    ? OptionalDouble.of(numbers.get(id))
+                    : OptionalDouble.empty();
         }
-        @Override public Set<String> values(String id) { dataReads++; return lists.getOrDefault(id, Set.of()); }
-        @Override public BigInteger stat(String stat) { return BigInteger.valueOf(stats.getOrDefault(stat, 0L)); }
-        @Override public String describeStat(String stat, long value) { return stat + " " + value; }
-        @Override public String describeStatBrief(String stat, long value) { return stat + " " + value; }
+
+        @Override
+        public Set<String> values(String id) {
+            dataReads++;
+            return lists.getOrDefault(id, Set.of());
+        }
+
+        @Override
+        public BigInteger stat(String stat) {
+            return BigInteger.valueOf(stats.getOrDefault(stat, 0L));
+        }
+
+        @Override
+        public String describeStat(String stat, long value) {
+            return stat + " " + value;
+        }
+
+        @Override
+        public String describeStatBrief(String stat, long value) {
+            return stat + " " + value;
+        }
     }
 
     private static JsonObject json(String text) {
@@ -47,8 +69,10 @@ class MilestoneTest {
 
     @Test
     void theStatisticFormStillMeansAStatisticThreshold() {
-        Milestone m = set("{\"milestones\":[{\"id\":\"a\",\"stat\":\"income\",\"emc\":100,\"commands\":[\"say hi\"],\"message\":\"hello\",\"knowledge\":\"k\"}]}")
-                .milestones().get(0);
+        Milestone m =
+                set("{\"milestones\":[{\"id\":\"a\",\"stat\":\"income\",\"emc\":100,\"commands\":[\"say hi\"],\"message\":\"hello\",\"knowledge\":\"k\"}]}")
+                        .milestones()
+                        .get(0);
         assertEquals(List.of(new Requirement.Stat("income", 100)), m.requires());
         assertEquals(List.of("say hi"), m.commands());
         assertEquals("hello", m.message());
@@ -64,8 +88,10 @@ class MilestoneTest {
 
     @Test
     void aMilestoneCanRequireSavedData() {
-        MilestoneSet s = set("{\"facts\":{\"water\":\"neoforge:attachments.\\\"m:magic\\\".proficiency.water\"},"
-                + "\"milestones\":[{\"id\":\"w\",\"requires\":[{\"fact\":\"water\",\"min\":25,\"label\":\"Water\"}]}]}");
+        MilestoneSet s =
+                set(
+                        "{\"facts\":{\"water\":\"neoforge:attachments.\\\"m:magic\\\".proficiency.water\"},"
+                                + "\"milestones\":[{\"id\":\"w\",\"requires\":[{\"fact\":\"water\",\"min\":25,\"label\":\"Water\"}]}]}");
         Milestone m = s.milestones().get(0);
         assertTrue(m.readsPlayerData());
         Facts facts = new Facts();
@@ -77,8 +103,10 @@ class MilestoneTest {
 
     @Test
     void everyConditionMustHoldWhenStatisticAndRequirementsAreMixed() {
-        MilestoneSet s = set("{\"facts\":{\"water\":\"p\"},\"milestones\":[{\"id\":\"w\",\"stat\":\"emc\",\"emc\":100,"
-                + "\"requires\":[{\"fact\":\"water\",\"min\":25}]}]}");
+        MilestoneSet s =
+                set(
+                        "{\"facts\":{\"water\":\"p\"},\"milestones\":[{\"id\":\"w\",\"stat\":\"emc\",\"emc\":100,"
+                                + "\"requires\":[{\"fact\":\"water\",\"min\":25}]}]}");
         Facts facts = new Facts();
         facts.numbers.put("water", 30.0);
         facts.stats.put("emc", 50L);
@@ -91,24 +119,34 @@ class MilestoneTest {
     void aStatisticMilestoneNeverReadsSavedData() {
         Facts facts = new Facts();
         facts.stats.put("emc", 500L);
-        assertTrue(set("{\"milestones\":[{\"id\":\"a\",\"emc\":100}]}").milestones().get(0).reachedBy(facts));
+        assertTrue(
+                set("{\"milestones\":[{\"id\":\"a\",\"emc\":100}]}")
+                        .milestones()
+                        .get(0)
+                        .reachedBy(facts));
         assertEquals(0, facts.dataReads);
     }
 
     @Test
     void aMilestoneWithoutAnyConditionIsRefused() {
-        assertThrows(IllegalArgumentException.class, () -> set("{\"milestones\":[{\"id\":\"a\"}]}"));
+        assertThrows(
+                IllegalArgumentException.class, () -> set("{\"milestones\":[{\"id\":\"a\"}]}"));
     }
 
     @Test
     void aStatisticNameWithoutItsThresholdIsRefused() {
-        assertThrows(IllegalArgumentException.class, () -> set("{\"milestones\":[{\"id\":\"a\",\"stat\":\"income\"}]}"));
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> set("{\"milestones\":[{\"id\":\"a\",\"stat\":\"income\"}]}"));
     }
 
     @Test
     void aRequirementOnAnUndeclaredFactIsRefused() {
-        assertThrows(IllegalArgumentException.class,
-                () -> set("{\"milestones\":[{\"id\":\"a\",\"requires\":[{\"fact\":\"ghost\",\"min\":1}]}]}"));
+        assertThrows(
+                IllegalArgumentException.class,
+                () ->
+                        set(
+                                "{\"milestones\":[{\"id\":\"a\",\"requires\":[{\"fact\":\"ghost\",\"min\":1}]}]}"));
     }
 
     @Test
@@ -119,11 +157,19 @@ class MilestoneTest {
 
     @Test
     void passesLookOnlyAtTheKindOfMilestoneTheyCheckAndSkipReachedOnes() {
-        MilestoneSet s = set("{\"facts\":{\"w\":\"p\"},\"milestones\":["
-                + "{\"id\":\"stat\",\"emc\":1},{\"id\":\"data\",\"requires\":[{\"fact\":\"w\",\"min\":1}]},{\"id\":\"done\",\"emc\":2}]}");
-        assertEquals(List.of("stat", "done"), s.pending(Set.of(), true, false).stream().map(Milestone::id).toList());
-        assertEquals(List.of("data"), s.pending(Set.of(), false, true).stream().map(Milestone::id).toList());
-        assertEquals(List.of("stat", "data"), s.pending(Set.of("done"), true, true).stream().map(Milestone::id).toList());
+        MilestoneSet s =
+                set(
+                        "{\"facts\":{\"w\":\"p\"},\"milestones\":["
+                                + "{\"id\":\"stat\",\"emc\":1},{\"id\":\"data\",\"requires\":[{\"fact\":\"w\",\"min\":1}]},{\"id\":\"done\",\"emc\":2}]}");
+        assertEquals(
+                List.of("stat", "done"),
+                s.pending(Set.of(), true, false).stream().map(Milestone::id).toList());
+        assertEquals(
+                List.of("data"),
+                s.pending(Set.of(), false, true).stream().map(Milestone::id).toList());
+        assertEquals(
+                List.of("stat", "data"),
+                s.pending(Set.of("done"), true, true).stream().map(Milestone::id).toList());
         assertTrue(s.pending(Set.of("stat", "data", "done"), true, true).isEmpty());
         assertTrue(s.pending(Set.of(), false, false).isEmpty());
     }

@@ -1,5 +1,6 @@
 package com.equivalentaccess.income;
 
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -13,8 +14,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
-import java.util.List;
-
 /** Right-click to receive one free generator, named by the item's component. */
 public final class GeneratorDeedItem extends Item {
     public GeneratorDeedItem(Properties properties) {
@@ -26,21 +25,34 @@ public final class GeneratorDeedItem extends Item {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(
+            Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (level.isClientSide()) return InteractionResultHolder.sidedSuccess(stack, true);
         if (!(player instanceof ServerPlayer sp)) return InteractionResultHolder.fail(stack);
 
         var gen = GeneratorCatalog.find(generatorOf(stack));
         if (gen.isEmpty() || !Ledger.grant(sp, gen.get().id())) {
-            sp.displayClientMessage(Component.translatable("message.equivalent_access.deed_unknown", generatorOf(stack))
-                    .withStyle(ChatFormatting.RED), true);
+            sp.displayClientMessage(
+                    Component.translatable(
+                                    "message.equivalent_access.deed_unknown", generatorOf(stack))
+                            .withStyle(ChatFormatting.RED),
+                    true);
             return InteractionResultHolder.fail(stack);
         }
         stack.shrink(1);
-        sp.displayClientMessage(Component.translatable("message.equivalent_access.deed_signed",
-                Component.literal(gen.get().name()).withStyle(ChatFormatting.AQUA)), true);
-        level.playSound(null, sp.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6f, 1.4f);
+        sp.displayClientMessage(
+                Component.translatable(
+                        "message.equivalent_access.deed_signed",
+                        Component.literal(gen.get().name()).withStyle(ChatFormatting.AQUA)),
+                true);
+        level.playSound(
+                null,
+                sp.blockPosition(),
+                SoundEvents.PLAYER_LEVELUP,
+                SoundSource.PLAYERS,
+                0.6f,
+                1.4f);
         return InteractionResultHolder.sidedSuccess(stack, false);
     }
 
@@ -52,7 +64,10 @@ public final class GeneratorDeedItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.equivalent_access.deed").withStyle(ChatFormatting.GRAY));
+    public void appendHoverText(
+            ItemStack stack, TooltipContext ctx, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(
+                Component.translatable("tooltip.equivalent_access.deed")
+                        .withStyle(ChatFormatting.GRAY));
     }
 }

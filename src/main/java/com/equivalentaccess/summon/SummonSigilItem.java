@@ -1,13 +1,15 @@
 package com.equivalentaccess.summon;
 
+import java.util.List;
+import java.util.Optional;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -18,12 +20,10 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
-import java.util.List;
-import java.util.Optional;
-
 /**
- * Right-click a block to summon the entity stored on the sigil where you clicked, like a spawn egg (on top of a solid block, in place of a
- * block you can walk through). One sigil is used up per summon, and only if it succeeds. Sigils stack to 64.
+ * Right-click a block to summon the entity stored on the sigil where you clicked, like a spawn egg
+ * (on top of a solid block, in place of a block you can walk through). One sigil is used up per
+ * summon, and only if it succeeds. Sigils stack to 64.
  */
 public final class SummonSigilItem extends Item {
     /** Sigils are bought and used in numbers, so a slot holds many. */
@@ -39,7 +39,10 @@ public final class SummonSigilItem extends Item {
         return Optional.ofNullable(stack.get(SummonSlice.TARGET.get()));
     }
 
-    /** Where a summon lands for a click on `clicked`: on top of (or beside) a solid block, in place of one that can be walked through. */
+    /**
+     * Where a summon lands for a click on `clicked`: on top of (or beside) a solid block, in place
+     * of one that can be walked through.
+     */
     static BlockPos spotFor(BlockPos clicked, Direction face, boolean solid) {
         return solid ? clicked.relative(face) : clicked;
     }
@@ -56,7 +59,12 @@ public final class SummonSigilItem extends Item {
         BlockPos clicked = context.getClickedPos();
         boolean solid = !level.getBlockState(clicked).getCollisionShape(level, clicked).isEmpty();
         BlockPos spot = spotFor(clicked, context.getClickedFace(), solid);
-        Optional<Component> error = service.summon(player, target.get(), spot, solid && context.getClickedFace() == Direction.UP);
+        Optional<Component> error =
+                service.summon(
+                        player,
+                        target.get(),
+                        spot,
+                        solid && context.getClickedFace() == Direction.UP);
         if (error.isPresent()) {
             player.displayClientMessage(error.get().copy().withStyle(ChatFormatting.RED), true);
             return InteractionResult.FAIL;
@@ -68,25 +76,39 @@ public final class SummonSigilItem extends Item {
 
     /** Aimed at the air there is nowhere to put it: say so, and keep the sigil. */
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(
+            Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (!level.isClientSide() && player instanceof ServerPlayer sp) {
-            sp.displayClientMessage(Component.translatable("message.equivalent_access.summon_aim").withStyle(ChatFormatting.YELLOW), true);
+            sp.displayClientMessage(
+                    Component.translatable("message.equivalent_access.summon_aim")
+                            .withStyle(ChatFormatting.YELLOW),
+                    true);
         }
         return InteractionResultHolder.fail(stack);
     }
 
     @Override
     public Component getName(ItemStack stack) {
-        Component who = targetOf(stack)
-                .map(id -> (Component) Component.translatableWithFallback("entity." + id.getNamespace() + "." + id.getPath(), id.getPath()))
-                .orElse(Component.literal("?"));
+        Component who =
+                targetOf(stack)
+                        .map(id ->
+                                (Component)
+                                        Component.translatableWithFallback(
+                                                "entity." + id.getNamespace() + "." + id.getPath(),
+                                                id.getPath()))
+                        .orElse(Component.literal("?"));
         return Component.translatable("item.equivalent_access.summon_sigil.named", who);
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.equivalent_access.sigil").withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("tooltip.equivalent_access.sigil_once").withStyle(ChatFormatting.DARK_PURPLE));
+    public void appendHoverText(
+            ItemStack stack, TooltipContext ctx, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(
+                Component.translatable("tooltip.equivalent_access.sigil")
+                        .withStyle(ChatFormatting.GRAY));
+        tooltip.add(
+                Component.translatable("tooltip.equivalent_access.sigil_once")
+                        .withStyle(ChatFormatting.DARK_PURPLE));
     }
 }

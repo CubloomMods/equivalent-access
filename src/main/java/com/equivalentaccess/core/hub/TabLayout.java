@@ -1,6 +1,9 @@
 package com.equivalentaccess.core.hub;
 
-/** How wide the Codex tabs are: as wide as they like, but never wider than the window allows. Pure arithmetic, so it can be tested. */
+/**
+ * How wide the Codex tabs are: as wide as they like, but never wider than the window allows. Pure
+ * arithmetic, so it can be tested.
+ */
 public final class TabLayout {
     public static final int TAB_W = 82, ICON_ONLY_BELOW = 70;
 

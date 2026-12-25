@@ -2,28 +2,30 @@ package com.equivalentaccess.milestone;
 
 import com.equivalentaccess.condition.PlayerFacts;
 import com.equivalentaccess.core.EquivalentAccess;
-import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
-
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.List;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 /**
- * Shows a milestone's progress as the progress bar of the FTB Quests custom task it completes (a milestone's "task"): "12 / 50" instead of
- * a bare colour wheel. FTB Quests is an optional mod, so it is reached by reflection: nothing here is loaded without it, and a version
- * that looks different only costs the bars (a warning is logged), never the game.
+ * Shows a milestone's progress as the progress bar of the FTB Quests custom task it completes (a
+ * milestone's "task"): "12 / 50" instead of a bare colour wheel. FTB Quests is an optional mod, so
+ * it is reached by reflection: nothing here is loaded without it, and a version that looks
+ * different only costs the bars (a warning is logged), never the game.
  *
- * FTB Quests announces every custom task as it reads the quest book (CustomTaskEvent). For a task some milestone names, the bar's length
- * and a check every few seconds are set; each check writes the player's progress towards the milestone's first condition. FTB Quests
- * sends the length to the clients itself, and the progress is the team's, as for any task.
+ * <p>FTB Quests announces every custom task as it reads the quest book (CustomTaskEvent). For a
+ * task some milestone names, the bar's length and a check every few seconds are set; each check
+ * writes the player's progress towards the milestone's first condition. FTB Quests sends the length
+ * to the clients itself, and the progress is the team's, as for any task.
  */
 final class QuestProgressBridge {
     private static final String MOD = "ftbquests";
     private static final int CHECK_TICKS = 100;
-    private static final java.util.concurrent.atomic.AtomicInteger SET_UP = new java.util.concurrent.atomic.AtomicInteger();
+    private static final java.util.concurrent.atomic.AtomicInteger SET_UP =
+            new java.util.concurrent.atomic.AtomicInteger();
 
     private QuestProgressBridge() {}
 
@@ -31,43 +33,71 @@ final class QuestProgressBridge {
         if (!ModList.get().isLoaded(MOD)) return;
         try {
             ClassLoader loader = QuestProgressBridge.class.getClassLoader();
-            Class<?> eventClass = Class.forName("dev.ftb.mods.ftbquests.events.CustomTaskEvent", true, loader);
+            Class<?> eventClass =
+                    Class.forName("dev.ftb.mods.ftbquests.events.CustomTaskEvent", true, loader);
             Class<?> actorClass = Class.forName("dev.architectury.event.EventActor", true, loader);
             Object event = eventClass.getField("EVENT").get(null);
-            Method register = Class.forName("dev.architectury.event.Event", true, loader).getMethod("register", Object.class);
-            Object pass = Class.forName("dev.architectury.event.EventResult", true, loader).getMethod("pass").invoke(null);
-            Object actor = Proxy.newProxyInstance(loader, new Class<?>[]{actorClass}, (proxy, method, args) -> {
-                if (method.getName().equals("act")) onTask(loader, args[0]);
-                return pass;   // an actor answers with a result: pass, so FTB Quests and every other listener carry on
-            });
+            Method register =
+                    Class.forName("dev.architectury.event.Event", true, loader)
+                            .getMethod("register", Object.class);
+            Object pass =
+                    Class.forName("dev.architectury.event.EventResult", true, loader)
+                            .getMethod("pass")
+                            .invoke(null);
+            Object actor =
+                    Proxy.newProxyInstance(
+                            loader,
+                            new Class<?>[] {actorClass},
+                            (proxy, method, args) -> {
+                                if (method.getName().equals("act")) onTask(loader, args[0]);
+                                return pass; // an actor answers with a result: pass, so FTB Quests
+                                // and every other listener carry on
+                            });
             register.invoke(event, actor);
             EquivalentAccess.LOG.info("Quest progress bars: listening for FTB Quests custom tasks");
         } catch (ReflectiveOperationException | LinkageError | RuntimeException ex) {
-            EquivalentAccess.LOG.warn("Quest progress bars are off: FTB Quests looks different from what was expected ({})", ex.toString());
+            EquivalentAccess.LOG.warn(
+                    "Quest progress bars are off: FTB Quests looks different from what was expected ({})",
+                    ex.toString());
         }
     }
 
     private static void onTask(ClassLoader loader, Object event) {
         try {
-            if (ServerLifecycleHooks.getCurrentServer() == null) return;   // a remote client has no milestones.json; the server sends the bar
+            if (ServerLifecycleHooks.getCurrentServer() == null)
+                return; // a remote client has no milestones.json; the server sends the bar
             Object task = event.getClass().getMethod("getTask").invoke(event);
             String code = (String) task.getClass().getMethod("getCodeString").invoke(task);
             List<Milestone> milestones = MilestoneService.current().forTask(code);
             if (milestones.isEmpty()) return;
             Class<?> taskClass = task.getClass();
-            taskClass.getMethod("setMaxProgress", long.class).invoke(task, Progress.maxOf(milestones.get(0).requires()));
+            taskClass
+                    .getMethod("setMaxProgress", long.class)
+                    .invoke(task, Progress.maxOf(milestones.get(0).requires()));
             taskClass.getMethod("setCheckTimer", int.class).invoke(task, CHECK_TICKS);
-            Class<?> checkClass = Class.forName("dev.ftb.mods.ftbquests.quest.task.CustomTask$Check", true, loader);
-            Object check = Proxy.newProxyInstance(loader, new Class<?>[]{checkClass}, new Check(code));
+            Class<?> checkClass =
+                    Class.forName(
+                            "dev.ftb.mods.ftbquests.quest.task.CustomTask$Check", true, loader);
+            Object check =
+                    Proxy.newProxyInstance(loader, new Class<?>[] {checkClass}, new Check(code));
             taskClass.getMethod("setCheck", checkClass).invoke(task, check);
-            if (SET_UP.incrementAndGet() == 1) EquivalentAccess.LOG.info("Quest progress: first progress bar set up (task {}, length {})", code, Progress.maxOf(milestones.get(0).requires()));
-            EquivalentAccess.LOG.debug("Quest progress: task {} follows milestone {}", code, milestones.get(0).id());
+            if (SET_UP.incrementAndGet() == 1)
+                EquivalentAccess.LOG.info(
+                        "Quest progress: first progress bar set up (task {}, length {})",
+                        code,
+                        Progress.maxOf(milestones.get(0).requires()));
+            EquivalentAccess.LOG.debug(
+                    "Quest progress: task {} follows milestone {}", code, milestones.get(0).id());
         } catch (ReflectiveOperationException | RuntimeException | LinkageError ex) {
-            EquivalentAccess.LOG.warn("Quest progress: could not set up a custom task ({})", ex.toString());
+            EquivalentAccess.LOG.warn(
+                    "Quest progress: could not set up a custom task ({})", ex.toString());
         }
     }
 
-    /** The check FTB Quests runs for one task every CHECK_TICKS for a player who has not finished it. */
+    /**
+     * The check FTB Quests runs for one task every CHECK_TICKS for a player who has not finished
+     * it.
+     */
     private record Check(String code) implements InvocationHandler {
         @Override
         public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
@@ -78,9 +108,11 @@ final class QuestProgressBridge {
             List<Milestone> milestones = set.forTask(code);
             if (milestones.isEmpty()) return null;
             PlayerFacts facts = new PlayerFacts(player, set.facts());
-            long value = Progress.best(milestones.stream().map(m -> m.progress(facts)).toList()).value();
+            long value =
+                    Progress.best(milestones.stream().map(m -> m.progress(facts)).toList()).value();
             long have = (Long) data.getClass().getMethod("getProgress").invoke(data);
-            if (value > have) data.getClass().getMethod("setProgress", long.class).invoke(data, value);
+            if (value > have)
+                data.getClass().getMethod("setProgress", long.class).invoke(data, value);
             return null;
         }
     }

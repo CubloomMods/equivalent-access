@@ -11,7 +11,9 @@ public final class Fmt {
         return NumberFormat.getIntegerInstance(Locale.US).format(v);
     }
 
-    /** 150,000 stays as is; 1,200,000 -> 1.2M; 15,000,000,000 -> 15B. Keeps buttons and rows short. */
+    /**
+     * 150,000 stays as is; 1,200,000 -> 1.2M; 15,000,000,000 -> 15B. Keeps buttons and rows short.
+     */
     public static String compact(long v) {
         if (v >= 1_000_000_000L) return trim(v / 1e9) + "B";
         if (v >= 1_000_000L) return trim(v / 1e6) + "M";

@@ -2,18 +2,17 @@ package com.equivalentaccess.core;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
-import net.neoforged.fml.loading.FMLPaths;
-
 import java.io.IOException;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.function.Function;
+import net.neoforged.fml.loading.FMLPaths;
 
 /**
- * A JSON file under config/equivalent_access/ that is parsed into a typed value and
- * transparently re-read when it changes on disk. A sample file is written if missing.
+ * A JSON file under config/equivalent_access/ that is parsed into a typed value and transparently
+ * re-read when it changes on disk. A sample file is written if missing.
  */
 public final class ConfigFile<T> {
     private static final Gson GSON = new Gson();

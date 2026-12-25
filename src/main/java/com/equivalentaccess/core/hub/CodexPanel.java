@@ -4,7 +4,9 @@ import net.minecraft.client.gui.GuiGraphics;
 
 /** One tab's content inside the Codex window. Created by the tab's factory, owned by the window. */
 public interface CodexPanel {
-    /** (Re)builds this panel's widgets. Called on open, on resize and whenever the host rebuilds. */
+    /**
+     * (Re)builds this panel's widgets. Called on open, on resize and whenever the host rebuilds.
+     */
     void init(CodexHost host);
 
     /** Draws everything except the widgets added via the host (those are drawn by the window). */

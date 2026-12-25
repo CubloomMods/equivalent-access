@@ -5,6 +5,10 @@ import com.equivalentaccess.core.hub.CodexPanel;
 import com.equivalentaccess.core.hub.HubTab;
 import com.equivalentaccess.core.hub.HubTabs;
 import com.equivalentaccess.core.hub.TabBarWidget;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import moze_intel.projecte.gameObjs.container.TransmutationContainer;
 import moze_intel.projecte.gameObjs.gui.PEContainerScreen;
 import net.minecraft.client.Minecraft;
@@ -20,17 +24,14 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-
 /**
- * The Codex window. It REPLACES ProjectE's Transmutation screen on the client (see TransmutationKeyClient) but works on
- * the very same ProjectE menu, so all transmutation rules, syncing and anti-exploit logic stay ProjectE's.
- * The window only changes what is drawn and where slots are clicked; tabs are panels contributed by the slices.
+ * The Codex window. It REPLACES ProjectE's Transmutation screen on the client (see
+ * TransmutationKeyClient) but works on the very same ProjectE menu, so all transmutation rules,
+ * syncing and anti-exploit logic stay ProjectE's. The window only changes what is drawn and where
+ * slots are clicked; tabs are panels contributed by the slices.
  */
-public final class CodexScreen extends PEContainerScreen<TransmutationContainer> implements CodexHost {
+public final class CodexScreen extends PEContainerScreen<TransmutationContainer>
+        implements CodexHost {
     static final int W = 262, H = 226;
 
     private final Map<String, CodexPanel> panels = new LinkedHashMap<>();
@@ -44,13 +45,40 @@ public final class CodexScreen extends PEContainerScreen<TransmutationContainer>
     }
 
     // ---------------------------------------------------------------- CodexHost
-    @Override public int left() { return leftPos; }
-    @Override public int top() { return topPos; }
-    @Override public int width() { return W; }
-    @Override public int height() { return H; }
-    @Override public long emc() { return menu.transmutationInventory.getAvailableEmcAsLong(); }
-    @Override public Font font() { return font; }
-    @Override public Minecraft minecraft() { return minecraft; }
+    @Override
+    public int left() {
+        return leftPos;
+    }
+
+    @Override
+    public int top() {
+        return topPos;
+    }
+
+    @Override
+    public int width() {
+        return W;
+    }
+
+    @Override
+    public int height() {
+        return H;
+    }
+
+    @Override
+    public long emc() {
+        return menu.transmutationInventory.getAvailableEmcAsLong();
+    }
+
+    @Override
+    public Font font() {
+        return font;
+    }
+
+    @Override
+    public Minecraft minecraft() {
+        return minecraft;
+    }
 
     @Override
     public <T extends GuiEventListener & Renderable & NarratableEntry> T add(T widget) {
@@ -60,7 +88,8 @@ public final class CodexScreen extends PEContainerScreen<TransmutationContainer>
 
     @Override
     public CodexPanel panel(String tabId) {
-        return panels.computeIfAbsent(tabId, id -> HubTabs.find(id).orElseThrow().factory().apply(this));
+        return panels.computeIfAbsent(
+                tabId, id -> HubTabs.find(id).orElseThrow().factory().apply(this));
     }
 
     @Override
@@ -77,7 +106,13 @@ public final class CodexScreen extends PEContainerScreen<TransmutationContainer>
     public void init() {
         super.init();
         drawn.clear();
-        add(new TabBarWidget(leftPos, topPos - TabBarWidget.TAB_H - 2, W, () -> currentTab, this::select));
+        add(
+                new TabBarWidget(
+                        leftPos,
+                        topPos - TabBarWidget.TAB_H - 2,
+                        W,
+                        () -> currentTab,
+                        this::select));
         panel(currentTab).init(this);
     }
 
@@ -106,8 +141,8 @@ public final class CodexScreen extends PEContainerScreen<TransmutationContainer>
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         renderBackground(g, mx, my, pt);
-        g.fill(leftPos - 2, topPos - 2, leftPos + W + 2, topPos + H + 2, 0xFFB88830);   // gold border
-        g.fill(leftPos, topPos, leftPos + W, topPos + H, 0xF01C1410);                  // night panel
+        g.fill(leftPos - 2, topPos - 2, leftPos + W + 2, topPos + H + 2, 0xFFB88830); // gold border
+        g.fill(leftPos, topPos, leftPos + W, topPos + H, 0xF01C1410); // night panel
 
         CodexPanel panel = panel(currentTab);
         hoveredSlot = panel instanceof SlotPanel sp ? sp.slotAt(mx, my) : null;
@@ -125,11 +160,15 @@ public final class CodexScreen extends PEContainerScreen<TransmutationContainer>
         renderTooltip(g, mx, my);
     }
 
-    /** Unused: render() draws the whole window itself, because vanilla would draw ProjectE's slots at ProjectE's positions. */
+    /**
+     * Unused: render() draws the whole window itself, because vanilla would draw ProjectE's slots
+     * at ProjectE's positions.
+     */
     @Override
     protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {}
 
-    // ---------------------------------------------------------------- input (vanilla container input would hit ProjectE's own slot positions)
+    // ---------------------------------------------------------------- input (vanilla container
+    // input would hit ProjectE's own slot positions)
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         for (GuiEventListener child : children()) {
@@ -145,7 +184,11 @@ public final class CodexScreen extends PEContainerScreen<TransmutationContainer>
             Slot slot = sp.slotAt(mx, my);
             if (slot != null) {
                 setFocused(null);
-                slotClicked(slot, slot.index, button, hasShiftDown() ? ClickType.QUICK_MOVE : ClickType.PICKUP);
+                slotClicked(
+                        slot,
+                        slot.index,
+                        button,
+                        hasShiftDown() ? ClickType.QUICK_MOVE : ClickType.PICKUP);
                 return true;
             }
         }
@@ -165,27 +208,33 @@ public final class CodexScreen extends PEContainerScreen<TransmutationContainer>
     @Override
     public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
         GuiEventListener focused = getFocused();
-        return focused != null && isDragging() && button == 0 && focused.mouseDragged(mx, my, button, dx, dy);
+        return focused != null
+                && isDragging()
+                && button == 0
+                && focused.mouseDragged(mx, my, button, dx, dy);
     }
 
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
         GuiEventListener focused = getFocused();
         if (focused instanceof EditBox box && box.isFocused()) {
-            if (key == 256) {                 // ESC leaves the search box first, like ProjectE's screen
+            if (key == 256) { // ESC leaves the search box first, like ProjectE's screen
                 box.setFocused(false);
                 return true;
             }
             return box.keyPressed(key, scan, mods);
         }
-        if (key == 256 || minecraft.options.keyInventory.matches(key, scan) || TransmutationKeyClient.KEY.matches(key, scan)) {
+        if (key == 256
+                || minecraft.options.keyInventory.matches(key, scan)
+                || TransmutationKeyClient.KEY.matches(key, scan)) {
             onClose();
             return true;
         }
         if (hoveredSlot != null && hoveredSlot.hasItem()) {
             if (checkHotbarKeyPressed(key, scan)) return true;
             if (minecraft.options.keyDrop.matches(key, scan)) {
-                slotClicked(hoveredSlot, hoveredSlot.index, hasControlDown() ? 1 : 0, ClickType.THROW);
+                slotClicked(
+                        hoveredSlot, hoveredSlot.index, hasControlDown() ? 1 : 0, ClickType.THROW);
                 return true;
             }
         }

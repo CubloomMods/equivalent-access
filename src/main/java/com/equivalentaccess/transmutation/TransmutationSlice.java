@@ -15,15 +15,22 @@ public final class TransmutationSlice implements FeatureSlice {
 
     @Override
     public void registerCommon(IEventBus modBus) {
-        modBus.addListener(RegisterPayloadHandlersEvent.class, event ->
-                event.registrar("1").playToServer(
-                        OpenTransmutationPayload.TYPE,
-                        OpenTransmutationPayload.CODEC,
-                        (payload, ctx) -> ctx.enqueueWork(() -> {
-                            if (ctx.player() instanceof net.minecraft.server.level.ServerPlayer sp) {
-                                opener.open(sp);
-                            }
-                        })));
+        modBus.addListener(
+                RegisterPayloadHandlersEvent.class,
+                event ->
+                        event.registrar("1")
+                                .playToServer(
+                                        OpenTransmutationPayload.TYPE,
+                                        OpenTransmutationPayload.CODEC,
+                                        (payload, ctx) ->
+                                                ctx.enqueueWork(() -> {
+                                                    if (ctx.player()
+                                                            instanceof
+                                                            net.minecraft.server.level.ServerPlayer
+                                                                    sp) {
+                                                        opener.open(sp);
+                                                    }
+                                                })));
     }
 
     @Override

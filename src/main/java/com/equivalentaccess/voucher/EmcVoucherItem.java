@@ -1,6 +1,9 @@
 package com.equivalentaccess.voucher;
 
 import com.equivalentaccess.projecte.ProjectEBridge;
+import java.text.NumberFormat;
+import java.util.List;
+import java.util.Locale;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,11 +17,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
-import java.text.NumberFormat;
-import java.util.List;
-import java.util.Locale;
-
-/** Right-click to bank the voucher's EMC into your ProjectE account. The tier only changes the look and name; the amount is a data component. */
+/**
+ * Right-click to bank the voucher's EMC into your ProjectE account. The tier only changes the look
+ * and name; the amount is a data component.
+ */
 public final class EmcVoucherItem extends Item {
     private final String tier;
 
@@ -36,7 +38,8 @@ public final class EmcVoucherItem extends Item {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(
+            Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         long amount = amountOf(stack);
         if (amount <= 0) return InteractionResultHolder.fail(stack);
@@ -44,10 +47,18 @@ public final class EmcVoucherItem extends Item {
 
         if (player instanceof ServerPlayer sp && ProjectEBridge.addEmc(sp, amount)) {
             stack.shrink(1);
-            sp.displayClientMessage(Component.translatable("message.equivalent_access.voucher_redeemed",
-                    Component.literal(format(amount)).withStyle(ChatFormatting.AQUA)), true);
-            level.playSound(null, sp.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE,
-                    SoundSource.PLAYERS, 0.8f, 1.2f);
+            sp.displayClientMessage(
+                    Component.translatable(
+                            "message.equivalent_access.voucher_redeemed",
+                            Component.literal(format(amount)).withStyle(ChatFormatting.AQUA)),
+                    true);
+            level.playSound(
+                    null,
+                    sp.blockPosition(),
+                    SoundEvents.AMETHYST_BLOCK_RESONATE,
+                    SoundSource.PLAYERS,
+                    0.8f,
+                    1.2f);
             return InteractionResultHolder.sidedSuccess(stack, false);
         }
         return InteractionResultHolder.fail(stack);
@@ -55,13 +66,20 @@ public final class EmcVoucherItem extends Item {
 
     @Override
     public Component getName(ItemStack stack) {
-        return Component.translatable("item.equivalent_access.emc_voucher.named",
-                Component.translatable("tier.equivalent_access." + tier), format(amountOf(stack)));
+        return Component.translatable(
+                "item.equivalent_access.emc_voucher.named",
+                Component.translatable("tier.equivalent_access." + tier),
+                format(amountOf(stack)));
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.equivalent_access.voucher",
-                Component.literal(format(amountOf(stack))).withStyle(ChatFormatting.AQUA)).withStyle(ChatFormatting.GRAY));
+    public void appendHoverText(
+            ItemStack stack, TooltipContext ctx, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(
+                Component.translatable(
+                                "tooltip.equivalent_access.voucher",
+                                Component.literal(format(amountOf(stack)))
+                                        .withStyle(ChatFormatting.AQUA))
+                        .withStyle(ChatFormatting.GRAY));
     }
 }
