@@ -1,9 +1,18 @@
 # Equivalent Access for pack makers
 
+Every config file, item and command a pack maker uses.
+
 Equivalent Access is a small ProjectE add-on (NeoForge 1.21.1). It depends only on NeoForge and ProjectE. Everything below is plain JSON under `config/equivalent_access/`, hot-reloaded while the game runs, and every file is created with a harmless sample if missing.
 
 ## The Codex (one key, tabs)
-Press the Codex key (default apostrophe). It opens ProjectE's Transmutation menu with our window on top: tab **Transmute** (ProjectE's slots, our layout), **Estate** (generators) and one tab per shop file. ProjectE's rules and syncing are untouched. Opening a Transmutation Table or tablet shows ProjectE's own screen.
+Press the Codex key (default apostrophe). It opens ProjectE's Transmutation menu with our window on top:
+
+- **Transmute**: ProjectE's slots in our layout.
+- **Estate**: generators.
+- One tab per shop file.
+
+
+ProjectE's rules and syncing are untouched. Opening a Transmutation Table or tablet shows ProjectE's own screen.
 
 ## Files
 | File | What it does |
@@ -40,7 +49,9 @@ An entry with `commands` runs them as the buyer (permission level 4, `%player%` 
   "stack": {"id": "mod:tome", "count": 1},
   "commands": ["execute as %player% run mod spell give mod:water_ball"] }
 ```
-The EMC is charged first and **refunded if a command fails** (an exception or a result of 0); commands after the failing one do not run, but earlier ones have already run, so keep it to one command per entry when you can. Many commands report success even when nothing changed, so also add a `lacks` requirement (below) to stop players from paying for what they already have.
+The EMC is charged first and **refunded if a command fails** (an exception or a result of 0); commands after the failing one do not run, but earlier ones have already run, so keep it to one command per entry when you can.
+
+Many commands report success even when nothing changed, so also add a `lacks` requirement (below) to stop players from paying for what they already have.
 
 ### Requirements: `facts` and `requires`
 A shop may declare **facts**: names for places in the player's saved data (the same data `/data get entity @s` prints, including mod attachments). Entries then list conditions that must hold, and the Codex shows what is missing ("Needs Water proficiency 25 (you have 12.4)"):
@@ -63,7 +74,6 @@ Every reason exists in two sizes. The row under an entry's name has room for rou
 An entry may also list `"details": ["Mana cost: 22"]`: extra lines added to its tooltip, so the row itself can stay short (keep `note` to a single word or two).
 The server re-checks every requirement when a player buys, so a modified client cannot skip them. To find a path, run `/data get entity @s neoforge:attachments` in a world with cheats. An empty list is not saved at all, which the shop treats as "nothing yet".
 
-
 ### Prices that follow the player: `price` as an object
 `price` is a number, or an amount **per unit still missing** from a numeric fact up to a target:
 ```json
@@ -72,7 +82,9 @@ The server re-checks every requirement when a player buys, so a modified client 
 The server computes `ceil((target - value) * perMissing)` (at least 1 while anything is missing, 0 when nothing is) from the player's own data each time it shows or sells the entry; missing data counts as 0. Pair it with `"requires": [{"fact": "water", "below": 40}]` so a finished step cannot be bought again, and with a command that sets the value to the target, e.g. `mod stat water set 40`.
 
 ### Checking that the commands worked: `verify`
-`"verify": [ {"fact": "water", "min": 40, "label": "Water"} ]` lists conditions checked **after** an entry's commands, with a fresh read of the player's data. If one does not hold, the purchase is refunded ("That did not take effect"). Use it for commands that report success without doing anything. An entry with `verify` must have `commands`.
+`"verify": [ {"fact": "water", "min": 40, "label": "Water"} ]` lists conditions checked **after** an entry's commands, with a fresh read of the player's data. If one does not hold, the purchase is refunded ("That did not take effect").
+
+Use it for commands that report success without doing anything. An entry with `verify` must have `commands`.
 
 ## Rules of thumb
 - Never give EMC to an item that a shop also sells at a lower price (burning it would be an exploit). In the reference pack, spell tomes and treatises have no EMC for exactly this reason.
