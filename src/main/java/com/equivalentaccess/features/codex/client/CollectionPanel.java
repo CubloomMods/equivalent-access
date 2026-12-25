@@ -6,7 +6,7 @@ import com.equivalentaccess.features.codex.domain.Scrollbar;
 import com.equivalentaccess.features.codex.integration.BuyPayload;
 import com.equivalentaccess.features.codex.integration.CatalogEntry;
 import com.equivalentaccess.features.codex.integration.ClientCodex;
-import com.equivalentaccess.features.codex.integration.ToggleMarkPayload;
+import com.equivalentaccess.features.codex.integration.ToggleFavouritePayload;
 import com.equivalentaccess.shared.codex.CodexHost;
 import com.equivalentaccess.shared.codex.CodexPanel;
 import com.equivalentaccess.shared.codex.CodexTheme;
@@ -100,10 +100,8 @@ final class CollectionPanel implements CodexPanel {
         if (index.isEmpty()) return false;
         if (Screen.hasAltDown()) {
             PacketDistributor.sendToServer(
-                    new ToggleMarkPayload(
-                            screen.getMenu().containerId,
-                            shown.get(index.getAsInt()).itemId(),
-                            false));
+                    new ToggleFavouritePayload(
+                            screen.getMenu().containerId, shown.get(index.getAsInt()).itemId()));
             return true;
         }
         PacketDistributor.sendToServer(

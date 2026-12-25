@@ -35,10 +35,11 @@ public final class ItemTradeStacks {
                 wears ? stack.getMaxDamage() : 0,
                 altered(stack),
                 contents,
-                stack.has(DataComponents.INTANGIBLE_PROJECTILE));
+                stack.has(DataComponents.INTANGIBLE_PROJECTILE),
+                stack.has(CodexSlice.LOCKED.get()));
     }
 
-    /** True when the stack differs from a new one in more than wear and contents. */
+    /** True when the stack differs from a new one in more than wear, contents and the lock. */
     private static boolean altered(ItemStack stack) {
         return stack.getComponentsPatch().entrySet().stream()
                 .map(Map.Entry::getKey)
@@ -46,6 +47,7 @@ public final class ItemTradeStacks {
                         type != DataComponents.DAMAGE
                                 && type != DataComponents.CONTAINER
                                 && type != DataComponents.BUNDLE_CONTENTS
-                                && type != DataComponents.CHARGED_PROJECTILES);
+                                && type != DataComponents.CHARGED_PROJECTILES
+                                && type != CodexSlice.LOCKED.get());
     }
 }

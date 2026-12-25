@@ -24,6 +24,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Unit;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -116,20 +117,38 @@ final class CodexTrading {
         menu.broadcastChanges();
     }
 
-    /** Flips a favourite or lock mark of an item that exists. */
-    void toggle(ServerPlayer player, String itemId, boolean lock) {
+    /** Flips the favourite mark of an item that exists. */
+    void toggleFavourite(ServerPlayer player, String itemId) {
         boolean exists =
                 Optional.ofNullable(ResourceLocation.tryParse(itemId))
                         .flatMap(BuiltInRegistries.ITEM::getOptional)
                         .isPresent();
         if (!exists) return;
-        Account account = accounts.of(player);
-        if (lock) {
-            account.toggleLock(itemId);
-        } else {
-            account.toggleFavourite(itemId);
-        }
+        accounts.of(player).toggleFavourite(itemId);
         sendMarks(player);
+    }
+
+    /**
+     * Locks or unlocks what is in an inventory slot: an item that does not stack on its own, any
+     * other as every item of its kind.
+     */
+    void toggleLock(ServerPlayer player, CodexMenu menu, int slot) {
+        if (slot < 0 || slot >= CodexConstants.INVENTORY_SLOTS) return;
+        ItemStack stack = menu.getSlot(slot).getItem();
+        if (stack.isEmpty()) return;
+        if (stack.getMaxStackSize() > 1) {
+            accounts.of(player)
+                    .toggleLock(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+            sendMarks(player);
+            return;
+        }
+        if (stack.has(CodexSlice.LOCKED.get())) {
+            stack.remove(CodexSlice.LOCKED.get());
+        } else {
+            stack.set(CodexSlice.LOCKED.get(), Unit.INSTANCE);
+        }
+        menu.getSlot(slot).setChanged();
+        menu.broadcastChanges();
     }
 
     /** Tells the client the player's favourites and locks. */

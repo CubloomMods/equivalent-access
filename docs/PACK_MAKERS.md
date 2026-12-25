@@ -14,7 +14,7 @@ Press the Codex key (default apostrophe).
   - Hover any item to see its prices. The **?** beside the title explains locking.
   - Search by name, or by mod with `@modid`.
   - Alt-click a learned item to make it a favourite.
-  - Alt-click an inventory item to lock that item against selling.
+  - Alt-click an inventory item to lock it against selling. An item that does not stack (tools, armour, shulker boxes) is locked on its own, and the lock travels with it; a stacking item (diamonds) locks every one of its kind. A box holding a locked item cannot be sold.
 - **Estate**: generators.
 - One tab per shop file.
 

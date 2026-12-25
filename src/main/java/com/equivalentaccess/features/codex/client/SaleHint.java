@@ -3,6 +3,7 @@ package com.equivalentaccess.features.codex.client;
 import com.equivalentaccess.features.codex.integration.ItemTradeStacks;
 import com.equivalentaccess.features.trade.domain.Appraiser;
 import com.equivalentaccess.features.trade.domain.SaleQuote;
+import com.equivalentaccess.features.trade.domain.TradeStack;
 import com.equivalentaccess.features.value.domain.PriceList;
 import com.equivalentaccess.shared.platform.CoinLabels;
 import java.util.ArrayList;
@@ -20,7 +21,9 @@ final class SaleHint {
     static List<Component> lines(PriceList prices, Predicate<String> locked, ItemStack stack) {
         Appraiser appraiser = new Appraiser(prices);
         SaleQuote whole = appraiser.appraise(ItemTradeStacks.of(stack));
-        if (locked.test(ItemTradeStacks.of(stack).itemId())
+        TradeStack offered = ItemTradeStacks.of(stack);
+        if (offered.holdsALock()
+                || locked.test(offered.itemId())
                 || whole.learns().stream().anyMatch(locked)) {
             return List.of(
                     Component.translatable("screen.equivalent_access.locked")

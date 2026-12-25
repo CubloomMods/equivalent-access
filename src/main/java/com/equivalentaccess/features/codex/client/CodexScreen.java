@@ -4,9 +4,10 @@ import com.equivalentaccess.core.constants.CodexConstants;
 import com.equivalentaccess.features.account.ClientAccount;
 import com.equivalentaccess.features.codex.integration.ClientCodex;
 import com.equivalentaccess.features.codex.integration.CodexMenu;
+import com.equivalentaccess.features.codex.integration.CodexSlice;
 import com.equivalentaccess.features.codex.integration.ConfirmAnswerPayload;
 import com.equivalentaccess.features.codex.integration.ConfirmSalePayload;
-import com.equivalentaccess.features.codex.integration.ToggleMarkPayload;
+import com.equivalentaccess.features.codex.integration.ToggleLockPayload;
 import com.equivalentaccess.shared.codex.CodexHost;
 import com.equivalentaccess.shared.codex.CodexPanel;
 import com.equivalentaccess.shared.codex.CodexTheme;
@@ -201,22 +202,22 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
             if (slot.index < CodexConstants.INVENTORY_SLOTS
                     && slot.hasItem()
                     && isHovering(slot.x, slot.y, 16, 16, mx, my)) {
-                PacketDistributor.sendToServer(
-                        new ToggleMarkPayload(menu.containerId, itemId(slot.getItem()), true));
+                PacketDistributor.sendToServer(new ToggleLockPayload(menu.containerId, slot.index));
                 return true;
             }
         }
         return false;
     }
 
-    /** Draws a padlock on every inventory stack of a locked item. */
+    /** Draws a padlock on every locked inventory stack. */
     private void padlocks(GuiGraphics g) {
         if (!onCollection()) return;
         g.pose().pushPose();
         g.pose().translate(0, 0, 300); // above slot items, below the carried stack and tooltips
         for (Slot slot : menu.slots) {
             ItemStack stack = slot.getItem();
-            if (!stack.isEmpty() && codex.isLocked(itemId(stack))) {
+            if (!stack.isEmpty()
+                    && (stack.has(CodexSlice.LOCKED.get()) || codex.isLocked(itemId(stack)))) {
                 g.blitSprite(ModIds.id("codex/lock"), leftPos + slot.x + 10, topPos + slot.y, 6, 8);
             }
         }

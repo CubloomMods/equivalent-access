@@ -125,6 +125,17 @@ class SellUseCaseTest {
         }
 
         @Test
+        void executeOfAnItemLockedByItselfChangesNothing() {
+            TradeStack gem = new TradeStack("a:gem", 1, 0, 0, false, List.of(), false, true);
+
+            SellResult result = sold(gem, true);
+
+            assertEquals(Failure.of(Enums.FailureReason.ITEM_LOCKED), result.failure());
+            assertEquals(0, balance);
+            assertTrue(learned.isEmpty());
+        }
+
+        @Test
         void executeOfAnItemWithoutValueChangesNothing() {
             SellResult result = sold(plain("a:rock", 1), true);
 

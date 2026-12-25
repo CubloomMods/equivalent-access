@@ -12,6 +12,7 @@ import java.util.List;
  * @param altered enchanted, renamed or otherwise different from a new item
  * @param contents what each one holds; copies the game made are left out
  * @param conjured a copy the game made without using an item, such as the extra arrows of multishot
+ * @param locked this very item is locked against selling
  */
 public record TradeStack(
         String itemId,
@@ -20,13 +21,14 @@ public record TradeStack(
         int maxDurability,
         boolean altered,
         List<TradeStack> contents,
-        boolean conjured) {
+        boolean conjured,
+        boolean locked) {
     /** Keeps its own copy of the contents, without what is conjured: nobody paid for it. */
     public TradeStack {
         contents = contents.stream().filter(inside -> !inside.conjured()).toList();
     }
 
-    /** A stack of items that were really used to make it. */
+    /** A stack of unlocked items that were really used to make it. */
     public TradeStack(
             String itemId,
             int count,
@@ -34,7 +36,12 @@ public record TradeStack(
             int maxDurability,
             boolean altered,
             List<TradeStack> contents) {
-        this(itemId, count, remaining, maxDurability, altered, contents, false);
+        this(itemId, count, remaining, maxDurability, altered, contents, false, false);
+    }
+
+    /** True when this item, or anything it holds, is locked: selling the holder would sell it. */
+    public boolean holdsALock() {
+        return locked || contents.stream().anyMatch(TradeStack::holdsALock);
     }
 
     /** True when selling loses something that buying back does not give. */

@@ -14,21 +14,45 @@ import com.equivalentaccess.shared.platform.GameThread;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Unit;
 import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
+import net.neoforged.neoforge.event.level.BlockDropsEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /** The Codex: its menu, the messages of trading, and on a client its key and window. */
 public final class CodexSlice implements FeatureSlice {
     private static final DeferredRegister<MenuType<?>> MENUS =
             DeferredRegister.create(Registries.MENU, ModConstants.MOD_ID);
+
+    private static final DeferredRegister.DataComponents COMPONENTS =
+            DeferredRegister.createDataComponents(
+                    Registries.DATA_COMPONENT_TYPE, ModConstants.MOD_ID);
+
+    /**
+     * On an item that does not stack: this very one is not to be sold. Items that stack are locked
+     * by id in the player's account instead.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Unit>> LOCKED =
+            COMPONENTS.registerComponentType(
+                    "locked",
+                    b ->
+                            b.persistent(Unit.CODEC)
+                                    .networkSynchronized(StreamCodec.unit(Unit.INSTANCE)));
 
     static final Supplier<MenuType<CodexMenu>> MENU =
             MENUS.register(
@@ -61,6 +85,8 @@ public final class CodexSlice implements FeatureSlice {
     @Override
     public void registerCommon(IEventBus modBus) {
         MENUS.register(modBus);
+        COMPONENTS.register(modBus);
+        NeoForge.EVENT_BUS.addListener(BlockDropsEvent.class, CodexSlice::keepLock);
         modBus.addListener(RegisterPayloadHandlersEvent.class, this::registerMessages);
     }
 
@@ -109,8 +135,8 @@ public final class CodexSlice implements FeatureSlice {
                                                                 p.question(),
                                                                 p.sell()))));
         registrar.playToServer(
-                ToggleMarkPayload.TYPE,
-                ToggleMarkPayload.CODEC,
+                ToggleFavouritePayload.TYPE,
+                ToggleFavouritePayload.CODEC,
                 (p, ctx) ->
                         GameThread.run(
                                 ctx,
@@ -119,8 +145,21 @@ public final class CodexSlice implements FeatureSlice {
                                                 ctx.player(),
                                                 p.containerId(),
                                                 (player, menu) ->
-                                                        trading.toggle(
-                                                                player, p.itemId(), p.lock()))));
+                                                        trading.toggleFavourite(
+                                                                player, p.itemId()))));
+        registrar.playToServer(
+                ToggleLockPayload.TYPE,
+                ToggleLockPayload.CODEC,
+                (p, ctx) ->
+                        GameThread.run(
+                                ctx,
+                                () ->
+                                        inMenu(
+                                                ctx.player(),
+                                                p.containerId(),
+                                                (player, menu) ->
+                                                        trading.toggleLock(
+                                                                player, menu, p.slot()))));
         registrar.playToClient(
                 MarksPayload.TYPE,
                 MarksPayload.CODEC,
@@ -156,6 +195,20 @@ public final class CodexSlice implements FeatureSlice {
                 && menu.stillValid(sp)) {
             work.accept(sp, menu);
         }
+    }
+
+    /**
+     * A placed block remembers the lock of its item, but the game's loot tables do not copy it back
+     * onto the drop, so a locked shulker box would come back unlocked.
+     */
+    private static void keepLock(BlockDropsEvent event) {
+        BlockEntity placed = event.getBlockEntity();
+        if (placed == null || !placed.components().has(LOCKED.get())) return;
+        Item own = event.getState().getBlock().asItem();
+        event.getDrops().stream()
+                .map(ItemEntity::getItem)
+                .filter(drop -> drop.is(own))
+                .forEach(drop -> drop.set(LOCKED.get(), Unit.INSTANCE));
     }
 
     private void open(Player player) {
