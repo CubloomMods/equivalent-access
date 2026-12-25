@@ -59,5 +59,11 @@ public final class CodexConstants {
     /** Top edge of the sell slot. */
     public static final int SELL_Y = 160;
 
+    /** Top of the line that says why a trade failed, inside the window. */
+    public static final int NOTICE_Y = 126;
+
+    /** Client ticks that line stays. */
+    public static final int NOTICE_TICKS = 80;
+
     private CodexConstants() {}
 }

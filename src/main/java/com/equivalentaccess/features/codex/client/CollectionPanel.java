@@ -124,18 +124,15 @@ final class CollectionPanel implements CodexPanel {
         int balanceX = ox + host.width() - 10 - host.font().width(balance);
         g.drawString(host.font(), balance, balanceX, oy + 8, theme.balance(), false);
         grid(host, g, mx, my);
-        if (shown.isEmpty()) {
-            g.drawString(
-                    host.font(),
-                    Component.translatable(
-                            codex.catalog().isEmpty()
-                                    ? "screen.equivalent_access.collection_empty"
-                                    : "screen.equivalent_access.no_match"),
-                    ox + CodexConstants.GRID_X + 4,
-                    oy + CodexConstants.GRID_Y + 6,
-                    theme.muted(),
-                    false);
-        }
+        if (shown.isEmpty()) emptyMessage(host, g);
+        codex.notice()
+                .ifPresent(notice ->
+                        g.drawCenteredString(
+                                host.font(),
+                                notice,
+                                ox + host.width() / 2,
+                                oy + CodexConstants.NOTICE_Y,
+                                theme.bad()));
         g.drawString(
                 host.font(),
                 Component.translatable("screen.equivalent_access.sell"),
@@ -157,6 +154,23 @@ final class CollectionPanel implements CodexPanel {
         if (hovered.isPresent() && screen.getMenu().getCarried().isEmpty()) {
             price(host, g, shown.get(hovered.getAsInt()), mx, my);
         }
+    }
+
+    /** Says why the grid is empty, on its own strip so that the cells do not cross the words. */
+    private void emptyMessage(CodexHost host, GuiGraphics g) {
+        int x = host.left() + CodexConstants.GRID_X + 20;
+        int y = host.top() + CodexConstants.GRID_Y + 30;
+        int width = CodexConstants.GRID_COLUMNS * CodexConstants.CELL - 40;
+        g.blitSprite(ModIds.id("codex/panel"), x, y, width, 22);
+        g.drawCenteredString(
+                host.font(),
+                Component.translatable(
+                        codex.catalog().isEmpty()
+                                ? "screen.equivalent_access.collection_empty"
+                                : "screen.equivalent_access.no_match"),
+                x + width / 2,
+                y + 7,
+                host.theme().muted());
     }
 
     private void grid(CodexHost host, GuiGraphics g, int mx, int my) {

@@ -156,6 +156,7 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
     @Override
     protected void containerTick() {
         super.containerTick();
+        codex.tick();
         panel(currentTab).tick();
     }
 
@@ -264,6 +265,6 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
     @Override
     public void removed() {
         super.removed();
-        codex.answered();
+        codex.closed();
     }
 }

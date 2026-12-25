@@ -113,6 +113,10 @@ public final class CodexSlice implements FeatureSlice {
                 CatalogPayload.CODEC,
                 (p, ctx) -> GameThread.run(ctx, () -> client.setCatalog(p.entries())));
         registrar.playToClient(
+                NoticePayload.TYPE,
+                NoticePayload.CODEC,
+                (p, ctx) -> GameThread.run(ctx, () -> client.notify(p.message())));
+        registrar.playToClient(
                 ConfirmSalePayload.TYPE,
                 ConfirmSalePayload.CODEC,
                 (p, ctx) -> GameThread.run(ctx, () -> client.ask(p)));

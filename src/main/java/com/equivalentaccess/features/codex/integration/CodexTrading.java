@@ -19,7 +19,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -176,6 +175,6 @@ final class CodexTrading {
                     .flatMap(BuiltInRegistries.ITEM::getOptional)
                     .ifPresent(item -> message.append(item.getDescription()));
         }
-        player.displayClientMessage(message.withStyle(ChatFormatting.RED), true);
+        PacketDistributor.sendToPlayer(player, new NoticePayload(message));
     }
 }
