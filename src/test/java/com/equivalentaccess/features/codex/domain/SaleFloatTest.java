@@ -49,13 +49,11 @@ class SaleFloatTest {
     @DisplayName("Method tick() behaves correctly")
     class Tick {
         @Test
-        void tickRisesThenEndsTheFloat() {
+        void tickEndsTheAmountAfterTwoSeconds() {
             shown.add(5);
-            assertEquals(0, shown.rise());
-            ticks(10);
-            assertEquals(5, shown.rise());
+            ticks(39);
             assertTrue(shown.showing());
-            ticks(30);
+            ticks(1);
             assertFalse(shown.showing());
         }
     }

@@ -11,7 +11,7 @@ Press the Codex key (default apostrophe).
   - Click buys one onto the cursor, and shift-click buys a full stack. Items you cannot afford are greyed.
   - Shift-click an inventory item, or put it on the sell slot, to sell it. Right-click on the sell slot sells one.
   - Selling one item learns it.
-  - Hover any item to see its prices.
+  - Hover any item to see its prices. The **?** beside the title lists the shortcuts.
   - Search by name, or by mod with `@modid`.
   - Alt-click a learned item to make it a favourite.
   - Alt-click an inventory item to lock that item against selling.
@@ -111,7 +111,7 @@ A resource pack replaces any of these, with no change to the mod:
 
 | File under `assets/` | What it is |
 |---|---|
-| `equivalent_access/textures/gui/sprites/codex/*.png` | Window, slots, sell slot, tabs, scrollbar, star, padlock and sparkle |
+| `equivalent_access/textures/gui/sprites/codex/*.png` | Window, slots, sell slot, search box, tabs, scrollbar, star, padlock and sparkle |
 | `equivalent_access/codex_theme.json` | Text and line colours, as `#RRGGBB` or `#AARRGGBB` |
 | `equivalent_access/textures/font/coins.png` | The gold, silver and copper coin icons, 8x8 each |
 | `equivalent_access/textures/item/*.png` | Item icons |

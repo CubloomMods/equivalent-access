@@ -3,10 +3,7 @@ package com.equivalentaccess.features.codex.domain;
 import com.equivalentaccess.core.constants.CodexConstants;
 import com.equivalentaccess.shared.money.Pricing;
 
-/**
- * The amount that floats by the balance after a sale. Sales made while it still shows add up into
- * one amount.
- */
+/** The amount shown after a sale. Sales made while it still shows add up into one amount. */
 public final class SaleFloat {
     private long amount;
     private int ticksLeft;
@@ -33,12 +30,6 @@ public final class SaleFloat {
     /** The amount to draw. */
     public long amount() {
         return amount;
-    }
-
-    /** How many pixels it has risen so far. */
-    public int rise() {
-        int age = CodexConstants.FLOAT_TICKS - ticksLeft;
-        return Math.min(CodexConstants.FLOAT_RISE, age / 2);
     }
 
     /** A number that grows with every sale, so that each can be heard once. */

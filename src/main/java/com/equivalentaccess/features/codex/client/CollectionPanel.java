@@ -41,22 +41,19 @@ final class CollectionPanel implements CodexPanel {
     /** Adds the search box. */
     @Override
     public void init(CodexHost host) {
-        // no border of its own: the window draws the parchment behind it
+        // the window draws the parchment behind it
         EditBox search =
                 host.add(
-                        new EditBox(
+                        new SearchBox(
                                 host.font(),
                                 host.left() + CodexConstants.GRID_X + 4,
                                 host.top() + CodexConstants.SEARCH_Y + 3,
                                 CodexConstants.SEARCH_WIDTH - 8,
                                 CodexConstants.SEARCH_HEIGHT - 4,
-                                Component.translatable("screen.equivalent_access.search")));
-        search.setBordered(false);
-        search.setTextColor(host.theme().selectedTabText());
+                                Component.translatable("screen.equivalent_access.search"),
+                                host.theme().selectedTabText(),
+                                host.theme().disabled()));
         search.setValue(query);
-        search.setHint(
-                Component.translatable("screen.equivalent_access.search")
-                        .withStyle(style -> style.withColor(host.theme().disabled() & 0xFFFFFF)));
         search.setResponder(text -> {
             query = text;
             firstRow = 0;
@@ -199,14 +196,22 @@ final class CollectionPanel implements CodexPanel {
         int ox = host.left();
         int oy = host.top();
         int right = ox + host.width() - CodexConstants.GRID_X;
-        g.drawString(
-                host.font(), screen.getTitle(), ox + CodexConstants.GRID_X, oy + 6, theme.title());
-        boolean help = helpMark(host, g, mx, my);
+        boolean help = false;
+        if (codex.sale().showing()) {
+            soldAmount(host, g, ox + CodexConstants.GRID_X, oy + 6);
+        } else {
+            g.drawString(
+                    host.font(),
+                    screen.getTitle(),
+                    ox + CodexConstants.GRID_X,
+                    oy + 6,
+                    theme.title());
+            help = helpMark(host, g, mx, my);
+        }
         Component balance = CoinLabels.component(host.balance());
         g.drawString(
                 host.font(), balance, right - host.font().width(balance), oy + 6, theme.balance());
         grid(host, g, mx, my);
-        saleFloat(host, g, right, oy);
         scrollbar(host, g);
         if (shown.isEmpty()) emptyMessage(host, g);
         codex.notice().ifPresent(notice -> notice(host, g, notice));
@@ -226,18 +231,11 @@ final class CollectionPanel implements CodexPanel {
         g.fill(left + 1, top + 1, right - 1, bottom - 1, fill);
     }
 
-    /** The amount of the last sales, rising under the balance. */
-    private void saleFloat(CodexHost host, GuiGraphics g, int right, int top) {
-        if (!codex.sale().showing()) return;
+    /** What the last sales paid, where the title otherwise is. */
+    private void soldAmount(CodexHost host, GuiGraphics g, int x, int y) {
         Component amount =
                 Component.literal("+").append(CoinLabels.component(codex.sale().amount()));
-        g.pose().pushPose();
-        g.pose().translate(0, 0, 300);
-        int left = right - host.font().width(amount);
-        int y = top + 24 - codex.sale().rise();
-        strip(g, left - 3, y - 2, right + 2, y + 10, host.theme().selection(), host.theme().good());
-        g.drawString(host.font(), amount, left, y, host.theme().good());
-        g.pose().popPose();
+        g.drawString(host.font(), amount, x, y, host.theme().good());
     }
 
     /** Draws the question mark beside the title and says whether the mouse is on it. */
