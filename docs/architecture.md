@@ -15,9 +15,9 @@ com/equivalentaccess/
 
 | Feature | Owns |
 | --- | --- |
-| `account` | Each player's balance and learned items |
+| `account` | Each player's balance, learned items, favourites and locked item kinds |
 | `chat` | The client-side chat filter |
-| `codex` | The Codex menu, window, collection page and key |
+| `codex` | The Codex menu, window, collection page, key and the lock on a single item |
 | `condition` | Requirements on statistics and saved player data |
 | `income` | Generators, passive income, deeds and the Estate tab |
 | `knowledge` | Knowledge sets, scrolls and the learn command |
@@ -62,6 +62,8 @@ item or message  ->  use case  ->  domain interfaces  <-  game adapters and repo
 | features with a tab | `codex` | `HubTabs` and `CodexHost` in `shared/codex` |
 | `codex` | `trade`, `value`, `account` | `SellUseCase`, `BuyUseCase`, `PriceList`, `Accounts` |
 | `income`, `locator`, `shop`, `voucher`, `knowledge` | `account` | `Accounts` |
+| `trade` | `value`, `account` | `PriceList` and `Account` |
+| `knowledge` | `value` | `PriceList` |
 
 ## Config files
 
@@ -74,6 +76,7 @@ The key sends `OpenCodexPayload`, and the server opens `CodexMenu`: the player's
 - The sell slot never holds an item. A click on it, or a shift-click in the inventory, offers the stack where it is.
 - The client sends what it wants to buy, never a price. The server sends the catalog of learned items with their prices.
 - A sale that loses something is answered with a numbered question, and the answer must carry the same number.
+- A lock on an item that does not stack is a data component on that item; the client sends only the slot. A lock on a stacking item is its id in the player's account.
 
 The other tabs are panels that features add through `HubTabs`. They hide the menu's slots.
 

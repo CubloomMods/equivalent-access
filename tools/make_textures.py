@@ -40,6 +40,6 @@ TIER = {'bronze': ('#B87333', '#8A5522', '#E8D0A8'), 'silver': ('#C8D0D8', '#889
         'gold': ('#E8C060', '#B88830', '#F4E4A8'), 'platinum': ('#8AD8D0', '#4A9890', '#D8F4F0'), 'diamond': ('#5CC8E8', '#2A88B0', '#D0F0FF')}
 for t, (edge, dark, paper) in TIER.items():
     tp = dict(pal, G=H(edge), o=H(dark), p=H(paper), q=H(edge))
-    draw(voucher, tp).save(os.path.join(out, 'emc_voucher_%s.png' % t))
+    draw(voucher, tp).save(os.path.join(out, 'coin_voucher_%s.png' % t))
 draw(scroll, pal).save(os.path.join(out, 'knowledge_scroll.png'))
 print('textures written')

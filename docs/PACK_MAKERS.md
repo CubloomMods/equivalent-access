@@ -24,6 +24,8 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 ## Selling rules
 - A price is the item's value times the buy or sell percentage, rounded **up** to a whole copper for each item.
 - A damaged item pays by the durability left.
+- A loaded crossbow pays for the arrows it used; the two extra arrows of multishot pay nothing.
+- A locked item, or a container holding one, is not sold. A locked shulker box keeps its lock when placed and broken.
 - A filled container pays for itself and its contents and teaches both. It cannot be sold while anything inside has no value.
 - Filled, damaged, enchanted and renamed items are sold only after a confirmation. Buying back gives a plain new item.
 

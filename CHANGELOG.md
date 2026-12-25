@@ -9,7 +9,9 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - A Codex of our own: sell an item to learn it, then buy it back with coins.
 - `values.json` for item values and `economy.json` for the buy and sell percentages.
 - Gold, silver and copper coins with icons.
-- Favourite items, items locked against selling, search by mod and prices on hover.
+- Favourite items, search by mod and prices on hover.
+- Locks against selling: an item that does not stack is locked on its own (the `locked` component), a stacking item by its kind.
+- A confirmation before selling a filled, damaged, enchanted or renamed item.
 - Coin and page-turn sounds, with a client setting.
 - A fantasy library look that a resource pack can replace.
 
