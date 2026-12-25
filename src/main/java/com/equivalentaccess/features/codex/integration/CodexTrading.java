@@ -52,7 +52,7 @@ final class CodexTrading {
         TradeStack offered =
                 ItemTradeStacks.of(stack.copyWithCount(count), player.registryAccess());
         Account account = accounts.of(player);
-        boolean taught = account.knows(offered.itemId());
+        boolean taught = account.knows(SoldAs.itemId(offered.itemId()));
         SellResult result = sell.execute(new SellParams(offered, confirmed, account));
         if (result.failure().isEmpty()) {
             stack.shrink(count);

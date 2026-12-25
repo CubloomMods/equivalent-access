@@ -7,6 +7,7 @@ import com.equivalentaccess.features.trade.domain.Appraiser;
 import com.equivalentaccess.features.trade.domain.SaleQuote;
 import com.equivalentaccess.features.trade.domain.TradeStack;
 import com.equivalentaccess.features.value.domain.PriceList;
+import com.equivalentaccess.features.value.domain.SoldAs;
 import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.ChatFormatting;
@@ -52,7 +53,7 @@ final class SaleHint {
         return PriceLines.of(
                 PriceHint.held(
                         whole.total(),
-                        prices.buyPrice(offered.itemId()),
+                        prices.buyPrice(SoldAs.itemId(offered.itemId())),
                         one.total(),
                         stack.getCount(),
                         shift));

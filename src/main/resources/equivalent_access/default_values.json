@@ -658,42 +658,6 @@
    ]
   },
   {
-   "result": "minecraft:potion",
-   "count": 1,
-   "ingredients": [
-    [
-     "minecraft:glass_bottle"
-    ]
-   ]
-  },
-  {
-   "result": "minecraft:splash_potion",
-   "count": 1,
-   "ingredients": [
-    [
-     "minecraft:glass_bottle"
-    ]
-   ]
-  },
-  {
-   "result": "minecraft:lingering_potion",
-   "count": 1,
-   "ingredients": [
-    [
-     "minecraft:glass_bottle"
-    ]
-   ]
-  },
-  {
-   "result": "minecraft:enchanted_book",
-   "count": 1,
-   "ingredients": [
-    [
-     "minecraft:book"
-    ]
-   ]
-  },
-  {
    "result": "minecraft:written_book",
    "count": 1,
    "ingredients": [
@@ -708,15 +672,6 @@
    "ingredients": [
     [
      "minecraft:map"
-    ]
-   ]
-  },
-  {
-   "result": "minecraft:tipped_arrow",
-   "count": 1,
-   "ingredients": [
-    [
-     "minecraft:arrow"
     ]
    ]
   },

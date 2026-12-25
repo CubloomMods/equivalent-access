@@ -1,11 +1,13 @@
 package com.equivalentaccess.features.value.domain;
 
+import com.equivalentaccess.core.constants.TradeConstants;
 import com.equivalentaccess.shared.money.Copper;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 
@@ -61,6 +63,15 @@ public final class ItemValues implements ValueRepository {
         });
         List<Recipe> recipes = new ArrayList<>(shipped.recipes());
         recipes.addAll(game.recipes());
-        return ValueSolver.solve(fixed, removed, recipes, game::leftBehind);
+        Map<String, Copper> solved =
+                new HashMap<>(ValueSolver.solve(fixed, removed, recipes, game::leftBehind));
+        // a variant is worth what its base is, unless the pack has its own word on it
+        TradeConstants.TRADED_AS.forEach((variant, base) -> {
+            if (fixed.containsKey(variant) || removed.contains(variant)) return;
+            Optional.ofNullable(solved.get(base))
+                    .ifPresentOrElse(
+                            value -> solved.put(variant, value), () -> solved.remove(variant));
+        });
+        return Map.copyOf(solved);
     }
 }

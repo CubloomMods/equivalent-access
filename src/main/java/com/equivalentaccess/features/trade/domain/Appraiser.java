@@ -2,6 +2,7 @@ package com.equivalentaccess.features.trade.domain;
 
 import com.equivalentaccess.core.constants.TradeConstants;
 import com.equivalentaccess.features.value.domain.PriceList;
+import com.equivalentaccess.features.value.domain.SoldAs;
 import com.equivalentaccess.shared.money.Copper;
 import java.util.LinkedHashSet;
 import java.util.Set;
@@ -33,7 +34,7 @@ public final class Appraiser {
             untradable.add(stack.itemId());
             return Copper.ZERO;
         }
-        learns.add(stack.itemId());
+        learns.add(SoldAs.itemId(stack.itemId()));
         Copper one = prices.sellValue(stack.itemId(), stack.remaining(), stack.maxDurability());
         for (TradeStack inside : stack.contents()) {
             one = one.plus(add(inside, depth + 1, learns, untradable));

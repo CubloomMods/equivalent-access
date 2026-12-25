@@ -64,5 +64,19 @@ class AppraiserTest {
 
             assertEquals(2, thirds.appraise(stack("a:box", 1, bit, bit, bit)).total());
         }
+
+        @Test
+        void appraiseOfAVariantPaysItsOwnValueAndTeachesItsBase() {
+            Appraiser books =
+                    new Appraiser(
+                            new PriceList(
+                                    () -> Map.of("minecraft:enchanted_book", Copper.of(20)),
+                                    () -> new EconomySettings(100, 100)));
+
+            SaleQuote quote = books.appraise(stack("minecraft:enchanted_book", 1));
+
+            assertEquals(20, quote.total());
+            assertEquals(Set.of("minecraft:book"), quote.learns());
+        }
     }
 }

@@ -122,6 +122,35 @@ class ItemValuesTest {
         }
 
         @Test
+        void allGivesAVariantItsBasesValue() {
+            changes = new ValueOverrides(Map.of("minecraft:book", 12L), Map.of());
+
+            assertEquals(Copper.of(12), values.all().get("minecraft:enchanted_book"));
+        }
+
+        @Test
+        void allLetsAVariantBeRemovedOrPricedWithoutItsBase() {
+            changes =
+                    new ValueOverrides(
+                            Map.of(
+                                    "minecraft:book", 12L,
+                                    "minecraft:enchanted_book", 0L,
+                                    "minecraft:arrow", 14L,
+                                    "minecraft:tipped_arrow", 20L),
+                            Map.of());
+
+            assertFalse(values.all().containsKey("minecraft:enchanted_book"));
+            assertEquals(Copper.of(12), values.all().get("minecraft:book"));
+            assertEquals(Copper.of(20), values.all().get("minecraft:tipped_arrow"));
+            assertEquals(Copper.of(14), values.all().get("minecraft:arrow"));
+        }
+
+        @Test
+        void allLeavesAVariantOfAnUnvaluedBaseUnvalued() {
+            assertFalse(values.all().containsKey("minecraft:potion"));
+        }
+
+        @Test
         void allIsKeptUntilChangesOrTheGameDo() {
             Map<String, Copper> first = values.all();
             assertSame(first, values.all());
