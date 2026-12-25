@@ -93,24 +93,18 @@ class CatalogViewTest {
     }
 
     @Nested
-    @DisplayName("Method shownRows() behaves correctly")
-    class ShownRows {
-        @Test
-        void shownRowsFollowTheEntries() {
-            assertEquals(0, CatalogView.shownRows(0, 9, 5));
-            assertEquals(1, CatalogView.shownRows(9, 9, 5));
-            assertEquals(2, CatalogView.shownRows(10, 9, 5));
-            assertEquals(5, CatalogView.shownRows(500, 9, 5));
-        }
-    }
-
-    @Nested
     @DisplayName("Method clampRow() behaves correctly")
     class ClampRow {
         @Test
         void clampRowStopsAtTheLastRowsThatFill() {
             assertEquals(2, CatalogView.clampRow(9, 30, 5, 4));
             assertEquals(0, CatalogView.clampRow(-1, 30, 5, 4));
+        }
+
+        @Test
+        void clampRowScrollsOnlyOnceASixthRowIsNeeded() {
+            assertEquals(0, CatalogView.clampRow(1, 45, 9, 5));
+            assertEquals(1, CatalogView.clampRow(1, 46, 9, 5));
         }
 
         @Test

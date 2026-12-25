@@ -276,11 +276,8 @@ final class CollectionPanel implements CodexPanel {
                 CodexConstants.GRID_COLUMNS * CodexConstants.CELL,
                 trackHeight());
         int first = firstRow * CodexConstants.GRID_COLUMNS;
-        int rows =
-                CatalogView.shownRows(
-                        shown.size(), CodexConstants.GRID_COLUMNS, CodexConstants.GRID_ROWS);
         OptionalInt hovered = entryAt(mx, my);
-        for (int i = 0; i < rows * CodexConstants.GRID_COLUMNS; i++) {
+        for (int i = 0; i < CodexConstants.GRID_ROWS * CodexConstants.GRID_COLUMNS; i++) {
             int x = x0 + i % CodexConstants.GRID_COLUMNS * CodexConstants.CELL;
             int y = y0 + i / CodexConstants.GRID_COLUMNS * CodexConstants.CELL;
             g.blitSprite(ModIds.id("codex/cell"), x, y, CodexConstants.CELL, CodexConstants.CELL);

@@ -41,8 +41,7 @@ public final class CatalogView {
         return entries.stream()
                 .sorted(
                         favouritesFirst
-                                .thenComparing(
-                                        Comparator.<T>comparingLong(price::applyAsLong).reversed())
+                                .thenComparing(Comparator.<T>comparingLong(price).reversed())
                                 .thenComparing(name))
                 .toList();
     }
@@ -50,11 +49,6 @@ public final class CatalogView {
     /** How many of an item at {@code price} the balance pays for. */
     public static long affordable(long balance, long price) {
         return price <= 0 ? 0 : Math.max(0, balance) / price;
-    }
-
-    /** The rows to draw: as many as the entries fill, never more than the grid shows. */
-    public static int shownRows(int entries, int columns, int rows) {
-        return Math.min(rows, (entries + columns - 1) / columns);
     }
 
     /** The first row kept inside what can be scrolled to. */
