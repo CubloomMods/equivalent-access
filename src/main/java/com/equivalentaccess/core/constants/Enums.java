@@ -52,6 +52,16 @@ public final class Enums {
         HOLDS
     }
 
+    /** A line a price tooltip can show. */
+    public enum PriceLine {
+        /** What selling all that is pointed at pays. */
+        SELLS_FOR,
+        /** What buying one costs. */
+        BUY,
+        /** What selling one of them pays. */
+        EACH
+    }
+
     /** What a shop row is telling the player. */
     public enum RowTone {
         /** It can be bought. */

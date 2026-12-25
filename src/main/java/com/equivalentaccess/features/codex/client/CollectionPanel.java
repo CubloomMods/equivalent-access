@@ -2,6 +2,7 @@ package com.equivalentaccess.features.codex.client;
 
 import com.equivalentaccess.core.constants.CodexConstants;
 import com.equivalentaccess.features.codex.domain.CatalogView;
+import com.equivalentaccess.features.codex.domain.PriceHint;
 import com.equivalentaccess.features.codex.domain.Scrollbar;
 import com.equivalentaccess.features.codex.integration.BuyPayload;
 import com.equivalentaccess.features.codex.integration.CatalogEntry;
@@ -13,6 +14,7 @@ import com.equivalentaccess.shared.codex.CodexTheme;
 import com.equivalentaccess.shared.codex.Icons;
 import com.equivalentaccess.shared.platform.CoinLabels;
 import com.equivalentaccess.shared.platform.ModIds;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalInt;
 import net.minecraft.client.gui.GuiGraphics;
@@ -343,20 +345,10 @@ final class CollectionPanel implements CodexPanel {
     }
 
     private void price(CodexHost host, GuiGraphics g, CatalogEntry entry, int mx, int my) {
-        g.renderComponentTooltip(
-                host.font(),
-                List.of(
-                        Component.literal(name(entry.itemId())),
-                        Component.translatable(
-                                "screen.equivalent_access.buy_price",
-                                CoinLabels.component(entry.buy())),
-                        Component.translatable(
-                                "screen.equivalent_access.sell_price",
-                                CoinLabels.component(entry.sell())),
-                        Component.translatable(
-                                "screen.equivalent_access.can_buy",
-                                CatalogView.affordable(host.balance(), entry.buy()))),
-                mx,
-                my);
+        List<Component> lines = new ArrayList<>();
+        lines.add(Component.literal(name(entry.itemId())));
+        lines.addAll(
+                PriceLines.of(PriceHint.offered(entry.buy(), entry.sell(), Screen.hasShiftDown())));
+        g.renderComponentTooltip(host.font(), lines, mx, my);
     }
 }

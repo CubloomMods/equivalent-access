@@ -62,6 +62,7 @@ public final class CodexSlice implements FeatureSlice {
                                     new CodexMenu(id, inventory, Optional.empty())));
 
     private final CodexTrading trading;
+    private final ValueSync values;
     private final ClientCodex client = new ClientCodex();
     private final ClientAccount account;
     private final CodexThemes themes;
@@ -71,6 +72,7 @@ public final class CodexSlice implements FeatureSlice {
             Accounts accounts, PriceList prices, ClientAccount account, CodexThemes themes) {
         this.account = account;
         this.themes = themes;
+        this.values = new ValueSync(prices);
         this.trading =
                 new CodexTrading(accounts, prices, new SellUseCase(prices), new BuyUseCase(prices));
     }
@@ -85,6 +87,7 @@ public final class CodexSlice implements FeatureSlice {
     @Override
     public void registerCommon(IEventBus modBus) {
         MENUS.register(modBus);
+        values.register();
         COMPONENTS.register(modBus);
         NeoForge.EVENT_BUS.addListener(BlockDropsEvent.class, CodexSlice::keepLock);
         modBus.addListener(RegisterPayloadHandlersEvent.class, this::registerMessages);
@@ -217,7 +220,6 @@ public final class CodexSlice implements FeatureSlice {
                 new SimpleMenuProvider(
                         (id, inventory, p) -> new CodexMenu(id, inventory, Optional.of(trading)),
                         Component.translatable("container.equivalent_access.codex")));
-        trading.sendValues(sp);
         trading.sendMarks(sp);
         trading.sendCatalog(sp);
     }

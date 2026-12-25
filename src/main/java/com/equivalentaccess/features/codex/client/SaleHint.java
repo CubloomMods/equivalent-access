@@ -1,13 +1,12 @@
 package com.equivalentaccess.features.codex.client;
 
 import com.equivalentaccess.core.constants.Enums;
+import com.equivalentaccess.features.codex.domain.PriceHint;
 import com.equivalentaccess.features.codex.integration.ItemTradeStacks;
 import com.equivalentaccess.features.trade.domain.Appraiser;
 import com.equivalentaccess.features.trade.domain.SaleQuote;
 import com.equivalentaccess.features.trade.domain.TradeStack;
 import com.equivalentaccess.features.value.domain.PriceList;
-import com.equivalentaccess.shared.platform.CoinLabels;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.ChatFormatting;
@@ -15,53 +14,51 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
-/** The lines a hovered inventory item gets about selling it. */
+/** The lines a hovered item gets about its price, or about why it cannot be sold. */
 final class SaleHint {
     private SaleHint() {}
 
-    /** What one and the whole stack would pay, or why it cannot be sold. */
+    /**
+     * What the stack sells for, and with shift more. Why it cannot be sold is said only inside the
+     * Codex; elsewhere such an item gets no line.
+     */
     static List<Component> lines(
             PriceList prices,
             Predicate<String> locked,
             ItemStack stack,
-            HolderLookup.Provider registries) {
+            HolderLookup.Provider registries,
+            boolean inCodex,
+            boolean shift) {
         Appraiser appraiser = new Appraiser(prices);
-        SaleQuote whole = appraiser.appraise(ItemTradeStacks.of(stack, registries));
         TradeStack offered = ItemTradeStacks.of(stack, registries);
+        SaleQuote whole = appraiser.appraise(offered);
         if (offered.worstHolding() == Enums.Holding.HOLDS) {
-            return List.of(
-                    Component.translatable("screen.equivalent_access.holds_items")
-                            .withStyle(ChatFormatting.RED));
+            return why(inCodex, "screen.equivalent_access.holds_items", ChatFormatting.RED);
         }
-        if (offered.holdsALock()
-                || locked.test(offered.itemId())
-                || whole.learns().stream().anyMatch(locked)) {
-            return List.of(
-                    Component.translatable("screen.equivalent_access.locked")
-                            .withStyle(ChatFormatting.GOLD));
+        if (inCodex
+                && (offered.holdsALock()
+                        || locked.test(offered.itemId())
+                        || whole.learns().stream().anyMatch(locked))) {
+            return why(inCodex, "screen.equivalent_access.locked", ChatFormatting.GOLD);
         }
-        SaleQuote one = appraiser.appraise(ItemTradeStacks.of(stack.copyWithCount(1), registries));
-        List<Component> lines = new ArrayList<>();
-        if (!one.untradable().isEmpty()) {
-            String why =
-                    prices.hasValue(ItemTradeStacks.of(stack, registries).itemId())
+        if (!whole.untradable().isEmpty()) {
+            String key =
+                    prices.hasValue(offered.itemId())
                             ? "screen.equivalent_access.holds_unsellable"
                             : "screen.equivalent_access.unsellable";
-            lines.add(Component.translatable(why).withStyle(ChatFormatting.RED));
-            return lines;
+            return why(inCodex, key, ChatFormatting.RED);
         }
-        lines.add(
-                Component.translatable(
-                                "screen.equivalent_access.sell_one",
-                                CoinLabels.component(one.total()))
-                        .withStyle(ChatFormatting.GRAY));
-        if (stack.getCount() > 1) {
-            lines.add(
-                    Component.translatable(
-                                    "screen.equivalent_access.sell_all",
-                                    CoinLabels.component(whole.total()))
-                            .withStyle(ChatFormatting.GRAY));
-        }
-        return lines;
+        SaleQuote one = appraiser.appraise(ItemTradeStacks.of(stack.copyWithCount(1), registries));
+        return PriceLines.of(
+                PriceHint.held(
+                        whole.total(),
+                        prices.buyPrice(offered.itemId()),
+                        one.total(),
+                        stack.getCount(),
+                        shift));
+    }
+
+    private static List<Component> why(boolean inCodex, String key, ChatFormatting colour) {
+        return inCodex ? List.of(Component.translatable(key).withStyle(colour)) : List.of();
     }
 }

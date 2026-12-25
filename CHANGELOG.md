@@ -10,7 +10,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - Values for every obtainable vanilla item, crafted items priced from their recipes.
 - `values.json` changes item values, and `economy.json` the buy and sell percentages.
 - Gold, silver and copper coins with icons.
-- Favourite items, search by mod and prices on hover.
+- Favourite items, search by mod and price tooltips on every item.
 - Locks against selling: one single item when it does not stack, otherwise every one of its kind.
 - Commands to set, reset or remove an item's value.
 - Potions, tipped arrows and enchanted books sell as glass bottle, arrow and book.
