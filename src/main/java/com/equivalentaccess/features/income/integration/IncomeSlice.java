@@ -20,6 +20,7 @@ import com.equivalentaccess.features.income.usecases.PayIncomeUseCase;
 import com.equivalentaccess.shared.codex.HubTabs;
 import com.equivalentaccess.shared.config.JsonFileSource;
 import com.equivalentaccess.shared.config.ReloadingConfig;
+import com.equivalentaccess.shared.platform.GameThread;
 import com.equivalentaccess.shared.platform.ModPaths;
 import com.equivalentaccess.shared.platform.ProjectE;
 import com.google.gson.JsonObject;
@@ -198,24 +199,29 @@ public final class IncomeSlice implements FeatureSlice {
     private void registerMessages(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar("1");
         registrar.playToServer(
-                LedgerPayloads.Request.TYPE,
-                LedgerPayloads.Request.CODEC,
+                LedgerRequestPayload.TYPE,
+                LedgerRequestPayload.CODEC,
                 (p, ctx) ->
-                        ctx.enqueueWork(() -> {
-                            if (ctx.player() instanceof ServerPlayer sp) ledger.sendState(sp);
-                        }));
+                        GameThread.run(
+                                ctx,
+                                () -> {
+                                    if (ctx.player() instanceof ServerPlayer sp)
+                                        ledger.sendState(sp);
+                                }));
         registrar.playToServer(
-                LedgerPayloads.Buy.TYPE,
-                LedgerPayloads.Buy.CODEC,
+                LedgerBuyPayload.TYPE,
+                LedgerBuyPayload.CODEC,
                 (p, ctx) ->
-                        ctx.enqueueWork(() -> {
-                            if (ctx.player() instanceof ServerPlayer sp) {
-                                ledger.buy(sp, p.generatorId());
-                            }
-                        }));
+                        GameThread.run(
+                                ctx,
+                                () -> {
+                                    if (ctx.player() instanceof ServerPlayer sp) {
+                                        ledger.buy(sp, p.generatorId());
+                                    }
+                                }));
         registrar.playToClient(
-                LedgerPayloads.State.TYPE,
-                LedgerPayloads.State.CODEC,
-                (p, ctx) -> ctx.enqueueWork(() -> client.ifPresent(c -> c.handle(p))));
+                LedgerStatePayload.TYPE,
+                LedgerStatePayload.CODEC,
+                (p, ctx) -> GameThread.run(ctx, () -> client.ifPresent(c -> c.handle(p))));
     }
 }

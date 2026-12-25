@@ -1,188 +1,131 @@
 package com.equivalentaccess.features.shop.client;
 
-import com.equivalentaccess.features.shop.integration.ShopPayloads;
+import com.equivalentaccess.core.constants.Enums;
+import com.equivalentaccess.core.constants.ShopConstants;
+import com.equivalentaccess.features.shop.integration.ShopBuyPayload;
+import com.equivalentaccess.features.shop.integration.ShopCategoryPayload;
+import com.equivalentaccess.features.shop.integration.ShopEntryPayload;
+import com.equivalentaccess.features.shop.integration.ShopRequestPayload;
+import com.equivalentaccess.features.shop.integration.ShopStatePayload;
 import com.equivalentaccess.shared.codex.CodexHost;
 import com.equivalentaccess.shared.codex.CodexPanel;
 import com.equivalentaccess.shared.codex.Fmt;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/**
- * A shop tab: categories on the left, the selected category's entries on the right, a buy button
- * per row.
- */
+/** A shop tab: categories on the left, the selected category's entries on the right. */
 final class ShopPanel implements CodexPanel {
-    private static final int ROW_H = 28,
-            ROWS = 6,
-            TOP_Y = 26,
-            CAT_X = 10,
-            CAT_W = 64,
-            CAT_H = 15,
-            ENTRY_X = 80;
-
     private final String shopId;
-    private ShopPayloads.State state;
+    private Optional<ShopStatePayload> state = Optional.empty();
+    private Optional<CodexHost> host = Optional.empty();
     private String category = "";
-    private int page, ticks;
+    private int page;
+    private int ticks;
     private final List<Button> buttons = new ArrayList<>();
-    private final List<ShopPayloads.Entry> shown = new ArrayList<>();
-    private CodexHost host;
+    private final List<ShopEntryPayload> shown = new ArrayList<>();
 
     ShopPanel(String shopId) {
         this.shopId = shopId;
     }
 
-    /** Returns true if the layout must be rebuilt. */
-    boolean update(ShopPayloads.State fresh) {
-        boolean structural = state == null || state.entries().size() != fresh.entries().size();
-        if (!structural) {
-            for (int i = 0; i < fresh.entries().size(); i++) {
-                if (!fresh.entries().get(i).sameView(state.entries().get(i))) {
-                    structural = true;
-                    break;
-                }
-            }
-        }
-        state = fresh;
-        if (category.isEmpty() && !fresh.categories().isEmpty())
+    /** Stores a fresh state; true if the layout must be rebuilt. */
+    boolean update(ShopStatePayload fresh) {
+        boolean structural = state.map(old -> changed(old.entries(), fresh.entries())).orElse(true);
+        state = Optional.of(fresh);
+        if (category.isEmpty() && !fresh.categories().isEmpty()) {
             category = fresh.categories().get(0).id();
+        }
         return structural;
     }
 
+    /** Asks for the state as soon as the tab is shown. */
     @Override
     public void onShow() {
-        PacketDistributor.sendToServer(new ShopPayloads.Request(shopId));
+        PacketDistributor.sendToServer(new ShopRequestPayload(shopId));
     }
 
+    /** Asks for the state once a second and keeps the buttons in step with the player's EMC. */
     @Override
     public void tick() {
-        if (++ticks % 20 == 0) PacketDistributor.sendToServer(new ShopPayloads.Request(shopId));
-        if (host != null) {
-            long emc = host.emc();
+        if (++ticks % 20 == 0) PacketDistributor.sendToServer(new ShopRequestPayload(shopId));
+        host.ifPresent(current -> {
+            long emc = current.emc();
             for (int i = 0; i < buttons.size(); i++) {
-                ShopPayloads.Entry e = shown.get(page * ROWS + i);
-                buttons.get(i).active =
-                        !e.owned() && e.lock().isEmpty() && !soldOut(e) && emc >= e.price();
+                ShopEntryPayload e = shown.get(page * ShopConstants.ROWS_PER_PAGE + i);
+                buttons.get(i).active = canBuy(e, emc);
             }
-        }
+        });
     }
 
-    private static RowStatus statusOf(ShopPayloads.Entry e) {
-        return RowStatus.of(
-                e.owned() || soldOut(e),
-                e.teaches(),
-                e.lockBrief(),
-                e.note(),
-                Fmt.compact(e.price()));
-    }
-
-    private static boolean soldOut(ShopPayloads.Entry e) {
-        return e.limit() > 0 && e.bought() >= e.limit();
-    }
-
-    private List<ShopPayloads.Entry> inCategory() {
-        List<ShopPayloads.Entry> out = new ArrayList<>();
-        if (state != null)
-            for (ShopPayloads.Entry e : state.entries())
-                if (e.category().equals(category)) out.add(e);
-        return out;
-    }
-
-    private int pageCount() {
-        return Math.max(1, (shown.size() + ROWS - 1) / ROWS);
-    }
-
+    /** Builds one button per visible entry and the page arrows. */
     @Override
     public void init(CodexHost host) {
-        this.host = host;
+        this.host = Optional.of(host);
         buttons.clear();
         shown.clear();
-        if (state == null) return;
-        shown.addAll(inCategory());
-        page = Math.min(page, pageCount() - 1);
-        for (int i = 0; i < ROWS; i++) {
-            int idx = page * ROWS + i;
-            if (idx >= shown.size()) break;
-            ShopPayloads.Entry e = shown.get(idx);
-            RowStatus status = statusOf(e);
-            String label = status.button();
-            Button b =
-                    host.add(
-                            Button.builder(
-                                            Component.literal(label),
-                                            x ->
-                                                    PacketDistributor.sendToServer(
-                                                            new ShopPayloads.Buy(shopId, e.id())))
-                                    .bounds(
-                                            host.left() + host.width() - 76,
-                                            host.top() + TOP_Y + i * ROW_H + 3,
-                                            66,
-                                            20)
-                                    .build());
-            if (!e.lock().isEmpty() && !e.owned())
-                b.setTooltip(Tooltip.create(Component.literal(e.lock())));
-            else if (!e.owned() && !soldOut(e))
-                b.setTooltip(Tooltip.create(Component.literal(Fmt.full(e.price()) + " EMC")));
-            b.active = !e.owned() && e.lock().isEmpty() && !soldOut(e) && host.emc() >= e.price();
-            buttons.add(b);
+        if (state.isEmpty()) return;
+        for (ShopEntryPayload e : state.get().entries()) {
+            if (e.category().equals(category)) shown.add(e);
         }
-        int by = host.top() + TOP_Y + ROWS * ROW_H + 4;
+        page = Math.min(page, pageCount() - 1);
+        List<ShopEntryPayload> rows = visible();
+        for (int i = 0; i < rows.size(); i++) buttons.add(button(host, rows.get(i), i));
+        int by = host.top() + rowY(ShopConstants.ROWS_PER_PAGE) + 4;
         host.add(
-                                Button.builder(
-                                                Component.literal("<"),
-                                                b -> {
-                                                    page = Math.max(0, page - 1);
-                                                    host.rebuild();
-                                                })
-                                        .bounds(host.left() + ENTRY_X, by, 22, 16)
+                                Button.builder(Component.literal("<"), b -> turn(-1))
+                                        .bounds(host.left() + ShopConstants.ENTRY_X, by, 22, 16)
                                         .build())
                         .active =
                 page > 0;
         host.add(
-                                Button.builder(
-                                                Component.literal(">"),
-                                                b -> {
-                                                    page = Math.min(pageCount() - 1, page + 1);
-                                                    host.rebuild();
-                                                })
-                                        .bounds(host.left() + ENTRY_X + 26, by, 22, 16)
+                                Button.builder(Component.literal(">"), b -> turn(1))
+                                        .bounds(
+                                                host.left() + ShopConstants.ENTRY_X + 26,
+                                                by,
+                                                22,
+                                                16)
                                         .build())
                         .active =
                 page < pageCount() - 1;
     }
 
+    /** A click on a category selects it. */
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
-        if (state == null || button != 0) return false;
-        int ox = host.left(), oy = host.top();
-        for (int i = 0; i < state.categories().size(); i++) {
-            int y = oy + TOP_Y + i * CAT_H;
-            if (mx >= ox + CAT_X && mx < ox + CAT_X + CAT_W && my >= y && my < y + CAT_H) {
-                category = state.categories().get(i).id();
+        if (state.isEmpty() || host.isEmpty() || button != 0) return false;
+        int ox = host.get().left();
+        int oy = host.get().top();
+        List<ShopCategoryPayload> categories = state.get().categories();
+        for (int i = 0; i < categories.size(); i++) {
+            int y = oy + ShopConstants.TOP_Y + i * ShopConstants.CATEGORY_HEIGHT;
+            if (mx >= ox + ShopConstants.CATEGORY_X
+                    && mx < ox + ShopConstants.CATEGORY_X + ShopConstants.CATEGORY_WIDTH
+                    && my >= y
+                    && my < y + ShopConstants.CATEGORY_HEIGHT) {
+                category = categories.get(i).id();
                 page = 0;
-                host.rebuild();
+                host.get().rebuild();
                 return true;
             }
         }
         return false;
     }
 
+    /** Draws the header, the categories, the rows and the tooltip of the row under the mouse. */
     @Override
     public void render(CodexHost host, GuiGraphics g, int mx, int my, float pt) {
-        int ox = host.left(), oy = host.top();
-        g.drawString(
-                host.font(),
-                state == null ? Component.literal("...") : Component.literal(state.title()),
-                ox + 10,
-                oy + 8,
-                0xE8C060,
-                false);
+        int ox = host.left();
+        int oy = host.top();
+        Component title = Component.literal(state.map(ShopStatePayload::title).orElse("..."));
+        g.drawString(host.font(), title, ox + 10, oy + 8, 0xE8C060, false);
         Component emc = Component.literal("EMC: " + Fmt.full(host.emc()));
         g.drawString(
                 host.font(),
@@ -191,85 +134,162 @@ final class ShopPanel implements CodexPanel {
                 oy + 8,
                 0x5CC8E8,
                 false);
-        if (state == null) {
+        if (state.isEmpty()) {
             g.drawString(host.font(), "Opening...", ox + 10, oy + 30, 0xA89870, false);
             return;
         }
-        for (int i = 0; i < state.categories().size(); i++) {
-            ShopPayloads.Category c = state.categories().get(i);
-            int y = oy + TOP_Y + i * CAT_H;
-            boolean selected = c.id().equals(category);
-            if (selected) g.fill(ox + CAT_X - 2, y, ox + CAT_X + CAT_W, y + CAT_H - 1, 0xFF503018);
-            g.drawString(
-                    host.font(),
-                    host.font().plainSubstrByWidth(c.name(), CAT_W - 4),
-                    ox + CAT_X + 2,
-                    y + 3,
-                    selected ? 0xE8C060 : 0xA89870,
-                    false);
-        }
+        drawCategories(host, g, state.get().categories());
         g.fill(
-                ox + ENTRY_X - 4,
-                oy + TOP_Y,
-                ox + ENTRY_X - 3,
-                oy + TOP_Y + ROWS * ROW_H,
+                ox + ShopConstants.ENTRY_X - 4,
+                oy + ShopConstants.TOP_Y,
+                ox + ShopConstants.ENTRY_X - 3,
+                oy + rowY(ShopConstants.ROWS_PER_PAGE),
                 0xFF5A4020);
-
-        ItemStack hovered = ItemStack.EMPTY;
-        ShopPayloads.Entry hoveredEntry = null;
-        for (int i = 0; i < ROWS; i++) {
-            int idx = page * ROWS + i;
-            if (idx >= shown.size()) break;
-            ShopPayloads.Entry e = shown.get(idx);
-            int y = oy + TOP_Y + i * ROW_H;
-            RowStatus status = statusOf(e);
-            boolean dim = status.tone() == RowStatus.Tone.LOCKED;
-            int textWidth = host.width() - ENTRY_X - 20 - 84; // room left of the buy button
-            g.renderItem(e.stack(), ox + ENTRY_X, y + 6);
-            String name = e.name().isEmpty() ? e.stack().getHoverName().getString() : e.name();
-            g.drawString(
-                    host.font(),
-                    host.font().plainSubstrByWidth(name, textWidth),
-                    ox + ENTRY_X + 20,
-                    y + 5,
-                    dim ? 0x806850 : 0xE8E0C8,
-                    false);
-            int lineColor =
-                    switch (status.tone()) {
-                        case LOCKED -> 0xC87860;
-                        case DONE -> 0x78C878;
-                        default -> 0xA89870;
-                    };
-            g.drawString(
-                    host.font(),
-                    host.font().plainSubstrByWidth(status.line(), textWidth),
-                    ox + ENTRY_X + 20,
-                    y + 16,
-                    lineColor,
-                    false);
-            if (mx >= ox + ENTRY_X && mx < ox + ENTRY_X + 90 && my >= y && my < y + ROW_H) {
-                hovered = e.stack();
-                hoveredEntry = e;
+        Optional<ShopEntryPayload> hovered = Optional.empty();
+        List<ShopEntryPayload> rows = visible();
+        for (int i = 0; i < rows.size(); i++) {
+            int y = oy + rowY(i);
+            drawRow(host, g, rows.get(i), y);
+            if (mx >= ox + ShopConstants.ENTRY_X
+                    && mx < ox + ShopConstants.ENTRY_X + 90
+                    && my >= y
+                    && my < y + ShopConstants.ROW_HEIGHT) {
+                hovered = Optional.of(rows.get(i));
             }
         }
         g.drawString(
                 host.font(),
                 Component.literal("Page " + (page + 1) + " / " + pageCount()),
-                ox + ENTRY_X + 56,
-                oy + TOP_Y + ROWS * ROW_H + 8,
+                ox + ShopConstants.ENTRY_X + 56,
+                oy + rowY(ShopConstants.ROWS_PER_PAGE) + 8,
                 0xA89870,
                 false);
-        if (!hovered.isEmpty()) {
-            List<Component> lines =
-                    new ArrayList<>(
-                            net.minecraft.client.gui.screens.Screen.getTooltipFromItem(
-                                    net.minecraft.client.Minecraft.getInstance(), hovered));
-            if (hoveredEntry != null) {
-                hoveredEntry.details().forEach(d -> lines.add(Component.literal(d)));
-                if (!hoveredEntry.lock().isEmpty() && !hoveredEntry.owned())
-                    lines.add(Component.literal(hoveredEntry.lock()));
+        hovered.ifPresent(e -> drawTooltip(host, g, e, mx, my));
+    }
+
+    private void drawCategories(
+            CodexHost host, GuiGraphics g, List<ShopCategoryPayload> categories) {
+        int x = host.left() + ShopConstants.CATEGORY_X;
+        for (int i = 0; i < categories.size(); i++) {
+            ShopCategoryPayload c = categories.get(i);
+            int y = host.top() + ShopConstants.TOP_Y + i * ShopConstants.CATEGORY_HEIGHT;
+            boolean selected = c.id().equals(category);
+            if (selected) {
+                g.fill(
+                        x - 2,
+                        y,
+                        x + ShopConstants.CATEGORY_WIDTH,
+                        y + ShopConstants.CATEGORY_HEIGHT - 1,
+                        0xFF503018);
             }
-            g.renderComponentTooltip(host.font(), lines, mx, my);
+            String name =
+                    host.font().plainSubstrByWidth(c.name(), ShopConstants.CATEGORY_WIDTH - 4);
+            g.drawString(host.font(), name, x + 2, y + 3, selected ? 0xE8C060 : 0xA89870, false);
         }
+    }
+
+    private static void drawRow(CodexHost host, GuiGraphics g, ShopEntryPayload e, int y) {
+        int x = host.left() + ShopConstants.ENTRY_X;
+        RowStatus status = statusOf(e);
+        boolean dim = status.tone() == Enums.RowTone.LOCKED;
+        int textWidth = host.width() - ShopConstants.ENTRY_X - 20 - 84; // room left of the button
+        g.renderItem(e.stack(), x, y + 6);
+        String name = e.name().isEmpty() ? e.stack().getHoverName().getString() : e.name();
+        g.drawString(
+                host.font(),
+                host.font().plainSubstrByWidth(name, textWidth),
+                x + 20,
+                y + 5,
+                dim ? 0x806850 : 0xE8E0C8,
+                false);
+        int lineColor =
+                switch (status.tone()) {
+                    case LOCKED -> 0xC87860;
+                    case DONE -> 0x78C878;
+                    case NORMAL -> 0xA89870;
+                };
+        g.drawString(
+                host.font(),
+                host.font().plainSubstrByWidth(status.line(), textWidth),
+                x + 20,
+                y + 16,
+                lineColor,
+                false);
+    }
+
+    private static void drawTooltip(
+            CodexHost host, GuiGraphics g, ShopEntryPayload e, int mx, int my) {
+        List<Component> lines =
+                new ArrayList<>(Screen.getTooltipFromItem(Minecraft.getInstance(), e.stack()));
+        e.details().forEach(d -> lines.add(Component.literal(d)));
+        if (!e.lock().isEmpty() && !e.owned()) lines.add(Component.literal(e.lock()));
+        g.renderComponentTooltip(host.font(), lines, mx, my);
+    }
+
+    private Button button(CodexHost host, ShopEntryPayload e, int index) {
+        Button button =
+                host.add(
+                        Button.builder(
+                                        Component.literal(statusOf(e).button()),
+                                        x ->
+                                                PacketDistributor.sendToServer(
+                                                        new ShopBuyPayload(shopId, e.id())))
+                                .bounds(
+                                        host.left() + host.width() - 76,
+                                        host.top() + rowY(index) + 3,
+                                        66,
+                                        20)
+                                .build());
+        if (!e.lock().isEmpty() && !e.owned()) {
+            button.setTooltip(Tooltip.create(Component.literal(e.lock())));
+        } else if (!e.owned() && !soldOut(e)) {
+            button.setTooltip(Tooltip.create(Component.literal(Fmt.full(e.price()) + " EMC")));
+        }
+        button.active = canBuy(e, host.emc());
+        return button;
+    }
+
+    private static boolean changed(List<ShopEntryPayload> old, List<ShopEntryPayload> fresh) {
+        if (old.size() != fresh.size()) return true;
+        for (int i = 0; i < fresh.size(); i++) {
+            if (!fresh.get(i).sameView(old.get(i))) return true;
+        }
+        return false;
+    }
+
+    private static boolean canBuy(ShopEntryPayload e, long emc) {
+        return !e.owned() && e.lock().isEmpty() && !soldOut(e) && emc >= e.price();
+    }
+
+    private static RowStatus statusOf(ShopEntryPayload e) {
+        return RowStatus.of(
+                e.owned() || soldOut(e),
+                e.teaches(),
+                e.lockBrief(),
+                e.note(),
+                Fmt.compact(e.price()));
+    }
+
+    private static boolean soldOut(ShopEntryPayload e) {
+        return e.limit() > 0 && e.bought() >= e.limit();
+    }
+
+    private static int rowY(int index) {
+        return ShopConstants.TOP_Y + index * ShopConstants.ROW_HEIGHT;
+    }
+
+    private int pageCount() {
+        return Math.max(
+                1, (shown.size() + ShopConstants.ROWS_PER_PAGE - 1) / ShopConstants.ROWS_PER_PAGE);
+    }
+
+    private List<ShopEntryPayload> visible() {
+        int from = Math.min(shown.size(), page * ShopConstants.ROWS_PER_PAGE);
+        return shown.subList(from, Math.min(shown.size(), from + ShopConstants.ROWS_PER_PAGE));
+    }
+
+    private void turn(int by) {
+        page = Math.max(0, Math.min(pageCount() - 1, page + by));
+        host.ifPresent(CodexHost::rebuild);
     }
 }

@@ -34,11 +34,11 @@ final class LedgerService {
 
     void sendState(ServerPlayer player) {
         Estate estate = new PlayerEstate(player);
-        List<LedgerPayloads.Row> rows = new ArrayList<>();
+        List<LedgerRow> rows = new ArrayList<>();
         for (Generator g : generators.all()) {
             int owned = estate.owned(g.id());
             rows.add(
-                    new LedgerPayloads.Row(
+                    new LedgerRow(
                             g.id(),
                             g.name(),
                             g.icon(),
@@ -50,7 +50,7 @@ final class LedgerService {
         long shown = emc.bitLength() > 62 ? Long.MAX_VALUE / 4 : emc.longValue();
         PacketDistributor.sendToPlayer(
                 player,
-                new LedgerPayloads.State(rows, shown, rate.perMinute(estate), estate.earned()));
+                new LedgerStatePayload(rows, shown, rate.perMinute(estate), estate.earned()));
     }
 
     void buy(ServerPlayer player, String generatorId) {

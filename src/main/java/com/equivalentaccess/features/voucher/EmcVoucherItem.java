@@ -1,9 +1,8 @@
 package com.equivalentaccess.features.voucher;
 
+import com.equivalentaccess.shared.codex.Fmt;
 import com.equivalentaccess.shared.platform.ProjectE;
-import java.text.NumberFormat;
 import java.util.List;
-import java.util.Locale;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -36,10 +35,6 @@ public final class EmcVoucherItem extends Item {
         return stack.getOrDefault(VoucherSlice.EMC.get(), 0L);
     }
 
-    static String format(long amount) {
-        return NumberFormat.getIntegerInstance(Locale.US).format(amount);
-    }
-
     @Override
     public InteractionResultHolder<ItemStack> use(
             Level level, Player player, InteractionHand hand) {
@@ -53,7 +48,7 @@ public final class EmcVoucherItem extends Item {
             sp.displayClientMessage(
                     Component.translatable(
                             "message.equivalent_access.voucher_redeemed",
-                            Component.literal(format(amount)).withStyle(ChatFormatting.AQUA)),
+                            Component.literal(Fmt.full(amount)).withStyle(ChatFormatting.AQUA)),
                     true);
             level.playSound(
                     null,
@@ -72,7 +67,7 @@ public final class EmcVoucherItem extends Item {
         return Component.translatable(
                 "item.equivalent_access.emc_voucher.named",
                 Component.translatable("tier.equivalent_access." + tier),
-                format(amountOf(stack)));
+                Fmt.full(amountOf(stack)));
     }
 
     @Override
@@ -81,7 +76,7 @@ public final class EmcVoucherItem extends Item {
         tooltip.add(
                 Component.translatable(
                                 "tooltip.equivalent_access.voucher",
-                                Component.literal(format(amountOf(stack)))
+                                Component.literal(Fmt.full(amountOf(stack)))
                                         .withStyle(ChatFormatting.AQUA))
                         .withStyle(ChatFormatting.GRAY));
     }

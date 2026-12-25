@@ -3,12 +3,13 @@ package com.equivalentaccess.shared.codex;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.equivalentaccess.core.constants.CodexConstants;
 import org.junit.jupiter.api.Test;
 
 class TabLayoutTest {
     @Test
     void fewTabsKeepTheirFullWidth() {
-        assertEquals(TabLayout.TAB_W, TabLayout.tabWidthFor(262, 3));
+        assertEquals(CodexConstants.TAB_WIDTH, TabLayout.tabWidthFor(262, 3));
     }
 
     @Test
@@ -25,6 +26,6 @@ class TabLayoutTest {
 
     @Test
     void noTabsDoesNotDivideByZero() {
-        assertEquals(TabLayout.TAB_W, TabLayout.tabWidthFor(262, 0));
+        assertEquals(CodexConstants.TAB_WIDTH, TabLayout.tabWidthFor(262, 0));
     }
 }

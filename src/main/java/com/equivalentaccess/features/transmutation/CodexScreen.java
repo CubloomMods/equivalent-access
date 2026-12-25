@@ -1,5 +1,6 @@
 package com.equivalentaccess.features.transmutation;
 
+import com.equivalentaccess.core.constants.CodexConstants;
 import com.equivalentaccess.shared.codex.CodexHost;
 import com.equivalentaccess.shared.codex.CodexPanel;
 import com.equivalentaccess.shared.codex.HubTab;
@@ -9,6 +10,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import moze_intel.projecte.gameObjs.container.TransmutationContainer;
 import moze_intel.projecte.gameObjs.gui.PEContainerScreen;
 import net.minecraft.client.Minecraft;
@@ -32,19 +34,17 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class CodexScreen extends PEContainerScreen<TransmutationContainer>
         implements CodexHost {
-    static final int W = 262, H = 226;
-
     private final Map<String, CodexPanel> panels = new LinkedHashMap<>();
     private final List<Renderable> drawn = new ArrayList<>();
-    private String currentTab = TransmutationKeyClient.TAB_ID;
+    private String currentTab = CodexConstants.TRANSMUTATION_TAB;
 
     private final HubTabs tabs;
 
     CodexScreen(HubTabs tabs, TransmutationContainer menu, Inventory inventory, Component title) {
         super(menu, inventory, Component.translatable("container.equivalent_access.transmutation"));
         this.tabs = tabs;
-        this.imageWidth = W;
-        this.imageHeight = H;
+        this.imageWidth = CodexConstants.WIDTH;
+        this.imageHeight = CodexConstants.HEIGHT;
     }
 
     // ---------------------------------------------------------------- CodexHost
@@ -60,12 +60,12 @@ public final class CodexScreen extends PEContainerScreen<TransmutationContainer>
 
     @Override
     public int width() {
-        return W;
+        return CodexConstants.WIDTH;
     }
 
     @Override
     public int height() {
-        return H;
+        return CodexConstants.HEIGHT;
     }
 
     @Override
@@ -100,8 +100,8 @@ public final class CodexScreen extends PEContainerScreen<TransmutationContainer>
         rebuildWidgets();
     }
 
-    Slot hoveredSlotForPanel() {
-        return hoveredSlot;
+    Optional<Slot> hoveredSlotForPanel() {
+        return Optional.ofNullable(hoveredSlot);
     }
 
     // ---------------------------------------------------------------- lifecycle
@@ -113,8 +113,8 @@ public final class CodexScreen extends PEContainerScreen<TransmutationContainer>
                 new TabBarWidget(
                         tabs,
                         leftPos,
-                        topPos - TabBarWidget.TAB_H - 2,
-                        W,
+                        topPos - CodexConstants.TAB_HEIGHT - 2,
+                        CodexConstants.WIDTH,
                         () -> currentTab,
                         this::select));
         panel(currentTab).init(this);
@@ -145,11 +145,22 @@ public final class CodexScreen extends PEContainerScreen<TransmutationContainer>
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         renderBackground(g, mx, my, pt);
-        g.fill(leftPos - 2, topPos - 2, leftPos + W + 2, topPos + H + 2, 0xFFB88830); // gold border
-        g.fill(leftPos, topPos, leftPos + W, topPos + H, 0xF01C1410); // night panel
+        g.fill(
+                leftPos - 2,
+                topPos - 2,
+                leftPos + CodexConstants.WIDTH + 2,
+                topPos + CodexConstants.HEIGHT + 2,
+                0xFFB88830); // gold border
+        g.fill(
+                leftPos,
+                topPos,
+                leftPos + CodexConstants.WIDTH,
+                topPos + CodexConstants.HEIGHT,
+                0xF01C1410); // night panel
 
         CodexPanel panel = panel(currentTab);
-        hoveredSlot = panel instanceof SlotPanel sp ? sp.slotAt(mx, my) : null;
+        Optional<Slot> under = panel instanceof SlotPanel sp ? sp.slotAt(mx, my) : Optional.empty();
+        under.ifPresentOrElse(slot -> hoveredSlot = slot, this::clearHoveredSlot);
         for (Renderable r : drawn) r.render(g, mx, my, pt);
         panel.render(this, g, mx, my, pt);
 
@@ -171,6 +182,10 @@ public final class CodexScreen extends PEContainerScreen<TransmutationContainer>
     @Override
     protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {}
 
+    private void clearHoveredSlot() {
+        hoveredSlot = null;
+    }
+
     // ---------------------------------------------------------------- input (vanilla container
     // input would hit ProjectE's own slot positions)
     @Override
@@ -185,8 +200,9 @@ public final class CodexScreen extends PEContainerScreen<TransmutationContainer>
         CodexPanel panel = panel(currentTab);
         if (panel.mouseClicked(mx, my, button)) return true;
         if (panel instanceof SlotPanel sp) {
-            Slot slot = sp.slotAt(mx, my);
-            if (slot != null) {
+            Optional<Slot> found = sp.slotAt(mx, my);
+            if (found.isPresent()) {
+                Slot slot = found.get();
                 setFocused(null);
                 slotClicked(
                         slot,

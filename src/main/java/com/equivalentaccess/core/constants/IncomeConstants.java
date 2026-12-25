@@ -31,5 +31,20 @@ public final class IncomeConstants {
     /** Game ticks in a minute. */
     public static final long TICKS_PER_MINUTE = 20L * 60L;
 
+    /** The tab id of the Estate. */
+    public static final String ESTATE_TAB = "estate";
+
+    /** Where the Estate tab goes in the tab row. */
+    public static final int ESTATE_TAB_ORDER = 10;
+
+    /** Height of one generator row, in pixels. */
+    public static final int ROW_HEIGHT = 24;
+
+    /** Generator rows on one page. */
+    public static final int ROWS_PER_PAGE = 6;
+
+    /** Pixels from the top of the window to the first row. */
+    public static final int FIRST_ROW_Y = 50;
+
     private IncomeConstants() {}
 }

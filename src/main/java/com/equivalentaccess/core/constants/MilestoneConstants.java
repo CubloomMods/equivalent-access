@@ -20,5 +20,11 @@ public final class MilestoneConstants {
     /** Ticks between passes; both intervals are multiples of it. */
     public static final int PASS_TICKS = 20;
 
+    /** The mod whose quests show milestone progress. */
+    public static final String QUEST_MOD = "ftbquests";
+
+    /** Ticks between checks of one quest task. */
+    public static final int QUEST_CHECK_TICKS = 100;
+
     private MilestoneConstants() {}
 }

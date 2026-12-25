@@ -1,5 +1,6 @@
 package com.equivalentaccess.features.transmutation;
 
+import com.equivalentaccess.core.constants.CodexConstants;
 import com.equivalentaccess.shared.codex.CodexHost;
 import com.equivalentaccess.shared.codex.CodexPanel;
 import java.util.ArrayList;
@@ -7,6 +8,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import moze_intel.projecte.gameObjs.container.inventory.TransmutationInventory;
 import moze_intel.projecte.gameObjs.container.slots.transmutation.SlotConsume;
 import moze_intel.projecte.gameObjs.container.slots.transmutation.SlotInput;
@@ -31,10 +33,10 @@ final class ExchangePanel implements CodexPanel, SlotPanel {
     private final CodexScreen screen;
     private final TransmutationInventory inv;
     private final Map<Slot, int[]> positions = new LinkedHashMap<>();
-    private EditBox search;
-    private Button previous, next;
+    private Optional<Button> previous = Optional.empty();
+    private Optional<Button> next = Optional.empty();
     private String searchText = "";
-    private Slot unlearnSlot;
+    private Optional<Slot> unlearnSlot = Optional.empty();
 
     ExchangePanel(CodexScreen screen) {
         this.screen = screen;
@@ -44,7 +46,7 @@ final class ExchangePanel implements CodexPanel, SlotPanel {
     @Override
     public void init(CodexHost host) {
         layoutSlots(host);
-        search =
+        EditBox search =
                 host.add(
                         new EditBox(
                                 host.font(),
@@ -59,15 +61,17 @@ final class ExchangePanel implements CodexPanel, SlotPanel {
             inv.updateFilter(text);
         });
         previous =
-                host.add(
-                        Button.builder(Component.literal("<"), b -> inv.previousPage())
-                                .bounds(host.left() + 156, host.top() + 21, 20, 16)
-                                .build());
+                Optional.of(
+                        host.add(
+                                Button.builder(Component.literal("<"), b -> inv.previousPage())
+                                        .bounds(host.left() + 156, host.top() + 21, 20, 16)
+                                        .build()));
         next =
-                host.add(
-                        Button.builder(Component.literal(">"), b -> inv.nextPage())
-                                .bounds(host.left() + 180, host.top() + 21, 20, 16)
-                                .build());
+                Optional.of(
+                        host.add(
+                                Button.builder(Component.literal(">"), b -> inv.nextPage())
+                                        .bounds(host.left() + 180, host.top() + 21, 20, 16)
+                                        .build()));
         tick();
     }
 
@@ -75,15 +79,16 @@ final class ExchangePanel implements CodexPanel, SlotPanel {
         positions.clear();
         int ox = host.left(), oy = host.top();
         List<Slot> outputs = new ArrayList<>(), inputs = new ArrayList<>();
-        Slot lock = null, consume = null, unlearn = null;
-        unlearnSlot = null;
+        Optional<Slot> lock = Optional.empty();
+        Optional<Slot> consume = Optional.empty();
+        unlearnSlot = Optional.empty();
         List<Slot> main = new ArrayList<>(), hotbar = new ArrayList<>();
         for (Slot s : screen.getMenu().slots) {
             if (s instanceof SlotOutput) outputs.add(s);
             else if (s instanceof SlotInput) inputs.add(s);
-            else if (s instanceof SlotLock) lock = s;
-            else if (s instanceof SlotConsume) consume = s;
-            else if (s instanceof SlotUnlearn) unlearn = s;
+            else if (s instanceof SlotLock) lock = Optional.of(s);
+            else if (s instanceof SlotConsume) consume = Optional.of(s);
+            else if (s instanceof SlotUnlearn) unlearnSlot = Optional.of(s);
             else if (s.container instanceof Inventory)
                 (s.getContainerSlot() < 9 ? hotbar : main).add(s);
         }
@@ -109,10 +114,9 @@ final class ExchangePanel implements CodexPanel, SlotPanel {
         }
         for (int i = 0; i < inputs.size(); i++)
             put(inputs.get(i), ox + 10 + (i % 8) * 20, oy + 108 + (i / 8) * 20);
-        if (consume != null) put(consume, ox + 196, oy + 52);
-        unlearnSlot = unlearn;
-        if (unlearn != null) put(unlearn, ox + 196, oy + 76);
-        if (lock != null) put(lock, ox + 196, oy + 100);
+        consume.ifPresent(s -> put(s, ox + 196, oy + 52));
+        unlearnSlot.ifPresent(s -> put(s, ox + 196, oy + 76));
+        lock.ifPresent(s -> put(s, ox + 196, oy + 100));
         for (int i = 0; i < main.size(); i++)
             put(main.get(i), ox + 10 + (i % 9) * 18, oy + 142 + (i / 9) * 18);
         for (int i = 0; i < hotbar.size(); i++) put(hotbar.get(i), ox + 10 + i * 18, oy + 200);
@@ -124,17 +128,18 @@ final class ExchangePanel implements CodexPanel, SlotPanel {
 
     @Override
     public void tick() {
-        if (previous != null) previous.active = inv.hasPreviousPage();
-        if (next != null) next.active = inv.hasNextPage();
+        previous.ifPresent(b -> b.active = inv.hasPreviousPage());
+        next.ifPresent(b -> b.active = inv.hasNextPage());
     }
 
     @Override
-    public Slot slotAt(double mx, double my) {
+    public Optional<Slot> slotAt(double mx, double my) {
         for (Map.Entry<Slot, int[]> e : positions.entrySet()) {
             int[] p = e.getValue();
-            if (mx >= p[0] && mx < p[0] + 16 && my >= p[1] && my < p[1] + 16) return e.getKey();
+            if (mx >= p[0] && mx < p[0] + 16 && my >= p[1] && my < p[1] + 16)
+                return Optional.of(e.getKey());
         }
-        return null;
+        return Optional.empty();
     }
 
     @Override
@@ -147,7 +152,7 @@ final class ExchangePanel implements CodexPanel, SlotPanel {
         g.drawString(
                 host.font(),
                 emc,
-                ox + CodexScreen.W - 10 - host.font().width(emc),
+                ox + CodexConstants.WIDTH - 10 - host.font().width(emc),
                 oy + 8,
                 0x5CC8E8,
                 false);
@@ -163,9 +168,8 @@ final class ExchangePanel implements CodexPanel, SlotPanel {
                 oy + 56,
                 inv.learnFlag > 0 ? 0x66FF66 : 0xA89870);
         boolean forgotten =
-                unlearnSlot != null
-                        && unlearnSlot.hasItem(); // ProjectE keeps the item in the slot once it is
-        // forgotten
+                // ProjectE keeps the item in the slot once it is forgotten
+                unlearnSlot.map(Slot::hasItem).orElse(false);
         label(
                 host,
                 g,
@@ -184,7 +188,7 @@ final class ExchangePanel implements CodexPanel, SlotPanel {
                 g.renderItem(stack, x, y);
                 g.renderItemDecorations(host.font(), stack, x, y);
             }
-            if (e.getKey() == screen.hoveredSlotForPanel())
+            if (screen.hoveredSlotForPanel().filter(e.getKey()::equals).isPresent())
                 g.fill(x, y, x + 16, y + 16, 0x80FFFFFF);
         }
     }

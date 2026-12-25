@@ -3,10 +3,11 @@ package com.equivalentaccess.features.transmutation;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.equivalentaccess.core.constants.CodexConstants;
 import org.junit.jupiter.api.Test;
 
 class CodexRequestTest {
-    private static final long LIFETIME = CodexRequest.LIFETIME_MILLIS;
+    private static final long LIFETIME = CodexConstants.REQUEST_LIFETIME_MILLIS;
 
     private final CodexRequest request = new CodexRequest();
 

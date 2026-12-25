@@ -1,5 +1,6 @@
 package com.equivalentaccess.shared.config;
 
+import com.equivalentaccess.core.constants.ConfigConstants;
 import com.equivalentaccess.core.constants.ModConstants;
 import java.util.OptionalLong;
 import java.util.function.Function;
@@ -13,8 +14,6 @@ import java.util.function.LongSupplier;
  * @param <E> what the model is turned into
  */
 public final class ReloadingConfig<M, E> {
-    private static final long LOOK_MILLIS = 1_000;
-
     private final ConfigSource<M> source;
     private final Function<M, E> mapper;
     private final LongSupplier clock;
@@ -34,7 +33,8 @@ public final class ReloadingConfig<M, E> {
     /** The current value; a source that cannot be read leaves the previous one in place. */
     public synchronized E get() {
         long now = clock.getAsLong();
-        if (lookedAt != Long.MIN_VALUE && now - lookedAt < LOOK_MILLIS) return value;
+        if (lookedAt != Long.MIN_VALUE && now - lookedAt < ConfigConstants.LOOK_MILLIS)
+            return value;
         lookedAt = now;
         try {
             OptionalLong current = source.stamp();

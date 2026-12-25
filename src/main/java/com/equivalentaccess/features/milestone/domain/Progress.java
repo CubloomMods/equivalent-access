@@ -48,11 +48,9 @@ public record Progress(long value, long max) {
      * a tie, the first.
      */
     public static Progress best(List<Progress> options) {
-        Progress best = null;
-        for (Progress p : options) {
-            if (best == null || ratio(p) > ratio(best)) best = p;
-        }
-        return best == null ? new Progress(0, 1) : best;
+        return options.stream()
+                .reduce((best, next) -> ratio(next) > ratio(best) ? next : best)
+                .orElse(new Progress(0, 1));
     }
 
     private static double ratio(Progress p) {

@@ -1,5 +1,6 @@
 package com.equivalentaccess.features.milestone.integration;
 
+import com.equivalentaccess.core.constants.MilestoneConstants;
 import com.equivalentaccess.core.constants.ModConstants;
 import com.equivalentaccess.features.condition.integration.PlayerFacts;
 import com.equivalentaccess.features.condition.integration.PlayerStats;
@@ -29,8 +30,6 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
  * to the clients itself, and the progress is the team's, as for any task.
  */
 final class QuestProgressBridge {
-    private static final String MOD = "ftbquests";
-    private static final int CHECK_TICKS = 100;
     private static final java.util.concurrent.atomic.AtomicInteger SET_UP =
             new java.util.concurrent.atomic.AtomicInteger();
 
@@ -46,7 +45,7 @@ final class QuestProgressBridge {
     }
 
     void register() {
-        if (!ModList.get().isLoaded(MOD)) return;
+        if (!ModList.get().isLoaded(MilestoneConstants.QUEST_MOD)) return;
         try {
             ClassLoader loader = QuestProgressBridge.class.getClassLoader();
             Class<?> eventClass =
@@ -90,7 +89,9 @@ final class QuestProgressBridge {
             taskClass
                     .getMethod("setMaxProgress", long.class)
                     .invoke(task, Progress.maxOf(named.get(0).requires()));
-            taskClass.getMethod("setCheckTimer", int.class).invoke(task, CHECK_TICKS);
+            taskClass
+                    .getMethod("setCheckTimer", int.class)
+                    .invoke(task, MilestoneConstants.QUEST_CHECK_TICKS);
             Class<?> checkClass =
                     Class.forName(
                             "dev.ftb.mods.ftbquests.quest.task.CustomTask$Check", true, loader);
@@ -111,8 +112,8 @@ final class QuestProgressBridge {
     }
 
     /**
-     * The check FTB Quests runs for one task every CHECK_TICKS for a player who has not finished
-     * it.
+     * The check FTB Quests runs for one task every MilestoneConstants.QUEST_CHECK_TICKS for a
+     * player who has not finished it.
      */
     private final class Check implements InvocationHandler {
         private final String code;

@@ -9,6 +9,7 @@ import com.equivalentaccess.features.locator.usecases.LocateStructureParams;
 import com.equivalentaccess.features.locator.usecases.LocateStructureResult;
 import com.equivalentaccess.features.locator.usecases.LocateStructureUseCase;
 import com.equivalentaccess.shared.platform.ProjectE;
+import com.equivalentaccess.shared.text.Names;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -39,8 +40,7 @@ public final class SurveyorCompassItem extends Item {
     static String prettyName(String target) {
         String t = target.startsWith("#") ? target.substring(1) : target;
         String path = t.substring(t.indexOf(':') + 1);
-        path = path.substring(path.lastIndexOf('/') + 1).replace('_', ' ');
-        return path.isEmpty() ? path : Character.toUpperCase(path.charAt(0)) + path.substring(1);
+        return Names.capitalized(path.substring(path.lastIndexOf('/') + 1));
     }
 
     @Override
@@ -75,11 +75,7 @@ public final class SurveyorCompassItem extends Item {
                                 + "."
                                 + shown.substring(colon + 1)
                         : shown;
-        String pretty = shown.substring(colon + 1).replace('_', ' ');
-        pretty =
-                pretty.isEmpty()
-                        ? pretty
-                        : Character.toUpperCase(pretty.charAt(0)) + pretty.substring(1);
+        String pretty = Names.capitalized(shown.substring(colon + 1));
         return Component.translatable(
                 "item.equivalent_access.surveyor_compass.named",
                 Component.translatableWithFallback(key, pretty));

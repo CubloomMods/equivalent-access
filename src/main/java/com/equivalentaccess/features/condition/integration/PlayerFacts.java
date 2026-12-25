@@ -1,14 +1,17 @@
 package com.equivalentaccess.features.condition.integration;
 
+import com.equivalentaccess.core.constants.ConditionConstants;
+import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.constants.ModConstants;
 import com.equivalentaccess.features.condition.domain.FactSource;
-import com.equivalentaccess.features.condition.domain.SnapshotScope;
+import com.equivalentaccess.features.condition.domain.SnapshotScopes;
 import com.equivalentaccess.features.condition.domain.StatText;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.math.BigInteger;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.Set;
 import net.minecraft.commands.arguments.NbtPathArgument;
@@ -20,46 +23,23 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * Facts of one player, read from a single snapshot of their saved data (the same data `/data get
- * entity` shows, including mod attachments; see SnapshotScope for when only the attachments are
- * read). One snapshot serves every entry of a refresh, so a shop with hundreds of requirements
- * costs one serialisation.
+ * Facts of one player, read from a single snapshot of their saved data (the data {@code /data get
+ * entity} shows). One snapshot serves every entry of a refresh, so a shop with hundreds of
+ * requirements costs one serialisation.
  */
 public final class PlayerFacts implements FactSource {
     private final ServerPlayer player;
     private final Map<String, String> paths;
-    private final SnapshotScope scope;
+    private final Enums.SnapshotScope scope;
     private final PlayerStats stats;
-    private CompoundTag snapshot;
+    private Optional<CompoundTag> snapshot = Optional.empty();
 
+    /** Facts named by {@code paths}, and statistics from {@code stats}. */
     public PlayerFacts(ServerPlayer player, Map<String, String> paths, PlayerStats stats) {
-        this.stats = stats;
         this.player = player;
         this.paths = paths;
-        this.scope = SnapshotScope.of(paths.values());
-    }
-
-    /**
-     * Only the mod attachments when every path lives there (much cheaper), otherwise the whole
-     * player; both give the same values for those paths.
-     */
-    private CompoundTag takeSnapshot() {
-        if (scope == SnapshotScope.FULL) return player.saveWithoutId(new CompoundTag());
-        CompoundTag root = new CompoundTag();
-        CompoundTag attachments = player.serializeAttachments(player.registryAccess());
-        if (attachments != null) root.put(SnapshotScope.ATTACHMENTS_KEY, attachments);
-        return root;
-    }
-
-    private List<Tag> find(String factId) {
-        String path = paths.get(factId);
-        if (path == null) return List.of();
-        if (snapshot == null) snapshot = takeSnapshot();
-        try {
-            return NbtPathArgument.NbtPath.of(path).get(snapshot);
-        } catch (CommandSyntaxException ex) {
-            return List.of(); // a path that is not in the data (yet) simply has no value
-        }
+        this.scope = SnapshotScopes.of(paths.values());
+        this.stats = stats;
     }
 
     @Override
@@ -75,10 +55,11 @@ public final class PlayerFacts implements FactSource {
         Set<String> out = new HashSet<>();
         for (Tag tag : find(factId)) {
             if (tag instanceof StringTag s) out.add(s.getAsString());
-            else if (tag instanceof ListTag list)
-                list.forEach(t -> {
-                    if (t instanceof StringTag s) out.add(s.getAsString());
-                });
+            if (tag instanceof ListTag list) {
+                for (Tag element : list) {
+                    if (element instanceof StringTag s) out.add(s.getAsString());
+                }
+            }
         }
         return out;
     }
@@ -98,20 +79,43 @@ public final class PlayerFacts implements FactSource {
         return StatText.brief(stat, value);
     }
 
-    /** Pack makers: tells whether every fact path of a shop is syntactically valid. */
+    /** The ids of the facts whose data path is not valid, for pack makers. */
     public static List<String> invalidPaths(Map<String, String> paths) {
         return paths.entrySet().stream()
-                .filter(e -> {
-                    try {
-                        NbtPathArgument.NbtPath.of(e.getValue());
-                        return false;
-                    } catch (CommandSyntaxException ex) {
-                        ModConstants.LOG.warn(
-                                "Fact '{}' has an invalid data path: {}", e.getKey(), e.getValue());
-                        return true;
-                    }
-                })
+                .filter(e -> !isValid(e.getKey(), e.getValue()))
                 .map(Map.Entry::getKey)
                 .toList();
+    }
+
+    private static boolean isValid(String factId, String path) {
+        try {
+            NbtPathArgument.NbtPath.of(path);
+            return true;
+        } catch (CommandSyntaxException ex) {
+            ModConstants.LOG.warn("Fact '{}' has an invalid data path: {}", factId, path);
+            return false;
+        }
+    }
+
+    // Only the attachments when every path lives there, which is much cheaper than the whole
+    // player.
+    private CompoundTag takeSnapshot() {
+        if (scope == Enums.SnapshotScope.FULL) return player.saveWithoutId(new CompoundTag());
+        CompoundTag root = new CompoundTag();
+        Optional.ofNullable(player.serializeAttachments(player.registryAccess()))
+                .ifPresent(a -> root.put(ConditionConstants.ATTACHMENTS_KEY, a));
+        return root;
+    }
+
+    private List<Tag> find(String factId) {
+        Optional<String> path = Optional.ofNullable(paths.get(factId));
+        if (path.isEmpty()) return List.of();
+        CompoundTag data = snapshot.orElseGet(this::takeSnapshot);
+        snapshot = Optional.of(data);
+        try {
+            return NbtPathArgument.NbtPath.of(path.get()).get(data);
+        } catch (CommandSyntaxException ex) {
+            return List.of(); // a path that is not in the data (yet) simply has no value
+        }
     }
 }

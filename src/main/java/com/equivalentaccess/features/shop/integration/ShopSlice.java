@@ -13,6 +13,7 @@ import com.equivalentaccess.features.shop.usecases.DescribeShopUseCase;
 import com.equivalentaccess.shared.codex.HubTabs;
 import com.equivalentaccess.shared.config.JsonDirectorySource;
 import com.equivalentaccess.shared.config.ReloadingConfig;
+import com.equivalentaccess.shared.platform.GameThread;
 import com.equivalentaccess.shared.platform.ModPaths;
 import com.equivalentaccess.shared.platform.ProjectE;
 import com.mojang.serialization.Codec;
@@ -89,27 +90,32 @@ public final class ShopSlice implements FeatureSlice {
                 event -> {
                     var registrar = event.registrar("1");
                     registrar.playToServer(
-                            ShopPayloads.Request.TYPE,
-                            ShopPayloads.Request.CODEC,
+                            ShopRequestPayload.TYPE,
+                            ShopRequestPayload.CODEC,
                             (p, ctx) ->
-                                    ctx.enqueueWork(() -> {
-                                        if (ctx.player() instanceof ServerPlayer sp) {
-                                            service.sendState(sp, p.shopId());
-                                        }
-                                    }));
+                                    GameThread.run(
+                                            ctx,
+                                            () -> {
+                                                if (ctx.player() instanceof ServerPlayer sp) {
+                                                    service.sendState(sp, p.shopId());
+                                                }
+                                            }));
                     registrar.playToServer(
-                            ShopPayloads.Buy.TYPE,
-                            ShopPayloads.Buy.CODEC,
+                            ShopBuyPayload.TYPE,
+                            ShopBuyPayload.CODEC,
                             (p, ctx) ->
-                                    ctx.enqueueWork(() -> {
-                                        if (ctx.player() instanceof ServerPlayer sp) {
-                                            service.buy(sp, p.shopId(), p.entryId());
-                                        }
-                                    }));
+                                    GameThread.run(
+                                            ctx,
+                                            () -> {
+                                                if (ctx.player() instanceof ServerPlayer sp) {
+                                                    service.buy(sp, p.shopId(), p.entryId());
+                                                }
+                                            }));
                     registrar.playToClient(
-                            ShopPayloads.State.TYPE,
-                            ShopPayloads.State.CODEC,
-                            (p, ctx) -> ctx.enqueueWork(() -> client.ifPresent(c -> c.handle(p))));
+                            ShopStatePayload.TYPE,
+                            ShopStatePayload.CODEC,
+                            (p, ctx) ->
+                                    GameThread.run(ctx, () -> client.ifPresent(c -> c.handle(p))));
                 });
         ShopCommand command = new ShopCommand(shops, new CheckShopUseCase(shops));
         NeoForge.EVENT_BUS.addListener(

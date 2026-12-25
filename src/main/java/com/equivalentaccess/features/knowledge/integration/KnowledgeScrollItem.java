@@ -4,8 +4,8 @@ import com.equivalentaccess.core.constants.KnowledgeConstants;
 import com.equivalentaccess.features.knowledge.usecases.LearnKnowledgeSetParams;
 import com.equivalentaccess.features.knowledge.usecases.LearnKnowledgeSetUseCase;
 import com.equivalentaccess.shared.platform.ProjectE;
+import com.equivalentaccess.shared.text.Names;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -33,11 +33,6 @@ public final class KnowledgeScrollItem extends Item {
 
     static String setOf(ItemStack stack) {
         return stack.getOrDefault(KnowledgeSlice.SET.get(), KnowledgeConstants.DEFAULT_SET);
-    }
-
-    static String pretty(String id) {
-        String s = id.replace('_', ' ');
-        return s.isEmpty() ? s : s.substring(0, 1).toUpperCase(Locale.ROOT) + s.substring(1);
     }
 
     @Override
@@ -84,7 +79,7 @@ public final class KnowledgeScrollItem extends Item {
     @Override
     public Component getName(ItemStack stack) {
         return Component.translatable(
-                "item.equivalent_access.knowledge_scroll.named", pretty(setOf(stack)));
+                "item.equivalent_access.knowledge_scroll.named", Names.capitalized(setOf(stack)));
     }
 
     @Override

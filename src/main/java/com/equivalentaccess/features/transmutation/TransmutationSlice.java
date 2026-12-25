@@ -2,6 +2,7 @@ package com.equivalentaccess.features.transmutation;
 
 import com.equivalentaccess.app.FeatureSlice;
 import com.equivalentaccess.shared.codex.HubTabs;
+import com.equivalentaccess.shared.platform.GameThread;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
@@ -24,14 +25,17 @@ public final class TransmutationSlice implements FeatureSlice {
                                         OpenTransmutationPayload.TYPE,
                                         OpenTransmutationPayload.CODEC,
                                         (payload, ctx) ->
-                                                ctx.enqueueWork(() -> {
-                                                    if (ctx.player()
-                                                            instanceof
-                                                            net.minecraft.server.level.ServerPlayer
-                                                                    sp) {
-                                                        opener.open(sp);
-                                                    }
-                                                })));
+                                                GameThread.run(
+                                                        ctx,
+                                                        () -> {
+                                                            if (ctx.player()
+                                                                    instanceof
+                                                                    net.minecraft.server.level
+                                                                                    .ServerPlayer
+                                                                            sp) {
+                                                                opener.open(sp);
+                                                            }
+                                                        })));
     }
 
     @Override

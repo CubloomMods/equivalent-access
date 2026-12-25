@@ -1,6 +1,8 @@
 package com.equivalentaccess.shared.codex;
 
+import com.equivalentaccess.core.constants.CodexConstants;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
@@ -14,7 +16,6 @@ import net.minecraft.world.item.ItemStack;
 
 /** The row of tabs above the Codex window. Reads the registry; reports clicks to the window. */
 public final class TabBarWidget extends AbstractWidget {
-    public static final int TAB_H = 20;
     private final int tabWidth;
     private final Supplier<String> current;
     private final Consumer<HubTab> onSelect;
@@ -33,7 +34,7 @@ public final class TabBarWidget extends AbstractWidget {
                 x,
                 y,
                 TabLayout.tabWidthFor(width, tabs.all().size()) * Math.max(1, tabs.all().size()),
-                TAB_H,
+                CodexConstants.TAB_HEIGHT,
                 Component.empty());
         this.tabs = tabs;
         this.tabWidth = TabLayout.tabWidthFor(width, tabs.all().size());
@@ -45,20 +46,27 @@ public final class TabBarWidget extends AbstractWidget {
     protected void renderWidget(GuiGraphics g, int mx, int my, float pt) {
         Minecraft mc = Minecraft.getInstance();
         List<HubTab> shownTabs = tabs.all();
-        boolean iconOnly = tabWidth < TabLayout.ICON_ONLY_BELOW;
-        Component hovered = null;
+        boolean iconOnly = tabWidth < CodexConstants.ICON_ONLY_BELOW;
+        Optional<Component> hovered = Optional.empty();
         for (int i = 0; i < shownTabs.size(); i++) {
             HubTab tab = shownTabs.get(i);
             int x = getX() + i * tabWidth;
             boolean selected = tab.id().equals(current.get());
-            boolean hover = mx >= x && mx < x + tabWidth && my >= getY() && my < getY() + TAB_H;
-            if (hover) hovered = Component.translatableWithFallback(tab.titleKey(), tab.titleKey());
-            g.fill(x, getY(), x + tabWidth - 2, getY() + TAB_H, 0xFFB88830);
+            boolean hover =
+                    mx >= x
+                            && mx < x + tabWidth
+                            && my >= getY()
+                            && my < getY() + CodexConstants.TAB_HEIGHT;
+            if (hover)
+                hovered =
+                        Optional.of(
+                                Component.translatableWithFallback(tab.titleKey(), tab.titleKey()));
+            g.fill(x, getY(), x + tabWidth - 2, getY() + CodexConstants.TAB_HEIGHT, 0xFFB88830);
             g.fill(
                     x + 1,
                     getY() + 1,
                     x + tabWidth - 3,
-                    getY() + TAB_H,
+                    getY() + CodexConstants.TAB_HEIGHT,
                     selected ? 0xFFD8C898 : hover ? 0xFF684828 : 0xFF503018);
             ResourceLocation iconId = ResourceLocation.tryParse(tab.iconItem());
             ItemStack icon =
@@ -79,12 +87,12 @@ public final class TabBarWidget extends AbstractWidget {
                         selected ? 0xFF382808 : 0xFFE8D8B0,
                         false);
         }
-        if (iconOnly && hovered != null) g.renderTooltip(mc.font, hovered, mx, my);
+        if (iconOnly) hovered.ifPresent(h -> g.renderTooltip(mc.font, h, mx, my));
     }
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
-        if (button != 0 || my < getY() || my >= getY() + TAB_H) return false;
+        if (button != 0 || my < getY() || my >= getY() + CodexConstants.TAB_HEIGHT) return false;
         List<HubTab> shownTabs = tabs.all();
         int index = (int) ((mx - getX()) / tabWidth);
         if (mx < getX() || index < 0 || index >= shownTabs.size()) return false;

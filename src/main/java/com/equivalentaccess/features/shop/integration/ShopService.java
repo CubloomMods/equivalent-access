@@ -93,19 +93,19 @@ final class ShopService {
         return Component.translatable("message.equivalent_access." + key);
     }
 
-    private static ShopPayloads.State state(ServerPlayer player, ShopView view) {
+    private static ShopStatePayload state(ServerPlayer player, ShopView view) {
         Shop shop = view.shop();
-        List<ShopPayloads.Category> categories =
+        List<ShopCategoryPayload> categories =
                 shop.categories().stream()
-                        .map(c -> new ShopPayloads.Category(c.id(), c.name(), c.icon()))
+                        .map(c -> new ShopCategoryPayload(c.id(), c.name(), c.icon()))
                         .toList();
-        List<ShopPayloads.Entry> rows = new ArrayList<>();
+        List<ShopEntryPayload> rows = new ArrayList<>();
         for (ShopRow row : view.rows()) {
             ShopEntry e = row.entry();
             ItemStacks.resolve(player.registryAccess(), e.stackJson())
                     .ifPresent(stack ->
                             rows.add(
-                                    new ShopPayloads.Entry(
+                                    new ShopEntryPayload(
                                             e.id(),
                                             e.category(),
                                             stack,
@@ -120,6 +120,6 @@ final class ShopService {
                                             e.runsCommands(),
                                             e.details())));
         }
-        return new ShopPayloads.State(shop.id(), shop.title(), categories, rows);
+        return new ShopStatePayload(shop.id(), shop.title(), categories, rows);
     }
 }

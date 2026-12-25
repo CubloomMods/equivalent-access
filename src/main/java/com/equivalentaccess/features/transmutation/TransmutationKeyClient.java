@@ -1,5 +1,6 @@
 package com.equivalentaccess.features.transmutation;
 
+import com.equivalentaccess.core.constants.CodexConstants;
 import com.equivalentaccess.shared.codex.HubTab;
 import com.equivalentaccess.shared.codex.HubTabs;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -23,8 +24,6 @@ import org.lwjgl.glfw.GLFW;
  * screen on top of it is ours.
  */
 final class TransmutationKeyClient {
-    static final String TAB_ID = "transmutation";
-
     static final KeyMapping KEY =
             new KeyMapping(
                     "key.equivalent_access.open_codex",
@@ -44,7 +43,7 @@ final class TransmutationKeyClient {
         modBus.addListener(RegisterKeyMappingsEvent.class, e -> e.register(KEY));
         tabs.register(
                 new HubTab(
-                        TAB_ID,
+                        CodexConstants.TRANSMUTATION_TAB,
                         "tab.equivalent_access.transmutation",
                         "projecte:transmutation_table",
                         0,

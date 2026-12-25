@@ -2,6 +2,7 @@ package com.equivalentaccess.features.voucher;
 
 import com.equivalentaccess.app.FeatureSlice;
 import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.constants.VoucherConstants;
 import com.equivalentaccess.shared.platform.ProjectE;
 import com.mojang.serialization.Codec;
 import java.util.LinkedHashMap;
@@ -23,8 +24,6 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * equivalent_access:emc_voucher_gold[equivalent_access:emc=25000].
  */
 public final class VoucherSlice implements FeatureSlice {
-    public static final String[] TIERS = {"bronze", "silver", "gold", "platinum", "diamond"};
-    private static final long[] DEFAULTS = {100L, 1_000L, 10_000L, 100_000L, 1_000_000L};
 
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(
@@ -41,9 +40,9 @@ public final class VoucherSlice implements FeatureSlice {
 
     /** Vouchers that are banked through ProjectE. */
     public VoucherSlice(ProjectE projectE) {
-        for (int i = 0; i < TIERS.length; i++) {
-            final String tier = TIERS[i];
-            final long amount = DEFAULTS[i];
+        for (Map.Entry<String, Long> entry : VoucherConstants.TIERS) {
+            String tier = entry.getKey();
+            long amount = entry.getValue();
             vouchers.put(
                     tier,
                     items.register(

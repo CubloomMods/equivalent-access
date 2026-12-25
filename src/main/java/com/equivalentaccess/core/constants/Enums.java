@@ -26,5 +26,23 @@ public final class Enums {
         VERIFY_FAILED
     }
 
+    /** What a shop row is telling the player. */
+    public enum RowTone {
+        /** It can be bought. */
+        NORMAL,
+        /** A requirement is missing. */
+        LOCKED,
+        /** It was already bought or learned. */
+        DONE
+    }
+
+    /** How much of a player's saved data a set of fact paths needs. */
+    public enum SnapshotScope {
+        /** Only the mod attachments. */
+        ATTACHMENTS,
+        /** The whole player. */
+        FULL
+    }
+
     private Enums() {}
 }

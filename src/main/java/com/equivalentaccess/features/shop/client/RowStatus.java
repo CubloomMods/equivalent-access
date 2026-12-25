@@ -1,24 +1,21 @@
 package com.equivalentaccess.features.shop.client;
 
+import com.equivalentaccess.core.constants.Enums;
+
 /**
  * What a shop row says about itself, free of Minecraft types so it can be tested. A locked row
  * names what is missing, an owned row says it is done, otherwise the entry's own note is shown.
  */
-record RowStatus(String button, String line, Tone tone) {
-    enum Tone {
-        NORMAL,
-        LOCKED,
-        DONE
-    }
-
+record RowStatus(String button, String line, Enums.RowTone tone) {
     /**
-     * `lockBrief` is the short form of the lock reason: the row has room for about sixteen
-     * characters, the tooltip carries the sentence.
+     * {@code lockBrief} is the short lock reason: the row has room for about sixteen characters.
      */
     static RowStatus of(
             boolean owned, boolean teaches, String lockBrief, String note, String price) {
-        if (owned) return new RowStatus(teaches ? "Learned" : "Owned", note, Tone.DONE);
-        if (!lockBrief.isEmpty()) return new RowStatus("Locked", lockBrief, Tone.LOCKED);
-        return new RowStatus(price, note, Tone.NORMAL);
+        if (owned) {
+            return new RowStatus(teaches ? "Learned" : "Owned", note, Enums.RowTone.DONE);
+        }
+        if (!lockBrief.isEmpty()) return new RowStatus("Locked", lockBrief, Enums.RowTone.LOCKED);
+        return new RowStatus(price, note, Enums.RowTone.NORMAL);
     }
 }
