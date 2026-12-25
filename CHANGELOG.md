@@ -7,7 +7,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 ### Added
 
 - A Codex of our own: sell an item to learn it, then buy it back with coins.
-- `values.json` for item values and `economy.json` for the buy and sell percentages.
+- Built-in item values, changed by `values.json`, and buy and sell percentages in `economy.json`.
 - Gold, silver and copper coins with icons.
 - Favourite items, search by mod and prices on hover.
 - Locks against selling: one single item when it does not stack, otherwise every one of its kind.

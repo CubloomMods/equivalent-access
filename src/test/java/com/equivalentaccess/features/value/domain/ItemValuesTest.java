@@ -1,0 +1,106 @@
+package com.equivalentaccess.features.value.domain;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+
+import com.equivalentaccess.shared.money.Copper;
+import java.util.Map;
+import java.util.Set;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
+class ItemValuesTest {
+    private ValueOverrides changes = ValueOverrides.NONE;
+    private Map<String, Set<String>> tags = Map.of();
+    private long generation;
+
+    private final ItemValues values =
+            new ItemValues(
+                    Map.of("a:log", Copper.of(4), "a:gem", Copper.of(500)),
+                    () -> changes,
+                    new GameItems() {
+                        @Override
+                        public Set<String> tagged(String tagId) {
+                            return tags.getOrDefault(tagId, Set.of());
+                        }
+
+                        @Override
+                        public long generation() {
+                            return generation;
+                        }
+                    });
+
+    @Nested
+    @DisplayName("Method all() behaves correctly")
+    class All {
+        @Test
+        void allWithoutChangesReturnsTheDefaults() {
+            assertEquals(Copper.of(4), values.all().get("a:log"));
+        }
+
+        @Test
+        void allReplacesAndAddsItemValues() {
+            changes = new ValueOverrides(Map.of("a:gem", 800L, "b:new", 2L), Map.of());
+
+            assertEquals(Copper.of(800), values.all().get("a:gem"));
+            assertEquals(Copper.of(2), values.all().get("b:new"));
+        }
+
+        @Test
+        void allLeavesOutAnItemSetToZero() {
+            changes = new ValueOverrides(Map.of("a:gem", 0L), Map.of());
+
+            assertFalse(values.all().containsKey("a:gem"));
+        }
+
+        @Test
+        void allPrefersAnItemOverItsTag() {
+            tags = Map.of("c:logs", Set.of("a:log", "a:other"));
+            changes = new ValueOverrides(Map.of("a:log", 9L), Map.of("c:logs", 6L));
+
+            assertEquals(Copper.of(9), values.all().get("a:log"));
+            assertEquals(Copper.of(6), values.all().get("a:other"));
+        }
+
+        @Test
+        void allTakesTheLaterNamedOfTwoTags() {
+            tags = Map.of("c:a", Set.of("a:log"), "c:b", Set.of("a:log"));
+            changes = new ValueOverrides(Map.of(), Map.of("c:b", 7L, "c:a", 6L));
+
+            assertEquals(Copper.of(7), values.all().get("a:log"));
+        }
+
+        @Test
+        void allLetsATagAddAndRemoveItems() {
+            tags = Map.of("c:new", Set.of("b:new"), "c:gems", Set.of("a:gem"));
+            changes = new ValueOverrides(Map.of(), Map.of("c:new", 3L, "c:gems", 0L));
+
+            assertEquals(Copper.of(3), values.all().get("b:new"));
+            assertFalse(values.all().containsKey("a:gem"));
+        }
+
+        @Test
+        void allLetsAnItemSetToZeroBeatItsTag() {
+            tags = Map.of("c:logs", Set.of("a:log"));
+            changes = new ValueOverrides(Map.of("a:log", 0L), Map.of("c:logs", 6L));
+
+            assertFalse(values.all().containsKey("a:log"));
+        }
+
+        @Test
+        void allIsKeptUntilChangesOrTheGameDo() {
+            Map<String, Copper> first = values.all();
+            assertSame(first, values.all());
+
+            tags = Map.of("c:logs", Set.of("a:log"));
+            changes = new ValueOverrides(Map.of(), Map.of("c:logs", 6L));
+            assertEquals(Copper.of(6), values.all().get("a:log"));
+
+            tags = Map.of();
+            generation++;
+            assertEquals(Copper.of(4), values.all().get("a:log"));
+        }
+    }
+}

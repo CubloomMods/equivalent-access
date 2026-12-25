@@ -1,10 +1,11 @@
 package com.equivalentaccess.features.value.data;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
+import com.equivalentaccess.features.value.domain.ValueOverrides;
 import com.equivalentaccess.shared.config.ConfigException;
 import com.equivalentaccess.shared.config.ConfigSource;
-import com.equivalentaccess.shared.money.Copper;
 import com.google.gson.JsonParser;
 import java.util.Map;
 import java.util.OptionalLong;
@@ -14,12 +15,13 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-class JsonValueRepositoryTest {
+class JsonOverrideRepositoryTest {
     private final AtomicReference<String> file = new AtomicReference<>();
     private final AtomicLong time = new AtomicLong();
     private long stamp;
 
-    private final JsonValueRepository repository = new JsonValueRepository(source(), time::get);
+    private final JsonOverrideRepository repository =
+            new JsonOverrideRepository(source(), time::get);
 
     private ConfigSource<ValuesModel> source() {
         return new ConfigSource<ValuesModel>() {
@@ -52,19 +54,21 @@ class JsonValueRepositoryTest {
     }
 
     @Nested
-    @DisplayName("Method all() behaves correctly")
-    class Read {
+    @DisplayName("Method get() behaves correctly")
+    class Get {
         @Test
-        void readWithNoFileReturnsTheStartingValue() {
-            assertEquals(Map.of(), repository.all());
+        void getWithNoFileReturnsNoChanges() {
+            assertEquals(ValueOverrides.NONE, repository.get());
         }
 
         @Test
-        void readAfterAWrongChangeKeepsTheLastGoodValue() {
+        void getAfterAWrongChangeKeepsTheLastGoodChanges() {
             write("{\"values\":{\"a:b\":3}}");
-            assertEquals(Map.of("a:b", Copper.of(3)), repository.all());
+            ValueOverrides read = repository.get();
             write("{}");
-            assertEquals(Map.of("a:b", Copper.of(3)), repository.all());
+
+            assertSame(read, repository.get());
+            assertEquals(Map.of("a:b", 3L), read.items());
         }
     }
 }

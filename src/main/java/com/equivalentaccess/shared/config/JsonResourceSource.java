@@ -1,0 +1,48 @@
+package com.equivalentaccess.shared.config;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonObject;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
+import java.util.OptionalLong;
+import java.util.function.Function;
+
+/**
+ * One JSON file shipped inside the mod. It never changes while the game runs.
+ *
+ * @param <M> the model the file holds
+ */
+public final class JsonResourceSource<M> implements ConfigSource<M> {
+    private final String path;
+    private final Function<JsonObject, M> parser;
+
+    /** Reads the resource at {@code path}, which starts with a slash, with {@code parser}. */
+    public JsonResourceSource(String path, Function<JsonObject, M> parser) {
+        this.path = path;
+        this.parser = parser;
+    }
+
+    @Override
+    public String name() {
+        return path;
+    }
+
+    @Override
+    public OptionalLong stamp() {
+        return OptionalLong.of(0);
+    }
+
+    @Override
+    public M read() throws ConfigException {
+        InputStream found = JsonResourceSource.class.getResourceAsStream(path);
+        if (found == null) throw new ConfigException("The mod does not hold " + path, null);
+        try (Reader reader = new InputStreamReader(found, StandardCharsets.UTF_8)) {
+            return parser.apply(new Gson().fromJson(reader, JsonObject.class));
+        } catch (IOException | RuntimeException ex) {
+            throw new ConfigException("Could not read " + path, ex);
+        }
+    }
+}

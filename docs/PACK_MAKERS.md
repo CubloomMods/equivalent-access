@@ -32,7 +32,7 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 ## Files
 | File | What it does |
 |---|---|
-| `values.json` | `{"values": {"minecraft:iron_ingot": 256}}`: copper value of each item. An item that is not listed cannot be traded. The sample lists common vanilla materials. |
+| `values.json` | Your changes to item values, in copper: `{"values": {"minecraft:diamond": 800, "minecraft:elytra": 0, "#minecraft:logs": 6}}`. `0` means it cannot be traded, `#` names an item tag, and an item beats its tag. |
 | `economy.json` | `buyPercent` (default 100, at least 1) and `sellPercent` (default 75, at least 0). Selling above buying is allowed and logged as a warning, since players can then earn by trading back and forth. |
 | `income.json` | `baseCoinsPerMinute` for everyone, `intervalTicks` between payouts (10 = twice a second; the rate is per minute, the fraction is carried so nothing is lost). Base is 0 by default. |
 | `generators.json` | The Estate: `{id, name, icon, baseCost, incomePerMinute, costGrowth}`. The next one costs `baseCost * costGrowth^owned`. |
