@@ -107,7 +107,7 @@ final class EstatePanel implements CodexPanel {
                 Component.translatable("screen.equivalent_access.ledger"),
                 ox + 10,
                 oy + 8,
-                0xE8C060,
+                host.theme().title(),
                 false);
         if (state.isEmpty()) {
             g.drawString(
@@ -115,7 +115,7 @@ final class EstatePanel implements CodexPanel {
                     Component.translatable("screen.equivalent_access.estate.loading"),
                     ox + 10,
                     oy + 30,
-                    0xA89870,
+                    host.theme().muted(),
                     false);
             return;
         }
@@ -127,7 +127,7 @@ final class EstatePanel implements CodexPanel {
                         CoinLabels.component(host.balance())),
                 ox + 10,
                 oy + 22,
-                0x5CC8E8,
+                host.theme().balance(),
                 false);
         g.drawString(
                 host.font(),
@@ -136,7 +136,7 @@ final class EstatePanel implements CodexPanel {
                         CoinLabels.component(current.ratePerMinute())),
                 ox + 10,
                 oy + 34,
-                0xD8C898,
+                host.theme().text(),
                 false);
         Component earned =
                 Component.translatable(
@@ -147,7 +147,7 @@ final class EstatePanel implements CodexPanel {
                 earned,
                 ox + host.width() - 10 - host.font().width(earned),
                 oy + 34,
-                0xB8A070,
+                host.theme().muted(),
                 false);
 
         List<LedgerRow> rows = visibleRows();
@@ -158,14 +158,14 @@ final class EstatePanel implements CodexPanel {
                         "screen.equivalent_access.ledger.page", page + 1, pageCount()),
                 ox + 70,
                 oy + rowY(IncomeConstants.ROWS_PER_PAGE) + 11,
-                0xA89870,
+                host.theme().muted(),
                 false);
     }
 
     private static void drawRow(CodexHost host, GuiGraphics g, LedgerRow row, int y) {
         int ox = host.left();
         Icons.of(row.icon()).ifPresent(icon -> g.renderItem(icon, ox + 10, y + 3));
-        g.drawString(host.font(), row.name(), ox + 32, y + 2, 0xE8E0C8, false);
+        g.drawString(host.font(), row.name(), ox + 32, y + 2, host.theme().text(), false);
         g.drawString(
                 host.font(),
                 Component.translatable(
@@ -174,7 +174,7 @@ final class EstatePanel implements CodexPanel {
                         CoinLabels.component(row.income())),
                 ox + 32,
                 y + 13,
-                0xA89870,
+                host.theme().muted(),
                 false);
     }
 

@@ -129,17 +129,17 @@ final class ShopPanel implements CodexPanel {
         int ox = host.left();
         int oy = host.top();
         Component title = Component.literal(state.map(ShopStatePayload::title).orElse("..."));
-        g.drawString(host.font(), title, ox + 10, oy + 8, 0xE8C060, false);
+        g.drawString(host.font(), title, ox + 10, oy + 8, host.theme().title(), false);
         Component balance = CoinLabels.component(host.balance());
         g.drawString(
                 host.font(),
                 balance,
                 ox + host.width() - 10 - host.font().width(balance),
                 oy + 8,
-                0x5CC8E8,
+                host.theme().balance(),
                 false);
         if (state.isEmpty()) {
-            g.drawString(host.font(), "Opening...", ox + 10, oy + 30, 0xA89870, false);
+            g.drawString(host.font(), "Opening...", ox + 10, oy + 30, host.theme().muted(), false);
             return;
         }
         drawCategories(host, g, state.get().categories());
@@ -148,7 +148,7 @@ final class ShopPanel implements CodexPanel {
                 oy + ShopConstants.TOP_Y,
                 ox + ShopConstants.ENTRY_X - 3,
                 oy + rowY(ShopConstants.ROWS_PER_PAGE),
-                0xFF5A4020);
+                host.theme().line());
         Optional<ShopEntryPayload> hovered = Optional.empty();
         List<ShopEntryPayload> rows = visible();
         for (int i = 0; i < rows.size(); i++) {
@@ -166,7 +166,7 @@ final class ShopPanel implements CodexPanel {
                 Component.literal("Page " + (page + 1) + " / " + pageCount()),
                 ox + ShopConstants.ENTRY_X + 56,
                 oy + rowY(ShopConstants.ROWS_PER_PAGE) + 8,
-                0xA89870,
+                host.theme().muted(),
                 false);
         hovered.ifPresent(e -> drawTooltip(host, g, e, mx, my));
     }
@@ -184,11 +184,17 @@ final class ShopPanel implements CodexPanel {
                         y,
                         x + ShopConstants.CATEGORY_WIDTH,
                         y + ShopConstants.CATEGORY_HEIGHT - 1,
-                        0xFF503018);
+                        host.theme().selection());
             }
             String name =
                     host.font().plainSubstrByWidth(c.name(), ShopConstants.CATEGORY_WIDTH - 4);
-            g.drawString(host.font(), name, x + 2, y + 3, selected ? 0xE8C060 : 0xA89870, false);
+            g.drawString(
+                    host.font(),
+                    name,
+                    x + 2,
+                    y + 3,
+                    selected ? host.theme().title() : host.theme().muted(),
+                    false);
         }
     }
 
@@ -204,13 +210,13 @@ final class ShopPanel implements CodexPanel {
                 host.font().plainSubstrByWidth(name, textWidth),
                 x + 20,
                 y + 5,
-                dim ? 0x806850 : 0xE8E0C8,
+                dim ? host.theme().disabled() : host.theme().text(),
                 false);
         int lineColor =
                 switch (status.tone()) {
-                    case LOCKED -> 0xC87860;
-                    case DONE -> 0x78C878;
-                    case NORMAL -> 0xA89870;
+                    case LOCKED -> host.theme().bad();
+                    case DONE -> host.theme().good();
+                    case NORMAL -> host.theme().muted();
                 };
         g.drawString(
                 host.font(),
