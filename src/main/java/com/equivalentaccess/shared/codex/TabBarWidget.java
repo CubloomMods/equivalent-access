@@ -19,16 +19,24 @@ public final class TabBarWidget extends AbstractWidget {
     private final Supplier<String> current;
     private final Consumer<HubTab> onSelect;
 
+    private final HubTabs tabs;
+
+    /** A bar over the window for {@code tabs}. */
     public TabBarWidget(
-            int x, int y, int width, Supplier<String> current, Consumer<HubTab> onSelect) {
+            HubTabs tabs,
+            int x,
+            int y,
+            int width,
+            Supplier<String> current,
+            Consumer<HubTab> onSelect) {
         super(
                 x,
                 y,
-                TabLayout.tabWidthFor(width, HubTabs.all().size())
-                        * Math.max(1, HubTabs.all().size()),
+                TabLayout.tabWidthFor(width, tabs.all().size()) * Math.max(1, tabs.all().size()),
                 TAB_H,
                 Component.empty());
-        this.tabWidth = TabLayout.tabWidthFor(width, HubTabs.all().size());
+        this.tabs = tabs;
+        this.tabWidth = TabLayout.tabWidthFor(width, tabs.all().size());
         this.current = current;
         this.onSelect = onSelect;
     }
@@ -36,11 +44,11 @@ public final class TabBarWidget extends AbstractWidget {
     @Override
     protected void renderWidget(GuiGraphics g, int mx, int my, float pt) {
         Minecraft mc = Minecraft.getInstance();
-        List<HubTab> tabs = HubTabs.all();
+        List<HubTab> shownTabs = tabs.all();
         boolean iconOnly = tabWidth < TabLayout.ICON_ONLY_BELOW;
         Component hovered = null;
-        for (int i = 0; i < tabs.size(); i++) {
-            HubTab tab = tabs.get(i);
+        for (int i = 0; i < shownTabs.size(); i++) {
+            HubTab tab = shownTabs.get(i);
             int x = getX() + i * tabWidth;
             boolean selected = tab.id().equals(current.get());
             boolean hover = mx >= x && mx < x + tabWidth && my >= getY() && my < getY() + TAB_H;
@@ -77,10 +85,10 @@ public final class TabBarWidget extends AbstractWidget {
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         if (button != 0 || my < getY() || my >= getY() + TAB_H) return false;
-        List<HubTab> tabs = HubTabs.all();
+        List<HubTab> shownTabs = tabs.all();
         int index = (int) ((mx - getX()) / tabWidth);
-        if (mx < getX() || index < 0 || index >= tabs.size()) return false;
-        onSelect.accept(tabs.get(index));
+        if (mx < getX() || index < 0 || index >= shownTabs.size()) return false;
+        onSelect.accept(shownTabs.get(index));
         return true;
     }
 

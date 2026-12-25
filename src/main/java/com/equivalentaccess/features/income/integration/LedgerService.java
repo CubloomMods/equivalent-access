@@ -1,7 +1,12 @@
 package com.equivalentaccess.features.income.integration;
 
+import com.equivalentaccess.features.income.domain.Estate;
 import com.equivalentaccess.features.income.domain.Generator;
-import com.equivalentaccess.shared.platform.ProjectEBridge;
+import com.equivalentaccess.features.income.domain.GeneratorRepository;
+import com.equivalentaccess.features.income.domain.IncomeRate;
+import com.equivalentaccess.features.income.usecases.BuyGeneratorParams;
+import com.equivalentaccess.features.income.usecases.BuyGeneratorUseCase;
+import com.equivalentaccess.shared.platform.ProjectE;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
@@ -9,14 +14,29 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** Server side of the Ledger screen: builds the state and handles purchases. */
+/** Server side of the Estate tab: builds its state and handles purchases. */
 final class LedgerService {
-    private LedgerService() {}
+    private final GeneratorRepository generators;
+    private final IncomeRate rate;
+    private final BuyGeneratorUseCase buy;
+    private final ProjectE projectE;
 
-    static void sendState(ServerPlayer player) {
+    LedgerService(
+            GeneratorRepository generators,
+            IncomeRate rate,
+            BuyGeneratorUseCase buy,
+            ProjectE projectE) {
+        this.generators = generators;
+        this.rate = rate;
+        this.buy = buy;
+        this.projectE = projectE;
+    }
+
+    void sendState(ServerPlayer player) {
+        Estate estate = new PlayerEstate(player);
         List<LedgerPayloads.Row> rows = new ArrayList<>();
-        for (Generator g : GeneratorCatalog.all()) {
-            int owned = Ledger.owned(player, g.id());
+        for (Generator g : generators.all()) {
+            int owned = estate.owned(g.id());
             rows.add(
                     new LedgerPayloads.Row(
                             g.id(),
@@ -26,22 +46,24 @@ final class LedgerService {
                             g.incomePerMinute(),
                             owned));
         }
-        BigInteger emc = ProjectEBridge.emc(player).orElse(BigInteger.ZERO);
-        long emcShown = emc.bitLength() > 62 ? Long.MAX_VALUE / 4 : emc.longValue();
+        BigInteger emc = projectE.emc(player).orElse(BigInteger.ZERO);
+        long shown = emc.bitLength() > 62 ? Long.MAX_VALUE / 4 : emc.longValue();
         PacketDistributor.sendToPlayer(
                 player,
-                new LedgerPayloads.State(
-                        rows, emcShown, Ledger.ratePerMinute(player), Ledger.earned(player)));
+                new LedgerPayloads.State(rows, shown, rate.perMinute(estate), estate.earned()));
     }
 
-    static void buy(ServerPlayer player, String generatorId) {
-        if (Ledger.buy(player, generatorId)) {
-            player.displayClientMessage(
-                    Component.translatable("message.equivalent_access.generator_bought"), true);
-        } else {
-            player.displayClientMessage(
-                    Component.translatable("message.equivalent_access.generator_cannot_buy"), true);
-        }
+    void buy(ServerPlayer player, String generatorId) {
+        boolean bought =
+                buy.execute(
+                                new BuyGeneratorParams(
+                                        generatorId,
+                                        new PlayerEstate(player),
+                                        projectE.wallet(player)))
+                        .isEmpty();
+        String key = bought ? "generator_bought" : "generator_cannot_buy";
+        player.displayClientMessage(
+                Component.translatable("message.equivalent_access." + key), true);
         sendState(player);
     }
 }

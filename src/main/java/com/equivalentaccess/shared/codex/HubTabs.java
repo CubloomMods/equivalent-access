@@ -5,26 +5,24 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Client-side registry of Codex tabs (Exchange, Estate, Library...). Slices register theirs in
- * registerClient.
- */
+/** The tabs of the Codex. Slices register theirs on the client. */
 public final class HubTabs {
-    private static final List<HubTab> TABS = new ArrayList<>();
+    private final List<HubTab> tabs = new ArrayList<>();
 
-    private HubTabs() {}
-
-    public static void register(HubTab tab) {
-        TABS.removeIf(t -> t.id().equals(tab.id()));
-        TABS.add(tab);
-        TABS.sort(Comparator.comparingInt(HubTab::order));
+    /** Adds a tab, replacing one with the same id. */
+    public void register(HubTab tab) {
+        tabs.removeIf(t -> t.id().equals(tab.id()));
+        tabs.add(tab);
+        tabs.sort(Comparator.comparingInt(HubTab::order));
     }
 
-    public static List<HubTab> all() {
-        return List.copyOf(TABS);
+    /** The tabs in the order they are shown. */
+    public List<HubTab> all() {
+        return List.copyOf(tabs);
     }
 
-    public static Optional<HubTab> find(String id) {
-        return TABS.stream().filter(t -> t.id().equals(id)).findFirst();
+    /** The tab with this id. */
+    public Optional<HubTab> find(String id) {
+        return tabs.stream().filter(t -> t.id().equals(id)).findFirst();
     }
 }

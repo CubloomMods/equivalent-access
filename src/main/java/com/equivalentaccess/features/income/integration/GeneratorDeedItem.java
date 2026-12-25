@@ -1,7 +1,11 @@
 package com.equivalentaccess.features.income.integration;
 
 import com.equivalentaccess.features.income.domain.Generator;
+import com.equivalentaccess.features.income.domain.GeneratorRepository;
+import com.equivalentaccess.features.income.usecases.GrantGeneratorParams;
+import com.equivalentaccess.features.income.usecases.GrantGeneratorUseCase;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,8 +21,14 @@ import net.minecraft.world.level.Level;
 
 /** Right-click to receive one free generator, named by the item's component. */
 public final class GeneratorDeedItem extends Item {
-    public GeneratorDeedItem(Properties properties) {
+    private final GeneratorRepository generators;
+    private final GrantGeneratorUseCase grant;
+
+    GeneratorDeedItem(
+            Properties properties, GeneratorRepository generators, GrantGeneratorUseCase grant) {
         super(properties);
+        this.generators = generators;
+        this.grant = grant;
     }
 
     static String generatorOf(ItemStack stack) {
@@ -32,8 +42,9 @@ public final class GeneratorDeedItem extends Item {
         if (level.isClientSide()) return InteractionResultHolder.sidedSuccess(stack, true);
         if (!(player instanceof ServerPlayer sp)) return InteractionResultHolder.fail(stack);
 
-        var gen = GeneratorCatalog.find(generatorOf(stack));
-        if (gen.isEmpty() || !Ledger.grant(sp, gen.get().id())) {
+        Optional<Generator> granted =
+                grant.execute(new GrantGeneratorParams(generatorOf(stack), new PlayerEstate(sp)));
+        if (granted.isEmpty()) {
             sp.displayClientMessage(
                     Component.translatable(
                                     "message.equivalent_access.deed_unknown", generatorOf(stack))
@@ -45,7 +56,7 @@ public final class GeneratorDeedItem extends Item {
         sp.displayClientMessage(
                 Component.translatable(
                         "message.equivalent_access.deed_signed",
-                        Component.literal(gen.get().name()).withStyle(ChatFormatting.AQUA)),
+                        Component.literal(granted.get().name()).withStyle(ChatFormatting.AQUA)),
                 true);
         level.playSound(
                 null,
@@ -60,7 +71,7 @@ public final class GeneratorDeedItem extends Item {
     @Override
     public Component getName(ItemStack stack) {
         String id = generatorOf(stack);
-        String shown = GeneratorCatalog.find(id).map(Generator::name).orElse(id);
+        String shown = generators.find(id).map(Generator::name).orElse(id);
         return Component.translatable("item.equivalent_access.generator_deed.named", shown);
     }
 

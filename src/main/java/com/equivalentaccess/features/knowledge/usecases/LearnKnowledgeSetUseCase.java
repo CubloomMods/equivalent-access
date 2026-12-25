@@ -1,0 +1,20 @@
+package com.equivalentaccess.features.knowledge.usecases;
+
+import com.equivalentaccess.features.knowledge.domain.KnowledgeSetRepository;
+import java.util.Optional;
+
+/** Teaches a knowledge set. */
+public final class LearnKnowledgeSetUseCase {
+    private final KnowledgeSetRepository sets;
+
+    /** Teaches the sets of {@code sets}. */
+    public LearnKnowledgeSetUseCase(KnowledgeSetRepository sets) {
+        this.sets = sets;
+    }
+
+    /** How many items were new, or empty when the pack has no such set. */
+    public Optional<Integer> execute(LearnKnowledgeSetParams params) {
+        return sets.entries(params.setId())
+                .map(entries -> params.learner().learn(params.setId(), entries));
+    }
+}

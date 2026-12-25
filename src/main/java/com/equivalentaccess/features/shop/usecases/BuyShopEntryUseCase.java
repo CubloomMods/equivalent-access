@@ -1,0 +1,76 @@
+package com.equivalentaccess.features.shop.usecases;
+
+import com.equivalentaccess.core.constants.Enums;
+import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.errors.CommandFailedException;
+import com.equivalentaccess.core.errors.Failure;
+import com.equivalentaccess.features.condition.domain.FactSource;
+import com.equivalentaccess.features.condition.domain.Requirements;
+import com.equivalentaccess.features.shop.domain.Shop;
+import com.equivalentaccess.features.shop.domain.ShopEntry;
+import com.equivalentaccess.features.shop.domain.ShopRepository;
+import java.util.Optional;
+
+/**
+ * Buys one entry. Nothing is delivered unless the player was charged, and the charge is returned
+ * when a command fails, so nobody pays for something they did not get.
+ */
+public final class BuyShopEntryUseCase {
+    private final ShopRepository shops;
+
+    /** Sells from {@code shops}. */
+    public BuyShopEntryUseCase(ShopRepository shops) {
+        this.shops = shops;
+    }
+
+    /** Buys the entry, or says why not. An unknown entry has no entry in the result. */
+    public BuyShopEntryResult execute(BuyShopEntryParams params) {
+        Optional<Shop> shop = shops.find(params.shopId());
+        Optional<ShopEntry> entry = shop.flatMap(s -> s.entry(params.entryId()));
+        if (shop.isEmpty() || entry.isEmpty()) {
+            return new BuyShopEntryResult(
+                    Optional.empty(), Failure.of(Enums.FailureReason.NOT_FOUND));
+        }
+        return new BuyShopEntryResult(entry, buy(params, shop.get(), entry.get()));
+    }
+
+    private static Optional<Failure> buy(BuyShopEntryParams params, Shop shop, ShopEntry entry) {
+        if (!params.goods().exists(entry)) return Failure.of(Enums.FailureReason.BROKEN);
+        FactSource facts = params.facts().apply(shop);
+        long price = entry.price().of(facts);
+        if (!Requirements.firstUnmet(entry.requires(), facts).isEmpty()) {
+            return Failure.of(Enums.FailureReason.LOCKED);
+        }
+        int bought = params.records().bought(shop.id(), entry.id());
+        if (entry.limit() > 0 && bought >= entry.limit()) {
+            return Failure.of(Enums.FailureReason.LIMIT_REACHED);
+        }
+        if (!params.wallet().tryCharge(price)) return Failure.of(Enums.FailureReason.CANNOT_AFFORD);
+        Optional<Failure> failure = deliver(params, shop, entry);
+        if (failure.isPresent()) {
+            params.wallet().add(price);
+        } else if (entry.limit() > 0) {
+            params.records().record(shop.id(), entry.id());
+        }
+        return failure;
+    }
+
+    private static Optional<Failure> deliver(
+            BuyShopEntryParams params, Shop shop, ShopEntry entry) {
+        if (!entry.runsCommands()) {
+            params.goods().give(entry);
+            return Optional.empty();
+        }
+        try {
+            for (String command : entry.commands()) params.commands().run(command);
+        } catch (CommandFailedException ex) {
+            ModConstants.LOG.warn(
+                    "Shop '{}' entry '{}': {}", shop.id(), entry.id(), ex.getMessage());
+            return Failure.of(Enums.FailureReason.COMMAND_FAILED);
+        }
+        FactSource after = params.freshFacts().apply(shop);
+        return Requirements.firstUnmet(entry.verify(), after).isEmpty()
+                ? Optional.empty()
+                : Failure.of(Enums.FailureReason.VERIFY_FAILED);
+    }
+}

@@ -2,13 +2,17 @@ package com.equivalentaccess.features.milestone.integration;
 
 import com.equivalentaccess.core.constants.ModConstants;
 import com.equivalentaccess.features.condition.integration.PlayerFacts;
+import com.equivalentaccess.features.condition.integration.PlayerStats;
 import com.equivalentaccess.features.milestone.domain.Milestone;
-import com.equivalentaccess.features.milestone.domain.MilestoneSet;
+import com.equivalentaccess.features.milestone.domain.MilestoneRepository;
 import com.equivalentaccess.features.milestone.domain.Progress;
+import com.equivalentaccess.features.milestone.usecases.QuestProgressParams;
+import com.equivalentaccess.features.milestone.usecases.QuestProgressUseCase;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
@@ -30,9 +34,18 @@ final class QuestProgressBridge {
     private static final java.util.concurrent.atomic.AtomicInteger SET_UP =
             new java.util.concurrent.atomic.AtomicInteger();
 
-    private QuestProgressBridge() {}
+    private final MilestoneRepository milestones;
+    private final QuestProgressUseCase progress;
+    private final PlayerStats stats;
 
-    static void register() {
+    QuestProgressBridge(
+            MilestoneRepository milestones, QuestProgressUseCase progress, PlayerStats stats) {
+        this.milestones = milestones;
+        this.progress = progress;
+        this.stats = stats;
+    }
+
+    void register() {
         if (!ModList.get().isLoaded(MOD)) return;
         try {
             ClassLoader loader = QuestProgressBridge.class.getClassLoader();
@@ -65,18 +78,18 @@ final class QuestProgressBridge {
         }
     }
 
-    private static void onTask(ClassLoader loader, Object event) {
+    private void onTask(ClassLoader loader, Object event) {
         try {
             if (ServerLifecycleHooks.getCurrentServer() == null)
                 return; // a remote client has no milestones.json; the server sends the bar
             Object task = event.getClass().getMethod("getTask").invoke(event);
             String code = (String) task.getClass().getMethod("getCodeString").invoke(task);
-            List<Milestone> milestones = MilestoneService.current().forTask(code);
-            if (milestones.isEmpty()) return;
+            List<Milestone> named = milestones.current().forTask(code);
+            if (named.isEmpty()) return;
             Class<?> taskClass = task.getClass();
             taskClass
                     .getMethod("setMaxProgress", long.class)
-                    .invoke(task, Progress.maxOf(milestones.get(0).requires()));
+                    .invoke(task, Progress.maxOf(named.get(0).requires()));
             taskClass.getMethod("setCheckTimer", int.class).invoke(task, CHECK_TICKS);
             Class<?> checkClass =
                     Class.forName(
@@ -88,9 +101,9 @@ final class QuestProgressBridge {
                 ModConstants.LOG.info(
                         "Quest progress: first progress bar set up (task {}, length {})",
                         code,
-                        Progress.maxOf(milestones.get(0).requires()));
+                        Progress.maxOf(named.get(0).requires()));
             ModConstants.LOG.debug(
-                    "Quest progress: task {} follows milestone {}", code, milestones.get(0).id());
+                    "Quest progress: task {} follows milestone {}", code, named.get(0).id());
         } catch (ReflectiveOperationException | RuntimeException | LinkageError ex) {
             ModConstants.LOG.warn(
                     "Quest progress: could not set up a custom task ({})", ex.toString());
@@ -101,18 +114,24 @@ final class QuestProgressBridge {
      * The check FTB Quests runs for one task every CHECK_TICKS for a player who has not finished
      * it.
      */
-    private record Check(String code) implements InvocationHandler {
+    private final class Check implements InvocationHandler {
+        private final String code;
+
+        Check(String code) {
+            this.code = code;
+        }
+
         @Override
         public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
             if (!method.getName().equals("check")) return null;
             Object data = args[0];
             ServerPlayer player = (ServerPlayer) args[1];
-            MilestoneSet set = MilestoneService.current();
-            List<Milestone> milestones = set.forTask(code);
-            if (milestones.isEmpty()) return null;
-            PlayerFacts facts = new PlayerFacts(player, set.facts());
-            long value =
-                    Progress.best(milestones.stream().map(m -> m.progress(facts)).toList()).value();
+            Optional<Progress> found =
+                    progress.execute(
+                            new QuestProgressParams(
+                                    code, facts -> new PlayerFacts(player, facts, stats)));
+            if (found.isEmpty()) return null;
+            long value = found.get().value();
             long have = (Long) data.getClass().getMethod("getProgress").invoke(data);
             if (value > have)
                 data.getClass().getMethod("setProgress", long.class).invoke(data, value);

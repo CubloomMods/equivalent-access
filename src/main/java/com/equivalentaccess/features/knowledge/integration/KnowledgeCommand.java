@@ -1,25 +1,31 @@
 package com.equivalentaccess.features.knowledge.integration;
 
 import com.equivalentaccess.features.knowledge.domain.KnowledgeSetRepository;
-import com.equivalentaccess.shared.platform.ProjectEBridge;
+import com.equivalentaccess.features.knowledge.usecases.LearnKnowledgeSetParams;
+import com.equivalentaccess.features.knowledge.usecases.LearnKnowledgeSetUseCase;
+import com.equivalentaccess.shared.platform.ProjectE;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import java.util.Collection;
+import java.util.List;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.Item;
 
-/** /equivalentaccess learn <set> [targets]: teach a knowledge set directly (op level 2). */
+/** {@code /equivalentaccess learn <set> [targets]}: teaches a knowledge set (op level 2). */
 final class KnowledgeCommand {
-    private final KnowledgeSetRepository repository;
-    private final KnowledgeItems setItems;
+    private final KnowledgeSetRepository sets;
+    private final LearnKnowledgeSetUseCase learn;
+    private final ProjectE projectE;
 
-    KnowledgeCommand(KnowledgeSetRepository repository, KnowledgeItems items) {
-        this.repository = repository;
-        this.setItems = items;
+    KnowledgeCommand(
+            KnowledgeSetRepository sets, LearnKnowledgeSetUseCase learn, ProjectE projectE) {
+        this.sets = sets;
+        this.learn = learn;
+        this.projectE = projectE;
     }
 
     void register(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -31,18 +37,15 @@ final class KnowledgeCommand {
                                         .then(
                                                 Commands.argument("set", StringArgumentType.word())
                                                         .suggests((c, b) ->
-                                                                net.minecraft.commands
-                                                                        .SharedSuggestionProvider
-                                                                        .suggest(
-                                                                                repository.ids(),
-                                                                                b))
+                                                                SharedSuggestionProvider.suggest(
+                                                                        sets.ids(), b))
                                                         .executes(c ->
-                                                                learn(
+                                                                run(
                                                                         c.getSource(),
                                                                         StringArgumentType
                                                                                 .getString(
                                                                                         c, "set"),
-                                                                        java.util.List.of(
+                                                                        List.of(
                                                                                 c.getSource()
                                                                                         .getPlayerOrException())))
                                                         .then(
@@ -51,7 +54,7 @@ final class KnowledgeCommand {
                                                                                 EntityArgument
                                                                                         .players())
                                                                         .executes(c ->
-                                                                                learn(
+                                                                                run(
                                                                                         c
                                                                                                 .getSource(),
                                                                                         StringArgumentType
@@ -64,16 +67,19 @@ final class KnowledgeCommand {
                                                                                                         "targets")))))));
     }
 
-    private int learn(CommandSourceStack source, String setId, Collection<ServerPlayer> targets) {
-        var items = setItems.resolve(setId);
-        if (items.isEmpty()) {
+    private int run(CommandSourceStack source, String setId, Collection<ServerPlayer> targets) {
+        if (sets.entries(setId).isEmpty()) {
             source.sendFailure(
                     Component.translatable("message.equivalent_access.unknown_set", setId));
             return 0;
         }
         int total = 0;
-        for (ServerPlayer p : targets) {
-            for (Item item : items.get()) if (ProjectEBridge.learn(p, item)) total++;
+        for (ServerPlayer player : targets) {
+            total +=
+                    learn.execute(
+                                    new LearnKnowledgeSetParams(
+                                            setId, new PlayerLearner(projectE, player)))
+                            .orElse(0);
         }
         int shown = total;
         source.sendSuccess(

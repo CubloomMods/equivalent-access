@@ -1,8 +1,12 @@
 package com.equivalentaccess.features.knowledge.integration;
 
-import com.equivalentaccess.shared.platform.ProjectEBridge;
+import com.equivalentaccess.core.constants.KnowledgeConstants;
+import com.equivalentaccess.features.knowledge.usecases.LearnKnowledgeSetParams;
+import com.equivalentaccess.features.knowledge.usecases.LearnKnowledgeSetUseCase;
+import com.equivalentaccess.shared.platform.ProjectE;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,17 +20,19 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
-/** Right-click to learn every item of the scroll's knowledge set in your Transmutation Table. */
+/** Right-click to learn every item of the scroll's knowledge set. */
 public final class KnowledgeScrollItem extends Item {
-    private final KnowledgeItems items;
+    private final LearnKnowledgeSetUseCase learn;
+    private final ProjectE projectE;
 
-    public KnowledgeScrollItem(Properties properties, KnowledgeItems items) {
+    KnowledgeScrollItem(Properties properties, LearnKnowledgeSetUseCase learn, ProjectE projectE) {
         super(properties);
-        this.items = items;
+        this.learn = learn;
+        this.projectE = projectE;
     }
 
     static String setOf(ItemStack stack) {
-        return stack.getOrDefault(KnowledgeSlice.SET.get(), "starter");
+        return stack.getOrDefault(KnowledgeSlice.SET.get(), KnowledgeConstants.DEFAULT_SET);
     }
 
     static String pretty(String id) {
@@ -42,19 +48,16 @@ public final class KnowledgeScrollItem extends Item {
         if (!(player instanceof ServerPlayer sp)) return InteractionResultHolder.fail(stack);
 
         String setId = setOf(stack);
-        var found = items.resolve(setId);
-        if (found.isEmpty()) {
+        Optional<Integer> learned =
+                learn.execute(new LearnKnowledgeSetParams(setId, new PlayerLearner(projectE, sp)));
+        if (learned.isEmpty()) {
             sp.displayClientMessage(
                     Component.translatable("message.equivalent_access.unknown_set", setId)
                             .withStyle(ChatFormatting.RED),
                     true);
             return InteractionResultHolder.fail(stack);
         }
-        int learned = 0;
-        for (Item item : found.get()) {
-            if (ProjectEBridge.learn(sp, item)) learned++;
-        }
-        if (learned == 0) { // nothing new: keep the scroll for later instead of wasting it
+        if (learned.get() == 0) { // nothing new: keep the scroll for later instead of wasting it
             sp.displayClientMessage(
                     Component.translatable("message.equivalent_access.scroll_known")
                             .withStyle(ChatFormatting.YELLOW),
@@ -65,7 +68,8 @@ public final class KnowledgeScrollItem extends Item {
         sp.displayClientMessage(
                 Component.translatable(
                         "message.equivalent_access.scroll_read",
-                        Component.literal(String.valueOf(learned)).withStyle(ChatFormatting.AQUA)),
+                        Component.literal(String.valueOf(learned.get()))
+                                .withStyle(ChatFormatting.AQUA)),
                 true);
         level.playSound(
                 null,

@@ -1,226 +1,125 @@
 package com.equivalentaccess.features.shop.integration;
 
-import com.equivalentaccess.core.constants.ModConstants;
-import com.equivalentaccess.features.condition.domain.Requirements;
 import com.equivalentaccess.features.condition.integration.PlayerFacts;
-import com.equivalentaccess.features.shop.domain.Placeholders;
-import com.equivalentaccess.features.shop.domain.PurchaseFlow;
+import com.equivalentaccess.features.condition.integration.PlayerStats;
 import com.equivalentaccess.features.shop.domain.Shop;
-import com.equivalentaccess.features.shop.domain.ShopCategory;
 import com.equivalentaccess.features.shop.domain.ShopEntry;
-import com.equivalentaccess.shared.platform.ProjectEBridge;
-import com.google.gson.JsonParser;
-import com.mojang.serialization.JsonOps;
+import com.equivalentaccess.features.shop.usecases.BuyShopEntryParams;
+import com.equivalentaccess.features.shop.usecases.BuyShopEntryResult;
+import com.equivalentaccess.features.shop.usecases.BuyShopEntryUseCase;
+import com.equivalentaccess.features.shop.usecases.DescribeShopParams;
+import com.equivalentaccess.features.shop.usecases.DescribeShopUseCase;
+import com.equivalentaccess.features.shop.usecases.ShopRow;
+import com.equivalentaccess.features.shop.usecases.ShopView;
+import com.equivalentaccess.shared.platform.ProjectE;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** Server side of every shop: builds what a player sees, and performs purchases. */
+/** Server side of the shop tabs: sends what a player sees and reports purchases. */
 final class ShopService {
-    private ShopService() {}
+    private final DescribeShopUseCase describe;
+    private final BuyShopEntryUseCase buy;
+    private final PlayerStats stats;
+    private final ProjectE projectE;
 
-    /**
-     * Builds a real stack from the JSON in a shop file ({"id":..., "count":...,
-     * "components":{...}}).
-     */
-    static Optional<ItemStack> resolve(HolderLookup.Provider registries, String stackJson) {
-        return ItemStack.CODEC
-                .parse(
-                        RegistryOps.create(JsonOps.INSTANCE, registries),
-                        JsonParser.parseString(stackJson))
-                .result();
+    ShopService(
+            DescribeShopUseCase describe,
+            BuyShopEntryUseCase buy,
+            PlayerStats stats,
+            ProjectE projectE) {
+        this.describe = describe;
+        this.buy = buy;
+        this.stats = stats;
+        this.projectE = projectE;
     }
 
-    /**
-     * Why an entry cannot be bought right now, or an empty string when nothing stands in the way.
-     */
-    static String lockText(PlayerFacts facts, ShopEntry e) {
-        return Requirements.firstUnmet(e.requires(), facts);
+    void sendState(ServerPlayer player, String shopId) {
+        describe.execute(
+                        new DescribeShopParams(
+                                shopId,
+                                shop -> facts(player, shop),
+                                new PlayerPurchases(player),
+                                new PlayerGoods(player)))
+                .ifPresent(view -> PacketDistributor.sendToPlayer(player, state(player, view)));
     }
 
-    /**
-     * Already bought up to its limit, or something the entry offers is already in the player's
-     * data.
-     */
-    static boolean isOwned(PlayerFacts facts, ShopEntry e, int bought) {
-        return (e.limit() > 0 && bought >= e.limit()) || Requirements.isOwned(e.requires(), facts);
-    }
-
-    private static String key(String shopId, String entryId) {
-        return shopId + "/" + entryId;
-    }
-
-    static int bought(ServerPlayer player, String shopId, String entryId) {
-        return player.getData(ShopSlice.PURCHASES.get()).getOrDefault(key(shopId, entryId), 0);
-    }
-
-    static void sendState(ServerPlayer player, String shopId) {
-        Shop shop = ShopCatalog.find(shopId).orElse(null);
-        if (shop == null) return;
-        List<ShopPayloads.Category> cats = new ArrayList<>();
-        for (ShopCategory c : shop.categories())
-            cats.add(new ShopPayloads.Category(c.id(), c.name(), c.icon()));
-        List<ShopPayloads.Entry> rows = new ArrayList<>();
-        PlayerFacts facts = new PlayerFacts(player, shop.facts());
-        for (ShopEntry e : shop.entries()) {
-            Optional<ItemStack> stack = resolve(player.registryAccess(), e.stackJson());
-            if (stack.isEmpty())
-                continue; // a broken entry is skipped here and reported by /equivalentaccess shop
-            // check
-            rows.add(
-                    new ShopPayloads.Entry(
-                            e.id(),
-                            e.category(),
-                            stack.get(),
-                            e.name(),
-                            e.note(),
-                            e.price().of(facts),
-                            lockText(facts, e),
-                            Requirements.firstUnmetBrief(e.requires(), facts),
-                            bought(player, shopId, e.id()),
-                            e.limit(),
-                            isOwned(facts, e, bought(player, shopId, e.id())),
-                            e.runsCommands(),
-                            e.details()));
-        }
-        PacketDistributor.sendToPlayer(
-                player, new ShopPayloads.State(shop.id(), shop.title(), cats, rows));
-    }
-
-    static void buy(ServerPlayer player, String shopId, String entryId) {
-        Shop shop = ShopCatalog.find(shopId).orElse(null);
-        ShopEntry entry =
-                shop == null
-                        ? null
-                        : shop.entries().stream()
-                                .filter(x -> x.id().equals(entryId))
-                                .findFirst()
-                                .orElse(null);
-        if (entry == null) return;
-        Optional<ItemStack> stack = resolve(player.registryAccess(), entry.stackJson());
-        if (stack.isEmpty()) {
-            player.displayClientMessage(
-                    Component.translatable("message.equivalent_access.shop_broken"), true);
-            sendState(player, shopId);
-            return;
-        }
-        PlayerFacts facts = new PlayerFacts(player, shop.facts());
-        PurchaseFlow.Result result =
-                PurchaseFlow.buy(
-                        entry.price().of(facts),
-                        entry.limit(),
-                        bought(player, shopId, entryId),
-                        lockText(facts, entry),
-                        entry.commands(),
-                        new PurchaseFlow.Wallet() {
-                            @Override
-                            public boolean tryCharge(long emc) {
-                                return ProjectEBridge.tryRemoveEmc(player, emc);
-                            }
-
-                            @Override
-                            public void refund(long emc) {
-                                ProjectEBridge.addEmc(player, emc);
-                            }
-                        },
-                        new ServerCommands(player),
-                        () ->
-                                Requirements.firstUnmet(
-                                                entry.verify(),
-                                                new PlayerFacts(player, shop.facts()))
-                                        .isEmpty(),
-                        () -> {
-                            ItemStack give = stack.get().copy();
-                            if (!player.getInventory().add(give)) player.drop(give, false);
-                        });
-        switch (result) {
-            case BOUGHT -> {
-                if (entry.limit() > 0) {
-                    Map<String, Integer> map =
-                            new HashMap<>(player.getData(ShopSlice.PURCHASES.get()));
-                    map.merge(key(shopId, entryId), 1, Integer::sum);
-                    player.setData(ShopSlice.PURCHASES.get(), map);
-                }
-                player.displayClientMessage(
-                        Component.translatable(
-                                entry.runsCommands()
-                                        ? "message.equivalent_access.shop_learned"
-                                        : "message.equivalent_access.shop_bought",
-                                entry.runsCommands()
-                                        ? Component.literal(entry.name())
-                                        : stack.get().getHoverName()),
-                        true);
-            }
-            case LOCKED ->
-                    player.displayClientMessage(
-                            Component.translatable("message.equivalent_access.shop_locked"), true);
-            case LIMIT_REACHED ->
-                    player.displayClientMessage(
-                            Component.translatable("message.equivalent_access.shop_limit"), true);
-            case CANNOT_AFFORD ->
-                    player.displayClientMessage(
-                            Component.translatable("message.equivalent_access.shop_cannot_afford"),
-                            true);
-            case VERIFY_FAILED -> {
-                ModConstants.LOG.warn(
-                        "Shop '{}' entry '{}': the commands ran but the player's data does not show the result, the purchase was refunded",
-                        shopId,
-                        entryId);
-                player.displayClientMessage(
-                        Component.translatable("message.equivalent_access.shop_verify_failed"),
-                        true);
-            }
-            case COMMAND_FAILED -> {
-                ModConstants.LOG.warn(
-                        "Shop '{}' entry '{}': a command failed, the purchase was refunded",
-                        shopId,
-                        entryId);
-                player.displayClientMessage(
-                        Component.translatable("message.equivalent_access.shop_command_failed"),
-                        true);
-            }
-        }
+    void buy(ServerPlayer player, String shopId, String entryId) {
+        BuyShopEntryResult result =
+                buy.execute(
+                        new BuyShopEntryParams(
+                                shopId,
+                                entryId,
+                                shop -> facts(player, shop),
+                                shop -> facts(player, shop),
+                                projectE.wallet(player),
+                                new PlayerPurchases(player),
+                                new PlayerGoods(player),
+                                new ServerCommands(player)));
+        if (result.entry().isEmpty()) return;
+        player.displayClientMessage(message(player, result, result.entry().get()), true);
         sendState(player, shopId);
     }
 
-    /**
-     * Resolves every entry of a shop; returns the ids that fail. Used by /equivalentaccess shop
-     * check.
-     */
-    static List<String> check(net.minecraft.commands.CommandSourceStack source, Shop shop) {
-        HolderLookup.Provider registries = source.registryAccess();
-        List<String> bad = new ArrayList<>();
-        for (ShopEntry e : shop.entries()) {
-            if (resolve(registries, e.stackJson()).isEmpty()) bad.add(e.id());
-        }
-        for (ShopEntry e : shop.entries()) {
-            for (String command : e.commands()) {
-                var parsed =
-                        source.getServer()
-                                .getCommands()
-                                .getDispatcher()
-                                .parse(Placeholders.fill(command, "Dev"), source.withPermission(4));
-                if (parsed.getReader().canRead() || !parsed.getExceptions().isEmpty()) {
-                    ModConstants.LOG.warn(
-                            "Shop '{}' entry '{}': command does not parse: {}",
-                            shop.id(),
-                            e.id(),
-                            command);
-                    bad.add("cmd:" + e.id());
-                }
+    private PlayerFacts facts(ServerPlayer player, Shop shop) {
+        return new PlayerFacts(player, shop.facts(), stats);
+    }
+
+    private static Component message(
+            ServerPlayer player, BuyShopEntryResult result, ShopEntry entry) {
+        if (result.failure().isEmpty()) {
+            if (entry.runsCommands()) {
+                return Component.translatable(
+                        "message.equivalent_access.shop_learned", Component.literal(entry.name()));
             }
+            Component bought =
+                    ItemStacks.resolve(player.registryAccess(), entry.stackJson())
+                            .map(ItemStack::getHoverName)
+                            .orElse(Component.literal(entry.name()));
+            return Component.translatable("message.equivalent_access.shop_bought", bought);
         }
-        bad.addAll(PlayerFacts.invalidPaths(shop.facts()).stream().map(f -> "fact:" + f).toList());
-        if (!bad.isEmpty())
-            ModConstants.LOG.warn("Shop '{}': {} entr(ies) do not resolve", shop.id(), bad.size());
-        return bad;
+        String key =
+                switch (result.failure().get().reason()) {
+                    case LOCKED -> "shop_locked";
+                    case LIMIT_REACHED -> "shop_limit";
+                    case CANNOT_AFFORD -> "shop_cannot_afford";
+                    case VERIFY_FAILED -> "shop_verify_failed";
+                    case COMMAND_FAILED -> "shop_command_failed";
+                    default -> "shop_broken";
+                };
+        return Component.translatable("message.equivalent_access." + key);
+    }
+
+    private static ShopPayloads.State state(ServerPlayer player, ShopView view) {
+        Shop shop = view.shop();
+        List<ShopPayloads.Category> categories =
+                shop.categories().stream()
+                        .map(c -> new ShopPayloads.Category(c.id(), c.name(), c.icon()))
+                        .toList();
+        List<ShopPayloads.Entry> rows = new ArrayList<>();
+        for (ShopRow row : view.rows()) {
+            ShopEntry e = row.entry();
+            ItemStacks.resolve(player.registryAccess(), e.stackJson())
+                    .ifPresent(stack ->
+                            rows.add(
+                                    new ShopPayloads.Entry(
+                                            e.id(),
+                                            e.category(),
+                                            stack,
+                                            e.name(),
+                                            e.note(),
+                                            row.price(),
+                                            row.lock(),
+                                            row.lockBrief(),
+                                            row.bought(),
+                                            e.limit(),
+                                            row.owned(),
+                                            e.runsCommands(),
+                                            e.details())));
+        }
+        return new ShopPayloads.State(shop.id(), shop.title(), categories, rows);
     }
 }

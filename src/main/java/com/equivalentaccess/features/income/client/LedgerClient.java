@@ -6,12 +6,14 @@ import com.equivalentaccess.shared.codex.HubTab;
 import com.equivalentaccess.shared.codex.HubTabs;
 import net.minecraft.client.Minecraft;
 
-/** Client-only: the Estate tab, and routing the server's state to its panel. */
+/** The Estate tab, and routing of the server's state to its panel. */
 public final class LedgerClient {
+    /** The tab id of the Estate. */
     public static final String TAB_ID = "estate";
 
-    public void register() {
-        HubTabs.register(
+    /** Adds the Estate tab. */
+    public void register(HubTabs tabs) {
+        tabs.register(
                 new HubTab(
                         TAB_ID,
                         "tab.equivalent_access.estate",
@@ -20,14 +22,12 @@ public final class LedgerClient {
                         host -> new EstatePanel()));
     }
 
-    /**
-     * Called when the server sends a state: hand it to the Estate panel of the open Codex window,
-     * if any.
-     */
-    public static void handle(LedgerPayloads.State state) {
+    /** Gives a state from the server to the panel of the open Codex window, if any. */
+    public void handle(LedgerPayloads.State state) {
         if (Minecraft.getInstance().screen instanceof CodexHost host
-                && host.panel(TAB_ID) instanceof EstatePanel panel) {
-            if (panel.update(state)) host.rebuild();
+                && host.panel(TAB_ID) instanceof EstatePanel panel
+                && panel.update(state)) {
+            host.rebuild();
         }
     }
 }

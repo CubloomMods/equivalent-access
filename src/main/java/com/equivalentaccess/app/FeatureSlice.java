@@ -1,20 +1,19 @@
 package com.equivalentaccess.app;
 
+import com.equivalentaccess.shared.codex.HubTabs;
 import net.neoforged.bus.api.IEventBus;
 
 /**
- * A vertical slice: one self-contained feature that owns its own registrations, logic and
- * (optionally) client code. The mod entry point only knows this interface.
+ * One self-contained feature that owns its registrations, logic and client code. The mod entry
+ * point only knows this interface.
  */
 public interface FeatureSlice {
     /** Short stable name, used for logging. */
     String name();
 
-    /** Register everything needed on both logical sides (items, payloads, commands...). */
+    /** Registers what both logical sides need, such as items, messages and commands. */
     void registerCommon(IEventBus modBus);
 
-    /**
-     * Register client-only parts (key mappings, screens...). Called only on the physical client.
-     */
-    default void registerClient(IEventBus modBus) {}
+    /** Registers client-only parts. Called only on the physical client, after registerCommon. */
+    default void registerClient(IEventBus modBus, HubTabs tabs) {}
 }

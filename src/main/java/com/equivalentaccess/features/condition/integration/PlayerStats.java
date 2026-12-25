@@ -1,64 +1,43 @@
 package com.equivalentaccess.features.condition.integration;
 
 import com.equivalentaccess.features.condition.domain.KilledStat;
-import com.equivalentaccess.features.income.integration.Ledger;
-import com.equivalentaccess.shared.platform.ProjectEBridge;
+import com.equivalentaccess.features.condition.domain.StatSource;
 import java.math.BigInteger;
+import java.util.Map;
+import java.util.Optional;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
 
 /**
- * The player statistics that unlock things (milestones, shop entries): emc, income, generators,
- * earned.
+ * The statistics of a player. Features offer theirs by name; "killed:&lt;entity&gt;" comes from the
+ * game and any other name means the EMC held.
  */
 public final class PlayerStats {
-    private PlayerStats() {}
+    private final Map<String, StatSource<ServerPlayer>> sources;
+    private final StatSource<ServerPlayer> emc;
 
-    public static BigInteger get(ServerPlayer player, String stat) {
-        var killed = KilledStat.entity(stat);
-        if (killed.isPresent()) {
-            ResourceLocation id = ResourceLocation.tryParse(killed.get());
-            if (id == null) return BigInteger.ZERO;
-            return BuiltInRegistries.ENTITY_TYPE
-                    .getOptional(id)
-                    .map(type ->
-                            BigInteger.valueOf(
-                                    player.getStats().getValue(Stats.ENTITY_KILLED.get(type))))
-                    .orElse(BigInteger.ZERO);
-        }
-        return switch (stat) {
-            case "income" -> BigInteger.valueOf(Ledger.ratePerMinute(player));
-            case "generators" -> BigInteger.valueOf(Ledger.totalOwned(player));
-            case "earned" -> BigInteger.valueOf(Ledger.earned(player));
-            default -> ProjectEBridge.emc(player).orElse(BigInteger.ZERO);
-        };
+    /** Serves {@code sources} by name and {@code emc} for every other statistic. */
+    public PlayerStats(
+            Map<String, StatSource<ServerPlayer>> sources, StatSource<ServerPlayer> emc) {
+        this.sources = Map.copyOf(sources);
+        this.emc = emc;
     }
 
-    /** The same in a few characters, for narrow lines: "100 EMC/min". */
-    public static String describeBrief(String stat, long value) {
-        var killed = KilledStat.entity(stat);
-        if (killed.isPresent()) return KilledStat.brief(killed.get(), value);
-        String n = String.format(java.util.Locale.US, "%,d", value);
-        return switch (stat) {
-            case "income" -> n + " EMC/min";
-            case "generators" -> n + " generators";
-            case "earned" -> n + " earned";
-            default -> n + " EMC";
-        };
+    /** The value of a statistic; 0 for a creature that does not exist. */
+    public BigInteger get(ServerPlayer player, String stat) {
+        Optional<String> killed = KilledStat.entity(stat);
+        if (killed.isPresent()) return kills(player, killed.get());
+        return sources.getOrDefault(stat, emc).of(player);
     }
 
-    /** Human wording for a requirement, e.g. "an income of 1,000 EMC/min". */
-    public static String describe(String stat, long value) {
-        var killed = KilledStat.entity(stat);
-        if (killed.isPresent()) return KilledStat.describe(killed.get(), value);
-        String n = String.format(java.util.Locale.US, "%,d", value);
-        return switch (stat) {
-            case "income" -> "an income of " + n + " EMC/min";
-            case "generators" -> n + " generators";
-            case "earned" -> n + " EMC earned in total";
-            default -> n + " EMC in your account";
-        };
+    private static BigInteger kills(ServerPlayer player, String entityId) {
+        return Optional.ofNullable(ResourceLocation.tryParse(entityId))
+                .flatMap(BuiltInRegistries.ENTITY_TYPE::getOptional)
+                .map(type ->
+                        BigInteger.valueOf(
+                                player.getStats().getValue(Stats.ENTITY_KILLED.get(type))))
+                .orElse(BigInteger.ZERO);
     }
 }

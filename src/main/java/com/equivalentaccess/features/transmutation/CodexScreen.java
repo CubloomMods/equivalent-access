@@ -38,8 +38,11 @@ public final class CodexScreen extends PEContainerScreen<TransmutationContainer>
     private final List<Renderable> drawn = new ArrayList<>();
     private String currentTab = TransmutationKeyClient.TAB_ID;
 
-    public CodexScreen(TransmutationContainer menu, Inventory inventory, Component title) {
+    private final HubTabs tabs;
+
+    CodexScreen(HubTabs tabs, TransmutationContainer menu, Inventory inventory, Component title) {
         super(menu, inventory, Component.translatable("container.equivalent_access.transmutation"));
+        this.tabs = tabs;
         this.imageWidth = W;
         this.imageHeight = H;
     }
@@ -89,7 +92,7 @@ public final class CodexScreen extends PEContainerScreen<TransmutationContainer>
     @Override
     public CodexPanel panel(String tabId) {
         return panels.computeIfAbsent(
-                tabId, id -> HubTabs.find(id).orElseThrow().factory().apply(this));
+                tabId, id -> tabs.find(id).orElseThrow().factory().apply(this));
     }
 
     @Override
@@ -108,6 +111,7 @@ public final class CodexScreen extends PEContainerScreen<TransmutationContainer>
         drawn.clear();
         add(
                 new TabBarWidget(
+                        tabs,
                         leftPos,
                         topPos - TabBarWidget.TAB_H - 2,
                         W,

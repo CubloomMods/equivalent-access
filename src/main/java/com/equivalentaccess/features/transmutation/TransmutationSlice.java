@@ -1,6 +1,7 @@
 package com.equivalentaccess.features.transmutation;
 
 import com.equivalentaccess.app.FeatureSlice;
+import com.equivalentaccess.shared.codex.HubTabs;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
@@ -34,7 +35,7 @@ public final class TransmutationSlice implements FeatureSlice {
     }
 
     @Override
-    public void registerClient(IEventBus modBus) {
-        new TransmutationKeyClient().register(modBus);
+    public void registerClient(IEventBus modBus, HubTabs tabs) {
+        new TransmutationKeyClient(tabs).register(modBus);
     }
 }

@@ -1,0 +1,22 @@
+package com.equivalentaccess.features.income.domain;
+
+/** What an estate pays per minute: the pack's base income plus every generator owned. */
+public final class IncomeRate {
+    private final GeneratorRepository generators;
+    private final IncomeSettingsRepository settings;
+
+    /** Reads generators and the base income from the two repositories. */
+    public IncomeRate(GeneratorRepository generators, IncomeSettingsRepository settings) {
+        this.generators = generators;
+        this.settings = settings;
+    }
+
+    /** EMC per minute. */
+    public long perMinute(Estate estate) {
+        long rate = settings.get().baseEmcPerMinute();
+        for (Generator g : generators.all()) {
+            rate += g.incomePerMinute() * estate.owned(g.id());
+        }
+        return rate;
+    }
+}

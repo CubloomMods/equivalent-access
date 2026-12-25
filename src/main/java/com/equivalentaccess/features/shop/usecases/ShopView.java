@@ -1,0 +1,7 @@
+package com.equivalentaccess.features.shop.usecases;
+
+import com.equivalentaccess.features.shop.domain.Shop;
+import java.util.List;
+
+/** A shop and its rows for one player. */
+public record ShopView(Shop shop, List<ShopRow> rows) {}

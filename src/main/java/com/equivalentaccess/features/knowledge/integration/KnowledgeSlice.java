@@ -6,14 +6,19 @@ import com.equivalentaccess.core.constants.ModConstants;
 import com.equivalentaccess.features.knowledge.data.JsonKnowledgeSetRepository;
 import com.equivalentaccess.features.knowledge.data.KnowledgeSetsModel;
 import com.equivalentaccess.features.knowledge.domain.KnowledgeSetRepository;
+import com.equivalentaccess.features.knowledge.usecases.LearnKnowledgeSetParams;
+import com.equivalentaccess.features.knowledge.usecases.LearnKnowledgeSetUseCase;
 import com.equivalentaccess.shared.config.JsonFileSource;
 import com.equivalentaccess.shared.config.ReloadingConfig;
 import com.equivalentaccess.shared.platform.ModPaths;
-import com.equivalentaccess.shared.platform.ProjectEBridge;
+import com.equivalentaccess.shared.platform.ProjectE;
 import com.mojang.serialization.Codec;
+import java.util.Map;
+import java.util.Optional;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -25,16 +30,22 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Slice: Knowledge Scrolls + sets file + command. Scroll:
- * equivalent_access:knowledge_scroll[equivalent_access:set="starter"].
+ * Knowledge Scrolls, the sets file and the learn command. A scroll is {@code
+ * equivalent_access:knowledge_scroll[equivalent_access:set="starter"]}.
  */
 public final class KnowledgeSlice implements FeatureSlice {
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(
                     Registries.DATA_COMPONENT_TYPE, ModConstants.MOD_ID);
-    private static final DeferredRegister.Items ITEMS =
-            DeferredRegister.createItems(ModConstants.MOD_ID);
-    private static final KnowledgeSetRepository REPOSITORY =
+
+    /** Which set a scroll teaches. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> SET =
+            COMPONENTS.registerComponentType(
+                    "set",
+                    b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+
+    private final DeferredRegister.Items items = DeferredRegister.createItems(ModConstants.MOD_ID);
+    private final KnowledgeSetRepository sets =
             new JsonKnowledgeSetRepository(
                     new ReloadingConfig<>(
                             new JsonFileSource<>(
@@ -42,36 +53,32 @@ public final class KnowledgeSlice implements FeatureSlice {
                                     KnowledgeConstants.SAMPLE,
                                     KnowledgeSetsModel::fromJson),
                             KnowledgeSetsModel::toEntity,
-                            KnowledgeSetsModel.fromJson(new com.google.gson.JsonObject())
-                                    .toEntity(),
+                            Map.of(),
                             System::currentTimeMillis));
-    private static final KnowledgeItems SET_ITEMS = new KnowledgeItems(REPOSITORY);
+    private final LearnKnowledgeSetUseCase learn = new LearnKnowledgeSetUseCase(sets);
+    private final ProjectE projectE;
+    private final DeferredHolder<Item, KnowledgeScrollItem> scroll;
 
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> SET =
-            COMPONENTS.registerComponentType(
-                    "set",
-                    b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+    /** Teaches through ProjectE. */
+    public KnowledgeSlice(ProjectE projectE) {
+        this.projectE = projectE;
+        this.scroll =
+                items.register(
+                        "knowledge_scroll",
+                        () ->
+                                new KnowledgeScrollItem(
+                                        new Item.Properties()
+                                                .stacksTo(16)
+                                                .component(
+                                                        SET.get(), KnowledgeConstants.DEFAULT_SET),
+                                        learn,
+                                        projectE));
+    }
 
-    public static final DeferredHolder<Item, KnowledgeScrollItem> SCROLL =
-            ITEMS.register(
-                    "knowledge_scroll",
-                    () ->
-                            new KnowledgeScrollItem(
-                                    new Item.Properties()
-                                            .stacksTo(16)
-                                            .component(SET.get(), "starter"),
-                                    SET_ITEMS));
-
-    /**
-     * Public API for other slices: teaches a knowledge set. Returns newly learned count, or -1 if
-     * the set is unknown.
-     */
-    public static int learnSet(net.minecraft.server.level.ServerPlayer player, String setId) {
-        var items = SET_ITEMS.resolve(setId);
-        if (items.isEmpty()) return -1;
-        int learned = 0;
-        for (Item item : items.get()) if (ProjectEBridge.learn(player, item)) learned++;
-        return learned;
+    /** Teaches a set to a player; empty when there is no such set. Other features call this. */
+    public Optional<Integer> learn(ServerPlayer player, String setId) {
+        return learn.execute(
+                new LearnKnowledgeSetParams(setId, new PlayerLearner(projectE, player)));
     }
 
     @Override
@@ -82,17 +89,16 @@ public final class KnowledgeSlice implements FeatureSlice {
     @Override
     public void registerCommon(IEventBus modBus) {
         COMPONENTS.register(modBus);
-        ITEMS.register(modBus);
+        items.register(modBus);
         modBus.addListener(
                 BuildCreativeModeTabContentsEvent.class,
                 event -> {
-                    if (event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)) {
-                        ItemStack stack = new ItemStack(SCROLL.get());
-                        stack.set(SET.get(), "starter");
-                        event.accept(stack);
-                    }
+                    if (!event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)) return;
+                    ItemStack stack = new ItemStack(scroll.get());
+                    stack.set(SET.get(), KnowledgeConstants.DEFAULT_SET);
+                    event.accept(stack);
                 });
-        KnowledgeCommand command = new KnowledgeCommand(REPOSITORY, SET_ITEMS);
+        KnowledgeCommand command = new KnowledgeCommand(sets, learn, projectE);
         NeoForge.EVENT_BUS.addListener(
                 RegisterCommandsEvent.class, e -> command.register(e.getDispatcher()));
     }

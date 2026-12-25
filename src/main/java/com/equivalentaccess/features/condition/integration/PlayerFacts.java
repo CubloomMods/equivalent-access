@@ -3,6 +3,7 @@ package com.equivalentaccess.features.condition.integration;
 import com.equivalentaccess.core.constants.ModConstants;
 import com.equivalentaccess.features.condition.domain.FactSource;
 import com.equivalentaccess.features.condition.domain.SnapshotScope;
+import com.equivalentaccess.features.condition.domain.StatText;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.math.BigInteger;
 import java.util.HashSet;
@@ -28,9 +29,11 @@ public final class PlayerFacts implements FactSource {
     private final ServerPlayer player;
     private final Map<String, String> paths;
     private final SnapshotScope scope;
+    private final PlayerStats stats;
     private CompoundTag snapshot;
 
-    public PlayerFacts(ServerPlayer player, Map<String, String> paths) {
+    public PlayerFacts(ServerPlayer player, Map<String, String> paths, PlayerStats stats) {
+        this.stats = stats;
         this.player = player;
         this.paths = paths;
         this.scope = SnapshotScope.of(paths.values());
@@ -82,17 +85,17 @@ public final class PlayerFacts implements FactSource {
 
     @Override
     public BigInteger stat(String stat) {
-        return PlayerStats.get(player, stat);
+        return stats.get(player, stat);
     }
 
     @Override
     public String describeStat(String stat, long value) {
-        return PlayerStats.describe(stat, value);
+        return StatText.full(stat, value);
     }
 
     @Override
     public String describeStatBrief(String stat, long value) {
-        return PlayerStats.describeBrief(stat, value);
+        return StatText.brief(stat, value);
     }
 
     /** Pack makers: tells whether every fact path of a shop is syntactically valid. */

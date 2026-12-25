@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.voucher;
 
-import com.equivalentaccess.shared.platform.ProjectEBridge;
+import com.equivalentaccess.shared.platform.ProjectE;
 import java.text.NumberFormat;
 import java.util.List;
 import java.util.Locale;
@@ -24,8 +24,11 @@ import net.minecraft.world.level.Level;
 public final class EmcVoucherItem extends Item {
     private final String tier;
 
-    public EmcVoucherItem(Properties properties, String tier) {
+    private final ProjectE projectE;
+
+    EmcVoucherItem(Properties properties, String tier, ProjectE projectE) {
         super(properties);
+        this.projectE = projectE;
         this.tier = tier;
     }
 
@@ -45,7 +48,7 @@ public final class EmcVoucherItem extends Item {
         if (amount <= 0) return InteractionResultHolder.fail(stack);
         if (level.isClientSide()) return InteractionResultHolder.sidedSuccess(stack, true);
 
-        if (player instanceof ServerPlayer sp && ProjectEBridge.addEmc(sp, amount)) {
+        if (player instanceof ServerPlayer sp && projectE.wallet(sp).add(amount)) {
             stack.shrink(1);
             sp.displayClientMessage(
                     Component.translatable(

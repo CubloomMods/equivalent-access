@@ -1,28 +1,33 @@
 package com.equivalentaccess.features.shop.client;
 
 import com.equivalentaccess.features.shop.domain.Shop;
-import com.equivalentaccess.features.shop.integration.ShopCatalog;
+import com.equivalentaccess.features.shop.domain.ShopRepository;
 import com.equivalentaccess.features.shop.integration.ShopPayloads;
 import com.equivalentaccess.shared.codex.CodexHost;
 import com.equivalentaccess.shared.codex.HubTab;
 import com.equivalentaccess.shared.codex.HubTabs;
 import net.minecraft.client.Minecraft;
 
-/** Client-only: one Codex tab per shop file, and routing the server's state to the right panel. */
+/** One Codex tab per shop file, and routing of the server's state to the right panel. */
 public final class ShopClient {
-    private ShopClient() {}
+    private final ShopRepository shops;
+    private final HubTabs tabs;
 
+    /** Adds tabs for {@code shops} to {@code tabs}. */
+    public ShopClient(ShopRepository shops, HubTabs tabs) {
+        this.shops = shops;
+        this.tabs = tabs;
+    }
+
+    /** The tab id of a shop. */
     public static String tabId(String shopId) {
         return "shop:" + shopId;
     }
 
-    /**
-     * Reads the shop files that ship with the pack (the client has the same config) and registers a
-     * tab for each.
-     */
-    public static void register() {
-        for (Shop shop : ShopCatalog.all()) {
-            HubTabs.register(
+    /** Registers a tab for every shop file; the client has the same config as the pack. */
+    public void register() {
+        for (Shop shop : shops.all()) {
+            tabs.register(
                     new HubTab(
                             tabId(shop.id()),
                             shop.title(),
@@ -32,10 +37,12 @@ public final class ShopClient {
         }
     }
 
-    public static void handle(ShopPayloads.State state) {
+    /** Gives a state from the server to the panel of the open Codex window, if any. */
+    public void handle(ShopPayloads.State state) {
         if (Minecraft.getInstance().screen instanceof CodexHost host
-                && host.panel(tabId(state.shopId())) instanceof ShopPanel panel) {
-            if (panel.update(state)) host.rebuild();
+                && host.panel(tabId(state.shopId())) instanceof ShopPanel panel
+                && panel.update(state)) {
+            host.rebuild();
         }
     }
 }

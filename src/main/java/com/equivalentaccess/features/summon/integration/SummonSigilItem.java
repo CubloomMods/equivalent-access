@@ -1,11 +1,15 @@
 package com.equivalentaccess.features.summon.integration;
 
+import com.equivalentaccess.core.errors.Failure;
+import com.equivalentaccess.features.summon.usecases.SummonCreatureParams;
+import com.equivalentaccess.features.summon.usecases.SummonCreatureUseCase;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -27,10 +31,11 @@ import net.minecraft.world.level.Level;
  */
 public final class SummonSigilItem extends Item {
 
-    private final SummonService service = new SummonService();
+    private final SummonCreatureUseCase summon;
 
-    public SummonSigilItem(Properties properties) {
+    SummonSigilItem(Properties properties, SummonCreatureUseCase summon) {
         super(properties);
+        this.summon = summon;
     }
 
     static Optional<ResourceLocation> targetOf(ItemStack stack) {
@@ -57,19 +62,35 @@ public final class SummonSigilItem extends Item {
         BlockPos clicked = context.getClickedPos();
         boolean solid = !level.getBlockState(clicked).getCollisionShape(level, clicked).isEmpty();
         BlockPos spot = spotFor(clicked, context.getClickedFace(), solid);
-        Optional<Component> error =
-                service.summon(
-                        player,
-                        target.get(),
-                        spot,
-                        solid && context.getClickedFace() == Direction.UP);
-        if (error.isPresent()) {
-            player.displayClientMessage(error.get().copy().withStyle(ChatFormatting.RED), true);
+        Optional<Failure> failure =
+                summon.execute(
+                        new SummonCreatureParams(
+                                target.get().toString(),
+                                new LevelSummonWorld(
+                                        player,
+                                        spot,
+                                        solid && context.getClickedFace() == Direction.UP)));
+        if (failure.isPresent()) {
+            player.displayClientMessage(
+                    message(failure.get(), target.get()).withStyle(ChatFormatting.RED), true);
             return InteractionResult.FAIL;
         }
         stack.shrink(1);
         level.playSound(null, spot, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.0f, 0.6f);
         return InteractionResult.CONSUME;
+    }
+
+    private static MutableComponent message(Failure failure, ResourceLocation target) {
+        return switch (failure.reason()) {
+            case NOT_ALLOWED ->
+                    Component.translatable(
+                            "message.equivalent_access.summon_not_allowed", target.toString());
+            case NOT_FOUND ->
+                    Component.translatable(
+                            "message.equivalent_access.summon_unknown", target.toString());
+            case PEACEFUL -> Component.translatable("message.equivalent_access.summon_peaceful");
+            default -> Component.translatable("message.equivalent_access.summon_failed");
+        };
     }
 
     /** Aimed at the air there is nowhere to put it: say so, and keep the sigil. */

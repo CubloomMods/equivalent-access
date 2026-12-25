@@ -1,18 +1,29 @@
 package com.equivalentaccess.features.shop.integration;
 
 import com.equivalentaccess.features.shop.domain.Shop;
+import com.equivalentaccess.features.shop.domain.ShopRepository;
+import com.equivalentaccess.features.shop.usecases.CheckShopParams;
+import com.equivalentaccess.features.shop.usecases.CheckShopReport;
+import com.equivalentaccess.features.shop.usecases.CheckShopUseCase;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 
-/**
- * /equivalentaccess shop check <shop>: tells a pack maker which entries of a shop file do not
- * resolve to a real item.
- */
+/** {@code /equivalentaccess shop check <shop>}, for pack makers. */
 final class ShopCommand {
+    private final ShopRepository shops;
+    private final CheckShopUseCase check;
+
+    ShopCommand(ShopRepository shops, CheckShopUseCase check) {
+        this.shops = shops;
+        this.check = check;
+    }
+
     void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 Commands.literal("equivalentaccess")
@@ -27,11 +38,9 @@ final class ShopCommand {
                                                                                 StringArgumentType
                                                                                         .word())
                                                                         .suggests((c, b) ->
-                                                                                net.minecraft
-                                                                                        .commands
-                                                                                        .SharedSuggestionProvider
+                                                                                SharedSuggestionProvider
                                                                                         .suggest(
-                                                                                                ShopCatalog
+                                                                                                shops
                                                                                                         .all()
                                                                                                         .stream()
                                                                                                         .map(
@@ -39,7 +48,7 @@ final class ShopCommand {
                                                                                                                         ::id),
                                                                                                 b))
                                                                         .executes(c ->
-                                                                                check(
+                                                                                run(
                                                                                         c
                                                                                                 .getSource(),
                                                                                         StringArgumentType
@@ -48,15 +57,16 @@ final class ShopCommand {
                                                                                                         "shop")))))));
     }
 
-    private int check(CommandSourceStack source, String shopId) {
-        Shop shop = ShopCatalog.find(shopId).orElse(null);
-        if (shop == null) {
+    private int run(CommandSourceStack source, String shopId) {
+        Optional<CheckShopReport> found =
+                check.execute(new CheckShopParams(shopId, new GameShopInspector(source)));
+        if (found.isEmpty()) {
             source.sendFailure(Component.literal("Unknown shop '" + shopId + "'"));
             return 0;
         }
-        List<String> bad = ShopService.check(source, shop);
-        int total = shop.entries().size();
-        if (bad.isEmpty()) {
+        List<String> problems = found.get().problems();
+        int total = found.get().total();
+        if (problems.isEmpty()) {
             source.sendSuccess(
                     () ->
                             Component.literal(
@@ -68,12 +78,12 @@ final class ShopCommand {
                             "Shop '"
                                     + shopId
                                     + "': "
-                                    + bad.size()
+                                    + problems.size()
                                     + " of "
                                     + total
                                     + " entries do not resolve: "
-                                    + bad));
+                                    + problems));
         }
-        return total - bad.size();
+        return total - problems.size();
     }
 }

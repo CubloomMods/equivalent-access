@@ -34,10 +34,15 @@ final class TransmutationKeyClient {
                     "key.categories.equivalent_access");
 
     private final CodexRequest request = new CodexRequest();
+    private final HubTabs tabs;
+
+    TransmutationKeyClient(HubTabs tabs) {
+        this.tabs = tabs;
+    }
 
     void register(IEventBus modBus) {
         modBus.addListener(RegisterKeyMappingsEvent.class, e -> e.register(KEY));
-        HubTabs.register(
+        tabs.register(
                 new HubTab(
                         TAB_ID,
                         "tab.equivalent_access.transmutation",
@@ -68,7 +73,10 @@ final class TransmutationKeyClient {
             Minecraft mc = Minecraft.getInstance();
             event.setNewScreen(
                     new CodexScreen(
-                            original.getMenu(), mc.player.getInventory(), original.getTitle()));
+                            tabs,
+                            original.getMenu(),
+                            mc.player.getInventory(),
+                            original.getTitle()));
         }
     }
 }

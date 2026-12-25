@@ -1,16 +1,15 @@
 package com.equivalentaccess.features.shop.integration;
 
+import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.errors.CommandFailedException;
+import com.equivalentaccess.features.shop.domain.CommandRunner;
 import com.equivalentaccess.features.shop.domain.Placeholders;
-import com.equivalentaccess.features.shop.domain.PurchaseFlow;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerPlayer;
 
-/**
- * Runs a shop entry's commands as the buyer, with full permission (the pack maker wrote them; the
- * player never types them).
- */
-final class ServerCommands implements PurchaseFlow.CommandRunner {
+/** Runs a shop entry's commands as the buyer, with full permission: the pack maker wrote them. */
+final class ServerCommands implements CommandRunner {
     private final ServerPlayer player;
 
     ServerCommands(ServerPlayer player) {
@@ -18,21 +17,21 @@ final class ServerCommands implements PurchaseFlow.CommandRunner {
     }
 
     @Override
-    public void run(String command) throws PurchaseFlow.CommandFailed {
+    public void run(String command) throws CommandFailedException {
         CommandSourceStack source = player.createCommandSourceStack().withPermission(4);
+        String filled = Placeholders.fill(command, player.getGameProfile().getName());
         try {
-            int result =
-                    player.server
-                            .getCommands()
-                            .getDispatcher()
-                            .execute(
-                                    Placeholders.fill(command, player.getGameProfile().getName()),
-                                    source);
-            if (result <= 0)
-                throw new PurchaseFlow.CommandFailed(
+            int result = player.server.getCommands().getDispatcher().execute(filled, source);
+            if (result <= 0) {
+                throw new CommandFailedException(
                         "'" + command + "' did nothing (result " + result + ")");
+            }
         } catch (CommandSyntaxException ex) {
-            throw new PurchaseFlow.CommandFailed("'" + command + "': " + ex.getMessage());
+            throw new CommandFailedException("'" + command + "': " + ex.getMessage());
+        } catch (RuntimeException ex) {
+            // The command belongs to another mod: its error fails the purchase, not the server.
+            ModConstants.LOG.error("Command '{}' threw", command, ex);
+            throw new CommandFailedException("'" + command + "' threw");
         }
     }
 }
