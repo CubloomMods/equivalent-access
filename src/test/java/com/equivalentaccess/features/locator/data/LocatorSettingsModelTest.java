@@ -1,0 +1,35 @@
+package com.equivalentaccess.features.locator.data;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import com.equivalentaccess.features.locator.domain.LocatorSettings;
+import com.google.gson.JsonParser;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
+/** Tests of {@link LocatorSettingsModel}. */
+class LocatorSettingsModelTest {
+    private static LocatorSettings parse(String json) {
+        return LocatorSettingsModel.fromJson(JsonParser.parseString(json).getAsJsonObject())
+                .toEntity();
+    }
+
+    /** Cases for {@code fromJson()}. */
+    @Nested
+    @DisplayName("Method fromJson() behaves correctly")
+    class FromJson {
+        /** An empty file must be usable. */
+        @Test
+        void fromJsonDefaultsToFreeSearchingOverOneHundredChunks() {
+            assertEquals(new LocatorSettings(0, 100), parse("{}"));
+        }
+
+        /** Negative costs would pay the player. */
+        @Test
+        void fromJsonClampsTheCostAndRadius() {
+            assertEquals(
+                    new LocatorSettings(0, 1), parse("{\"emcCost\":-1,\"searchRadiusChunks\":0}"));
+        }
+    }
+}

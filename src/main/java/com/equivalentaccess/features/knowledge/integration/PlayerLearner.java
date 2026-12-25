@@ -1,0 +1,56 @@
+package com.equivalentaccess.features.knowledge.integration;
+
+import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.features.knowledge.domain.Learner;
+import com.equivalentaccess.shared.platform.ProjectE;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+
+/** Teaches one player through ProjectE, turning ids and tags into the game's items. */
+final class PlayerLearner implements Learner {
+    private final ProjectE projectE;
+    private final ServerPlayer player;
+
+    /** Teaches this player. */
+    PlayerLearner(ProjectE projectE, ServerPlayer player) {
+        this.projectE = projectE;
+        this.player = player;
+    }
+
+    /** Expands tags, skips unknown ids with a warning and counts new items. */
+    @Override
+    public int learn(String setId, List<String> entries) {
+        Set<Item> items = new LinkedHashSet<>();
+        for (String entry : entries) add(items, setId, entry);
+        int learned = 0;
+        for (Item item : items) {
+            if (projectE.learn(player, item)) learned++;
+        }
+        return learned;
+    }
+
+    private static void add(Set<Item> out, String setId, String entry) {
+        if (entry.startsWith("#")) {
+            Optional.ofNullable(ResourceLocation.tryParse(entry.substring(1)))
+                    .flatMap(tag ->
+                            BuiltInRegistries.ITEM.getTag(TagKey.create(Registries.ITEM, tag)))
+                    .ifPresent(holders -> holders.forEach(h -> out.add(h.value())));
+            return;
+        }
+        Optional.ofNullable(ResourceLocation.tryParse(entry))
+                .flatMap(BuiltInRegistries.ITEM::getOptional)
+                .ifPresentOrElse(
+                        out::add,
+                        () ->
+                                ModConstants.LOG.warn(
+                                        "Knowledge set '{}': unknown item '{}'", setId, entry));
+    }
+}

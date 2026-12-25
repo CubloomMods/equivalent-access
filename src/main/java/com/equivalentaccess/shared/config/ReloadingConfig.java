@@ -1,0 +1,51 @@
+package com.equivalentaccess.shared.config;
+
+import com.equivalentaccess.core.constants.ConfigConstants;
+import com.equivalentaccess.core.constants.ModConstants;
+import java.util.OptionalLong;
+import java.util.function.Function;
+import java.util.function.LongSupplier;
+
+/**
+ * The last good content of a source, read again after the source changes. The source is looked at
+ * no more than once a second, however often the value is asked for.
+ *
+ * @param <M> the model the source holds
+ * @param <E> what the model is turned into
+ */
+public final class ReloadingConfig<M, E> {
+    private final ConfigSource<M> source;
+    private final Function<M, E> mapper;
+    private final LongSupplier clock;
+    private E value;
+    private long stamp = Long.MIN_VALUE;
+    private long lookedAt = Long.MIN_VALUE;
+
+    /** Holds {@code initial} until the source has been read once. */
+    public ReloadingConfig(
+            ConfigSource<M> source, Function<M, E> mapper, E initial, LongSupplier clock) {
+        this.source = source;
+        this.mapper = mapper;
+        this.value = initial;
+        this.clock = clock;
+    }
+
+    /** The current value; a source that cannot be read leaves the previous one in place. */
+    public synchronized E get() {
+        long now = clock.getAsLong();
+        if (lookedAt != Long.MIN_VALUE && now - lookedAt < ConfigConstants.LOOK_MILLIS)
+            return value;
+        lookedAt = now;
+        try {
+            OptionalLong current = source.stamp();
+            if (current.isPresent() && current.getAsLong() != stamp) {
+                value = mapper.apply(source.read());
+                stamp = current.getAsLong();
+                ModConstants.LOG.info("Loaded {}", source.name());
+            }
+        } catch (ConfigException ex) {
+            ModConstants.LOG.error("Could not read {}; keeping previous values", source.name(), ex);
+        }
+        return value;
+    }
+}

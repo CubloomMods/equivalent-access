@@ -1,0 +1,115 @@
+package com.equivalentaccess.features.locator.usecases;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import com.equivalentaccess.core.constants.Enums;
+import com.equivalentaccess.core.errors.Failure;
+import com.equivalentaccess.features.locator.domain.Bearing;
+import com.equivalentaccess.features.locator.domain.LocatorSettings;
+import com.equivalentaccess.features.locator.domain.StructureSearch;
+import com.equivalentaccess.features.locator.domain.StructureSpot;
+import com.equivalentaccess.shared.economy.Wallet;
+import java.util.Optional;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
+/** Tests of {@link LocateStructureUseCase}. */
+class LocateStructureUseCaseTest {
+    private long balance = 1_000;
+
+    private final Wallet wallet =
+            new Wallet() {
+                /** Takes from the balance when it is enough. */
+                @Override
+                public boolean tryCharge(long emc) {
+                    if (balance < emc) return false;
+                    balance -= emc;
+                    return true;
+                }
+
+                /** Adds to what is kept. */
+                @Override
+                public boolean add(long emc) {
+                    balance += emc;
+                    return true;
+                }
+            };
+
+    private boolean known = true;
+    private Optional<StructureSpot> found = Optional.of(new StructureSpot(0, 100));
+
+    private final StructureSearch search =
+            new StructureSearch() {
+                /** As the test sets it. */
+                @Override
+                public boolean knows(String target) {
+                    return known;
+                }
+
+                /** The spot the test sets. */
+                @Override
+                public Optional<StructureSpot> nearest(String target, int radiusChunks) {
+                    return found;
+                }
+
+                /** The searcher stands at the origin. */
+                @Override
+                public double x() {
+                    return 0;
+                }
+
+                /** The searcher stands at the origin. */
+                @Override
+                public double z() {
+                    return 0;
+                }
+            };
+
+    private LocateStructureResult locate() {
+        return new LocateStructureUseCase(() -> new LocatorSettings(300, 10))
+                .execute(new LocateStructureParams("m:s", search, wallet));
+    }
+
+    private Optional<Enums.FailureReason> failure() {
+        return locate().failure().map(Failure::reason);
+    }
+
+    /** Cases for {@code execute()}. */
+    @Nested
+    @DisplayName("Method execute() behaves correctly")
+    class Execute {
+        /** Only a successful search is paid for. */
+        @Test
+        void executeChargesAndReturnsTheBearing() {
+            assertEquals(Optional.of(new Bearing("south", 100)), locate().bearing());
+            assertEquals(700, balance);
+        }
+
+        /** A broken compass must cost nothing. */
+        @Test
+        void executeDoesNotChargeForAnUnknownStructure() {
+            known = false;
+
+            assertEquals(Optional.of(Enums.FailureReason.BROKEN), failure());
+            assertEquals(1_000, balance);
+        }
+
+        /** An empty result is not worth EMC. */
+        @Test
+        void executeDoesNotChargeWhenNothingIsInRange() {
+            found = Optional.empty();
+
+            assertEquals(Optional.of(Enums.FailureReason.NOT_FOUND), failure());
+            assertEquals(1_000, balance);
+        }
+
+        /** The location is what is being sold. */
+        @Test
+        void executeGivesNoSpotToAPlayerWhoCannotPay() {
+            balance = 299;
+
+            assertEquals(Optional.of(Enums.FailureReason.CANNOT_AFFORD), failure());
+        }
+    }
+}

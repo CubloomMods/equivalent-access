@@ -1,0 +1,92 @@
+package com.equivalentaccess.features.shop.domain;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import com.equivalentaccess.features.condition.domain.FactSource;
+import java.math.BigInteger;
+import java.util.OptionalDouble;
+import java.util.Set;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
+/** Tests of {@link PerMissingPrice}. */
+class PerMissingPriceTest {
+    private static final Price KNOWLEDGE = new PerMissingPrice("water", 40, 60);
+
+    private static FactSource with(Double value) {
+        return new FactSource() {
+            /** The value the test gives. */
+            @Override
+            public OptionalDouble number(String id) {
+                return value == null ? OptionalDouble.empty() : OptionalDouble.of(value);
+            }
+
+            /** No lists. */
+            @Override
+            public Set<String> values(String id) {
+                return Set.of();
+            }
+
+            /** A fixed statistic. */
+            @Override
+            public BigInteger stat(String stat) {
+                return BigInteger.ZERO;
+            }
+
+            /** Plain wording. */
+            @Override
+            public String describeStat(String stat, long value) {
+                return stat;
+            }
+
+            /** Plain wording. */
+            @Override
+            public String describeStatBrief(String stat, long value) {
+                return stat;
+            }
+        };
+    }
+
+    /** Cases for {@code of()}. */
+    @Nested
+    @DisplayName("Method of() behaves correctly")
+    class OfCalls {
+        /** The price is what is missing times the rate. */
+        @Test
+        void ofChargesTheRateForEachMissingUnit() {
+            assertEquals(60 * 12, KNOWLEDGE.of(with(28.0)));
+        }
+
+        /** Missing data counts as nothing owned. */
+        @Test
+        void ofCountsMissingDataAsZero() {
+            assertEquals(60 * 40, KNOWLEDGE.of(with(null)));
+        }
+
+        /** Part of a point is rounded up. */
+        @Test
+        void ofRoundsAPartialUnitUp() {
+            assertEquals(60 * 11 + 6, KNOWLEDGE.of(with(28.9))); // 11.1 missing = 666
+        }
+
+        /** Floating point noise does not add an emc. */
+        @Test
+        void ofIgnoresFloatingPointNoise() {
+            assertEquals(720, KNOWLEDGE.of(with(28.0 + 1e-13)));
+        }
+
+        /** Nothing missing costs nothing. */
+        @Test
+        void ofIsFreeWhenNothingIsMissing() {
+            assertEquals(0, KNOWLEDGE.of(with(40.0)));
+            assertEquals(0, KNOWLEDGE.of(with(75.0)));
+        }
+
+        /** A tiny amount still costs at least one emc. */
+        @Test
+        void ofChargesAtLeastOneEmc() {
+            assertEquals(1, new PerMissingPrice("water", 40, 0.001).of(with(39.0)));
+        }
+    }
+}

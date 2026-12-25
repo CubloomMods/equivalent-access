@@ -1,0 +1,97 @@
+package com.equivalentaccess.features.knowledge.integration;
+
+import com.equivalentaccess.core.constants.KnowledgeConstants;
+import com.equivalentaccess.features.knowledge.usecases.LearnKnowledgeSetParams;
+import com.equivalentaccess.features.knowledge.usecases.LearnKnowledgeSetUseCase;
+import com.equivalentaccess.shared.platform.ProjectE;
+import com.equivalentaccess.shared.text.Names;
+import java.util.List;
+import java.util.Optional;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
+
+/** Right-click to learn every item of the scroll's knowledge set. */
+public final class KnowledgeScrollItem extends Item {
+    private final LearnKnowledgeSetUseCase learn;
+    private final ProjectE projectE;
+
+    /** A scroll that teaches through {@code learn}. */
+    KnowledgeScrollItem(Properties properties, LearnKnowledgeSetUseCase learn, ProjectE projectE) {
+        super(properties);
+        this.learn = learn;
+        this.projectE = projectE;
+    }
+
+    /** The set the stack teaches, the starter set when it names none. */
+    static String setOf(ItemStack stack) {
+        return stack.getOrDefault(KnowledgeSlice.SET.get(), KnowledgeConstants.DEFAULT_SET);
+    }
+
+    /** Teaches the set and uses up the scroll; a scroll with nothing new is kept. */
+    @Override
+    public InteractionResultHolder<ItemStack> use(
+            Level level, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (level.isClientSide()) return InteractionResultHolder.sidedSuccess(stack, true);
+        if (!(player instanceof ServerPlayer sp)) return InteractionResultHolder.fail(stack);
+
+        String setId = setOf(stack);
+        Optional<Integer> learned =
+                learn.execute(new LearnKnowledgeSetParams(setId, new PlayerLearner(projectE, sp)));
+        if (learned.isEmpty()) {
+            sp.displayClientMessage(
+                    Component.translatable("message.equivalent_access.unknown_set", setId)
+                            .withStyle(ChatFormatting.RED),
+                    true);
+            return InteractionResultHolder.fail(stack);
+        }
+        if (learned.get() == 0) { // nothing new: keep the scroll for later instead of wasting it
+            sp.displayClientMessage(
+                    Component.translatable("message.equivalent_access.scroll_known")
+                            .withStyle(ChatFormatting.YELLOW),
+                    true);
+            return InteractionResultHolder.fail(stack);
+        }
+        stack.shrink(1);
+        sp.displayClientMessage(
+                Component.translatable(
+                        "message.equivalent_access.scroll_read",
+                        Component.literal(String.valueOf(learned.get()))
+                                .withStyle(ChatFormatting.AQUA)),
+                true);
+        level.playSound(
+                null,
+                sp.blockPosition(),
+                SoundEvents.ENCHANTMENT_TABLE_USE,
+                SoundSource.PLAYERS,
+                0.8f,
+                1.0f);
+        return InteractionResultHolder.sidedSuccess(stack, false);
+    }
+
+    /** The item name, told from what the stack holds. */
+    @Override
+    public Component getName(ItemStack stack) {
+        return Component.translatable(
+                "item.equivalent_access.knowledge_scroll.named", Names.capitalized(setOf(stack)));
+    }
+
+    /** Says in the tooltip what using the item does. */
+    @Override
+    public void appendHoverText(
+            ItemStack stack, TooltipContext ctx, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(
+                Component.translatable("tooltip.equivalent_access.scroll")
+                        .withStyle(ChatFormatting.GRAY));
+    }
+}

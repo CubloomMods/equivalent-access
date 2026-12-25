@@ -1,0 +1,8 @@
+package com.equivalentaccess.features.shop.usecases;
+
+import com.equivalentaccess.core.errors.Failure;
+import com.equivalentaccess.features.shop.domain.ShopEntry;
+import java.util.Optional;
+
+/** How a purchase ended: the entry when there is one, and why it did not happen if it did not. */
+public record BuyShopEntryResult(Optional<ShopEntry> entry, Optional<Failure> failure) {}

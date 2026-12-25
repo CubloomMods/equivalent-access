@@ -1,0 +1,13 @@
+package com.equivalentaccess.features.summon.domain;
+
+/** The game's side of one summon: a place in a level. */
+public interface SummonWorld {
+    /** True when the game has this creature. */
+    boolean knows(String entityId);
+
+    /** True when the world's difficulty would remove this creature. */
+    boolean tooPeacefulFor(String entityId);
+
+    /** Puts the creature in the world, marked as summoned; false when the game refused. */
+    boolean spawn(String entityId);
+}

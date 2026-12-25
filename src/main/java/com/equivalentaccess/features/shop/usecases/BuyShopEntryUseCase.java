@@ -1,0 +1,105 @@
+package com.equivalentaccess.features.shop.usecases;
+
+import com.equivalentaccess.core.constants.Enums;
+import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.errors.CommandFailedException;
+import com.equivalentaccess.core.errors.Failure;
+import com.equivalentaccess.features.condition.domain.FactSource;
+import com.equivalentaccess.features.condition.domain.Requirements;
+import com.equivalentaccess.features.shop.domain.Shop;
+import com.equivalentaccess.features.shop.domain.ShopEntry;
+import com.equivalentaccess.features.shop.domain.ShopRepository;
+import com.equivalentaccess.shared.economy.Wallet;
+import java.util.Optional;
+
+/**
+ * Buys one entry. Nothing is delivered unless the player was charged, and the charge is returned
+ * when a command fails, so nobody pays for something they did not get.
+ */
+public final class BuyShopEntryUseCase {
+    private final ShopRepository shops;
+
+    /** Sells from {@code shops}. */
+    public BuyShopEntryUseCase(ShopRepository shops) {
+        this.shops = shops;
+    }
+
+    /** Buys the entry, or says why not. An unknown entry has no entry in the result. */
+    public BuyShopEntryResult execute(BuyShopEntryParams params) {
+        Optional<Shop> shop = shops.find(params.shopId());
+        Optional<ShopEntry> entry = shop.flatMap(s -> s.entry(params.entryId()));
+        if (shop.isEmpty() || entry.isEmpty()) {
+            return new BuyShopEntryResult(
+                    Optional.empty(), Failure.of(Enums.FailureReason.NOT_FOUND));
+        }
+        return new BuyShopEntryResult(entry, buy(params, shop.get(), entry.get()));
+    }
+
+    private static Optional<Failure> buy(BuyShopEntryParams params, Shop shop, ShopEntry entry) {
+        if (!params.goods().exists(entry)) return Failure.of(Enums.FailureReason.BROKEN);
+        FactSource facts = params.facts().apply(shop);
+        long price = entry.price().of(facts);
+        if (!Requirements.firstUnmet(entry.requires(), facts).isEmpty()) {
+            return Failure.of(Enums.FailureReason.LOCKED);
+        }
+        int bought = params.records().bought(shop.id(), entry.id());
+        if (entry.limit() > 0 && bought >= entry.limit()) {
+            return Failure.of(Enums.FailureReason.LIMIT_REACHED);
+        }
+        if (!params.wallet().tryCharge(price)) return Failure.of(Enums.FailureReason.CANNOT_AFFORD);
+        Optional<Failure> failure;
+        try {
+            failure = deliver(params, shop, entry);
+        } catch (RuntimeException ex) {
+            // Commands and saved data belong to other mods: their error fails the purchase.
+            ModConstants.LOG.error("Shop '{}' entry '{}' failed", shop.id(), entry.id(), ex);
+            failure = Failure.of(Enums.FailureReason.COMMAND_FAILED);
+        }
+        if (failure.isPresent()) {
+            return refund(params.wallet(), price, shop, entry)
+                    ? failure
+                    : Failure.of(Enums.FailureReason.REFUND_FAILED);
+        }
+        if (entry.limit() > 0) {
+            params.records().record(shop.id(), entry.id());
+        }
+        return failure;
+    }
+
+    // ProjectE can refuse a refund, and the player is then told that the EMC did not come back.
+    private static boolean refund(Wallet wallet, long price, Shop shop, ShopEntry entry) {
+        if (wallet.add(price)) {
+            ModConstants.LOG.info(
+                    "Shop '{}' entry '{}': {} EMC refunded", shop.id(), entry.id(), price);
+            return true;
+        }
+        ModConstants.LOG.error(
+                "Shop '{}' entry '{}': the refund of {} EMC was refused, the player did not get it back",
+                shop.id(),
+                entry.id(),
+                price);
+        return false;
+    }
+
+    private static Optional<Failure> deliver(
+            BuyShopEntryParams params, Shop shop, ShopEntry entry) {
+        if (!entry.runsCommands()) {
+            params.goods().give(entry);
+            return Optional.empty();
+        }
+        try {
+            for (String command : entry.commands()) params.commands().run(command);
+        } catch (CommandFailedException ex) {
+            ModConstants.LOG.warn(
+                    "Shop '{}' entry '{}': {}", shop.id(), entry.id(), ex.getMessage());
+            return Failure.of(Enums.FailureReason.COMMAND_FAILED);
+        }
+        FactSource after = params.freshFacts().apply(shop);
+        if (Requirements.firstUnmet(entry.verify(), after).isEmpty()) return Optional.empty();
+        ModConstants.LOG.warn(
+                "Shop '{}' entry '{}': the commands ran but the player's data does not show the result",
+                shop.id(),
+                entry.id());
+        return Failure.of(Enums.FailureReason.VERIFY_FAILED);
+    }
+}

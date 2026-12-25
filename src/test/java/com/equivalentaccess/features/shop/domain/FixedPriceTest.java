@@ -1,0 +1,59 @@
+package com.equivalentaccess.features.shop.domain;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import com.equivalentaccess.features.condition.domain.FactSource;
+import java.math.BigInteger;
+import java.util.OptionalDouble;
+import java.util.Set;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
+/** Tests of {@link FixedPrice}. */
+class FixedPriceTest {
+    private static FactSource with(Double value) {
+        return new FactSource() {
+            /** The value the test gives. */
+            @Override
+            public OptionalDouble number(String id) {
+                return value == null ? OptionalDouble.empty() : OptionalDouble.of(value);
+            }
+
+            /** No lists. */
+            @Override
+            public Set<String> values(String id) {
+                return Set.of();
+            }
+
+            /** A fixed statistic. */
+            @Override
+            public BigInteger stat(String stat) {
+                return BigInteger.ZERO;
+            }
+
+            /** Plain wording. */
+            @Override
+            public String describeStat(String stat, long value) {
+                return stat;
+            }
+
+            /** Plain wording. */
+            @Override
+            public String describeStatBrief(String stat, long value) {
+                return stat;
+            }
+        };
+    }
+
+    /** Cases for {@code of()}. */
+    @Nested
+    @DisplayName("Method of() behaves correctly")
+    class OfCalls {
+        /** A fixed price is the same for everyone. */
+        @Test
+        void ofReturnsTheSameAmountForEveryone() {
+            assertEquals(300, new FixedPrice(300).of(with(5.0)));
+        }
+    }
+}

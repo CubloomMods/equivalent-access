@@ -1,0 +1,28 @@
+package com.equivalentaccess.features.milestone.usecases;
+
+import com.equivalentaccess.features.condition.domain.FactSource;
+import com.equivalentaccess.features.milestone.domain.Milestone;
+import com.equivalentaccess.features.milestone.domain.MilestoneRepository;
+import com.equivalentaccess.features.milestone.domain.MilestoneSet;
+import com.equivalentaccess.features.milestone.domain.Progress;
+import java.util.List;
+import java.util.Optional;
+
+/** How far a player is towards a quest task that milestones complete. */
+public final class QuestProgressUseCase {
+    private final MilestoneRepository milestones;
+
+    /** Follows the milestones of {@code milestones}. */
+    public QuestProgressUseCase(MilestoneRepository milestones) {
+        this.milestones = milestones;
+    }
+
+    /** The furthest of the ways to reach the task's goal; empty when no milestone names it. */
+    public Optional<Progress> execute(QuestProgressParams params) {
+        MilestoneSet set = milestones.current();
+        List<Milestone> named = set.forTask(params.taskCode());
+        if (named.isEmpty()) return Optional.empty();
+        FactSource facts = params.facts().apply(set.facts());
+        return Optional.of(Progress.best(named.stream().map(m -> m.progress(facts)).toList()));
+    }
+}

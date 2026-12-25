@@ -1,0 +1,30 @@
+package com.equivalentaccess.features.shop.integration;
+
+import com.equivalentaccess.features.shop.domain.PurchaseRecords;
+import java.util.HashMap;
+import java.util.Map;
+import net.minecraft.server.level.ServerPlayer;
+
+/** The purchase counts in a player's saved data, keyed "shop/entry". */
+final class PlayerPurchases implements PurchaseRecords {
+    private final ServerPlayer player;
+
+    /** The counts of this player. */
+    PlayerPurchases(ServerPlayer player) {
+        this.player = player;
+    }
+
+    /** 0 when the entry was never bought. */
+    @Override
+    public int bought(String shopId, String entryId) {
+        return player.getData(ShopSlice.PURCHASES.get()).getOrDefault(shopId + "/" + entryId, 0);
+    }
+
+    /** Stores a new map so the attachment is replaced. */
+    @Override
+    public void record(String shopId, String entryId) {
+        Map<String, Integer> counts = new HashMap<>(player.getData(ShopSlice.PURCHASES.get()));
+        counts.merge(shopId + "/" + entryId, 1, Integer::sum);
+        player.setData(ShopSlice.PURCHASES.get(), counts);
+    }
+}

@@ -1,0 +1,71 @@
+package com.equivalentaccess.features.summon.integration;
+
+import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.constants.SummonConstants;
+import com.equivalentaccess.features.summon.domain.SummonWorld;
+import java.util.Optional;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobSpawnType;
+
+/** Summons at one spot of one player's level. */
+final class LevelSummonWorld implements SummonWorld {
+    private final ServerPlayer player;
+    private final BlockPos spot;
+    private final boolean onTop;
+
+    /** A summon at {@code spot}; {@code onTop} puts the creature on that block. */
+    LevelSummonWorld(ServerPlayer player, BlockPos spot, boolean onTop) {
+        this.player = player;
+        this.spot = spot;
+        this.onTop = onTop;
+    }
+
+    /** True for a registered entity type. */
+    @Override
+    public boolean knows(String entityId) {
+        return type(entityId).isPresent();
+    }
+
+    /** True for a hostile creature on peaceful. */
+    @Override
+    public boolean tooPeacefulFor(String entityId) {
+        return player.serverLevel().getDifficulty() == Difficulty.PEACEFUL
+                && type(entityId).map(t -> !t.getCategory().isFriendly()).orElse(false);
+    }
+
+    /** Marks what it spawned; an error from the creature counts as refused. */
+    @Override
+    public boolean spawn(String entityId) {
+        try {
+            Optional<Entity> spawned =
+                    type(entityId)
+                            .map(t ->
+                                    t.spawn(
+                                            player.serverLevel(),
+                                            null,
+                                            player,
+                                            spot,
+                                            MobSpawnType.MOB_SUMMONED,
+                                            true,
+                                            onTop));
+            spawned.ifPresent(
+                    e -> e.getPersistentData().putBoolean(SummonConstants.SUMMONED_TAG, true));
+            return spawned.isPresent();
+        } catch (RuntimeException ex) {
+            // Another mod's creature: its error fails the summon, not the server.
+            ModConstants.LOG.error("Could not summon {}", entityId, ex);
+            return false;
+        }
+    }
+
+    private static Optional<EntityType<?>> type(String entityId) {
+        return Optional.ofNullable(ResourceLocation.tryParse(entityId))
+                .flatMap(BuiltInRegistries.ENTITY_TYPE::getOptional);
+    }
+}

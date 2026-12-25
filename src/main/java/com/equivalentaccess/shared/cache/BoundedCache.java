@@ -1,0 +1,34 @@
+package com.equivalentaccess.shared.cache;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.function.Function;
+
+/**
+ * Remembers computed values up to a limit; the one unused for longest goes first. Not thread-safe.
+ *
+ * @param <K> what a value is looked up by
+ * @param <V> the value
+ */
+public final class BoundedCache<K, V> {
+    private final Map<K, V> values;
+
+    /** Keeps at most {@code limit} values. */
+    public BoundedCache(int limit) {
+        this.values =
+                new LinkedHashMap<>(16, 0.75f, true) {
+                    private static final long serialVersionUID = 1L;
+
+                    /** Drops the value unused for longest once there are too many. */
+                    @Override
+                    protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {
+                        return size() > limit;
+                    }
+                };
+    }
+
+    /** The remembered value, computed with {@code compute} when there is none. */
+    public V get(K key, Function<K, V> compute) {
+        return values.computeIfAbsent(key, compute);
+    }
+}
