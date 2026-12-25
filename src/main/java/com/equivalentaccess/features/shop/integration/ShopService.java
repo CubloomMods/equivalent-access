@@ -1,14 +1,15 @@
 package com.equivalentaccess.features.shop.integration;
 
-import com.equivalentaccess.EquivalentAccess;
+import com.equivalentaccess.core.constants.ModConstants;
 import com.equivalentaccess.features.condition.domain.Requirements;
 import com.equivalentaccess.features.condition.integration.PlayerFacts;
-import com.equivalentaccess.features.shop.data.ShopCatalog;
 import com.equivalentaccess.features.shop.domain.Placeholders;
 import com.equivalentaccess.features.shop.domain.PurchaseFlow;
 import com.equivalentaccess.features.shop.domain.Shop;
+import com.equivalentaccess.features.shop.domain.ShopCategory;
+import com.equivalentaccess.features.shop.domain.ShopEntry;
 import com.equivalentaccess.shared.platform.ProjectEBridge;
-import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -30,16 +31,18 @@ final class ShopService {
      * Builds a real stack from the JSON in a shop file ({"id":..., "count":...,
      * "components":{...}}).
      */
-    static Optional<ItemStack> resolve(HolderLookup.Provider registries, JsonObject stackJson) {
+    static Optional<ItemStack> resolve(HolderLookup.Provider registries, String stackJson) {
         return ItemStack.CODEC
-                .parse(RegistryOps.create(JsonOps.INSTANCE, registries), stackJson)
+                .parse(
+                        RegistryOps.create(JsonOps.INSTANCE, registries),
+                        JsonParser.parseString(stackJson))
                 .result();
     }
 
     /**
      * Why an entry cannot be bought right now, or an empty string when nothing stands in the way.
      */
-    static String lockText(PlayerFacts facts, Shop.Entry e) {
+    static String lockText(PlayerFacts facts, ShopEntry e) {
         return Requirements.firstUnmet(e.requires(), facts);
     }
 
@@ -47,7 +50,7 @@ final class ShopService {
      * Already bought up to its limit, or something the entry offers is already in the player's
      * data.
      */
-    static boolean isOwned(PlayerFacts facts, Shop.Entry e, int bought) {
+    static boolean isOwned(PlayerFacts facts, ShopEntry e, int bought) {
         return (e.limit() > 0 && bought >= e.limit()) || Requirements.isOwned(e.requires(), facts);
     }
 
@@ -63,12 +66,12 @@ final class ShopService {
         Shop shop = ShopCatalog.find(shopId).orElse(null);
         if (shop == null) return;
         List<ShopPayloads.Category> cats = new ArrayList<>();
-        for (Shop.Category c : shop.categories())
+        for (ShopCategory c : shop.categories())
             cats.add(new ShopPayloads.Category(c.id(), c.name(), c.icon()));
         List<ShopPayloads.Entry> rows = new ArrayList<>();
         PlayerFacts facts = new PlayerFacts(player, shop.facts());
-        for (Shop.Entry e : shop.entries()) {
-            Optional<ItemStack> stack = resolve(player.registryAccess(), e.stack());
+        for (ShopEntry e : shop.entries()) {
+            Optional<ItemStack> stack = resolve(player.registryAccess(), e.stackJson());
             if (stack.isEmpty())
                 continue; // a broken entry is skipped here and reported by /equivalentaccess shop
             // check
@@ -94,7 +97,7 @@ final class ShopService {
 
     static void buy(ServerPlayer player, String shopId, String entryId) {
         Shop shop = ShopCatalog.find(shopId).orElse(null);
-        Shop.Entry entry =
+        ShopEntry entry =
                 shop == null
                         ? null
                         : shop.entries().stream()
@@ -102,7 +105,7 @@ final class ShopService {
                                 .findFirst()
                                 .orElse(null);
         if (entry == null) return;
-        Optional<ItemStack> stack = resolve(player.registryAccess(), entry.stack());
+        Optional<ItemStack> stack = resolve(player.registryAccess(), entry.stackJson());
         if (stack.isEmpty()) {
             player.displayClientMessage(
                     Component.translatable("message.equivalent_access.shop_broken"), true);
@@ -167,7 +170,7 @@ final class ShopService {
                             Component.translatable("message.equivalent_access.shop_cannot_afford"),
                             true);
             case VERIFY_FAILED -> {
-                EquivalentAccess.LOG.warn(
+                ModConstants.LOG.warn(
                         "Shop '{}' entry '{}': the commands ran but the player's data does not show the result, the purchase was refunded",
                         shopId,
                         entryId);
@@ -176,7 +179,7 @@ final class ShopService {
                         true);
             }
             case COMMAND_FAILED -> {
-                EquivalentAccess.LOG.warn(
+                ModConstants.LOG.warn(
                         "Shop '{}' entry '{}': a command failed, the purchase was refunded",
                         shopId,
                         entryId);
@@ -195,10 +198,10 @@ final class ShopService {
     static List<String> check(net.minecraft.commands.CommandSourceStack source, Shop shop) {
         HolderLookup.Provider registries = source.registryAccess();
         List<String> bad = new ArrayList<>();
-        for (Shop.Entry e : shop.entries()) {
-            if (resolve(registries, e.stack()).isEmpty()) bad.add(e.id());
+        for (ShopEntry e : shop.entries()) {
+            if (resolve(registries, e.stackJson()).isEmpty()) bad.add(e.id());
         }
-        for (Shop.Entry e : shop.entries()) {
+        for (ShopEntry e : shop.entries()) {
             for (String command : e.commands()) {
                 var parsed =
                         source.getServer()
@@ -206,7 +209,7 @@ final class ShopService {
                                 .getDispatcher()
                                 .parse(Placeholders.fill(command, "Dev"), source.withPermission(4));
                 if (parsed.getReader().canRead() || !parsed.getExceptions().isEmpty()) {
-                    EquivalentAccess.LOG.warn(
+                    ModConstants.LOG.warn(
                             "Shop '{}' entry '{}': command does not parse: {}",
                             shop.id(),
                             e.id(),
@@ -217,8 +220,7 @@ final class ShopService {
         }
         bad.addAll(PlayerFacts.invalidPaths(shop.facts()).stream().map(f -> "fact:" + f).toList());
         if (!bad.isEmpty())
-            EquivalentAccess.LOG.warn(
-                    "Shop '{}': {} entr(ies) do not resolve", shop.id(), bad.size());
+            ModConstants.LOG.warn("Shop '{}': {} entr(ies) do not resolve", shop.id(), bad.size());
         return bad;
     }
 }

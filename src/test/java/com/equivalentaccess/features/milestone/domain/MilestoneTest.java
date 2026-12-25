@@ -6,8 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.equivalentaccess.core.constants.MilestoneConstants;
 import com.equivalentaccess.features.condition.domain.FactSource;
-import com.equivalentaccess.features.condition.domain.Requirement;
+import com.equivalentaccess.features.condition.domain.StatRequirement;
+import com.equivalentaccess.features.milestone.data.MilestoneSetModel;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.math.BigInteger;
@@ -64,7 +66,7 @@ class MilestoneTest {
     }
 
     private static MilestoneSet set(String text) {
-        return MilestoneSet.parse(json(text));
+        return MilestoneSetModel.fromJson(json(text)).toEntity();
     }
 
     @Test
@@ -73,17 +75,17 @@ class MilestoneTest {
                 set("{\"milestones\":[{\"id\":\"a\",\"stat\":\"income\",\"emc\":100,\"commands\":[\"say hi\"],\"message\":\"hello\",\"knowledge\":\"k\"}]}")
                         .milestones()
                         .get(0);
-        assertEquals(List.of(new Requirement.Stat("income", 100)), m.requires());
+        assertEquals(List.of(new StatRequirement("income", 100)), m.requires());
         assertEquals(List.of("say hi"), m.commands());
-        assertEquals("hello", m.message());
-        assertEquals("k", m.knowledgeSet());
+        assertEquals(java.util.Optional.of("hello"), m.message());
+        assertEquals(java.util.Optional.of("k"), m.knowledgeSet());
         assertFalse(m.readsPlayerData());
     }
 
     @Test
     void theStatisticDefaultsToEmc() {
         Milestone m = set("{\"milestones\":[{\"id\":\"a\",\"emc\":5}]}").milestones().get(0);
-        assertEquals(new Requirement.Stat("emc", 5), m.requires().get(0));
+        assertEquals(new StatRequirement("emc", 5), m.requires().get(0));
     }
 
     @Test
@@ -151,8 +153,8 @@ class MilestoneTest {
 
     @Test
     void anEmptyOrSampleFileParsesToNothing() {
-        assertTrue(MilestoneSet.parse(new JsonObject()).milestones().isEmpty());
-        assertTrue(set(MilestoneSet.SAMPLE).milestones().isEmpty());
+        assertTrue(MilestoneSetModel.fromJson(new JsonObject()).toEntity().milestones().isEmpty());
+        assertTrue(set(MilestoneConstants.SAMPLE).milestones().isEmpty());
     }
 
     @Test

@@ -5,12 +5,13 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.equivalentaccess.features.shop.data.ShopModel;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
 
 class ShopParseTest {
     static Shop parse(String json) {
-        return Shop.parse(JsonParser.parseString(json).getAsJsonObject());
+        return ShopModel.fromJson(JsonParser.parseString(json).getAsJsonObject()).toEntity();
     }
 
     static final String SHOP =
@@ -77,8 +78,8 @@ class ShopParseTest {
 
     @Test
     void aScaledPriceAndAVerifyListAreLoaded() {
-        Shop.Entry entry = parse(STUDY).entries().get(0);
-        assertEquals(new Price.PerMissing("water", 40, 60), entry.price());
+        ShopEntry entry = parse(STUDY).entries().get(0);
+        assertEquals(new PerMissingPrice("water", 40, 60), entry.price());
         assertEquals(1, entry.verify().size());
         assertEquals(1, entry.requires().size());
     }
@@ -86,7 +87,7 @@ class ShopParseTest {
     @Test
     void anEntryWithoutVerifyHasAnEmptyList() {
         assertTrue(parse(SHOP).entries().get(0).verify().isEmpty());
-        assertEquals(new Price.Fixed(3000), parse(SHOP).entries().get(0).price());
+        assertEquals(new FixedPrice(3000), parse(SHOP).entries().get(0).price());
     }
 
     @Test

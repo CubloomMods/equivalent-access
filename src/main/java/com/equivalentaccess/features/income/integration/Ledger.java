@@ -1,9 +1,14 @@
 package com.equivalentaccess.features.income.integration;
 
-import com.equivalentaccess.features.income.data.GeneratorCatalog;
+import com.equivalentaccess.core.constants.IncomeConstants;
+import com.equivalentaccess.features.income.data.IncomeSettingsModel;
+import com.equivalentaccess.features.income.data.JsonIncomeSettingsRepository;
 import com.equivalentaccess.features.income.domain.Generator;
 import com.equivalentaccess.features.income.domain.IncomeSettings;
-import com.equivalentaccess.shared.config.ConfigFile;
+import com.equivalentaccess.features.income.domain.IncomeSettingsRepository;
+import com.equivalentaccess.shared.config.JsonFileSource;
+import com.equivalentaccess.shared.config.ReloadingConfig;
+import com.equivalentaccess.shared.platform.ModPaths;
 import com.equivalentaccess.shared.platform.ProjectEBridge;
 import java.util.HashMap;
 import java.util.Map;
@@ -14,8 +19,17 @@ import net.minecraft.server.level.ServerPlayer;
  * for other slices.
  */
 public final class Ledger {
-    private static final ConfigFile<IncomeSettings> SETTINGS =
-            new ConfigFile<>("income.json", IncomeSettings.SAMPLE, IncomeSettings::parse);
+    private static final IncomeSettingsRepository SETTINGS =
+            new JsonIncomeSettingsRepository(
+                    new ReloadingConfig<>(
+                            new JsonFileSource<>(
+                                    ModPaths.config("income.json"),
+                                    IncomeConstants.INCOME_SAMPLE,
+                                    IncomeSettingsModel::fromJson),
+                            IncomeSettingsModel::toEntity,
+                            IncomeSettingsModel.fromJson(new com.google.gson.JsonObject())
+                                    .toEntity(),
+                            System::currentTimeMillis));
 
     private Ledger() {}
 

@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.knowledge.integration;
 
-import com.equivalentaccess.features.knowledge.data.KnowledgeSetRepository;
+import com.equivalentaccess.features.knowledge.domain.KnowledgeSetRepository;
 import com.equivalentaccess.shared.platform.ProjectEBridge;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -15,9 +15,11 @@ import net.minecraft.world.item.Item;
 /** /equivalentaccess learn <set> [targets]: teach a knowledge set directly (op level 2). */
 final class KnowledgeCommand {
     private final KnowledgeSetRepository repository;
+    private final KnowledgeItems setItems;
 
-    KnowledgeCommand(KnowledgeSetRepository repository) {
+    KnowledgeCommand(KnowledgeSetRepository repository, KnowledgeItems items) {
         this.repository = repository;
+        this.setItems = items;
     }
 
     void register(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -63,7 +65,7 @@ final class KnowledgeCommand {
     }
 
     private int learn(CommandSourceStack source, String setId, Collection<ServerPlayer> targets) {
-        var items = repository.resolve(setId);
+        var items = setItems.resolve(setId);
         if (items.isEmpty()) {
             source.sendFailure(
                     Component.translatable("message.equivalent_access.unknown_set", setId));

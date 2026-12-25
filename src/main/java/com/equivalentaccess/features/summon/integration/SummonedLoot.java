@@ -1,5 +1,6 @@
 package com.equivalentaccess.features.summon.integration;
 
+import com.equivalentaccess.core.constants.SummonConstants;
 import com.equivalentaccess.features.summon.domain.SummonSettings;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.LivingEntity;
@@ -16,14 +17,15 @@ final class SummonedLoot {
     private static boolean suppress(LivingEntity entity) {
         return SummonService.SETTINGS
                 .get()
-                .suppressesLoot(entity.getPersistentData().getBoolean(SummonService.SUMMONED_TAG));
+                .suppressesLoot(
+                        entity.getPersistentData().getBoolean(SummonConstants.SUMMONED_TAG));
     }
 
     static void onDrops(LivingDropsEvent event) {
         LivingEntity entity = event.getEntity();
         if (suppress(entity)) {
             event.setCanceled(true);
-        } else if (entity.getPersistentData().getBoolean(SummonService.SUMMONED_TAG)) {
+        } else if (entity.getPersistentData().getBoolean(SummonConstants.SUMMONED_TAG)) {
             SummonSettings settings = SummonService.SETTINGS.get();
             String entityId = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
             event.getDrops()

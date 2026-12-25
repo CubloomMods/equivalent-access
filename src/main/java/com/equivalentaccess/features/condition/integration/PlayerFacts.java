@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.condition.integration;
 
-import com.equivalentaccess.EquivalentAccess;
+import com.equivalentaccess.core.constants.ModConstants;
 import com.equivalentaccess.features.condition.domain.FactSource;
 import com.equivalentaccess.features.condition.domain.SnapshotScope;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -103,7 +103,7 @@ public final class PlayerFacts implements FactSource {
                         NbtPathArgument.NbtPath.of(e.getValue());
                         return false;
                     } catch (CommandSyntaxException ex) {
-                        EquivalentAccess.LOG.warn(
+                        ModConstants.LOG.warn(
                                 "Fact '{}' has an invalid data path: {}", e.getKey(), e.getValue());
                         return true;
                     }

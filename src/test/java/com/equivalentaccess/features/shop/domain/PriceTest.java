@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.equivalentaccess.features.condition.domain.FactSource;
+import com.equivalentaccess.features.shop.data.PriceModel;
 import com.google.gson.JsonParser;
 import java.math.BigInteger;
 import java.util.Map;
@@ -42,11 +43,11 @@ class PriceTest {
         };
     }
 
-    static final Price KNOWLEDGE = new Price.PerMissing("water", 40, 60);
+    static final Price KNOWLEDGE = new PerMissingPrice("water", 40, 60);
 
     @Test
     void aFixedPriceIsTheSameForEveryone() {
-        assertEquals(300, new Price.Fixed(300).of(with(5.0)));
+        assertEquals(300, new FixedPrice(300).of(with(5.0)));
     }
 
     @Test
@@ -77,20 +78,23 @@ class PriceTest {
 
     @Test
     void aTinyAmountStillCostsAtLeastOneEmc() {
-        assertEquals(1, new Price.PerMissing("water", 40, 0.001).of(with(39.0)));
+        assertEquals(1, new PerMissingPrice("water", 40, 0.001).of(with(39.0)));
     }
 
     @Test
     void aNumberParsesToAFixedPriceAndAnObjectToAScaledOne() {
         Map<String, String> facts = Map.of("water", "p");
-        assertEquals(new Price.Fixed(5), Price.parse("e", JsonParser.parseString("5"), facts));
+        assertEquals(
+                new FixedPrice(5),
+                PriceModel.fromJson("e", JsonParser.parseString("5"), facts).toEntity());
         assertInstanceOf(
-                Price.PerMissing.class,
-                Price.parse(
-                        "e",
-                        JsonParser.parseString(
-                                "{\"perMissing\":60,\"fact\":\"water\",\"target\":40}"),
-                        facts));
+                PerMissingPrice.class,
+                PriceModel.fromJson(
+                                "e",
+                                JsonParser.parseString(
+                                        "{\"perMissing\":60,\"fact\":\"water\",\"target\":40}"),
+                                facts)
+                        .toEntity());
     }
 
     @Test
@@ -99,7 +103,7 @@ class PriceTest {
         assertThrows(
                 IllegalArgumentException.class,
                 () ->
-                        Price.parse(
+                        PriceModel.fromJson(
                                 "e",
                                 JsonParser.parseString(
                                         "{\"perMissing\":60,\"fact\":\"ghost\",\"target\":40}"),
@@ -107,7 +111,7 @@ class PriceTest {
         assertThrows(
                 IllegalArgumentException.class,
                 () ->
-                        Price.parse(
+                        PriceModel.fromJson(
                                 "e",
                                 JsonParser.parseString(
                                         "{\"perMissing\":0,\"fact\":\"water\",\"target\":40}"),

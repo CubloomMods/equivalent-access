@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.voucher;
 
-import com.equivalentaccess.EquivalentAccess;
 import com.equivalentaccess.app.FeatureSlice;
+import com.equivalentaccess.core.constants.ModConstants;
 import com.mojang.serialization.Codec;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -27,9 +27,9 @@ public final class VoucherSlice implements FeatureSlice {
 
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(
-                    Registries.DATA_COMPONENT_TYPE, EquivalentAccess.MOD_ID);
+                    Registries.DATA_COMPONENT_TYPE, ModConstants.MOD_ID);
     private static final DeferredRegister.Items ITEMS =
-            DeferredRegister.createItems(EquivalentAccess.MOD_ID);
+            DeferredRegister.createItems(ModConstants.MOD_ID);
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> EMC =
             COMPONENTS.registerComponentType(

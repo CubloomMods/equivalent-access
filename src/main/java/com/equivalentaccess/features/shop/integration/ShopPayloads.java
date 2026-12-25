@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.shop.integration;
 
-import com.equivalentaccess.EquivalentAccess;
+import com.equivalentaccess.shared.platform.ModIds;
 import java.util.List;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -15,7 +15,7 @@ public final class ShopPayloads {
 
     /** Client to server: "send me this shop's current state". */
     public record Request(String shopId) implements CustomPacketPayload {
-        public static final Type<Request> TYPE = new Type<>(EquivalentAccess.id("shop_request"));
+        public static final Type<Request> TYPE = new Type<>(ModIds.id("shop_request"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Request> CODEC =
                 StreamCodec.composite(ByteBufCodecs.STRING_UTF8, Request::shopId, Request::new);
 
@@ -27,7 +27,7 @@ public final class ShopPayloads {
 
     /** Client to server: "buy this entry". */
     public record Buy(String shopId, String entryId) implements CustomPacketPayload {
-        public static final Type<Buy> TYPE = new Type<>(EquivalentAccess.id("shop_buy"));
+        public static final Type<Buy> TYPE = new Type<>(ModIds.id("shop_buy"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Buy> CODEC =
                 StreamCodec.composite(
                         ByteBufCodecs.STRING_UTF8,
@@ -119,7 +119,7 @@ public final class ShopPayloads {
     /** Server to client: everything one shop tab shows. */
     public record State(String shopId, String title, List<Category> categories, List<Entry> entries)
             implements CustomPacketPayload {
-        public static final Type<State> TYPE = new Type<>(EquivalentAccess.id("shop_state"));
+        public static final Type<State> TYPE = new Type<>(ModIds.id("shop_state"));
         public static final StreamCodec<RegistryFriendlyByteBuf, State> CODEC =
                 StreamCodec.composite(
                         ByteBufCodecs.STRING_UTF8,

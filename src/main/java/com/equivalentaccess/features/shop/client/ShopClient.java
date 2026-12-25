@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.shop.client;
 
-import com.equivalentaccess.features.shop.data.ShopCatalog;
 import com.equivalentaccess.features.shop.domain.Shop;
+import com.equivalentaccess.features.shop.integration.ShopCatalog;
 import com.equivalentaccess.features.shop.integration.ShopPayloads;
 import com.equivalentaccess.shared.codex.CodexHost;
 import com.equivalentaccess.shared.codex.HubTab;

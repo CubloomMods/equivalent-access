@@ -1,8 +1,14 @@
 package com.equivalentaccess.features.knowledge.integration;
 
-import com.equivalentaccess.EquivalentAccess;
 import com.equivalentaccess.app.FeatureSlice;
-import com.equivalentaccess.features.knowledge.data.KnowledgeSetRepository;
+import com.equivalentaccess.core.constants.KnowledgeConstants;
+import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.features.knowledge.data.JsonKnowledgeSetRepository;
+import com.equivalentaccess.features.knowledge.data.KnowledgeSetsModel;
+import com.equivalentaccess.features.knowledge.domain.KnowledgeSetRepository;
+import com.equivalentaccess.shared.config.JsonFileSource;
+import com.equivalentaccess.shared.config.ReloadingConfig;
+import com.equivalentaccess.shared.platform.ModPaths;
 import com.equivalentaccess.shared.platform.ProjectEBridge;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponentType;
@@ -25,10 +31,21 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class KnowledgeSlice implements FeatureSlice {
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(
-                    Registries.DATA_COMPONENT_TYPE, EquivalentAccess.MOD_ID);
+                    Registries.DATA_COMPONENT_TYPE, ModConstants.MOD_ID);
     private static final DeferredRegister.Items ITEMS =
-            DeferredRegister.createItems(EquivalentAccess.MOD_ID);
-    private static final KnowledgeSetRepository REPOSITORY = new KnowledgeSetRepository();
+            DeferredRegister.createItems(ModConstants.MOD_ID);
+    private static final KnowledgeSetRepository REPOSITORY =
+            new JsonKnowledgeSetRepository(
+                    new ReloadingConfig<>(
+                            new JsonFileSource<>(
+                                    ModPaths.config("knowledge_sets.json"),
+                                    KnowledgeConstants.SAMPLE,
+                                    KnowledgeSetsModel::fromJson),
+                            KnowledgeSetsModel::toEntity,
+                            KnowledgeSetsModel.fromJson(new com.google.gson.JsonObject())
+                                    .toEntity(),
+                            System::currentTimeMillis));
+    private static final KnowledgeItems SET_ITEMS = new KnowledgeItems(REPOSITORY);
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> SET =
             COMPONENTS.registerComponentType(
@@ -43,14 +60,14 @@ public final class KnowledgeSlice implements FeatureSlice {
                                     new Item.Properties()
                                             .stacksTo(16)
                                             .component(SET.get(), "starter"),
-                                    REPOSITORY));
+                                    SET_ITEMS));
 
     /**
      * Public API for other slices: teaches a knowledge set. Returns newly learned count, or -1 if
      * the set is unknown.
      */
     public static int learnSet(net.minecraft.server.level.ServerPlayer player, String setId) {
-        var items = REPOSITORY.resolve(setId);
+        var items = SET_ITEMS.resolve(setId);
         if (items.isEmpty()) return -1;
         int learned = 0;
         for (Item item : items.get()) if (ProjectEBridge.learn(player, item)) learned++;
@@ -75,7 +92,7 @@ public final class KnowledgeSlice implements FeatureSlice {
                         event.accept(stack);
                     }
                 });
-        KnowledgeCommand command = new KnowledgeCommand(REPOSITORY);
+        KnowledgeCommand command = new KnowledgeCommand(REPOSITORY, SET_ITEMS);
         NeoForge.EVENT_BUS.addListener(
                 RegisterCommandsEvent.class, e -> command.register(e.getDispatcher()));
     }

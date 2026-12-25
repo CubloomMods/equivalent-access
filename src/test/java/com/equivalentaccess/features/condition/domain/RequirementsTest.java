@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.equivalentaccess.features.condition.data.RequirementModel;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.math.BigInteger;
@@ -57,7 +58,9 @@ class RequirementsTest {
     static final Map<String, String> FACTS = Map.of("water", "a.b.water", "spells", "a.b.spells");
 
     static List<Requirement> parse(String entry) {
-        return Requirements.parse("test_entry", json(entry), FACTS);
+        return RequirementModel.fromEntry("test_entry", json(entry), FACTS).stream()
+                .map(RequirementModel::toEntity)
+                .toList();
     }
 
     @Test

@@ -1,6 +1,5 @@
 package com.equivalentaccess.features.knowledge.integration;
 
-import com.equivalentaccess.features.knowledge.data.KnowledgeSetRepository;
 import com.equivalentaccess.shared.platform.ProjectEBridge;
 import java.util.List;
 import java.util.Locale;
@@ -19,11 +18,11 @@ import net.minecraft.world.level.Level;
 
 /** Right-click to learn every item of the scroll's knowledge set in your Transmutation Table. */
 public final class KnowledgeScrollItem extends Item {
-    private final KnowledgeSetRepository repository;
+    private final KnowledgeItems items;
 
-    public KnowledgeScrollItem(Properties properties, KnowledgeSetRepository repository) {
+    public KnowledgeScrollItem(Properties properties, KnowledgeItems items) {
         super(properties);
-        this.repository = repository;
+        this.items = items;
     }
 
     static String setOf(ItemStack stack) {
@@ -43,8 +42,8 @@ public final class KnowledgeScrollItem extends Item {
         if (!(player instanceof ServerPlayer sp)) return InteractionResultHolder.fail(stack);
 
         String setId = setOf(stack);
-        var items = repository.resolve(setId);
-        if (items.isEmpty()) {
+        var found = items.resolve(setId);
+        if (found.isEmpty()) {
             sp.displayClientMessage(
                     Component.translatable("message.equivalent_access.unknown_set", setId)
                             .withStyle(ChatFormatting.RED),
@@ -52,7 +51,7 @@ public final class KnowledgeScrollItem extends Item {
             return InteractionResultHolder.fail(stack);
         }
         int learned = 0;
-        for (Item item : items.get()) {
+        for (Item item : found.get()) {
             if (ProjectEBridge.learn(sp, item)) learned++;
         }
         if (learned == 0) { // nothing new: keep the scroll for later instead of wasting it

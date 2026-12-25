@@ -1,0 +1,61 @@
+package com.equivalentaccess.features.milestone.data;
+
+import com.equivalentaccess.features.condition.data.RequirementModel;
+import com.equivalentaccess.features.condition.domain.Requirement;
+import com.equivalentaccess.features.condition.domain.StatRequirement;
+import com.equivalentaccess.features.milestone.domain.Milestone;
+import com.google.gson.JsonObject;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+
+/** One element of {@code milestones}. */
+record MilestoneModel(
+        String id,
+        List<Requirement> requires,
+        Optional<String> knowledge,
+        List<String> commands,
+        Optional<String> message,
+        Optional<String> task) {
+    static MilestoneModel fromJson(JsonObject o, Map<String, String> facts) {
+        String id = o.get("id").getAsString();
+        if (o.has("stat") && !o.has("emc")) {
+            throw new IllegalArgumentException(
+                    "milestone '" + id + "' names a \"stat\" without the \"emc\" threshold");
+        }
+        List<Requirement> requires = new ArrayList<>();
+        if (o.has("emc")) {
+            String stat = o.has("stat") ? o.get("stat").getAsString() : "emc";
+            requires.add(new StatRequirement(stat, o.get("emc").getAsLong()));
+        }
+        RequirementModel.fromEntry(id, o, facts).forEach(r -> requires.add(r.toEntity()));
+        if (requires.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "milestone '"
+                            + id
+                            + "' needs \"emc\" (with an optional \"stat\")"
+                            + " or a \"requires\" list");
+        }
+        List<String> commands = new ArrayList<>();
+        if (o.has("commands")) {
+            o.getAsJsonArray("commands").forEach(c -> commands.add(c.getAsString()));
+        }
+        return new MilestoneModel(
+                id,
+                requires,
+                text(o, "knowledge"),
+                commands,
+                text(o, "message"),
+                text(o, "task").map(t -> t.toUpperCase(Locale.ROOT)));
+    }
+
+    Milestone toEntity() {
+        return new Milestone(id, requires, knowledge, commands, message, task);
+    }
+
+    private static Optional<String> text(JsonObject o, String key) {
+        return o.has(key) ? Optional.of(o.get(key).getAsString()) : Optional.empty();
+    }
+}

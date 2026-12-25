@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.locator.integration;
 
-import com.equivalentaccess.EquivalentAccess;
 import com.equivalentaccess.app.FeatureSlice;
+import com.equivalentaccess.core.constants.ModConstants;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -19,9 +19,9 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class LocatorSlice implements FeatureSlice {
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(
-                    Registries.DATA_COMPONENT_TYPE, EquivalentAccess.MOD_ID);
+                    Registries.DATA_COMPONENT_TYPE, ModConstants.MOD_ID);
     private static final DeferredRegister.Items ITEMS =
-            DeferredRegister.createItems(EquivalentAccess.MOD_ID);
+            DeferredRegister.createItems(ModConstants.MOD_ID);
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> TARGET =
             COMPONENTS.registerComponentType(

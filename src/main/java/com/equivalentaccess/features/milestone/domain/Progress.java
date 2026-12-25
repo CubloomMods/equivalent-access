@@ -1,7 +1,12 @@
 package com.equivalentaccess.features.milestone.domain;
 
+import com.equivalentaccess.features.condition.domain.BelowRequirement;
 import com.equivalentaccess.features.condition.domain.FactSource;
+import com.equivalentaccess.features.condition.domain.KnownRequirement;
+import com.equivalentaccess.features.condition.domain.LacksRequirement;
+import com.equivalentaccess.features.condition.domain.MinimumRequirement;
 import com.equivalentaccess.features.condition.domain.Requirement;
+import com.equivalentaccess.features.condition.domain.StatRequirement;
 import java.math.BigInteger;
 import java.util.List;
 
@@ -15,11 +20,11 @@ public record Progress(long value, long max) {
     public static long maxOf(List<Requirement> requires) {
         if (requires.isEmpty()) return 1;
         return switch (requires.get(0)) {
-            case Requirement.Stat s -> Math.max(1, s.value());
-            case Requirement.Minimum m -> Math.max(1, (long) Math.ceil(m.min()));
-            case Requirement.Known k -> Math.max(1, k.needed());
-            case Requirement.Below ignored -> 1;
-            case Requirement.Lacks ignored -> 1;
+            case StatRequirement s -> Math.max(1, s.value());
+            case MinimumRequirement m -> Math.max(1, (long) Math.ceil(m.min()));
+            case KnownRequirement k -> Math.max(1, k.needed());
+            case BelowRequirement ignored -> 1;
+            case LacksRequirement ignored -> 1;
         };
     }
 
@@ -28,12 +33,12 @@ public record Progress(long value, long max) {
         if (requires.isEmpty()) return new Progress(0, max);
         long value =
                 switch (requires.get(0)) {
-                    case Requirement.Stat s -> clampToLong(facts.stat(s.stat()));
-                    case Requirement.Minimum m ->
+                    case StatRequirement s -> clampToLong(facts.stat(s.stat()));
+                    case MinimumRequirement m ->
                             (long) Math.floor(facts.number(m.fact()).orElse(0));
-                    case Requirement.Known k -> k.have(facts);
-                    case Requirement.Below b -> b.unmet(facts).isEmpty() ? 1 : 0;
-                    case Requirement.Lacks l -> l.unmet(facts).isEmpty() ? 1 : 0;
+                    case KnownRequirement k -> k.have(facts);
+                    case BelowRequirement b -> b.unmet(facts).isEmpty() ? 1 : 0;
+                    case LacksRequirement l -> l.unmet(facts).isEmpty() ? 1 : 0;
                 };
         return new Progress(Math.max(0, Math.min(value, max)), max);
     }

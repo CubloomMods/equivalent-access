@@ -1,7 +1,8 @@
 package com.equivalentaccess.features.summon.integration;
 
-import com.equivalentaccess.EquivalentAccess;
 import com.equivalentaccess.app.FeatureSlice;
+import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.constants.SummonConstants;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -22,9 +23,9 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class SummonSlice implements FeatureSlice {
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(
-                    Registries.DATA_COMPONENT_TYPE, EquivalentAccess.MOD_ID);
+                    Registries.DATA_COMPONENT_TYPE, ModConstants.MOD_ID);
     private static final DeferredRegister.Items ITEMS =
-            DeferredRegister.createItems(EquivalentAccess.MOD_ID);
+            DeferredRegister.createItems(ModConstants.MOD_ID);
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>>
             TARGET =
@@ -39,7 +40,7 @@ public final class SummonSlice implements FeatureSlice {
                     "summon_sigil",
                     () ->
                             new SummonSigilItem(
-                                    new Item.Properties().stacksTo(SummonSigilItem.MAX_STACK)));
+                                    new Item.Properties().stacksTo(SummonConstants.MAX_STACK)));
 
     @Override
     public String name() {

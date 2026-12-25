@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.equivalentaccess.core.constants.SummonConstants;
+import com.equivalentaccess.features.summon.data.SummonSettingsModel;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.util.Set;
@@ -11,7 +13,8 @@ import org.junit.jupiter.api.Test;
 
 class SummonSettingsTest {
     private static SummonSettings parse(String json) {
-        return SummonSettings.parse(JsonParser.parseString(json).getAsJsonObject());
+        return SummonSettingsModel.fromJson(JsonParser.parseString(json).getAsJsonObject())
+                .toEntity();
     }
 
     @Test
@@ -68,8 +71,8 @@ class SummonSettingsTest {
 
     @Test
     void anEmptyFileAndTheSampleAreHarmless() {
-        assertTrue(SummonSettings.parse(new JsonObject()).allowed().isEmpty());
-        SummonSettings sample = parse(SummonSettings.SAMPLE);
+        assertTrue(SummonSettingsModel.fromJson(new JsonObject()).toEntity().allowed().isEmpty());
+        SummonSettings sample = parse(SummonConstants.SAMPLE);
         assertTrue(sample.allowed().isEmpty());
         assertFalse(sample.noLoot());
     }

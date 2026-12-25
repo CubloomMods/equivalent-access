@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.milestone.integration;
 
-import com.equivalentaccess.EquivalentAccess;
 import com.equivalentaccess.app.FeatureSlice;
+import com.equivalentaccess.core.constants.ModConstants;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -20,7 +20,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
  */
 public final class MilestoneSlice implements FeatureSlice {
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
-            DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, EquivalentAccess.MOD_ID);
+            DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, ModConstants.MOD_ID);
 
     public static final Supplier<AttachmentType<Set<String>>> REACHED =
             ATTACHMENTS.register(

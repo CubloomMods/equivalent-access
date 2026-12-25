@@ -1,7 +1,13 @@
 package com.equivalentaccess.features.locator.integration;
 
+import com.equivalentaccess.core.constants.LocatorConstants;
+import com.equivalentaccess.features.locator.data.JsonLocatorSettingsRepository;
+import com.equivalentaccess.features.locator.data.LocatorSettingsModel;
 import com.equivalentaccess.features.locator.domain.LocatorSettings;
-import com.equivalentaccess.shared.config.ConfigFile;
+import com.equivalentaccess.features.locator.domain.LocatorSettingsRepository;
+import com.equivalentaccess.shared.config.JsonFileSource;
+import com.equivalentaccess.shared.config.ReloadingConfig;
+import com.equivalentaccess.shared.platform.ModPaths;
 import com.equivalentaccess.shared.platform.ProjectEBridge;
 import com.mojang.datafixers.util.Pair;
 import java.util.Optional;
@@ -23,8 +29,17 @@ import net.minecraft.world.level.levelgen.structure.Structure;
  * distance.
  */
 final class LocatorService {
-    private static final ConfigFile<LocatorSettings> SETTINGS =
-            new ConfigFile<>("locator.json", LocatorSettings.SAMPLE, LocatorSettings::parse);
+    private static final LocatorSettingsRepository SETTINGS =
+            new JsonLocatorSettingsRepository(
+                    new ReloadingConfig<>(
+                            new JsonFileSource<>(
+                                    ModPaths.config("locator.json"),
+                                    LocatorConstants.SAMPLE,
+                                    LocatorSettingsModel::fromJson),
+                            LocatorSettingsModel::toEntity,
+                            LocatorSettingsModel.fromJson(new com.google.gson.JsonObject())
+                                    .toEntity(),
+                            System::currentTimeMillis));
     private static final String[] DIRECTIONS = {
         "south", "south-west", "west", "north-west", "north", "north-east", "east", "south-east"
     };

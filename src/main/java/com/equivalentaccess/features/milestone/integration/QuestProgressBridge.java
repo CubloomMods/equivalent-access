@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.milestone.integration;
 
-import com.equivalentaccess.EquivalentAccess;
+import com.equivalentaccess.core.constants.ModConstants;
 import com.equivalentaccess.features.condition.integration.PlayerFacts;
 import com.equivalentaccess.features.milestone.domain.Milestone;
 import com.equivalentaccess.features.milestone.domain.MilestoneSet;
@@ -57,9 +57,9 @@ final class QuestProgressBridge {
                                 // and every other listener carry on
                             });
             register.invoke(event, actor);
-            EquivalentAccess.LOG.info("Quest progress bars: listening for FTB Quests custom tasks");
+            ModConstants.LOG.info("Quest progress bars: listening for FTB Quests custom tasks");
         } catch (ReflectiveOperationException | LinkageError | RuntimeException ex) {
-            EquivalentAccess.LOG.warn(
+            ModConstants.LOG.warn(
                     "Quest progress bars are off: FTB Quests looks different from what was expected ({})",
                     ex.toString());
         }
@@ -85,14 +85,14 @@ final class QuestProgressBridge {
                     Proxy.newProxyInstance(loader, new Class<?>[] {checkClass}, new Check(code));
             taskClass.getMethod("setCheck", checkClass).invoke(task, check);
             if (SET_UP.incrementAndGet() == 1)
-                EquivalentAccess.LOG.info(
+                ModConstants.LOG.info(
                         "Quest progress: first progress bar set up (task {}, length {})",
                         code,
                         Progress.maxOf(milestones.get(0).requires()));
-            EquivalentAccess.LOG.debug(
+            ModConstants.LOG.debug(
                     "Quest progress: task {} follows milestone {}", code, milestones.get(0).id());
         } catch (ReflectiveOperationException | RuntimeException | LinkageError ex) {
-            EquivalentAccess.LOG.warn(
+            ModConstants.LOG.warn(
                     "Quest progress: could not set up a custom task ({})", ex.toString());
         }
     }

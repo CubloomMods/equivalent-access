@@ -1,6 +1,5 @@
 package com.equivalentaccess.features.income.integration;
 
-import com.equivalentaccess.features.income.data.GeneratorCatalog;
 import com.equivalentaccess.features.income.domain.Generator;
 import com.equivalentaccess.shared.platform.ProjectEBridge;
 import java.math.BigInteger;

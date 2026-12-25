@@ -1,9 +1,8 @@
 package com.equivalentaccess.features.income.integration;
 
-import com.equivalentaccess.EquivalentAccess;
 import com.equivalentaccess.app.FeatureSlice;
+import com.equivalentaccess.core.constants.ModConstants;
 import com.equivalentaccess.features.income.client.LedgerClient;
-import com.equivalentaccess.features.income.data.GeneratorCatalog;
 import com.equivalentaccess.features.income.domain.Generator;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
@@ -34,11 +33,11 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 public final class IncomeSlice implements FeatureSlice {
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(
-                    Registries.DATA_COMPONENT_TYPE, EquivalentAccess.MOD_ID);
+                    Registries.DATA_COMPONENT_TYPE, ModConstants.MOD_ID);
     private static final DeferredRegister.Items ITEMS =
-            DeferredRegister.createItems(EquivalentAccess.MOD_ID);
+            DeferredRegister.createItems(ModConstants.MOD_ID);
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
-            DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, EquivalentAccess.MOD_ID);
+            DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, ModConstants.MOD_ID);
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>>
             DEED_GENERATOR =

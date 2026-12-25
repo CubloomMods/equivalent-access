@@ -1,7 +1,10 @@
 package com.equivalentaccess.features.chat;
 
-import com.equivalentaccess.EquivalentAccess;
-import com.equivalentaccess.shared.config.ConfigFile;
+import com.equivalentaccess.core.constants.ChatConstants;
+import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.shared.config.JsonFileSource;
+import com.equivalentaccess.shared.config.ReloadingConfig;
+import com.equivalentaccess.shared.platform.ModPaths;
 import java.util.List;
 import net.neoforged.neoforge.client.event.ClientChatReceivedEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -11,8 +14,16 @@ import net.neoforged.neoforge.common.NeoForge;
  * (overlay) are left alone.
  */
 final class ChatClient {
-    private static final ConfigFile<ChatFilter> FILTER =
-            new ConfigFile<>("chat_filters.json", ChatFilter.SAMPLE, ChatFilter::parse);
+    private static final ChatFilterRepository FILTER =
+            new JsonChatFilterRepository(
+                    new ReloadingConfig<>(
+                            new JsonFileSource<>(
+                                    ModPaths.config("chat_filters.json"),
+                                    ChatConstants.SAMPLE,
+                                    ChatFilterModel::fromJson),
+                            ChatFilterModel::toEntity,
+                            ChatFilterModel.fromJson(new com.google.gson.JsonObject()).toEntity(),
+                            System::currentTimeMillis));
     private static List<String> reported = List.of();
 
     private ChatClient() {}
@@ -32,7 +43,7 @@ final class ChatClient {
         if (!filter.rejected().equals(reported)) {
             reported = filter.rejected();
             if (!reported.isEmpty())
-                EquivalentAccess.LOG.warn(
+                ModConstants.LOG.warn(
                         "chat_filters.json: not valid regular expressions, skipped: {}", reported);
         }
     }

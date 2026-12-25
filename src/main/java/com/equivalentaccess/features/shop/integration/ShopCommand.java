@@ -1,6 +1,5 @@
 package com.equivalentaccess.features.shop.integration;
 
-import com.equivalentaccess.features.shop.data.ShopCatalog;
 import com.equivalentaccess.features.shop.domain.Shop;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;

@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.income.integration;
 
-import com.equivalentaccess.EquivalentAccess;
+import com.equivalentaccess.shared.platform.ModIds;
 import java.util.List;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -13,7 +13,7 @@ public final class LedgerPayloads {
 
     /** Client to server: "send me my ledger". */
     public record Request() implements CustomPacketPayload {
-        public static final Type<Request> TYPE = new Type<>(EquivalentAccess.id("ledger_request"));
+        public static final Type<Request> TYPE = new Type<>(ModIds.id("ledger_request"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Request> CODEC =
                 StreamCodec.unit(new Request());
 
@@ -25,7 +25,7 @@ public final class LedgerPayloads {
 
     /** Client to server: "buy one of this generator". */
     public record Buy(String generatorId) implements CustomPacketPayload {
-        public static final Type<Buy> TYPE = new Type<>(EquivalentAccess.id("ledger_buy"));
+        public static final Type<Buy> TYPE = new Type<>(ModIds.id("ledger_buy"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Buy> CODEC =
                 StreamCodec.composite(ByteBufCodecs.STRING_UTF8, Buy::generatorId, Buy::new);
 
@@ -56,7 +56,7 @@ public final class LedgerPayloads {
     /** Server to client: everything the screen shows. */
     public record State(List<Row> rows, long emc, long ratePerMinute, long earned)
             implements CustomPacketPayload {
-        public static final Type<State> TYPE = new Type<>(EquivalentAccess.id("ledger_state"));
+        public static final Type<State> TYPE = new Type<>(ModIds.id("ledger_state"));
         public static final StreamCodec<RegistryFriendlyByteBuf, State> CODEC =
                 StreamCodec.composite(
                         Row.CODEC.apply(ByteBufCodecs.list()),

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.equivalentaccess.core.constants.ChatConstants;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.util.List;
@@ -11,20 +12,20 @@ import org.junit.jupiter.api.Test;
 
 class ChatFilterTest {
     static ChatFilter parse(String json) {
-        return ChatFilter.parse(JsonParser.parseString(json).getAsJsonObject());
+        return ChatFilterModel.fromJson(JsonParser.parseString(json).getAsJsonObject()).toEntity();
     }
 
     @Test
     void theDefaultHidesNothing() {
-        ChatFilter filter = parse(ChatFilter.SAMPLE);
+        ChatFilter filter = parse(ChatConstants.SAMPLE);
         assertEquals(0, filter.size());
         assertFalse(filter.hides("Learned spell: mushoku_tensei:water_ball"));
     }
 
     @Test
     void anEmptyOrMissingFileHidesNothing() {
-        assertFalse(ChatFilter.parse(new JsonObject()).hides("anything"));
-        assertFalse(ChatFilter.parse(null).hides("anything"));
+        assertFalse(ChatFilterModel.fromJson(new JsonObject()).toEntity().hides("anything"));
+        assertFalse(ChatFilterModel.fromJson(null).toEntity().hides("anything"));
     }
 
     @Test

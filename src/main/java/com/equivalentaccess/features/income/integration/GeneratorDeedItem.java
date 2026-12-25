@@ -1,6 +1,5 @@
 package com.equivalentaccess.features.income.integration;
 
-import com.equivalentaccess.features.income.data.GeneratorCatalog;
 import com.equivalentaccess.features.income.domain.Generator;
 import java.util.List;
 import net.minecraft.ChatFormatting;

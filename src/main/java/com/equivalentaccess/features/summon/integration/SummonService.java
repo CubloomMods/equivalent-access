@@ -1,7 +1,12 @@
 package com.equivalentaccess.features.summon.integration;
 
-import com.equivalentaccess.features.summon.domain.SummonSettings;
-import com.equivalentaccess.shared.config.ConfigFile;
+import com.equivalentaccess.core.constants.SummonConstants;
+import com.equivalentaccess.features.summon.data.JsonSummonSettingsRepository;
+import com.equivalentaccess.features.summon.data.SummonSettingsModel;
+import com.equivalentaccess.features.summon.domain.SummonSettingsRepository;
+import com.equivalentaccess.shared.config.JsonFileSource;
+import com.equivalentaccess.shared.config.ReloadingConfig;
+import com.equivalentaccess.shared.platform.ModPaths;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -18,11 +23,18 @@ import net.minecraft.world.entity.MobSpawnType;
  * Validates and performs a summon at `spot`. Returns an error message on failure, empty on success.
  */
 final class SummonService {
-    /** Marks what a sigil summoned, in the creature's own saved data, so it survives restarts. */
-    static final String SUMMONED_TAG = "equivalent_access_summoned";
 
-    static final ConfigFile<SummonSettings> SETTINGS =
-            new ConfigFile<>("summon.json", SummonSettings.SAMPLE, SummonSettings::parse);
+    static final SummonSettingsRepository SETTINGS =
+            new JsonSummonSettingsRepository(
+                    new ReloadingConfig<>(
+                            new JsonFileSource<>(
+                                    ModPaths.config("summon.json"),
+                                    SummonConstants.SAMPLE,
+                                    SummonSettingsModel::fromJson),
+                            SummonSettingsModel::toEntity,
+                            SummonSettingsModel.fromJson(new com.google.gson.JsonObject())
+                                    .toEntity(),
+                            System::currentTimeMillis));
 
     Optional<Component> summon(
             ServerPlayer player, ResourceLocation entityId, BlockPos spot, boolean onTop) {
@@ -46,7 +58,7 @@ final class SummonService {
         if (spawned == null) {
             return Optional.of(Component.translatable("message.equivalent_access.summon_failed"));
         }
-        spawned.getPersistentData().putBoolean(SUMMONED_TAG, true);
+        spawned.getPersistentData().putBoolean(SummonConstants.SUMMONED_TAG, true);
         return Optional.empty();
     }
 }

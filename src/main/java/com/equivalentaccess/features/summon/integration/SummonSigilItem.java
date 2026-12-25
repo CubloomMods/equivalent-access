@@ -26,8 +26,6 @@ import net.minecraft.world.level.Level;
  * summon, and only if it succeeds. Sigils stack to 64.
  */
 public final class SummonSigilItem extends Item {
-    /** Sigils are bought and used in numbers, so a slot holds many. */
-    public static final int MAX_STACK = 64;
 
     private final SummonService service = new SummonService();
 
