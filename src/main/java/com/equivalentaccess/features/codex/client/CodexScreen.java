@@ -256,6 +256,12 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
                 leftPos + CodexConstants.WIDTH - CodexConstants.GRID_X,
                 topPos + 18,
                 theme().line());
+        g.blitSprite(
+                ModIds.id("codex/search"),
+                leftPos + CodexConstants.GRID_X,
+                topPos + CodexConstants.SEARCH_Y,
+                CodexConstants.SEARCH_WIDTH,
+                CodexConstants.SEARCH_HEIGHT);
         for (Slot slot : menu.slots) {
             String sprite =
                     slot.index == CodexConstants.SELL_SLOT ? "codex/sell_slot" : "codex/slot";

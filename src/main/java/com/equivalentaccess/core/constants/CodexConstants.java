@@ -83,5 +83,14 @@ public final class CodexConstants {
     /** How loud the Codex plays when the player has not chosen, in percent. */
     public static final int DEFAULT_VOLUME = 60;
 
+    /** Top of the search box inside the window. */
+    public static final int SEARCH_Y = 20;
+
+    /** Width of the search box. */
+    public static final int SEARCH_WIDTH = 141;
+
+    /** Height of the search box. */
+    public static final int SEARCH_HEIGHT = 14;
+
     private CodexConstants() {}
 }

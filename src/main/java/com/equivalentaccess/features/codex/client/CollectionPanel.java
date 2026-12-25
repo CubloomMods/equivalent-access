@@ -41,17 +41,22 @@ final class CollectionPanel implements CodexPanel {
     /** Adds the search box. */
     @Override
     public void init(CodexHost host) {
+        // no border of its own: the window draws the parchment behind it
         EditBox search =
                 host.add(
                         new EditBox(
                                 host.font(),
-                                host.left() + CodexConstants.GRID_X,
-                                host.top() + 21,
-                                140,
-                                14,
+                                host.left() + CodexConstants.GRID_X + 4,
+                                host.top() + CodexConstants.SEARCH_Y + 3,
+                                CodexConstants.SEARCH_WIDTH - 8,
+                                CodexConstants.SEARCH_HEIGHT - 4,
                                 Component.translatable("screen.equivalent_access.search")));
+        search.setBordered(false);
+        search.setTextColor(host.theme().selectedTabText());
         search.setValue(query);
-        search.setHint(Component.translatable("screen.equivalent_access.search"));
+        search.setHint(
+                Component.translatable("screen.equivalent_access.search")
+                        .withStyle(style -> style.withColor(host.theme().disabled() & 0xFFFFFF)));
         search.setResponder(text -> {
             query = text;
             firstRow = 0;
