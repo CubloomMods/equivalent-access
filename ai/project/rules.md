@@ -24,3 +24,15 @@ Rules that only Equivalent Access has. The shared rules are in `ai/standards/`.
 - The owner approves scope, architecture and exceptions.
 - Do not merge, tag, release or create issues without the owner's approval.
 - A pull request does not change the mod version.
+
+**EA-006 — Accepted gains (MUST).**
+
+The economy is built for vanilla. A review does not report these, and no code guards against them, unless the owner asks:
+
+- Up to 1 copper gained on each item by selling one at a time.
+- Gains that take play effort: farms, villager trading, mining bought ore with Fortune, flint from gravel and clay over dripstone.
+- A mod or datapack recipe that makes an item for less than its set value, as some ProjectE recipes do.
+- A mod or datapack recipe that duplicates an item, lowering its value toward nothing.
+- A pack corrects any of these for itself in `values.json`.
+
+A vanilla crafting, smelting, stonecutting or smithing recipe that makes money is still a bug.

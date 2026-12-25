@@ -1,0 +1,93 @@
+package com.equivalentaccess.features.value.domain;
+
+import com.equivalentaccess.shared.money.Copper;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
+
+/**
+ * Gives made items their value: what the cheapest of their recipes uses up, shared over how many it
+ * makes. No recipe then makes something worth more than what went in.
+ */
+public final class ValueSolver {
+    /**
+     * How often all recipes are tried. A chain of recipes is shorter than this; only recipes that
+     * make more of an item out of itself would go on forever.
+     */
+    private static final int PASSES = 64;
+
+    private ValueSolver() {}
+
+    /**
+     * The fixed values together with those of everything that can be made from them.
+     *
+     * @param fixed values that no recipe changes
+     * @param untradable items that get no value from a recipe either
+     * @param recipes every recipe, in any order
+     * @param leftBehind for an ingredient that hands something back, such as a filled bucket, what
+     *     it hands back
+     */
+    public static Map<String, Copper> solve(
+            Map<String, Copper> fixed,
+            Set<String> untradable,
+            List<Recipe> recipes,
+            Function<String, Optional<String>> leftBehind) {
+        List<Recipe> ordered =
+                recipes.stream()
+                        .filter(r -> r.count() > 0)
+                        .filter(r -> !fixed.containsKey(r.result()))
+                        .filter(r -> !untradable.contains(r.result()))
+                        .sorted(
+                                Comparator.comparing(Recipe::result)
+                                        .thenComparing(r -> r.ingredients().toString()))
+                        .toList();
+        Map<String, Copper> values = new HashMap<>(fixed);
+        boolean changed = true;
+        for (int pass = 0; changed && pass < PASSES; pass++) {
+            changed = false;
+            for (Recipe recipe : ordered) {
+                Optional<Copper> cost = cost(recipe, values, leftBehind);
+                if (cost.isEmpty() || cost.get().isZero()) continue;
+                Copper one = cost.get().dividedBy(recipe.count());
+                Copper known = values.get(recipe.result());
+                if (known == null || one.compareTo(known) < 0) {
+                    values.put(recipe.result(), one);
+                    changed = true;
+                }
+            }
+        }
+        return Map.copyOf(values);
+    }
+
+    /** What the recipe uses up, or empty while one of its ingredients has no value. */
+    private static Optional<Copper> cost(
+            Recipe recipe,
+            Map<String, Copper> values,
+            Function<String, Optional<String>> leftBehind) {
+        Copper total = Copper.ZERO;
+        for (List<String> choices : recipe.ingredients()) {
+            Optional<Copper> cheapest =
+                    choices.stream()
+                            .flatMap(id -> usedUp(id, values, leftBehind).stream())
+                            .min(Comparator.naturalOrder());
+            if (cheapest.isEmpty()) return Optional.empty();
+            total = total.plus(cheapest.get());
+        }
+        return Optional.of(total);
+    }
+
+    /** What using the item costs: its value less that of what it hands back. */
+    private static Optional<Copper> usedUp(
+            String id, Map<String, Copper> values, Function<String, Optional<String>> leftBehind) {
+        Copper value = values.get(id);
+        if (value == null) return Optional.empty();
+        Optional<String> back = leftBehind.apply(id);
+        if (back.isEmpty()) return Optional.of(value);
+        Copper returned = values.get(back.get());
+        return returned == null ? Optional.empty() : Optional.of(value.minus(returned));
+    }
+}

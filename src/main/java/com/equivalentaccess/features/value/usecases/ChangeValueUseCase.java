@@ -1,0 +1,20 @@
+package com.equivalentaccess.features.value.usecases;
+
+import com.equivalentaccess.core.errors.Failure;
+import com.equivalentaccess.features.value.domain.OverrideEditor;
+import java.util.Optional;
+
+/** Sets, resets or removes the value of an item. */
+public final class ChangeValueUseCase {
+    private final OverrideEditor editor;
+
+    /** Changes what {@code editor} keeps. */
+    public ChangeValueUseCase(OverrideEditor editor) {
+        this.editor = editor;
+    }
+
+    /** Makes the change, or says why it could not be made. */
+    public Optional<Failure> execute(ChangeValueParams params) {
+        return editor.change(params.itemId(), params.value());
+    }
+}

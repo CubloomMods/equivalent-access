@@ -16,6 +16,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
  * @param count how many of it
  * @param total what it would pay
  * @param contents what is inside, all of which is sold too
+ * @param unchecked it cannot be told what else is inside, and whatever is will be destroyed
  */
 public record ConfirmSalePayload(
         int containerId,
@@ -23,7 +24,8 @@ public record ConfirmSalePayload(
         String itemId,
         int count,
         long total,
-        List<ContentLine> contents)
+        List<ContentLine> contents,
+        boolean unchecked)
         implements CustomPacketPayload {
     /** Keeps its own copy. */
     public ConfirmSalePayload {
@@ -35,20 +37,31 @@ public record ConfirmSalePayload(
 
     /** How it goes over the network. */
     public static final StreamCodec<RegistryFriendlyByteBuf, ConfirmSalePayload> CODEC =
-            StreamCodec.composite(
-                    ByteBufCodecs.VAR_INT,
-                    ConfirmSalePayload::containerId,
-                    ByteBufCodecs.VAR_INT,
-                    ConfirmSalePayload::question,
-                    ByteBufCodecs.STRING_UTF8,
-                    ConfirmSalePayload::itemId,
-                    ByteBufCodecs.VAR_INT,
-                    ConfirmSalePayload::count,
-                    ByteBufCodecs.VAR_LONG,
-                    ConfirmSalePayload::total,
-                    ContentLine.CODEC.apply(ByteBufCodecs.list()),
-                    ConfirmSalePayload::contents,
-                    ConfirmSalePayload::new);
+            StreamCodec.of(ConfirmSalePayload::write, ConfirmSalePayload::read);
+
+    private static final StreamCodec<RegistryFriendlyByteBuf, List<ContentLine>> CONTENTS =
+            ContentLine.CODEC.apply(ByteBufCodecs.list());
+
+    private static void write(RegistryFriendlyByteBuf buffer, ConfirmSalePayload sale) {
+        buffer.writeVarInt(sale.containerId());
+        buffer.writeVarInt(sale.question());
+        buffer.writeUtf(sale.itemId());
+        buffer.writeVarInt(sale.count());
+        buffer.writeVarLong(sale.total());
+        CONTENTS.encode(buffer, sale.contents());
+        buffer.writeBoolean(sale.unchecked());
+    }
+
+    private static ConfirmSalePayload read(RegistryFriendlyByteBuf buffer) {
+        return new ConfirmSalePayload(
+                buffer.readVarInt(),
+                buffer.readVarInt(),
+                buffer.readUtf(),
+                buffer.readVarInt(),
+                buffer.readVarLong(),
+                CONTENTS.decode(buffer),
+                buffer.readBoolean());
+    }
 
     /** Which message this is. */
     @Override

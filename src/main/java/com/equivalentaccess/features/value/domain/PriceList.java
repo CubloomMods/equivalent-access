@@ -1,9 +1,9 @@
 package com.equivalentaccess.features.value.domain;
 
-import com.equivalentaccess.shared.money.Pricing;
+import com.equivalentaccess.shared.money.Copper;
 import java.util.Map;
 
-/** What items cost and pay. Items are named by id; one without a value is priced at 0. */
+/** What items cost and pay. Items are named by id; one without a value is worth nothing. */
 public final class PriceList {
     private final ValueRepository values;
     private final EconomyRepository economy;
@@ -15,8 +15,18 @@ public final class PriceList {
     }
 
     /** Every item value, for a client that shows prices. */
-    public Map<String, Long> values() {
+    public Map<String, Copper> values() {
         return values.all();
+    }
+
+    /** Which items trade as another one. */
+    public Map<String, String> sellsAs() {
+        return values.sellsAs();
+    }
+
+    /** The item a sale of this one teaches and locks; most items are their own. */
+    public String soldAs(String itemId) {
+        return values.sellsAs().getOrDefault(itemId, itemId);
     }
 
     /** The percentages in use. */
@@ -29,19 +39,33 @@ public final class PriceList {
         return values.all().containsKey(itemId);
     }
 
-    /** What buying one costs. */
+    /** What buying one costs, exactly; a purchase rounds the total of all of them. */
+    public Copper buyValue(String itemId) {
+        return value(itemId).times(economy.get().buyPercent()).dividedBy(100);
+    }
+
+    /** What buying just one costs. */
     public long buyPrice(String itemId) {
-        return Pricing.unit(value(itemId), economy.get().buyPercent());
+        return buyValue(itemId).roundedUp();
     }
 
     /**
-     * What selling one pays, less for wear. {@code maxDurability} is 0 for items that do not wear.
+     * What selling one pays, exactly and less for wear; a sale rounds the total of everything sold.
+     * {@code maxDurability} is 0 for items that do not wear.
      */
-    public long sellPrice(String itemId, int remaining, int maxDurability) {
-        return Pricing.worn(value(itemId), economy.get().sellPercent(), remaining, maxDurability);
+    public Copper sellValue(String itemId, int remaining, int maxDurability) {
+        Copper whole = value(itemId).times(economy.get().sellPercent()).dividedBy(100);
+        if (maxDurability <= 0) return whole;
+        int left = Math.max(0, Math.min(remaining, maxDurability));
+        return whole.times(left).dividedBy(maxDurability);
     }
 
-    private long value(String itemId) {
-        return values.all().getOrDefault(itemId, 0L);
+    /** What selling just one pays. */
+    public long sellPrice(String itemId, int remaining, int maxDurability) {
+        return sellValue(itemId, remaining, maxDurability).roundedUp();
+    }
+
+    private Copper value(String itemId) {
+        return values.all().getOrDefault(itemId, Copper.ZERO);
     }
 }

@@ -1,0 +1,105 @@
+package com.equivalentaccess.features.value.domain;
+
+import com.equivalentaccess.shared.money.Copper;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeMap;
+
+/**
+ * The value of every item: the mod's own, changed by the pack, and those that follow from recipes.
+ * Worked out again when the pack's changes or the game's tags and recipes do, and otherwise kept.
+ */
+public final class ItemValues implements ValueRepository {
+    private final ShippedValues shipped;
+    private final OverrideRepository overrides;
+    private final GameItems game;
+    private Map<String, Copper> values = Map.of();
+    private Map<String, String> traded = Map.of();
+    private ValueOverrides applied = ValueOverrides.NONE;
+    private long generation;
+    private boolean built;
+
+    /** Starts from {@code shipped} and applies the changes of {@code overrides}. */
+    public ItemValues(ShippedValues shipped, OverrideRepository overrides, GameItems game) {
+        this.shipped = shipped;
+        this.overrides = overrides;
+        this.game = game;
+    }
+
+    @Override
+    public synchronized Map<String, Copper> all() {
+        ValueOverrides current = overrides.get();
+        long loaded = game.generation();
+        if (!built || !current.equals(applied) || loaded != generation) {
+            build(current);
+            applied = current;
+            generation = loaded;
+            built = true;
+        }
+        return values;
+    }
+
+    @Override
+    public synchronized Map<String, String> sellsAs() {
+        all();
+        return traded;
+    }
+
+    private void build(ValueOverrides changes) {
+        // tags in name order, so that an item in two of them always gets the same value
+        Map<String, Long> chosen = new HashMap<>();
+        new TreeMap<>(changes.tags())
+                .forEach((tag, value) -> game.tagged(tag).forEach(id -> chosen.put(id, value)));
+        chosen.putAll(changes.items());
+
+        Map<String, Copper> fixed = new HashMap<>(shipped.values());
+        Set<String> removed = new HashSet<>();
+        chosen.forEach((id, value) -> {
+            if (value > 0) {
+                fixed.put(id, Copper.of(value));
+            } else {
+                fixed.remove(id);
+                removed.add(id);
+            }
+        });
+        List<Recipe> recipes = new ArrayList<>(game.recipes());
+        shipped.follows()
+                .forEach(
+                        (item, other) -> recipes.add(new Recipe(item, 1, List.of(List.of(other)))));
+        Map<String, Copper> solved =
+                new HashMap<>(ValueSolver.solve(fixed, removed, recipes, game::leftBehind));
+
+        traded = traded(changes);
+        // what sells as another item is worth what that is, unless the pack priced it itself
+        traded.forEach((item, base) -> {
+            // the item's own sells_as entry beats a price its tag gives it
+            if (chosen.containsKey(item) && !changes.sellsAs().containsKey(item)) return;
+            Optional.ofNullable(solved.get(base))
+                    .ifPresentOrElse(value -> solved.put(item, value), () -> solved.remove(item));
+        });
+        values = Map.copyOf(solved);
+    }
+
+    /** Who trades as whom, each followed to the end; a pack's entry beats the shipped one. */
+    private Map<String, String> traded(ValueOverrides changes) {
+        Map<String, String> named = new HashMap<>(shipped.sellsAs());
+        named.putAll(changes.sellsAs());
+        Map<String, String> result = new HashMap<>();
+        named.keySet()
+                .forEach(item -> {
+                    Set<String> seen = new HashSet<>();
+                    String last = item;
+                    while (named.containsKey(last) && seen.add(last)) {
+                        last = named.get(last);
+                    }
+                    // entries that lead round in a circle are ignored
+                    if (!seen.contains(last)) result.put(item, last);
+                });
+        return Map.copyOf(result);
+    }
+}

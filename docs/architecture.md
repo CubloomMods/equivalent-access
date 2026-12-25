@@ -26,7 +26,7 @@ com/equivalentaccess/
 | `shop` | Shop files, purchases and the shop tabs |
 | `summon` | Summoning Sigils and their drops |
 | `trade` | The rules of selling and buying |
-| `value` | Item values and the buy and sell percentages |
+| `value` | Item values, shipped, changed by the pack and derived from recipes, and the buy and sell percentages |
 | `voucher` | Coin vouchers |
 
 ## Inside a feature
@@ -80,7 +80,7 @@ The key sends `OpenCodexPayload`, and the server opens `CodexMenu`: the player's
 
 The other tabs are panels that features add through `HubTabs`. They hide the menu's slots.
 
-The client gets the item values to show prices on hover, using the same `Appraiser` as a sale. It never decides one.
+The client gets the item values when it joins and when they change, to show prices on any item with the same `Appraiser` as a sale. It never decides one.
 
 ## Notes worth knowing
 

@@ -11,7 +11,8 @@ Press the Codex key (default apostrophe).
   - Click buys one onto the cursor, and shift-click buys a full stack. Items you cannot afford are greyed.
   - Shift-click an inventory item, or put it on the sell slot, to sell it. Right-click on the sell slot sells one.
   - Selling one item learns it.
-  - Hover any item to see its prices. The **?** beside the title explains locking.
+  - Every item shows what it sells for, in any inventory; the collection shows what one costs. Shift adds the other prices.
+  - The **?** beside the title explains locking.
   - Search by name, or by mod with `@modid`.
   - Alt-click a learned item to make it a favourite.
   - Alt-click an inventory item to lock it against selling. An item that does not stack (tools, armour, shulker boxes) is locked on its own, and the lock travels with it; a stacking item (diamonds) locks every one of its kind. A box holding a locked item cannot be sold.
@@ -21,18 +22,29 @@ Press the Codex key (default apostrophe).
 ## Money
 The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. Prices in every file are in copper.
 
+## Values
+- The mod sets what is dug, gathered or looted.
+- A crafted item is worth what its cheapest recipe uses up, shared over how many it makes, and may be a fraction of a copper.
+- Crafting, smelting, stonecutting and smithing recipes count, those of mods and datapacks included.
+- Your `values.json` entries replace both, and everything made from them follows.
+
 ## Selling rules
-- A price is the item's value times the buy or sell percentage, rounded **up** to a whole copper for each item.
+- A potion, a tipped arrow and an enchanted book sell as the glass bottle, the arrow and the book: the player learns that item.
+- They are worth what it is, until you give them a number of their own, which changes only them.
+- A price above the glass bottle's for `minecraft:potion` lets players earn by filling bottles with water.
+- A price is the item's value times the buy or sell percentage. A purchase or sale is rounded **up** to a whole copper once, on its total.
 - A damaged item pays by the durability left.
 - A loaded crossbow pays for the arrows it used; the two extra arrows of multishot pay nothing.
+- A modded item that has things inside is not sold. It is asked through NeoForge's item capability and the items named in its data, with nothing made for a particular mod.
+- A modded item that carries a storage id, and reports nothing inside or cannot say, is sold only after a warning that anything inside is destroyed.
 - A locked item, or a container holding one, is not sold. A locked shulker box keeps its lock when placed and broken.
 - A filled container pays for itself and its contents and teaches both. It cannot be sold while anything inside has no value.
-- Filled, damaged, enchanted and renamed items are sold only after a confirmation. Buying back gives a plain new item.
+- Filled, damaged, enchanted and renamed items are sold only after a confirmation. Buying back gives a plain new item. What a mod writes on an item merely for having it does not count as a change.
 
 ## Files
 | File | What it does |
 |---|---|
-| `values.json` | `{"values": {"minecraft:iron_ingot": 256}}`: copper value of each item. An item that is not listed cannot be traded. The sample lists common vanilla materials. |
+| `values.json` | Only your changes: `{"values": {"minecraft:diamond": 800, "minecraft:elytra": 0, "#minecraft:logs": 6}}`. A number is the price in copper, `0` means it cannot be traded, `#` names an item tag, and an item beats its tag. `{"sells_as": "minecraft:book"}` makes an item trade as another one. |
 | `economy.json` | `buyPercent` (default 100, at least 1) and `sellPercent` (default 75, at least 0). Selling above buying is allowed and logged as a warning, since players can then earn by trading back and forth. |
 | `income.json` | `baseCoinsPerMinute` for everyone, `intervalTicks` between payouts (10 = twice a second; the rate is per minute, the fraction is carried so nothing is lost). Base is 0 by default. |
 | `generators.json` | The Estate: `{id, name, icon, baseCost, incomePerMinute, costGrowth}`. The next one costs `baseCost * costGrowth^owned`. |
@@ -44,6 +56,9 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 
 ## Commands (op level 2)
 
+- `/equivalentaccess value set <item> <copper>` gives an item a value, written to `values.json`.
+- `/equivalentaccess value reset <item>` takes that entry out again.
+- `/equivalentaccess value remove <item>` stops the item being traded.
 - `/equivalentaccess learn <set> [players]` teaches a knowledge set.
 - `/equivalentaccess shop check <shop>` lists what does not work in a shop file.
 
@@ -122,7 +137,7 @@ A resource pack replaces any of these, with no change to the mod:
 
 Buttons and the search box are Minecraft's own, so a pack restyles them the vanilla way.
 
-Players turn the sounds off or change their volume in the mod's settings or `config/equivalent_access-client.toml`.
+Players turn the sounds or the price tooltips off, or change the volume, in the mod's settings or `config/equivalent_access-client.toml`.
 
 ## Rules of thumb
 - Size prices with a simulation of an efficient player (cumulative coins earned per hour), not by feel. A cost growth of about 1.25x per unit owned gave a calm curve in the reference pack.

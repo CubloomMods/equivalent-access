@@ -22,6 +22,7 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 /** What a physical client adds for the Codex: the key, the collection tab, the screen and theme. */
 public final class CodexWindow {
@@ -35,9 +36,11 @@ public final class CodexWindow {
             Supplier<MenuType<CodexMenu>> menu,
             ClientAccount account,
             ClientCodex codex) {
-        CodexSounds sounds = new CodexSounds();
+        CodexSettings settings = new CodexSettings();
+        CodexSounds sounds = new CodexSounds(settings);
+        PriceTooltips tooltips = new PriceTooltips(codex, settings);
         ModContainer mod = ModLoadingContext.get().getActiveContainer();
-        mod.registerConfig(ModConfig.Type.CLIENT, sounds.spec());
+        mod.registerConfig(ModConfig.Type.CLIENT, settings.spec());
         mod.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         tabs.register(
                 new HubTab(
@@ -59,5 +62,6 @@ public final class CodexWindow {
                                                 tabs, themes, account, codex, sounds, opened,
                                                 inventory, title)));
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> CodexKey.onTick());
+        NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, tooltips::add);
     }
 }

@@ -4,7 +4,9 @@ import com.equivalentaccess.core.constants.CodexConstants;
 import com.equivalentaccess.features.codex.domain.NewItems;
 import com.equivalentaccess.features.codex.domain.SaleFloat;
 import com.equivalentaccess.features.value.domain.EconomySettings;
+import com.equivalentaccess.features.value.domain.FixedValues;
 import com.equivalentaccess.features.value.domain.PriceList;
+import com.equivalentaccess.shared.money.Copper;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -78,11 +80,17 @@ public final class ClientCodex {
     }
 
     void setValues(ValuesPayload payload) {
-        Map<String, Long> values =
+        Map<String, Copper> values =
                 payload.values().stream()
                         .collect(Collectors.toMap(ValueLine::itemId, ValueLine::value));
         EconomySettings settings = new EconomySettings(payload.buyPercent(), payload.sellPercent());
-        prices = Optional.of(new PriceList(() -> values, () -> settings));
+        FixedValues sent = new FixedValues(values, payload.sellsAs());
+        prices = Optional.of(new PriceList(sent, () -> settings));
+    }
+
+    /** The item a sale of this one teaches and locks. */
+    public String soldAs(String itemId) {
+        return prices.map(list -> list.soldAs(itemId)).orElse(itemId);
     }
 
     /** The amount floating after a sale. */

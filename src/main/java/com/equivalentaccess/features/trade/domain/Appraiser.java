@@ -2,7 +2,7 @@ package com.equivalentaccess.features.trade.domain;
 
 import com.equivalentaccess.core.constants.TradeConstants;
 import com.equivalentaccess.features.value.domain.PriceList;
-import com.equivalentaccess.shared.money.Pricing;
+import com.equivalentaccess.shared.money.Copper;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
@@ -22,21 +22,22 @@ public final class Appraiser {
     public SaleQuote appraise(TradeStack stack) {
         Set<String> learns = new LinkedHashSet<>();
         Set<String> untradable = new LinkedHashSet<>();
-        long total = add(stack, 1, learns, untradable);
+        // exact until the whole of it is known, so that a stack is rounded once
+        long total = add(stack, 1, learns, untradable).roundedUp();
         return new SaleQuote(total, learns, untradable);
     }
 
     /** What the stack and its contents pay; what cannot be priced is collected instead. */
-    private long add(TradeStack stack, int depth, Set<String> learns, Set<String> untradable) {
+    private Copper add(TradeStack stack, int depth, Set<String> learns, Set<String> untradable) {
         if (depth > TradeConstants.DEEPEST_CONTENTS || !prices.hasValue(stack.itemId())) {
             untradable.add(stack.itemId());
-            return 0;
+            return Copper.ZERO;
         }
-        learns.add(stack.itemId());
-        long one = prices.sellPrice(stack.itemId(), stack.remaining(), stack.maxDurability());
+        learns.add(prices.soldAs(stack.itemId()));
+        Copper one = prices.sellValue(stack.itemId(), stack.remaining(), stack.maxDurability());
         for (TradeStack inside : stack.contents()) {
-            one = Pricing.sum(one, add(inside, depth + 1, learns, untradable));
+            one = one.plus(add(inside, depth + 1, learns, untradable));
         }
-        return Pricing.total(one, stack.count());
+        return one.times(stack.count());
     }
 }

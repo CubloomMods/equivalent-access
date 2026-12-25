@@ -1,0 +1,68 @@
+package com.equivalentaccess.features.codex.integration;
+
+import com.equivalentaccess.core.constants.CodexConstants;
+import com.equivalentaccess.features.value.domain.EconomySettings;
+import com.equivalentaccess.features.value.domain.PriceList;
+import com.equivalentaccess.shared.money.Copper;
+import java.util.Map;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/**
+ * Keeps every client's prices current, so that any item can show them: sent when a player joins and
+ * again to everyone when a value or a percentage changes.
+ */
+final class ValueSync {
+    private final PriceList prices;
+    private Map<String, Copper> sent = Map.of();
+    private Map<String, String> sentSellsAs = Map.of();
+    private EconomySettings sentSettings = new EconomySettings(1, 0);
+
+    ValueSync(PriceList prices) {
+        this.prices = prices;
+    }
+
+    /** Listens for players joining and for the server's ticks. */
+    void register() {
+        NeoForge.EVENT_BUS.addListener(
+                PlayerEvent.PlayerLoggedInEvent.class,
+                event -> {
+                    if (event.getEntity() instanceof ServerPlayer player) {
+                        PacketDistributor.sendToPlayer(player, payload());
+                    }
+                });
+        NeoForge.EVENT_BUS.addListener(
+                ServerTickEvent.Post.class,
+                event -> {
+                    if (event.getServer().getTickCount() % CodexConstants.VALUE_CHECK_TICKS != 0) {
+                        return;
+                    }
+                    Map<String, Copper> values = prices.values();
+                    EconomySettings settings = prices.settings();
+                    Map<String, String> sellsAs = prices.sellsAs();
+                    if (values.equals(sent)
+                            && sellsAs.equals(sentSellsAs)
+                            && settings.equals(sentSettings)) {
+                        return;
+                    }
+                    sentSellsAs = sellsAs;
+                    sent = values;
+                    sentSettings = settings;
+                    PacketDistributor.sendToAllPlayers(payload());
+                });
+    }
+
+    private ValuesPayload payload() {
+        EconomySettings settings = prices.settings();
+        return new ValuesPayload(
+                prices.values().entrySet().stream()
+                        .map(e -> new ValueLine(e.getKey(), e.getValue()))
+                        .toList(),
+                prices.sellsAs(),
+                settings.buyPercent(),
+                settings.sellPercent());
+    }
+}

@@ -10,6 +10,7 @@ import com.equivalentaccess.features.account.AccountData;
 import com.equivalentaccess.features.trade.domain.TradeStack;
 import com.equivalentaccess.features.value.domain.EconomySettings;
 import com.equivalentaccess.features.value.domain.PriceList;
+import com.equivalentaccess.shared.money.Copper;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -68,7 +69,20 @@ class BuyUseCaseTest {
                     });
     private final PriceList prices =
             new PriceList(
-                    () -> Map.of("a:gem", 100L, "a:pick", 300L, "a:box", 40L, "a:dust", 1L),
+                    () ->
+                            Map.of(
+                                    "a:gem",
+                                    Copper.of(100),
+                                    "a:pick",
+                                    Copper.of(300),
+                                    "a:box",
+                                    Copper.of(40),
+                                    "a:dust",
+                                    Copper.of(1),
+                                    "a:slab",
+                                    Copper.of(1, 2),
+                                    "a:third",
+                                    Copper.of(1, 3)),
                     () -> new EconomySettings(100, 75));
 
     private final BuyUseCase buy = new BuyUseCase(prices);
@@ -139,6 +153,24 @@ class BuyUseCaseTest {
                     Failure.of(Enums.FailureReason.CANNOT_AFFORD),
                     bought("a:gem", 1, 64).failure());
             assertEquals(99, balance);
+        }
+
+        @Test
+        void executeRoundsTheWholePurchaseOnce() {
+            learned.add("a:slab");
+            balance = 32;
+
+            assertEquals(64, bought("a:slab", 64, 64).count());
+            assertEquals(0, balance);
+        }
+
+        @Test
+        void executeBuysAsManyThirdsAsTheRoundedTotalAllows() {
+            learned.add("a:third");
+            balance = 1;
+
+            assertEquals(3, bought("a:third", 64, 64).count());
+            assertEquals(0, balance);
         }
 
         @Test

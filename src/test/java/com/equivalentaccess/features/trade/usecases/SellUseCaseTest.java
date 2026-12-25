@@ -10,6 +10,7 @@ import com.equivalentaccess.features.account.AccountData;
 import com.equivalentaccess.features.trade.domain.TradeStack;
 import com.equivalentaccess.features.value.domain.EconomySettings;
 import com.equivalentaccess.features.value.domain.PriceList;
+import com.equivalentaccess.shared.money.Copper;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -68,7 +69,16 @@ class SellUseCaseTest {
                     });
     private final PriceList prices =
             new PriceList(
-                    () -> Map.of("a:gem", 100L, "a:pick", 300L, "a:box", 40L, "a:dust", 1L),
+                    () ->
+                            Map.of(
+                                    "a:gem",
+                                    Copper.of(100),
+                                    "a:pick",
+                                    Copper.of(300),
+                                    "a:box",
+                                    Copper.of(40),
+                                    "a:dust",
+                                    Copper.of(1)),
                     () -> new EconomySettings(100, 75));
 
     private final SellUseCase sell = new SellUseCase(prices);
@@ -98,10 +108,10 @@ class SellUseCaseTest {
         }
 
         @Test
-        void executeRoundsUpEachItem() {
+        void executeRoundsTheWholeStackUpOnce() {
             sold(plain("a:dust", 5), false);
 
-            assertEquals(5, balance);
+            assertEquals(4, balance);
         }
 
         @Test
@@ -133,6 +143,40 @@ class SellUseCaseTest {
             assertEquals(Failure.of(Enums.FailureReason.ITEM_LOCKED), result.failure());
             assertEquals(0, balance);
             assertTrue(learned.isEmpty());
+        }
+
+        @Test
+        void executeOfAnItemHoldingThingsChangesNothingEvenWhenConfirmed() {
+            TradeStack bag =
+                    new TradeStack(
+                            "a:gem", 1, 0, 0, false, List.of(), false, false, Enums.Holding.HOLDS);
+
+            SellResult result = sold(box(1, bag), true);
+
+            assertEquals(Failure.of(Enums.FailureReason.HOLDS_ITEMS), result.failure());
+            assertEquals(0, balance);
+            assertTrue(learned.isEmpty());
+        }
+
+        @Test
+        void executeOfAnUncheckableItemSellsOnlyWhenConfirmed() {
+            TradeStack bag =
+                    new TradeStack(
+                            "a:gem",
+                            1,
+                            0,
+                            0,
+                            false,
+                            List.of(),
+                            false,
+                            false,
+                            Enums.Holding.UNKNOWN);
+
+            assertEquals(Failure.of(Enums.FailureReason.NOT_CONFIRMED), sold(bag, false).failure());
+            assertEquals(
+                    Failure.of(Enums.FailureReason.NOT_CONFIRMED),
+                    sold(box(1, bag), false).failure());
+            assertTrue(sold(bag, true).failure().isEmpty());
         }
 
         @Test
@@ -200,7 +244,7 @@ class SellUseCaseTest {
         void executePaysEachOfAWornStack() {
             sold(new TradeStack("a:pick", 2, 50, 100, false, List.of()), true);
 
-            assertEquals(226, balance);
+            assertEquals(225, balance);
         }
 
         @Test

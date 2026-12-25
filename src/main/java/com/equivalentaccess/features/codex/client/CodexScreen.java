@@ -16,9 +16,7 @@ import com.equivalentaccess.shared.codex.HubTab;
 import com.equivalentaccess.shared.codex.HubTabs;
 import com.equivalentaccess.shared.codex.TabBarWidget;
 import com.equivalentaccess.shared.platform.ModIds;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
@@ -217,20 +215,12 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
         for (Slot slot : menu.slots) {
             ItemStack stack = slot.getItem();
             if (!stack.isEmpty()
-                    && (stack.has(CodexSlice.LOCKED.get()) || codex.isLocked(itemId(stack)))) {
+                    && (stack.has(CodexSlice.LOCKED.get())
+                            || codex.isLocked(codex.soldAs(itemId(stack))))) {
                 g.blitSprite(ModIds.id("codex/lock"), leftPos + slot.x + 10, topPos + slot.y, 6, 8);
             }
         }
         g.pose().popPose();
-    }
-
-    /** Adds what selling a hovered item would pay. */
-    @Override
-    protected List<Component> getTooltipFromContainerItem(ItemStack stack) {
-        List<Component> lines = new ArrayList<>(super.getTooltipFromContainerItem(stack));
-        codex.prices()
-                .ifPresent(prices -> lines.addAll(SaleHint.lines(prices, codex::isLocked, stack)));
-        return lines;
     }
 
     /** Names the sell slot when the empty cursor is over it. */

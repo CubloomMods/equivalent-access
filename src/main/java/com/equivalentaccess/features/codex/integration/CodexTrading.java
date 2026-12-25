@@ -48,9 +48,13 @@ final class CodexTrading {
         ItemStack stack = at(menu, source);
         int count = Math.min(amount, stack.getCount());
         if (stack.isEmpty() || count <= 0) return;
-        TradeStack offered = ItemTradeStacks.of(stack.copyWithCount(count));
+        TradeStack offered =
+                ItemTradeStacks.of(
+                        stack.copyWithCount(count),
+                        player.registryAccess(),
+                        item -> BrandNew.of(item, player));
         Account account = accounts.of(player);
-        boolean taught = account.knows(offered.itemId());
+        boolean taught = account.knows(prices.soldAs(offered.itemId()));
         SellResult result = sell.execute(new SellParams(offered, confirmed, account));
         if (result.failure().isEmpty()) {
             stack.shrink(count);
@@ -68,7 +72,8 @@ final class CodexTrading {
                             offered.itemId(),
                             count,
                             result.quote().total(),
-                            lines(offered)));
+                            lines(offered),
+                            offered.worstHolding() == Enums.Holding.UNKNOWN));
         } else {
             refuse(player, result.failure().get().reason(), result.quote().untradable());
         }
@@ -138,7 +143,9 @@ final class CodexTrading {
         if (stack.isEmpty()) return;
         if (stack.getMaxStackSize() > 1) {
             accounts.of(player)
-                    .toggleLock(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+                    .toggleLock(
+                            prices.soldAs(
+                                    BuiltInRegistries.ITEM.getKey(stack.getItem()).toString()));
             sendMarks(player);
             return;
         }
@@ -157,18 +164,6 @@ final class CodexTrading {
         PacketDistributor.sendToPlayer(
                 player,
                 new MarksPayload(List.copyOf(account.favourites()), List.copyOf(account.locked())));
-    }
-
-    /** Tells the client the values, so that hovering an item can show what it pays. */
-    void sendValues(ServerPlayer player) {
-        List<ValueLine> lines =
-                prices.values().entrySet().stream()
-                        .map(e -> new ValueLine(e.getKey(), e.getValue()))
-                        .toList();
-        PacketDistributor.sendToPlayer(
-                player,
-                new ValuesPayload(
-                        lines, prices.settings().buyPercent(), prices.settings().sellPercent()));
     }
 
     /** Tells the client every learned item that has a price. */

@@ -7,10 +7,15 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 ### Added
 
 - A Codex of our own: sell an item to learn it, then buy it back with coins.
-- `values.json` for item values and `economy.json` for the buy and sell percentages.
+- Values for every obtainable vanilla item, crafted items priced from their recipes.
+- `values.json` changes item values, and `economy.json` the buy and sell percentages.
 - Gold, silver and copper coins with icons.
-- Favourite items, search by mod and prices on hover.
+- Favourite items, search by mod and price tooltips on every item.
 - Locks against selling: one single item when it does not stack, otherwise every one of its kind.
+- Commands to set, reset or remove an item's value.
+- `sells_as` in `values.json` makes an item trade as another one.
+- Potions, tipped arrows and enchanted books sell as glass bottle, arrow and book.
+- Modded containers with things inside cannot be sold; uncheckable ones warn first.
 - A confirmation before selling a filled, damaged, enchanted or renamed item.
 - Coin and page-turn sounds, with a client setting.
 - A fantasy library look that a resource pack can replace.

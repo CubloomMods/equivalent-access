@@ -89,5 +89,8 @@ public final class CodexConstants {
     /** Height of the search box. */
     public static final int SEARCH_HEIGHT = 14;
 
+    /** How often the server looks whether prices changed, in ticks. */
+    public static final int VALUE_CHECK_TICKS = 20;
+
     private CodexConstants() {}
 }

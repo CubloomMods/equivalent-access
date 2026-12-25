@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.equivalentaccess.core.constants.Enums;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -62,6 +63,30 @@ class TradeStackTest {
         @Test
         void holdsALockOfAnUnlockedItemIsFalse() {
             assertFalse(arrow(false).holdsALock());
+        }
+    }
+
+    @Nested
+    @DisplayName("Method worstHolding() behaves correctly")
+    class WorstHolding {
+        private TradeStack holding(Enums.Holding holding, TradeStack... inside) {
+            return new TradeStack("a:bag", 1, 0, 0, false, List.of(inside), false, false, holding);
+        }
+
+        @Test
+        void worstHoldingTakesTheWorstOfTheItemAndItsContents() {
+            TradeStack box =
+                    holding(
+                            Enums.Holding.UNKNOWN,
+                            holding(Enums.Holding.EMPTY, holding(Enums.Holding.HOLDS)));
+
+            assertEquals(Enums.Holding.HOLDS, box.worstHolding());
+        }
+
+        @Test
+        void needsConfirmationOfAnUnknownHoldingIsTrue() {
+            assertTrue(holding(Enums.Holding.UNKNOWN).needsConfirmation());
+            assertFalse(holding(Enums.Holding.EMPTY).needsConfirmation());
         }
     }
 }
