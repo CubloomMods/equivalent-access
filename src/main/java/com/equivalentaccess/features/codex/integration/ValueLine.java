@@ -1,17 +1,18 @@
 package com.equivalentaccess.features.codex.integration;
 
+import com.equivalentaccess.shared.money.Copper;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
-/** One item's value in copper. */
-public record ValueLine(String itemId, long value) {
+/** One item's value in copper, which may be a fraction. */
+public record ValueLine(String itemId, Copper value) {
     /** How it goes over the network. */
     public static final StreamCodec<RegistryFriendlyByteBuf, ValueLine> CODEC =
             StreamCodec.composite(
                     ByteBufCodecs.STRING_UTF8,
                     ValueLine::itemId,
-                    ByteBufCodecs.VAR_LONG,
+                    ByteBufCodecs.STRING_UTF8.map(Copper::parse, Copper::toString),
                     ValueLine::value,
                     ValueLine::new);
 }

@@ -3,7 +3,7 @@ package com.equivalentaccess.features.trade.usecases;
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.errors.Failure;
 import com.equivalentaccess.features.value.domain.PriceList;
-import com.equivalentaccess.shared.money.Pricing;
+import com.equivalentaccess.shared.money.Copper;
 import java.util.Optional;
 
 /**
@@ -23,10 +23,10 @@ public final class BuyUseCase {
         if (!params.account().knows(params.itemId())) return none(Enums.FailureReason.NOT_LEARNED);
         if (!prices.hasValue(params.itemId())) return none(Enums.FailureReason.NOT_TRADABLE);
         if (params.wanted() <= 0 || params.room() <= 0) return none(Enums.FailureReason.NO_ROOM);
-        long unit = prices.buyPrice(params.itemId());
-        long affordable = params.account().balance() / unit;
+        Copper unit = prices.buyValue(params.itemId());
+        long affordable = unit.countIn(params.account().balance());
         int count = (int) Math.min(Math.min(params.wanted(), params.room()), affordable);
-        if (count <= 0 || !params.account().tryCharge(Pricing.total(unit, count))) {
+        if (count <= 0 || !params.account().tryCharge(unit.times(count).roundedUp())) {
             return none(Enums.FailureReason.CANNOT_AFFORD);
         }
         return new BuyResult(count, Optional.empty());

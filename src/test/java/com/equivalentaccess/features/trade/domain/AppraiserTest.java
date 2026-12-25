@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.equivalentaccess.features.value.domain.EconomySettings;
 import com.equivalentaccess.features.value.domain.PriceList;
+import com.equivalentaccess.shared.money.Copper;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -15,7 +16,7 @@ class AppraiserTest {
     private final Appraiser appraiser =
             new Appraiser(
                     new PriceList(
-                            () -> Map.of("a:gem", 100L, "a:box", 40L),
+                            () -> Map.of("a:gem", Copper.of(100), "a:box", Copper.of(40)),
                             () -> new EconomySettings(100, 75)));
 
     private static TradeStack stack(String id, int count, TradeStack... inside) {
@@ -38,6 +39,30 @@ class AppraiserTest {
             SaleQuote quote = appraiser.appraise(stack("a:box", 1, stack("a:rock", 1)));
 
             assertEquals(Set.of("a:rock"), quote.untradable());
+        }
+
+        @Test
+        void appraiseOfAStackRoundsItsTotalOnce() {
+            Appraiser halves =
+                    new Appraiser(
+                            new PriceList(
+                                    () -> Map.of("a:slab", Copper.of(1, 2)),
+                                    () -> new EconomySettings(100, 75)));
+
+            assertEquals(24, halves.appraise(stack("a:slab", 64)).total());
+            assertEquals(1, halves.appraise(stack("a:slab", 1)).total());
+        }
+
+        @Test
+        void appraiseAddsFractionalContentsBeforeRounding() {
+            Appraiser thirds =
+                    new Appraiser(
+                            new PriceList(
+                                    () -> Map.of("a:box", Copper.of(1), "a:bit", Copper.of(1, 3)),
+                                    () -> new EconomySettings(100, 100)));
+            TradeStack bit = stack("a:bit", 1);
+
+            assertEquals(2, thirds.appraise(stack("a:box", 1, bit, bit, bit)).total());
         }
     }
 }

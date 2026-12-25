@@ -5,6 +5,7 @@ import com.equivalentaccess.features.codex.domain.NewItems;
 import com.equivalentaccess.features.codex.domain.SaleFloat;
 import com.equivalentaccess.features.value.domain.EconomySettings;
 import com.equivalentaccess.features.value.domain.PriceList;
+import com.equivalentaccess.shared.money.Copper;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -78,7 +79,7 @@ public final class ClientCodex {
     }
 
     void setValues(ValuesPayload payload) {
-        Map<String, Long> values =
+        Map<String, Copper> values =
                 payload.values().stream()
                         .collect(Collectors.toMap(ValueLine::itemId, ValueLine::value));
         EconomySettings settings = new EconomySettings(payload.buyPercent(), payload.sellPercent());

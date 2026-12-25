@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.equivalentaccess.shared.config.ConfigException;
 import com.equivalentaccess.shared.config.ConfigSource;
+import com.equivalentaccess.shared.money.Copper;
 import com.google.gson.JsonParser;
 import java.util.Map;
 import java.util.OptionalLong;
@@ -61,9 +62,9 @@ class JsonValueRepositoryTest {
         @Test
         void readAfterAWrongChangeKeepsTheLastGoodValue() {
             write("{\"values\":{\"a:b\":3}}");
-            assertEquals(Map.of("a:b", 3L), repository.all());
+            assertEquals(Map.of("a:b", Copper.of(3)), repository.all());
             write("{}");
-            assertEquals(Map.of("a:b", 3L), repository.all());
+            assertEquals(Map.of("a:b", Copper.of(3)), repository.all());
         }
     }
 }
