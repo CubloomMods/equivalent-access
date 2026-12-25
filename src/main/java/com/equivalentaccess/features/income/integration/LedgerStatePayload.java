@@ -26,6 +26,7 @@ public record LedgerStatePayload(List<LedgerRow> rows, long emc, long ratePerMin
                     LedgerStatePayload::earned,
                     LedgerStatePayload::new);
 
+    /** Which message this is. */
     @Override
     public Type<? extends CustomPacketPayload> type() {
         return TYPE;

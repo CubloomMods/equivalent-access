@@ -14,6 +14,7 @@ public record LedgerRequestPayload() implements CustomPacketPayload {
     public static final StreamCodec<RegistryFriendlyByteBuf, LedgerRequestPayload> CODEC =
             StreamCodec.unit(new LedgerRequestPayload());
 
+    /** Which message this is. */
     @Override
     public Type<? extends CustomPacketPayload> type() {
         return TYPE;

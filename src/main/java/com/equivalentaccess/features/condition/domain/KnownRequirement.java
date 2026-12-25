@@ -23,6 +23,7 @@ public record KnownRequirement(String fact, int count, List<String> of, String l
         return (int) of.stream().filter(present::contains).count();
     }
 
+    /** Unmet while fewer than {@link #needed()} values are present. */
     @Override
     public Optional<UnmetRequirement> unmet(FactSource facts) {
         int have = have(facts);

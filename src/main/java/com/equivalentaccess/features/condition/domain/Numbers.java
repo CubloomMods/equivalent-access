@@ -4,6 +4,7 @@ package com.equivalentaccess.features.condition.domain;
 final class Numbers {
     private Numbers() {}
 
+    /** Without decimals when whole, else with one. */
     static String plain(double value) {
         return value == Math.rint(value)
                 ? Long.toString((long) value)

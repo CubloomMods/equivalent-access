@@ -105,6 +105,7 @@ public record RequirementModel(Requirement entity) {
                         + r);
     }
 
+    /** The default brief name: the first words of a label. */
     static String firstWords(String text) {
         String[] words = text.trim().split("\\s+", -1);
         int end = Math.min(ConditionConstants.BRIEF_WORDS, words.length);

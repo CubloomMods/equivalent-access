@@ -11,15 +11,18 @@ import net.minecraft.commands.CommandSourceStack;
 final class GameShopInspector implements ShopInspector {
     private final CommandSourceStack source;
 
+    /** Checks as the command source sees the game. */
     GameShopInspector(CommandSourceStack source) {
         this.source = source;
     }
 
+    /** True when the item codec accepts the stack. */
     @Override
     public boolean stackResolves(String stackJson) {
         return ItemStacks.resolve(source.registryAccess(), stackJson).isPresent();
     }
 
+    /** Parses with a stand-in player name, without running. */
     @Override
     public boolean commandParses(String command) {
         var parsed =
@@ -30,6 +33,7 @@ final class GameShopInspector implements ShopInspector {
         return !parsed.getReader().canRead() && parsed.getExceptions().isEmpty();
     }
 
+    /** Facts whose data path does not parse. */
     @Override
     public List<String> invalidFacts(Map<String, String> facts) {
         return PlayerFacts.invalidPaths(facts);

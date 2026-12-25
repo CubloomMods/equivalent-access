@@ -21,6 +21,7 @@ final class KnowledgeCommand {
     private final LearnKnowledgeSetUseCase learn;
     private final ProjectE projectE;
 
+    /** Teaches sets of {@code sets} through {@code learn}. */
     KnowledgeCommand(
             KnowledgeSetRepository sets, LearnKnowledgeSetUseCase learn, ProjectE projectE) {
         this.sets = sets;
@@ -28,6 +29,7 @@ final class KnowledgeCommand {
         this.projectE = projectE;
     }
 
+    /** Adds the learn subcommand. */
     void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 Commands.literal("equivalentaccess")

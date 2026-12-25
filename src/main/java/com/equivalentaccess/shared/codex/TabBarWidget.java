@@ -42,6 +42,7 @@ public final class TabBarWidget extends AbstractWidget {
         this.onSelect = onSelect;
     }
 
+    /** Draws each tab with its icon, and its title when there is room. */
     @Override
     protected void renderWidget(GuiGraphics g, int mx, int my, float pt) {
         Minecraft mc = Minecraft.getInstance();
@@ -90,6 +91,7 @@ public final class TabBarWidget extends AbstractWidget {
         if (iconOnly) hovered.ifPresent(h -> g.renderTooltip(mc.font, h, mx, my));
     }
 
+    /** A left click selects the tab under the mouse. */
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         if (button != 0 || my < getY() || my >= getY() + CodexConstants.TAB_HEIGHT) return false;
@@ -100,6 +102,7 @@ public final class TabBarWidget extends AbstractWidget {
         return true;
     }
 
+    /** No narration. */
     @Override
     protected void updateWidgetNarration(NarrationElementOutput out) {}
 }

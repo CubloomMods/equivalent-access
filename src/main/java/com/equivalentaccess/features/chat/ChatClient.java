@@ -9,10 +9,12 @@ final class ChatClient {
     private final ChatFilterRepository filters;
     private List<String> reported = List.of();
 
+    /** Hides what the filter of {@code filters} hides. */
     ChatClient(ChatFilterRepository filters) {
         this.filters = filters;
     }
 
+    /** Listens for system chat lines. */
     void register() {
         NeoForge.EVENT_BUS.addListener(
                 net.neoforged.neoforge.client.event.ClientChatReceivedEvent.System.class,

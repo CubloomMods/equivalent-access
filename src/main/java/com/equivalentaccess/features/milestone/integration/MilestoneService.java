@@ -22,6 +22,7 @@ final class MilestoneService {
     private final ProjectE projectE;
     private final KnowledgeSlice knowledge;
 
+    /** Awards through {@code award} on the server tick. */
     MilestoneService(
             MilestoneRepository milestones,
             AwardMilestonesUseCase award,
@@ -35,6 +36,7 @@ final class MilestoneService {
         this.knowledge = knowledge;
     }
 
+    /** Runs a pass when the tick is due; players without a ProjectE account are skipped. */
     void onServerTick(MinecraftServer server) {
         int tick = server.getTickCount();
         if (tick % MilestoneConstants.PASS_TICKS != 0) return;

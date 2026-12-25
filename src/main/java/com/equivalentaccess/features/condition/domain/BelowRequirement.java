@@ -8,6 +8,7 @@ import java.util.Optional;
  */
 public record BelowRequirement(String fact, double max, String label, String brief)
         implements Requirement {
+    /** Unmet once the fact reaches {@code max}. */
     @Override
     public Optional<UnmetRequirement> unmet(FactSource facts) {
         if (facts.number(fact).orElse(0) < max) return Optional.empty();

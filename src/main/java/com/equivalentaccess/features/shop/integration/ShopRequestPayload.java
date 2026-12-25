@@ -16,6 +16,7 @@ public record ShopRequestPayload(String shopId) implements CustomPacketPayload {
             StreamCodec.composite(
                     ByteBufCodecs.STRING_UTF8, ShopRequestPayload::shopId, ShopRequestPayload::new);
 
+    /** Which message this is. */
     @Override
     public Type<? extends CustomPacketPayload> type() {
         return TYPE;

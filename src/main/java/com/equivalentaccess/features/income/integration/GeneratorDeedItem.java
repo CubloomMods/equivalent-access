@@ -24,6 +24,7 @@ public final class GeneratorDeedItem extends Item {
     private final GeneratorRepository generators;
     private final GrantGeneratorUseCase grant;
 
+    /** A deed that names generators from {@code generators} and grants through {@code grant}. */
     GeneratorDeedItem(
             Properties properties, GeneratorRepository generators, GrantGeneratorUseCase grant) {
         super(properties);
@@ -31,10 +32,12 @@ public final class GeneratorDeedItem extends Item {
         this.grant = grant;
     }
 
+    /** The generator id on the stack, empty when it has none. */
     static String generatorOf(ItemStack stack) {
         return stack.getOrDefault(IncomeSlice.DEED_GENERATOR.get(), "");
     }
 
+    /** Grants the generator and uses up the deed; an unknown id keeps it. */
     @Override
     public InteractionResultHolder<ItemStack> use(
             Level level, Player player, InteractionHand hand) {
@@ -68,6 +71,7 @@ public final class GeneratorDeedItem extends Item {
         return InteractionResultHolder.sidedSuccess(stack, false);
     }
 
+    /** The item name, told from what the stack holds. */
     @Override
     public Component getName(ItemStack stack) {
         String id = generatorOf(stack);
@@ -75,6 +79,7 @@ public final class GeneratorDeedItem extends Item {
         return Component.translatable("item.equivalent_access.generator_deed.named", shown);
     }
 
+    /** Says in the tooltip what using the item does. */
     @Override
     public void appendHoverText(
             ItemStack stack, TooltipContext ctx, List<Component> tooltip, TooltipFlag flag) {

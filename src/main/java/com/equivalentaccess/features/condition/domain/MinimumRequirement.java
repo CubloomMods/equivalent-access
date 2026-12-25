@@ -9,6 +9,7 @@ import java.util.OptionalDouble;
  */
 public record MinimumRequirement(String fact, double min, String label, String brief)
         implements Requirement {
+    /** Unmet while the fact is missing or below {@code min}. */
     @Override
     public Optional<UnmetRequirement> unmet(FactSource facts) {
         OptionalDouble have = facts.number(fact);

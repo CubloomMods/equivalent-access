@@ -9,15 +9,18 @@ import net.minecraft.server.level.ServerPlayer;
 final class PlayerReached implements ReachedMilestones {
     private final ServerPlayer player;
 
+    /** The record of this player. */
     PlayerReached(ServerPlayer player) {
         this.player = player;
     }
 
+    /** Ids from the saved data. */
     @Override
     public Set<String> ids() {
         return player.getData(MilestoneSlice.REACHED.get());
     }
 
+    /** Stores a new set so the attachment is replaced. */
     @Override
     public void add(String id) {
         Set<String> updated = new HashSet<>(ids());

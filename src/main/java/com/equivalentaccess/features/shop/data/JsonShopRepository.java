@@ -14,6 +14,7 @@ public final class JsonShopRepository implements ShopRepository {
         this.config = config;
     }
 
+    /** The shops of the last good read. */
     @Override
     public List<Shop> all() {
         return config.get();

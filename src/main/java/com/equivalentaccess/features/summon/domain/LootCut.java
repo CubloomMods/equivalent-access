@@ -13,6 +13,7 @@ public record LootCut(Set<String> entities, Set<String> items, double keep) {
         items = Set.copyOf(items);
     }
 
+    /** True for a listed creature and, when items are listed, a listed item. */
     boolean applies(String entityId, String itemId) {
         return entities.contains(entityId) && (items.isEmpty() || items.contains(itemId));
     }

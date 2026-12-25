@@ -32,6 +32,7 @@ final class ShopPanel implements CodexPanel {
     private final List<Button> buttons = new ArrayList<>();
     private final List<ShopEntryPayload> shown = new ArrayList<>();
 
+    /** The tab of one shop. */
     ShopPanel(String shopId) {
         this.shopId = shopId;
     }

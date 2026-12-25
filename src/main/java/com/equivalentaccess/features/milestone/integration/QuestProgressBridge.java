@@ -37,6 +37,7 @@ final class QuestProgressBridge {
     private final QuestProgressUseCase progress;
     private final PlayerStats stats;
 
+    /** Shows the progress of {@code milestones} on FTB Quests tasks. */
     QuestProgressBridge(
             MilestoneRepository milestones, QuestProgressUseCase progress, PlayerStats stats) {
         this.milestones = milestones;
@@ -44,6 +45,7 @@ final class QuestProgressBridge {
         this.stats = stats;
     }
 
+    /** Listens for custom tasks when FTB Quests is loaded. */
     void register() {
         if (!ModList.get().isLoaded(MilestoneConstants.QUEST_MOD)) return;
         try {
@@ -118,10 +120,12 @@ final class QuestProgressBridge {
     private final class Check implements InvocationHandler {
         private final String code;
 
+        /** Follows the milestones of one task code. */
         Check(String code) {
             this.code = code;
         }
 
+        /** Writes the player progress when it moved forward. */
         @Override
         public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
             if (!method.getName().equals("check")) return null;

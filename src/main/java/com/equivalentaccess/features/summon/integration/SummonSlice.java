@@ -64,11 +64,13 @@ public final class SummonSlice implements FeatureSlice {
                                 new Item.Properties().stacksTo(SummonConstants.MAX_STACK), summon));
     }
 
+    /** Returns "summon". */
     @Override
     public String name() {
         return "summon";
     }
 
+    /** Adds the registrations, listeners and messages both sides need. */
     @Override
     public void registerCommon(IEventBus modBus) {
         COMPONENTS.register(modBus);

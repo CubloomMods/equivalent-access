@@ -10,11 +10,13 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 public final class TransmutationSlice implements FeatureSlice {
     private final TransmutationOpener opener = new TransmutationOpener();
 
+    /** Returns "transmutation". */
     @Override
     public String name() {
         return "transmutation";
     }
 
+    /** Adds the registrations, listeners and messages both sides need. */
     @Override
     public void registerCommon(IEventBus modBus) {
         modBus.addListener(
@@ -38,6 +40,7 @@ public final class TransmutationSlice implements FeatureSlice {
                                                         })));
     }
 
+    /** Adds what only a physical client has. */
     @Override
     public void registerClient(IEventBus modBus, HubTabs tabs) {
         new TransmutationKeyClient(tabs).register(modBus);

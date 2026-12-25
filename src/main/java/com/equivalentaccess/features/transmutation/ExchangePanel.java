@@ -38,11 +38,13 @@ final class ExchangePanel implements CodexPanel, SlotPanel {
     private String searchText = "";
     private Optional<Slot> unlearnSlot = Optional.empty();
 
+    /** The slots of the menu of {@code screen}. */
     ExchangePanel(CodexScreen screen) {
         this.screen = screen;
         this.inv = screen.getMenu().transmutationInventory;
     }
 
+    /** Lays out the slots and adds search and page buttons. */
     @Override
     public void init(CodexHost host) {
         layoutSlots(host);
@@ -126,12 +128,14 @@ final class ExchangePanel implements CodexPanel, SlotPanel {
         positions.put(slot, new int[] {x, y});
     }
 
+    /** Enables the page buttons as ProjectE allows. */
     @Override
     public void tick() {
         previous.ifPresent(b -> b.active = inv.hasPreviousPage());
         next.ifPresent(b -> b.active = inv.hasNextPage());
     }
 
+    /** The slot drawn at this point. */
     @Override
     public Optional<Slot> slotAt(double mx, double my) {
         for (Map.Entry<Slot, int[]> e : positions.entrySet()) {
@@ -142,6 +146,7 @@ final class ExchangePanel implements CodexPanel, SlotPanel {
         return Optional.empty();
     }
 
+    /** Draws labels, EMC and every slot. */
     @Override
     public void render(CodexHost host, GuiGraphics g, int mx, int my, float pt) {
         int ox = host.left(), oy = host.top();

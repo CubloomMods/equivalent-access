@@ -57,11 +57,13 @@ public final class LocatorSlice implements FeatureSlice {
                 () -> new SurveyorCompassItem(new Item.Properties().stacksTo(1), locate, projectE));
     }
 
+    /** Returns "locator". */
     @Override
     public String name() {
         return "locator";
     }
 
+    /** Adds the registrations, listeners and messages both sides need. */
     @Override
     public void registerCommon(IEventBus modBus) {
         COMPONENTS.register(modBus);

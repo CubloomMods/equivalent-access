@@ -24,6 +24,7 @@ public interface FactSource {
     /** One of Equivalent Access's own statistics: emc, income, generators, earned. */
     BigInteger stat(String stat);
 
+    /** Wording of a statistic value for a sentence. */
     String describeStat(String stat, long value);
 
     /** The same as a few characters, e.g. "100 EMC/min". */

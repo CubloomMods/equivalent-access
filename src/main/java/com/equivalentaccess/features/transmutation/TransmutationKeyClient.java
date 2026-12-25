@@ -24,6 +24,7 @@ import org.lwjgl.glfw.GLFW;
  * screen on top of it is ours.
  */
 final class TransmutationKeyClient {
+    /** The key that opens the Codex. */
     static final KeyMapping KEY =
             new KeyMapping(
                     "key.equivalent_access.open_codex",
@@ -35,10 +36,12 @@ final class TransmutationKeyClient {
     private final CodexRequest request = new CodexRequest();
     private final HubTabs tabs;
 
+    /** Adds its tab to {@code tabs}. */
     TransmutationKeyClient(HubTabs tabs) {
         this.tabs = tabs;
     }
 
+    /** Registers the key, the tab and the screen swap. */
     void register(IEventBus modBus) {
         modBus.addListener(RegisterKeyMappingsEvent.class, e -> e.register(KEY));
         tabs.register(

@@ -77,11 +77,13 @@ public final class ShopSlice implements FeatureSlice {
                         projectE);
     }
 
+    /** Returns "shop". */
     @Override
     public String name() {
         return "shop";
     }
 
+    /** Adds the registrations, listeners and messages both sides need. */
     @Override
     public void registerCommon(IEventBus modBus) {
         ATTACHMENTS.register(modBus);
@@ -122,6 +124,7 @@ public final class ShopSlice implements FeatureSlice {
                 RegisterCommandsEvent.class, e -> command.register(e.getDispatcher()));
     }
 
+    /** Adds what only a physical client has. */
     @Override
     public void registerClient(IEventBus modBus, HubTabs tabs) {
         ShopClient shopClient = new ShopClient(shops, tabs);

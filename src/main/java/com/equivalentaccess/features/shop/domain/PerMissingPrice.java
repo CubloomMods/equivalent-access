@@ -8,6 +8,7 @@ import com.equivalentaccess.features.condition.domain.FactSource;
  * Missing data counts as 0, and nothing missing costs nothing.
  */
 public record PerMissingPrice(String fact, double target, double perMissing) implements Price {
+    /** At least 1 while anything is missing. */
     @Override
     public long of(FactSource facts) {
         double missing = target - facts.number(fact).orElse(0);

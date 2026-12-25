@@ -22,6 +22,7 @@ record ShopEntryModel(
         List<String> commands,
         List<String> details,
         List<RequirementModel> verify) {
+    /** Reads one element of the file; a missing required field throws. */
     static ShopEntryModel fromJson(JsonObject o, Map<String, String> facts) {
         String id = o.get("id").getAsString();
         List<String> commands = strings(o, "commands");
@@ -47,6 +48,7 @@ record ShopEntryModel(
                 verify);
     }
 
+    /** The domain value of what was read. */
     ShopEntry toEntity() {
         return new ShopEntry(
                 id,

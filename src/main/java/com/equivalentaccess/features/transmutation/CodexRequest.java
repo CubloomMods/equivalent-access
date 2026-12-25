@@ -12,6 +12,7 @@ final class CodexRequest {
     private boolean pending;
     private long madeAt;
 
+    /** Remembers that a screen was asked for at {@code now}. */
     void make(long now) {
         pending = true;
         madeAt = now;

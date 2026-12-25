@@ -30,6 +30,7 @@ public record ShopStatePayload(
                     ShopStatePayload::entries,
                     ShopStatePayload::new);
 
+    /** Which message this is. */
     @Override
     public Type<? extends CustomPacketPayload> type() {
         return TYPE;

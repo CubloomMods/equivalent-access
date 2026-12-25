@@ -4,6 +4,7 @@ package com.equivalentaccess.features.shop.domain;
 public final class Placeholders {
     private Placeholders() {}
 
+    /** Puts the player name in place of %player%. */
     public static String fill(String command, String playerName) {
         return command.replace("%player%", playerName);
     }

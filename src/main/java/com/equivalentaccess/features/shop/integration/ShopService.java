@@ -26,6 +26,7 @@ final class ShopService {
     private final PlayerStats stats;
     private final ProjectE projectE;
 
+    /** Describes and sells through the two use cases. */
     ShopService(
             DescribeShopUseCase describe,
             BuyShopEntryUseCase buy,
@@ -37,6 +38,7 @@ final class ShopService {
         this.projectE = projectE;
     }
 
+    /** Sends the player one shop; unknown shops are ignored. */
     void sendState(ServerPlayer player, String shopId) {
         describe.execute(
                         new DescribeShopParams(
@@ -47,6 +49,7 @@ final class ShopService {
                 .ifPresent(view -> PacketDistributor.sendToPlayer(player, state(player, view)));
     }
 
+    /** Buys, tells the player the outcome and sends the new state. */
     void buy(ServerPlayer player, String shopId, String entryId) {
         BuyShopEntryResult result =
                 buy.execute(

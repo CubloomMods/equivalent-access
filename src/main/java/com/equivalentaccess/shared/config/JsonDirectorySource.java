@@ -27,11 +27,13 @@ public final class JsonDirectorySource<M> implements ConfigSource<List<M>> {
         this.files = file -> new JsonFileSource<>(file, "", parser);
     }
 
+    /** The folder path. */
     @Override
     public String name() {
         return directory.toString();
     }
 
+    /** Changes when a file changes or their number does; empty without a folder. */
     @Override
     public OptionalLong stamp() throws ConfigException {
         if (!Files.isDirectory(directory)) return OptionalLong.empty();
@@ -49,6 +51,7 @@ public final class JsonDirectorySource<M> implements ConfigSource<List<M>> {
         return OptionalLong.of(newest);
     }
 
+    /** One model per readable file, in name order. */
     @Override
     public List<M> read() throws ConfigException {
         List<M> models = new ArrayList<>();

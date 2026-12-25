@@ -15,10 +15,12 @@ import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
 final class SummonedLoot {
     private final SummonSettingsRepository settings;
 
+    /** Follows {@code settings}. */
     SummonedLoot(SummonSettingsRepository settings) {
         this.settings = settings;
     }
 
+    /** Cancels or thins the drops of a summoned creature. */
     void onDrops(LivingDropsEvent event) {
         LivingEntity entity = event.getEntity();
         if (!summoned(entity)) return;
@@ -36,6 +38,7 @@ final class SummonedLoot {
                 });
     }
 
+    /** Drops no experience when summons drop nothing. */
     void onExperience(LivingExperienceDropEvent event) {
         if (summoned(event.getEntity()) && settings.get().suppressesLoot(true)) {
             event.setDroppedExperience(0);

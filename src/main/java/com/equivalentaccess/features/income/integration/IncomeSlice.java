@@ -156,11 +156,13 @@ public final class IncomeSlice implements FeatureSlice {
                 "earned", p -> BigInteger.valueOf(new PlayerEstate(p).earned()));
     }
 
+    /** Returns "income". */
     @Override
     public String name() {
         return "income";
     }
 
+    /** Adds the registrations, listeners and messages both sides need. */
     @Override
     public void registerCommon(IEventBus modBus) {
         COMPONENTS.register(modBus);
@@ -180,6 +182,7 @@ public final class IncomeSlice implements FeatureSlice {
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, e -> onTick(e.getServer()));
     }
 
+    /** Adds what only a physical client has. */
     @Override
     public void registerClient(IEventBus modBus, HubTabs tabs) {
         LedgerClient ledgerClient = new LedgerClient();

@@ -12,6 +12,7 @@ record GeneratorModel(
         long baseCost,
         long incomePerMinute,
         double costGrowth) {
+    /** Reads one element of the file; a missing required field throws. */
     static GeneratorModel fromJson(JsonObject o) {
         return new GeneratorModel(
                 o.get("id").getAsString(),
@@ -24,6 +25,7 @@ record GeneratorModel(
                         : IncomeConstants.DEFAULT_COST_GROWTH);
     }
 
+    /** The domain value of what was read. */
     Generator toEntity() {
         return new Generator(id, name, icon, baseCost, incomePerMinute, costGrowth);
     }

@@ -30,11 +30,13 @@ public final class JsonFileSource<M> implements ConfigSource<M> {
         this.parser = parser;
     }
 
+    /** The file path. */
     @Override
     public String name() {
         return file.toString();
     }
 
+    /** The modification time; writes the sample first when the file is missing. */
     @Override
     public OptionalLong stamp() throws ConfigException {
         try {
@@ -49,6 +51,7 @@ public final class JsonFileSource<M> implements ConfigSource<M> {
         }
     }
 
+    /** Parses the whole file. */
     @Override
     public M read() throws ConfigException {
         try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {

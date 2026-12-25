@@ -27,22 +27,26 @@ public final class SurveyorCompassItem extends Item {
     private final LocateStructureUseCase locate;
     private final ProjectE projectE;
 
+    /** A compass that searches through {@code locate}. */
     SurveyorCompassItem(Properties properties, LocateStructureUseCase locate, ProjectE projectE) {
         super(properties);
         this.locate = locate;
         this.projectE = projectE;
     }
 
+    /** The structure or tag on the stack, empty when it has none. */
     static String targetOf(ItemStack stack) {
         return stack.getOrDefault(LocatorSlice.TARGET.get(), "");
     }
 
+    /** The last path segment as words, for messages. */
     static String prettyName(String target) {
         String t = target.startsWith("#") ? target.substring(1) : target;
         String path = t.substring(t.indexOf(':') + 1);
         return Names.capitalized(path.substring(path.lastIndexOf('/') + 1));
     }
 
+    /** Searches, reports and rests for a short while. */
     @Override
     public InteractionResultHolder<ItemStack> use(
             Level level, Player player, InteractionHand hand) {
@@ -63,6 +67,7 @@ public final class SurveyorCompassItem extends Item {
         return InteractionResultHolder.sidedSuccess(stack, false);
     }
 
+    /** The item name, told from what the stack holds. */
     @Override
     public Component getName(ItemStack stack) {
         String t = targetOf(stack);
@@ -81,6 +86,7 @@ public final class SurveyorCompassItem extends Item {
                 Component.translatableWithFallback(key, pretty));
     }
 
+    /** Says in the tooltip what using the item does. */
     @Override
     public void appendHoverText(
             ItemStack stack, TooltipContext ctx, List<Component> tooltip, TooltipFlag flag) {

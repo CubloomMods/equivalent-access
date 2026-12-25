@@ -25,16 +25,19 @@ public final class EmcVoucherItem extends Item {
 
     private final ProjectE projectE;
 
+    /** A voucher of one tier, banked through {@code projectE}. */
     EmcVoucherItem(Properties properties, String tier, ProjectE projectE) {
         super(properties);
         this.projectE = projectE;
         this.tier = tier;
     }
 
+    /** The EMC on the stack, 0 when it has none. */
     public static long amountOf(ItemStack stack) {
         return stack.getOrDefault(VoucherSlice.EMC.get(), 0L);
     }
 
+    /** Banks the EMC and uses up one voucher. */
     @Override
     public InteractionResultHolder<ItemStack> use(
             Level level, Player player, InteractionHand hand) {
@@ -62,6 +65,7 @@ public final class EmcVoucherItem extends Item {
         return InteractionResultHolder.fail(stack);
     }
 
+    /** The item name, told from what the stack holds. */
     @Override
     public Component getName(ItemStack stack) {
         return Component.translatable(
@@ -70,6 +74,7 @@ public final class EmcVoucherItem extends Item {
                 Fmt.full(amountOf(stack)));
     }
 
+    /** Says in the tooltip what using the item does. */
     @Override
     public void appendHoverText(
             ItemStack stack, TooltipContext ctx, List<Component> tooltip, TooltipFlag flag) {

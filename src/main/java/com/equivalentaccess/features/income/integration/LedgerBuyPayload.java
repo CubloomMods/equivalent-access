@@ -18,6 +18,7 @@ public record LedgerBuyPayload(String generatorId) implements CustomPacketPayloa
                     LedgerBuyPayload::generatorId,
                     LedgerBuyPayload::new);
 
+    /** Which message this is. */
     @Override
     public Type<? extends CustomPacketPayload> type() {
         return TYPE;

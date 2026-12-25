@@ -19,23 +19,27 @@ final class LevelSummonWorld implements SummonWorld {
     private final BlockPos spot;
     private final boolean onTop;
 
+    /** A summon at {@code spot}; {@code onTop} puts the creature on that block. */
     LevelSummonWorld(ServerPlayer player, BlockPos spot, boolean onTop) {
         this.player = player;
         this.spot = spot;
         this.onTop = onTop;
     }
 
+    /** True for a registered entity type. */
     @Override
     public boolean knows(String entityId) {
         return type(entityId).isPresent();
     }
 
+    /** True for a hostile creature on peaceful. */
     @Override
     public boolean tooPeacefulFor(String entityId) {
         return player.serverLevel().getDifficulty() == Difficulty.PEACEFUL
                 && type(entityId).map(t -> !t.getCategory().isFriendly()).orElse(false);
     }
 
+    /** Marks what it spawned; an error from the creature counts as refused. */
     @Override
     public boolean spawn(String entityId) {
         try {

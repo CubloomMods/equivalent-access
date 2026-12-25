@@ -9,6 +9,7 @@ import java.util.Optional;
  * those who have faced the creature.
  */
 public final class KilledStat {
+    /** How a killed statistic starts. */
     public static final String PREFIX = "killed:";
 
     private KilledStat() {}
@@ -23,7 +24,7 @@ public final class KilledStat {
     public static String name(String entityId) {
         String path = entityId.substring(entityId.indexOf(':') + 1);
         StringBuilder out = new StringBuilder();
-        for (String word : path.split("_")) {
+        for (String word : path.split("_", -1)) {
             if (word.isEmpty()) continue;
             if (out.length() > 0) out.append(' ');
             out.append(word.substring(0, 1).toUpperCase(Locale.ROOT)).append(word.substring(1));
@@ -41,6 +42,7 @@ public final class KilledStat {
                 + (value == 1 ? " once" : " " + String.format(Locale.US, "%,d", value) + " times");
     }
 
+    /** The short form, such as "Defeat Goblin x3". */
     public static String brief(String entityId, long value) {
         return "Defeat " + name(entityId) + (value == 1 ? "" : " x" + value);
     }

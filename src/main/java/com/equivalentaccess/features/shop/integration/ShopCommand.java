@@ -19,11 +19,13 @@ final class ShopCommand {
     private final ShopRepository shops;
     private final CheckShopUseCase check;
 
+    /** Checks shops of {@code shops}. */
     ShopCommand(ShopRepository shops, CheckShopUseCase check) {
         this.shops = shops;
         this.check = check;
     }
 
+    /** Adds the shop check subcommand. */
     void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 Commands.literal("equivalentaccess")

@@ -40,6 +40,7 @@ public final class CodexScreen extends PEContainerScreen<TransmutationContainer>
 
     private final HubTabs tabs;
 
+    /** The window over {@code menu} with the tabs of {@code tabs}. */
     CodexScreen(HubTabs tabs, TransmutationContainer menu, Inventory inventory, Component title) {
         super(menu, inventory, Component.translatable("container.equivalent_access.transmutation"));
         this.tabs = tabs;
@@ -48,63 +49,75 @@ public final class CodexScreen extends PEContainerScreen<TransmutationContainer>
     }
 
     // ---------------------------------------------------------------- CodexHost
+    /** Left edge of the window. */
     @Override
     public int left() {
         return leftPos;
     }
 
+    /** Top edge of the window. */
     @Override
     public int top() {
         return topPos;
     }
 
+    /** Window width. */
     @Override
     public int width() {
         return CodexConstants.WIDTH;
     }
 
+    /** Window height. */
     @Override
     public int height() {
         return CodexConstants.HEIGHT;
     }
 
+    /** EMC as the ProjectE menu knows it. */
     @Override
     public long emc() {
         return menu.transmutationInventory.getAvailableEmcAsLong();
     }
 
+    /** The screen font. */
     @Override
     public Font font() {
         return font;
     }
 
+    /** The client. */
     @Override
     public Minecraft minecraft() {
         return minecraft;
     }
 
+    /** Adds the widget and draws it in this window order. */
     @Override
     public <T extends GuiEventListener & Renderable & NarratableEntry> T add(T widget) {
         drawn.add(widget);
         return addRenderableWidget(widget);
     }
 
+    /** Creates the panel on first use and keeps it. */
     @Override
     public CodexPanel panel(String tabId) {
         return panels.computeIfAbsent(
                 tabId, id -> tabs.find(id).orElseThrow().factory().apply(this));
     }
 
+    /** Builds the widgets again. */
     @Override
     public void rebuild() {
         rebuildWidgets();
     }
 
+    /** The slot under the mouse, if any. */
     Optional<Slot> hoveredSlotForPanel() {
         return Optional.ofNullable(hoveredSlot);
     }
 
     // ---------------------------------------------------------------- lifecycle
+    /** Adds the tab bar and the widgets of the current tab. */
     @Override
     public void init() {
         super.init();
@@ -128,12 +141,14 @@ public final class CodexScreen extends PEContainerScreen<TransmutationContainer>
         panel(currentTab).onShow();
     }
 
+    /** Ticks the shown panel. */
     @Override
     protected void containerTick() {
         super.containerTick();
         panel(currentTab).tick();
     }
 
+    /** Clears ProjectE learn and unlearn flags, as its own screen does. */
     @Override
     public void removed() {
         super.removed();
@@ -142,6 +157,7 @@ public final class CodexScreen extends PEContainerScreen<TransmutationContainer>
     }
 
     // ---------------------------------------------------------------- drawing
+    /** Draws the window, the panel, the carried stack and the tooltip. */
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         renderBackground(g, mx, my, pt);
@@ -188,6 +204,7 @@ public final class CodexScreen extends PEContainerScreen<TransmutationContainer>
 
     // ---------------------------------------------------------------- input (vanilla container
     // input would hit ProjectE's own slot positions)
+    /** Widgets first, then the panel, then ProjectE slots. */
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         for (GuiEventListener child : children()) {
@@ -216,6 +233,7 @@ public final class CodexScreen extends PEContainerScreen<TransmutationContainer>
         return false;
     }
 
+    /** Ends dragging and tells the widgets. */
     @Override
     public boolean mouseReleased(double mx, double my, int button) {
         setDragging(false);
@@ -225,6 +243,7 @@ public final class CodexScreen extends PEContainerScreen<TransmutationContainer>
         return false;
     }
 
+    /** Drags the focused widget. */
     @Override
     public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
         GuiEventListener focused = getFocused();
@@ -234,6 +253,7 @@ public final class CodexScreen extends PEContainerScreen<TransmutationContainer>
                 && focused.mouseDragged(mx, my, button, dx, dy);
     }
 
+    /** The search box first, then close keys and slot shortcuts. */
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
         GuiEventListener focused = getFocused();

@@ -20,6 +20,7 @@ public final class SnapshotScopes {
         return Enums.SnapshotScope.ATTACHMENTS;
     }
 
+    /** True when the path starts with the attachments key as a whole segment. */
     static boolean insideAttachments(String path) {
         String key = ConditionConstants.ATTACHMENTS_KEY;
         if (!path.startsWith(key)) return false;

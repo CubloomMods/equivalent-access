@@ -57,11 +57,13 @@ public final class VoucherSlice implements FeatureSlice {
         }
     }
 
+    /** Returns "voucher". */
     @Override
     public String name() {
         return "voucher";
     }
 
+    /** Adds the registrations, listeners and messages both sides need. */
     @Override
     public void registerCommon(IEventBus modBus) {
         COMPONENTS.register(modBus);

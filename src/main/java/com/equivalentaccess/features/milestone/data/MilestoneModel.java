@@ -19,6 +19,7 @@ record MilestoneModel(
         List<String> commands,
         Optional<String> message,
         Optional<String> task) {
+    /** Reads one element of the file; a missing required field throws. */
     static MilestoneModel fromJson(JsonObject o, Map<String, String> facts) {
         String id = o.get("id").getAsString();
         if (o.has("stat") && !o.has("emc")) {
@@ -51,6 +52,7 @@ record MilestoneModel(
                 text(o, "task").map(t -> t.toUpperCase(Locale.ROOT)));
     }
 
+    /** The domain value of what was read. */
     Milestone toEntity() {
         return new Milestone(id, requires, knowledge, commands, message, task);
     }

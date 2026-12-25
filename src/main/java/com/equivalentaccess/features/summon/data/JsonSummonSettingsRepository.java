@@ -14,6 +14,7 @@ public final class JsonSummonSettingsRepository implements SummonSettingsReposit
         this.config = config;
     }
 
+    /** The settings of the last good read. */
     @Override
     public SummonSettings get() {
         return config.get();

@@ -7,6 +7,7 @@ import java.util.Optional;
  * already have.
  */
 public record LacksRequirement(String fact, String value, String reason) implements Requirement {
+    /** Unmet once the value is in the list. */
     @Override
     public Optional<UnmetRequirement> unmet(FactSource facts) {
         return facts.values(fact).contains(value)

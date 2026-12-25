@@ -14,6 +14,7 @@ public final class JsonGeneratorRepository implements GeneratorRepository {
         this.config = config;
     }
 
+    /** The generators of the last good read. */
     @Override
     public List<Generator> all() {
         return config.get();

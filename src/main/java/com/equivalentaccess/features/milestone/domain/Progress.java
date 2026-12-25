@@ -28,6 +28,7 @@ public record Progress(long value, long max) {
         };
     }
 
+    /** Progress towards the first requirement, never below 0 or above its length. */
     public static Progress of(List<Requirement> requires, FactSource facts) {
         long max = maxOf(requires);
         if (requires.isEmpty()) return new Progress(0, max);

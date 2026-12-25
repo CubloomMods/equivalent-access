@@ -33,11 +33,13 @@ public final class SummonSigilItem extends Item {
 
     private final SummonCreatureUseCase summon;
 
+    /** A sigil that summons through {@code summon}. */
     SummonSigilItem(Properties properties, SummonCreatureUseCase summon) {
         super(properties);
         this.summon = summon;
     }
 
+    /** The creature on the stack. */
     static Optional<ResourceLocation> targetOf(ItemStack stack) {
         return Optional.ofNullable(stack.get(SummonSlice.TARGET.get()));
     }
@@ -50,6 +52,7 @@ public final class SummonSigilItem extends Item {
         return solid ? clicked.relative(face) : clicked;
     }
 
+    /** Summons at the clicked block; the sigil is used up only on success. */
     @Override
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
@@ -107,6 +110,7 @@ public final class SummonSigilItem extends Item {
         return InteractionResultHolder.fail(stack);
     }
 
+    /** The item name, told from what the stack holds. */
     @Override
     public Component getName(ItemStack stack) {
         Component who =
@@ -120,6 +124,7 @@ public final class SummonSigilItem extends Item {
         return Component.translatable("item.equivalent_access.summon_sigil.named", who);
     }
 
+    /** Says in the tooltip what using the item does. */
     @Override
     public void appendHoverText(
             ItemStack stack, TooltipContext ctx, List<Component> tooltip, TooltipFlag flag) {

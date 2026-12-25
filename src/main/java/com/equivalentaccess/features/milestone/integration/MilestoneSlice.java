@@ -77,11 +77,13 @@ public final class MilestoneSlice implements FeatureSlice {
                 new QuestProgressBridge(milestones, new QuestProgressUseCase(milestones), stats);
     }
 
+    /** Returns "milestone". */
     @Override
     public String name() {
         return "milestone";
     }
 
+    /** Adds the registrations, listeners and messages both sides need. */
     @Override
     public void registerCommon(IEventBus modBus) {
         ATTACHMENTS.register(modBus);

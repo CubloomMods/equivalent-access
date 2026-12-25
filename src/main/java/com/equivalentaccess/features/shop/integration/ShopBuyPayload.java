@@ -20,6 +20,7 @@ public record ShopBuyPayload(String shopId, String entryId) implements CustomPac
                     ShopBuyPayload::entryId,
                     ShopBuyPayload::new);
 
+    /** Which message this is. */
     @Override
     public Type<? extends CustomPacketPayload> type() {
         return TYPE;

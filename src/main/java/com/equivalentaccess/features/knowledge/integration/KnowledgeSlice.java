@@ -81,11 +81,13 @@ public final class KnowledgeSlice implements FeatureSlice {
                 new LearnKnowledgeSetParams(setId, new PlayerLearner(projectE, player)));
     }
 
+    /** Returns "knowledge". */
     @Override
     public String name() {
         return "knowledge";
     }
 
+    /** Adds the registrations, listeners and messages both sides need. */
     @Override
     public void registerCommon(IEventBus modBus) {
         COMPONENTS.register(modBus);

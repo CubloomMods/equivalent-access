@@ -17,15 +17,18 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 final class LevelStructureSearch implements StructureSearch {
     private final ServerPlayer player;
 
+    /** Searches around this player. */
     LevelStructureSearch(ServerPlayer player) {
         this.player = player;
     }
 
+    /** True for a registered structure or an existing structure tag. */
     @Override
     public boolean knows(String target) {
         return resolve(target).isPresent();
     }
 
+    /** Uses the level generator, so it can take a while for a large radius. */
     @Override
     public Optional<StructureSpot> nearest(String target, int radiusChunks) {
         ServerLevel level = player.serverLevel();
@@ -43,11 +46,13 @@ final class LevelStructureSearch implements StructureSearch {
                 .map(found -> new StructureSpot(found.getFirst().getX(), found.getFirst().getZ()));
     }
 
+    /** Block position of the player. */
     @Override
     public double x() {
         return player.getX();
     }
 
+    /** Block position of the player. */
     @Override
     public double z() {
         return player.getZ();

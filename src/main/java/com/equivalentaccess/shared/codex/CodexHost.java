@@ -14,10 +14,13 @@ public interface CodexHost {
     /** Inner area of the window, in screen coordinates. */
     int left();
 
+    /** Top edge of the window, in screen coordinates. */
     int top();
 
+    /** Inner width of the window. */
     int width();
 
+    /** Inner height of the window. */
     int height();
 
     /**
@@ -26,8 +29,10 @@ public interface CodexHost {
      */
     long emc();
 
+    /** The font panels draw with. */
     Font font();
 
+    /** The client. */
     Minecraft minecraft();
 
     /** Adds a widget that is drawn and clicked while this panel is shown. */

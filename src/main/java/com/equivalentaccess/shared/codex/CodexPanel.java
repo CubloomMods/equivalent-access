@@ -15,6 +15,7 @@ public interface CodexPanel {
     /** Called each time the tab becomes the shown one. */
     default void onShow() {}
 
+    /** Called every client tick while shown. */
     default void tick() {}
 
     /** Panel-specific clicks that are not widget clicks. Return true if handled. */

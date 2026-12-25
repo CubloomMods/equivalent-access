@@ -17,11 +17,13 @@ public final class JsonKnowledgeSetRepository implements KnowledgeSetRepository 
         this.config = config;
     }
 
+    /** The entries of the last good read. */
     @Override
     public Optional<List<String>> entries(String setId) {
         return Optional.ofNullable(config.get().get(setId));
     }
 
+    /** Set ids of the last good read. */
     @Override
     public Set<String> ids() {
         return config.get().keySet();

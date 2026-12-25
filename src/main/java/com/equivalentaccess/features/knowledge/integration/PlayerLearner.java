@@ -19,11 +19,13 @@ final class PlayerLearner implements Learner {
     private final ProjectE projectE;
     private final ServerPlayer player;
 
+    /** Teaches this player. */
     PlayerLearner(ProjectE projectE, ServerPlayer player) {
         this.projectE = projectE;
         this.player = player;
     }
 
+    /** Expands tags, skips unknown ids with a warning and counts new items. */
     @Override
     public int learn(String setId, List<String> entries) {
         Set<Item> items = new LinkedHashSet<>();

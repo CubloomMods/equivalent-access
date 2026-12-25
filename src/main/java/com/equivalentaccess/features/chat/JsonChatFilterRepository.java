@@ -11,6 +11,7 @@ public final class JsonChatFilterRepository implements ChatFilterRepository {
         this.config = config;
     }
 
+    /** The filter of the last good read. */
     @Override
     public ChatFilter get() {
         return config.get();

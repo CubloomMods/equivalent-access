@@ -12,16 +12,19 @@ final class PlayerRewards implements MilestoneRewards {
     private final ServerPlayer player;
     private final KnowledgeSlice knowledge;
 
+    /** Rewards for this player, teaching through {@code knowledge}. */
     PlayerRewards(ServerPlayer player, KnowledgeSlice knowledge) {
         this.player = player;
         this.knowledge = knowledge;
     }
 
+    /** False when the pack has no such set. */
     @Override
     public boolean learn(String setId) {
         return knowledge.learn(player, setId).isPresent();
     }
 
+    /** Runs quietly as the player with full permission; a throwing command is logged. */
     @Override
     public void run(String command) {
         var source = player.createCommandSourceStack().withPermission(4).withSuppressedOutput();
@@ -33,6 +36,7 @@ final class PlayerRewards implements MilestoneRewards {
         }
     }
 
+    /** Sends a chat message. */
     @Override
     public void say(String message) {
         player.sendSystemMessage(Component.literal(message).withStyle(ChatFormatting.AQUA));

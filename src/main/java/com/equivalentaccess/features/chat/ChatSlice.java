@@ -11,14 +11,17 @@ import net.neoforged.bus.api.IEventBus;
 
 /** A client-side filter that hides chat lines the pack does not want. */
 public final class ChatSlice implements FeatureSlice {
+    /** Returns "chat". */
     @Override
     public String name() {
         return "chat";
     }
 
+    /** Nothing: the filter is client-only. */
     @Override
     public void registerCommon(IEventBus modBus) {}
 
+    /** Loads the filter and listens to the chat. */
     @Override
     public void registerClient(IEventBus modBus, HubTabs tabs) {
         ChatFilterRepository filters =

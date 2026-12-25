@@ -21,6 +21,7 @@ final class LedgerService {
     private final BuyGeneratorUseCase buy;
     private final ProjectE projectE;
 
+    /** Reads generators and rates, buys through {@code buy}. */
     LedgerService(
             GeneratorRepository generators,
             IncomeRate rate,
@@ -32,6 +33,7 @@ final class LedgerService {
         this.projectE = projectE;
     }
 
+    /** Sends the player what the Estate tab shows. */
     void sendState(ServerPlayer player) {
         Estate estate = new PlayerEstate(player);
         List<LedgerRow> rows = new ArrayList<>();
@@ -53,6 +55,7 @@ final class LedgerService {
                 new LedgerStatePayload(rows, shown, rate.perMinute(estate), estate.earned()));
     }
 
+    /** Buys one generator, tells the player and sends the new state. */
     void buy(ServerPlayer player, String generatorId) {
         boolean bought =
                 buy.execute(

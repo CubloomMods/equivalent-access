@@ -12,6 +12,7 @@ public record OpenTransmutationPayload() implements CustomPacketPayload {
     public static final StreamCodec<RegistryFriendlyByteBuf, OpenTransmutationPayload> CODEC =
             StreamCodec.unit(new OpenTransmutationPayload());
 
+    /** Which message this is. */
     @Override
     public Type<? extends CustomPacketPayload> type() {
         return TYPE;

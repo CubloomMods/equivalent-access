@@ -14,6 +14,7 @@ public final class JsonLocatorSettingsRepository implements LocatorSettingsRepos
         this.config = config;
     }
 
+    /** The settings of the last good read. */
     @Override
     public LocatorSettings get() {
         return config.get();

@@ -25,16 +25,19 @@ public final class KnowledgeScrollItem extends Item {
     private final LearnKnowledgeSetUseCase learn;
     private final ProjectE projectE;
 
+    /** A scroll that teaches through {@code learn}. */
     KnowledgeScrollItem(Properties properties, LearnKnowledgeSetUseCase learn, ProjectE projectE) {
         super(properties);
         this.learn = learn;
         this.projectE = projectE;
     }
 
+    /** The set the stack teaches, the starter set when it names none. */
     static String setOf(ItemStack stack) {
         return stack.getOrDefault(KnowledgeSlice.SET.get(), KnowledgeConstants.DEFAULT_SET);
     }
 
+    /** Teaches the set and uses up the scroll; a scroll with nothing new is kept. */
     @Override
     public InteractionResultHolder<ItemStack> use(
             Level level, Player player, InteractionHand hand) {
@@ -76,12 +79,14 @@ public final class KnowledgeScrollItem extends Item {
         return InteractionResultHolder.sidedSuccess(stack, false);
     }
 
+    /** The item name, told from what the stack holds. */
     @Override
     public Component getName(ItemStack stack) {
         return Component.translatable(
                 "item.equivalent_access.knowledge_scroll.named", Names.capitalized(setOf(stack)));
     }
 
+    /** Says in the tooltip what using the item does. */
     @Override
     public void appendHoverText(
             ItemStack stack, TooltipContext ctx, List<Component> tooltip, TooltipFlag flag) {

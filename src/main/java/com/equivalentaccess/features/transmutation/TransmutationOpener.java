@@ -10,10 +10,12 @@ public final class TransmutationOpener {
     private static final Component TITLE =
             Component.translatable("container.equivalent_access.transmutation");
 
+    /** False for dead players and spectators. */
     public boolean canOpen(ServerPlayer player) {
         return player.isAlive() && !player.isSpectator();
     }
 
+    /** Opens the menu when the player may. */
     public void open(ServerPlayer player) {
         if (!canOpen(player)) return;
         // Extra data mirrors ProjectE's own tablet: first boolean = "opened from a hand item"

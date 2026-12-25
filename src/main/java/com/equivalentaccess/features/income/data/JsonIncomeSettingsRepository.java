@@ -14,6 +14,7 @@ public final class JsonIncomeSettingsRepository implements IncomeSettingsReposit
         this.config = config;
     }
 
+    /** The settings of the last good read. */
     @Override
     public IncomeSettings get() {
         return config.get();

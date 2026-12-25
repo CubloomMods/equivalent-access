@@ -13,6 +13,7 @@ public final class JsonMilestoneRepository implements MilestoneRepository {
         this.config = config;
     }
 
+    /** The milestones of the last good read. */
     @Override
     public MilestoneSet current() {
         return config.get();

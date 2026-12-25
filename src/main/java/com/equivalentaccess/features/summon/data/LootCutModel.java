@@ -8,11 +8,13 @@ import java.util.Set;
 
 /** One element of {@code lootCuts}. */
 record LootCutModel(Set<String> entities, Set<String> items, double keep) {
+    /** Reads one element of the file; a missing required field throws. */
     static LootCutModel fromJson(JsonObject o) {
         double keep = Math.max(0, Math.min(1, o.get("keep").getAsDouble()));
         return new LootCutModel(strings(o, "entities"), strings(o, "items"), keep);
     }
 
+    /** The domain value of what was read. */
     LootCut toEntity() {
         return new LootCut(entities, items, keep);
     }

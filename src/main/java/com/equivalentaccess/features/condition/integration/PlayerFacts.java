@@ -42,6 +42,7 @@ public final class PlayerFacts implements FactSource {
         this.stats = stats;
     }
 
+    /** The first number at the fact path. */
     @Override
     public OptionalDouble number(String factId) {
         for (Tag tag : find(factId)) {
@@ -50,6 +51,7 @@ public final class PlayerFacts implements FactSource {
         return OptionalDouble.empty();
     }
 
+    /** The strings at the fact path, including those in lists. */
     @Override
     public Set<String> values(String factId) {
         Set<String> out = new HashSet<>();
@@ -64,16 +66,19 @@ public final class PlayerFacts implements FactSource {
         return out;
     }
 
+    /** The statistic of this player. */
     @Override
     public BigInteger stat(String stat) {
         return stats.get(player, stat);
     }
 
+    /** Wording of a statistic value for a sentence. */
     @Override
     public String describeStat(String stat, long value) {
         return StatText.full(stat, value);
     }
 
+    /** Wording of a statistic value for a narrow line. */
     @Override
     public String describeStatBrief(String stat, long value) {
         return StatText.brief(stat, value);

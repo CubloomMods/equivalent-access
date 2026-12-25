@@ -12,10 +12,12 @@ import net.minecraft.server.level.ServerPlayer;
 final class ServerCommands implements CommandRunner {
     private final ServerPlayer player;
 
+    /** Runs commands as this player. */
     ServerCommands(ServerPlayer player) {
         this.player = player;
     }
 
+    /** A syntax error, a result of 0 or a throwing command all count as failure. */
     @Override
     public void run(String command) throws CommandFailedException {
         CommandSourceStack source = player.createCommandSourceStack().withPermission(4);
