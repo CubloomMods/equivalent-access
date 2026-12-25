@@ -8,6 +8,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 
 - A Codex of our own: sell an item to learn it, then buy it back with coins.
 - A craftable Codex Table that opens the Codex.
+- A Codex Tablet, crafted from a table, that opens the Codex anywhere.
 - `access.json` turns each way of opening the Codex on or off.
 - Values for every obtainable vanilla item, crafted items priced from their recipes.
 - `values.json` changes item values, and `economy.json` the buy and sell percentages.

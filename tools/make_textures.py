@@ -72,3 +72,24 @@ TABLE['top'] = TABLE['wood'].copy()
 TABLE['top'].paste(TABLE['leather'].crop((2, 2, 14, 14)), (2, 2))
 for name, image in TABLE.items():
     image.save(os.path.join(block_out, 'codex_table_%s.png' % name))
+
+tablet_icon = [
+    "................", "..oooooooooooo..", ".oGGggggggggGGo.", ".oGgwwwwwwwwgGo.",
+    ".ogwIppppppIwgo.", ".ogwpiiiiiipwgo.", ".ogwpppeepppwgo.", ".ogwppeccEppwgo.",
+    ".ogwppecCeppwgo.", ".ogwpppeepppwgo.", ".ogwpiiiiiipwgo.", ".ogwIppppppIwgo.",
+    ".oGgwwwwwwwwgGo.", ".oGGggggggggGGo.", "..ooooooorrooo..", ".........rr....."]
+tablet_pal = {'o': H('#24160A'), 'w': H('#4A3018'), 'G': H('#E8C060'), 'g': H('#B88830'), 'p': H('#E8DCB0'),
+              'i': H('#6A5030'), 'I': H('#C4C4C8'), 'e': H('#14584C'), 'c': H('#2CCDB1'), 'C': H('#1A8A74'),
+              'E': H('#A8F8E8'), 'r': H('#7A2E24')}
+draw(tablet_icon, tablet_pal).save(os.path.join(out, 'codex_tablet.png'))
+
+# the face of the held model covers x 2..14 and y 1..15 of its texture
+face = grain('#4A3018', 8, 8)
+face.paste(grain('#E8DCB0', 4, 9).crop((0, 0, 8, 10)), (4, 3))
+for y, left, right in ((4, 6, 10), (12, 5, 11)):
+    for x in range(left, right):
+        face.putpixel((x, y), H('#6A5030'))
+face.save(os.path.join(out, 'codex_tablet_face.png'))
+gem = grain('#1F9C86', 16, 10)
+gem.paste(H('#A8F8E8'), (7, 6, 8, 8))
+gem.save(os.path.join(out, 'codex_tablet_gem.png'))

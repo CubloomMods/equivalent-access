@@ -5,7 +5,7 @@ A small, pack-friendly **economy mod** for Minecraft 1.21.1 (NeoForge). It gives
 It depends only on **NeoForge**. Everything is configured with plain JSON, hot-reloaded while the game runs.
 
 ## What it adds
-- **The Codex** (one key, default apostrophe): a fantasy library window with tabs.
+- **The Codex** (a table, a tablet or one key, default apostrophe): a fantasy library window with tabs.
   - **Collection**: sell an item to learn it, then buy it back whenever you like. Favourites, locks against selling and prices on every item.
   - **Estate**: virtual generators bought with coins. They exist only in your account and pay out every few ticks. The next one of a kind costs `baseCost * growth^owned`.
   - **Shop tabs**: every file in `config/equivalent_access/shops/` becomes a tab that sells item stacks (including data components), with unlock conditions, requirements read from the player's data, purchase limits, and entries that run commands (e.g. teach a skill) instead of giving an item.

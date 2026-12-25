@@ -101,6 +101,13 @@ public final class CodexSlice implements FeatureSlice {
 
     private final DeferredItem<BlockItem> tableItem = ITEMS.registerSimpleBlockItem(table);
 
+    private final DeferredItem<CodexTabletItem> tablet =
+            ITEMS.register(
+                    "codex_tablet",
+                    () ->
+                            new CodexTabletItem(
+                                    new Item.Properties().stacksTo(1), this::openWithTablet));
+
     private final AccessRepository access =
             new JsonAccessRepository(
                     new JsonFileSource<>(
@@ -268,6 +275,7 @@ public final class CodexSlice implements FeatureSlice {
 
     private void showInCreative(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey().equals(CreativeModeTabs.FUNCTIONAL_BLOCKS)) event.accept(tableItem);
+        if (event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)) event.accept(tablet);
     }
 
     /** Opens by the table at {@code pos}, for as long as the player could still use that table. */
@@ -281,6 +289,19 @@ public final class CodexSlice implements FeatureSlice {
                                 && level.getBlockState(pos).is(table.get())
                                 && holder.canInteractWithBlock(
                                         pos, CodexConstants.TABLE_EXTRA_REACH));
+    }
+
+    /**
+     * Opens by the tablet, for as long as the player still has one: in the inventory, or on the
+     * cursor while moving it about.
+     */
+    private void openWithTablet(Player player) {
+        open(
+                player,
+                CodexWay.TABLET,
+                holder ->
+                        holder.getInventory().contains(stack -> stack.is(tablet.get()))
+                                || holder.containerMenu.getCarried().is(tablet.get()));
     }
 
     /**

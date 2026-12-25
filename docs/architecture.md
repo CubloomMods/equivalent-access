@@ -71,7 +71,7 @@ A `ReloadingConfig` looks at its source at most once a second. A file that canno
 
 ## The Codex window
 
-The key sends `OpenCodexPayload`, or a player right-clicks the table, and the server opens `CodexMenu`: the player's inventory and a sell slot.
+The key sends `OpenCodexPayload`, or a player right-clicks the table or the tablet, and the server opens `CodexMenu`: the player's inventory and a sell slot.
 
 - The server opens it only by a way that `access.json` leaves on, and closes it when that way no longer holds.
 
