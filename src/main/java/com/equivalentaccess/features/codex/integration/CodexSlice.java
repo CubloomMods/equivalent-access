@@ -109,6 +109,10 @@ public final class CodexSlice implements FeatureSlice {
                                                                 p.question(),
                                                                 p.sell()))));
         registrar.playToClient(
+                ValuesPayload.TYPE,
+                ValuesPayload.CODEC,
+                (p, ctx) -> GameThread.run(ctx, () -> client.setValues(p)));
+        registrar.playToClient(
                 CatalogPayload.TYPE,
                 CatalogPayload.CODEC,
                 (p, ctx) -> GameThread.run(ctx, () -> client.setCatalog(p.entries())));
@@ -139,6 +143,7 @@ public final class CodexSlice implements FeatureSlice {
                 new SimpleMenuProvider(
                         (id, inventory, p) -> new CodexMenu(id, inventory, Optional.of(trading)),
                         Component.translatable("container.equivalent_access.codex")));
+        trading.sendValues(sp);
         trading.sendCatalog(sp);
     }
 }

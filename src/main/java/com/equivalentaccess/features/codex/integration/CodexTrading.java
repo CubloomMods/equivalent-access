@@ -115,6 +115,18 @@ final class CodexTrading {
         menu.broadcastChanges();
     }
 
+    /** Tells the client the values, so that hovering an item can show what it pays. */
+    void sendValues(ServerPlayer player) {
+        List<ValueLine> lines =
+                prices.values().entrySet().stream()
+                        .map(e -> new ValueLine(e.getKey(), e.getValue()))
+                        .toList();
+        PacketDistributor.sendToPlayer(
+                player,
+                new ValuesPayload(
+                        lines, prices.settings().buyPercent(), prices.settings().sellPercent()));
+    }
+
     /** Tells the client every learned item that has a price. */
     void sendCatalog(ServerPlayer player) {
         List<CatalogEntry> entries =

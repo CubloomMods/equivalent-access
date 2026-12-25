@@ -1,6 +1,7 @@
 package com.equivalentaccess.features.value.domain;
 
 import com.equivalentaccess.shared.money.Pricing;
+import java.util.Map;
 
 /** What items cost and pay. Items are named by id; one without a value is priced at 0. */
 public final class PriceList {
@@ -11,6 +12,16 @@ public final class PriceList {
     public PriceList(ValueRepository values, EconomyRepository economy) {
         this.values = values;
         this.economy = economy;
+    }
+
+    /** Every item value, for a client that shows prices. */
+    public Map<String, Long> values() {
+        return values.all();
+    }
+
+    /** The percentages in use. */
+    public EconomySettings settings() {
+        return economy.get();
     }
 
     /** True when the item can be traded. */

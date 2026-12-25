@@ -14,7 +14,9 @@ import com.equivalentaccess.shared.codex.HubTab;
 import com.equivalentaccess.shared.codex.HubTabs;
 import com.equivalentaccess.shared.codex.TabBarWidget;
 import com.equivalentaccess.shared.platform.ModIds;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
@@ -28,6 +30,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
@@ -172,6 +175,14 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
             renderTooltip(g, mx, my);
             sellHint(g, mx, my);
         }
+    }
+
+    /** Adds what selling a hovered item would pay. */
+    @Override
+    protected List<Component> getTooltipFromContainerItem(ItemStack stack) {
+        List<Component> lines = new ArrayList<>(super.getTooltipFromContainerItem(stack));
+        codex.prices().ifPresent(prices -> lines.addAll(SaleHint.lines(prices, stack)));
+        return lines;
     }
 
     /** Names the sell slot when the empty cursor is over it. */

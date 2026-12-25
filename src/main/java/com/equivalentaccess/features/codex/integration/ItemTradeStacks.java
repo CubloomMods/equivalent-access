@@ -12,11 +12,11 @@ import net.minecraft.world.item.component.ChargedProjectiles;
 import net.minecraft.world.item.component.ItemContainerContents;
 
 /** Reads from a game stack what its price depends on. */
-final class ItemTradeStacks {
+public final class ItemTradeStacks {
     private ItemTradeStacks() {}
 
     /** The stack as the trading rules see it, with everything it holds. */
-    static TradeStack of(ItemStack stack) {
+    public static TradeStack of(ItemStack stack) {
         boolean wears = stack.isDamageableItem();
         List<TradeStack> contents = new ArrayList<>();
         stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY)

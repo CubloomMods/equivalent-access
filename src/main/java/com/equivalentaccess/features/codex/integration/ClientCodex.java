@@ -2,8 +2,12 @@ package com.equivalentaccess.features.codex.integration;
 
 import com.equivalentaccess.core.constants.CodexConstants;
 import com.equivalentaccess.features.codex.domain.NewItems;
+import com.equivalentaccess.features.value.domain.EconomySettings;
+import com.equivalentaccess.features.value.domain.PriceList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import net.minecraft.network.chat.Component;
 
 /** What the server last told this client about its Codex. Holds no authority. */
@@ -11,6 +15,7 @@ public final class ClientCodex {
     private List<CatalogEntry> catalog = List.of();
     private Optional<ConfirmSalePayload> question = Optional.empty();
     private int revision;
+    private Optional<PriceList> prices = Optional.empty();
     private final NewItems fresh = new NewItems();
     private Optional<Component> notice = Optional.empty();
     private int noticeTicks;
@@ -43,6 +48,19 @@ public final class ClientCodex {
     /** Drops the question once it is answered. */
     public void answered() {
         question = Optional.empty();
+    }
+
+    /** The server's prices, once it has sent them. */
+    public Optional<PriceList> prices() {
+        return prices;
+    }
+
+    void setValues(ValuesPayload payload) {
+        Map<String, Long> values =
+                payload.values().stream()
+                        .collect(Collectors.toMap(ValueLine::itemId, ValueLine::value));
+        EconomySettings settings = new EconomySettings(payload.buyPercent(), payload.sellPercent());
+        prices = Optional.of(new PriceList(() -> values, () -> settings));
     }
 
     /** The items learned while the window is open. */
