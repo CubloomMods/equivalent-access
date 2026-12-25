@@ -65,7 +65,16 @@ final class CollectionPanel implements CodexPanel {
 
     private void filter() {
         seen = codex.revision();
-        shown = CatalogView.search(codex.catalog(), e -> name(e.itemId()), query);
+        shown =
+                CatalogView.order(
+                        CatalogView.search(
+                                codex.catalog(),
+                                e -> name(e.itemId()),
+                                CatalogEntry::itemId,
+                                query),
+                        e -> false,
+                        CatalogEntry::buy,
+                        e -> name(e.itemId()));
         scroll(0);
     }
 
