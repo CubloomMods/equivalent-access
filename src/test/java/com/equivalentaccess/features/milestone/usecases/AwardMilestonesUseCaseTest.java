@@ -20,28 +20,34 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+/** Tests of {@link AwardMilestonesUseCase}. */
 class AwardMilestonesUseCaseTest {
     private static final class NoFacts implements FactSource {
+        /** Test double: the number kept for the fact, if any. */
         @Override
         public java.util.OptionalDouble number(String factId) {
             return java.util.OptionalDouble.empty();
         }
 
+        /** Test double: the strings kept for the fact. */
         @Override
         public Set<String> values(String factId) {
             return Set.of();
         }
 
+        /** Test double: the statistic kept, 0 when not set. */
         @Override
         public BigInteger stat(String stat) {
             return BigInteger.TEN;
         }
 
+        /** Test double wording of a statistic. */
         @Override
         public String describeStat(String stat, long value) {
             return value + " " + stat;
         }
 
+        /** Test double wording of a statistic. */
         @Override
         public String describeStatBrief(String stat, long value) {
             return value + stat;
@@ -53,11 +59,13 @@ class AwardMilestonesUseCaseTest {
 
     private final ReachedMilestones store =
             new ReachedMilestones() {
+                /** The ids kept. */
                 @Override
                 public Set<String> ids() {
                     return reached;
                 }
 
+                /** Adds to what is kept. */
                 @Override
                 public void add(String id) {
                     reached.add(id);
@@ -65,17 +73,20 @@ class AwardMilestonesUseCaseTest {
             };
     private final MilestoneRewards given =
             new MilestoneRewards() {
+                /** Records the set taught. */
                 @Override
                 public boolean learn(String setId) {
                     rewards.add("learn " + setId);
                     return false;
                 }
 
+                /** Records the command. */
                 @Override
                 public void run(String command) {
                     rewards.add("run " + command);
                 }
 
+                /** Records the message. */
                 @Override
                 public void say(String message) {
                     rewards.add("say " + message);
@@ -102,9 +113,11 @@ class AwardMilestonesUseCaseTest {
                                 facts -> new NoFacts(), store, rewardsGiven, true, false, "p"));
     }
 
+    /** Cases for {@code execute()}. */
     @Nested
     @DisplayName("Method execute() behaves correctly")
     class Execute {
+        /** Knowledge comes before commands and the message. */
         @Test
         void executeRecordsAReachedMilestoneAndGivesItsRewardsInOrder() {
             assertEquals(List.of("a"), award(milestone("a", 10), milestone("b", 11)));
@@ -112,18 +125,22 @@ class AwardMilestonesUseCaseTest {
             assertEquals(List.of("learn k", "run c", "say m"), rewards);
         }
 
+        /** A broken reward must not repeat every few seconds. */
         @Test
         void executeKeepsAMilestoneRecordedWhenItsRewardThrows() {
             rewardsGiven =
                     new MilestoneRewards() {
+                        /** Records the set taught. */
                         @Override
                         public boolean learn(String setId) {
                             throw new IllegalStateException("boom");
                         }
 
+                        /** Records the command. */
                         @Override
                         public void run(String command) {}
 
+                        /** Records the message. */
                         @Override
                         public void say(String message) {}
                     };
@@ -133,6 +150,7 @@ class AwardMilestonesUseCaseTest {
             assertEquals(Set.of("a"), reached);
         }
 
+        /** Milestones are once per player. */
         @Test
         void executeGrantsNothingTwice() {
             reached.add("a");

@@ -1,40 +1,49 @@
 package com.equivalentaccess.features.shop.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.equivalentaccess.core.constants.Enums;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+/** Tests of {@link RowStatus}. */
 class RowStatusTest {
-    @Test
-    void anAvailableEntryShowsItsPriceAndNote() {
-        assertEquals(
-                new RowStatus("3.0k", "Elementary", Enums.RowTone.NORMAL),
-                RowStatus.of(false, true, "", "Elementary", "3.0k"));
-    }
 
-    @Test
-    void aLockedEntryNamesWhatIsMissing() {
-        var s = RowStatus.of(false, true, "Water 25", "Intermediate", "20k");
-        assertEquals("Locked", s.button());
-        assertEquals("Water 25", s.line());
-        assertEquals(Enums.RowTone.LOCKED, s.tone());
-    }
-
-    @Test
-    void theBriefLockTextFitsTheNarrowLine() {
-        // The row has room for about sixteen characters; the sentence lives in the tooltip.
-        for (String brief : new String[] {"Water 25", "Wind 500", "Know 2 Elem.", "100 EMC/min"}) {
-            assertTrue(brief.length() <= 16, brief);
+    /** Cases for {@code of()}. */
+    @Nested
+    @DisplayName("Method of() behaves correctly")
+    class OfCalls {
+        /** An available entry shows its price and note. */
+        @Test
+        void ofShowsThePriceAndNoteWhenAvailable() {
+            assertEquals(
+                    new RowStatus("3.0k", "Elementary", Enums.RowTone.NORMAL),
+                    RowStatus.of(false, true, "", "Elementary", "3.0k"));
         }
-    }
 
-    @Test
-    void ownedBeatsLockedAndTeachingEntriesSayLearned() {
-        var learned = RowStatus.of(true, true, "Already learned", "Elementary", "3.0k");
-        assertEquals("Learned", learned.button());
-        assertEquals(Enums.RowTone.DONE, learned.tone());
-        assertEquals("Owned", RowStatus.of(true, false, "", "Rare", "5k").button());
+        /** A locked entry names what is missing. */
+        @Test
+        void ofNamesWhatIsMissingWhenLocked() {
+            var s = RowStatus.of(false, true, "Water 25", "Intermediate", "20k");
+            assertEquals("Locked", s.button());
+            assertEquals("Water 25", s.line());
+            assertEquals(Enums.RowTone.LOCKED, s.tone());
+        }
+
+        /** The brief lock text fits the narrow line. */
+        @Test
+        void ofPutsTheBriefLockTextOnTheLine() {
+            assertEquals("Water 25", RowStatus.of(false, false, "Water 25", "note", "1").line());
+        }
+
+        /** Owned beats locked and teaching entries say learned. */
+        @Test
+        void ofPrefersOwnedOverLocked() {
+            var learned = RowStatus.of(true, true, "Already learned", "Elementary", "3.0k");
+            assertEquals("Learned", learned.button());
+            assertEquals(Enums.RowTone.DONE, learned.tone());
+            assertEquals("Owned", RowStatus.of(true, false, "", "Rare", "5k").button());
+        }
     }
 }

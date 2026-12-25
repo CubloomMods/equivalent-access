@@ -1,0 +1,45 @@
+package com.equivalentaccess.features.milestone.domain;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.equivalentaccess.features.milestone.data.MilestoneSetModel;
+import com.google.gson.JsonParser;
+import java.util.List;
+import java.util.Set;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
+/** Tests of {@link MilestoneSet}. */
+class MilestoneSetTest {
+    private static MilestoneSet set(String text) {
+        return MilestoneSetModel.fromJson(JsonParser.parseString(text).getAsJsonObject())
+                .toEntity();
+    }
+
+    /** Cases for {@code pending()}. */
+    @Nested
+    @DisplayName("Method pending() behaves correctly")
+    class PendingCalls {
+        /** Passes look only at the kind of milestone they check and skip reached ones. */
+        @Test
+        void pendingReturnsOnlyUnreachedMilestonesOfTheCheckedKinds() {
+            MilestoneSet s =
+                    set(
+                            "{\"facts\":{\"w\":\"p\"},\"milestones\":["
+                                    + "{\"id\":\"stat\",\"emc\":1},{\"id\":\"data\",\"requires\":[{\"fact\":\"w\",\"min\":1}]},{\"id\":\"done\",\"emc\":2}]}");
+            assertEquals(
+                    List.of("stat", "done"),
+                    s.pending(Set.of(), true, false).stream().map(Milestone::id).toList());
+            assertEquals(
+                    List.of("data"),
+                    s.pending(Set.of(), false, true).stream().map(Milestone::id).toList());
+            assertEquals(
+                    List.of("stat", "data"),
+                    s.pending(Set.of("done"), true, true).stream().map(Milestone::id).toList());
+            assertTrue(s.pending(Set.of("stat", "data", "done"), true, true).isEmpty());
+            assertTrue(s.pending(Set.of(), false, false).isEmpty());
+        }
+    }
+}

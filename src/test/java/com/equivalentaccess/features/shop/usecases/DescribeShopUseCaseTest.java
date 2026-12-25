@@ -21,6 +21,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+/** Tests of {@link DescribeShopUseCase}. */
 class DescribeShopUseCaseTest {
     private static ShopEntry entry(
             String id,
@@ -49,26 +50,31 @@ class DescribeShopUseCaseTest {
     }
 
     private static final class NoFacts implements FactSource {
+        /** Test double: the number kept for the fact, if any. */
         @Override
         public java.util.OptionalDouble number(String factId) {
             return java.util.OptionalDouble.empty();
         }
 
+        /** Test double: the strings kept for the fact. */
         @Override
         public Set<String> values(String factId) {
             return Set.of();
         }
 
+        /** Test double: the statistic kept, 0 when not set. */
         @Override
         public BigInteger stat(String stat) {
             return BigInteger.TEN;
         }
 
+        /** Test double wording of a statistic. */
         @Override
         public String describeStat(String stat, long value) {
             return value + " " + stat;
         }
 
+        /** Test double wording of a statistic. */
         @Override
         public String describeStatBrief(String stat, long value) {
             return value + stat;
@@ -77,21 +83,25 @@ class DescribeShopUseCaseTest {
 
     private final PurchaseRecords boughtOnce =
             new PurchaseRecords() {
+                /** The count kept. */
                 @Override
                 public int bought(String shopId, String entryId) {
                     return 1;
                 }
 
+                /** Counts a purchase. */
                 @Override
                 public void record(String shopId, String entryId) {}
             };
     private final Goods onlyKnown =
             new Goods() {
+                /** As the test sets it. */
                 @Override
                 public boolean exists(ShopEntry entry) {
                     return !entry.id().equals("broken");
                 }
 
+                /** Records what was given. */
                 @Override
                 public void give(ShopEntry entry) {}
             };
@@ -101,9 +111,11 @@ class DescribeShopUseCaseTest {
                 .execute(new DescribeShopParams(shopId, s -> new NoFacts(), boughtOnce, onlyKnown));
     }
 
+    /** Cases for {@code execute()}. */
     @Nested
     @DisplayName("Method execute() behaves correctly")
     class Execute {
+        /** The screen shows exactly what the server worked out. */
         @Test
         void executeDescribesPriceLockAndOwnership() {
             ShopEntry entry =
@@ -118,6 +130,7 @@ class DescribeShopUseCaseTest {
             assertTrue(row.owned());
         }
 
+        /** A broken entry must not break the tab. */
         @Test
         void executeLeavesOutEntriesWhoseStackDoesNotExist() {
             ShopEntry broken = entry("broken", 1, 0, List.of(), List.of(), List.of());
@@ -125,6 +138,7 @@ class DescribeShopUseCaseTest {
             assertTrue(describe("s", broken).orElseThrow().rows().isEmpty());
         }
 
+        /** A mistyped shop id is not an empty shop. */
         @Test
         void executeReturnsNothingForAnUnknownShop() {
             assertEquals(Optional.empty(), describe("other"));

@@ -28,11 +28,13 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+/** Tests of {@link BuyShopEntryUseCase}. */
 class BuyShopEntryUseCaseTest {
     private long balance = 1_000;
 
     private final Wallet wallet =
             new Wallet() {
+                /** Takes from the balance when it is enough. */
                 @Override
                 public boolean tryCharge(long emc) {
                     if (balance < emc) return false;
@@ -40,6 +42,7 @@ class BuyShopEntryUseCaseTest {
                     return true;
                 }
 
+                /** Adds to what is kept. */
                 @Override
                 public boolean add(long emc) {
                     balance += emc;
@@ -55,11 +58,13 @@ class BuyShopEntryUseCaseTest {
 
     private final PurchaseRecords records =
             new PurchaseRecords() {
+                /** The count kept. */
                 @Override
                 public int bought(String shopId, String entryId) {
                     return counts.getOrDefault(entryId, 0);
                 }
 
+                /** Counts a purchase. */
                 @Override
                 public void record(String shopId, String entryId) {
                     counts.merge(entryId, 1, Integer::sum);
@@ -67,11 +72,13 @@ class BuyShopEntryUseCaseTest {
             };
     private final Goods goods =
             new Goods() {
+                /** As the test sets it. */
                 @Override
                 public boolean exists(ShopEntry entry) {
                     return exists;
                 }
 
+                /** Records what was given. */
                 @Override
                 public void give(ShopEntry entry) {
                     given.add(entry.id());
@@ -110,26 +117,31 @@ class BuyShopEntryUseCaseTest {
     }
 
     private static final class NoFacts implements FactSource {
+        /** Test double: the number kept for the fact, if any. */
         @Override
         public java.util.OptionalDouble number(String factId) {
             return java.util.OptionalDouble.empty();
         }
 
+        /** Test double: the strings kept for the fact. */
         @Override
         public Set<String> values(String factId) {
             return Set.of();
         }
 
+        /** Test double: the statistic kept, 0 when not set. */
         @Override
         public BigInteger stat(String stat) {
             return BigInteger.TEN;
         }
 
+        /** Test double wording of a statistic. */
         @Override
         public String describeStat(String stat, long value) {
             return value + " " + stat;
         }
 
+        /** Test double wording of a statistic. */
         @Override
         public String describeStatBrief(String stat, long value) {
             return value + stat;
@@ -163,9 +175,11 @@ class BuyShopEntryUseCaseTest {
         return entry("e", 300, 1, List.of(commands), List.of(), List.of());
     }
 
+    /** Cases for {@code execute()}. */
     @Nested
     @DisplayName("Method execute() behaves correctly")
     class Execute {
+        /** The ordinary purchase. */
         @Test
         void executeChargesAndGivesAnItemEntry() {
             assertEquals(Optional.empty(), buy(item(300, 0)));
@@ -174,6 +188,7 @@ class BuyShopEntryUseCaseTest {
             assertTrue(counts.isEmpty());
         }
 
+        /** The stack of a command entry is only its icon. */
         @Test
         void executeRunsCommandsInOrderWithoutGivingAnItem() {
             assertEquals(Optional.empty(), buy(commands("first", "second")));
@@ -182,6 +197,7 @@ class BuyShopEntryUseCaseTest {
             assertEquals(1, counts.get("e"));
         }
 
+        /** A client can ask for an entry the pack removed. */
         @Test
         void executeReportsAnUnknownEntry() {
             BuyShopEntryResult result = new BuyShopEntryUseCase(shops()).execute(params("nothing"));
@@ -190,6 +206,7 @@ class BuyShopEntryUseCaseTest {
             assertEquals(Enums.FailureReason.NOT_FOUND, result.failure().orElseThrow().reason());
         }
 
+        /** A broken pack entry must cost nothing. */
         @Test
         void executeDoesNotChargeForAStackTheGameDoesNotKnow() {
             exists = false;
@@ -198,6 +215,7 @@ class BuyShopEntryUseCaseTest {
             assertEquals(1_000, balance);
         }
 
+        /** The requirement is the most useful reason to report. */
         @Test
         void executeRefusesALockedEntryBeforeTheLimitAndThePrice() {
             counts.put("e", 1);
@@ -208,6 +226,7 @@ class BuyShopEntryUseCaseTest {
             assertEquals(Optional.of(Enums.FailureReason.LOCKED), buy(locked));
         }
 
+        /** A bought entry is not reported as too expensive. */
         @Test
         void executeRefusesAnEntryAtItsLimitBeforeThePrice() {
             counts.put("e", 1);
@@ -216,6 +235,7 @@ class BuyShopEntryUseCaseTest {
             assertEquals(Optional.of(Enums.FailureReason.LIMIT_REACHED), buy(item(5, 1)));
         }
 
+        /** Nothing is taken and nothing is given. */
         @Test
         void executeLeavesAPlayerWhoCannotAffordItUncharged() {
             assertEquals(Optional.of(Enums.FailureReason.CANNOT_AFFORD), buy(item(1_001, 0)));
@@ -223,6 +243,7 @@ class BuyShopEntryUseCaseTest {
             assertTrue(given.isEmpty());
         }
 
+        /** Nobody pays for something they did not get. */
         @Test
         void executeRefundsAFailedCommandAndStopsTheRest() {
             failOn = "second";
@@ -235,6 +256,7 @@ class BuyShopEntryUseCaseTest {
             assertTrue(counts.isEmpty());
         }
 
+        /** Some commands report success and change nothing. */
         @Test
         void executeRefundsCommandsThatDidNotTakeEffect() {
             ShopEntry unverified =
@@ -251,6 +273,7 @@ class BuyShopEntryUseCaseTest {
             assertTrue(counts.isEmpty());
         }
 
+        /** A price of 0 needs no EMC. */
         @Test
         void executeGivesAFreeEntryWithNoBalance() {
             balance = 0;

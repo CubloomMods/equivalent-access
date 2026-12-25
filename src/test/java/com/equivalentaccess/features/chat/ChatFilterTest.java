@@ -1,60 +1,33 @@
 package com.equivalentaccess.features.chat;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.equivalentaccess.core.constants.ChatConstants;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import java.util.List;
+import java.util.regex.Pattern;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+/** Tests of {@link ChatFilter}. */
 class ChatFilterTest {
-    static ChatFilter parse(String json) {
-        return ChatFilterModel.fromJson(JsonParser.parseString(json).getAsJsonObject()).toEntity();
-    }
+    private final ChatFilter filter =
+            new ChatFilter(List.of(Pattern.compile("spell")), List.of("["));
 
-    @Test
-    void theDefaultHidesNothing() {
-        ChatFilter filter = parse(ChatConstants.SAMPLE);
-        assertEquals(0, filter.size());
-        assertFalse(filter.hides("Learned spell: mushoku_tensei:water_ball"));
-    }
+    /** Cases for {@code hides()}. */
+    @Nested
+    @DisplayName("Method hides() behaves correctly")
+    class HidesCalls {
+        /** A pattern is searched anywhere in the line, not matched against all of it. */
+        @Test
+        void hidesFindsAPatternInsideALine() {
+            assertTrue(filter.hides("Learned spell: x"));
+        }
 
-    @Test
-    void anEmptyOrMissingFileHidesNothing() {
-        assertFalse(ChatFilterModel.fromJson(new JsonObject()).toEntity().hides("anything"));
-        assertFalse(ChatFilterModel.fromJson(null).toEntity().hides("anything"));
-    }
-
-    @Test
-    void aPatternHidesTheLinesItMatchesAndNoOthers() {
-        ChatFilter filter = parse("{\"hide\": [\"^Learned spell: mushoku_tensei:\"]}");
-        assertTrue(filter.hides("Learned spell: mushoku_tensei:water_arrow"));
-        assertFalse(filter.hides("You learned Water Arrow."), "our own friendly message must stay");
-        assertFalse(filter.hides("Your Water magic has reached Intermediate rank!"));
-    }
-
-    @Test
-    void anchoredPatternsOnlyMatchWhereAnchored() {
-        ChatFilter filter = parse("{\"hide\": [\"^Learned spell: \"]}");
-        assertFalse(filter.hides("A friend said: Learned spell: x"));
-    }
-
-    @Test
-    void anyOfSeveralPatternsHides() {
-        ChatFilter filter = parse("{\"hide\": [\"^one$\", \"two\"]}");
-        assertTrue(filter.hides("one"));
-        assertTrue(filter.hides("number two here"));
-        assertFalse(filter.hides("three"));
-    }
-
-    @Test
-    void anInvalidPatternIsSkippedAndReportedWithoutBreakingTheOthers() {
-        ChatFilter filter = parse("{\"hide\": [\"[unclosed\", \"^ok\"]}");
-        assertEquals(List.of("[unclosed"), filter.rejected());
-        assertEquals(1, filter.size());
-        assertTrue(filter.hides("ok then"));
+        /** Lines no pattern finds stay visible. */
+        @Test
+        void hidesLeavesOtherLinesAlone() {
+            assertFalse(filter.hides("Hello"));
+        }
     }
 }

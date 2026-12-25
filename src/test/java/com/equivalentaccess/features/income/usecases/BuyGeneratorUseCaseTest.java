@@ -16,11 +16,13 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+/** Tests of {@link BuyGeneratorUseCase}. */
 class BuyGeneratorUseCaseTest {
     private long balance = 1_000;
 
     private final Wallet wallet =
             new Wallet() {
+                /** Takes from the balance when it is enough. */
                 @Override
                 public boolean tryCharge(long emc) {
                     if (balance < emc) return false;
@@ -28,6 +30,7 @@ class BuyGeneratorUseCaseTest {
                     return true;
                 }
 
+                /** Adds to what is kept. */
                 @Override
                 public boolean add(long emc) {
                     balance += emc;
@@ -40,36 +43,43 @@ class BuyGeneratorUseCaseTest {
         private long earned;
         private long carry;
 
+        /** Test double: the count kept in memory. */
         @Override
         public int owned(String generatorId) {
             return owned.getOrDefault(generatorId, 0);
         }
 
+        /** Test double: the sum of the counts. */
         @Override
         public int totalOwned() {
             return owned.values().stream().mapToInt(Integer::intValue).sum();
         }
 
+        /** Test double: counts one more. */
         @Override
         public void add(String generatorId) {
             owned.merge(generatorId, 1, Integer::sum);
         }
 
+        /** Test double: the total kept in memory. */
         @Override
         public long earned() {
             return earned;
         }
 
+        /** Test double: adds to the total. */
         @Override
         public void addEarned(long emc) {
             earned += emc;
         }
 
+        /** Test double: the fraction kept in memory. */
         @Override
         public long carry() {
             return carry;
         }
 
+        /** Test double: keeps the fraction. */
         @Override
         public void setCarry(long emcTicks) {
             carry = emcTicks;
@@ -86,9 +96,11 @@ class BuyGeneratorUseCaseTest {
                 .map(Failure::reason);
     }
 
+    /** Cases for {@code execute()}. */
     @Nested
     @DisplayName("Method execute() behaves correctly")
     class Execute {
+        /** Each owned generator raises the next price. */
         @Test
         void executeChargesTheGrownPriceAndAddsTheGenerator() {
             estate.add("g");
@@ -98,6 +110,7 @@ class BuyGeneratorUseCaseTest {
             assertEquals(2, estate.owned("g"));
         }
 
+        /** No generator without payment. */
         @Test
         void executeChangesNothingWhenThePlayerCannotAffordIt() {
             balance = 99;
@@ -106,6 +119,7 @@ class BuyGeneratorUseCaseTest {
             assertEquals(0, estate.owned("g"));
         }
 
+        /** A client can ask for a generator the pack removed. */
         @Test
         void executeReportsAnUnknownGenerator() {
             assertEquals(Optional.of(Enums.FailureReason.NOT_FOUND), buy("x"));

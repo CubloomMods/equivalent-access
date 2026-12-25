@@ -27,11 +27,13 @@ public final class ProjectE {
     /** A wallet over the player's account. */
     public Wallet wallet(ServerPlayer player) {
         return new Wallet() {
+            /** Removes the EMC only when the account holds it. */
             @Override
             public boolean tryCharge(long emc) {
                 return removeEmc(player, emc);
             }
 
+            /** Adds EMC and syncs it to the client. */
             @Override
             public boolean add(long emc) {
                 return addEmc(player, emc);

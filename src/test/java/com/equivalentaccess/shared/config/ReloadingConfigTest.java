@@ -8,6 +8,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+/** Tests of {@link ReloadingConfig}. */
 class ReloadingConfigTest {
     private static final class FakeSource implements ConfigSource<String> {
         private long stamp = 1;
@@ -15,17 +16,20 @@ class ReloadingConfigTest {
         private boolean broken;
         private int looks;
 
+        /** Test double name. */
         @Override
         public String name() {
             return "fake";
         }
 
+        /** Test double: counts each look. */
         @Override
         public OptionalLong stamp() {
             looks++;
             return stamp < 0 ? OptionalLong.empty() : OptionalLong.of(stamp);
         }
 
+        /** Test double: the content, or a failure when broken. */
         @Override
         public String read() throws ConfigException {
             if (broken) throw new ConfigException("broken", new IllegalStateException());
@@ -39,14 +43,17 @@ class ReloadingConfigTest {
             new ReloadingConfig<>(
                     source, s -> s.toUpperCase(java.util.Locale.ROOT), "", clock::get);
 
+    /** Cases for {@code get()}. */
     @Nested
     @DisplayName("Method get() behaves correctly")
     class Get {
+        /** Callers see the mapped value, never the model. */
         @Test
         void getReturnsTheMappedContent() {
             assertEquals("FIRST", config.get());
         }
 
+        /** The disk is not touched on every tick. */
         @Test
         void getDoesNotLookAgainWithinASecond() {
             config.get();
@@ -58,6 +65,7 @@ class ReloadingConfigTest {
             assertEquals(1, source.looks);
         }
 
+        /** Pack makers rely on reloading without a restart. */
         @Test
         void getReadsAChangedSourceAfterASecond() {
             config.get();
@@ -68,6 +76,7 @@ class ReloadingConfigTest {
             assertEquals("SECOND", config.get());
         }
 
+        /** A half-saved file must not empty the pack. */
         @Test
         void getKeepsThePreviousValueWhenTheSourceBreaks() {
             config.get();
@@ -78,6 +87,7 @@ class ReloadingConfigTest {
             assertEquals("FIRST", config.get());
         }
 
+        /** Parsing again would be wasted work. */
         @Test
         void getDoesNotReadAgainWhenTheStampIsUnchanged() {
             config.get();
@@ -87,6 +97,7 @@ class ReloadingConfigTest {
             assertEquals("FIRST", config.get());
         }
 
+        /** A failed read must not be remembered as read. */
         @Test
         void getReadsAgainAfterABrokenReadIsRepaired() {
             source.broken = true;
@@ -97,6 +108,7 @@ class ReloadingConfigTest {
             assertEquals("FIRST", config.get());
         }
 
+        /** Features work before any file exists. */
         @Test
         void getReturnsTheInitialValueWhenThereIsNothingToRead() {
             source.stamp = -1;

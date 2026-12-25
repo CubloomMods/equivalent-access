@@ -15,6 +15,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+/** Tests of {@link SummonCreatureUseCase}. */
 class SummonCreatureUseCaseTest {
     private boolean known = true;
     private boolean peaceful;
@@ -23,16 +24,19 @@ class SummonCreatureUseCaseTest {
 
     private final SummonWorld world =
             new SummonWorld() {
+                /** As the test sets it. */
                 @Override
                 public boolean knows(String entityId) {
                     return known;
                 }
 
+                /** As the test sets it. */
                 @Override
                 public boolean tooPeacefulFor(String entityId) {
                     return peaceful;
                 }
 
+                /** Records the creature when the test lets it appear. */
                 @Override
                 public boolean spawn(String entityId) {
                     if (spawns) spawned.add(entityId);
@@ -46,20 +50,24 @@ class SummonCreatureUseCaseTest {
                 .map(Failure::reason);
     }
 
+    /** Cases for {@code execute()}. */
     @Nested
     @DisplayName("Method execute() behaves correctly")
     class Execute {
+        /** The allowed path reaches the world. */
         @Test
         void executeSpawnsAListedCreature() {
             assertEquals(Optional.empty(), summon("m:a"));
             assertEquals(List.of("m:a"), spawned);
         }
 
+        /** The whitelist is what stops any id being summoned. */
         @Test
         void executeRefusesAnUnlistedCreature() {
             assertEquals(Optional.of(Enums.FailureReason.NOT_ALLOWED), summon("m:b"));
         }
 
+        /** A listed id can belong to a mod that is not installed. */
         @Test
         void executeReportsACreatureTheGameDoesNotHave() {
             known = false;
@@ -67,6 +75,7 @@ class SummonCreatureUseCaseTest {
             assertEquals(Optional.of(Enums.FailureReason.NOT_FOUND), summon("m:a"));
         }
 
+        /** It would vanish at once and waste the sigil. */
         @Test
         void executeRefusesAHostileCreatureInAPeacefulWorld() {
             peaceful = true;
@@ -75,6 +84,7 @@ class SummonCreatureUseCaseTest {
             assertTrue(spawned.isEmpty());
         }
 
+        /** The sigil must be kept when nothing appears. */
         @Test
         void executeReportsASpawnTheGameRefused() {
             spawns = false;

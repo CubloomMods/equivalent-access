@@ -12,14 +12,17 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+/** Tests of {@link GeneratorsModel}. */
 class GeneratorsModelTest {
     private static List<Generator> parse(String json) {
         return GeneratorsModel.fromJson(JsonParser.parseString(json).getAsJsonObject()).toEntity();
     }
 
+    /** Cases for {@code fromJson()}. */
     @Nested
     @DisplayName("Method fromJson() behaves correctly")
     class FromJson {
+        /** Both fields are optional for pack makers. */
         @Test
         void fromJsonFillsInTheIconAndGrowth() {
             assertEquals(
@@ -29,6 +32,7 @@ class GeneratorsModelTest {
                                     + "\"incomePerMinute\":2}]}"));
         }
 
+        /** Defaults must not override the pack. */
         @Test
         void fromJsonKeepsAnExplicitIconAndGrowth() {
             assertEquals(
@@ -39,11 +43,13 @@ class GeneratorsModelTest {
                                     + "\"costGrowth\":2}]}"));
         }
 
+        /** An empty file defines no generators. */
         @Test
         void fromJsonReadsAMissingListAsEmpty() {
             assertTrue(GeneratorsModel.fromJson(new JsonObject()).toEntity().isEmpty());
         }
 
+        /** A generator without a price would be free. */
         @Test
         void fromJsonThrowsWhenACostIsMissing() {
             assertThrows(

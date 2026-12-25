@@ -8,31 +8,37 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+/** Tests of {@link IncomeSettingsModel}. */
 class IncomeSettingsModelTest {
     private static IncomeSettings parse(String json) {
         return IncomeSettingsModel.fromJson(JsonParser.parseString(json).getAsJsonObject())
                 .toEntity();
     }
 
+    /** Cases for {@code fromJson()}. */
     @Nested
     @DisplayName("Method fromJson() behaves correctly")
     class FromJson {
+        /** Packs opt in to income. */
         @Test
         void fromJsonDefaultsToNoIncomeOnceASecond() {
             assertEquals(new IncomeSettings(0, 20), parse("{}"));
         }
 
+        /** Existing pack files keep working. */
         @Test
         void fromJsonReadsTheOldSecondsKey() {
             assertEquals(new IncomeSettings(0, 60), parse("{\"intervalSeconds\":3}"));
         }
 
+        /** The newer key wins when both are present. */
         @Test
         void fromJsonPrefersTicksOverTheOldSecondsKey() {
             assertEquals(
                     new IncomeSettings(0, 5), parse("{\"intervalTicks\":5,\"intervalSeconds\":3}"));
         }
 
+        /** An interval of 0 would divide by zero. */
         @Test
         void fromJsonClampsNegativeAndZeroValues() {
             assertEquals(

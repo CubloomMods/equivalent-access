@@ -12,16 +12,20 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Tests of {@link JsonFileSource}. */
 class JsonFileSourceTest {
+    /** A folder of its own for each test. */
     @TempDir Path folder;
 
     private JsonFileSource<String> source(Path file) {
         return new JsonFileSource<>(file, "{\"a\":\"b\"}", o -> o.get("a").getAsString());
     }
 
+    /** Cases for {@code stamp()}. */
     @Nested
     @DisplayName("Method stamp() behaves correctly")
     class Stamp {
+        /** Pack makers start from the written sample. */
         @Test
         void stampWritesTheSampleWhenTheFileIsMissing() throws ConfigException, IOException {
             Path file = folder.resolve("sub/x.json");
@@ -31,9 +35,11 @@ class JsonFileSourceTest {
         }
     }
 
+    /** Cases for {@code read()}. */
     @Nested
     @DisplayName("Method read() behaves correctly")
     class Read {
+        /** The parser gets the content of the file. */
         @Test
         void readParsesTheFile() throws ConfigException, IOException {
             Path file = Files.writeString(folder.resolve("x.json"), "{\"a\":\"c\"}");
@@ -41,6 +47,7 @@ class JsonFileSourceTest {
             assertEquals("c", source(file).read());
         }
 
+        /** A syntax error must reach the caller as a config failure. */
         @Test
         void readThrowsForBrokenJson() throws IOException {
             Path file = Files.writeString(folder.resolve("x.json"), "{");
@@ -48,6 +55,7 @@ class JsonFileSourceTest {
             assertThrows(ConfigException.class, () -> source(file).read());
         }
 
+        /** A parser error must not escape as a bare runtime exception. */
         @Test
         void readThrowsForAMissingField() throws IOException {
             Path file = Files.writeString(folder.resolve("x.json"), "{}");

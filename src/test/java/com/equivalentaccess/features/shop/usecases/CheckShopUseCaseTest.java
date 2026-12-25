@@ -15,6 +15,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+/** Tests of {@link CheckShopUseCase}. */
 class CheckShopUseCaseTest {
     private static ShopEntry entry(
             String id,
@@ -44,25 +45,30 @@ class CheckShopUseCaseTest {
 
     private final ShopInspector inspector =
             new ShopInspector() {
+                /** No stack resolves. */
                 @Override
                 public boolean stackResolves(String stackJson) {
                     return false;
                 }
 
+                /** Only "good" parses. */
                 @Override
                 public boolean commandParses(String command) {
                     return command.equals("good");
                 }
 
+                /** One invalid fact. */
                 @Override
                 public List<String> invalidFacts(Map<String, String> facts) {
                     return List.of("water");
                 }
             };
 
+    /** Cases for {@code execute()}. */
     @Nested
     @DisplayName("Method execute() behaves correctly")
     class Execute {
+        /** Pack makers need every kind of problem at once. */
         @Test
         void executeReportsStacksCommandsAndFacts() {
             ShopEntry entry = entry("e", 1, 0, List.of("good", "bad"), List.of(), List.of());
@@ -76,6 +82,7 @@ class CheckShopUseCaseTest {
             assertEquals(List.of("e", "cmd:e", "fact:water"), report.problems());
         }
 
+        /** A mistyped shop id is not an empty shop. */
         @Test
         void executeReturnsNothingForAnUnknownShop() {
             assertEquals(

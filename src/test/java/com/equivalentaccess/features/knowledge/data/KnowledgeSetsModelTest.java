@@ -10,15 +10,18 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+/** Tests of {@link KnowledgeSetsModel}. */
 class KnowledgeSetsModelTest {
     private static Map<String, List<String>> parse(String json) {
         return KnowledgeSetsModel.fromJson(JsonParser.parseString(json).getAsJsonObject())
                 .toEntity();
     }
 
+    /** Cases for {@code fromJson()}. */
     @Nested
     @DisplayName("Method fromJson() behaves correctly")
     class FromJson {
+        /** Items and tags are both kept as written. */
         @Test
         void fromJsonReadsEverySetWithItsEntries() {
             assertEquals(
@@ -26,6 +29,7 @@ class KnowledgeSetsModelTest {
                     parse("{\"a\":[\"minecraft:dirt\",\"#minecraft:logs\"]}"));
         }
 
+        /** A wrong shape must not load as an empty set. */
         @Test
         void fromJsonThrowsWhenASetIsNotAList() {
             assertThrows(RuntimeException.class, () -> parse("{\"a\":1}"));
