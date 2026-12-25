@@ -258,13 +258,13 @@ class BuyShopEntryUseCaseTest {
             assertTrue(counts.isEmpty());
         }
 
-        /** A lost refund must still end as a failed purchase that counts nothing. */
+        /** The player must not be told they were not charged when the EMC is gone. */
         @Test
-        void executeStillReportsTheFailureWhenTheRefundIsRefused() {
+        void executeReportsARefusedRefundAsItsOwnFailure() {
             failOn = "first";
             refunds = false;
 
-            assertEquals(Optional.of(Enums.FailureReason.COMMAND_FAILED), buy(commands("first")));
+            assertEquals(Optional.of(Enums.FailureReason.REFUND_FAILED), buy(commands("first")));
             assertEquals(700, balance);
             assertTrue(counts.isEmpty());
         }

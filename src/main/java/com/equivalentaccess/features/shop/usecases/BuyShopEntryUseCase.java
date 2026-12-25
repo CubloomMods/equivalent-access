@@ -56,21 +56,29 @@ public final class BuyShopEntryUseCase {
             failure = Failure.of(Enums.FailureReason.COMMAND_FAILED);
         }
         if (failure.isPresent()) {
-            refund(params.wallet(), price, shop, entry);
-        } else if (entry.limit() > 0) {
+            return refund(params.wallet(), price, shop, entry)
+                    ? failure
+                    : Failure.of(Enums.FailureReason.REFUND_FAILED);
+        }
+        if (entry.limit() > 0) {
             params.records().record(shop.id(), entry.id());
         }
         return failure;
     }
 
-    // A refund can be refused by ProjectE; the log is then the only trace of the lost EMC.
-    private static void refund(Wallet wallet, long price, Shop shop, ShopEntry entry) {
-        if (wallet.add(price)) return;
+    // ProjectE can refuse a refund, and the player is then told that the EMC did not come back.
+    private static boolean refund(Wallet wallet, long price, Shop shop, ShopEntry entry) {
+        if (wallet.add(price)) {
+            ModConstants.LOG.info(
+                    "Shop '{}' entry '{}': {} EMC refunded", shop.id(), entry.id(), price);
+            return true;
+        }
         ModConstants.LOG.error(
                 "Shop '{}' entry '{}': the refund of {} EMC was refused, the player did not get it back",
                 shop.id(),
                 entry.id(),
                 price);
+        return false;
     }
 
     private static Optional<Failure> deliver(
@@ -89,8 +97,7 @@ public final class BuyShopEntryUseCase {
         FactSource after = params.freshFacts().apply(shop);
         if (Requirements.firstUnmet(entry.verify(), after).isEmpty()) return Optional.empty();
         ModConstants.LOG.warn(
-                "Shop '{}' entry '{}': the commands ran but the player's data does not show the result,"
-                        + " the purchase was refunded",
+                "Shop '{}' entry '{}': the commands ran but the player's data does not show the result",
                 shop.id(),
                 entry.id());
         return Failure.of(Enums.FailureReason.VERIFY_FAILED);

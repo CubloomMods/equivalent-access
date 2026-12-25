@@ -11,6 +11,7 @@
 
 - An error from ProjectE, a modded creature or a command no longer breaks the whole action.
 - The server log no longer names the player who reaches a milestone.
+- A failed purchase whose refund is refused now says your EMC was not returned.
 
 ## 0.1.0 - 2026-12-22
 

@@ -23,7 +23,9 @@ public final class Enums {
         /** A command of a shop entry failed. */
         COMMAND_FAILED,
         /** The commands ran but did not do what was promised. */
-        VERIFY_FAILED
+        VERIFY_FAILED,
+        /** The purchase failed and the EMC taken for it could not be returned. */
+        REFUND_FAILED
     }
 
     /** What a shop row is telling the player. */

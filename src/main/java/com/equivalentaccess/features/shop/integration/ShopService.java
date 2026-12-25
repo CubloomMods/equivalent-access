@@ -98,6 +98,7 @@ final class ShopService {
                     case CANNOT_AFFORD -> "shop_cannot_afford";
                     case VERIFY_FAILED -> "shop_verify_failed";
                     case COMMAND_FAILED -> "shop_command_failed";
+                    case REFUND_FAILED -> "shop_refund_failed";
                     default -> "shop_broken";
                 };
         return Component.translatable("message.equivalent_access." + key);
