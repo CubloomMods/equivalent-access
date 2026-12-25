@@ -6,7 +6,7 @@ public final class LocatorConstants {
     public static final String SAMPLE =
             """
             {
-              "emcCost": 0,
+              "cost": 0,
               "searchRadiusChunks": 100
             }
             """;

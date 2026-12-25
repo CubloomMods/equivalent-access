@@ -1,0 +1,8 @@
+{
+  "coins": {
+    "sounds": [{ "name": "minecraft:entity.experience_orb.pickup", "type": "event" }]
+  },
+  "page": {
+    "sounds": [{ "name": "minecraft:item.book.page_turn", "type": "event" }]
+  }
+}

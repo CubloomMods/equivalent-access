@@ -12,8 +12,6 @@ Java 21, Minecraft 1.21.1, NeoForge; exact versions are in `gradle.properties`. 
 
 Install the commit hook once per clone with `tooling/hooks/install.py --repo PATH`, from a clone of engineering-standards.
 
-ProjectE is a `compileOnly` dependency from CurseMaven. To test in the development client, put its jar in `run/mods`.
-
 Use disposable worlds for runtime checks. Check dedicated-server loading when you change common or server code.
 
 ## Releasing

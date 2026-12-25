@@ -66,15 +66,15 @@ public final class BuyShopEntryUseCase {
         return failure;
     }
 
-    // ProjectE can refuse a refund, and the player is then told that the EMC did not come back.
+    // A wallet can refuse a refund, and the player is then told that the coins did not come back.
     private static boolean refund(Wallet wallet, long price, Shop shop, ShopEntry entry) {
         if (wallet.add(price)) {
             ModConstants.LOG.info(
-                    "Shop '{}' entry '{}': {} EMC refunded", shop.id(), entry.id(), price);
+                    "Shop '{}' entry '{}': {} coins refunded", shop.id(), entry.id(), price);
             return true;
         }
         ModConstants.LOG.error(
-                "Shop '{}' entry '{}': the refund of {} EMC was refused, the player did not get it back",
+                "Shop '{}' entry '{}': the refund of {} coins was refused, the player did not get it back",
                 shop.id(),
                 entry.id(),
                 price);

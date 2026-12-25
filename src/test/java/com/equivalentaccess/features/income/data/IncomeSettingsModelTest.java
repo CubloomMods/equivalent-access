@@ -43,7 +43,7 @@ class IncomeSettingsModelTest {
         void fromJsonClampsNegativeAndZeroValues() {
             assertEquals(
                     new IncomeSettings(0, 1),
-                    parse("{\"baseEmcPerMinute\":-4,\"intervalTicks\":0}"));
+                    parse("{\"baseCoinsPerMinute\":-4,\"intervalTicks\":0}"));
         }
     }
 }

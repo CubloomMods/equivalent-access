@@ -33,7 +33,7 @@ class MilestoneSetModelTest {
         @Test
         void fromJsonReadsTheStatisticForm() {
             Milestone m =
-                    set("{\"milestones\":[{\"id\":\"a\",\"stat\":\"income\",\"emc\":100,\"commands\":[\"say hi\"],\"message\":\"hello\",\"knowledge\":\"k\"}]}")
+                    set("{\"milestones\":[{\"id\":\"a\",\"stat\":\"income\",\"coins\":100,\"commands\":[\"say hi\"],\"message\":\"hello\",\"knowledge\":\"k\"}]}")
                             .milestones()
                             .get(0);
             assertEquals(List.of(new StatRequirement("income", 100)), m.requires());
@@ -43,11 +43,11 @@ class MilestoneSetModelTest {
             assertFalse(m.readsPlayerData());
         }
 
-        /** The statistic defaults to emc. */
+        /** The statistic defaults to coins. */
         @Test
-        void fromJsonDefaultsTheStatisticToEmc() {
-            Milestone m = set("{\"milestones\":[{\"id\":\"a\",\"emc\":5}]}").milestones().get(0);
-            assertEquals(new StatRequirement("emc", 5), m.requires().get(0));
+        void fromJsonDefaultsTheStatisticToCoins() {
+            Milestone m = set("{\"milestones\":[{\"id\":\"a\",\"coins\":5}]}").milestones().get(0);
+            assertEquals(new StatRequirement("coins", 5), m.requires().get(0));
         }
 
         /** A milestone without any condition is refused. */

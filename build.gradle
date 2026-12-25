@@ -15,10 +15,7 @@ base { archivesName = mod_id }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 repositories {
-    exclusiveContent {
-        forRepository { maven { url = 'https://cursemaven.com' } }
-        filter { includeGroup 'curse.maven' }
-    }
+    mavenCentral()
 }
 
 neoForge {
@@ -37,8 +34,6 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     testImplementation 'com.google.code.gson:gson:2.10.1'   // the version Minecraft ships; the game libraries are not on the test classpath
     testImplementation 'org.slf4j:slf4j-api:2.0.9'   // the logging API Minecraft ships
-    // ProjectE 1.21.1-PE1.1.0 (CurseForge file 6611984). Compile-only: the pack provides it at runtime.
-    compileOnly 'curse.maven:projecte-226410:6611984'
 }
 
 tasks.test { useJUnitPlatform() }

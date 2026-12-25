@@ -3,6 +3,7 @@ package com.equivalentaccess.features.income.integration;
 import com.equivalentaccess.app.FeatureSlice;
 import com.equivalentaccess.core.constants.IncomeConstants;
 import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.features.account.Accounts;
 import com.equivalentaccess.features.condition.domain.StatSource;
 import com.equivalentaccess.features.income.client.LedgerClient;
 import com.equivalentaccess.features.income.data.GeneratorsModel;
@@ -22,7 +23,6 @@ import com.equivalentaccess.shared.config.JsonFileSource;
 import com.equivalentaccess.shared.platform.CountCodec;
 import com.equivalentaccess.shared.platform.GameThread;
 import com.equivalentaccess.shared.platform.ModPaths;
-import com.equivalentaccess.shared.platform.ProjectE;
 import com.mojang.serialization.Codec;
 import java.math.BigInteger;
 import java.util.HashMap;
@@ -48,7 +48,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /**
- * The estate: a passive base income ({@code income.json}) plus virtual generators bought with EMC
+ * The estate: a passive base income ({@code income.json}) plus virtual generators bought with coins
  * ({@code generators.json}). Nothing exists in the world. Deeds give a generator for free.
  */
 public final class IncomeSlice implements FeatureSlice {
@@ -75,7 +75,7 @@ public final class IncomeSlice implements FeatureSlice {
                                     .copyOnDeath()
                                     .build());
 
-    /** EMC the estate has ever paid. */
+    /** Copper the estate has ever paid. */
     static final Supplier<AttachmentType<Long>> EARNED =
             ATTACHMENTS.register(
                     "income_earned",
@@ -85,7 +85,7 @@ public final class IncomeSlice implements FeatureSlice {
                                     .copyOnDeath()
                                     .build());
 
-    /** The fraction of an EMC not yet paid, in EMC-ticks. */
+    /** The fraction of a copper not yet paid, in copper-ticks. */
     static final Supplier<AttachmentType<Long>> CARRY =
             ATTACHMENTS.register(
                     "income_carry",
@@ -112,16 +112,16 @@ public final class IncomeSlice implements FeatureSlice {
                     () -> System.nanoTime() / 1_000_000);
     private final IncomeRate rate = new IncomeRate(generators, settings);
     private final PayIncomeUseCase pay = new PayIncomeUseCase(settings, rate);
-    private final ProjectE projectE;
+    private final Accounts accounts;
     private final LedgerService ledger;
     private final DeferredHolder<Item, GeneratorDeedItem> deed;
     private Optional<LedgerClient> client = Optional.empty();
 
-    /** Income paid and charged through ProjectE. */
-    public IncomeSlice(ProjectE projectE) {
-        this.projectE = projectE;
+    /** Income paid into and charged from {@code accounts}. */
+    public IncomeSlice(Accounts accounts) {
+        this.accounts = accounts;
         this.ledger =
-                new LedgerService(generators, rate, new BuyGeneratorUseCase(generators), projectE);
+                new LedgerService(generators, rate, new BuyGeneratorUseCase(generators), accounts);
         GrantGeneratorUseCase grant = new GrantGeneratorUseCase(generators);
         this.deed =
                 items.register(
@@ -177,8 +177,7 @@ public final class IncomeSlice implements FeatureSlice {
         int tick = server.getTickCount();
         if (!settings.get().isDue(tick)) return;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            pay.execute(
-                    new PayIncomeParams(tick, new PlayerEstate(player), projectE.wallet(player)));
+            pay.execute(new PayIncomeParams(tick, new PlayerEstate(player), accounts.of(player)));
         }
     }
 

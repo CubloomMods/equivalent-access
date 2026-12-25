@@ -2,16 +2,37 @@
 
 ## Unreleased
 
+Nothing from earlier versions is carried over: saves, ids, commands and config files changed.
+
+### Added
+
+- A Codex of our own: sell an item to learn it, then buy it back with coins.
+- `values.json` for item values and `economy.json` for the buy and sell percentages.
+- Gold, silver and copper coins with icons.
+- Favourite items, search by mod and prices on hover.
+- Locks against selling: one single item when it does not stack, otherwise every one of its kind.
+- A confirmation before selling a filled, damaged, enchanted or renamed item.
+- Coin and page-turn sounds, with a client setting.
+- A fantasy library look that a resource pack can replace.
+
+### Removed
+
+- The ProjectE dependency, its Transmutation screen in the Codex and EMC.
+
 ### Changed
 
+- Shops, generators, vouchers, compasses, scrolls and milestones use coins and our learned items.
+- `emc_voucher_*` items are now `coin_voucher_*`, with the `coins` component.
+- Config fields: `baseEmcPerMinute` is `baseCoinsPerMinute`, a milestone's `emc` is `coins`, and the locator's `emcCost` is `cost`.
+- The `emc` statistic is now `coins`.
 - Config changes are picked up within a second.
 - A wrong generator or a repeated shop entry is skipped and logged, and the rest still load.
 
 ### Fixed
 
-- An error from ProjectE, a modded creature or a command no longer breaks the whole action.
+- An error from a modded creature or a command no longer breaks the whole action.
 - The server log no longer names the player who reaches a milestone.
-- A failed purchase whose refund is refused now says your EMC was not returned.
+- A failed purchase whose refund is refused now says your payment was not returned.
 
 ## 0.1.0 - 2026-12-22
 

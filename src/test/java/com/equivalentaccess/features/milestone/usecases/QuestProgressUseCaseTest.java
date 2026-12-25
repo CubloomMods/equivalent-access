@@ -50,10 +50,10 @@ class QuestProgressUseCaseTest {
         }
     }
 
-    private static Milestone milestone(String id, long emc) {
+    private static Milestone milestone(String id, long copper) {
         return new Milestone(
                 id,
-                List.of(new StatRequirement("emc", emc)),
+                List.of(new StatRequirement("coins", copper)),
                 Optional.empty(),
                 List.of(),
                 Optional.empty(),

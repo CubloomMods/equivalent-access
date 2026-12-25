@@ -23,11 +23,11 @@ public interface CodexHost {
     /** Inner height of the window. */
     int height();
 
-    /**
-     * The player's EMC right now (kept in sync by the game, so it moves as income is paid). Clamped
-     * to a long.
-     */
-    long emc();
+    /** The copper the player holds, as the server last said. */
+    long balance();
+
+    /** The colours to draw with. */
+    CodexTheme theme();
 
     /** The font panels draw with. */
     Font font();
@@ -43,6 +43,9 @@ public interface CodexHost {
      * panels.
      */
     CodexPanel panel(String tabId);
+
+    /** True when this tab is the one on screen. */
+    boolean shows(String tabId);
 
     /** Rebuilds all widgets (call after your data changed). */
     void rebuild();

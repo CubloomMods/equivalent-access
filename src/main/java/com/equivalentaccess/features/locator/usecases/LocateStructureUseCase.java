@@ -22,7 +22,7 @@ public final class LocateStructureUseCase {
     public LocateStructureResult execute(LocateStructureParams params) {
         LocatorSettings current = settings.get();
         StructureSearch search = params.search();
-        long cost = current.emcCost();
+        long cost = current.cost();
         if (!search.knows(params.target())) {
             return failed(Enums.FailureReason.BROKEN, cost);
         }

@@ -24,7 +24,8 @@ public final class LedgerClient {
     public void handle(LedgerStatePayload state) {
         if (Minecraft.getInstance().screen instanceof CodexHost host
                 && host.panel(IncomeConstants.ESTATE_TAB) instanceof EstatePanel panel
-                && panel.update(state)) {
+                && panel.update(state)
+                && host.shows(IncomeConstants.ESTATE_TAB)) {
             host.rebuild();
         }
     }

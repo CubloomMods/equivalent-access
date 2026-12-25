@@ -1,0 +1,15 @@
+{
+  "title": "#E8C060",
+  "text": "#E8E0C8",
+  "muted": "#A89870",
+  "disabled": "#806850",
+  "balance": "#F0D890",
+  "good": "#78C878",
+  "bad": "#C87860",
+  "line": "#5A4020",
+  "selection": "#503018",
+  "highlight": "#80FFFFFF",
+  "tabText": "#E8D8B0",
+  "selectedTabText": "#382808",
+  "tooDear": "#A0CDB785"
+}

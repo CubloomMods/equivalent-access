@@ -12,24 +12,24 @@ import net.minecraft.stats.Stats;
 
 /**
  * The statistics of a player. Features offer theirs by name; "killed:&lt;entity&gt;" comes from the
- * game and any other name means the EMC held.
+ * game and any other name means the copper held.
  */
 public final class PlayerStats {
     private final Map<String, StatSource<ServerPlayer>> sources;
-    private final StatSource<ServerPlayer> emc;
+    private final StatSource<ServerPlayer> coins;
 
-    /** Serves {@code sources} by name and {@code emc} for every other statistic. */
+    /** Serves {@code sources} by name and {@code coins} for every other statistic. */
     public PlayerStats(
-            Map<String, StatSource<ServerPlayer>> sources, StatSource<ServerPlayer> emc) {
+            Map<String, StatSource<ServerPlayer>> sources, StatSource<ServerPlayer> coins) {
         this.sources = Map.copyOf(sources);
-        this.emc = emc;
+        this.coins = coins;
     }
 
     /** The value of a statistic; 0 for a creature that does not exist. */
     public BigInteger get(ServerPlayer player, String stat) {
         Optional<String> killed = KilledStat.entity(stat);
         if (killed.isPresent()) return kills(player, killed.get());
-        return sources.getOrDefault(stat, emc).of(player);
+        return sources.getOrDefault(stat, coins).of(player);
     }
 
     private static BigInteger kills(ServerPlayer player, String entityId) {

@@ -1,0 +1,365 @@
+package com.equivalentaccess.features.codex.client;
+
+import com.equivalentaccess.core.constants.CodexConstants;
+import com.equivalentaccess.features.account.ClientAccount;
+import com.equivalentaccess.features.codex.integration.ClientCodex;
+import com.equivalentaccess.features.codex.integration.CodexMenu;
+import com.equivalentaccess.features.codex.integration.CodexSlice;
+import com.equivalentaccess.features.codex.integration.ConfirmAnswerPayload;
+import com.equivalentaccess.features.codex.integration.ConfirmSalePayload;
+import com.equivalentaccess.features.codex.integration.ToggleLockPayload;
+import com.equivalentaccess.shared.codex.CodexHost;
+import com.equivalentaccess.shared.codex.CodexPanel;
+import com.equivalentaccess.shared.codex.CodexTheme;
+import com.equivalentaccess.shared.codex.CodexThemes;
+import com.equivalentaccess.shared.codex.HubTab;
+import com.equivalentaccess.shared.codex.HubTabs;
+import com.equivalentaccess.shared.codex.TabBarWidget;
+import com.equivalentaccess.shared.platform.ModIds;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Renderable;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.narration.NarratableEntry;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.network.PacketDistributor;
+import org.lwjgl.glfw.GLFW;
+
+/**
+ * The Codex window: tabs that the features add, over our own menu. The slots belong to the
+ * collection, so the other tabs hide them.
+ */
+public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implements CodexHost {
+    private final Map<String, CodexPanel> panels = new LinkedHashMap<>();
+    private final SaleQuestion question = new SaleQuestion();
+    private final HubTabs tabs;
+    private final CodexThemes themes;
+    private final ClientAccount account;
+    private final ClientCodex codex;
+    private String currentTab = CodexConstants.COLLECTION_TAB;
+    private boolean swallowRelease;
+    private final CodexSounds sounds;
+    private int heard;
+
+    CodexScreen(
+            HubTabs tabs,
+            CodexThemes themes,
+            ClientAccount account,
+            ClientCodex codex,
+            CodexSounds sounds,
+            CodexMenu menu,
+            Inventory inventory,
+            Component title) {
+        super(menu, inventory, title);
+        this.tabs = tabs;
+        this.themes = themes;
+        this.account = account;
+        this.codex = codex;
+        this.sounds = sounds;
+        this.heard = codex.sale().sales();
+        this.imageWidth = CodexConstants.WIDTH;
+        this.imageHeight = CodexConstants.HEIGHT;
+    }
+
+    @Override
+    public int left() {
+        return leftPos;
+    }
+
+    @Override
+    public int top() {
+        return topPos;
+    }
+
+    @Override
+    public int width() {
+        return CodexConstants.WIDTH;
+    }
+
+    @Override
+    public int height() {
+        return CodexConstants.HEIGHT;
+    }
+
+    @Override
+    public long balance() {
+        return account.balance();
+    }
+
+    @Override
+    public CodexTheme theme() {
+        return themes.current();
+    }
+
+    @Override
+    public Font font() {
+        return font;
+    }
+
+    @Override
+    public Minecraft minecraft() {
+        return minecraft;
+    }
+
+    @Override
+    public <T extends GuiEventListener & Renderable & NarratableEntry> T add(T widget) {
+        return addRenderableWidget(widget);
+    }
+
+    @Override
+    public CodexPanel panel(String tabId) {
+        return panels.computeIfAbsent(
+                tabId, id -> tabs.find(id).orElseThrow().factory().apply(this));
+    }
+
+    @Override
+    public boolean shows(String tabId) {
+        return currentTab.equals(tabId);
+    }
+
+    @Override
+    public void rebuild() {
+        rebuildWidgets();
+    }
+
+    /** Adds the tab bar and the widgets of the current tab. */
+    @Override
+    protected void init() {
+        super.init();
+        topPos += CodexConstants.TAB_HEIGHT / 2; // centre the window together with its tabs
+        add(
+                new TabBarWidget(
+                        tabs,
+                        themes,
+                        leftPos,
+                        topPos - CodexConstants.TAB_HEIGHT,
+                        CodexConstants.WIDTH,
+                        () -> currentTab,
+                        this::select));
+        menu.showSlots(onCollection());
+        panel(currentTab).init(this);
+    }
+
+    private boolean onCollection() {
+        return currentTab.equals(CodexConstants.COLLECTION_TAB);
+    }
+
+    private void select(HubTab tab) {
+        if (tab.id().equals(currentTab)) return;
+        currentTab = tab.id();
+        sounds.page();
+        setFocused(null);
+        rebuildWidgets();
+        panel(currentTab).onShow();
+    }
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        codex.tick();
+        if (heard != codex.sale().sales()) {
+            heard = codex.sale().sales();
+            sounds.coins();
+        }
+        panel(currentTab).tick();
+    }
+
+    /** Draws the window, then over it the panel and the question or the tooltip. */
+    @Override
+    public void render(GuiGraphics g, int mx, int my, float pt) {
+        super.render(g, mx, my, pt);
+        padlocks(g);
+        panel(currentTab).render(this, g, mx, my, pt);
+        Optional<ConfirmSalePayload> asked = codex.question(menu.containerId);
+        if (asked.isPresent()) {
+            question.render(this, g, asked.get(), mx, my);
+        } else {
+            renderTooltip(g, mx, my);
+            sellHint(g, mx, my);
+        }
+    }
+
+    private static String itemId(ItemStack stack) {
+        return BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+    }
+
+    /** Alt-click on an inventory item locks or unlocks it. */
+    private boolean toggleLockAt(double mx, double my) {
+        if (!onCollection() || !menu.getCarried().isEmpty()) return false;
+        for (Slot slot : menu.slots) {
+            if (slot.index < CodexConstants.INVENTORY_SLOTS
+                    && slot.hasItem()
+                    && isHovering(slot.x, slot.y, 16, 16, mx, my)) {
+                PacketDistributor.sendToServer(new ToggleLockPayload(menu.containerId, slot.index));
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Draws a padlock on every locked inventory stack. */
+    private void padlocks(GuiGraphics g) {
+        if (!onCollection()) return;
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 300); // above slot items, below the carried stack and tooltips
+        for (Slot slot : menu.slots) {
+            ItemStack stack = slot.getItem();
+            if (!stack.isEmpty()
+                    && (stack.has(CodexSlice.LOCKED.get()) || codex.isLocked(itemId(stack)))) {
+                g.blitSprite(ModIds.id("codex/lock"), leftPos + slot.x + 10, topPos + slot.y, 6, 8);
+            }
+        }
+        g.pose().popPose();
+    }
+
+    /** Adds what selling a hovered item would pay. */
+    @Override
+    protected List<Component> getTooltipFromContainerItem(ItemStack stack) {
+        List<Component> lines = new ArrayList<>(super.getTooltipFromContainerItem(stack));
+        codex.prices()
+                .ifPresent(prices -> lines.addAll(SaleHint.lines(prices, codex::isLocked, stack)));
+        return lines;
+    }
+
+    /** Names the sell slot when the empty cursor is over it. */
+    private void sellHint(GuiGraphics g, int mx, int my) {
+        if (hoveredSlot != null
+                && hoveredSlot.index == CodexConstants.SELL_SLOT
+                && menu.getCarried().isEmpty()) {
+            g.renderTooltip(font, Component.translatable("screen.equivalent_access.sell"), mx, my);
+        }
+    }
+
+    @Override
+    protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
+        g.blitSprite(
+                ModIds.id("codex/panel"),
+                leftPos,
+                topPos,
+                CodexConstants.WIDTH,
+                CodexConstants.HEIGHT);
+        if (!onCollection()) return;
+        g.fill(
+                leftPos + CodexConstants.GRID_X,
+                topPos + 17,
+                leftPos + CodexConstants.WIDTH - CodexConstants.GRID_X,
+                topPos + 18,
+                theme().line());
+        g.blitSprite(
+                ModIds.id("codex/search"),
+                leftPos + CodexConstants.GRID_X,
+                topPos + CodexConstants.SEARCH_Y,
+                CodexConstants.SEARCH_WIDTH,
+                CodexConstants.SEARCH_HEIGHT);
+        for (Slot slot : menu.slots) {
+            String sprite =
+                    slot.index == CodexConstants.SELL_SLOT ? "codex/sell_slot" : "codex/slot";
+            g.blitSprite(ModIds.id(sprite), leftPos + slot.x - 1, topPos + slot.y - 1, 18, 18);
+        }
+    }
+
+    /** The panels draw their own headings. */
+    @Override
+    protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {}
+
+    @Override
+    public boolean mouseClicked(double mx, double my, int button) {
+        swallowRelease = false;
+        Optional<ConfirmSalePayload> asked = codex.question(menu.containerId);
+        if (asked.isPresent()) {
+            swallowRelease = true;
+            if (button == 0) question.answerAt(mx, my).ifPresent(sell -> answer(asked.get(), sell));
+            return true;
+        }
+        // a click outside the search box hands the keyboard back to the container
+        if (getFocused() instanceof EditBox box && !box.isMouseOver(mx, my)) {
+            box.setFocused(false);
+            setFocused(null);
+        }
+        if (button == 0 && hasAltDown() && toggleLockAt(mx, my)) {
+            swallowRelease = true;
+            return true;
+        }
+        if (panel(currentTab).mouseClicked(mx, my, button)) {
+            swallowRelease = true;
+            return true;
+        }
+        boolean handled = super.mouseClicked(mx, my, button);
+        // the tabs are outside the window, where letting go would throw what the cursor holds
+        swallowRelease = handled && my < topPos;
+        return handled;
+    }
+
+    @Override
+    public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+        if (swallowRelease) {
+            panel(currentTab).mouseDragged(mx, my);
+            return true;
+        }
+        return super.mouseDragged(mx, my, button, dx, dy);
+    }
+
+    @Override
+    public boolean mouseReleased(double mx, double my, int button) {
+        panel(currentTab).mouseReleased();
+        if (swallowRelease) {
+            swallowRelease = false;
+            return true;
+        }
+        return super.mouseReleased(mx, my, button);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double scrollX, double scrollY) {
+        if (codex.question(menu.containerId).isPresent()) return true;
+        return panel(currentTab).mouseScrolled(mx, my, scrollY)
+                || super.mouseScrolled(mx, my, scrollX, scrollY);
+    }
+
+    /** The question first, then a focused search box, then the Codex key and the container. */
+    @Override
+    public boolean keyPressed(int key, int scan, int mods) {
+        Optional<ConfirmSalePayload> asked = codex.question(menu.containerId);
+        if (asked.isPresent()) {
+            if (key == GLFW.GLFW_KEY_ESCAPE) answer(asked.get(), false);
+            return true;
+        }
+        if (getFocused() instanceof EditBox box && box.isFocused()) {
+            if (key == GLFW.GLFW_KEY_ESCAPE) {
+                box.setFocused(false);
+                return true;
+            }
+            return box.keyPressed(key, scan, mods) || box.canConsumeInput();
+        }
+        if (CodexKey.KEY.matches(key, scan)) {
+            onClose();
+            return true;
+        }
+        return super.keyPressed(key, scan, mods);
+    }
+
+    private void answer(ConfirmSalePayload sale, boolean sell) {
+        codex.answered();
+        PacketDistributor.sendToServer(
+                new ConfirmAnswerPayload(menu.containerId, sale.question(), sell));
+    }
+
+    /** Forgets a question that was never answered. */
+    @Override
+    public void removed() {
+        super.removed();
+        codex.closed();
+    }
+}

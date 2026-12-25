@@ -2,7 +2,10 @@ package com.equivalentaccess;
 
 import com.equivalentaccess.app.FeatureSlice;
 import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.features.account.AccountSlice;
+import com.equivalentaccess.features.account.Accounts;
 import com.equivalentaccess.features.chat.ChatSlice;
+import com.equivalentaccess.features.codex.integration.CodexSlice;
 import com.equivalentaccess.features.condition.integration.PlayerStats;
 import com.equivalentaccess.features.income.integration.IncomeSlice;
 import com.equivalentaccess.features.knowledge.integration.KnowledgeSlice;
@@ -10,10 +13,10 @@ import com.equivalentaccess.features.locator.integration.LocatorSlice;
 import com.equivalentaccess.features.milestone.integration.MilestoneSlice;
 import com.equivalentaccess.features.shop.integration.ShopSlice;
 import com.equivalentaccess.features.summon.integration.SummonSlice;
-import com.equivalentaccess.features.transmutation.TransmutationSlice;
+import com.equivalentaccess.features.value.integration.ValueSlice;
 import com.equivalentaccess.features.voucher.VoucherSlice;
+import com.equivalentaccess.shared.codex.CodexThemes;
 import com.equivalentaccess.shared.codex.HubTabs;
-import com.equivalentaccess.shared.platform.ProjectE;
 import java.math.BigInteger;
 import java.util.List;
 import net.neoforged.bus.api.IEventBus;
@@ -38,20 +41,26 @@ public final class EquivalentAccess {
     }
 
     private static List<FeatureSlice> slices() {
-        ProjectE projectE = new ProjectE();
-        IncomeSlice income = new IncomeSlice(projectE);
-        KnowledgeSlice knowledge = new KnowledgeSlice(projectE);
+        CodexThemes themes = new CodexThemes();
+        ValueSlice values = new ValueSlice();
+        AccountSlice account = new AccountSlice();
+        Accounts accounts = account.accounts();
+        IncomeSlice income = new IncomeSlice(accounts);
+        KnowledgeSlice knowledge = new KnowledgeSlice(accounts, values.prices());
         PlayerStats stats =
-                new PlayerStats(income.statistics(), p -> projectE.emc(p).orElse(BigInteger.ZERO));
+                new PlayerStats(
+                        income.statistics(), p -> BigInteger.valueOf(accounts.of(p).balance()));
         return List.of(
-                new TransmutationSlice(),
-                new VoucherSlice(projectE),
+                values,
+                account,
+                new CodexSlice(accounts, values.prices(), account.client(), themes),
+                new VoucherSlice(accounts),
                 knowledge,
                 income,
-                new MilestoneSlice(stats, projectE, knowledge),
+                new MilestoneSlice(stats, knowledge),
                 new SummonSlice(),
-                new LocatorSlice(projectE),
-                new ShopSlice(stats, projectE),
+                new LocatorSlice(accounts),
+                new ShopSlice(stats, accounts),
                 new ChatSlice());
     }
 }

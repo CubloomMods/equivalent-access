@@ -3,14 +3,15 @@ package com.equivalentaccess.features.knowledge.integration;
 import com.equivalentaccess.app.FeatureSlice;
 import com.equivalentaccess.core.constants.KnowledgeConstants;
 import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.features.account.Accounts;
 import com.equivalentaccess.features.knowledge.data.JsonKnowledgeSetRepository;
 import com.equivalentaccess.features.knowledge.data.KnowledgeSetsModel;
 import com.equivalentaccess.features.knowledge.domain.KnowledgeSetRepository;
 import com.equivalentaccess.features.knowledge.usecases.LearnKnowledgeSetParams;
 import com.equivalentaccess.features.knowledge.usecases.LearnKnowledgeSetUseCase;
+import com.equivalentaccess.features.value.domain.PriceList;
 import com.equivalentaccess.shared.config.JsonFileSource;
 import com.equivalentaccess.shared.platform.ModPaths;
-import com.equivalentaccess.shared.platform.ProjectE;
 import com.mojang.serialization.Codec;
 import java.util.Optional;
 import net.minecraft.core.component.DataComponentType;
@@ -51,12 +52,14 @@ public final class KnowledgeSlice implements FeatureSlice, KnowledgeTeacher {
                             KnowledgeSetsModel::fromJson),
                     () -> System.nanoTime() / 1_000_000);
     private final LearnKnowledgeSetUseCase learn = new LearnKnowledgeSetUseCase(sets);
-    private final ProjectE projectE;
+    private final Accounts accounts;
+    private final PriceList prices;
     private final DeferredHolder<Item, KnowledgeScrollItem> scroll;
 
-    /** Teaches through ProjectE. */
-    public KnowledgeSlice(ProjectE projectE) {
-        this.projectE = projectE;
+    /** Teaches into {@code accounts} the items that {@code prices} values. */
+    public KnowledgeSlice(Accounts accounts, PriceList prices) {
+        this.accounts = accounts;
+        this.prices = prices;
         this.scroll =
                 items.register(
                         "knowledge_scroll",
@@ -67,14 +70,15 @@ public final class KnowledgeSlice implements FeatureSlice, KnowledgeTeacher {
                                                 .component(
                                                         SET.get(), KnowledgeConstants.DEFAULT_SET),
                                         learn,
-                                        projectE));
+                                        accounts,
+                                        prices));
     }
 
     /** Teaches a set to a player; empty when there is no such set. */
     @Override
     public Optional<Integer> learn(ServerPlayer player, String setId) {
         return learn.execute(
-                new LearnKnowledgeSetParams(setId, new PlayerLearner(projectE, player)));
+                new LearnKnowledgeSetParams(setId, new PlayerLearner(accounts, prices, player)));
     }
 
     /** Returns "knowledge". */
@@ -96,7 +100,7 @@ public final class KnowledgeSlice implements FeatureSlice, KnowledgeTeacher {
                     stack.set(SET.get(), KnowledgeConstants.DEFAULT_SET);
                     event.accept(stack);
                 });
-        KnowledgeCommand command = new KnowledgeCommand(sets, learn, projectE);
+        KnowledgeCommand command = new KnowledgeCommand(sets, learn, accounts, prices);
         NeoForge.EVENT_BUS.addListener(
                 RegisterCommandsEvent.class, e -> command.register(e.getDispatcher()));
     }

@@ -3,12 +3,13 @@ package com.equivalentaccess.features.locator.integration;
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.constants.LocatorConstants;
 import com.equivalentaccess.core.errors.Failure;
+import com.equivalentaccess.features.account.Accounts;
 import com.equivalentaccess.features.locator.domain.Bearing;
 import com.equivalentaccess.features.locator.domain.StructureSpot;
 import com.equivalentaccess.features.locator.usecases.LocateStructureParams;
 import com.equivalentaccess.features.locator.usecases.LocateStructureResult;
 import com.equivalentaccess.features.locator.usecases.LocateStructureUseCase;
-import com.equivalentaccess.shared.platform.ProjectE;
+import com.equivalentaccess.shared.platform.CoinLabels;
 import com.equivalentaccess.shared.text.Names;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -25,13 +26,13 @@ import net.minecraft.world.level.Level;
 /** Reusable. Right-click to find the nearest structure stored on the compass. */
 public final class SurveyorCompassItem extends Item {
     private final LocateStructureUseCase locate;
-    private final ProjectE projectE;
+    private final Accounts accounts;
 
     /** A compass that searches through {@code locate}. */
-    SurveyorCompassItem(Properties properties, LocateStructureUseCase locate, ProjectE projectE) {
+    SurveyorCompassItem(Properties properties, LocateStructureUseCase locate, Accounts accounts) {
         super(properties);
         this.locate = locate;
-        this.projectE = projectE;
+        this.accounts = accounts;
     }
 
     /** The structure or tag on the stack, empty when it has none. */
@@ -52,7 +53,7 @@ public final class SurveyorCompassItem extends Item {
         LocateStructureResult result =
                 locate.execute(
                         new LocateStructureParams(
-                                target, new LevelStructureSearch(sp), projectE.wallet(sp)));
+                                target, new LevelStructureSearch(sp), accounts.of(sp)));
         ChatFormatting color =
                 result.failure().isEmpty() ? ChatFormatting.AQUA : ChatFormatting.RED;
         sp.displayClientMessage(message(target, result).withStyle(color), false);
@@ -107,7 +108,9 @@ public final class SurveyorCompassItem extends Item {
             case BROKEN ->
                     Component.translatable("message.equivalent_access.locate_unknown", target);
             case CANNOT_AFFORD ->
-                    Component.translatable("message.equivalent_access.locate_cost", result.cost());
+                    Component.translatable(
+                            "message.equivalent_access.locate_cost",
+                            CoinLabels.component(result.cost()));
             default -> Component.translatable("message.equivalent_access.locate_none");
         };
     }

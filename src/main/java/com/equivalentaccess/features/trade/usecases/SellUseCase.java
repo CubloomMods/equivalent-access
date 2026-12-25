@@ -1,0 +1,47 @@
+package com.equivalentaccess.features.trade.usecases;
+
+import com.equivalentaccess.core.constants.Enums;
+import com.equivalentaccess.core.errors.Failure;
+import com.equivalentaccess.features.trade.domain.Appraiser;
+import com.equivalentaccess.features.trade.domain.SaleQuote;
+import com.equivalentaccess.features.trade.domain.TradeStack;
+import com.equivalentaccess.features.value.domain.PriceList;
+import java.util.Optional;
+
+/**
+ * Sells a stack with everything in it, and teaches what was sold. Nothing changes unless the whole
+ * of it can be sold, and the player agreed when something would be lost. The caller removes the
+ * stack only when the result has no failure.
+ */
+public final class SellUseCase {
+    private final PriceList prices;
+    private final Appraiser appraiser;
+
+    /** Pays the prices of {@code prices}. */
+    public SellUseCase(PriceList prices) {
+        this.prices = prices;
+        this.appraiser = new Appraiser(prices);
+    }
+
+    /** Pays and teaches, or says why not. */
+    public SellResult execute(SellParams params) {
+        TradeStack stack = params.stack();
+        SaleQuote quote = appraiser.appraise(stack);
+        if (!prices.hasValue(stack.itemId())) {
+            return new SellResult(quote, Failure.of(Enums.FailureReason.NOT_TRADABLE));
+        }
+        if (!quote.untradable().isEmpty()) {
+            return new SellResult(quote, Failure.of(Enums.FailureReason.CONTENT_NOT_TRADABLE));
+        }
+        if (stack.holdsALock()
+                || quote.learns().stream().anyMatch(params.account().locked()::contains)) {
+            return new SellResult(quote, Failure.of(Enums.FailureReason.ITEM_LOCKED));
+        }
+        if (stack.needsConfirmation() && !params.confirmed()) {
+            return new SellResult(quote, Failure.of(Enums.FailureReason.NOT_CONFIRMED));
+        }
+        params.account().add(quote.total());
+        params.account().learn(quote.learns());
+        return new SellResult(quote, Optional.empty());
+    }
+}

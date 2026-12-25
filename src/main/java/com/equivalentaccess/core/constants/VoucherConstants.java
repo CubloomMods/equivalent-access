@@ -5,7 +5,7 @@ import java.util.Map;
 
 /** The voucher tiers. */
 public final class VoucherConstants {
-    /** Tier name to the EMC a fresh voucher of that tier holds, lowest first. */
+    /** Tier name to the copper a fresh voucher of that tier holds, lowest first. */
     public static final List<Map.Entry<String, Long>> TIERS =
             List.of(
                     Map.entry("bronze", 100L),

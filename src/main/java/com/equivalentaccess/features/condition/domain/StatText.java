@@ -1,5 +1,6 @@
 package com.equivalentaccess.features.condition.domain;
 
+import com.equivalentaccess.shared.money.CoinText;
 import com.equivalentaccess.shared.text.Fmt;
 import java.util.Optional;
 
@@ -7,29 +8,27 @@ import java.util.Optional;
 public final class StatText {
     private StatText() {}
 
-    /** A few characters for a narrow line, such as "100 EMC/min". */
+    /** A few characters for a narrow line, such as "100 coins/min". */
     public static String brief(String stat, long value) {
         Optional<String> killed = KilledStat.entity(stat);
         if (killed.isPresent()) return KilledStat.brief(killed.get(), value);
-        String n = Fmt.full(value);
         return switch (stat) {
-            case "income" -> n + " EMC/min";
-            case "generators" -> n + " generators";
-            case "earned" -> n + " earned";
-            default -> n + " EMC";
+            case "income" -> CoinText.mark(value) + "/min";
+            case "generators" -> Fmt.full(value) + " generators";
+            case "earned" -> CoinText.mark(value) + " earned";
+            default -> CoinText.mark(value);
         };
     }
 
-    /** Wording for a sentence, such as "an income of 1,000 EMC/min". */
+    /** Wording for a sentence, such as "an income of 1,000 coins/min". */
     public static String full(String stat, long value) {
         Optional<String> killed = KilledStat.entity(stat);
         if (killed.isPresent()) return KilledStat.describe(killed.get(), value);
-        String n = Fmt.full(value);
         return switch (stat) {
-            case "income" -> "an income of " + n + " EMC/min";
-            case "generators" -> n + " generators";
-            case "earned" -> n + " EMC earned in total";
-            default -> n + " EMC in your account";
+            case "income" -> "an income of " + CoinText.mark(value) + "/min";
+            case "generators" -> Fmt.full(value) + " generators";
+            case "earned" -> CoinText.mark(value) + " earned in total";
+            default -> CoinText.mark(value) + " in your account";
         };
     }
 }

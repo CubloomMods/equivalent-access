@@ -1,0 +1,114 @@
+package com.equivalentaccess.features.codex.client;
+
+import com.equivalentaccess.core.constants.CodexConstants;
+import com.equivalentaccess.features.codex.integration.ConfirmSalePayload;
+import com.equivalentaccess.shared.codex.CodexHost;
+import com.equivalentaccess.shared.codex.Icons;
+import com.equivalentaccess.shared.platform.CoinLabels;
+import com.equivalentaccess.shared.platform.ModIds;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+
+/** The question drawn over the Codex before a sale that loses something. */
+final class SaleQuestion {
+    private static final int WIDTH = 172;
+    private static final int BUTTON_WIDTH = 68;
+    private static final int BUTTON_HEIGHT = 16;
+
+    private int left;
+    private int buttonsTop;
+
+    /** Draws the question centred in the window. */
+    void render(CodexHost host, GuiGraphics g, ConfirmSalePayload sale, int mx, int my) {
+        List<Component> lines = lines(sale);
+        int height = lines.size() * 11 + BUTTON_HEIGHT + 24;
+        left = host.left() + (host.width() - WIDTH) / 2;
+        int top = host.top() + (host.height() - height) / 2;
+        buttonsTop = top + height - BUTTON_HEIGHT - 8;
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 400);
+        g.blitSprite(ModIds.id("codex/panel"), left, top, WIDTH, height);
+        for (int i = 0; i < lines.size(); i++) {
+            g.drawCenteredString(
+                    host.font(),
+                    lines.get(i),
+                    left + WIDTH / 2,
+                    top + 9 + i * 11,
+                    i == 0 ? host.theme().title() : host.theme().text());
+        }
+        button(host, g, "screen.equivalent_access.keep", keepLeft(), mx, my);
+        button(host, g, "screen.equivalent_access.sell_it", sellLeft(), mx, my);
+        g.pose().popPose();
+    }
+
+    /** True to sell, false to keep, empty when neither button was clicked. */
+    Optional<Boolean> answerAt(double mx, double my) {
+        if (my < buttonsTop || my >= buttonsTop + BUTTON_HEIGHT) return Optional.empty();
+        if (mx >= keepLeft() && mx < keepLeft() + BUTTON_WIDTH) return Optional.of(false);
+        if (mx >= sellLeft() && mx < sellLeft() + BUTTON_WIDTH) return Optional.of(true);
+        return Optional.empty();
+    }
+
+    private int keepLeft() {
+        return left + 14;
+    }
+
+    private int sellLeft() {
+        return left + WIDTH - 14 - BUTTON_WIDTH;
+    }
+
+    private void button(CodexHost host, GuiGraphics g, String key, int x, int mx, int my) {
+        boolean hover =
+                mx >= x
+                        && mx < x + BUTTON_WIDTH
+                        && my >= buttonsTop
+                        && my < buttonsTop + BUTTON_HEIGHT;
+        g.blitSprite(
+                ModIds.id(hover ? "codex/tab_selected" : "codex/tab"),
+                x,
+                buttonsTop,
+                BUTTON_WIDTH,
+                BUTTON_HEIGHT);
+        Component label = Component.translatable(key);
+        g.drawString(
+                host.font(),
+                label,
+                x + (BUTTON_WIDTH - host.font().width(label)) / 2,
+                buttonsTop + 4,
+                hover ? host.theme().selectedTabText() : host.theme().tabText(),
+                false);
+    }
+
+    private static List<Component> lines(ConfirmSalePayload sale) {
+        List<Component> lines = new ArrayList<>();
+        lines.add(
+                Component.translatable(
+                        sale.contents().isEmpty()
+                                ? "screen.equivalent_access.confirm_altered"
+                                : "screen.equivalent_access.confirm_filled"));
+        lines.add(item(sale.itemId(), sale.count()));
+        sale.contents().stream()
+                .limit(CodexConstants.LISTED_CONTENTS)
+                .forEach(c -> lines.add(item(c.itemId(), c.count())));
+        int more = sale.contents().size() - CodexConstants.LISTED_CONTENTS;
+        if (more > 0) {
+            lines.add(Component.translatable("screen.equivalent_access.and_more", more));
+        }
+        lines.add(
+                Component.translatable(
+                        "screen.equivalent_access.you_get", CoinLabels.component(sale.total())));
+        return lines;
+    }
+
+    private static Component item(String itemId, int count) {
+        Component name =
+                Icons.of(itemId)
+                        .<Component>map(ItemStack::getHoverName)
+                        .orElse(Component.literal(itemId));
+        return Component.translatable("screen.equivalent_access.times", count, name);
+    }
+}

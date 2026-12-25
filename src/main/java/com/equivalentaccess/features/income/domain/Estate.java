@@ -11,15 +11,15 @@ public interface Estate {
     /** Adds one generator. */
     void add(String generatorId);
 
-    /** EMC the estate has ever paid. */
+    /** copper the estate has ever paid. */
     long earned();
 
-    /** Counts EMC as earned. */
-    void addEarned(long emc);
+    /** Counts copper as earned. */
+    void addEarned(long copper);
 
-    /** The fraction not yet paid, in EMC-ticks. */
+    /** The fraction not yet paid, in copper-ticks. */
     long carry();
 
     /** Keeps a new fraction. */
-    void setCarry(long emcTicks);
+    void setCarry(long copperTicks);
 }

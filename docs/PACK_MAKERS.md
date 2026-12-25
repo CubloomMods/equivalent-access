@@ -2,28 +2,45 @@
 
 Every config file, item and command a pack maker uses.
 
-Equivalent Access is a small ProjectE add-on (NeoForge 1.21.1). It depends only on NeoForge and ProjectE. Everything below is plain JSON under `config/equivalent_access/`, hot-reloaded while the game runs, and every file is created with a harmless sample if missing.
+Equivalent Access needs only NeoForge 21.1 for Minecraft 1.21.1. Everything below is plain JSON under `config/equivalent_access/`, hot-reloaded while the game runs, and every file is created with a sample if missing.
 
 ## The Codex (one key, tabs)
-Press the Codex key (default apostrophe). It opens ProjectE's Transmutation menu with our window on top:
+Press the Codex key (default apostrophe).
 
-- **Transmute**: ProjectE's slots in our layout.
+- **Collection**: every item you have learned, favourites first and then the most expensive.
+  - Click buys one onto the cursor, and shift-click buys a full stack. Items you cannot afford are greyed.
+  - Shift-click an inventory item, or put it on the sell slot, to sell it. Right-click on the sell slot sells one.
+  - Selling one item learns it.
+  - Hover any item to see its prices. The **?** beside the title explains locking.
+  - Search by name, or by mod with `@modid`.
+  - Alt-click a learned item to make it a favourite.
+  - Alt-click an inventory item to lock it against selling. An item that does not stack (tools, armour, shulker boxes) is locked on its own, and the lock travels with it; a stacking item (diamonds) locks every one of its kind. A box holding a locked item cannot be sold.
 - **Estate**: generators.
 - One tab per shop file.
 
+## Money
+The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. Prices in every file are in copper.
 
-ProjectE's rules and syncing are untouched. Opening a Transmutation Table or tablet shows ProjectE's own screen.
+## Selling rules
+- A price is the item's value times the buy or sell percentage, rounded **up** to a whole copper for each item.
+- A damaged item pays by the durability left.
+- A loaded crossbow pays for the arrows it used; the two extra arrows of multishot pay nothing.
+- A locked item, or a container holding one, is not sold. A locked shulker box keeps its lock when placed and broken.
+- A filled container pays for itself and its contents and teaches both. It cannot be sold while anything inside has no value.
+- Filled, damaged, enchanted and renamed items are sold only after a confirmation. Buying back gives a plain new item.
 
 ## Files
 | File | What it does |
 |---|---|
-| `income.json` | `baseEmcPerMinute` for everyone, `intervalTicks` between payouts (10 = twice a second; the rate is per minute, the fraction is carried so nothing is lost). Base is 0 by default. |
+| `values.json` | `{"values": {"minecraft:iron_ingot": 256}}`: copper value of each item. An item that is not listed cannot be traded. The sample lists common vanilla materials. |
+| `economy.json` | `buyPercent` (default 100, at least 1) and `sellPercent` (default 75, at least 0). Selling above buying is allowed and logged as a warning, since players can then earn by trading back and forth. |
+| `income.json` | `baseCoinsPerMinute` for everyone, `intervalTicks` between payouts (10 = twice a second; the rate is per minute, the fraction is carried so nothing is lost). Base is 0 by default. |
 | `generators.json` | The Estate: `{id, name, icon, baseCost, incomePerMinute, costGrowth}`. The next one costs `baseCost * costGrowth^owned`. |
-| `milestones.json` | `{"facts": {...}, "milestones": [...]}`. A milestone is `{id, stat, emc (threshold), requires, knowledge (set id, optional), commands, message}`: `stat` is `emc`, `income`, `generators` or `earned` (checked every 2 seconds); `requires` is a list of the same conditions shops use (see Requirements below) that may read the player's saved data through the file's `facts` (checked every 5 seconds). All conditions must hold. Runs once per player; `%player%` is replaced in commands. `task` (optional) is the code of an FTB Quests custom task that this milestone completes and whose bar shows its progress. A path that does not exist (yet) reads as missing data. |
-| `knowledge_sets.json` | Named lists of items a Knowledge Scroll or milestone teaches (`#tag` entries allowed; items without EMC are skipped). |
+| `milestones.json` | `{"facts": {...}, "milestones": [...]}`. A milestone is `{id, stat, coins (threshold), requires, knowledge (set id, optional), commands, message}`: `stat` is `coins`, `income`, `generators` or `earned` (checked every 2 seconds); `requires` is a list of the same conditions shops use (see Requirements below) that may read the player's saved data through the file's `facts` (checked every 5 seconds). All conditions must hold. Runs once per player; `%player%` is replaced in commands. `task` (optional) is the code of an FTB Quests custom task that this milestone completes and whose bar shows its progress. A path that does not exist (yet) reads as missing data. |
+| `knowledge_sets.json` | Named lists of items a Knowledge Scroll or milestone teaches (`#tag` entries allowed; items without a value are skipped). |
 | `shops/<name>.json` | A shop tab: categories and entries, see below. |
 | `chat_filters.json` | `{"hide": ["^Learned spell: "]}`: regular expressions; any system chat line that matches is hidden on the client (messages above the hotbar are never touched). Use it for noisy lines another mod prints, e.g. a raw id after a command your shop ran. Default: nothing hidden. Invalid expressions are skipped and logged. |
-| `summon.json`, `locator.json` | Whitelist of summonable entities for Summoning Sigils (`"noLoot": true` makes what a sigil summoned drop no items and no experience, so sigils can be sold for training without becoming a source of drops); EMC cost and radius of the Surveyor's Compass. |
+| `summon.json`, `locator.json` | Whitelist of summonable entities for Summoning Sigils (`"noLoot": true` makes what a sigil summoned drop no items and no experience, so sigils can be sold for training without becoming a source of drops); `cost` and `searchRadiusChunks` of the Surveyor's Compass. |
 
 ## Commands (op level 2)
 
@@ -31,7 +48,7 @@ ProjectE's rules and syncing are untouched. Opening a Transmutation Table or tab
 - `/equivalentaccess shop check <shop>` lists what does not work in a shop file.
 
 ## Items (give with `/give` or as quest rewards)
-- `equivalent_access:emc_voucher_<bronze|silver|gold|platinum|diamond>[equivalent_access:emc=5000]`
+- `equivalent_access:coin_voucher_<bronze|silver|gold|platinum|diamond>[equivalent_access:coins=5000]`
 - `equivalent_access:generator_deed[equivalent_access:generator="workshop"]`
 - `equivalent_access:knowledge_scroll[equivalent_access:set="starter"]`
 - `equivalent_access:summon_sigil[equivalent_access:summon="mod:entity"]` (whitelisted; right-click a block to summon it there, one sigil per summon, stacks to 64)
@@ -54,7 +71,7 @@ An entry with `commands` runs them as the buyer (permission level 4, `%player%` 
   "stack": {"id": "mod:tome", "count": 1},
   "commands": ["execute as %player% run mod spell give mod:water_ball"] }
 ```
-The EMC is charged first and **refunded if a command fails** (an exception or a result of 0); commands after the failing one do not run, but earlier ones have already run, so keep it to one command per entry when you can.
+The price is charged first and **refunded if a command fails** (an exception or a result of 0); commands after the failing one do not run, but earlier ones have already run, so keep it to one command per entry when you can.
 
 Many commands report success even when nothing changed, so also add a `lacks` requirement (below) to stop players from paying for what they already have.
 
@@ -70,7 +87,7 @@ A shop may declare **facts**: names for places in the player's saved data (the s
   { "known": "spells", "count": 2, "of": ["mod:a", "mod:b", "mod:c"], "label": "Elementary Water spells", "short": "Know 2 Elem." },
   { "lacks": "spells", "value": "mod:water_ball", "label": "Already learned" } ]
 ```
-- `stat`: one of Equivalent Access's own statistics (emc, income, generators, earned).
+- `stat`: one of Equivalent Access's own statistics (coins, income, generators, earned).
 - `fact` + `min`: a number at the fact's path. Missing data counts as 0.
 - `known` + `count` + `of`: at least `count` of the listed values are in a list at the fact's path (never more than the list has).
 - `fact` + `below`: a number that must stay under the bound (missing data counts as 0). Together with `min` it makes a window, e.g. "at least 10 and under 40"; `label` is the reason shown outside it.
@@ -91,6 +108,22 @@ The server computes `ceil((target - value) * perMissing)` (at least 1 while anyt
 
 Use it for commands that report success without doing anything. An entry with `verify` must have `commands`.
 
+## Changing the look
+A resource pack replaces any of these, with no change to the mod:
+
+| File under `assets/` | What it is |
+|---|---|
+| `equivalent_access/textures/gui/sprites/codex/*.png` | Window, slots, sell slot, search box, tabs, scrollbar, star, padlock and sparkle |
+| `equivalent_access/codex_theme.json` | Text and line colours, as `#RRGGBB` or `#AARRGGBB` |
+| `equivalent_access/textures/font/coins.png` | The gold, silver and copper coin icons, 8x8 each |
+| `equivalent_access/textures/item/*.png` | Item icons |
+| `equivalent_access/lang/*.json` | All wording, including how each coin is written (`coin.equivalent_access.*`) |
+| `equivalent_access/sounds.json` | The coin and page-turn sounds |
+
+Buttons and the search box are Minecraft's own, so a pack restyles them the vanilla way.
+
+Players turn the sounds off or change their volume in the mod's settings or `config/equivalent_access-client.toml`.
+
 ## Rules of thumb
-- Never give EMC to an item that a shop also sells at a lower price (burning it would be an exploit). In the reference pack, spell tomes and treatises have no EMC for exactly this reason.
-- Size prices with a simulation of an efficient player (cumulative EMC earned per hour), not by feel. A cost growth of about 1.25x per unit owned gave a calm curve in the reference pack: roughly 1.4k EMC/min after 10 hours, 16k after 50.
+- Size prices with a simulation of an efficient player (cumulative coins earned per hour), not by feel. A cost growth of about 1.25x per unit owned gave a calm curve in the reference pack.
+- Keep `sellPercent` at or below `buyPercent` unless trading for profit is the point.

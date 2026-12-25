@@ -46,8 +46,8 @@ class GrantGeneratorUseCaseTest {
 
         /** Test double: adds to the total. */
         @Override
-        public void addEarned(long emc) {
-            earned += emc;
+        public void addEarned(long copper) {
+            earned += copper;
         }
 
         /** Test double: the fraction kept in memory. */
@@ -58,8 +58,8 @@ class GrantGeneratorUseCaseTest {
 
         /** Test double: keeps the fraction. */
         @Override
-        public void setCarry(long emcTicks) {
-            carry = emcTicks;
+        public void setCarry(long copperTicks) {
+            carry = copperTicks;
         }
     }
 

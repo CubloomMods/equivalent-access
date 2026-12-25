@@ -2,6 +2,7 @@ package com.equivalentaccess.features.shop.integration;
 
 import com.equivalentaccess.app.FeatureSlice;
 import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.features.account.Accounts;
 import com.equivalentaccess.features.condition.integration.PlayerStats;
 import com.equivalentaccess.features.shop.client.ShopClient;
 import com.equivalentaccess.features.shop.data.ItemStacks;
@@ -16,7 +17,6 @@ import com.equivalentaccess.shared.config.JsonDirectorySource;
 import com.equivalentaccess.shared.platform.CountCodec;
 import com.equivalentaccess.shared.platform.GameThread;
 import com.equivalentaccess.shared.platform.ModPaths;
-import com.equivalentaccess.shared.platform.ProjectE;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -32,7 +32,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /**
  * Data-driven shops. Every file in {@code config/equivalent_access/shops/} becomes a Codex tab that
- * sells item stacks for EMC, with unlock conditions and purchase limits.
+ * sells item stacks for coins, with unlock conditions and purchase limits.
  */
 public final class ShopSlice implements FeatureSlice {
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
@@ -57,14 +57,14 @@ public final class ShopSlice implements FeatureSlice {
     private final ShopService service;
     private Optional<ShopClient> client = Optional.empty();
 
-    /** Shops whose conditions use {@code stats} and whose prices are paid through ProjectE. */
-    public ShopSlice(PlayerStats stats, ProjectE projectE) {
+    /** Shops whose conditions use {@code stats} and whose prices are paid from {@code accounts}. */
+    public ShopSlice(PlayerStats stats, Accounts accounts) {
         this.service =
                 new ShopService(
                         new DescribeShopUseCase(shops),
                         new BuyShopEntryUseCase(shops),
                         stats,
-                        projectE,
+                        accounts,
                         stacks);
     }
 

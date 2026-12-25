@@ -3,13 +3,13 @@ package com.equivalentaccess.features.locator.integration;
 import com.equivalentaccess.app.FeatureSlice;
 import com.equivalentaccess.core.constants.LocatorConstants;
 import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.features.account.Accounts;
 import com.equivalentaccess.features.locator.data.JsonLocatorSettingsRepository;
 import com.equivalentaccess.features.locator.data.LocatorSettingsModel;
 import com.equivalentaccess.features.locator.domain.LocatorSettingsRepository;
 import com.equivalentaccess.features.locator.usecases.LocateStructureUseCase;
 import com.equivalentaccess.shared.config.JsonFileSource;
 import com.equivalentaccess.shared.platform.ModPaths;
-import com.equivalentaccess.shared.platform.ProjectE;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -44,12 +44,12 @@ public final class LocatorSlice implements FeatureSlice {
                             LocatorSettingsModel::fromJson),
                     () -> System.nanoTime() / 1_000_000);
 
-    /** A compass whose searches are paid through ProjectE. */
-    public LocatorSlice(ProjectE projectE) {
+    /** A compass whose searches are paid from {@code accounts}. */
+    public LocatorSlice(Accounts accounts) {
         LocateStructureUseCase locate = new LocateStructureUseCase(settings);
         items.register(
                 "surveyor_compass",
-                () -> new SurveyorCompassItem(new Item.Properties().stacksTo(1), locate, projectE));
+                () -> new SurveyorCompassItem(new Item.Properties().stacksTo(1), locate, accounts));
     }
 
     /** Returns "locator". */

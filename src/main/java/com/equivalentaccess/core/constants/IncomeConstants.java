@@ -14,7 +14,7 @@ public final class IncomeConstants {
     public static final String INCOME_SAMPLE =
             """
             {
-              "baseEmcPerMinute": 0,
+              "baseCoinsPerMinute": 0,
               "intervalTicks": 20
             }
             """;
@@ -38,13 +38,13 @@ public final class IncomeConstants {
     public static final int ESTATE_TAB_ORDER = 10;
 
     /** Height of one generator row, in pixels. */
-    public static final int ROW_HEIGHT = 24;
+    public static final int ROW_HEIGHT = 23;
 
     /** Generator rows on one page. */
     public static final int ROWS_PER_PAGE = 6;
 
     /** Pixels from the top of the window to the first row. */
-    public static final int FIRST_ROW_Y = 50;
+    public static final int FIRST_ROW_Y = 54;
 
     private IncomeConstants() {}
 }

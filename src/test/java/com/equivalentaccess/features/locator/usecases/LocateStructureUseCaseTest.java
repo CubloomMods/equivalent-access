@@ -22,16 +22,16 @@ class LocateStructureUseCaseTest {
             new Wallet() {
                 /** Takes from the balance when it is enough. */
                 @Override
-                public boolean tryCharge(long emc) {
-                    if (balance < emc) return false;
-                    balance -= emc;
+                public boolean tryCharge(long copper) {
+                    if (balance < copper) return false;
+                    balance -= copper;
                     return true;
                 }
 
                 /** Adds to what is kept. */
                 @Override
-                public boolean add(long emc) {
-                    balance += emc;
+                public boolean add(long copper) {
+                    balance += copper;
                     return true;
                 }
             };
@@ -95,7 +95,7 @@ class LocateStructureUseCaseTest {
             assertEquals(1_000, balance);
         }
 
-        /** An empty result is not worth EMC. */
+        /** An empty result is not worth paying for. */
         @Test
         void executeDoesNotChargeWhenNothingIsInRange() {
             found = Optional.empty();

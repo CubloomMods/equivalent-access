@@ -1,0 +1,58 @@
+package com.equivalentaccess.features.codex.client;
+
+import net.minecraft.Util;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.network.chat.Component;
+
+/**
+ * A text box for dark words on parchment. The vanilla one gives its text a drop shadow, which
+ * smears dark letters, so this one draws the words and the cursor itself and leaves the editing to
+ * vanilla.
+ */
+final class SearchBox extends EditBox {
+    private static final long BLINK_MILLIS = 500;
+
+    private final Font font;
+    private final Component empty;
+    private final int color;
+    private final int emptyColor;
+
+    SearchBox(
+            Font font,
+            int x,
+            int y,
+            int width,
+            int height,
+            Component empty,
+            int color,
+            int emptyColor) {
+        super(font, x, y, width, height, empty);
+        this.font = font;
+        this.empty = empty;
+        this.color = color;
+        this.emptyColor = emptyColor;
+        setBordered(false);
+    }
+
+    /** Draws the text so that the cursor is always inside the box. */
+    @Override
+    public void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        String value = getValue();
+        if (value.isEmpty() && !isFocused()) {
+            g.drawString(font, empty, getX(), getY(), emptyColor, false);
+            return;
+        }
+        int cursor = Math.min(getCursorPosition(), value.length());
+        int room = getWidth() - font.width("_");
+        String before = font.plainSubstrByWidth(value.substring(0, cursor), room, true);
+        String after = font.plainSubstrByWidth(value.substring(cursor), room - font.width(before));
+        g.drawString(font, before, getX(), getY(), color, false);
+        int cursorX = getX() + font.width(before);
+        g.drawString(font, after, cursorX, getY(), color, false);
+        if (isFocused() && Util.getMillis() / BLINK_MILLIS % 2 == 0) {
+            g.fill(cursorX, getY() - 1, cursorX + 1, getY() + font.lineHeight, color);
+        }
+    }
+}

@@ -36,17 +36,17 @@ class BuyShopEntryUseCaseTest {
             new Wallet() {
                 /** Takes from the balance when it is enough. */
                 @Override
-                public boolean tryCharge(long emc) {
-                    if (balance < emc) return false;
-                    balance -= emc;
+                public boolean tryCharge(long copper) {
+                    if (balance < copper) return false;
+                    balance -= copper;
                     return true;
                 }
 
                 /** Adds to what is kept. */
                 @Override
-                public boolean add(long emc) {
+                public boolean add(long copper) {
                     if (!refunds) return false;
-                    balance += emc;
+                    balance += copper;
                     return true;
                 }
             };
@@ -223,7 +223,13 @@ class BuyShopEntryUseCaseTest {
             counts.put("e", 1);
             balance = 0;
             ShopEntry locked =
-                    entry("e", 5, 1, List.of(), List.of(new StatRequirement("emc", 11)), List.of());
+                    entry(
+                            "e",
+                            5,
+                            1,
+                            List.of(),
+                            List.of(new StatRequirement("coins", 11)),
+                            List.of());
 
             assertEquals(Optional.of(Enums.FailureReason.LOCKED), buy(locked));
         }
@@ -258,7 +264,7 @@ class BuyShopEntryUseCaseTest {
             assertTrue(counts.isEmpty());
         }
 
-        /** The player must not be told they were not charged when the EMC is gone. */
+        /** The player must not be told they were not charged when the coins are gone. */
         @Test
         void executeReportsARefusedRefundAsItsOwnFailure() {
             failOn = "first";
@@ -279,14 +285,14 @@ class BuyShopEntryUseCaseTest {
                             1,
                             List.of("first"),
                             List.of(),
-                            List.of(new StatRequirement("emc", 11)));
+                            List.of(new StatRequirement("coins", 11)));
 
             assertEquals(Optional.of(Enums.FailureReason.VERIFY_FAILED), buy(unverified));
             assertEquals(1_000, balance);
             assertTrue(counts.isEmpty());
         }
 
-        /** A price of 0 needs no EMC. */
+        /** A price of 0 needs no coins. */
         @Test
         void executeGivesAFreeEntryWithNoBalance() {
             balance = 0;

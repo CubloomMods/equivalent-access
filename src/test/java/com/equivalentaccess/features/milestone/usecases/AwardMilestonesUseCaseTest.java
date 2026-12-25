@@ -93,10 +93,10 @@ class AwardMilestonesUseCaseTest {
                 }
             };
 
-    private static Milestone milestone(String id, long emc) {
+    private static Milestone milestone(String id, long copper) {
         return new Milestone(
                 id,
-                List.of(new StatRequirement("emc", emc)),
+                List.of(new StatRequirement("coins", copper)),
                 Optional.of("k"),
                 List.of("c"),
                 Optional.of("m"),

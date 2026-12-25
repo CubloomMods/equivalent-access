@@ -29,7 +29,7 @@ class LocatorSettingsModelTest {
         @Test
         void fromJsonClampsTheCostAndRadius() {
             assertEquals(
-                    new LocatorSettings(0, 1), parse("{\"emcCost\":-1,\"searchRadiusChunks\":0}"));
+                    new LocatorSettings(0, 1), parse("{\"cost\":-1,\"searchRadiusChunks\":0}"));
         }
     }
 }
