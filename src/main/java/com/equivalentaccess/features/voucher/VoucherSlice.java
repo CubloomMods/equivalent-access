@@ -1,0 +1,76 @@
+package com.equivalentaccess.features.voucher;
+
+import com.equivalentaccess.EquivalentAccess;
+import com.equivalentaccess.app.FeatureSlice;
+import com.mojang.serialization.Codec;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/**
+ * Slice: EMC vouchers in five tiers (bronze, silver, gold, platinum, diamond). The tier is just a
+ * look and a name; the amount is a data component:
+ * equivalent_access:emc_voucher_gold[equivalent_access:emc=25000].
+ */
+public final class VoucherSlice implements FeatureSlice {
+    public static final String[] TIERS = {"bronze", "silver", "gold", "platinum", "diamond"};
+    private static final long[] DEFAULTS = {100L, 1_000L, 10_000L, 100_000L, 1_000_000L};
+
+    private static final DeferredRegister.DataComponents COMPONENTS =
+            DeferredRegister.createDataComponents(
+                    Registries.DATA_COMPONENT_TYPE, EquivalentAccess.MOD_ID);
+    private static final DeferredRegister.Items ITEMS =
+            DeferredRegister.createItems(EquivalentAccess.MOD_ID);
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> EMC =
+            COMPONENTS.registerComponentType(
+                    "emc",
+                    b -> b.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
+
+    public static final Map<String, DeferredHolder<Item, EmcVoucherItem>> VOUCHERS =
+            new LinkedHashMap<>();
+
+    static {
+        for (int i = 0; i < TIERS.length; i++) {
+            final String tier = TIERS[i];
+            final long amount = DEFAULTS[i];
+            VOUCHERS.put(
+                    tier,
+                    ITEMS.register(
+                            "emc_voucher_" + tier,
+                            () ->
+                                    new EmcVoucherItem(
+                                            new Item.Properties()
+                                                    .stacksTo(16)
+                                                    .component(EMC.get(), amount),
+                                            tier)));
+        }
+    }
+
+    @Override
+    public String name() {
+        return "voucher";
+    }
+
+    @Override
+    public void registerCommon(IEventBus modBus) {
+        COMPONENTS.register(modBus);
+        ITEMS.register(modBus);
+        modBus.addListener(
+                BuildCreativeModeTabContentsEvent.class,
+                event -> {
+                    if (event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)) {
+                        VOUCHERS.values().forEach(v -> event.accept(new ItemStack(v.get())));
+                    }
+                });
+    }
+}
