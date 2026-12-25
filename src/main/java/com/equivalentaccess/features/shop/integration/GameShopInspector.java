@@ -11,16 +11,18 @@ import net.minecraft.commands.CommandSourceStack;
 /** Checks shop content with the game's registries and command tree. */
 final class GameShopInspector implements ShopInspector {
     private final CommandSourceStack source;
+    private final ItemStacks stacks;
 
     /** Checks as the command source sees the game. */
-    GameShopInspector(CommandSourceStack source) {
+    GameShopInspector(CommandSourceStack source, ItemStacks stacks) {
         this.source = source;
+        this.stacks = stacks;
     }
 
     /** True when the item codec accepts the stack. */
     @Override
     public boolean stackResolves(String stackJson) {
-        return ItemStacks.resolve(source.registryAccess(), stackJson).isPresent();
+        return stacks.resolve(source.registryAccess(), stackJson).isPresent();
     }
 
     /** Parses with a stand-in player name, without running. */

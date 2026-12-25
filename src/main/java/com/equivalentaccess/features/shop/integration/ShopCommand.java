@@ -1,5 +1,6 @@
 package com.equivalentaccess.features.shop.integration;
 
+import com.equivalentaccess.features.shop.data.ItemStacks;
 import com.equivalentaccess.features.shop.domain.Shop;
 import com.equivalentaccess.features.shop.domain.ShopRepository;
 import com.equivalentaccess.features.shop.usecases.CheckShopParams;
@@ -18,11 +19,13 @@ import net.minecraft.network.chat.Component;
 final class ShopCommand {
     private final ShopRepository shops;
     private final CheckShopUseCase check;
+    private final ItemStacks stacks;
 
     /** Checks shops of {@code shops}. */
-    ShopCommand(ShopRepository shops, CheckShopUseCase check) {
+    ShopCommand(ShopRepository shops, CheckShopUseCase check, ItemStacks stacks) {
         this.shops = shops;
         this.check = check;
+        this.stacks = stacks;
     }
 
     /** Adds the shop check subcommand. */
@@ -61,7 +64,7 @@ final class ShopCommand {
 
     private int run(CommandSourceStack source, String shopId) {
         Optional<CheckShopReport> found =
-                check.execute(new CheckShopParams(shopId, new GameShopInspector(source)));
+                check.execute(new CheckShopParams(shopId, new GameShopInspector(source, stacks)));
         if (found.isEmpty()) {
             source.sendFailure(Component.literal("Unknown shop '" + shopId + "'"));
             return 0;

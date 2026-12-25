@@ -26,32 +26,37 @@ final class ShopService {
     private final BuyShopEntryUseCase buy;
     private final PlayerStats stats;
     private final ProjectE projectE;
+    private final ItemStacks stacks;
 
     /** Describes and sells through the two use cases. */
     ShopService(
             DescribeShopUseCase describe,
             BuyShopEntryUseCase buy,
             PlayerStats stats,
-            ProjectE projectE) {
+            ProjectE projectE,
+            ItemStacks stacks) {
         this.describe = describe;
         this.buy = buy;
         this.stats = stats;
         this.projectE = projectE;
+        this.stacks = stacks;
     }
 
     /** Sends the player one shop; unknown shops are ignored. */
     void sendState(ServerPlayer player, String shopId) {
+        PlayerGoods goods = new PlayerGoods(player, stacks);
         describe.execute(
                         new DescribeShopParams(
                                 shopId,
                                 shop -> facts(player, shop),
                                 new PlayerPurchases(player),
-                                new PlayerGoods(player)))
-                .ifPresent(view -> PacketDistributor.sendToPlayer(player, state(player, view)));
+                                goods))
+                .ifPresent(view -> PacketDistributor.sendToPlayer(player, state(goods, view)));
     }
 
     /** Buys, tells the player the outcome and sends the new state. */
     void buy(ServerPlayer player, String shopId, String entryId) {
+        PlayerGoods goods = new PlayerGoods(player, stacks);
         BuyShopEntryResult result =
                 buy.execute(
                         new BuyShopEntryParams(
@@ -61,10 +66,10 @@ final class ShopService {
                                 shop -> facts(player, shop),
                                 projectE.wallet(player),
                                 new PlayerPurchases(player),
-                                new PlayerGoods(player),
+                                goods,
                                 new ServerCommands(player)));
         if (result.entry().isEmpty()) return;
-        player.displayClientMessage(message(player, result, result.entry().get()), true);
+        player.displayClientMessage(message(goods, result, result.entry().get()), true);
         sendState(player, shopId);
     }
 
@@ -73,7 +78,7 @@ final class ShopService {
     }
 
     private static Component message(
-            ServerPlayer player, BuyShopEntryResult result, ShopEntry entry) {
+            PlayerGoods goods, BuyShopEntryResult result, ShopEntry entry) {
         if (result.failure().isEmpty()) {
             if (entry.runsCommands()) {
                 return Component.translatable(
@@ -81,7 +86,7 @@ final class ShopService {
                         Component.literal(entry.name().orElse("")));
             }
             Component bought =
-                    ItemStacks.resolve(player.registryAccess(), entry.stackJson())
+                    goods.stack(entry)
                             .map(ItemStack::getHoverName)
                             .orElse(Component.literal(entry.name().orElse("")));
             return Component.translatable("message.equivalent_access.shop_bought", bought);
@@ -98,7 +103,7 @@ final class ShopService {
         return Component.translatable("message.equivalent_access." + key);
     }
 
-    private static ShopStatePayload state(ServerPlayer player, ShopView view) {
+    private static ShopStatePayload state(PlayerGoods goods, ShopView view) {
         Shop shop = view.shop();
         List<ShopCategoryPayload> categories =
                 shop.categories().stream()
@@ -107,7 +112,7 @@ final class ShopService {
         List<ShopEntryPayload> rows = new ArrayList<>();
         for (ShopRow row : view.rows()) {
             ShopEntry e = row.entry();
-            ItemStacks.resolve(player.registryAccess(), e.stackJson())
+            goods.stack(e)
                     .ifPresent(stack ->
                             rows.add(
                                     new ShopEntryPayload(

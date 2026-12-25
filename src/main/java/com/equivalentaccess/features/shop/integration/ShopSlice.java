@@ -4,6 +4,7 @@ import com.equivalentaccess.app.FeatureSlice;
 import com.equivalentaccess.core.constants.ModConstants;
 import com.equivalentaccess.features.condition.integration.PlayerStats;
 import com.equivalentaccess.features.shop.client.ShopClient;
+import com.equivalentaccess.features.shop.data.ItemStacks;
 import com.equivalentaccess.features.shop.data.JsonShopRepository;
 import com.equivalentaccess.features.shop.data.ShopModel;
 import com.equivalentaccess.features.shop.domain.ShopRepository;
@@ -52,6 +53,7 @@ public final class ShopSlice implements FeatureSlice {
             new JsonShopRepository(
                     new JsonDirectorySource<>(ModPaths.config("shops"), ShopModel::fromJson),
                     () -> System.nanoTime() / 1_000_000);
+    private final ItemStacks stacks = new ItemStacks();
     private final ShopService service;
     private Optional<ShopClient> client = Optional.empty();
 
@@ -62,7 +64,8 @@ public final class ShopSlice implements FeatureSlice {
                         new DescribeShopUseCase(shops),
                         new BuyShopEntryUseCase(shops),
                         stats,
-                        projectE);
+                        projectE,
+                        stacks);
     }
 
     /** Returns "shop". */
@@ -107,7 +110,7 @@ public final class ShopSlice implements FeatureSlice {
                             (p, ctx) ->
                                     GameThread.run(ctx, () -> client.ifPresent(c -> c.handle(p))));
                 });
-        ShopCommand command = new ShopCommand(shops, new CheckShopUseCase(shops));
+        ShopCommand command = new ShopCommand(shops, new CheckShopUseCase(shops), stacks);
         NeoForge.EVENT_BUS.addListener(
                 RegisterCommandsEvent.class, e -> command.register(e.getDispatcher()));
     }

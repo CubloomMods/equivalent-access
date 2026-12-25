@@ -9,7 +9,7 @@ com/equivalentaccess/
   EquivalentAccess   builds the shared services and composes the features
   app/               FeatureSlice, the contract every feature registers through
   core/              constants, enums and failures
-  shared/            config reading, Codex tabs, EMC wallet, ProjectE adapter, number and name formatting
+  shared/            config reading, a bounded cache, Codex tabs, EMC wallet, ProjectE adapter, number and name formatting
   features/          one folder per capability
 ```
 
