@@ -32,6 +32,8 @@ final class CreaturePage {
     private static final String KEY = "screen.equivalent_access.bestiary.";
     private static final int LEFT = 14;
     private static final int RIGHT = 166;
+    private static final int NAME_CENTRE = 100;
+    private static final int NAME_WIDTH = 88;
     private static final int COLUMN = 80;
     private static final int TALLY_SHOWN = 20;
     private static final int SLOT = 20;
@@ -51,8 +53,15 @@ final class CreaturePage {
                 oy + 15,
                 theme.wax(),
                 false);
-        String name = host.font().plainSubstrByWidth(CreatureNames.of(row.id()), 80);
-        JournalText.centred(host, g, Component.literal(name), 15, theme.ink());
+        // centred between the way back and the arrows, which are of unequal widths
+        String name = host.font().plainSubstrByWidth(CreatureNames.of(row.id()), NAME_WIDTH);
+        g.drawString(
+                host.font(),
+                name,
+                ox + NAME_CENTRE - host.font().width(name) / 2,
+                oy + 15,
+                theme.ink(),
+                false);
         JournalText.right(host, g, "<  >", 15, theme.ink());
         g.fill(ox + LEFT, oy + 26, ox + RIGHT, oy + 27, theme.inkMuted());
         portrait.draw(
