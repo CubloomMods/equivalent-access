@@ -30,6 +30,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 ### Changed
 
 - Shops, generators, vouchers, compasses, scrolls and milestones use coins and our learned items.
+- The server refuses a shop or Estate purchase unless the Codex is open.
 - `emc_voucher_*` items are now `coin_voucher_*`, with the `coins` component.
 - Config fields: `baseEmcPerMinute` is `baseCoinsPerMinute`, a milestone's `emc` is `coins`, and the locator's `emcCost` is `cost`.
 - The `emc` statistic is now `coins`.

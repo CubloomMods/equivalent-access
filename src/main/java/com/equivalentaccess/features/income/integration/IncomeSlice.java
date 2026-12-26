@@ -18,6 +18,7 @@ import com.equivalentaccess.features.income.usecases.BuyGeneratorUseCase;
 import com.equivalentaccess.features.income.usecases.GrantGeneratorUseCase;
 import com.equivalentaccess.features.income.usecases.PayIncomeParams;
 import com.equivalentaccess.features.income.usecases.PayIncomeUseCase;
+import com.equivalentaccess.shared.codex.CodexSession;
 import com.equivalentaccess.shared.codex.HubTabs;
 import com.equivalentaccess.shared.config.JsonFileSource;
 import com.equivalentaccess.shared.platform.CountCodec;
@@ -200,7 +201,8 @@ public final class IncomeSlice implements FeatureSlice {
                         GameThread.run(
                                 ctx,
                                 () -> {
-                                    if (ctx.player() instanceof ServerPlayer sp) {
+                                    if (ctx.player() instanceof ServerPlayer sp
+                                            && CodexSession.isOpenFor(sp)) {
                                         ledger.buy(sp, p.generatorId());
                                     }
                                 }));

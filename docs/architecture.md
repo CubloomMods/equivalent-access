@@ -74,6 +74,7 @@ A `ReloadingConfig` looks at its source at most once a second. A file that canno
 The key sends `OpenCodexPayload`, or a player right-clicks the table or the tablet, and the server opens `CodexMenu`: the player's inventory and a sell slot.
 
 - The server opens it only by a way that `access.json` leaves on, and closes it when that way no longer holds.
+- A tab's purchase is refused unless `CodexSession` says the sender has the Codex open.
 
 - The sell slot never holds an item. A click on it, or a shift-click in the inventory, offers the stack where it is.
 - The client sends what it wants to buy, never a price. The server sends the catalog of learned items with their prices.

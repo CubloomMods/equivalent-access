@@ -1,6 +1,7 @@
 package com.equivalentaccess.features.codex.integration;
 
 import com.equivalentaccess.core.constants.CodexConstants;
+import com.equivalentaccess.shared.codex.CodexSession;
 import java.util.Optional;
 import java.util.function.Predicate;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,7 +18,7 @@ import net.minecraft.world.item.ItemStack;
  * anything: putting something there, or shift-clicking it in the inventory, offers it for sale
  * where it is.
  */
-public final class CodexMenu extends AbstractContainerMenu {
+public final class CodexMenu extends AbstractContainerMenu implements CodexSession {
     private final Optional<CodexTrading> trading;
     private final Predicate<Player> stillOpen;
     private final int kept;
