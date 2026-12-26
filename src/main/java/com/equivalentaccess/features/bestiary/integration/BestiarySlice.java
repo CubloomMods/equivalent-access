@@ -37,6 +37,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
@@ -86,6 +87,9 @@ public final class BestiarySlice implements FeatureSlice {
         NeoForge.EVENT_BUS.addListener(
                 EventPriority.LOWEST, LivingDropsEvent.class, KillCounter::onDrops);
         modBus.addListener(RegisterPayloadHandlersEvent.class, this::registerMessages);
+        BestiaryCommand command = new BestiaryCommand(repository, offers);
+        NeoForge.EVENT_BUS.addListener(
+                RegisterCommandsEvent.class, e -> command.register(e.getDispatcher()));
         NeoForge.EVENT_BUS.addListener(ServerStartedEvent.class, e -> writeReference());
         NeoForge.EVENT_BUS.addListener(ServerStoppedEvent.class, e -> offers.reload());
         NeoForge.EVENT_BUS.addListener(

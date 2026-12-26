@@ -20,6 +20,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - A page per creature with its picture, health, attack, kills and drops seen.
 - Sigils of unlocked creatures can be bought, priced from what the creature drops.
 - The warden and the elder guardian drop trophies worth 8 and 3 gold.
+- Commands to create, explain and check creature settings.
 - Kills of every creature are counted per player, summoned ones apart.
 - `bestiary.json` and one file per creature configure sigils and their drops.
 - `sells_as` in `values.json` makes an item trade as another one.

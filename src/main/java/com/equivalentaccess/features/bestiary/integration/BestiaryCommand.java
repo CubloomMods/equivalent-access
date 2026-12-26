@@ -1,0 +1,134 @@
+package com.equivalentaccess.features.bestiary.integration;
+
+import com.equivalentaccess.core.constants.Enums;
+import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.features.bestiary.domain.BestiaryRepository;
+import com.equivalentaccess.features.bestiary.domain.CreatureSettings;
+import com.equivalentaccess.features.bestiary.usecases.CheckBestiaryParams;
+import com.equivalentaccess.features.bestiary.usecases.CheckBestiaryUseCase;
+import com.equivalentaccess.shared.codex.Icons;
+import com.google.gson.Gson;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import java.io.IOException;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.function.ToIntBiFunction;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+
+/** {@code /equivalentaccess bestiary edit|info|check}, for pack makers. */
+final class BestiaryCommand {
+    private static final Gson GSON = new Gson();
+
+    private final BestiaryRepository repository;
+    private final SigilOffers offers;
+    private final CheckBestiaryUseCase check = new CheckBestiaryUseCase();
+
+    BestiaryCommand(BestiaryRepository repository, SigilOffers offers) {
+        this.repository = repository;
+        this.offers = offers;
+    }
+
+    /** Adds the subcommands, for operators. */
+    void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
+                Commands.literal("equivalentaccess")
+                        .requires(s -> s.hasPermission(2))
+                        .then(
+                                Commands.literal("bestiary")
+                                        .then(onCreature("edit", this::edit))
+                                        .then(onCreature("info", this::info))
+                                        .then(
+                                                Commands.literal("check")
+                                                        .executes(c -> check(c.getSource())))));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> onCreature(
+            String name, ToIntBiFunction<CommandSourceStack, String> run) {
+        ArgumentType<ResourceLocation> id = ResourceLocationArgument.id();
+        return Commands.literal(name)
+                .then(
+                        Commands.argument("creature", id)
+                                .suggests((c, b) ->
+                                        SharedSuggestionProvider.suggest(CreatureCatalog.ids(), b))
+                                .executes(c -> {
+                                    String creature =
+                                            ResourceLocationArgument.getId(c, "creature")
+                                                    .toString();
+                                    if (!CreatureCatalog.ids().contains(creature)) {
+                                        c.getSource()
+                                                .sendFailure(
+                                                        Component.literal(
+                                                                "No creature is called "
+                                                                        + creature));
+                                        return 0;
+                                    }
+                                    return run.applyAsInt(c.getSource(), creature);
+                                }));
+    }
+
+    private int edit(CommandSourceStack source, String creature) {
+        try {
+            String file = repository.create(creature);
+            say(source, "Edit config/equivalent_access/" + file);
+            return 1;
+        } catch (IOException ex) {
+            ModConstants.LOG.error("Could not make a file for {}", creature, ex);
+            source.sendFailure(Component.literal("Could not make the file; see the log."));
+            return 0;
+        }
+    }
+
+    private int info(CommandSourceStack source, String creature) {
+        CreatureSettings settings = offers.settings(creature);
+        Map<String, Enums.SettingSource> sources =
+                repository.rules().sources(creature, repository.override(creature));
+        long price = offers.offer(creature).price();
+        say(source, creature);
+        sources.forEach((name, from) -> {
+            String value =
+                    switch (name) {
+                        case "shown" -> Boolean.toString(settings.shown());
+                        case "sigil" -> Boolean.toString(settings.sigil());
+                        case "price" -> price > 0 ? price + " copper" : "none";
+                        case "kills" -> Integer.toString(settings.kills());
+                        case "boss" -> Boolean.toString(settings.boss());
+                        case "loot" -> settings.loot().name().toLowerCase(Locale.ROOT);
+                        case "profitPercent" -> Integer.toString(settings.profitPercent());
+                        case "keep" -> GSON.toJson(settings.keep());
+                        case "codeDrops" -> GSON.toJson(settings.codeDrops());
+                        case "trophy" -> settings.trophy().orElse("none");
+                        default -> settings.portraitScale().map(String::valueOf).orElse("fitted");
+                    };
+            String layer = from.name().toLowerCase(Locale.ROOT).replace('_', ' ');
+            say(source, "  " + name + ": " + value + " (" + layer + ")");
+        });
+        return 1;
+    }
+
+    private int check(CommandSourceStack source) {
+        List<String> problems =
+                check.execute(
+                        new CheckBestiaryParams(
+                                repository.reports(),
+                                CreatureCatalog.ids()::contains,
+                                item -> Icons.of(item).isPresent()));
+        if (problems.isEmpty()) {
+            say(source, "Bestiary: no problems found.");
+        } else {
+            problems.forEach(line -> source.sendFailure(Component.literal(line)));
+        }
+        return problems.size();
+    }
+
+    private static void say(CommandSourceStack source, String text) {
+        source.sendSuccess(() -> Component.literal(text), false);
+    }
+}

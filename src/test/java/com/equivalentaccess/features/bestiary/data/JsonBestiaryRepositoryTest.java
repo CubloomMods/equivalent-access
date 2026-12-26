@@ -49,6 +49,42 @@ class JsonBestiaryRepositoryTest {
         }
     }
 
+    /** Cases for {@code create()} and {@code reports()}. */
+    @Nested
+    @DisplayName("Method create() behaves correctly")
+    class Create {
+        /** A new file says nothing, and an edited one is left alone. */
+        @Test
+        void createWritesAnEmptyFileOnlyOnce() throws IOException {
+            assertEquals("bestiary/m/x.json", repository().create("m:x"));
+            Path file = folder.resolve("bestiary/m/x.json");
+            assertEquals("{}", Files.readString(file).strip());
+
+            Files.writeString(file, "{\"price\": 5}");
+            repository().create("m:x");
+
+            assertEquals("{\"price\": 5}", Files.readString(file));
+        }
+
+        /** Every file is looked at, the generated reference apart. */
+        @Test
+        void reportsCoversEveryFileButTheReference() throws IOException {
+            Files.writeString(folder.resolve("bestiary.json"), "{\"oops\": 1}");
+            Files.createDirectories(folder.resolve("bestiary/m"));
+            Files.writeString(folder.resolve("bestiary/reference.json"), "{}");
+            Files.writeString(folder.resolve("bestiary/m/a.json"), "{");
+            Files.writeString(folder.resolve("bestiary/m/b.json"), "{\"trophy\": \"m:t\"}");
+            Files.writeString(folder.resolve("bestiary/loose.json"), "{}");
+
+            var reports = repository().reports();
+
+            assertEquals(4, reports.size());
+            assertEquals(1, reports.get(0).problems().size());
+            assertTrue(reports.stream().anyMatch(r -> r.items().equals(java.util.List.of("m:t"))));
+            assertEquals(3, reports.stream().filter(r -> !r.problems().isEmpty()).count());
+        }
+    }
+
     /** Cases for {@code override()}. */
     @Nested
     @DisplayName("Method override() behaves correctly")

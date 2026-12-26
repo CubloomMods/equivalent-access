@@ -118,6 +118,20 @@ public final class Enums {
         RARE
     }
 
+    /** Which layer decided a creature's setting. */
+    public enum SettingSource {
+        /** The creature's own file. */
+        CREATURE,
+        /** The rules for its mod. */
+        MOD,
+        /** The shared rules. */
+        RULES,
+        /** A choice the mod ships. */
+        BUILT_IN,
+        /** Nobody said, so it follows from the game. */
+        AUTOMATIC
+    }
+
     /** A way into the Codex, each of which a pack can turn off. */
     public enum CodexWay {
         /** The placed table. */

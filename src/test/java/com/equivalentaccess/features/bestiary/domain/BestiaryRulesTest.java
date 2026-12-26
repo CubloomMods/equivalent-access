@@ -29,6 +29,26 @@ class BestiaryRulesTest {
         return BestiaryRules.DEFAULT.resolve(entityId, false, CreatureOverride.NOTHING);
     }
 
+    /** Cases for {@code sources()}. */
+    @Nested
+    @DisplayName("Method sources() behaves correctly")
+    class Sources {
+        /** Each setting names the most specific layer that said it. */
+        @Test
+        void sourcesNamesTheLayerThatDecided() {
+            BestiaryRules rules =
+                    rules("{\"profitPercent\": 5, \"mods\": {\"minecraft\": {\"price\": 9}}}");
+
+            var sources = rules.sources("minecraft:warden", own("{\"kills\": 2}"));
+
+            assertEquals(Enums.SettingSource.CREATURE, sources.get("kills"));
+            assertEquals(Enums.SettingSource.MOD, sources.get("price"));
+            assertEquals(Enums.SettingSource.RULES, sources.get("profitPercent"));
+            assertEquals(Enums.SettingSource.BUILT_IN, sources.get("trophy"));
+            assertEquals(Enums.SettingSource.AUTOMATIC, sources.get("shown"));
+        }
+    }
+
     /** Cases for {@code resolve()}. */
     @Nested
     @DisplayName("Method resolve() behaves correctly")

@@ -2,6 +2,7 @@ package com.equivalentaccess.features.bestiary.domain;
 
 import com.equivalentaccess.core.constants.BestiaryConstants;
 import com.equivalentaccess.core.constants.Enums;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -26,6 +27,9 @@ public record BestiaryRules(
         long moddedBossMinimum,
         Optional<Enums.LootMode> loot,
         Map<String, CreatureOverride> mods) {
+    private static final int DEFAULT_KILLS = BestiaryConstants.KILLS;
+    private static final int DEFAULT_BOSS_KILLS = BestiaryConstants.BOSS_KILLS;
+
     /** The rules of a pack that says nothing. */
     public static final BestiaryRules DEFAULT =
             new BestiaryRules(
@@ -70,6 +74,47 @@ public record BestiaryRules(
                 all.keep(),
                 all.codeDrops().orElse(List.of()),
                 all.trophy().filter(t -> !t.equals(BestiaryConstants.NO_TROPHY)));
+    }
+
+    /**
+     * Which layer decided each setting of a creature, by the setting's name in a file, in the order
+     * of {@link SettingNames}.
+     */
+    public Map<String, Enums.SettingSource> sources(String entityId, CreatureOverride own) {
+        int colon = entityId.indexOf(':');
+        String mod = colon < 0 ? "" : entityId.substring(0, colon);
+        List<CreatureOverride> layers =
+                List.of(
+                        own,
+                        mods.getOrDefault(mod, CreatureOverride.NOTHING),
+                        shared(),
+                        builtIn(entityId));
+        Map<String, Enums.SettingSource> sources = new LinkedHashMap<>();
+        SettingNames.ALL.forEach((name, said) -> {
+            Enums.SettingSource source = Enums.SettingSource.AUTOMATIC;
+            for (int i = layers.size() - 1; i >= 0; i--) {
+                if (said.test(layers.get(i))) source = Enums.SettingSource.values()[i];
+            }
+            sources.put(name, source);
+        });
+        return sources;
+    }
+
+    /** What the shared rules say that differs from a pack that says nothing. */
+    private CreatureOverride shared() {
+        return new CreatureOverride(
+                Optional.empty(),
+                Optional.of(false).filter(off -> !sigils),
+                Optional.empty(),
+                Optional.of(killsToUnlock)
+                        .filter(k -> k != DEFAULT_KILLS || bossKillsToUnlock != DEFAULT_BOSS_KILLS),
+                Optional.empty(),
+                loot,
+                Optional.empty(),
+                Optional.of(profitPercent).filter(p -> p != BestiaryConstants.PROFIT_PERCENT),
+                Map.of(),
+                Optional.empty(),
+                Optional.empty());
     }
 
     /** What the mod itself says about a few vanilla creatures. */

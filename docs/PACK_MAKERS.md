@@ -68,6 +68,9 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 - `/equivalentaccess value reset <item>` takes that entry out again.
 - `/equivalentaccess value remove <item>` stops the item being traded.
 - `/equivalentaccess learn <set> [players]` teaches a knowledge set.
+- `/equivalentaccess bestiary edit <creature>` creates the creature's file.
+- `/equivalentaccess bestiary info <creature>` shows its settings and where each comes from.
+- `/equivalentaccess bestiary check` lists what does not work in the Bestiary files.
 - `/equivalentaccess shop check <shop>` lists what does not work in a shop file.
 
 ## Items (give with `/give` or as quest rewards)
