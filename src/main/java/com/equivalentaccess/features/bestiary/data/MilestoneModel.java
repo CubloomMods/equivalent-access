@@ -10,9 +10,11 @@ import java.util.Set;
 
 /** A list of milestones in a config file. A wrong entry is left out and listed as a problem. */
 final class MilestoneModel {
+    /** The settings a milestone may have; others are reported. */
     private static final Set<String> KNOWN =
             Set.of("kills", "name", "discount", "coins", "commands", "sound");
 
+    /** Holds functions only: never made. */
     private MilestoneModel() {}
 
     /**
@@ -33,6 +35,11 @@ final class MilestoneModel {
                         problems.add(where + ": unknown setting '" + key + "'");
                     }
                 }
+                // the page and the notice call it by its name, and its reward is remembered by it
+                if (!entry.has("name") || entry.get("name").getAsString().isBlank()) {
+                    problems.add(where + " needs a name: " + element);
+                    continue;
+                }
                 Milestone read = entry(entry);
                 if (milestones.stream().anyMatch(other -> same(other, read))) {
                     problems.add(where + " repeats another's kills or name: " + element);
@@ -50,11 +57,12 @@ final class MilestoneModel {
         return milestones;
     }
 
+    /** Whether two milestones clash by kills or by name. */
     private static boolean same(Milestone one, Milestone other) {
-        return one.kills() == other.kills()
-                || (!one.name().isEmpty() && one.name().equals(other.name()));
+        return one.kills() == other.kills() || one.name().equals(other.name());
     }
 
+    /** Reads one milestone, throwing on a number out of range. */
     private static Milestone entry(JsonObject entry) {
         int kills = entry.get("kills").getAsBigDecimal().intValueExact();
         int discount =
@@ -69,7 +77,7 @@ final class MilestoneModel {
         }
         return new Milestone(
                 kills,
-                entry.has("name") ? entry.get("name").getAsString() : "",
+                entry.get("name").getAsString(),
                 discount,
                 coins,
                 commands,

@@ -19,54 +19,73 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+/** Tests of {@link BuyUseCase}. */
 class BuyUseCaseTest {
+    /** The buyer's copper. */
     private long balance;
+
+    /** The items the buyer learned. */
     private final Set<String> learned = new HashSet<>();
+
+    /** The buyer's pins. */
     private Set<String> favourites = new HashSet<>();
+
+    /** The buyer's locks. */
     private Set<String> locked = new HashSet<>();
+
     private final Account account =
             new Account(
                     new AccountData() {
+                        /** The test's copper. */
                         @Override
                         public long balance() {
                             return balance;
                         }
 
+                        /** Keeps the balance. */
                         @Override
                         public void setBalance(long copper) {
                             balance = copper;
                         }
 
+                        /** The test's learned items. */
                         @Override
                         public Set<String> learned() {
                             return learned;
                         }
 
+                        /** Adds learned items. */
                         @Override
                         public void addLearned(Set<String> itemIds) {
                             learned.addAll(itemIds);
                         }
 
+                        /** The test's pins. */
                         @Override
                         public Set<String> favourites() {
                             return favourites;
                         }
 
+                        /** Keeps the pins. */
                         @Override
                         public void setFavourites(Set<String> itemIds) {
                             favourites = itemIds;
                         }
 
+                        /** The test's locks. */
                         @Override
                         public Set<String> locked() {
                             return locked;
                         }
 
+                        /** Keeps the locks. */
                         @Override
                         public void setLocked(Set<String> itemIds) {
                             locked = itemIds;
                         }
                     });
+
+    /** Prices for a few test items. */
     private final PriceList prices =
             new PriceList(
                     () ->
@@ -85,15 +104,19 @@ class BuyUseCaseTest {
                                     Copper.of(1, 3)),
                     () -> new EconomySettings(100, 75));
 
+    /** Buys at those prices. */
     private final BuyUseCase buy = new BuyUseCase(prices);
 
+    /** Buys this many, with room for so many. */
     private BuyResult bought(String id, int wanted, int room) {
         return buy.execute(new BuyParams(id, wanted, room, account));
     }
 
+    /** Cases for {@code execute()}. */
     @Nested
     @DisplayName("Method execute() behaves correctly")
     class Execute {
+        /** Exactly the wanted number is bought and charged. */
         @Test
         void executeChargesForWhatWasAsked() {
             learned.add("a:gem");
@@ -103,6 +126,7 @@ class BuyUseCaseTest {
             assertEquals(700, balance);
         }
 
+        /** A short balance or little room buys fewer. */
         @Test
         void executeBuysAsManyAsCanBePaidAndFit() {
             learned.add("a:gem");
@@ -115,6 +139,7 @@ class BuyUseCaseTest {
             assertEquals(2, bought("a:gem", 64, 2).count());
         }
 
+        /** A balance that exactly covers a purchase is spent whole. */
         @Test
         void executeSpendsAnExactBalance() {
             learned.add("a:gem");
@@ -124,6 +149,7 @@ class BuyUseCaseTest {
             assertEquals(0, balance);
         }
 
+        /** An item never learned cannot be bought. */
         @Test
         void executeOfAnUnlearnedItemChargesNothing() {
             balance = 500;
@@ -133,6 +159,7 @@ class BuyUseCaseTest {
             assertEquals(500, balance);
         }
 
+        /** A learned item that has no value now cannot be bought. */
         @Test
         void executeOfAnItemThatLostItsValueChargesNothing() {
             learned.add("a:gone");
@@ -143,6 +170,7 @@ class BuyUseCaseTest {
                     bought("a:gone", 1, 64).failure());
         }
 
+        /** No room, or too little money, charges nothing. */
         @Test
         void executeWithoutRoomOrMoneyChargesNothing() {
             learned.add("a:gem");
@@ -155,6 +183,7 @@ class BuyUseCaseTest {
             assertEquals(99, balance);
         }
 
+        /** Fractions are rounded once for the whole purchase. */
         @Test
         void executeRoundsTheWholePurchaseOnce() {
             learned.add("a:slab");
@@ -164,6 +193,7 @@ class BuyUseCaseTest {
             assertEquals(0, balance);
         }
 
+        /** The count allows for rounding the total up. */
         @Test
         void executeBuysAsManyThirdsAsTheRoundedTotalAllows() {
             learned.add("a:third");
@@ -173,6 +203,7 @@ class BuyUseCaseTest {
             assertEquals(0, balance);
         }
 
+        /** Buying and selling back never gains a copper. */
         @Test
         void executeNeverEarnsByReselling() {
             learned.add("a:dust");

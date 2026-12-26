@@ -3,6 +3,7 @@ package com.equivalentaccess.shared.money;
 /** Sums of whole copper. Results too large for a long stay at {@link Long#MAX_VALUE}. */
 public final class Pricing {
 
+    /** Holds functions only: never made. */
     private Pricing() {}
 
     /** The price of {@code count} items at {@code unit} each; 0 when either is not positive. */

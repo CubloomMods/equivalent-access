@@ -10,6 +10,7 @@ import java.util.Optional;
 
 /** How far a player is towards a quest task that milestones complete. */
 public final class QuestProgressUseCase {
+    /** The pack's milestones. */
     private final MilestoneRepository milestones;
 
     /** Follows the milestones of {@code milestones}. */

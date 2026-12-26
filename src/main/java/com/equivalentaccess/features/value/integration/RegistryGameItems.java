@@ -23,6 +23,7 @@ import net.minecraft.world.item.crafting.SmithingTransformRecipe;
 
 /** The item registry, tags and recipes of the running game. */
 final class RegistryGameItems implements GameItems {
+    /** The recipe types that values are worked out from. */
     private static final Set<RecipeType<?>> READ =
             Set.of(
                     RecipeType.CRAFTING,
@@ -33,7 +34,10 @@ final class RegistryGameItems implements GameItems {
                     RecipeType.STONECUTTING,
                     RecipeType.SMITHING);
 
+    /** Counts reloads of the game's data. */
     private final AtomicLong generation = new AtomicLong();
+
+    /** The server whose recipes are read, while one runs. */
     private Optional<MinecraftServer> server = Optional.empty();
 
     /** The server whose recipes count from now on, or none. */
@@ -47,6 +51,7 @@ final class RegistryGameItems implements GameItems {
         generation.incrementAndGet();
     }
 
+    /** The items in a tag. */
     @Override
     public Set<String> tagged(String tagId) {
         ResourceLocation id = ResourceLocation.tryParse(tagId);
@@ -59,6 +64,7 @@ final class RegistryGameItems implements GameItems {
         return found;
     }
 
+    /** The recipes values are worked out from. */
     @Override
     public List<Recipe> recipes() {
         List<Recipe> found = new ArrayList<>();
@@ -96,6 +102,7 @@ final class RegistryGameItems implements GameItems {
         return Optional.of(new Recipe(id(made.getItem()), made.getCount(), ingredients));
     }
 
+    /** The item an ingredient hands back. */
     @Override
     public Optional<String> leftBehind(String itemId) {
         return Optional.ofNullable(ResourceLocation.tryParse(itemId))
@@ -105,10 +112,12 @@ final class RegistryGameItems implements GameItems {
                 .map(stack -> id(stack.getCraftingRemainingItem().getItem()));
     }
 
+    /** The id of an item. */
     private static String id(Item item) {
         return BuiltInRegistries.ITEM.getKey(item).toString();
     }
 
+    /** Grows when the game's data is reloaded. */
     @Override
     public long generation() {
         return generation.get();

@@ -11,12 +11,14 @@ import java.util.function.Function;
  * @param <V> the value
  */
 public final class BoundedCache<K, V> {
+    /** The kept values, least recently used first. */
     private final Map<K, V> values;
 
     /** Keeps at most {@code limit} values. */
     public BoundedCache(int limit) {
         this.values =
                 new LinkedHashMap<>(16, 0.75f, true) {
+                    /** Required of a serializable class; never read. */
                     private static final long serialVersionUID = 1L;
 
                     /** Drops the value unused for longest once there are too many. */

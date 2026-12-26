@@ -25,16 +25,21 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  */
 public final class VoucherSlice implements FeatureSlice {
 
+    /** Where the voucher's item data type is registered. */
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(
                     Registries.DATA_COMPONENT_TYPE, ModConstants.MOD_ID);
+
+    /** Where the voucher items are registered. */
     private final DeferredRegister.Items items = DeferredRegister.createItems(ModConstants.MOD_ID);
 
+    /** The copper a voucher holds. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> COINS =
             COMPONENTS.registerComponentType(
                     "coins",
                     b -> b.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
 
+    /** The voucher item of each tier, in order. */
     private final Map<String, DeferredHolder<Item, CoinVoucherItem>> vouchers =
             new LinkedHashMap<>();
 

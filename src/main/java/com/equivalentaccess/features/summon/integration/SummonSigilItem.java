@@ -32,6 +32,7 @@ import net.minecraft.world.level.Level;
  */
 public final class SummonSigilItem extends Item {
 
+    /** Decides whether a sigil works here, and spawns. */
     private final SummonCreatureUseCase summon;
 
     /** A sigil that summons through {@code summon}. */
@@ -76,6 +77,7 @@ public final class SummonSigilItem extends Item {
         return InteractionResult.CONSUME;
     }
 
+    /** Why the sigil did not work, for the player. */
     private static MutableComponent message(Failure failure, ResourceLocation target) {
         return switch (failure.reason()) {
             case NOT_ALLOWED ->

@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link CheckShopUseCase}. */
 class CheckShopUseCaseTest {
+    /** A shop entry with these settings. */
     private static ShopEntry entry(
             String id,
             long price,
@@ -38,11 +39,13 @@ class CheckShopUseCaseTest {
                 verify);
     }
 
+    /** A repository holding one shop of these entries. */
     private static ShopRepository shops(ShopEntry... entries) {
         Shop shop = new Shop("s", "S", "i", 1, Map.of(), List.of(), List.of(entries));
         return () -> List.of(shop);
     }
 
+    /** An inspector that finds no stack and no command. */
     private final ShopInspector inspector =
             new ShopInspector() {
                 /** No stack resolves. */

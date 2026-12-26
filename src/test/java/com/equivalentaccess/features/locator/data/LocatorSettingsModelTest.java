@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link LocatorSettingsModel}. */
 class LocatorSettingsModelTest {
+    /** Reads the text as a locator file. */
     private static LocatorSettings parse(String json) {
         return LocatorSettingsModel.fromJson(JsonParser.parseString(json).getAsJsonObject())
                 .toEntity();

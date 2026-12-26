@@ -26,5 +26,6 @@ public final class MilestoneConstants {
     /** Ticks between checks of one quest task. */
     public static final int QUEST_CHECK_TICKS = 100;
 
+    /** Holds constants only: never made. */
     private MilestoneConstants() {}
 }

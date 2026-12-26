@@ -18,12 +18,22 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link SummonCreatureUseCase}. */
 class SummonCreatureUseCaseTest {
+    /** Whether the game knows the creature. */
     private boolean known = true;
+
+    /** Whether the difficulty forbids it. */
     private boolean peaceful;
+
+    /** Whether spawning works. */
     private boolean spawns = true;
+
+    /** Whether there is space. */
     private boolean room = true;
+
+    /** The creatures spawned. */
     private final List<String> spawned = new ArrayList<>();
 
+    /** A world that answers as the test set it. */
     private final SummonWorld world =
             new SummonWorld() {
                 /** As the test sets it. */
@@ -52,6 +62,7 @@ class SummonCreatureUseCaseTest {
                 }
             };
 
+    /** Uses a sigil of this creature and says why it failed. */
     private Optional<Enums.FailureReason> summon(String id) {
         SummonRules rules =
                 new SummonRules() {

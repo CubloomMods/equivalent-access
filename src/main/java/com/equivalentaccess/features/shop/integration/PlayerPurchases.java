@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** The purchase counts in a player's saved data, keyed "shop/entry". */
 final class PlayerPurchases implements PurchaseRecords {
+    /** Whose purchases these are. */
     private final ServerPlayer player;
 
     /** The counts of this player. */

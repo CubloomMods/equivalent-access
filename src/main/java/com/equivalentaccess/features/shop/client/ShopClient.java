@@ -10,7 +10,10 @@ import net.minecraft.client.Minecraft;
 
 /** One Codex tab per shop file, and routing of the server's state to the right panel. */
 public final class ShopClient {
+    /** The pack's shops. */
     private final ShopRepository shops;
+
+    /** Where each shop's tab is added. */
     private final HubTabs tabs;
 
     /** Adds tabs for {@code shops} to {@code tabs}. */

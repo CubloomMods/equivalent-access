@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link ChatFilterModel}. */
 class ChatFilterModelTest {
+    /** Reads the text as a chat filter file. */
     private static ChatFilter parse(String json) {
         return ChatFilterModel.fromJson(JsonParser.parseString(json).getAsJsonObject()).toEntity();
     }

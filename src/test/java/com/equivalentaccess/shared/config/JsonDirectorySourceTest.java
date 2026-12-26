@@ -17,6 +17,7 @@ class JsonDirectorySourceTest {
     /** A folder of its own for each test. */
     @TempDir Path folder;
 
+    /** A source reading one text from each file. */
     private JsonDirectorySource<String> source(Path directory) {
         return new JsonDirectorySource<>(directory, o -> o.get("a").getAsString());
     }

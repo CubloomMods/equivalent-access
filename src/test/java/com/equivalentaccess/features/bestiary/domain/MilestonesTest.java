@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link Milestones}. */
 class MilestonesTest {
+    /** Two milestones, written highest first. */
     private static final List<Milestone> LIST =
             List.of(Milestone.of(100, "Slayer", 20), Milestone.of(50, "Hunter", 10));
 

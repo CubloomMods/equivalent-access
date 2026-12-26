@@ -2,6 +2,7 @@ package com.equivalentaccess.features.condition.domain;
 
 /** Number formatting for requirement texts: whole numbers without decimals, others with one. */
 final class Numbers {
+    /** Holds functions only: never made. */
     private Numbers() {}
 
     /** Without decimals when whole, else with one. */

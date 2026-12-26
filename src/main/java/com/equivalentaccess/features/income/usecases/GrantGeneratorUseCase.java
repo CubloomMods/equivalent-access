@@ -6,6 +6,7 @@ import java.util.Optional;
 
 /** Gives a generator for free, as deeds do. */
 public final class GrantGeneratorUseCase {
+    /** The generators that exist. */
     private final GeneratorRepository generators;
 
     /** Grants the generators of {@code generators}. */

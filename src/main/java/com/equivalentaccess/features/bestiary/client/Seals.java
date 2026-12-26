@@ -11,8 +11,10 @@ import net.minecraft.client.gui.GuiGraphics;
  * {@code seal_4} and further.
  */
 final class Seals {
+    /** Holds functions only: never made. */
     private Seals() {}
 
+    /** Draws a line's seal: the tier reached, or one filling up with kills. */
     static void draw(GuiGraphics g, JournalRow row, int x, int y, int size) {
         if (!row.sigil()) return;
         if (row.sealed() && row.standing().tier() > 0) {

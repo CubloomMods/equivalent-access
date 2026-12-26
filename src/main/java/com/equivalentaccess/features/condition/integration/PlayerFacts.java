@@ -28,10 +28,19 @@ import net.minecraft.server.level.ServerPlayer;
  * requirements costs one serialisation.
  */
 public final class PlayerFacts implements FactSource {
+    /** Whose data is read. */
     private final ServerPlayer player;
+
+    /** The data path of each fact id. */
     private final Map<String, String> paths;
+
+    /** How much of the player is saved to read it. */
     private final Enums.SnapshotScope scope;
+
+    /** The player's statistics. */
     private final PlayerStats stats;
+
+    /** The player's saved data, taken once when first needed. */
     private Optional<CompoundTag> snapshot = Optional.empty();
 
     /** Facts named by {@code paths}, and statistics from {@code stats}. */
@@ -92,6 +101,7 @@ public final class PlayerFacts implements FactSource {
                 .toList();
     }
 
+    /** Whether the path is one the game can read. */
     private static boolean isValid(String factId, String path) {
         try {
             NbtPathArgument.NbtPath.of(path);
@@ -104,6 +114,7 @@ public final class PlayerFacts implements FactSource {
 
     // Only the attachments when every path lives there, which is much cheaper than the whole
     // player.
+    /** Saves the player, or only their attachments. */
     private CompoundTag takeSnapshot() {
         if (scope == Enums.SnapshotScope.FULL) return player.saveWithoutId(new CompoundTag());
         CompoundTag root = new CompoundTag();
@@ -112,6 +123,7 @@ public final class PlayerFacts implements FactSource {
         return root;
     }
 
+    /** The values at a fact's path; none when it is unknown. */
     private List<Tag> find(String factId) {
         Optional<String> path = Optional.ofNullable(paths.get(factId));
         if (path.isEmpty()) return List.of();

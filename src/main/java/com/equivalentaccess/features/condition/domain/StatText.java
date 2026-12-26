@@ -6,6 +6,7 @@ import java.util.Optional;
 
 /** How requirements on statistics are worded. */
 public final class StatText {
+    /** Holds functions only: never made. */
     private StatText() {}
 
     /** A few characters for a narrow line, such as "100 coins/min". */

@@ -14,6 +14,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /** What the Bestiary keeps in a player's saved data. */
 final class BestiaryData {
+    /** Where the Bestiary's saved player data is registered. */
     static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, ModConstants.MOD_ID);
 
@@ -60,6 +61,7 @@ final class BestiaryData {
                                     .copyOnDeath()
                                     .build());
 
+    /** Registers saved kill counts by creature id, kept after death. */
     private static Supplier<AttachmentType<Map<String, Integer>>> counts(String name) {
         return ATTACHMENTS.register(
                 name,
@@ -71,5 +73,6 @@ final class BestiaryData {
                                 .build());
     }
 
+    /** Holds functions only: never made. */
     private BestiaryData() {}
 }

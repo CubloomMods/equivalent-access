@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link RowStatus}. */
 class RowStatusTest {
+    /** A text, with an empty one meaning none. */
     private static Optional<String> text(String value) {
         return Optional.of(value).filter(v -> !v.isEmpty());
     }

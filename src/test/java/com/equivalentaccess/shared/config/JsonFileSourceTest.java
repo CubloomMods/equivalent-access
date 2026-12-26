@@ -17,6 +17,7 @@ class JsonFileSourceTest {
     /** A folder of its own for each test. */
     @TempDir Path folder;
 
+    /** A source over a file with a sample. */
     private JsonFileSource<String> source(Path file) {
         return new JsonFileSource<>(file, "{\"a\":\"b\"}", o -> o.get("a").getAsString());
     }

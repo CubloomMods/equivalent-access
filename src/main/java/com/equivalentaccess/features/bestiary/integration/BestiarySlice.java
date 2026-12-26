@@ -43,16 +43,33 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 /** The Bestiary: what the pack says about each creature. */
 public final class BestiarySlice implements FeatureSlice {
+    /** The pack's rules and creature files. */
     private final BestiaryRepository repository =
             new JsonBestiaryRepository(ModPaths.config(""), () -> System.nanoTime() / 1_000_000);
+
+    /** Checks and charges a purchase. */
     private final BuySigilUseCase buy = new BuySigilUseCase();
+
+    /** The players' money. */
     private final Accounts accounts;
+
+    /** Sounds and notices on the client. */
     private final ClientFeedback feedback;
+
+    /** Settings, drops and prices of creatures. */
     private final SigilOffers offers;
+
+    /** Writes the list of every creature's settings. */
     private final ReferenceWriter reference;
+
+    /** Sends open journals what changed. */
     private final JournalFeed feed;
+
     // the tick each player was last answered, one entry a player
+    /** The tick each player was last answered, one entry a player. */
     private final Map<UUID, Integer> answered = new HashMap<>();
+
+    /** The page, only on a client that has it. */
     private Optional<BestiaryClient> client = Optional.empty();
 
     /** Prices from {@code prices}, paid from {@code accounts}, heard through {@code feedback}. */
@@ -60,7 +77,7 @@ public final class BestiarySlice implements FeatureSlice {
         this.feedback = feedback;
         this.accounts = accounts;
         this.offers = new SigilOffers(repository, prices);
-        this.reference = new ReferenceWriter(offers);
+        this.reference = new ReferenceWriter(offers, () -> repository.rules().enabled());
         this.feed = new JournalFeed(repository, offers, prices, reference);
     }
 
@@ -122,6 +139,7 @@ public final class BestiarySlice implements FeatureSlice {
         client = Optional.of(bestiary);
     }
 
+    /** Registers what the client and server say to each other. */
     private void registerMessages(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar("1");
         registrar.playToServer(
@@ -214,7 +232,7 @@ public final class BestiarySlice implements FeatureSlice {
             /** Whether the creature has a sigil. */
             @Override
             public boolean allows(String entityId) {
-                return offers.settings(entityId).sigil();
+                return CreatureCatalog.has(entityId) && offers.settings(entityId).sigil();
             }
 
             /** The creature's loot settings. */
@@ -235,6 +253,7 @@ public final class BestiarySlice implements FeatureSlice {
                 player, new FavouritePayload(entityId, book.favourite(entityId)));
     }
 
+    /** Sells sigils if the server's own rules allow it, and says how it went. */
     private void buySigils(ServerPlayer player, String entityId, int count) {
         ResourceLocation target = ResourceLocation.tryParse(entityId);
         if (!repository.rules().enabled() || target == null || !CreatureCatalog.has(entityId)) {

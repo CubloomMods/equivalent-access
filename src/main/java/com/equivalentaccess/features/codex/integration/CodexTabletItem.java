@@ -10,6 +10,7 @@ import net.minecraft.world.level.Level;
 
 /** The carried way into the Codex. */
 final class CodexTabletItem extends Item {
+    /** What using the tablet does. */
     private final BiConsumer<Player, InteractionHand> use;
 
     /** {@code use} is what the server does when a player right-clicks with the tablet. */
@@ -18,6 +19,7 @@ final class CodexTabletItem extends Item {
         this.use = use;
     }
 
+    /** Opens the Codex on the server. */
     @Override
     public InteractionResultHolder<ItemStack> use(
             Level level, Player player, InteractionHand hand) {

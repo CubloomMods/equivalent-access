@@ -36,6 +36,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
  * sells item stacks for coins, with unlock conditions and purchase limits.
  */
 public final class ShopSlice implements FeatureSlice {
+    /** Where the saved purchase counts are registered. */
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, ModConstants.MOD_ID);
 
@@ -50,12 +51,19 @@ public final class ShopSlice implements FeatureSlice {
                                     .copyOnDeath()
                                     .build());
 
+    /** The pack's shops. */
     private final ShopRepository shops =
             new JsonShopRepository(
                     new JsonDirectorySource<>(ModPaths.config("shops"), ShopModel::fromJson),
                     () -> System.nanoTime() / 1_000_000);
+
+    /** Parses the stacks entries name. */
     private final ItemStacks stacks = new ItemStacks();
+
+    /** Shows shops and sells from them. */
     private final ShopService service;
+
+    /** The shop tabs, only on a client. */
     private Optional<ShopClient> client = Optional.empty();
 
     /** Shops whose conditions use {@code stats} and whose prices are paid from {@code accounts}. */

@@ -6,15 +6,19 @@ import net.minecraft.network.chat.Component;
 
 /** Words placed on a journal page. */
 final class JournalText {
+    /** Where right-aligned text ends, in pixels from the window's left. */
     private static final int RIGHT = 166;
 
+    /** Holds functions only: never made. */
     private JournalText() {}
 
+    /** Draws text in the middle of the window. */
     static void centred(CodexHost host, GuiGraphics g, Component text, int y, int color) {
         int x = host.left() + (host.width() - host.font().width(text)) / 2;
         g.drawString(host.font(), text, x, host.top() + y, color, false);
     }
 
+    /** Draws text ending at the page's right edge. */
     static void right(CodexHost host, GuiGraphics g, String text, int y, int color) {
         int x = host.left() + RIGHT - host.font().width(text);
         g.drawString(host.font(), text, x, host.top() + y, color, false);

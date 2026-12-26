@@ -21,17 +21,38 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * the price is ready, one creature a tick.
  */
 final class JournalFeed {
+    /** The pack's rules. */
     private final BestiaryRepository repository;
+
+    /** Settings, drops and prices of creatures. */
     private final SigilOffers offers;
+
+    /** Item values, watched for changes. */
     private final PriceList prices;
+
+    /** Writes the reference file when nothing else waits. */
     private final ReferenceWriter reference;
+
+    /** Puts together what one player may see. */
     private final ReadJournalUseCase read = new ReadJournalUseCase();
+
     // creatures a player is waiting to see the price of; at most one entry a creature
+    /** Creatures a player waits to see the price of, one entry each. */
     private final SurveyQueue wanted = new SurveyQueue();
+
+    /** The rules as last seen; a new object means they changed. */
     private Object rulesSent = BestiaryRules.DEFAULT;
+
+    /** The item values as last seen. */
     private Object valuesSent = new Object();
+
+    /** The sell percentages as last seen. */
     private Object percentagesSent = new Object();
 
+    /** Whether the Bestiary was on at the last look. */
+    private boolean enabled = true;
+
+    /** Sends journals built from these. */
     JournalFeed(
             BestiaryRepository repository,
             SigilOffers offers,
@@ -58,6 +79,7 @@ final class JournalFeed {
                 .forEach(row -> PacketDistributor.sendToPlayer(player, new RowPayload(row)));
     }
 
+    /** What this player may see of these creatures. */
     private Journal read(ServerPlayer player, List<String> creatures) {
         return read.execute(
                 new ReadJournalParams(
@@ -69,6 +91,7 @@ final class JournalFeed {
                         offers::sells));
     }
 
+    /** A creature's offer, or one without a price while its drops are learned later. */
     private SigilOffer offer(String entityId) {
         if (offers.learned(entityId)) return offers.offer(entityId);
         wanted.want(entityId);
@@ -77,6 +100,8 @@ final class JournalFeed {
 
     /** Learns one creature a tick, those a player waits for first, and watches for changes. */
     void tick(MinecraftServer server) {
+        // nobody is shown a price while the Bestiary is off
+        if (!repository.rules().enabled()) wanted.clear();
         wanted.next()
                 .ifPresentOrElse(
                         id -> {
@@ -95,6 +120,10 @@ final class JournalFeed {
         if (rules == rulesSent && values == valuesSent && percentages.equals(percentagesSent)) {
             return;
         }
+        boolean on = repository.rules().enabled();
+        // the file has prices only while on, so write it again
+        if (on != enabled) reference.restart();
+        enabled = on;
         rulesSent = rules;
         valuesSent = values;
         percentagesSent = percentages;

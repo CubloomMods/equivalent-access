@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link FixedPrice}. */
 class FixedPriceTest {
+    /** Facts that hold one number, or none. */
     private static FactSource with(Double value) {
         return new FactSource() {
             /** The value the test gives. */

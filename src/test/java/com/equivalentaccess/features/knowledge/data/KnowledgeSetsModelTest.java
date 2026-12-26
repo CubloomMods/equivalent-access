@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link KnowledgeSetsModel}. */
 class KnowledgeSetsModelTest {
+    /** Reads the text as a knowledge sets file. */
     private static Map<String, List<String>> parse(String json) {
         return KnowledgeSetsModel.fromJson(JsonParser.parseString(json).getAsJsonObject())
                 .toEntity();

@@ -11,5 +11,6 @@ public final class CountCodec {
             Codec.unboundedMap(Codec.STRING, Codec.INT)
                     .xmap(m -> (Map<String, Integer>) new HashMap<>(m), m -> m);
 
+    /** Holds functions only: never made. */
     private CountCodec() {}
 }

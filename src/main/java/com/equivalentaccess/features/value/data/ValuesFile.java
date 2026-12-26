@@ -13,8 +13,10 @@ import java.nio.file.StandardCopyOption;
 
 /** {@code values.json} as it is written, so that a change keeps what it does not touch. */
 public final class ValuesFile {
+    /** Writes the file indented, for people to read. */
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
+    /** The pack's values file. */
     private final Path file;
 
     /** The file at {@code file}. */

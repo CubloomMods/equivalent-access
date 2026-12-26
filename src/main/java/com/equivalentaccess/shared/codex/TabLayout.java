@@ -7,6 +7,7 @@ import com.equivalentaccess.core.constants.CodexConstants;
  * arithmetic, so it can be tested.
  */
 public final class TabLayout {
+    /** Holds functions only: never made. */
     private TabLayout() {}
 
     /** The widest tab (at most CodexConstants.TAB_WIDTH) that lets `tabs` tabs fit in `width`. */

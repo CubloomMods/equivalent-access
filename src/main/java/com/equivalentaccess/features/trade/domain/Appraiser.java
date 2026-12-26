@@ -11,6 +11,7 @@ import java.util.Set;
  * it and the client shows it on hover, so the two cannot disagree.
  */
 public final class Appraiser {
+    /** What items are worth. */
     private final PriceList prices;
 
     /** Appraises at the prices of {@code prices}. */

@@ -16,7 +16,10 @@ import java.util.function.Function;
  * @param <M> the model the file holds
  */
 public final class JsonResourceSource<M> implements ConfigSource<M> {
+    /** The resource's path in the jar. */
     private final String path;
+
+    /** Turns the JSON into a model. */
     private final Function<JsonObject, M> parser;
 
     /** Reads the resource at {@code path}, which starts with a slash, with {@code parser}. */
@@ -25,16 +28,19 @@ public final class JsonResourceSource<M> implements ConfigSource<M> {
         this.parser = parser;
     }
 
+    /** The resource's path. */
     @Override
     public String name() {
         return path;
     }
 
+    /** Always the same: a jar does not change. */
     @Override
     public OptionalLong stamp() {
         return OptionalLong.of(0);
     }
 
+    /** Reads and parses the resource. */
     @Override
     public M read() throws ConfigException {
         InputStream found = JsonResourceSource.class.getResourceAsStream(path);

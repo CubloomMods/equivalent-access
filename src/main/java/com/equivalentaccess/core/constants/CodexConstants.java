@@ -111,5 +111,6 @@ public final class CodexConstants {
     /** Stands for "no inventory slot is held in place". */
     public static final int NO_KEPT_SLOT = -1;
 
+    /** Holds constants only: never made. */
     private CodexConstants() {}
 }

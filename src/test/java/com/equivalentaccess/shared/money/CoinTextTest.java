@@ -6,21 +6,27 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+/** Tests of {@link CoinText}. */
 class CoinTextTest {
+    /** One letter for each coin. */
     private static final CoinFormats FORMATS = new CoinFormats("%sg", "%ss", "%sc");
 
+    /** Cases for {@code mark()}. */
     @Nested
     @DisplayName("Method mark() behaves correctly")
     class Mark {
+        /** A negative amount is marked as zero. */
         @Test
         void markOfANegativeAmountMarksNothing() {
             assertEquals("{coins:0}", CoinText.mark(-1));
         }
     }
 
+    /** Cases for {@code expand()}. */
     @Nested
     @DisplayName("Method expand() behaves correctly")
     class Expand {
+        /** Each mark in a text becomes coins. */
         @Test
         void expandWritesEveryMarkAsCoins() {
             assertEquals(
@@ -30,11 +36,13 @@ class CoinTextTest {
                             FORMATS));
         }
 
+        /** Text that only looks like a mark stays. */
         @Test
         void expandLeavesOtherTextAlone() {
             assertEquals("cost $1 {coins:x}", CoinText.expand("cost $1 {coins:x}", FORMATS));
         }
 
+        /** A number past the largest amount is left as written. */
         @Test
         void expandLeavesANumberTooLargeAsItIs() {
             assertEquals(

@@ -35,7 +35,10 @@ public record BestiaryRules(
         List<Milestone> milestones,
         List<Milestone> bossMilestones,
         Map<String, CreatureOverride> mods) {
+    /** The built-in kills, to tell whether a pack changed them. */
     private static final int DEFAULT_KILLS = BestiaryConstants.KILLS;
+
+    /** The same for a boss. */
     private static final int DEFAULT_BOSS_KILLS = BestiaryConstants.BOSS_KILLS;
 
     /** The rules of a pack that says nothing. */
@@ -160,6 +163,7 @@ public record BestiaryRules(
         };
     }
 
+    /** The built-in settings of one vanilla creature. */
     private static CreatureOverride choice(
             Optional<Boolean> sigil,
             Optional<Boolean> boss,

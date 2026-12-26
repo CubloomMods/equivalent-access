@@ -7,6 +7,7 @@ import java.util.Optional;
 
 /** The tabs of the Codex. Slices register theirs on the client. */
 public final class HubTabs {
+    /** Every tab offered, in order. */
     private final List<HubTab> tabs = new ArrayList<>();
 
     /** Adds a tab, replacing one with the same id. */

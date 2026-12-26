@@ -15,13 +15,28 @@ import java.util.TreeMap;
  * Worked out again when the pack's changes or the game's tags and recipes do, and otherwise kept.
  */
 public final class ItemValues implements ValueRepository {
+    /** The values the mod ships. */
     private final ShippedValues shipped;
+
+    /** The pack's changes. */
     private final OverrideRepository overrides;
+
+    /** The game's items, tags and recipes. */
     private final GameItems game;
+
+    /** Every item's value, as last built. */
     private Map<String, Copper> values = Map.of();
+
+    /** Which item each stand-in trades as. */
     private Map<String, String> traded = Map.of();
+
+    /** The changes the values were built with. */
     private ValueOverrides applied = ValueOverrides.NONE;
+
+    /** The game data generation they were built from. */
     private long generation;
+
+    /** Whether they were built at all. */
     private boolean built;
 
     /** Starts from {@code shipped} and applies the changes of {@code overrides}. */
@@ -31,6 +46,7 @@ public final class ItemValues implements ValueRepository {
         this.game = game;
     }
 
+    /** Every item's value, rebuilt after a change. */
     @Override
     public synchronized Map<String, Copper> all() {
         ValueOverrides current = overrides.get();
@@ -44,12 +60,14 @@ public final class ItemValues implements ValueRepository {
         return values;
     }
 
+    /** Which item each stand-in trades as. */
     @Override
     public synchronized Map<String, String> sellsAs() {
         all();
         return traded;
     }
 
+    /** Works out every value: shipped, changed by the pack, then priced from recipes. */
     private void build(ValueOverrides changes) {
         // tags in name order, so that an item in two of them always gets the same value
         Map<String, Long> chosen = new HashMap<>();

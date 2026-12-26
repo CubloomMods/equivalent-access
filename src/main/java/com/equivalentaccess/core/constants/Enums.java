@@ -152,5 +152,6 @@ public final class Enums {
         KEY
     }
 
+    /** Holds constants only: never made. */
     private Enums() {}
 }

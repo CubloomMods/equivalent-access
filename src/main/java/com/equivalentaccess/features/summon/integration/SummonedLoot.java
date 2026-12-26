@@ -14,6 +14,7 @@ import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
  * creature settings say. Runs last, after other mods added their drops.
  */
 final class SummonedLoot {
+    /** What the settings say each creature leaves. */
     private final SummonRules rules;
 
     /** Follows {@code rules}. */
@@ -40,6 +41,7 @@ final class SummonedLoot {
         }
     }
 
+    /** The id of an item. */
     private static String idOf(Item item) {
         return BuiltInRegistries.ITEM.getKey(item).toString();
     }
@@ -52,6 +54,7 @@ final class SummonedLoot {
         }
     }
 
+    /** The id of a creature's type. */
     private static String idOf(LivingEntity entity) {
         return BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
     }

@@ -27,12 +27,22 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * that acts as a player counts nothing.
  */
 final class KillCounter {
+    /** The pack's rules. */
     private final BestiaryRepository repository;
+
+    /** Settings of creatures. */
     private final SigilOffers offers;
+
+    /** Where milestone coins are paid. */
     private final Accounts accounts;
+
+    /** Told the player and creature whose line changed. */
     private final BiConsumer<ServerPlayer, String> changed;
+
+    /** Gives the milestones a kill reached. */
     private final ClaimMilestonesUseCase claim = new ClaimMilestonesUseCase();
 
+    /** Counts kills into these. */
     KillCounter(
             BestiaryRepository repository,
             SigilOffers offers,
@@ -123,6 +133,7 @@ final class KillCounter {
         }
     }
 
+    /** Runs a milestone's command as the server; its error is logged. */
     private static void run(MinecraftServer server, String command) {
         try {
             server.getCommands()

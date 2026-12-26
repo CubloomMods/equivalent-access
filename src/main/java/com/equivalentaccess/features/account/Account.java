@@ -8,6 +8,7 @@ import java.util.Set;
 
 /** One player's balance and learned items. The balance never goes below zero or overflows. */
 public final class Account implements Wallet {
+    /** The saved values this account reads and writes through. */
     private final AccountData data;
 
     /** The account kept in {@code data}. */
@@ -58,6 +59,7 @@ public final class Account implements Wallet {
         data.setLocked(toggled(data.locked(), itemId));
     }
 
+    /** A copy of the set with the item added, or removed if it was there. */
     private static Set<String> toggled(Set<String> ids, String itemId) {
         Set<String> changed = new HashSet<>(ids);
         if (!changed.remove(itemId)) changed.add(itemId);

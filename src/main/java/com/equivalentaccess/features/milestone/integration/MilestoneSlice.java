@@ -29,6 +29,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
  * message, once per player.
  */
 public final class MilestoneSlice implements FeatureSlice {
+    /** Where the saved list of reached milestones is registered. */
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, ModConstants.MOD_ID);
 
@@ -48,6 +49,7 @@ public final class MilestoneSlice implements FeatureSlice {
                                     .copyOnDeath()
                                     .build());
 
+    /** The pack's milestones. */
     private final MilestoneRepository milestones =
             new JsonMilestoneRepository(
                     new JsonFileSource<>(
@@ -55,7 +57,11 @@ public final class MilestoneSlice implements FeatureSlice {
                             MilestoneConstants.SAMPLE,
                             MilestoneSetModel::fromJson),
                     () -> System.nanoTime() / 1_000_000);
+
+    /** Checks players for new milestones. */
     private final MilestoneService service;
+
+    /** The FTB Quests progress bars. */
     private final QuestProgressBridge quests;
 
     /** Milestones that read {@code stats} and teach through {@code knowledge}. */

@@ -11,5 +11,6 @@ public final class ModConstants {
     /** The one logger of the mod. */
     public static final Logger LOG = LoggerFactory.getLogger("EquivalentAccess");
 
+    /** Holds constants only: never made. */
     private ModConstants() {}
 }

@@ -4,6 +4,7 @@ import java.util.List;
 
 /** Splits the rows of a Codex tab into pages. */
 public final class Pages {
+    /** Holds functions only: never made. */
     private Pages() {}
 
     /** How many pages the rows fill; an empty list still has one. */

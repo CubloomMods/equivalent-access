@@ -2,6 +2,7 @@ package com.equivalentaccess.shared.text;
 
 /** Readable names made from ids. */
 public final class Names {
+    /** Holds functions only: never made. */
     private Names() {}
 
     /**

@@ -8,16 +8,21 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+/** Tests of {@link SaleFloat}. */
 class SaleFloatTest {
+    /** The amount that floats after selling. */
     private final SaleFloat shown = new SaleFloat();
 
+    /** Lets this many ticks pass. */
     private void ticks(int count) {
         for (int i = 0; i < count; i++) shown.tick();
     }
 
+    /** Cases for {@code add()}. */
     @Nested
     @DisplayName("Method add() behaves correctly")
     class Add {
+        /** Quick sales add up in one amount. */
         @Test
         void addOfSalesCloseTogetherShowsTheirSum() {
             shown.add(5);
@@ -27,6 +32,7 @@ class SaleFloatTest {
             assertEquals(2, shown.sales());
         }
 
+        /** A sale after the amount faded shows alone. */
         @Test
         void addAfterTheLastFadedStartsAgain() {
             shown.add(5);
@@ -36,6 +42,7 @@ class SaleFloatTest {
             assertEquals(7, shown.amount());
         }
 
+        /** A sale worth nothing still counts for its sound. */
         @Test
         void addOfNothingIsCountedButNotShown() {
             shown.add(0);
@@ -45,9 +52,11 @@ class SaleFloatTest {
         }
     }
 
+    /** Cases for {@code tick()}. */
     @Nested
     @DisplayName("Method tick() behaves correctly")
     class Tick {
+        /** The amount lasts forty ticks. */
         @Test
         void tickEndsTheAmountAfterTwoSeconds() {
             shown.add(5);
@@ -58,9 +67,11 @@ class SaleFloatTest {
         }
     }
 
+    /** Cases for {@code clear()}. */
     @Nested
     @DisplayName("Method clear() behaves correctly")
     class Clear {
+        /** Clearing removes the amount at once. */
         @Test
         void clearHidesTheAmount() {
             shown.add(5);

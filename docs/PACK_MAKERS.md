@@ -114,7 +114,7 @@ A creature's file wins over `mods` in `bestiary.json`, and that wins over the re
 | `trophy` | Item only it drops, or `"none"` |
 | `portraitScale` | How large the page draws it |
 
-The mod writes every creature's current settings to `bestiary/reference.json` when the server starts.
+The mod writes every creature's current settings to `bestiary/reference.json` when the server starts. While `enabled` is `false` it leaves out the prices and learns no loot.
 
 Ship the same `bestiary.json` to players: their game reads `enabled` to decide whether the tab exists.
 
@@ -127,9 +127,9 @@ A resource pack describes a creature with a language key, shown over its picture
 | Setting of a milestone | Meaning |
 | --- | --- |
 | `kills` | Kills that reach it; summoned creatures do not count |
-| `name` | What the page calls it, or a language key |
+| `name` | Required: what the page calls it, or a language key |
 | `discount` | Percent off that creature's sigils, 0 to 99; the highest reached applies |
-| `coins` | Copper paid once; a named milestone is remembered by name, so renaming it pays again |
+| `coins` | Copper paid once; a milestone is remembered by name, so renaming it pays again |
 | `commands` | Run once by the server; `{player}` and `{creature}` are filled in |
 | `sound` | Sound event of its notice |
 
@@ -141,11 +141,13 @@ A resource pack changes the seals `codex/seal_1` to `seal_3`, may add more, and 
 
 A sigil's price is what the creature's drops sell for without Looting, less `profitPercent`. It follows your item values until you set `price`.
 
+Items another mod spawns from its own code still appear whatever `loot` and `keep` say, and the sigil price does not count them.
+
 Gear a summoned creature appears with never drops, except what a fox holds and a strider's saddle, which are a bonus. What it picks up or a player gives it always drops; `loot` and `keep` apply only to what its death makes.
 
 A summoned slime is the smallest size and a magma cube the next one, to match the price.
 
-A boss is what the game tags `c:bosses`, plus the warden and the elder guardian. Their trophies are `equivalent_access:wardens_heart` and `equivalent_access:elder_guardian_eye`, valued in `values.json` like any item.
+A boss is what the game tags `c:bosses`, plus the warden and the elder guardian. Their trophies are `equivalent_access:wardens_heart` and `equivalent_access:elder_guardian_eye`, valued in `values.json` like any item. A trophy drops only where the creature would drop loot, so not with `doMobLoot` off.
 
 The ender dragon has no sigil.
 

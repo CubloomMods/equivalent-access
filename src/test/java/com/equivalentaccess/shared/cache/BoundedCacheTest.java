@@ -10,9 +10,13 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link BoundedCache}. */
 class BoundedCacheTest {
+    /** A cache of two. */
     private final BoundedCache<String, Integer> cache = new BoundedCache<>(2);
+
+    /** The keys that had to be worked out. */
     private final List<String> computed = new ArrayList<>();
 
+    /** Reads a key, noting when it was computed. */
     private int get(String key) {
         return cache.get(
                 key,

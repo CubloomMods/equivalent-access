@@ -12,9 +12,13 @@ import net.minecraft.world.entity.LivingEntity;
  * keeps the library's own textures and layers. GeckoLib is not required: it is met by name.
  */
 final class GeckoHead {
+    /** The top bones of the model. */
     private final List<Object> roots;
+
+    /** The bone that is the head. */
     private final Object head;
 
+    /** A head among these bones. */
     private GeckoHead(List<Object> roots, Object head) {
         this.roots = roots;
         this.head = head;
@@ -45,12 +49,14 @@ final class GeckoHead {
                 () -> all.stream().filter(bone -> name(bone).startsWith("head")).findFirst());
     }
 
+    /** A bone's name in lower case; empty when it has none. */
     private static String name(Object bone) {
         return HeadFinder.call(bone, "getName")
                 .map(n -> n.toString().toLowerCase(Locale.ROOT))
                 .orElse("");
     }
 
+    /** A bone's child bones; none when the model does not say. */
     private static List<Object> children(Object bone) {
         return HeadFinder.call(bone, "getChildBones")
                 .filter(List.class::isInstance)

@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link ShopModel}. */
 class ShopModelTest {
+    /** A shop with categories, facts and conditions. */
     private static final String SHOP =
             """
             {"id": "lib", "title": "Library", "facts": {"water": "a.b.water", "spells": "a.b.spells"},
@@ -29,6 +30,7 @@ class ShopModelTest {
              ]}\
             """;
 
+    /** A shop whose price depends on a fact. */
     private static final String STUDY =
             """
             {"id": "lib", "facts": {"water": "a.b.water"},
@@ -41,6 +43,7 @@ class ShopModelTest {
              ]}\
             """;
 
+    /** Reads the text as a shop file. */
     private static Shop parse(String json) {
         return ShopModel.fromJson(JsonParser.parseString(json).getAsJsonObject()).toEntity();
     }

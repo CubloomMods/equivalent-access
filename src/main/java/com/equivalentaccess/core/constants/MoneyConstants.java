@@ -8,5 +8,6 @@ public final class MoneyConstants {
     /** Copper in one gold. */
     public static final long COPPER_PER_GOLD = 10_000;
 
+    /** Holds constants only: never made. */
     private MoneyConstants() {}
 }

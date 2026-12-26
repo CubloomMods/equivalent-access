@@ -10,7 +10,10 @@ import net.minecraft.commands.CommandSourceStack;
 
 /** Checks shop content with the game's registries and command tree. */
 final class GameShopInspector implements ShopInspector {
+    /** Whose command parser and registries are used. */
     private final CommandSourceStack source;
+
+    /** Parses the stacks entries name. */
     private final ItemStacks stacks;
 
     /** Checks as the command source sees the game. */

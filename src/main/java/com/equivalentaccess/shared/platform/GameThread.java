@@ -5,6 +5,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /** Moves the handling of a network message onto the game thread. */
 public final class GameThread {
+    /** Holds functions only: never made. */
     private GameThread() {}
 
     /** Runs {@code work} on the game thread; an error there is logged and rethrown. */

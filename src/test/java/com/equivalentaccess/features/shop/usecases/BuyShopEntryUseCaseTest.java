@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.errors.CommandFailedException;
 import com.equivalentaccess.core.errors.Failure;
-import com.equivalentaccess.features.condition.domain.FactSource;
+import com.equivalentaccess.features.condition.domain.NoFacts;
 import com.equivalentaccess.features.condition.domain.Requirement;
 import com.equivalentaccess.features.condition.domain.StatRequirement;
 import com.equivalentaccess.features.shop.domain.CommandRunner;
@@ -17,21 +17,21 @@ import com.equivalentaccess.features.shop.domain.Shop;
 import com.equivalentaccess.features.shop.domain.ShopEntry;
 import com.equivalentaccess.features.shop.domain.ShopRepository;
 import com.equivalentaccess.shared.economy.Wallet;
-import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 /** Tests of {@link BuyShopEntryUseCase}. */
 class BuyShopEntryUseCaseTest {
+    /** The buyer's copper. */
     private long balance = 1_000;
 
+    /** A wallet over the balance. */
     private final Wallet wallet =
             new Wallet() {
                 /** Takes from the balance when it is enough. */
@@ -51,13 +51,25 @@ class BuyShopEntryUseCaseTest {
                 }
             };
 
+    /** The commands run. */
     private final List<String> ran = new ArrayList<>();
+
+    /** The entries handed over. */
     private final List<String> given = new ArrayList<>();
+
+    /** How often each entry was bought. */
     private final Map<String, Integer> counts = new HashMap<>();
+
+    /** The command that fails, or none. */
     private String failOn = "";
+
+    /** Whether the entry's stack can be built. */
     private boolean exists = true;
+
+    /** Whether giving coins back works. */
     private boolean refunds = true;
 
+    /** Purchase counts kept in memory. */
     private final PurchaseRecords records =
             new PurchaseRecords() {
                 /** The count kept. */
@@ -72,6 +84,8 @@ class BuyShopEntryUseCaseTest {
                     counts.merge(entryId, 1, Integer::sum);
                 }
             };
+
+    /** Goods that only write down what was handed over. */
     private final Goods goods =
             new Goods() {
                 /** As the test sets it. */
@@ -86,12 +100,15 @@ class BuyShopEntryUseCaseTest {
                     given.add(entry.id());
                 }
             };
+
+    /** Runs commands, failing the chosen one. */
     private final CommandRunner runner =
             command -> {
                 if (command.equals(failOn)) throw new CommandFailedException("boom");
                 ran.add(command);
             };
 
+    /** A shop entry with these settings. */
     private static ShopEntry entry(
             String id,
             long price,
@@ -113,43 +130,13 @@ class BuyShopEntryUseCaseTest {
                 verify);
     }
 
+    /** A repository holding one shop of these entries. */
     private static ShopRepository shops(ShopEntry... entries) {
         Shop shop = new Shop("s", "S", "i", 1, Map.of(), List.of(), List.of(entries));
         return () -> List.of(shop);
     }
 
-    private static final class NoFacts implements FactSource {
-        /** Test double: the number kept for the fact, if any. */
-        @Override
-        public java.util.OptionalDouble number(String factId) {
-            return java.util.OptionalDouble.empty();
-        }
-
-        /** Test double: the strings kept for the fact. */
-        @Override
-        public Set<String> values(String factId) {
-            return Set.of();
-        }
-
-        /** Test double: the statistic kept, 0 when not set. */
-        @Override
-        public BigInteger stat(String stat) {
-            return BigInteger.TEN;
-        }
-
-        /** Test double wording of a statistic. */
-        @Override
-        public String describeStat(String stat, long value) {
-            return value + " " + stat;
-        }
-
-        /** Test double wording of a statistic. */
-        @Override
-        public String describeStatBrief(String stat, long value) {
-            return value + stat;
-        }
-    }
-
+    /** Buys the entry and says why it was refused. */
     private Optional<Enums.FailureReason> buy(ShopEntry entry) {
         return new BuyShopEntryUseCase(shops(entry))
                 .execute(params(entry.id()))
@@ -157,6 +144,7 @@ class BuyShopEntryUseCaseTest {
                 .map(Failure::reason);
     }
 
+    /** The request to buy one entry. */
     private BuyShopEntryParams params(String entryId) {
         return new BuyShopEntryParams(
                 "s",
@@ -169,10 +157,12 @@ class BuyShopEntryUseCaseTest {
                 runner);
     }
 
+    /** An entry that hands over an item. */
     private static ShopEntry item(long price, int limit) {
         return entry("e", price, limit, List.of(), List.of(), List.of());
     }
 
+    /** An entry that runs commands, once. */
     private static ShopEntry commands(String... commands) {
         return entry("e", 300, 1, List.of(commands), List.of(), List.of());
     }

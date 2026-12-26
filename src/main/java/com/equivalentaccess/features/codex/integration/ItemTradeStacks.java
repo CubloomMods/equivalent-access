@@ -18,6 +18,7 @@ import net.minecraft.world.item.component.ItemContainerContents;
 
 /** Reads from a game stack what its price depends on. */
 public final class ItemTradeStacks {
+    /** Holds functions only: never made. */
     private ItemTradeStacks() {}
 
     /**

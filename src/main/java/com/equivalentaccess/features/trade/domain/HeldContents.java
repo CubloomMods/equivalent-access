@@ -8,6 +8,7 @@ import java.util.Optional;
  * mod: an item is only asked what any item can be asked.
  */
 public final class HeldContents {
+    /** Holds functions only: never made. */
     private HeldContents() {}
 
     /**

@@ -8,7 +8,10 @@ import java.util.function.Consumer;
  * in on a client; on a server it stays silent.
  */
 public final class ClientFeedback {
+    /** Plays a sound by name; silent until the client provides it. */
     private Consumer<String> sounds = name -> {};
+
+    /** Whether notices are wanted; no until the client says. */
     private BooleanSupplier notices = () -> false;
 
     /** Plays through {@code sounds} and shows notices while {@code notices} allows. */

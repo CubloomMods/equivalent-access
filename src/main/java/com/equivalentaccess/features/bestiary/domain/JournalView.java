@@ -8,6 +8,7 @@ import java.util.function.Function;
 
 /** Which lines the contents page shows, and in what order. */
 public final class JournalView {
+    /** Holds functions only: never made. */
     private JournalView() {}
 
     /**

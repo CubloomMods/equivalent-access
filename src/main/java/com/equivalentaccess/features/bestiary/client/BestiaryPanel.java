@@ -24,28 +24,47 @@ import org.lwjgl.glfw.GLFW;
 
 /** The Bestiary tab: a parchment journal, open at its contents or at one creature. */
 final class BestiaryPanel implements CodexPanel {
+    /** The journal as the server last told it. */
     private final JournalBook book = new JournalBook();
+
+    /** The list of creatures. */
     private final ContentsPage contents = new ContentsPage(book);
+
+    /** The page of one creature. */
     private final CreaturePage page = new CreaturePage();
+
+    /** The strip that says how a purchase went. */
     private final Answer answer = new Answer();
+
+    /** The window around the panel, once it was set up. */
     private Optional<CodexHost> host = Optional.empty();
+
+    /** The creature whose page is open; empty on the contents. */
     private Optional<String> open = Optional.empty();
+
+    /** Client ticks counted while waiting for the journal. */
     private int ticks;
+
+    /** Whether the whole journal was asked for and has not arrived. */
     private boolean waiting;
 
+    /** Takes the whole journal the server sent. */
     void update(BestiaryStatePayload state) {
         book.update(new Journal(state.known(), state.unknown()));
         waiting = false;
     }
 
+    /** Takes one changed line. */
     void update(RowPayload changed) {
         book.update(changed.row());
     }
 
+    /** Marks a creature pinned or not, as the server decided. */
     void pinned(FavouritePayload favourite) {
         book.pin(favourite.entityId(), favourite.pinned());
     }
 
+    /** Shows how a purchase went. */
     void answer(PurchasePayload purchase) {
         answer.show(purchase);
     }
@@ -60,6 +79,7 @@ final class BestiaryPanel implements CodexPanel {
         ask();
     }
 
+    /** Asks the server for the whole journal. */
     private static void ask() {
         PacketDistributor.sendToServer(new BestiaryRequestPayload());
     }
@@ -97,6 +117,7 @@ final class BestiaryPanel implements CodexPanel {
         }
     }
 
+    /** The line of the open creature, while the journal has it. */
     private Optional<JournalRow> openRow() {
         return open.flatMap(
                 id -> book.known().stream().filter(row -> row.id().equals(id)).findFirst());
@@ -133,10 +154,12 @@ final class BestiaryPanel implements CodexPanel {
         return clicked.isPresent() || contents.clickFilter(current, mx, my);
     }
 
+    /** Asks the server to pin or unpin a creature. */
     private static void pin(String entityId) {
         PacketDistributor.sendToServer(new ToggleCreatureFavouritePayload(entityId));
     }
 
+    /** Asks for sigils when a buy button was clicked; false elsewhere. */
     private boolean purchase(double x, double y) {
         Optional<JournalRow> row = openRow();
         if (row.isEmpty()) return false;
@@ -146,6 +169,7 @@ final class BestiaryPanel implements CodexPanel {
         return count.isPresent();
     }
 
+    /** Goes back or to the next creature when the top line was clicked there. */
     private boolean turn(CodexHost current, double x, double y) {
         if (y < 12 || y >= 25) return false;
         if (x >= 14 && x < 14 + 40) {
@@ -190,6 +214,7 @@ final class BestiaryPanel implements CodexPanel {
         contents.release();
     }
 
+    /** Opens a creature's page, or the contents, and tells the server which is looked at. */
     private void openAt(Optional<String> entityId) {
         entityId.ifPresent(id -> PacketDistributor.sendToServer(new OpenCreaturePayload(id)));
         page.drops().reset();

@@ -6,10 +6,13 @@ import java.util.function.Predicate;
 
 /** The settings of a creature by their names in a file, and whether a layer says each. */
 final class SettingNames {
+    /** Every setting by the name a file uses, with a test for whether a layer says it. */
     static final Map<String, Predicate<CreatureOverride>> ALL = all();
 
+    /** Holds functions only: never made. */
     private SettingNames() {}
 
+    /** Builds the table in the order the settings are listed to people. */
     private static Map<String, Predicate<CreatureOverride>> all() {
         Map<String, Predicate<CreatureOverride>> names = new LinkedHashMap<>();
         names.put("shown", o -> o.shown().isPresent());

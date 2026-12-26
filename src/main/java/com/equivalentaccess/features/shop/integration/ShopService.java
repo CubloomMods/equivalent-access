@@ -22,10 +22,19 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Server side of the shop tabs: sends what a player sees and reports purchases. */
 final class ShopService {
+    /** Puts together what a player sees of a shop. */
     private final DescribeShopUseCase describe;
+
+    /** Decides a purchase. */
     private final BuyShopEntryUseCase buy;
+
+    /** The players' statistics. */
     private final PlayerStats stats;
+
+    /** The players' money. */
     private final Accounts accounts;
+
+    /** Parses the stacks entries name. */
     private final ItemStacks stacks;
 
     /** Describes and sells through the two use cases. */
@@ -73,10 +82,12 @@ final class ShopService {
         sendState(player, shopId);
     }
 
+    /** What the shop's conditions may read of a player. */
     private PlayerFacts facts(ServerPlayer player, Shop shop) {
         return new PlayerFacts(player, shop.facts(), stats);
     }
 
+    /** What the player is told of a purchase. */
     private static Component message(
             PlayerGoods goods, BuyShopEntryResult result, ShopEntry entry) {
         if (result.failure().isEmpty()) {
@@ -104,6 +115,7 @@ final class ShopService {
         return Component.translatable("message.equivalent_access." + key);
     }
 
+    /** A shop as it is sent to one player. */
     private static ShopStatePayload state(PlayerGoods goods, ShopView view) {
         Shop shop = view.shop();
         List<ShopCategoryPayload> categories =

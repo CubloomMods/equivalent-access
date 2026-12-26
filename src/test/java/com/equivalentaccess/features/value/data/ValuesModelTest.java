@@ -10,14 +10,18 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+/** Tests of {@link ValuesModel}. */
 class ValuesModelTest {
+    /** Reads the text as a values file. */
     private static ValuesModel read(String json) {
         return ValuesModel.fromJson(JsonParser.parseString(json).getAsJsonObject());
     }
 
+    /** Cases for {@code fromJson()}. */
     @Nested
     @DisplayName("Method fromJson() behaves correctly")
     class FromJson {
+        /** Each entry's copper is read. */
         @Test
         void fromJsonReadsEachValue() {
             assertEquals(
@@ -25,6 +29,7 @@ class ValuesModelTest {
                     read("{\"values\":{\"a:b\":1,\"c:d\":8192}}").values());
         }
 
+        /** A fraction or a negative number drops only that entry. */
         @Test
         void fromJsonLeavesOutEntriesThatAreNotWholeOrAreNegative() {
             assertEquals(
@@ -33,11 +38,13 @@ class ValuesModelTest {
                             .values());
         }
 
+        /** A file without values is refused. */
         @Test
         void fromJsonWithoutValuesThrows() {
             assertThrows(RuntimeException.class, () -> read("{}"));
         }
 
+        /** The sample written for new packs changes nothing. */
         @Test
         void fromJsonOfTheSampleFileChangesNothing() {
             assertEquals(
@@ -47,9 +54,11 @@ class ValuesModelTest {
         }
     }
 
+    /** Cases for {@code toOverrides()}. */
     @Nested
     @DisplayName("Method toOverrides() behaves correctly")
     class ToOverrides {
+        /** Names starting with # are kept as tags. */
         @Test
         void toOverridesSplitsItemsFromTags() {
             ValueOverrides overrides = read("{\"values\":{\"a:b\":3,\"#c:d\":4}}").toOverrides();
@@ -58,6 +67,7 @@ class ValuesModelTest {
             assertEquals(Map.of("c:d", 4L), overrides.tags());
         }
 
+        /** A stand-in is read for items and tags alike. */
         @Test
         void toOverridesKeepsWhatAnItemSellsAs() {
             ValueOverrides overrides =

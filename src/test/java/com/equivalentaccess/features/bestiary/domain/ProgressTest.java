@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link Progress}. */
 class ProgressTest {
+    /** A modded creature with the built-in settings. */
     private static CreatureSettings settings() {
         return BestiaryRules.DEFAULT.resolve("m:x", false, CreatureOverride.NOTHING);
     }

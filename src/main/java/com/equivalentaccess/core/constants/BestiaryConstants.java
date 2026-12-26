@@ -132,5 +132,6 @@ public final class BestiaryConstants {
     /** The sound of a milestone, unless the pack names another. */
     public static final String MILESTONE_SOUND = "bestiary.milestone";
 
+    /** Holds constants only: never made. */
     private BestiaryConstants() {}
 }

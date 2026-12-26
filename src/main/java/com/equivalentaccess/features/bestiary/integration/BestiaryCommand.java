@@ -25,12 +25,19 @@ import net.minecraft.resources.ResourceLocation;
 
 /** {@code /equivalentaccess bestiary edit|info|check}, for pack makers. */
 final class BestiaryCommand {
+    /** Writes a setting's value as a file would. */
     private static final Gson GSON = new Gson();
 
+    /** The settings the commands show and create. */
     private final BestiaryRepository repository;
+
+    /** Each creature's price. */
     private final SigilOffers offers;
+
+    /** Finds what is wrong with the files. */
     private final CheckBestiaryUseCase check = new CheckBestiaryUseCase();
 
+    /** Commands over these settings and prices. */
     BestiaryCommand(BestiaryRepository repository, SigilOffers offers) {
         this.repository = repository;
         this.offers = offers;
@@ -50,6 +57,7 @@ final class BestiaryCommand {
                                                         .executes(c -> check(c.getSource())))));
     }
 
+    /** A subcommand that takes a creature id and refuses an unknown one. */
     private static LiteralArgumentBuilder<CommandSourceStack> onCreature(
             String name, ToIntBiFunction<CommandSourceStack, String> run) {
         ArgumentType<ResourceLocation> id = ResourceLocationArgument.id();
@@ -74,6 +82,7 @@ final class BestiaryCommand {
                                 }));
     }
 
+    /** Creates the creature's file and says where it is. */
     private int edit(CommandSourceStack source, String creature) {
         try {
             String file = repository.create(creature);
@@ -86,6 +95,7 @@ final class BestiaryCommand {
         }
     }
 
+    /** Lists a creature's settings and which layer set each. */
     private int info(CommandSourceStack source, String creature) {
         CreatureSettings settings = offers.settings(creature);
         Map<String, Enums.SettingSource> sources =
@@ -124,6 +134,7 @@ final class BestiaryCommand {
         return 1;
     }
 
+    /** Lists what is wrong with the files; returns how many problems. */
     private int check(CommandSourceStack source) {
         List<String> problems =
                 check.execute(
@@ -139,6 +150,7 @@ final class BestiaryCommand {
         return problems.size();
     }
 
+    /** Answers the sender only. */
     private static void say(CommandSourceStack source, String text) {
         source.sendSuccess(() -> Component.literal(text), false);
     }

@@ -90,16 +90,19 @@ public record RulesModel(BestiaryRules rules, List<String> problems) {
         return new RulesModel(rules, problems);
     }
 
+    /** Reads a milestone list, or keeps the given one. */
     private static List<Milestone> milestones(
             JsonObject root, String key, List<Milestone> otherwise, List<String> problems) {
         return read(root, key, e -> MilestoneModel.fromJson(e, key, problems), otherwise, problems);
     }
 
+    /** Reads true or false; anything else is refused. */
     private static boolean flag(JsonElement element) {
         if (!element.getAsJsonPrimitive().isBoolean()) throw new IllegalArgumentException();
         return element.getAsBoolean();
     }
 
+    /** Reads a whole number no smaller than the least allowed, or keeps the default. */
     private static long whole(
             JsonObject root, String key, long least, long otherwise, List<String> problems) {
         return read(
@@ -114,6 +117,7 @@ public record RulesModel(BestiaryRules rules, List<String> problems) {
                 problems);
     }
 
+    /** Reads one setting; a wrong value is noted and the default kept. */
     private static <T> T read(
             JsonObject root,
             String key,

@@ -12,8 +12,10 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link PerMissingPrice}. */
 class PerMissingPriceTest {
+    /** Forty, plus sixty for each missing level. */
     private static final Price KNOWLEDGE = new PerMissingPrice("water", 40, 60);
 
+    /** Facts that hold one number, or none. */
     private static FactSource with(Double value) {
         return new FactSource() {
             /** The value the test gives. */

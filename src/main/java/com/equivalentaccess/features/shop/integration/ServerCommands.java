@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** Runs a shop entry's commands as the buyer, with full permission: the pack maker wrote them. */
 final class ServerCommands implements CommandRunner {
+    /** The buyer the commands run as. */
     private final ServerPlayer player;
 
     /** Runs commands as this player. */

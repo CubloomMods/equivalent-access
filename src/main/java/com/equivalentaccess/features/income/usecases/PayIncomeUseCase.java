@@ -11,7 +11,10 @@ import com.equivalentaccess.features.income.domain.IncomeSettingsRepository;
  * interval to a carry and pays the whole copper in it, which loses nothing to rounding.
  */
 public final class PayIncomeUseCase {
+    /** The pack's income settings. */
     private final IncomeSettingsRepository settings;
+
+    /** What an estate earns. */
     private final IncomeRate rate;
 
     /** Pays at the interval of {@code settings} and the rate of {@code rate}. */

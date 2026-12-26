@@ -26,8 +26,13 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 /** Item values and the percentages they are traded at. */
 public final class ValueSlice implements FeatureSlice {
+    /** The game's items and recipes. */
     private final RegistryGameItems game = new RegistryGameItems();
+
+    /** The values the mod ships. */
     private final ShippedValues shipped = shipped();
+
+    /** The pack's changes to values. */
     private final JsonOverrideRepository overrides =
             new JsonOverrideRepository(
                     new JsonFileSource<>(
@@ -36,6 +41,8 @@ public final class ValueSlice implements FeatureSlice {
                             ValuesModel::fromJson),
                     new ValuesFile(ModPaths.config(ValueConstants.VALUES_FILE)),
                     () -> System.nanoTime() / 1_000_000);
+
+    /** What everything costs and pays. */
     private final PriceList prices =
             new PriceList(
                     new ItemValues(shipped, overrides, game),
@@ -45,8 +52,11 @@ public final class ValueSlice implements FeatureSlice {
                                     ValueConstants.SAMPLE_ECONOMY,
                                     EconomyModel::fromJson),
                             () -> System.nanoTime() / 1_000_000));
+
+    /** The value commands. */
     private final ValueCommand command = new ValueCommand(new ChangeValueUseCase(overrides));
 
+    /** Loads the shipped values; the mod cannot run without them. */
     private static ShippedValues shipped() {
         try {
             return new JsonResourceSource<>(

@@ -10,6 +10,7 @@ import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 
 /** The theme of the resource packs in use; reloaded with them. */
 public final class CodexThemes implements ResourceManagerReloadListener {
+    /** The colours of the loaded resource packs. */
     private CodexTheme current = CodexTheme.DEFAULT;
 
     /** The colours to draw with. */

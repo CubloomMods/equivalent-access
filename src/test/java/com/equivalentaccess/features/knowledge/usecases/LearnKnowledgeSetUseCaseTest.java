@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link LearnKnowledgeSetUseCase}. */
 class LearnKnowledgeSetUseCaseTest {
+    /** A repository with one set. */
     private final KnowledgeSetRepository sets =
             new KnowledgeSetRepository() {
                 /** One set, "a". */
@@ -27,6 +28,7 @@ class LearnKnowledgeSetUseCaseTest {
                 }
             };
 
+    /** Teaches the set and returns how many items were new. */
     private Optional<Integer> learn(String setId) {
         return new LearnKnowledgeSetUseCase(sets)
                 .execute(new LearnKnowledgeSetParams(setId, (id, entries) -> entries.size()));

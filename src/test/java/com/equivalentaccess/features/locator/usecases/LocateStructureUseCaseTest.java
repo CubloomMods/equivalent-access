@@ -16,8 +16,10 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link LocateStructureUseCase}. */
 class LocateStructureUseCaseTest {
+    /** The searcher's copper. */
     private long balance = 1_000;
 
+    /** A wallet over the balance. */
     private final Wallet wallet =
             new Wallet() {
                 /** Takes from the balance when it is enough. */
@@ -36,9 +38,13 @@ class LocateStructureUseCaseTest {
                 }
             };
 
+    /** Whether the game knows the structure. */
     private boolean known = true;
+
+    /** What the search finds. */
     private Optional<StructureSpot> found = Optional.of(new StructureSpot(0, 100));
 
+    /** A search that answers as the test set it. */
     private final StructureSearch search =
             new StructureSearch() {
                 /** As the test sets it. */
@@ -66,11 +72,13 @@ class LocateStructureUseCaseTest {
                 }
             };
 
+    /** Uses the compass once. */
     private LocateStructureResult locate() {
         return new LocateStructureUseCase(() -> new LocatorSettings(300, 10))
                 .execute(new LocateStructureParams("m:s", search, wallet));
     }
 
+    /** Why using it failed, if it did. */
     private Optional<Enums.FailureReason> failure() {
         return locate().failure().map(Failure::reason);
     }

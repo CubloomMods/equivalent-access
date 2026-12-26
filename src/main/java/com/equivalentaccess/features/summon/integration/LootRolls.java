@@ -18,7 +18,10 @@ import net.neoforged.neoforge.common.util.FakePlayerFactory;
  * other mods included.
  */
 public final class LootRolls {
+    /** The creature's loot table. */
     private final LootTable table;
+
+    /** A kill by a player without Looting. */
     private final LootParams params;
 
     /** Prepares the rolls for this creature. */

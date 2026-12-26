@@ -17,15 +17,28 @@ import net.minecraft.world.item.ItemStack;
 
 /** The drop slots of a creature's page: two rows of four, the wheel moving through the rest. */
 final class DropGrid {
+    /** The start of every text key of the page. */
     private static final String KEY = "screen.equivalent_access.bestiary.";
+
+    /** The grid's left edge, in pixels from the window's left. */
     private static final int X = 80;
+
+    /** The grid's top, in pixels from the window's top. */
     private static final int Y = 73;
+
+    /** The space one drop takes. */
     private static final int SLOT = 20;
+
+    /** Drops in one row. */
     private static final int PER_ROW = 4;
+
+    /** Rows shown at once. */
     private static final int ROWS = 2;
 
+    /** The row of drops at the top. */
     private int firstRow;
 
+    /** Goes back to the first row, for another creature. */
     void reset() {
         firstRow = 0;
     }
@@ -72,6 +85,7 @@ final class DropGrid {
         return hovered;
     }
 
+    /** The tooltip of one drop: only what its line gives away. */
     private static List<Component> words(DropLine line, Optional<ItemStack> stack) {
         List<Component> words = new ArrayList<>();
         words.add(
@@ -98,10 +112,12 @@ final class DropGrid {
         return words;
     }
 
+    /** Greys a tooltip line. */
     private static Component grey(MutableComponent words) {
         return words.withStyle(ChatFormatting.GRAY);
     }
 
+    /** A share as a percentage, with one decimal below ten. */
     private static String percent(double share) {
         double percent = share * 100;
         return String.format(Locale.ROOT, percent < 10 ? "%.1f%%" : "%.0f%%", percent);

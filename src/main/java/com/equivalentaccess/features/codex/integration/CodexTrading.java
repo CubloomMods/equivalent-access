@@ -31,11 +31,19 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** The server side of the Codex: sells, buys and tells the client what it can buy. */
 final class CodexTrading {
+    /** The players' money and learned items. */
     private final Accounts accounts;
+
+    /** What items are worth. */
     private final PriceList prices;
+
+    /** Decides a sale. */
     private final SellUseCase sell;
+
+    /** Decides a purchase. */
     private final BuyUseCase buy;
 
+    /** Trades over these accounts and prices. */
     CodexTrading(Accounts accounts, PriceList prices, SellUseCase sell, BuyUseCase buy) {
         this.accounts = accounts;
         this.prices = prices;
@@ -179,10 +187,12 @@ final class CodexTrading {
         PacketDistributor.sendToPlayer(player, new CatalogPayload(entries));
     }
 
+    /** The stack at a slot of the menu, or the one on the cursor. */
     private static ItemStack at(CodexMenu menu, int source) {
         return source == CodexConstants.CURSOR ? menu.getCarried() : menu.getSlot(source).getItem();
     }
 
+    /** How many more of this stack the inventory can take. */
     private static int inventoryRoom(ServerPlayer player, ItemStack one) {
         int room = 0;
         for (ItemStack held : player.getInventory().items) {
@@ -196,6 +206,7 @@ final class CodexTrading {
         return room;
     }
 
+    /** What is inside the offered stack, totalled by item. */
     private static List<ContentLine> lines(TradeStack offered) {
         Map<String, Integer> found = new LinkedHashMap<>();
         count(found, offered, offered.count());
@@ -204,6 +215,7 @@ final class CodexTrading {
                 .toList();
     }
 
+    /** Adds what a holder contains, times how many holders there are. */
     private static void count(Map<String, Integer> found, TradeStack holder, int times) {
         for (TradeStack inside : holder.contents()) {
             found.merge(inside.itemId(), inside.count() * times, Integer::sum);
@@ -211,6 +223,7 @@ final class CodexTrading {
         }
     }
 
+    /** Tells the player why a sale was refused. */
     private static void refuse(
             ServerPlayer player, Enums.FailureReason reason, Set<String> untradable) {
         MutableComponent message =

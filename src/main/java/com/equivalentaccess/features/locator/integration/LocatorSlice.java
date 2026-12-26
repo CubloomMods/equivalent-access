@@ -25,6 +25,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * written "#ns:tag".
  */
 public final class LocatorSlice implements FeatureSlice {
+    /** Where the compass's item data type is registered. */
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(
                     Registries.DATA_COMPONENT_TYPE, ModConstants.MOD_ID);
@@ -35,7 +36,10 @@ public final class LocatorSlice implements FeatureSlice {
                     "locate",
                     b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
 
+    /** Where the compass item is registered. */
     private final DeferredRegister.Items items = DeferredRegister.createItems(ModConstants.MOD_ID);
+
+    /** The compass's cost and reach. */
     private final LocatorSettingsRepository settings =
             new JsonLocatorSettingsRepository(
                     new JsonFileSource<>(

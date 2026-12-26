@@ -19,6 +19,7 @@ import net.minecraft.world.item.Item;
 
 /** {@code /equivalentaccess value set|reset|remove <item>}, for pack makers and operators. */
 final class ValueCommand {
+    /** Changes a pack's value of an item. */
     private final ChangeValueUseCase change;
 
     /** Changes values through {@code change}. */
@@ -58,17 +59,20 @@ final class ValueCommand {
                                                                                         "value_removed"))))));
     }
 
+    /** The item argument of a subcommand. */
     private static RequiredArgumentBuilder<CommandSourceStack, Holder.Reference<Item>> item(
             CommandBuildContext context) {
         return Commands.argument("item", ResourceArgument.resource(context, Registries.ITEM));
     }
 
+    /** The price argument of the set subcommand. */
     private RequiredArgumentBuilder<CommandSourceStack, Long> amount() {
         return Commands.argument("copper", LongArgumentType.longArg(1))
                 .executes(c ->
                         run(c, Optional.of(LongArgumentType.getLong(c, "copper")), "value_set"));
     }
 
+    /** Applies the change and says how it went. */
     private int run(CommandContext<CommandSourceStack> context, Optional<Long> value, String done)
             throws CommandSyntaxException {
         String id =

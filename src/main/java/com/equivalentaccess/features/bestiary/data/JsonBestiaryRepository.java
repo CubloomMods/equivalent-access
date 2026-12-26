@@ -26,10 +26,17 @@ import java.util.stream.Stream;
 
 /** {@code bestiary.json} and the creature files of one config folder, read again after a change. */
 public final class JsonBestiaryRepository implements BestiaryRepository {
+    /** The mod's config folder. */
     private final Path folder;
+
+    /** Milliseconds, to limit how often files are looked at. */
     private final LongSupplier clock;
+
+    /** The shared rules, read again when the file changes. */
     private final ReloadingConfig<RulesModel, BestiaryRules> rules;
+
     // One entry per creature asked about, so no more than the game has creatures.
+    /** One reader per creature asked about. */
     private final Map<String, ReloadingConfig<OverrideModel, CreatureOverride>> creatures =
             new HashMap<>();
 
@@ -79,6 +86,7 @@ public final class JsonBestiaryRepository implements BestiaryRepository {
         return reports;
     }
 
+    /** What is wrong with the shared rules file. */
     private ConfigReport sharedReport(Path file) {
         try {
             RulesModel model = new JsonFileSource<>(file, "", RulesModel::fromJson).read();
@@ -91,6 +99,7 @@ public final class JsonBestiaryRepository implements BestiaryRepository {
         }
     }
 
+    /** What is wrong with one creature's file, and which creature it names. */
     private ConfigReport creatureReport(Path relative, Path file) {
         String path = relative.toString().replace('\\', '/');
         String name = BestiaryConstants.CREATURE_FOLDER + "/" + path;
@@ -112,11 +121,13 @@ public final class JsonBestiaryRepository implements BestiaryRepository {
         }
     }
 
+    /** The report of a file that cannot be read at all. */
     private static ConfigReport broken(String name, Optional<String> entityId) {
         return new ConfigReport(
                 name, entityId, List.of("cannot be read: is it valid JSON?"), List.of());
     }
 
+    /** Every item a creature's settings name. */
     private static List<String> itemsOf(CreatureOverride override) {
         List<String> items = new ArrayList<>(override.keep().keySet());
         override.codeDrops().ifPresent(items::addAll);
@@ -173,6 +184,7 @@ public final class JsonBestiaryRepository implements BestiaryRepository {
                 .normalize();
     }
 
+    /** Warns of each thing wrong in a file. */
     private static void log(String file, Iterable<String> problems) {
         for (String problem : problems) ModConstants.LOG.warn("{}: {}", file, problem);
     }

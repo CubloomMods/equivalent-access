@@ -11,6 +11,7 @@ import java.util.Optional;
  * exactly the count of the result.
  */
 public final class BuyUseCase {
+    /** What items cost. */
     private final PriceList prices;
 
     /** Charges the prices of {@code prices}. */
@@ -32,6 +33,7 @@ public final class BuyUseCase {
         return new BuyResult(count, Optional.empty());
     }
 
+    /** Nothing bought, with the reason. */
     private static BuyResult none(Enums.FailureReason reason) {
         return new BuyResult(0, Failure.of(reason));
     }

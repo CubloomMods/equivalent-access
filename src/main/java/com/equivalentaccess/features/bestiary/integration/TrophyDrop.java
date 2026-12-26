@@ -1,5 +1,6 @@
 package com.equivalentaccess.features.bestiary.integration;
 
+import com.equivalentaccess.features.summon.integration.mixin.LootDropAccessor;
 import com.equivalentaccess.shared.codex.Icons;
 import java.util.Optional;
 import java.util.function.Function;
@@ -7,11 +8,13 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.GameRules;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 
 /** Adds a creature's trophy to what it drops for a player. */
 final class TrophyDrop {
+    /** The trophy of a creature id, if it has one. */
     private final Function<String, Optional<String>> trophies;
 
     /** Drops what {@code trophies} names for a creature id. */
@@ -24,7 +27,8 @@ final class TrophyDrop {
         LivingEntity entity = event.getEntity();
         if (!(entity.getKillCredit() instanceof ServerPlayer player)
                 || player instanceof FakePlayer
-                || entity instanceof ServerPlayer) {
+                || entity instanceof ServerPlayer
+                || !dropsLoot(entity)) {
             return;
         }
         String id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
@@ -39,5 +43,11 @@ final class TrophyDrop {
                                                 entity.getY(),
                                                 entity.getZ(),
                                                 trophy)));
+    }
+
+    /** Whether the game would give this creature loot: the rule is on and it is one that drops. */
+    private static boolean dropsLoot(LivingEntity entity) {
+        return entity.level().getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)
+                && ((LootDropAccessor) entity).equivalentAccess$dropsLoot();
     }
 }

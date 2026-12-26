@@ -11,19 +11,32 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 
 /**
  * Writes {@code reference.json}, one creature a tick: learning what each drops at once would stall
  * a server with many modded creatures.
  */
 final class ReferenceWriter {
+    /** Settings and prices of creatures. */
     private final SigilOffers offers;
+
+    /** Whether prices are written, which means learning what every creature drops. */
+    private final BooleanSupplier priced;
+
+    /** The creatures still to look at. */
     private final Deque<String> waiting = new ArrayDeque<>();
+
+    /** The settings gathered so far. */
     private final Map<String, CreatureSettings> creatures = new HashMap<>();
+
+    /** The prices gathered so far. */
     private final Map<String, Long> prices = new HashMap<>();
 
-    ReferenceWriter(SigilOffers offers) {
+    /** Writes the file from these. */
+    ReferenceWriter(SigilOffers offers, BooleanSupplier priced) {
         this.offers = offers;
+        this.priced = priced;
     }
 
     /** Starts over. */
@@ -44,10 +57,11 @@ final class ReferenceWriter {
         String id = waiting.poll();
         if (id == null) return;
         creatures.put(id, offers.settings(id));
-        prices.put(id, offers.offer(id).price());
+        if (priced.getAsBoolean()) prices.put(id, offers.offer(id).price());
         if (waiting.isEmpty()) write();
     }
 
+    /** Writes what was gathered; a failure is logged. */
     private void write() {
         Path file =
                 ModPaths.config(BestiaryConstants.CREATURE_FOLDER)

@@ -3,7 +3,7 @@ package com.equivalentaccess.features.shop.usecases;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.equivalentaccess.features.condition.domain.FactSource;
+import com.equivalentaccess.features.condition.domain.NoFacts;
 import com.equivalentaccess.features.condition.domain.Requirement;
 import com.equivalentaccess.features.condition.domain.StatRequirement;
 import com.equivalentaccess.features.shop.domain.FixedPrice;
@@ -12,17 +12,16 @@ import com.equivalentaccess.features.shop.domain.PurchaseRecords;
 import com.equivalentaccess.features.shop.domain.Shop;
 import com.equivalentaccess.features.shop.domain.ShopEntry;
 import com.equivalentaccess.features.shop.domain.ShopRepository;
-import java.math.BigInteger;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 /** Tests of {@link DescribeShopUseCase}. */
 class DescribeShopUseCaseTest {
+    /** A shop entry with these settings. */
     private static ShopEntry entry(
             String id,
             long price,
@@ -44,43 +43,13 @@ class DescribeShopUseCaseTest {
                 verify);
     }
 
+    /** A repository holding one shop of these entries. */
     private static ShopRepository shops(ShopEntry... entries) {
         Shop shop = new Shop("s", "S", "i", 1, Map.of(), List.of(), List.of(entries));
         return () -> List.of(shop);
     }
 
-    private static final class NoFacts implements FactSource {
-        /** Test double: the number kept for the fact, if any. */
-        @Override
-        public java.util.OptionalDouble number(String factId) {
-            return java.util.OptionalDouble.empty();
-        }
-
-        /** Test double: the strings kept for the fact. */
-        @Override
-        public Set<String> values(String factId) {
-            return Set.of();
-        }
-
-        /** Test double: the statistic kept, 0 when not set. */
-        @Override
-        public BigInteger stat(String stat) {
-            return BigInteger.TEN;
-        }
-
-        /** Test double wording of a statistic. */
-        @Override
-        public String describeStat(String stat, long value) {
-            return value + " " + stat;
-        }
-
-        /** Test double wording of a statistic. */
-        @Override
-        public String describeStatBrief(String stat, long value) {
-            return value + stat;
-        }
-    }
-
+    /** Everything was bought once. */
     private final PurchaseRecords boughtOnce =
             new PurchaseRecords() {
                 /** The count kept. */
@@ -93,6 +62,8 @@ class DescribeShopUseCaseTest {
                 @Override
                 public void record(String shopId, String entryId) {}
             };
+
+    /** Goods that only know some entries. */
     private final Goods onlyKnown =
             new Goods() {
                 /** As the test sets it. */
@@ -106,6 +77,7 @@ class DescribeShopUseCaseTest {
                 public void give(ShopEntry entry) {}
             };
 
+    /** What a player sees of the shop. */
     private Optional<ShopView> describe(String shopId, ShopEntry... entries) {
         return new DescribeShopUseCase(shops(entries))
                 .execute(new DescribeShopParams(shopId, s -> new NoFacts(), boughtOnce, onlyKnown));

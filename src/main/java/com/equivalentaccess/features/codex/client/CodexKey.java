@@ -10,6 +10,7 @@ import org.lwjgl.glfw.GLFW;
 
 /** The key that asks the server for the Codex. */
 final class CodexKey {
+    /** The key that opens the Codex, only while playing. */
     static final KeyMapping KEY =
             new KeyMapping(
                     "key.equivalent_access.open_codex",
@@ -18,6 +19,7 @@ final class CodexKey {
                     GLFW.GLFW_KEY_APOSTROPHE,
                     "key.categories.equivalent_access");
 
+    /** Holds functions only: never made. */
     private CodexKey() {}
 
     /** Sends the request for every press while no screen is open. */

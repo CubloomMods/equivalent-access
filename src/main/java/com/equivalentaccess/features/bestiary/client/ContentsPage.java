@@ -20,31 +20,69 @@ import net.minecraft.network.chat.Component;
  * player has not met show as dashes at the end and cannot be searched for.
  */
 final class ContentsPage {
+    /** The start of every text key of the page. */
     private static final String KEY = "screen.equivalent_access.bestiary.";
+
+    /** Where the page's content begins, in pixels from the window's left. */
     private static final int LEFT = 14;
+
+    /** Where the page's content ends. */
     private static final int RIGHT = 166;
+
+    /** The top of the search box, in pixels from the window's top. */
     private static final int SEARCH_TOP = 28;
+
+    /** The top of the filter buttons. */
     private static final int FILTER_TOP = 46;
+
+    /** The top of the first creature line. */
     private static final int ROW_TOP = 62;
+
+    /** The height of one creature line. */
     private static final int ROW_HEIGHT = 13;
+
+    /** How wide and high a creature's head is drawn. */
     private static final int HEAD = 11;
+
+    /** Where a creature's name starts, past its head. */
     private static final int NAME = 15;
+
+    /** The height the scrollbar runs over. */
     private static final int TRACK = BestiaryConstants.ROWS * ROW_HEIGHT;
 
+    /** The journal listed. */
     private final JournalBook book;
+
+    /** The heads drawn beside the names. */
     private final HeadIcons heads = new HeadIcons();
+
+    /** What is typed in the search box, kept while a creature page is open. */
     private String query = "";
+
+    /** Which creatures the list shows. */
     private Enums.JournalFilter filter = Enums.JournalFilter.ALL;
+
+    /** The index of the top line shown. */
     private int firstRow;
+
+    /** The journal, filter and search the sorted list was made from. */
     private String sortedFor = "";
+
+    /** The lines that match, in order. */
     private List<JournalRow> sorted = List.of();
+
+    /** Whether the scrollbar's thumb is held. */
     private boolean dragging;
+
+    /** The search box, once the page was set up. */
     private Optional<SearchBox> search = Optional.empty();
 
+    /** Lists this journal. */
     ContentsPage(JournalBook book) {
         this.book = book;
     }
 
+    /** Adds the search box to the window, keeping what was typed. */
     void init(CodexHost host) {
         SearchBox box =
                 host.add(
@@ -85,10 +123,12 @@ final class ContentsPage {
         return filter == Enums.JournalFilter.ALL && query.isBlank() ? book.unknown() : 0;
     }
 
+    /** The last line the list can start at. */
     private int lastRow(int lines) {
         return Math.max(0, lines - BestiaryConstants.ROWS);
     }
 
+    /** Draws the title, search, filters, lines, count and balance. */
     void render(CodexHost host, GuiGraphics g, int mx, int my, float pt) {
         int ox = host.left();
         int oy = host.top();
@@ -146,6 +186,7 @@ final class ContentsPage {
                 false);
     }
 
+    /** Draws one creature's line: head, name, dots, kills and seal. */
     private void drawRow(CodexHost host, GuiGraphics g, JournalRow row, int y, boolean hovered) {
         int ox = host.left();
         var theme = host.theme();
@@ -177,6 +218,7 @@ final class ContentsPage {
         Seals.draw(g, row, ox + RIGHT - 11, y + 1, 9);
     }
 
+    /** Draws the thumb where the list stands. */
     private void scrollbar(CodexHost host, GuiGraphics g, int lines) {
         int track = TRACK;
         int thumb = Scrollbar.thumbHeight(track, lines, BestiaryConstants.ROWS, 8);
@@ -187,6 +229,7 @@ final class ContentsPage {
         g.fill(x, y + top, x + 3, y + top + thumb, host.theme().inkMuted());
     }
 
+    /** The words on a filter button. */
     private static Component filterLabel(Enums.JournalFilter filter) {
         return Component.translatable(KEY + "filter." + filter.name().toLowerCase(Locale.ROOT));
     }
@@ -241,20 +284,24 @@ final class ContentsPage {
         return dragging;
     }
 
+    /** Moves the list with the held thumb. */
     void drag(CodexHost host, double my) {
         if (!dragging) return;
         int thumb = Scrollbar.thumbHeight(TRACK, lines(), BestiaryConstants.ROWS, 8);
         firstRow = Scrollbar.rowAt(my - host.top() - ROW_TOP, TRACK, thumb, lastRow(lines()));
     }
 
+    /** Lets go of the thumb. */
     void release() {
         dragging = false;
     }
 
+    /** How many lines the list holds, unknown creatures included. */
     private int lines() {
         return rows().size() + dashes();
     }
 
+    /** Moves the list by some lines, within its ends. */
     void scroll(int rows) {
         firstRow = Math.max(0, Math.min(firstRow + rows, lastRow(rows().size() + dashes())));
     }

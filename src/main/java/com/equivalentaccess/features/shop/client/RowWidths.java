@@ -7,9 +7,13 @@ import com.equivalentaccess.core.constants.ShopConstants;
  * requirement the rest.
  */
 final class RowWidths {
+    /** The space a row's icon takes. */
     private static final int ICON = 20;
+
+    /** The space between parts of a row. */
     private static final int GAP = 3;
 
+    /** Holds functions only: never made. */
     private RowWidths() {}
 
     /** The width of the row's button. */

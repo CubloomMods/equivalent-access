@@ -19,10 +19,16 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 /** Each creature's settings, drops and price, by the current rules and item values. */
 final class SigilOffers {
+    /** The pack's rules and creature files. */
     private final BestiaryRepository repository;
+
+    /** What items sell for. */
     private final PriceList prices;
+
+    /** What each creature drops, learned once. */
     private final LootSurveys surveys = new LootSurveys();
 
+    /** Offers from these rules and prices. */
     SigilOffers(BestiaryRepository repository, PriceList prices) {
         this.repository = repository;
         this.prices = prices;
@@ -38,6 +44,7 @@ final class SigilOffers {
         return repository.rules().resolve(entityId, tagged, repository.override(entityId));
     }
 
+    /** Whether the game's data tags the type as a boss. */
     private static boolean isBoss(EntityType<?> type) {
         return type.is(Tags.EntityTypes.BOSSES);
     }
@@ -93,6 +100,7 @@ final class SigilOffers {
         return prices.hasValue(item) ? Optional.of(prices.sellPrice(item, 0, 0)) : Optional.empty();
     }
 
+    /** What selling one item pays in copper, fractions included; empty without a value. */
     private Optional<Double> saleValue(String item) {
         if (!prices.hasValue(item)) return Optional.empty();
         Copper value = prices.sellValue(item, 0, 0);

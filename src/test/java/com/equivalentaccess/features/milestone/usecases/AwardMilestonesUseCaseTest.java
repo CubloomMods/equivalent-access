@@ -3,13 +3,12 @@ package com.equivalentaccess.features.milestone.usecases;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.equivalentaccess.features.condition.domain.FactSource;
+import com.equivalentaccess.features.condition.domain.NoFacts;
 import com.equivalentaccess.features.condition.domain.StatRequirement;
 import com.equivalentaccess.features.milestone.domain.Milestone;
 import com.equivalentaccess.features.milestone.domain.MilestoneRewards;
 import com.equivalentaccess.features.milestone.domain.MilestoneSet;
 import com.equivalentaccess.features.milestone.domain.ReachedMilestones;
-import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -22,41 +21,14 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link AwardMilestonesUseCase}. */
 class AwardMilestonesUseCaseTest {
-    private static final class NoFacts implements FactSource {
-        /** Test double: the number kept for the fact, if any. */
-        @Override
-        public java.util.OptionalDouble number(String factId) {
-            return java.util.OptionalDouble.empty();
-        }
 
-        /** Test double: the strings kept for the fact. */
-        @Override
-        public Set<String> values(String factId) {
-            return Set.of();
-        }
-
-        /** Test double: the statistic kept, 0 when not set. */
-        @Override
-        public BigInteger stat(String stat) {
-            return BigInteger.TEN;
-        }
-
-        /** Test double wording of a statistic. */
-        @Override
-        public String describeStat(String stat, long value) {
-            return value + " " + stat;
-        }
-
-        /** Test double wording of a statistic. */
-        @Override
-        public String describeStatBrief(String stat, long value) {
-            return value + stat;
-        }
-    }
-
+    /** The ids of the milestones reached. */
     private final Set<String> reached = new HashSet<>();
+
+    /** What was given, in order. */
     private final List<String> rewards = new ArrayList<>();
 
+    /** A record of reached milestones kept in memory. */
     private final ReachedMilestones store =
             new ReachedMilestones() {
                 /** The ids kept. */
@@ -71,6 +43,8 @@ class AwardMilestonesUseCaseTest {
                     reached.add(id);
                 }
             };
+
+    /** Rewards that are only written down. */
     private final MilestoneRewards given =
             new MilestoneRewards() {
                 /** Records the set taught. */
@@ -93,6 +67,7 @@ class AwardMilestonesUseCaseTest {
                 }
             };
 
+    /** A milestone at this many coins that teaches and runs a command. */
     private static Milestone milestone(String id, long copper) {
         return new Milestone(
                 id,
@@ -103,8 +78,10 @@ class AwardMilestonesUseCaseTest {
                 Optional.empty());
     }
 
+    /** The rewards in use; a test may replace them. */
     private MilestoneRewards rewardsGiven = given;
 
+    /** Awards what is due and returns the ids. */
     private List<String> award(Milestone... milestones) {
         MilestoneSet set = new MilestoneSet(Map.of(), List.of(milestones));
         return new AwardMilestonesUseCase(() -> set)

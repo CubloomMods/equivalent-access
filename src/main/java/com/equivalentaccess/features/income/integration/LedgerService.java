@@ -15,9 +15,16 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Server side of the Estate tab: builds its state and handles purchases. */
 final class LedgerService {
+    /** The generators that exist. */
     private final GeneratorRepository generators;
+
+    /** What an estate earns. */
     private final IncomeRate rate;
+
+    /** Decides a purchase. */
     private final BuyGeneratorUseCase buy;
+
+    /** The players' money. */
     private final Accounts accounts;
 
     /** Reads generators and rates, buys through {@code buy}. */

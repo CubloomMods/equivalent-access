@@ -6,8 +6,10 @@ import java.util.List;
 
 /** What a number of kills has earned among a creature's milestones. */
 public final class Milestones {
+    /** The whole of a percentage. */
     private static final BigInteger HUNDRED = BigInteger.valueOf(100);
 
+    /** Holds functions only: never made. */
     private Milestones() {}
 
     /** Where {@code defeated} kills put a player. The highest discount reached counts alone. */

@@ -17,8 +17,13 @@ import net.minecraft.network.chat.Component;
 
 /** {@code /equivalentaccess shop check <shop>}, for pack makers. */
 final class ShopCommand {
+    /** The pack's shops. */
     private final ShopRepository shops;
+
+    /** Finds what is wrong with a shop. */
     private final CheckShopUseCase check;
+
+    /** Parses the stacks entries name. */
     private final ItemStacks stacks;
 
     /** Checks shops of {@code shops}. */
@@ -62,6 +67,7 @@ final class ShopCommand {
                                                                                                         "shop")))))));
     }
 
+    /** Checks one shop and lists its problems. */
     private int run(CommandSourceStack source, String shopId) {
         Optional<CheckShopReport> found =
                 check.execute(new CheckShopParams(shopId, new GameShopInspector(source, stacks)));

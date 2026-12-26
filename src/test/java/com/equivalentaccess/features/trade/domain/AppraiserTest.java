@@ -13,20 +13,25 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+/** Tests of {@link Appraiser}. */
 class AppraiserTest {
+    /** Values for a box and a gem, and none for a rock. */
     private final Appraiser appraiser =
             new Appraiser(
                     new PriceList(
                             () -> Map.of("a:gem", Copper.of(100), "a:box", Copper.of(40)),
                             () -> new EconomySettings(100, 75)));
 
+    /** A stack with things inside. */
     private static TradeStack stack(String id, int count, TradeStack... inside) {
         return new TradeStack(id, count, 0, 0, false, List.of(inside));
     }
 
+    /** Cases for {@code appraise()}. */
     @Nested
     @DisplayName("Method appraise() behaves correctly")
     class Appraise {
+        /** Every stack in a pile pays for its own contents. */
         @Test
         void appraiseOfAStackPaysEachWithItsContents() {
             SaleQuote quote = appraiser.appraise(stack("a:box", 2, stack("a:gem", 3)));
@@ -35,6 +40,7 @@ class AppraiserTest {
             assertEquals(Set.of("a:box", "a:gem"), quote.learns());
         }
 
+        /** Contents without a value are named. */
         @Test
         void appraiseListsWhatHasNoValue() {
             SaleQuote quote = appraiser.appraise(stack("a:box", 1, stack("a:rock", 1)));
@@ -42,6 +48,7 @@ class AppraiserTest {
             assertEquals(Set.of("a:rock"), quote.untradable());
         }
 
+        /** A pile of halves rounds once, not per item. */
         @Test
         void appraiseOfAStackRoundsItsTotalOnce() {
             Appraiser halves =
@@ -54,6 +61,7 @@ class AppraiserTest {
             assertEquals(1, halves.appraise(stack("a:slab", 1)).total());
         }
 
+        /** Fractions inside a container add up before rounding. */
         @Test
         void appraiseAddsFractionalContentsBeforeRounding() {
             Appraiser thirds =
@@ -66,6 +74,7 @@ class AppraiserTest {
             assertEquals(2, thirds.appraise(stack("a:box", 1, bit, bit, bit)).total());
         }
 
+        /** A variant pays its own price but teaches the plain item. */
         @Test
         void appraiseOfAVariantPaysItsOwnValueAndTeachesItsBase() {
             Appraiser books =

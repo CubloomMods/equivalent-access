@@ -11,8 +11,10 @@ import net.minecraft.network.chat.MutableComponent;
 
 /** Coin amounts written with the language files, which a resource pack can change. */
 public final class CoinLabels {
+    /** The start of every coin's text key. */
     private static final String KEY = "coin.equivalent_access.";
 
+    /** Holds functions only: never made. */
     private CoinLabels() {}
 
     /** For text sent to a player: the client writes the coins in its own language. */
@@ -34,6 +36,7 @@ public final class CoinLabels {
                 language.getOrDefault(key(Enums.Coin.COPPER)));
     }
 
+    /** The text key of one coin. */
     private static String key(Enums.Coin coin) {
         return KEY + coin.name().toLowerCase(Locale.ROOT);
     }

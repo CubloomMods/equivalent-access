@@ -14,12 +14,15 @@ import net.neoforged.neoforge.attachment.AttachmentType;
 
 /** The kills in a player's saved data. */
 final class PlayerKillBook implements KillBook {
+    /** Whose kills these are. */
     private final ServerPlayer player;
 
+    /** The book of this player. */
     PlayerKillBook(ServerPlayer player) {
         this.player = player;
     }
 
+    /** Both saved counts of a creature. */
     @Override
     public Progress of(String entityId) {
         return new Progress(
@@ -27,6 +30,7 @@ final class PlayerKillBook implements KillBook {
                 player.getData(BestiaryData.SIGIL_KILLS.get()).getOrDefault(entityId, 0));
     }
 
+    /** Adds one kill to the matching count. */
     @Override
     public void record(String entityId, boolean summoned) {
         AttachmentType<Map<String, Integer>> type =
@@ -36,12 +40,14 @@ final class PlayerKillBook implements KillBook {
         player.setData(type, counts);
     }
 
+    /** The saved ids of drops seen. */
     @Override
     public List<String> drops(String entityId) {
         return List.copyOf(
                 player.getData(BestiaryData.DROPS.get()).getOrDefault(entityId, List.of()));
     }
 
+    /** Saves new drops, up to the most remembered. */
     @Override
     public void found(String entityId, List<String> itemIds) {
         Set<String> all = new LinkedHashSet<>(drops(entityId));
@@ -51,11 +57,13 @@ final class PlayerKillBook implements KillBook {
         player.setData(BestiaryData.DROPS.get(), seen);
     }
 
+    /** Whether the creature is pinned. */
     @Override
     public boolean favourite(String entityId) {
         return player.getData(BestiaryData.FAVOURITES.get()).contains(entityId);
     }
 
+    /** Pins the creature, or unpins it. */
     @Override
     public void toggleFavourite(String entityId) {
         List<String> pinned = new ArrayList<>(player.getData(BestiaryData.FAVOURITES.get()));

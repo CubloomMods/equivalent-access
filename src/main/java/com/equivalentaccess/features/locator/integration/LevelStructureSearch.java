@@ -16,6 +16,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 
 /** Searches the level a player is in. */
 final class LevelStructureSearch implements StructureSearch {
+    /** Who searches, and from where. */
     private final ServerPlayer player;
 
     /** Searches around this player. */
@@ -40,6 +41,7 @@ final class LevelStructureSearch implements StructureSearch {
         }
     }
 
+    /** The nearest structure within the radius. */
     private Optional<StructureSpot> search(String target, int radiusChunks) {
         ServerLevel level = player.serverLevel();
         return resolve(target)
@@ -68,6 +70,7 @@ final class LevelStructureSearch implements StructureSearch {
         return player.getZ();
     }
 
+    /** The structures a target or tag names. */
     private Optional<HolderSet<Structure>> resolve(String target) {
         boolean tag = target.startsWith("#");
         Optional<ResourceLocation> id =

@@ -11,7 +11,10 @@ import java.util.Set;
  * page being read never waits behind hundreds of others.
  */
 public final class SurveyQueue {
+    /** The creatures to learn, next first. */
     private final Deque<String> order = new ArrayDeque<>();
+
+    /** The same creatures, to keep each in the queue once. */
     private final Set<String> waiting = new HashSet<>();
 
     /** Waits its turn, unless it is waiting already. */

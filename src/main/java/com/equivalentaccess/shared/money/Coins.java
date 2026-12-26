@@ -10,6 +10,7 @@ import java.util.StringJoiner;
 
 /** Writes an amount of copper for a player to read. A negative amount is shown as nothing. */
 public final class Coins {
+    /** Holds functions only: never made. */
     private Coins() {}
 
     /** The coins that make up an amount, without the empty ones; nothing is zero copper. */

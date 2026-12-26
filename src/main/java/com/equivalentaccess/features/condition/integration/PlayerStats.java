@@ -15,7 +15,10 @@ import net.minecraft.stats.Stats;
  * game and any other name means the copper held.
  */
 public final class PlayerStats {
+    /** The statistics other features offer, by name. */
     private final Map<String, StatSource<ServerPlayer>> sources;
+
+    /** The player's balance. */
     private final StatSource<ServerPlayer> coins;
 
     /** Serves {@code sources} by name and {@code coins} for every other statistic. */
@@ -32,6 +35,7 @@ public final class PlayerStats {
         return sources.getOrDefault(stat, coins).of(player);
     }
 
+    /** How many of a creature the game says the player killed. */
     private static BigInteger kills(ServerPlayer player, String entityId) {
         return Optional.ofNullable(ResourceLocation.tryParse(entityId))
                 .flatMap(BuiltInRegistries.ENTITY_TYPE::getOptional)

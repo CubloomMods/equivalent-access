@@ -12,8 +12,10 @@ import net.minecraft.sounds.SoundEvent;
  * in {@code sounds.json}.
  */
 final class CodexSounds {
+    /** The player's sound settings. */
     private final CodexSettings settings;
 
+    /** Plays sounds as these settings allow. */
     CodexSounds(CodexSettings settings) {
         this.settings = settings;
     }

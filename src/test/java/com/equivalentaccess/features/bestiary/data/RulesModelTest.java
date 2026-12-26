@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.equivalentaccess.core.constants.BestiaryConstants;
 import com.equivalentaccess.features.bestiary.domain.BestiaryRules;
+import com.equivalentaccess.features.bestiary.domain.Milestone;
 import com.google.gson.JsonParser;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -12,6 +13,7 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link RulesModel}. */
 class RulesModelTest {
+    /** Reads the text as the shared rules file. */
     private static RulesModel parse(String json) {
         return RulesModel.fromJson(JsonParser.parseString(json).getAsJsonObject());
     }
@@ -45,11 +47,24 @@ class RulesModelTest {
             RulesModel read =
                     parse(
                             "{\"milestones\": [{\"kills\": 5, \"name\": \"a\", \"coins\": 7},"
-                                    + " {\"kills\": 0}, {\"kills\": 3, \"discount\": 100}]}");
+                                    + " {\"kills\": 0, \"name\": \"b\"},"
+                                    + " {\"kills\": 3, \"name\": \"c\", \"discount\": 100}]}");
 
             assertEquals(2, read.problems().size());
             assertEquals(1, read.rules().milestones().size());
             assertEquals(7, read.rules().milestones().get(0).coins());
+        }
+
+        /** A milestone without a name is left out, and the others stay. */
+        @Test
+        void fromJsonLeavesOutANamelessMilestone() {
+            RulesModel read =
+                    parse(
+                            "{\"milestones\": [{\"kills\": 5}, {\"kills\": 6, \"name\": \" \"},"
+                                    + " {\"kills\": 7, \"name\": \"a\"}]}");
+
+            assertEquals(2, read.problems().size());
+            assertEquals(List.of(Milestone.of(7, "a", 0)), read.rules().milestones());
         }
 
         /** Repeats are refused, and a list with nothing usable changes nothing. */
@@ -57,7 +72,8 @@ class RulesModelTest {
         void fromJsonRefusesRepeatsAndKeepsTheDefaultsForAUselessList() {
             RulesModel repeated =
                     parse(
-                            "{\"milestones\": [{\"kills\": 5, \"name\": \"a\"}, {\"kills\": 5},"
+                            "{\"milestones\": [{\"kills\": 5, \"name\": \"a\"},"
+                                    + " {\"kills\": 5, \"name\": \"b\"},"
                                     + " {\"kills\": 9, \"name\": \"a\"}]}");
             RulesModel useless = parse("{\"milestones\": [{\"kils\": 5}]}");
 

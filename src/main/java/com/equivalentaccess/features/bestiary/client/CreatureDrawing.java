@@ -20,8 +20,10 @@ import net.minecraft.world.entity.LivingEntity;
  * measured, so that it fills the rectangle whatever its size.
  */
 final class CreatureDrawing {
+    /** Degrees that turn a model upright on screen. */
     private static final float FLIPPED = 180;
 
+    /** Holds functions only: never made. */
     private CreatureDrawing() {}
 
     /** A creature of that kind for pictures only; empty when it cannot be made. */

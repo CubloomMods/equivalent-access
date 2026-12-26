@@ -11,8 +11,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.Function;
-import java.util.function.Predicate;
 
 /**
  * A creature file, or one mod's rules in {@code bestiary.json}. A setting that is unknown or has a
@@ -26,7 +24,7 @@ public record OverrideModel(CreatureOverride override, List<String> problems) {
 
     /** Reads every setting the object holds. */
     public static OverrideModel fromJson(JsonObject root) {
-        Reader in = new Reader(root);
+        SettingReader in = new SettingReader(root);
         Optional<Boolean> shown = in.flag("shown");
         Optional<Boolean> sigil = in.flag("sigil");
         Optional<Long> price = in.number("price", v -> v >= 1 && whole(v)).map(Double::longValue);
@@ -65,10 +63,12 @@ public record OverrideModel(CreatureOverride override, List<String> problems) {
                 in.problems);
     }
 
+    /** Whether the number has no fraction. */
     private static boolean whole(double value) {
         return value == Math.rint(value);
     }
 
+    /** Reads keep chances by item id, each from 0 to 1. */
     private static Map<String, Double> chances(JsonElement element) {
         Map<String, Double> chances = new HashMap<>();
         for (Map.Entry<String, JsonElement> entry : element.getAsJsonObject().entrySet()) {
@@ -79,59 +79,10 @@ public record OverrideModel(CreatureOverride override, List<String> problems) {
         return chances;
     }
 
+    /** Reads a list of item ids. */
     private static List<String> ids(JsonElement element) {
         List<String> ids = new ArrayList<>();
         element.getAsJsonArray().forEach(e -> ids.add(e.getAsString()));
         return ids;
-    }
-
-    /** Reads settings one by one, remembering what it could not use. */
-    private static final class Reader {
-        private final JsonObject root;
-        private final List<String> known = new ArrayList<>();
-        private final List<String> problems = new ArrayList<>();
-
-        private Reader(JsonObject root) {
-            this.root = root;
-        }
-
-        private <T> Optional<T> value(String key, Function<JsonElement, T> read) {
-            known.add(key);
-            if (!root.has(key)) return Optional.empty();
-            try {
-                return Optional.of(read.apply(root.get(key)));
-            } catch (RuntimeException ex) {
-                problems.add("wrong value for '" + key + "': " + root.get(key));
-                return Optional.empty();
-            }
-        }
-
-        private Optional<Boolean> flag(String key) {
-            return value(
-                    key,
-                    e -> {
-                        if (!e.getAsJsonPrimitive().isBoolean()) {
-                            throw new IllegalArgumentException(key);
-                        }
-                        return e.getAsBoolean();
-                    });
-        }
-
-        private Optional<Double> number(String key, Predicate<Double> fits) {
-            return value(
-                    key,
-                    e -> {
-                        double v = e.getAsDouble();
-                        if (!fits.test(v)) throw new IllegalArgumentException(key);
-                        return v;
-                    });
-        }
-
-        private void reportUnknown() {
-            for (String key : root.keySet()) {
-                if (!known.contains(key) && !key.startsWith("_"))
-                    problems.add("unknown setting '" + key + "'");
-            }
-        }
     }
 }

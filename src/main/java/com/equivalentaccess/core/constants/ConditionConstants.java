@@ -11,5 +11,6 @@ public final class ConditionConstants {
     /** How many words of a label the narrow line under an entry shows. */
     public static final int BRIEF_WORDS = 1;
 
+    /** Holds constants only: never made. */
     private ConditionConstants() {}
 }

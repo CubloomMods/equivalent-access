@@ -2,6 +2,7 @@ package com.equivalentaccess.features.codex.domain;
 
 /** How many more of an item fit. */
 public final class Room {
+    /** Holds functions only: never made. */
     private Room() {}
 
     /**

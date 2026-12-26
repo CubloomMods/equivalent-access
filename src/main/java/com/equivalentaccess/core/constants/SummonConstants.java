@@ -8,5 +8,6 @@ public final class SummonConstants {
     /** Sigils are bought and used in numbers, so a slot holds many. */
     public static final int MAX_STACK = 64;
 
+    /** Holds constants only: never made. */
     private SummonConstants() {}
 }

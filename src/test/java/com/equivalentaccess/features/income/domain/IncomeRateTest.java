@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 /** Tests of {@link IncomeRate}. */
 class IncomeRateTest {
 
+    /** The income of one generator under test settings. */
     private final IncomeRate rate =
             new IncomeRate(
                     () -> List.of(new Generator("g", "G", "i", 1, 60, 1)),

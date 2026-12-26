@@ -11,6 +11,7 @@ import java.util.Optional;
 
 /** Tells a pack maker what in a shop file does not work in this game. */
 public final class CheckShopUseCase {
+    /** The pack's shops. */
     private final ShopRepository shops;
 
     /** Checks the shops of {@code shops}. */
@@ -23,6 +24,7 @@ public final class CheckShopUseCase {
         return shops.find(params.shopId()).map(shop -> check(shop, params.inspector()));
     }
 
+    /** Lists what is wrong with each entry. */
     private static CheckShopReport check(Shop shop, ShopInspector inspector) {
         List<String> problems = new ArrayList<>();
         for (ShopEntry entry : shop.entries()) {

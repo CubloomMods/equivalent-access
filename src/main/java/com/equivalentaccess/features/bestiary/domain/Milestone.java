@@ -7,7 +7,7 @@ import java.util.Optional;
  * A number of kills of one creature that earns something.
  *
  * @param kills kills of creatures nobody summoned that reach it, at least 1
- * @param name what the page calls it, or a language key
+ * @param name what the page calls it, or a language key; never empty, and its reward is kept by it
  * @param discount percent off the creature's sigils from then on, 0 to 99
  * @param coins copper paid once
  * @param commands run once by the server, with {@code {player}} and {@code {creature}}

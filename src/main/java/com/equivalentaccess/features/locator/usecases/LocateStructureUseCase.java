@@ -11,6 +11,7 @@ import java.util.Optional;
 
 /** Finds the nearest structure; only a successful search is charged. */
 public final class LocateStructureUseCase {
+    /** The compass's cost and reach. */
     private final LocatorSettingsRepository settings;
 
     /** Charges and searches as {@code settings} says. */
@@ -36,6 +37,7 @@ public final class LocateStructureUseCase {
         return new LocateStructureResult(spot, Optional.of(bearing), Optional.empty(), cost);
     }
 
+    /** A search that found nothing, with the reason and the cost. */
     private static LocateStructureResult failed(Enums.FailureReason reason, long cost) {
         return new LocateStructureResult(
                 Optional.empty(), Optional.empty(), Failure.of(reason), cost);

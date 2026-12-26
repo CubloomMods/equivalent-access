@@ -27,6 +27,7 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 /** What a physical client adds for the Codex: the key, the collection tab, the screen and theme. */
 public final class CodexWindow {
+    /** Holds functions only: never made. */
     private CodexWindow() {}
 
     /** Registers them all. */

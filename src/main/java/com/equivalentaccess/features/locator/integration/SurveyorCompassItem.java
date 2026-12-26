@@ -25,7 +25,10 @@ import net.minecraft.world.level.Level;
 
 /** Reusable. Right-click to find the nearest structure stored on the compass. */
 public final class SurveyorCompassItem extends Item {
+    /** Searches and charges. */
     private final LocateStructureUseCase locate;
+
+    /** The players' money. */
     private final Accounts accounts;
 
     /** A compass that searches through {@code locate}. */
@@ -89,6 +92,7 @@ public final class SurveyorCompassItem extends Item {
                         .withStyle(ChatFormatting.GRAY));
     }
 
+    /** What the player is told of a search. */
     private static net.minecraft.network.chat.MutableComponent message(
             String target, LocateStructureResult result) {
         if (result.spot().isPresent() && result.bearing().isPresent()) {

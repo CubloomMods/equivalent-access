@@ -9,6 +9,7 @@ import java.util.function.LongSupplier;
 
 /** The milestones of {@code milestones.json}. */
 public final class JsonMilestoneRepository implements MilestoneRepository {
+    /** The milestone file, read again when it changes. */
     private final ReloadingConfig<MilestoneSetModel, MilestoneSet> config;
 
     /** Reads {@code source}, looking at it no more often than {@code clock} allows. */

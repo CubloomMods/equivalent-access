@@ -12,11 +12,19 @@ import net.minecraft.network.chat.Component;
  * vanilla.
  */
 public final class SearchBox extends EditBox {
+    /** How long the cursor stays on or off. */
     private static final long BLINK_MILLIS = 500;
 
+    /** The font the text is drawn in. */
     private final Font font;
+
+    /** What shows while nothing is typed. */
     private final Component empty;
+
+    /** The colour of typed text. */
     private final int color;
+
+    /** The colour of the placeholder. */
     private final int emptyColor;
 
     /** A box for the words, saying {@code empty} while it holds none. */

@@ -12,11 +12,14 @@ import net.minecraft.network.codec.StreamCodec;
 
 /** How a {@link JournalRow} goes over the network. */
 final class BestiaryRow {
+    /** How one journal line travels to a client. */
     static final StreamCodec<RegistryFriendlyByteBuf, JournalRow> CODEC =
             StreamCodec.of(BestiaryRow::write, BestiaryRow::read);
 
+    /** Holds functions only: never made. */
     private BestiaryRow() {}
 
+    /** Writes a line. */
     private static void write(RegistryFriendlyByteBuf buffer, JournalRow row) {
         buffer.writeUtf(row.id());
         buffer.writeVarInt(row.progress().defeated());
@@ -35,6 +38,7 @@ final class BestiaryRow {
         buffer.writeVarInt(standing.nextKills());
     }
 
+    /** Reads a line, in the order it was written. */
     private static JournalRow read(RegistryFriendlyByteBuf buffer) {
         return new JournalRow(
                 buffer.readUtf(),
@@ -53,6 +57,7 @@ final class BestiaryRow {
                         buffer.readVarInt()));
     }
 
+    /** Writes one drop; what is unknown goes as an empty or negative value. */
     private static void writeLine(FriendlyByteBuf buffer, DropLine line) {
         buffer.writeUtf(line.item().orElse(""));
         buffer.writeEnum(line.rarity());
@@ -62,6 +67,7 @@ final class BestiaryRow {
         buffer.writeVarLong(line.value().orElse(-1L));
     }
 
+    /** Reads one drop, turning those values back into nothing. */
     private static DropLine readLine(FriendlyByteBuf buffer) {
         return new DropLine(
                 Optional.of(buffer.readUtf()).filter(id -> !id.isEmpty()),

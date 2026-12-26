@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link GeneratorsModel}. */
 class GeneratorsModelTest {
+    /** Reads the text as a generators file. */
     private static List<Generator> parse(String json) {
         return GeneratorsModel.fromJson(JsonParser.parseString(json).getAsJsonObject()).toEntity();
     }

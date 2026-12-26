@@ -9,6 +9,7 @@ import java.util.function.LongSupplier;
 
 /** The settings of {@code income.json}. */
 public final class JsonIncomeSettingsRepository implements IncomeSettingsRepository {
+    /** The income file, read again when it changes. */
     private final ReloadingConfig<IncomeSettingsModel, IncomeSettings> config;
 
     /** Reads {@code source}, looking at it no more often than {@code clock} allows. */

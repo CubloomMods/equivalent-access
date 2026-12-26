@@ -14,13 +14,22 @@ import net.minecraft.client.renderer.MultiBufferSource;
  * and clipped to it. A creature that cannot be made or drawn shows a question mark.
  */
 final class Portrait {
+    /** Degrees that show a creature slightly from the side. */
     private static final float TURNED = 215;
+
+    /** Degrees it is seen from above. */
     private static final float TILT = 15;
 
+    /** The creature the drawing was made for. */
     private String shown = "";
+
+    /** How to draw it; empty when it cannot be drawn. */
     private Optional<BiConsumer<PoseStack, MultiBufferSource>> drawing = Optional.empty();
+
+    /** How it fits the frame; empty when nothing could be measured. */
     private Optional<PortraitFit> fit = Optional.empty();
 
+    /** Draws the creature in its frame, or a question mark when it cannot. */
     void draw(
             GuiGraphics g,
             Font font,
@@ -45,6 +54,7 @@ final class Portrait {
         g.drawString(font, "?", left + width / 2 - 2, top + height / 2 - 4, ink, false);
     }
 
+    /** Makes and measures the drawing of another creature. */
     private void load(String entityId, int width, int height, double factor) {
         shown = entityId;
         fit = Optional.empty();

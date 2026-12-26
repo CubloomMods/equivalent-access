@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link Journal}. */
 class JournalTest {
+    /** One met creature and two unmet ones. */
     private static final Journal JOURNAL =
             new Journal(List.of(new JournalRow("m:a", new Progress(1, 0), 10, true)), 2);
 
