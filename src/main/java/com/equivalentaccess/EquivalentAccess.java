@@ -5,11 +5,11 @@ import com.equivalentaccess.app.TabSlice;
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.bestiary.integration.BestiarySlice;
 import com.equivalentaccess.features.bestiary.sigil.integration.SummonSlice;
-import com.equivalentaccess.features.codex.domain.ClientFeedback;
-import com.equivalentaccess.features.codex.domain.HubTabs;
-import com.equivalentaccess.features.codex.integration.CodexSlice;
-import com.equivalentaccess.features.codex.integration.CodexThemes;
-import com.equivalentaccess.features.codex.shop.integration.ShopSlice;
+import com.equivalentaccess.features.codex.CodexSlice;
+import com.equivalentaccess.features.codex.domain.registries.HubTabsRegistry;
+import com.equivalentaccess.features.codex.domain.services.ClientFeedbackService;
+import com.equivalentaccess.features.codex.game.services.CodexThemesService;
+import com.equivalentaccess.features.codex.shop.ShopSlice;
 import com.equivalentaccess.features.economy.account.AccountSlice;
 import com.equivalentaccess.features.economy.account.game.services.AccountsService;
 import com.equivalentaccess.features.economy.condition.game.services.PlayerStatsService;
@@ -35,7 +35,7 @@ public final class EquivalentAccess {
     public EquivalentAccess(IEventBus modBus) {
         List<FeatureSlice> slices = slices();
         boolean client = FMLEnvironment.dist.isClient();
-        HubTabs tabs = new HubTabs();
+        HubTabsRegistry tabs = new HubTabsRegistry();
         for (FeatureSlice slice : slices) {
             Constants.Mod.LOG.debug("Registering slice '{}'", slice.name());
             slice.registerCommon(modBus);
@@ -50,8 +50,8 @@ public final class EquivalentAccess {
      * Builds every feature with the services they share; the order is the order they register in.
      */
     private static List<FeatureSlice> slices() {
-        CodexThemes themes = new CodexThemes();
-        ClientFeedback feedback = new ClientFeedback();
+        CodexThemesService themes = new CodexThemesService();
+        ClientFeedbackService feedback = new ClientFeedbackService();
         ValueSlice values = new ValueSlice();
         AccountSlice account = new AccountSlice();
         AccountsService accounts = account.accounts();

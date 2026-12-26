@@ -1,8 +1,8 @@
 package com.equivalentaccess.features.bestiary.client;
 
 import com.equivalentaccess.features.bestiary.domain.DropLine;
-import com.equivalentaccess.features.codex.client.CodexHost;
-import com.equivalentaccess.features.codex.integration.Icons;
+import com.equivalentaccess.features.codex.client.screens.CodexHostScreen;
+import com.equivalentaccess.features.codex.game.services.IconsService;
 import com.equivalentaccess.features.economy.money.game.formatters.CoinLabelsFormatter;
 import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.ArrayList;
@@ -50,7 +50,7 @@ final class DropGrid {
 
     /** Draws the slots and returns the words for the one under the mouse. */
     Optional<List<Component>> render(
-            CodexHost host, GuiGraphics g, List<DropLine> drops, int mx, int my) {
+            CodexHostScreen host, GuiGraphics g, List<DropLine> drops, int mx, int my) {
         Optional<List<Component>> hovered = Optional.empty();
         int rows = (drops.size() + PER_ROW - 1) / PER_ROW;
         firstRow = Math.min(firstRow, Math.max(0, rows - ROWS));
@@ -61,7 +61,7 @@ final class DropGrid {
             int x = host.left() + X + i % PER_ROW * SLOT;
             int y = host.top() + Y + i / PER_ROW * SLOT;
             g.blitSprite(ModIdFormatter.id("codex/slot"), x, y, 18, 18);
-            Optional<ItemStack> stack = line.item().flatMap(Icons::of);
+            Optional<ItemStack> stack = line.item().flatMap(IconsService::of);
             if (stack.isPresent()) {
                 g.renderItem(stack.get(), x + 1, y + 1);
                 if (!line.seen()) {

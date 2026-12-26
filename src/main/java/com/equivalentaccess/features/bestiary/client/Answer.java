@@ -2,7 +2,7 @@ package com.equivalentaccess.features.bestiary.client;
 
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.bestiary.integration.PurchasePayload;
-import com.equivalentaccess.features.codex.client.CodexHost;
+import com.equivalentaccess.features.codex.client.screens.CodexHostScreen;
 import java.util.Locale;
 import java.util.Optional;
 import net.minecraft.client.gui.GuiGraphics;
@@ -43,7 +43,7 @@ final class Answer {
     }
 
     /** Draws the strip over the page, when there is something to say. */
-    void render(CodexHost host, GuiGraphics g) {
+    void render(CodexHostScreen host, GuiGraphics g) {
         words.ifPresent(text -> {
             int y = host.top() + 150;
             g.pose().pushPose();

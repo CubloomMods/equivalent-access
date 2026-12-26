@@ -6,8 +6,8 @@ import com.equivalentaccess.features.bestiary.domain.Milestones;
 import com.equivalentaccess.features.bestiary.domain.RoundArea;
 import com.equivalentaccess.features.bestiary.domain.Standing;
 import com.equivalentaccess.features.bestiary.sigil.integration.Sigils;
-import com.equivalentaccess.features.codex.client.CodexHost;
-import com.equivalentaccess.features.codex.domain.CodexTheme;
+import com.equivalentaccess.features.codex.client.screens.CodexHostScreen;
+import com.equivalentaccess.features.codex.domain.entities.CodexThemeEntity;
 import com.equivalentaccess.features.economy.money.game.formatters.CoinLabelsFormatter;
 import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.List;
@@ -78,10 +78,10 @@ final class CreaturePage {
     }
 
     /** Draws the whole page of one creature, with whatever the mouse is over. */
-    void render(CodexHost host, GuiGraphics g, JournalRow row, int mx, int my) {
+    void render(CodexHostScreen host, GuiGraphics g, JournalRow row, int mx, int my) {
         int ox = host.left();
         int oy = host.top();
-        CodexTheme theme = host.theme();
+        CodexThemeEntity theme = host.theme();
         g.drawString(
                 host.font(),
                 Component.translatable(KEY + "index"),
@@ -155,14 +155,14 @@ final class CreaturePage {
 
     /** What a pack wrote about the creature, shown over its picture; nothing without it. */
     private static void description(
-            CodexHost host, GuiGraphics g, String entityId, int mx, int my) {
+            CodexHostScreen host, GuiGraphics g, String entityId, int mx, int my) {
         String key = "bestiary.equivalent_access." + entityId.replace(':', '.').replace('/', '.');
         if (!Language.getInstance().has(key)) return;
         g.renderTooltip(host.font(), host.font().split(Component.translatable(key), 150), mx, my);
     }
 
     /** Draws a fact's name on the left of the column and its value on the right. */
-    private static void line(CodexHost host, GuiGraphics g, String key, String value, int y) {
+    private static void line(CodexHostScreen host, GuiGraphics g, String key, String value, int y) {
         g.drawString(
                 host.font(),
                 Component.translatable(KEY + key),
@@ -174,7 +174,7 @@ final class CreaturePage {
     }
 
     /** Strokes in fives, the fifth across the four; more than fit are counted in figures above. */
-    private static void tally(CodexHost host, GuiGraphics g, int kills) {
+    private static void tally(CodexHostScreen host, GuiGraphics g, int kills) {
         int ink = host.theme().ink();
         for (int i = 0; i < Math.min(kills, TALLY_SHOWN); i++) {
             int x = host.left() + LEFT + 3 + i / 5 * 24 + i % 5 * 4;
@@ -196,7 +196,7 @@ final class CreaturePage {
     }
 
     /** The rank to come and the kills that reach it, beside the tally. */
-    private static void nextMilestone(CodexHost host, GuiGraphics g, JournalRow row) {
+    private static void nextMilestone(CodexHostScreen host, GuiGraphics g, JournalRow row) {
         Standing standing = row.standing();
         if (standing.nextKills() <= 0) return;
         String words = name(standing.next()).getString() + " " + standing.nextKills();
@@ -209,10 +209,10 @@ final class CreaturePage {
     }
 
     /** Draws the seal and, once unlocked, the rank, price and buy buttons. */
-    private static void seal(CodexHost host, GuiGraphics g, JournalRow row) {
+    private static void seal(CodexHostScreen host, GuiGraphics g, JournalRow row) {
         int x = host.left() + 52;
         int y = host.top() + 175;
-        CodexTheme theme = host.theme();
+        CodexThemeEntity theme = host.theme();
         if (!row.sigil()) {
             g.drawString(
                     host.font(),
@@ -291,7 +291,7 @@ final class CreaturePage {
     }
 
     /** What a button charges, shown while the mouse is over it. */
-    private static void total(CodexHost host, GuiGraphics g, JournalRow row, int mx, int my) {
+    private static void total(CodexHostScreen host, GuiGraphics g, JournalRow row, int mx, int my) {
         OptionalInt count = buyAt(row, mx - host.left(), my - host.top());
         if (count.isEmpty()) return;
         long cost = Milestones.cost(row.price(), count.getAsInt(), row.standing().discount());

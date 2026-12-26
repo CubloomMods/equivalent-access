@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.bestiary.client;
 
-import com.equivalentaccess.features.codex.client.CodexHost;
+import com.equivalentaccess.features.codex.client.screens.CodexHostScreen;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
@@ -13,13 +13,13 @@ final class JournalText {
     private JournalText() {}
 
     /** Draws text in the middle of the window. */
-    static void centred(CodexHost host, GuiGraphics g, Component text, int y, int color) {
+    static void centred(CodexHostScreen host, GuiGraphics g, Component text, int y, int color) {
         int x = host.left() + (host.width() - host.font().width(text)) / 2;
         g.drawString(host.font(), text, x, host.top() + y, color, false);
     }
 
     /** Draws text ending at the page's right edge. */
-    static void right(CodexHost host, GuiGraphics g, String text, int y, int color) {
+    static void right(CodexHostScreen host, GuiGraphics g, String text, int y, int color) {
         int x = host.left() + RIGHT - host.font().width(text);
         g.drawString(host.font(), text, x, host.top() + y, color, false);
     }

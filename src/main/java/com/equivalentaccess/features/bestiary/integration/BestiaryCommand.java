@@ -6,7 +6,7 @@ import com.equivalentaccess.features.bestiary.domain.BestiaryRepository;
 import com.equivalentaccess.features.bestiary.domain.CreatureSettings;
 import com.equivalentaccess.features.bestiary.usecases.CheckBestiaryParams;
 import com.equivalentaccess.features.bestiary.usecases.CheckBestiaryUseCase;
-import com.equivalentaccess.features.codex.integration.Icons;
+import com.equivalentaccess.features.codex.game.services.IconsService;
 import com.google.gson.Gson;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.ArgumentType;
@@ -141,7 +141,7 @@ final class BestiaryCommand {
                         new CheckBestiaryParams(
                                 repository.reports(),
                                 CreatureCatalog::has,
-                                item -> Icons.of(item).isPresent()));
+                                item -> IconsService.of(item).isPresent()));
         if (problems.isEmpty()) {
             say(source, "Bestiary: no problems found.");
         } else {

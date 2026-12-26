@@ -5,5 +5,5 @@ import com.equivalentaccess.shared.chat.domain.services.ChatFilterService;
 /** The pack's chat filter. */
 public interface ChatFilterRepository {
     /** The filter as it is now. */
-    ChatFilterService get();
+    public ChatFilterService get();
 }

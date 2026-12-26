@@ -2,8 +2,8 @@ package com.equivalentaccess.features.estate.client;
 
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
-import com.equivalentaccess.features.codex.domain.ClientFeedback;
-import com.equivalentaccess.features.codex.domain.CodexTheme;
+import com.equivalentaccess.features.codex.domain.entities.CodexThemeEntity;
+import com.equivalentaccess.features.codex.domain.services.ClientFeedbackService;
 import com.equivalentaccess.features.estate.domain.AnimationClock;
 import com.equivalentaccess.features.estate.domain.Motion;
 import com.equivalentaccess.features.estate.domain.PendingAsk;
@@ -15,7 +15,7 @@ import net.minecraft.Util;
 /** The animations of the Estate, each started once the server confirms what was asked. */
 final class EstateEffects {
     /** Where sounds are played. */
-    private final ClientFeedback feedback;
+    private final ClientFeedbackService feedback;
 
     /** A purchase asked for and not yet told. */
     private Optional<Purchase> asked = Optional.empty();
@@ -48,7 +48,7 @@ final class EstateEffects {
     private final AnimationClock clock = new AnimationClock(Util::getMillis);
 
     /** Sounds play through {@code feedback}, as the player set them. */
-    EstateEffects(ClientFeedback feedback) {
+    EstateEffects(ClientFeedbackService feedback) {
         this.feedback = feedback;
     }
 
@@ -115,7 +115,7 @@ final class EstateEffects {
     }
 
     /** The balance to show: counting up while coins are still flying. */
-    long shownBalance(long balance, CodexTheme theme) {
+    long shownBalance(long balance, CodexThemeEntity theme) {
         float now = clock.ticks();
         return collected
                 .map(c ->
@@ -142,7 +142,7 @@ final class EstateEffects {
     }
 
     /** How far a holding's first scene has inked in; 1 when there is nothing to show. */
-    float reveal(String holdingId, CodexTheme theme) {
+    float reveal(String holdingId, CodexThemeEntity theme) {
         float now = clock.ticks();
         return bought.filter(p -> p.id().equals(holdingId) && p.owned() == 0)
                 .map(p -> Motion.progress(boughtAt, now, theme.inkTicks()))

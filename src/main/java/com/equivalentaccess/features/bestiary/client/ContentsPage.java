@@ -4,9 +4,9 @@ import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.bestiary.domain.JournalRow;
 import com.equivalentaccess.features.bestiary.domain.JournalView;
-import com.equivalentaccess.features.codex.client.CodexHost;
-import com.equivalentaccess.features.codex.client.SearchBox;
-import com.equivalentaccess.features.codex.domain.Scrollbar;
+import com.equivalentaccess.features.codex.client.screens.CodexHostScreen;
+import com.equivalentaccess.features.codex.client.widgets.SearchBoxWidget;
+import com.equivalentaccess.features.codex.domain.calculators.ScrollbarCalculator;
 import com.equivalentaccess.features.economy.money.game.formatters.CoinLabelsFormatter;
 import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.List;
@@ -75,7 +75,7 @@ final class ContentsPage {
     private boolean dragging;
 
     /** The search box, once the page was set up. */
-    private Optional<SearchBox> search = Optional.empty();
+    private Optional<SearchBoxWidget> search = Optional.empty();
 
     /** Lists this journal. */
     ContentsPage(JournalBook book) {
@@ -83,10 +83,10 @@ final class ContentsPage {
     }
 
     /** Adds the search box to the window, keeping what was typed. */
-    void init(CodexHost host) {
-        SearchBox box =
+    void init(CodexHostScreen host) {
+        SearchBoxWidget box =
                 host.add(
-                        new SearchBox(
+                        new SearchBoxWidget(
                                 host.font(),
                                 host.left() + LEFT + 4,
                                 host.top() + SEARCH_TOP + 3,
@@ -129,7 +129,7 @@ final class ContentsPage {
     }
 
     /** Draws the title, search, filters, lines, count and balance. */
-    void render(CodexHost host, GuiGraphics g, int mx, int my, float pt) {
+    void render(CodexHostScreen host, GuiGraphics g, int mx, int my, float pt) {
         int ox = host.left();
         int oy = host.top();
         var theme = host.theme();
@@ -187,7 +187,8 @@ final class ContentsPage {
     }
 
     /** Draws one creature's line: head, name, dots, kills and seal. */
-    private void drawRow(CodexHost host, GuiGraphics g, JournalRow row, int y, boolean hovered) {
+    private void drawRow(
+            CodexHostScreen host, GuiGraphics g, JournalRow row, int y, boolean hovered) {
         int ox = host.left();
         var theme = host.theme();
         if (hovered) g.fill(ox + LEFT, y, ox + RIGHT - 1, y + ROW_HEIGHT, theme.paperRow());
@@ -219,10 +220,10 @@ final class ContentsPage {
     }
 
     /** Draws the thumb where the list stands. */
-    private void scrollbar(CodexHost host, GuiGraphics g, int lines) {
+    private void scrollbar(CodexHostScreen host, GuiGraphics g, int lines) {
         int track = TRACK;
-        int thumb = Scrollbar.thumbHeight(track, lines, Constants.Bestiary.ROWS, 8);
-        int top = Scrollbar.thumbTop(track, thumb, firstRow, lastRow(lines));
+        int thumb = ScrollbarCalculator.thumbHeight(track, lines, Constants.Bestiary.ROWS, 8);
+        int top = ScrollbarCalculator.thumbTop(track, thumb, firstRow, lastRow(lines));
         int x = host.left() + RIGHT + 1;
         int y = host.top() + ROW_TOP;
         g.fill(x, y, x + 3, y + track, host.theme().paperRow());
@@ -235,7 +236,7 @@ final class ContentsPage {
     }
 
     /** The index of the known row under the point, or -1. */
-    private int rowAt(CodexHost host, double mx, double my, int known) {
+    private int rowAt(CodexHostScreen host, double mx, double my, int known) {
         double x = mx - host.left();
         double y = my - host.top() - ROW_TOP;
         if (x < LEFT || x >= RIGHT || y < 0 || y >= Constants.Bestiary.ROWS * ROW_HEIGHT) return -1;
@@ -244,7 +245,7 @@ final class ContentsPage {
     }
 
     /** The creature whose line was clicked. */
-    Optional<String> clickRow(CodexHost host, double mx, double my) {
+    Optional<String> clickRow(CodexHostScreen host, double mx, double my) {
         List<JournalRow> rows = rows();
         int index = rowAt(host, mx, my, rows.size());
         return index < 0 ? Optional.empty() : Optional.of(rows.get(index).id());
@@ -259,7 +260,7 @@ final class ContentsPage {
     }
 
     /** Picks a filter; returns whether the click was on one. */
-    boolean clickFilter(CodexHost host, double mx, double my) {
+    boolean clickFilter(CodexHostScreen host, double mx, double my) {
         double y = my - host.top() - FILTER_TOP;
         if (y < 0 || y >= 13) return false;
         int x = host.left() + LEFT;
@@ -276,7 +277,7 @@ final class ContentsPage {
     }
 
     /** Takes hold of the scrollbar, when there is one and the point is on it. */
-    boolean grabScrollbar(CodexHost host, double mx, double my) {
+    boolean grabScrollbar(CodexHostScreen host, double mx, double my) {
         double x = mx - host.left() - RIGHT - 1;
         double y = my - host.top() - ROW_TOP;
         dragging = lines() > Constants.Bestiary.ROWS && x >= -1 && x < 5 && y >= 0 && y < TRACK;
@@ -285,10 +286,12 @@ final class ContentsPage {
     }
 
     /** Moves the list with the held thumb. */
-    void drag(CodexHost host, double my) {
+    void drag(CodexHostScreen host, double my) {
         if (!dragging) return;
-        int thumb = Scrollbar.thumbHeight(TRACK, lines(), Constants.Bestiary.ROWS, 8);
-        firstRow = Scrollbar.rowAt(my - host.top() - ROW_TOP, TRACK, thumb, lastRow(lines()));
+        int thumb = ScrollbarCalculator.thumbHeight(TRACK, lines(), Constants.Bestiary.ROWS, 8);
+        firstRow =
+                ScrollbarCalculator.rowAt(
+                        my - host.top() - ROW_TOP, TRACK, thumb, lastRow(lines()));
     }
 
     /** Lets go of the thumb. */

@@ -2,8 +2,8 @@ package com.equivalentaccess.features.estate.client;
 
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
-import com.equivalentaccess.features.codex.client.CodexHost;
-import com.equivalentaccess.features.codex.client.CodexPanel;
+import com.equivalentaccess.features.codex.client.screens.CodexHostScreen;
+import com.equivalentaccess.features.codex.client.screens.CodexPanelScreen;
 import com.equivalentaccess.features.estate.domain.EstateView;
 import com.equivalentaccess.features.estate.integration.EstateBuyPayload;
 import com.equivalentaccess.features.estate.integration.EstateCollectPayload;
@@ -17,12 +17,12 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
 /** The Estate tab: an index of holdings and a page for each, like a journal. */
-final class EstatePanel implements CodexPanel {
+final class EstatePanel implements CodexPanelScreen {
     /** The estate as the server last sent it. */
     private Optional<EstateStatePayload> state = Optional.empty();
 
     /** The window the panel is in. */
-    private Optional<CodexHost> host = Optional.empty();
+    private Optional<CodexHostScreen> host = Optional.empty();
 
     /** The holding whose page is open; empty on the index. */
     private Optional<String> open = Optional.empty();
@@ -62,7 +62,7 @@ final class EstatePanel implements CodexPanel {
 
     /** Adds the buttons over what the pages draw. */
     @Override
-    public void init(CodexHost opened) {
+    public void init(CodexHostScreen opened) {
         host = Optional.of(opened);
         buttons = Optional.of(new EstateButtons(opened, this));
         offer();
@@ -70,7 +70,7 @@ final class EstatePanel implements CodexPanel {
 
     /** Draws the open page, or the index, then marks where the keyboard is. */
     @Override
-    public void render(CodexHost current, GuiGraphics g, int mx, int my, float pt) {
+    public void render(CodexHostScreen current, GuiGraphics g, int mx, int my, float pt) {
         EstateDraw draw = new EstateDraw(current, g);
         draw.paper();
         offer();
@@ -107,7 +107,7 @@ final class EstatePanel implements CodexPanel {
     }
 
     /** The button the keyboard is on; none while the mouse is in use. */
-    private Optional<HitButton> keyboardFocus(CodexHost current) {
+    private Optional<HitButton> keyboardFocus(CodexHostScreen current) {
         if (!current.minecraft().getLastInputType().isKeyboard()) return Optional.empty();
         return buttons.flatMap(EstateButtons::focused);
     }

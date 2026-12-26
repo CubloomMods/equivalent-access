@@ -5,5 +5,5 @@ import com.equivalentaccess.features.economy.value.domain.entities.EconomySettin
 /** Where the economy settings come from. */
 public interface EconomyRepository {
     /** The settings of the last good read. */
-    EconomySettingsEntity get();
+    public EconomySettingsEntity get();
 }

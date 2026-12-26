@@ -5,9 +5,9 @@ import static com.equivalentaccess.core.constants.Constants.Income.PAGE_RIGHT;
 
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
-import com.equivalentaccess.features.codex.client.CodexHost;
-import com.equivalentaccess.features.codex.domain.CodexTheme;
-import com.equivalentaccess.features.codex.integration.Icons;
+import com.equivalentaccess.features.codex.client.screens.CodexHostScreen;
+import com.equivalentaccess.features.codex.domain.entities.CodexThemeEntity;
+import com.equivalentaccess.features.codex.game.services.IconsService;
 import com.equivalentaccess.features.economy.money.domain.formatters.CoinsFormatter;
 import com.equivalentaccess.features.economy.money.game.formatters.CoinLabelsFormatter;
 import com.equivalentaccess.features.estate.domain.EstateView;
@@ -24,13 +24,13 @@ import net.minecraft.network.chat.Component;
 /** The strokes the Estate pages are drawn with; positions are inside the window. */
 final class EstateDraw {
     /** The window drawn on. */
-    private final CodexHost host;
+    private final CodexHostScreen host;
 
     /** What draws. */
     private final GuiGraphics g;
 
     /** Draws on the Codex window of {@code host}. */
-    EstateDraw(CodexHost host, GuiGraphics g) {
+    EstateDraw(CodexHostScreen host, GuiGraphics g) {
         this.host = host;
         this.g = g;
     }
@@ -67,7 +67,7 @@ final class EstateDraw {
     }
 
     /** The window's colours and animation lengths. */
-    CodexTheme theme() {
+    CodexThemeEntity theme() {
         return host.theme();
     }
 
@@ -292,7 +292,7 @@ final class EstateDraw {
 
     /** An item's picture, washed out when it is not yet the player's. */
     void icon(String itemId, int x, int y, float scale, boolean owned) {
-        Icons.of(itemId)
+        IconsService.of(itemId)
                 .ifPresent(stack -> {
                     g.pose().pushPose();
                     g.pose().translate(host.left() + x, host.top() + y, 0);

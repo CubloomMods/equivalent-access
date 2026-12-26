@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.bestiary.integration;
 
 import com.equivalentaccess.features.bestiary.sigil.integration.mixin.LootDropAccessor;
-import com.equivalentaccess.features.codex.integration.Icons;
+import com.equivalentaccess.features.codex.game.services.IconsService;
 import java.util.Optional;
 import java.util.function.Function;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -33,7 +33,7 @@ final class TrophyDrop {
         }
         String id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
         trophies.apply(id)
-                .flatMap(Icons::of)
+                .flatMap(IconsService::of)
                 .ifPresent(trophy ->
                         event.getDrops()
                                 .add(

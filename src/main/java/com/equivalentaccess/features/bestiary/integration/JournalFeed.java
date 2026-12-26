@@ -8,7 +8,7 @@ import com.equivalentaccess.features.bestiary.domain.SigilOffer;
 import com.equivalentaccess.features.bestiary.domain.SurveyQueue;
 import com.equivalentaccess.features.bestiary.usecases.ReadJournalParams;
 import com.equivalentaccess.features.bestiary.usecases.ReadJournalUseCase;
-import com.equivalentaccess.features.codex.integration.CodexSession;
+import com.equivalentaccess.features.codex.game.states.CodexSessionState;
 import com.equivalentaccess.features.economy.value.domain.services.PriceListService;
 import java.util.List;
 import net.minecraft.server.MinecraftServer;
@@ -73,7 +73,7 @@ final class JournalFeed {
 
     /** Sends one line, to a player who has the Codex open and knows the creature. */
     void line(ServerPlayer player, String entityId) {
-        if (!repository.rules().enabled() || !CodexSession.isOpenFor(player)) return;
+        if (!repository.rules().enabled() || !CodexSessionState.isOpenFor(player)) return;
         read(player, List.of(entityId))
                 .known()
                 .forEach(row -> PacketDistributor.sendToPlayer(player, new RowPayload(row)));
@@ -128,7 +128,7 @@ final class JournalFeed {
         valuesSent = values;
         percentagesSent = percentages;
         server.getPlayerList().getPlayers().stream()
-                .filter(CodexSession::isOpenFor)
+                .filter(CodexSessionState::isOpenFor)
                 .forEach(this::whole);
     }
 

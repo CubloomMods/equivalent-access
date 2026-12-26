@@ -11,8 +11,8 @@ import com.equivalentaccess.features.bestiary.integration.OpenCreaturePayload;
 import com.equivalentaccess.features.bestiary.integration.PurchasePayload;
 import com.equivalentaccess.features.bestiary.integration.RowPayload;
 import com.equivalentaccess.features.bestiary.integration.ToggleCreatureFavouritePayload;
-import com.equivalentaccess.features.codex.client.CodexHost;
-import com.equivalentaccess.features.codex.client.CodexPanel;
+import com.equivalentaccess.features.codex.client.screens.CodexHostScreen;
+import com.equivalentaccess.features.codex.client.screens.CodexPanelScreen;
 import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.List;
 import java.util.Optional;
@@ -23,7 +23,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
 /** The Bestiary tab: a parchment journal, open at its contents or at one creature. */
-final class BestiaryPanel implements CodexPanel {
+final class BestiaryPanel implements CodexPanelScreen {
     /** The journal as the server last told it. */
     private final JournalBook book = new JournalBook();
 
@@ -37,7 +37,7 @@ final class BestiaryPanel implements CodexPanel {
     private final Answer answer = new Answer();
 
     /** The window around the panel, once it was set up. */
-    private Optional<CodexHost> host = Optional.empty();
+    private Optional<CodexHostScreen> host = Optional.empty();
 
     /** The creature whose page is open; empty on the contents. */
     private Optional<String> open = Optional.empty();
@@ -93,7 +93,7 @@ final class BestiaryPanel implements CodexPanel {
 
     /** Adds the widgets of the open page. */
     @Override
-    public void init(CodexHost opened) {
+    public void init(CodexHostScreen opened) {
         host = Optional.of(opened);
         contents.init(opened);
         contents.show(open.isEmpty());
@@ -101,7 +101,7 @@ final class BestiaryPanel implements CodexPanel {
 
     /** Draws the parchment and the open page. */
     @Override
-    public void render(CodexHost current, GuiGraphics g, int mx, int my, float pt) {
+    public void render(CodexHostScreen current, GuiGraphics g, int mx, int my, float pt) {
         g.blitSprite(
                 ModIdFormatter.id("codex/paper"),
                 current.left() + 8,
@@ -131,7 +131,7 @@ final class BestiaryPanel implements CodexPanel {
             return true;
         }
         if (button != 0 || host.isEmpty()) return false;
-        CodexHost current = host.get();
+        CodexHostScreen current = host.get();
         if (open.isPresent()) {
             double x = mx - current.left();
             double y = my - current.top();
@@ -174,7 +174,7 @@ final class BestiaryPanel implements CodexPanel {
     }
 
     /** Goes back or to the next creature when the top line was clicked there. */
-    private boolean turn(CodexHost current, double x, double y) {
+    private boolean turn(CodexHostScreen current, double x, double y) {
         if (y < 12 || y >= 25) return false;
         if (x >= 14 && x < 14 + 40) {
             openAt(Optional.empty());

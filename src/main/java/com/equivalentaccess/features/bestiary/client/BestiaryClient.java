@@ -7,10 +7,10 @@ import com.equivalentaccess.features.bestiary.integration.MilestonePayload;
 import com.equivalentaccess.features.bestiary.integration.PurchasePayload;
 import com.equivalentaccess.features.bestiary.integration.RowPayload;
 import com.equivalentaccess.features.bestiary.integration.UnlockedPayload;
-import com.equivalentaccess.features.codex.client.CodexHost;
-import com.equivalentaccess.features.codex.domain.ClientFeedback;
-import com.equivalentaccess.features.codex.domain.HubTab;
-import com.equivalentaccess.features.codex.domain.HubTabs;
+import com.equivalentaccess.features.codex.client.screens.CodexHostScreen;
+import com.equivalentaccess.features.codex.domain.entities.HubTabEntity;
+import com.equivalentaccess.features.codex.domain.registries.HubTabsRegistry;
+import com.equivalentaccess.features.codex.domain.services.ClientFeedbackService;
 import com.equivalentaccess.features.economy.money.game.formatters.CoinLabelsFormatter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.SystemToast;
@@ -20,10 +20,10 @@ import net.minecraft.network.chat.MutableComponent;
 /** The Bestiary tab, and routing of the server's state to its panel. */
 public final class BestiaryClient {
     /** Plays the Bestiary's sounds and says whether notices are wanted. */
-    private final ClientFeedback feedback;
+    private final ClientFeedbackService feedback;
 
     /** Sounds and notices go through {@code feedback}. */
-    public BestiaryClient(ClientFeedback feedback) {
+    public BestiaryClient(ClientFeedbackService feedback) {
         this.feedback = feedback;
     }
 
@@ -67,16 +67,16 @@ public final class BestiaryClient {
                 answer.count() > 0
                         ? Constants.Bestiary.BUY_SOUND
                         : Constants.Bestiary.REFUSED_SOUND);
-        if (Minecraft.getInstance().screen instanceof CodexHost host
+        if (Minecraft.getInstance().screen instanceof CodexHostScreen host
                 && host.panel(Constants.Bestiary.TAB) instanceof BestiaryPanel panel) {
             panel.answer(answer);
         }
     }
 
     /** Adds the tab. */
-    public void register(HubTabs tabs) {
+    public void register(HubTabsRegistry tabs) {
         tabs.register(
-                new HubTab(
+                new HubTabEntity(
                         Constants.Bestiary.TAB,
                         "tab.equivalent_access.bestiary",
                         "minecraft:skeleton_skull",
@@ -86,7 +86,7 @@ public final class BestiaryClient {
 
     /** Shows a pin on the open window at once. */
     public void handle(FavouritePayload favourite) {
-        if (Minecraft.getInstance().screen instanceof CodexHost host
+        if (Minecraft.getInstance().screen instanceof CodexHostScreen host
                 && host.panel(Constants.Bestiary.TAB) instanceof BestiaryPanel panel) {
             panel.pinned(favourite);
         }
@@ -94,7 +94,7 @@ public final class BestiaryClient {
 
     /** Brings one line of the open window up to date. */
     public void handle(RowPayload changed) {
-        if (Minecraft.getInstance().screen instanceof CodexHost host
+        if (Minecraft.getInstance().screen instanceof CodexHostScreen host
                 && host.panel(Constants.Bestiary.TAB) instanceof BestiaryPanel panel) {
             panel.update(changed);
         }
@@ -102,7 +102,7 @@ public final class BestiaryClient {
 
     /** Gives a state from the server to the panel of the open Codex window, if any. */
     public void handle(BestiaryStatePayload state) {
-        if (Minecraft.getInstance().screen instanceof CodexHost host
+        if (Minecraft.getInstance().screen instanceof CodexHostScreen host
                 && host.panel(Constants.Bestiary.TAB) instanceof BestiaryPanel panel) {
             panel.update(state);
         }

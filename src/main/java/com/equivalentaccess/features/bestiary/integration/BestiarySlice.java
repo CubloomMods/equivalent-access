@@ -12,9 +12,9 @@ import com.equivalentaccess.features.bestiary.sigil.domain.SummonRules;
 import com.equivalentaccess.features.bestiary.sigil.integration.Sigils;
 import com.equivalentaccess.features.bestiary.usecases.BuySigilParams;
 import com.equivalentaccess.features.bestiary.usecases.BuySigilUseCase;
-import com.equivalentaccess.features.codex.domain.ClientFeedback;
-import com.equivalentaccess.features.codex.domain.HubTabs;
-import com.equivalentaccess.features.codex.integration.CodexSession;
+import com.equivalentaccess.features.codex.domain.registries.HubTabsRegistry;
+import com.equivalentaccess.features.codex.domain.services.ClientFeedbackService;
+import com.equivalentaccess.features.codex.game.states.CodexSessionState;
 import com.equivalentaccess.features.economy.account.game.services.AccountsService;
 import com.equivalentaccess.features.economy.value.domain.services.PriceListService;
 import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
@@ -55,7 +55,7 @@ public final class BestiarySlice implements TabSlice {
     private final AccountsService accounts;
 
     /** Sounds and notices on the client. */
-    private final ClientFeedback feedback;
+    private final ClientFeedbackService feedback;
 
     /** Settings, drops and prices of creatures. */
     private final SigilOffers offers;
@@ -75,7 +75,7 @@ public final class BestiarySlice implements TabSlice {
 
     /** Prices from {@code prices}, paid from {@code accounts}, heard through {@code feedback}. */
     public BestiarySlice(
-            AccountsService accounts, PriceListService prices, ClientFeedback feedback) {
+            AccountsService accounts, PriceListService prices, ClientFeedbackService feedback) {
         this.feedback = feedback;
         this.accounts = accounts;
         this.offers = new SigilOffers(repository, prices);
@@ -134,7 +134,7 @@ public final class BestiarySlice implements TabSlice {
 
     /** Adds the Bestiary tab, unless the pack turns the page off. */
     @Override
-    public void registerTabs(IEventBus modBus, HubTabs tabs) {
+    public void registerTabs(IEventBus modBus, HubTabsRegistry tabs) {
         if (!repository.rules().enabled()) return;
         BestiaryClient bestiary = new BestiaryClient(feedback);
         bestiary.register(tabs);
@@ -152,7 +152,7 @@ public final class BestiarySlice implements TabSlice {
                                 ctx,
                                 () -> {
                                     if (ctx.player() instanceof ServerPlayer player
-                                            && CodexSession.isOpenFor(player)
+                                            && CodexSessionState.isOpenFor(player)
                                             && mayAsk(player)) {
                                         feed.whole(player);
                                     }
@@ -165,7 +165,7 @@ public final class BestiarySlice implements TabSlice {
                                 ctx,
                                 () -> {
                                     if (ctx.player() instanceof ServerPlayer player
-                                            && CodexSession.isOpenFor(player)) {
+                                            && CodexSessionState.isOpenFor(player)) {
                                         buySigils(player, p.entityId(), p.count());
                                     }
                                 }));
@@ -177,7 +177,7 @@ public final class BestiarySlice implements TabSlice {
                                 ctx,
                                 () -> {
                                     if (ctx.player() instanceof ServerPlayer player
-                                            && CodexSession.isOpenFor(player)) {
+                                            && CodexSessionState.isOpenFor(player)) {
                                         feed.opened(player, p.entityId());
                                     }
                                 }));
@@ -189,7 +189,7 @@ public final class BestiarySlice implements TabSlice {
                                 ctx,
                                 () -> {
                                     if (ctx.player() instanceof ServerPlayer player
-                                            && CodexSession.isOpenFor(player)) {
+                                            && CodexSessionState.isOpenFor(player)) {
                                         pin(player, p.entityId());
                                     }
                                 }));

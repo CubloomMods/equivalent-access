@@ -5,7 +5,7 @@ import static com.equivalentaccess.core.constants.Constants.Income.PAGE_RIGHT;
 
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
-import com.equivalentaccess.features.codex.client.CodexHost;
+import com.equivalentaccess.features.codex.client.screens.CodexHostScreen;
 import com.equivalentaccess.features.estate.domain.EstateView;
 import com.equivalentaccess.features.estate.integration.EstateRow;
 import com.equivalentaccess.features.estate.integration.EstateStatePayload;
@@ -42,7 +42,7 @@ final class EstateButtons {
     private final List<HitButton> seals = new ArrayList<>();
 
     /** Adds them to the window, in the order Tab visits them; presses go to {@code panel}. */
-    EstateButtons(CodexHost host, EstatePanel panel) {
+    EstateButtons(CodexHostScreen host, EstatePanel panel) {
         for (int i = 0; i < Constants.Income.ROWS_PER_PAGE; i++) {
             int line = i;
             lines.add(
@@ -74,7 +74,7 @@ final class EstateButtons {
 
     /** One button at a place inside the window. */
     private static HitButton add(
-            CodexHost host, int x, int y, int width, int height, Runnable action) {
+            CodexHostScreen host, int x, int y, int width, int height, Runnable action) {
         return host.add(new HitButton(host.left() + x, host.top() + y, width, height, action));
     }
 

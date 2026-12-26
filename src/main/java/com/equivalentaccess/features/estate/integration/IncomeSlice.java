@@ -2,9 +2,9 @@ package com.equivalentaccess.features.estate.integration;
 
 import com.equivalentaccess.app.TabSlice;
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.features.codex.domain.ClientFeedback;
-import com.equivalentaccess.features.codex.domain.HubTabs;
-import com.equivalentaccess.features.codex.integration.CodexSession;
+import com.equivalentaccess.features.codex.domain.registries.HubTabsRegistry;
+import com.equivalentaccess.features.codex.domain.services.ClientFeedbackService;
+import com.equivalentaccess.features.codex.game.states.CodexSessionState;
 import com.equivalentaccess.features.economy.account.game.services.AccountsService;
 import com.equivalentaccess.features.economy.condition.domain.gateways.StatGateway;
 import com.equivalentaccess.features.estate.client.EstateClient;
@@ -144,7 +144,7 @@ public final class IncomeSlice implements TabSlice {
     private final PayIncomeUseCase pay = new PayIncomeUseCase(rate, holdings, stores);
 
     /** The player's sounds, on a client. */
-    private final ClientFeedback feedback;
+    private final ClientFeedbackService feedback;
 
     /** The players' money. */
     private final AccountsService accounts;
@@ -159,7 +159,7 @@ public final class IncomeSlice implements TabSlice {
     private Optional<EstateClient> client = Optional.empty();
 
     /** Income paid into and charged from {@code accounts}. */
-    public IncomeSlice(AccountsService accounts, ClientFeedback feedback) {
+    public IncomeSlice(AccountsService accounts, ClientFeedbackService feedback) {
         this.accounts = accounts;
         this.feedback = feedback;
         this.service =
@@ -224,7 +224,7 @@ public final class IncomeSlice implements TabSlice {
 
     /** Adds what only a physical client has. */
     @Override
-    public void registerTabs(IEventBus modBus, HubTabs tabs) {
+    public void registerTabs(IEventBus modBus, HubTabsRegistry tabs) {
         EstateClient estateClient = new EstateClient(feedback);
         estateClient.register(tabs);
         client = Optional.of(estateClient);
@@ -240,13 +240,13 @@ public final class IncomeSlice implements TabSlice {
                             tick, new PlayerEstate(player), accounts.of(player), gameTime(player)));
             notices.check(player);
             // keeps the tab's count of full holdings right on every tab
-            if (CodexSession.isOpenFor(player)) service.sendState(player);
+            if (CodexSessionState.isOpenFor(player)) service.sendState(player);
         }
     }
 
     /** Tells an opening Codex about the estate, so that it knows whether to offer the tab. */
     private void onCodexOpened(PlayerContainerEvent.Open event) {
-        if (event.getContainer() instanceof CodexSession
+        if (event.getContainer() instanceof CodexSessionState
                 && event.getEntity() instanceof ServerPlayer sp) {
             service.sendState(sp);
         }
@@ -269,7 +269,7 @@ public final class IncomeSlice implements TabSlice {
                                 () -> {
                                     // answering walks prices, so only an open Codex, not often
                                     if (ctx.player() instanceof ServerPlayer sp
-                                            && CodexSession.isOpenFor(sp)
+                                            && CodexSessionState.isOpenFor(sp)
                                             && requests.allows(
                                                     sp.getUUID(), sp.server.getTickCount())) {
                                         service.sendState(sp);
@@ -283,7 +283,7 @@ public final class IncomeSlice implements TabSlice {
                                 ctx,
                                 () -> {
                                     if (ctx.player() instanceof ServerPlayer sp
-                                            && CodexSession.isOpenFor(sp)
+                                            && CodexSessionState.isOpenFor(sp)
                                             && actions.allows(
                                                     sp.getUUID(), sp.server.getTickCount())) {
                                         service.buy(sp, p.holdingId(), p.amount());
@@ -297,7 +297,7 @@ public final class IncomeSlice implements TabSlice {
                                 ctx,
                                 () -> {
                                     if (ctx.player() instanceof ServerPlayer sp
-                                            && CodexSession.isOpenFor(sp)
+                                            && CodexSessionState.isOpenFor(sp)
                                             && actions.allows(
                                                     sp.getUUID(), sp.server.getTickCount())) {
                                         service.collect(sp, p.holdingId());

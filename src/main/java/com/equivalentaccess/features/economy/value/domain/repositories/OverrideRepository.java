@@ -5,5 +5,5 @@ import com.equivalentaccess.features.economy.value.domain.entities.ValueOverride
 /** Where a pack's value changes come from. */
 public interface OverrideRepository {
     /** The changes of the last good read. */
-    ValueOverridesEntity get();
+    public ValueOverridesEntity get();
 }

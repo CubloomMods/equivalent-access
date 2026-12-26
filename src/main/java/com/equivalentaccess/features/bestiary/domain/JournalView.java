@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.bestiary.domain;
 
 import com.equivalentaccess.core.constants.Enums;
-import com.equivalentaccess.features.codex.domain.CatalogView;
+import com.equivalentaccess.features.codex.domain.calculators.CatalogViewCalculator;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.Function;
@@ -22,7 +22,7 @@ public final class JournalView {
             String query,
             Enums.JournalFilter filter) {
         List<JournalRow> matching =
-                CatalogView.search(known, name, JournalRow::id, query).stream()
+                CatalogViewCalculator.search(known, name, JournalRow::id, query).stream()
                         .filter(row ->
                                 switch (filter) {
                                     case ALL -> true;

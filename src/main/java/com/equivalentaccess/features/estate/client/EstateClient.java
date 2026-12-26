@@ -1,10 +1,10 @@
 package com.equivalentaccess.features.estate.client;
 
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.features.codex.client.CodexHost;
-import com.equivalentaccess.features.codex.domain.ClientFeedback;
-import com.equivalentaccess.features.codex.domain.HubTab;
-import com.equivalentaccess.features.codex.domain.HubTabs;
+import com.equivalentaccess.features.codex.client.screens.CodexHostScreen;
+import com.equivalentaccess.features.codex.domain.entities.HubTabEntity;
+import com.equivalentaccess.features.codex.domain.registries.HubTabsRegistry;
+import com.equivalentaccess.features.codex.domain.services.ClientFeedbackService;
 import com.equivalentaccess.features.estate.domain.EstateView;
 import com.equivalentaccess.features.estate.integration.EstateFullPayload;
 import com.equivalentaccess.features.estate.integration.EstateStatePayload;
@@ -21,21 +21,21 @@ public final class EstateClient {
     private int full;
 
     /** Sounds, and whether notices are wanted. */
-    private final ClientFeedback feedback;
+    private final ClientFeedbackService feedback;
 
     /** The animations, kept while the window is closed. */
     private final EstateEffects effects;
 
     /** Animations sound through {@code feedback}. */
-    public EstateClient(ClientFeedback feedback) {
+    public EstateClient(ClientFeedbackService feedback) {
         this.effects = new EstateEffects(feedback);
         this.feedback = feedback;
     }
 
     /** Adds the Estate tab, which shows once the server has named a holding. */
-    public void register(HubTabs tabs) {
+    public void register(HubTabsRegistry tabs) {
         tabs.register(
-                new HubTab(
+                new HubTabEntity(
                         Constants.Income.ESTATE_TAB,
                         "tab.equivalent_access.estate",
                         "equivalent_access:holding_deed",
@@ -54,7 +54,7 @@ public final class EstateClient {
                         state.rows().stream()
                                 .filter(r -> EstateView.full(r.stored(), r.capacity()))
                                 .count();
-        if (Minecraft.getInstance().screen instanceof CodexHost host
+        if (Minecraft.getInstance().screen instanceof CodexHostScreen host
                 && host.panel(Constants.Income.ESTATE_TAB) instanceof EstatePanel panel) {
             panel.update(state);
             if (offered != offeredBefore) host.rebuild();
