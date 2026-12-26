@@ -1,7 +1,6 @@
 package com.equivalentaccess.features.income.client;
 
 import com.equivalentaccess.core.constants.Enums;
-import com.equivalentaccess.core.constants.IncomeConstants;
 import com.equivalentaccess.features.income.domain.EstateView;
 import com.equivalentaccess.features.income.integration.EstateBuyPayload;
 import com.equivalentaccess.features.income.integration.EstateCollectPayload;
@@ -30,7 +29,7 @@ final class EstatePanel implements CodexPanel {
     /** The contents page. */
     private final IndexPage index = new IndexPage();
 
-    /** Client ticks counted between refreshes, and for animations. */
+    /** Client ticks counted for the animations. */
     private int ticks;
 
     /** The animations. */
@@ -48,10 +47,10 @@ final class EstatePanel implements CodexPanel {
         effects.confirm(fresh, ticks).ifPresent(id -> open = Optional.of(id));
     }
 
-    /** Asks for the state twice a second, so income, stores and prices stay live. */
+    /** Counts ticks for the animations; the server refreshes the state once a second. */
     @Override
     public void tick() {
-        if (++ticks % IncomeConstants.REFRESH_TICKS == 0) ask();
+        ticks++;
     }
 
     /** Asks for the state as soon as the tab is shown. */
@@ -128,7 +127,7 @@ final class EstatePanel implements CodexPanel {
         if (IndexPage.collects(state.get())
                 && state.get().waiting() > 0
                 && IndexPage.onCollectAll(x, y)) {
-            effects.collecting(state.get().waiting(), current.balance(), 90, 186);
+            effects.collecting(state.get().waiting(), current.balance(), 90, 186, ticks);
             PacketDistributor.sendToServer(new EstateCollectPayload(Optional.empty()));
             return true;
         }
@@ -142,7 +141,7 @@ final class EstatePanel implements CodexPanel {
         switch (EstateView.click(row.owned(), row.cost(), balance)) {
             case OPEN -> open = Optional.of(row.id());
             case BUY -> {
-                effects.asked(row, Enums.BuyAmount.ONE);
+                effects.asked(row, Enums.BuyAmount.ONE, ticks);
                 PacketDistributor.sendToServer(new EstateBuyPayload(row.id(), Enums.BuyAmount.ONE));
             }
             case NOTHING -> {}
@@ -163,13 +162,13 @@ final class EstatePanel implements CodexPanel {
             }
         }
         if (HoldingPage.onCollect(row, x, y)) {
-            effects.collecting(state.get().waiting(), current.balance(), 48, 140);
+            effects.collecting(state.get().waiting(), current.balance(), 48, 140, ticks);
             PacketDistributor.sendToServer(new EstateCollectPayload(Optional.of(row.id())));
             return true;
         }
         Optional<Enums.BuyAmount> amount = HoldingPage.buyAt(row, x, y, current.balance());
         amount.ifPresent(a -> {
-            effects.asked(row, a);
+            effects.asked(row, a, ticks);
             PacketDistributor.sendToServer(new EstateBuyPayload(row.id(), a));
         });
         return amount.isPresent();

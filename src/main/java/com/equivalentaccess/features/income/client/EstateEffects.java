@@ -16,6 +16,12 @@ final class EstateEffects {
     /** A purchase asked for and not yet told. */
     private Optional<Purchase> asked = Optional.empty();
 
+    /** The tick it was asked for. */
+    private int askedAt;
+
+    /** The tick collecting was asked for. */
+    private int collectingAt;
+
     /** The last purchase the server confirmed. */
     private Optional<Purchase> bought = Optional.empty();
 
@@ -40,12 +46,14 @@ final class EstateEffects {
     }
 
     /** Remembers a purchase until the server tells its result. */
-    void asked(EstateRow row, Enums.BuyAmount amount) {
+    void asked(EstateRow row, Enums.BuyAmount amount, int now) {
+        askedAt = now;
         asked = Optional.of(new Purchase(row.id(), amount, row.owned(), row.income()));
     }
 
     /** Remembers a collection until the server tells its result. */
-    void collecting(long waiting, long balance, int fromX, int fromY) {
+    void collecting(long waiting, long balance, int fromX, int fromY, int now) {
+        collectingAt = now;
         collecting = Optional.of(new Collection(waiting, balance, fromX, fromY));
     }
 
@@ -54,6 +62,8 @@ final class EstateEffects {
      * page can be opened.
      */
     Optional<String> confirm(EstateStatePayload state, int now) {
+        if (now - askedAt > IncomeConstants.ANSWER_TICKS) asked = Optional.empty();
+        if (now - collectingAt > IncomeConstants.ANSWER_TICKS) collecting = Optional.empty();
         confirmCollection(state, now);
         if (asked.isEmpty()) return Optional.empty();
         Purchase wanted = asked.get();

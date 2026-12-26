@@ -80,6 +80,25 @@ class HoldingTest {
             assertEquals(350, tiered.incomeOf(25));
         }
 
+        /** A percentage of a small income rounds down, never up. */
+        @Test
+        void incomeOfRoundsAPartOfACopperDown() {
+            assertEquals(20, tiered.incomeOf(10) / 5);
+            Holding small =
+                    new Holding(
+                            "g",
+                            "G",
+                            "i",
+                            1,
+                            3,
+                            1,
+                            List.of(new HoldingTier(1, 10, Optional.empty(), Optional.empty())),
+                            Optional.empty(),
+                            Optional.empty());
+
+            assertEquals(3, small.incomeOf(1));
+        }
+
         /** Nothing owned pays nothing. */
         @Test
         void incomeOfNoneOwnedIsZero() {

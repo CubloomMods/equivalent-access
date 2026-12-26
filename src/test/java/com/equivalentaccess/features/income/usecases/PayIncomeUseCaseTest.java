@@ -1,6 +1,7 @@
 package com.equivalentaccess.features.income.usecases;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.equivalentaccess.features.income.domain.Holding;
 import com.equivalentaccess.features.income.domain.HoldingRepository;
@@ -133,6 +134,29 @@ class PayIncomeUseCaseTest {
             tick(40);
 
             assertEquals(new StoredIncome(0, 40), estate.stores.get("g"));
+        }
+
+        /** A pack's huge base income pays a large sum instead of wrapping around. */
+        @Test
+        void executeStaysPositiveForAHugeRate() {
+            IncomeSettingsRepository huge = () -> new IncomeSettings(Long.MAX_VALUE, 0);
+            balance = 0;
+
+            new PayIncomeUseCase(new IncomeRate(holdings, huge), holdings, new HoldingStores(huge))
+                    .execute(new PayIncomeParams(20, estate, wallet, 20));
+
+            assertTrue(balance > 0);
+            assertTrue(estate.carry() >= 0);
+        }
+
+        /** An uncapped holding never stored is left without a clock. */
+        @Test
+        void executeStartsNoClockForAnUncappedHolding() {
+            estate.add("g");
+
+            tick(20);
+
+            assertTrue(estate.stores.isEmpty());
         }
 
         /** Payouts follow the configured interval. */

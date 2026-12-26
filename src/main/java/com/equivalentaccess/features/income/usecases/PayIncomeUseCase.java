@@ -33,8 +33,12 @@ public final class PayIncomeUseCase {
         if (params.serverTick() % IncomeConstants.TICKS_PER_PAYOUT != 0) return;
         Estate estate = params.estate();
         stamp(estate, params.now());
-        long carry =
-                estate.carry() + rate.directPerMinute(estate) * IncomeConstants.TICKS_PER_PAYOUT;
+        // bounded, so that a huge rate from a pack cannot wrap around
+        long perMinute =
+                Math.min(
+                        rate.directPerMinute(estate),
+                        IncomeConstants.MOST_COPPER / IncomeConstants.TICKS_PER_PAYOUT);
+        long carry = estate.carry() + perMinute * IncomeConstants.TICKS_PER_PAYOUT;
         long pay = carry / IncomeConstants.TICKS_PER_MINUTE;
         estate.setCarry(carry % IncomeConstants.TICKS_PER_MINUTE);
         if (pay > 0 && params.wallet().add(pay)) estate.addEarned(pay);
@@ -47,10 +51,10 @@ public final class PayIncomeUseCase {
     private void stamp(Estate estate, long now) {
         for (Holding g : holdings.all()) {
             if (estate.owned(g.id()) == 0) continue;
-            if (stores.capMinutes(g, estate.owned(g.id())) == 0
-                    || estate.stored(g.id()).isEmpty()) {
-                stores.settle(estate, g, now);
-            }
+            boolean counted = estate.stored(g.id()).isPresent();
+            boolean capped = stores.capMinutes(g, estate.owned(g.id())) != 0;
+            // an uncapped holding that was never stored needs no clock until a cap starts one
+            if (capped ? !counted : counted) stores.settle(estate, g, now);
         }
     }
 }

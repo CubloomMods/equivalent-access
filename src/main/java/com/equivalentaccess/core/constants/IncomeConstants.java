@@ -54,8 +54,8 @@ public final class IncomeConstants {
     public static final int FIRST_ROW_Y = 39;
 
     /** Holds constants only: never made. */
-    /** Ticks between the Estate page asking the server for a fresh state. */
-    public static final int REFRESH_TICKS = 10;
+    /** How long a purchase or collection is waited for; a refused one is forgotten after it. */
+    public static final int ANSWER_TICKS = 40;
 
     /** The longest wait still told in minutes. */
     public static final long LONGEST_IN_MINUTES = 90;
