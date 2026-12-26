@@ -21,7 +21,7 @@
   "modules": [
     "profiles/java-neoforge.md"
   ],
-  "ref": "c2645a66a1e43820fa3a3faa4bd2eef1b39a029d",
+  "ref": "main",
   "repository": "https://github.com/Soneka96/engineering-standards.git",
   "resolved_modules": [
     "architectures/clean.md",
