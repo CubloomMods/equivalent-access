@@ -31,9 +31,11 @@ import java.util.Optional;
 import java.util.Set;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
@@ -69,6 +71,16 @@ public final class BestiarySlice implements FeatureSlice {
     @Override
     public void registerCommon(IEventBus modBus) {
         BestiaryData.ATTACHMENTS.register(modBus);
+        BestiaryItems.ITEMS.register(modBus);
+        modBus.addListener(
+                BuildCreativeModeTabContentsEvent.class,
+                event -> {
+                    if (!event.getTabKey().equals(CreativeModeTabs.INGREDIENTS)) return;
+                    event.accept(BestiaryItems.WARDENS_HEART.get());
+                    event.accept(BestiaryItems.ELDER_GUARDIAN_EYE.get());
+                });
+        TrophyDrop trophy = new TrophyDrop(id -> offers.settings(id).trophy());
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOW, LivingDropsEvent.class, trophy::onDrops);
         NeoForge.EVENT_BUS.addListener(
                 EventPriority.LOWEST, LivingDeathEvent.class, KillCounter::onDeath);
         NeoForge.EVENT_BUS.addListener(

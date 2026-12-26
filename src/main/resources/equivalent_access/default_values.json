@@ -1,5 +1,7 @@
 {
  "values": {
+  "equivalent_access:wardens_heart": 80000,
+  "equivalent_access:elder_guardian_eye": 30000,
   "minecraft:andesite": 1,
   "minecraft:basalt": 1,
   "minecraft:blackstone": 1,
@@ -393,7 +395,7 @@
   "minecraft:elytra": 3000,
   "minecraft:dragon_egg": 5000,
   "minecraft:dragon_head": 5000,
-  "minecraft:nether_star": 5000,
+  "minecraft:nether_star": 50000,
   "minecraft:chipped_anvil": 620,
   "minecraft:damaged_anvil": 310,
   "minecraft:white_shulker_box": "minecraft:shulker_box",

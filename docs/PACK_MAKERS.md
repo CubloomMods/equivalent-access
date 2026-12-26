@@ -119,6 +119,10 @@ A sigil's price is what the creature's drops sell for without Looting, less `pro
 
 A summoned creature drops only what its price counted, so gear it carries stays behind.
 
+A boss is what the game tags `c:bosses`, plus the warden and the elder guardian. Their trophies are `equivalent_access:wardens_heart` and `equivalent_access:elder_guardian_eye`, valued in `values.json` like any item.
+
+The ender dragon has no sigil.
+
 ## A shop file
 ```json
 { "id": "library", "title": "Library", "icon": "mod:item", "order": 20,
