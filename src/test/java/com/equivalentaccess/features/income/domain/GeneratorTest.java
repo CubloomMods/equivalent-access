@@ -63,6 +63,7 @@ class GeneratorTest {
                     5,
                     1,
                     List.of(new GeneratorBonus(25, 3), new GeneratorBonus(10, 2)),
+                    Optional.empty(),
                     Optional.empty());
 
     /** Cases for {@code incomeOf()}. */
@@ -97,9 +98,32 @@ class GeneratorTest {
                             Long.MAX_VALUE,
                             1,
                             List.of(new GeneratorBonus(1, Integer.MAX_VALUE)),
+                            Optional.empty(),
                             Optional.empty());
 
             assertEquals(IncomeConstants.MOST_COPPER, huge.incomeOf(1_000));
+        }
+    }
+
+    /** Cases for {@code sceneStage()}. */
+    @Nested
+    @DisplayName("Method sceneStage() behaves correctly")
+    class SceneStageCalls {
+        /** Without bonuses the scene grows at 10, 25 and 50. */
+        @Test
+        void sceneStageGrowsAtTheUsualNumbers() {
+            assertEquals(1, generator.sceneStage(0));
+            assertEquals(1, generator.sceneStage(9));
+            assertEquals(2, generator.sceneStage(10));
+            assertEquals(3, generator.sceneStage(25));
+            assertEquals(4, generator.sceneStage(50));
+        }
+
+        /** A pack's own bonus numbers move the scene with them. */
+        @Test
+        void sceneStageFollowsTheBonuses() {
+            assertEquals(2, bonused.sceneStage(10));
+            assertEquals(3, bonused.sceneStage(1_000));
         }
     }
 

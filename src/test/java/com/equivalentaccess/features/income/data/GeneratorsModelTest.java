@@ -109,6 +109,20 @@ class GeneratorsModelTest {
             assertEquals(Optional.of(0), found.get(0).capMinutes());
         }
 
+        /** A holding may name its own scene, and most name none. */
+        @Test
+        void fromJsonReadsTheScene() {
+            List<Generator> found =
+                    parse(
+                            "{\"generators\":[{\"id\":\"a\",\"name\":\"A\",\"baseCost\":1,"
+                                    + "\"incomePerMinute\":1,\"scene\":\"equivalent_access:mine\"},"
+                                    + "{\"id\":\"b\",\"name\":\"B\",\"baseCost\":1,"
+                                    + "\"incomePerMinute\":1}]}");
+
+            assertEquals(Optional.of("equivalent_access:mine"), found.get(0).scene());
+            assertEquals(Optional.empty(), found.get(1).scene());
+        }
+
         /** An empty file defines no generators. */
         @Test
         void fromJsonReadsAMissingListAsEmpty() {

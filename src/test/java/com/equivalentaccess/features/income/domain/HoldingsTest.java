@@ -24,7 +24,16 @@ class HoldingsTest {
             assertEquals(
                     0,
                     holdings.capMinutes(
-                            new Generator("g", "G", "i", 1, 1, 1, List.of(), Optional.of(0))));
+                            new Generator(
+                                    "g",
+                                    "G",
+                                    "i",
+                                    1,
+                                    1,
+                                    1,
+                                    List.of(),
+                                    Optional.of(0),
+                                    Optional.empty())));
         }
     }
 }

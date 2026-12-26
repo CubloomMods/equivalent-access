@@ -20,7 +20,8 @@ record GeneratorModel(
         long incomePerMinute,
         double costGrowth,
         List<GeneratorBonus> bonuses,
-        Optional<Integer> capMinutes) {
+        Optional<Integer> capMinutes,
+        Optional<String> scene) {
     /** Reads one element of the file; a missing required field throws. */
     static GeneratorModel fromJson(JsonObject o) {
         GeneratorModel model =
@@ -36,6 +37,9 @@ record GeneratorModel(
                         bonusesOf(o),
                         o.has("capMinutes")
                                 ? Optional.of(o.get("capMinutes").getAsInt())
+                                : Optional.empty(),
+                        o.has("scene")
+                                ? Optional.of(o.get("scene").getAsString())
                                 : Optional.empty());
         if (model.baseCost < 0
                 || model.incomePerMinute < 0
@@ -70,6 +74,6 @@ record GeneratorModel(
     /** The domain value of what was read. */
     Generator toEntity() {
         return new Generator(
-                id, name, icon, baseCost, incomePerMinute, costGrowth, bonuses, capMinutes);
+                id, name, icon, baseCost, incomePerMinute, costGrowth, bonuses, capMinutes, scene);
     }
 }

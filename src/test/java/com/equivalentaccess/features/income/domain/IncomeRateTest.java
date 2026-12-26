@@ -25,6 +25,7 @@ class IncomeRateTest {
                                             60,
                                             1,
                                             List.of(new GeneratorBonus(2, 2)),
+                                            Optional.empty(),
                                             Optional.empty())),
                     () -> new IncomeSettings(30, 20, 0));
 

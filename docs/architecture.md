@@ -112,4 +112,5 @@ The client gets the item values when it joins and when they change, to show pric
 ## Notes worth knowing
 
 - Income is set per minute but paid every `intervalTicks`; a carry counter keeps the fraction.
+- A capped holding's income is not paid on ticks: it is worked out from the game time when read, and saved before the number owned changes.
 - FTB Quests parses ids typed in commands as signed 64-bit numbers, so pack tooling must generate ids below 2^63.

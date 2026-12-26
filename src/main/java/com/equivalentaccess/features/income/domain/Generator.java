@@ -17,6 +17,7 @@ import java.util.Optional;
  * @param costGrowth how much more each further one costs
  * @param bonuses rewards for owning many, lowest count first
  * @param capMinutes how many minutes of income it holds, when it differs from the pack's default
+ * @param scene the picture of its page, when the pack names one
  */
 public record Generator(
         String id,
@@ -26,7 +27,8 @@ public record Generator(
         long incomePerMinute,
         double costGrowth,
         List<GeneratorBonus> bonuses,
-        Optional<Integer> capMinutes) {
+        Optional<Integer> capMinutes,
+        Optional<String> scene) {
     /** Copies the bonuses and puts them in the order they are reached. */
     public Generator {
         bonuses = bonuses.stream().sorted(Comparator.comparingInt(GeneratorBonus::at)).toList();
@@ -40,7 +42,16 @@ public record Generator(
             long baseCost,
             long incomePerMinute,
             double costGrowth) {
-        this(id, name, icon, baseCost, incomePerMinute, costGrowth, List.of(), Optional.empty());
+        this(
+                id,
+                name,
+                icon,
+                baseCost,
+                incomePerMinute,
+                costGrowth,
+                List.of(),
+                Optional.empty(),
+                Optional.empty());
     }
 
     /** Copper per minute that {@code owned} of them pay together, capped well below overflow. */
@@ -77,6 +88,19 @@ public record Generator(
             count++;
         }
         return count;
+    }
+
+    /**
+     * How far the scene has grown with {@code owned}: 1 at first, one more at each bonus, or at 10,
+     * 25 and 50 without bonuses; never more than 4.
+     */
+    public int sceneStage(int owned) {
+        List<Integer> steps =
+                bonuses.isEmpty()
+                        ? IncomeConstants.SCENE_STEPS
+                        : bonuses.stream().map(GeneratorBonus::at).toList();
+        long reached = steps.stream().filter(at -> owned >= at).count();
+        return (int) Math.min(reached, IncomeConstants.SCENE_STEPS.size()) + 1;
     }
 
     /** A product of two numbers of at least 0 that stops at the most copper. */

@@ -100,7 +100,9 @@ final class LedgerService {
                 holdings.at(estate, g, now).copper(),
                 capacity(income, holdings.capMinutes(g)),
                 bonus.map(GeneratorBonus::at).orElse(0),
-                bonus.map(GeneratorBonus::times).orElse(0));
+                bonus.map(GeneratorBonus::times).orElse(0),
+                g.scene().orElse(IncomeConstants.DEFAULT_SCENE),
+                g.sceneStage(owned));
     }
 
     /** Buys one generator, tells the player and sends the new state. */

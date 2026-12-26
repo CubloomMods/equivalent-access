@@ -1,5 +1,7 @@
 package com.equivalentaccess.core.constants;
 
+import java.util.List;
+
 /** Names, defaults and samples of the income feature. */
 public final class IncomeConstants {
     /** The generators file a fresh install gets: no generators, so packs opt in. */
@@ -68,6 +70,18 @@ public final class IncomeConstants {
 
     /** The longest wait still told in hours. */
     public static final long LONGEST_IN_HOURS = 48;
+
+    /** The scene of a holding that names none, or one no resource pack has. */
+    public static final String DEFAULT_SCENE = "equivalent_access:workshop";
+
+    /** The numbers owned at which a scene grows, for a holding without bonuses. */
+    public static final List<Integer> SCENE_STEPS = List.of(10, 25, 50);
+
+    /** A scene picture's width. */
+    public static final int SCENE_WIDTH = 152;
+
+    /** A scene picture's height. */
+    public static final int SCENE_HEIGHT = 52;
 
     private IncomeConstants() {}
 }

@@ -37,6 +37,11 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - A confirmation before selling a filled, damaged, enchanted or renamed item.
 - Coin and page-turn sounds, with a client setting.
 - A fantasy library look that a resource pack can replace.
+- An Estate journal: a page per holding with what it yields and when it pays back.
+- Holdings store coins up to a set number of minutes, until collected one or all.
+- Buy one, ten or all affordable holdings at once.
+- Packs set bonuses for owning many of a holding.
+- Ink scenes that grow with a holding, replaceable by resource packs.
 
 ### Removed
 

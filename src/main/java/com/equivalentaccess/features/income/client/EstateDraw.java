@@ -1,11 +1,14 @@
 package com.equivalentaccess.features.income.client;
 
+import com.equivalentaccess.core.constants.IncomeConstants;
 import com.equivalentaccess.features.income.domain.EstateView;
 import com.equivalentaccess.features.income.domain.Span;
+import com.equivalentaccess.features.income.integration.LedgerRow;
 import com.equivalentaccess.shared.codex.CodexHost;
 import com.equivalentaccess.shared.codex.Icons;
 import com.equivalentaccess.shared.platform.CoinLabels;
 import com.equivalentaccess.shared.platform.ModIds;
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.Locale;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -134,6 +137,28 @@ final class EstateDraw {
                 width,
                 17);
         centred(label, x + width / 2, y + 5, ready ? host.theme().tabText() : muted());
+    }
+
+    /** A holding's scene, faint when not yet owned, with its item on the workshop's sign. */
+    void scene(LedgerRow row, int x, int y) {
+        Picture picture = SceneArt.of(row);
+        boolean owned = row.owned() > 0;
+        // without blending the faint colour would be ignored
+        RenderSystem.enableBlend();
+        g.setColor(1, 1, 1, owned ? 1 : 0.4f);
+        g.blit(
+                picture.texture(),
+                host.left() + x,
+                host.top() + y,
+                0,
+                0,
+                IncomeConstants.SCENE_WIDTH,
+                IncomeConstants.SCENE_HEIGHT,
+                IncomeConstants.SCENE_WIDTH,
+                IncomeConstants.SCENE_HEIGHT);
+        g.setColor(1, 1, 1, 1);
+        RenderSystem.disableBlend();
+        if (picture.hasSign()) icon(row.icon(), x + 101, y + 18, 1, owned);
     }
 
     /** An item's picture, washed out when it is not yet the player's. */

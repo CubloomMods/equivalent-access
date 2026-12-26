@@ -20,13 +20,7 @@ final class HoldingPage {
         draw.centred(Component.literal(row.name()), MIDDLE + 8, 11, draw.ink());
         draw.right(Component.literal("<  >"), RIGHT, 11, draw.ink());
         draw.rule(22);
-        boolean owned = row.owned() > 0;
-        draw.icon(
-                row.icon(),
-                owned ? MIDDLE - 24 : MIDDLE - 20,
-                owned ? 28 : 27,
-                owned ? 3 : 2.5f,
-                owned);
+        draw.scene(row, LEFT, 27);
         draw.rule(81);
         if (row.owned() > 0) {
             figures(draw, row);
@@ -53,7 +47,7 @@ final class HoldingPage {
     /** What a holding not yet owned would bring. */
     private static void offer(
             EstateDraw draw, LedgerRow row, LedgerStatePayload state, long balance) {
-        draw.centred(EstateDraw.words("not_yet"), MIDDLE, 72, draw.muted());
+        draw.centred(EstateDraw.words("not_yet"), MIDDLE, 27, draw.muted());
         draw.text(EstateDraw.words("each"), LEFT, 85, draw.muted());
         draw.right(EstateDraw.words("plus", EstateDraw.coins(row.gain())), RIGHT, 85, draw.ink());
         line(draw, 95, "pays_back", EstateView.minutesFor(row.cost(), row.gain()));
