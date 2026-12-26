@@ -52,9 +52,9 @@ final class EstateEffects {
     }
 
     /** Remembers a collection until the server tells its result. */
-    void collecting(long waiting, long balance, int fromX, int fromY, int now) {
+    void collecting(Collection asked, int now) {
         collectingAt = now;
-        collecting = Optional.of(new Collection(waiting, balance, fromX, fromY));
+        collecting = Optional.of(asked);
     }
 
     /**
@@ -82,7 +82,18 @@ final class EstateEffects {
 
     /** Starts the coins once less waits than when collecting was asked for. */
     private void confirmCollection(EstateStatePayload state, int now) {
-        if (collecting.isEmpty() || state.waiting() >= collecting.get().waiting()) return;
+        if (collecting.isEmpty()) return;
+        Collection wanted = collecting.get();
+        // what is left of the collected one, as the others fill on meanwhile
+        long left =
+                wanted.holding()
+                        .map(id ->
+                                state.rows().stream()
+                                        .filter(r -> r.id().equals(id))
+                                        .mapToLong(EstateRow::stored)
+                                        .sum())
+                        .orElseGet(state::waiting);
+        if (left >= wanted.amount()) return;
         collected = collecting;
         collecting = Optional.empty();
         collectedAt = now;

@@ -71,12 +71,7 @@ final class HoldingPage {
         draw.rule(116);
         boolean full = EstateView.full(row.stored(), row.capacity());
         draw.text(EstateDraw.words("waiting"), LEFT, 120, full ? draw.wax() : draw.muted());
-        draw.right(
-                EstateDraw.words(
-                        "of", EstateDraw.coins(row.stored()), EstateDraw.coins(row.capacity())),
-                RIGHT,
-                120,
-                full ? draw.wax() : draw.ink());
+        draw.right(EstateDraw.coins(row.stored()), RIGHT, 120, full ? draw.wax() : draw.ink());
         draw.bar(131, row.stored(), row.capacity());
         draw.button(EstateDraw.words("collect"), LEFT, 136, 68, row.stored() > 0);
         if (full) {

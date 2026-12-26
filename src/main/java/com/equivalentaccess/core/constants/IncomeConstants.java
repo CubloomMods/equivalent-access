@@ -90,8 +90,8 @@ public final class IncomeConstants {
     /** The sound of collecting, in {@code sounds.json}. */
     public static final String COLLECT_SOUND = "coins";
 
-    /** How many coins fly. */
-    public static final int BURST_COINS = 8;
+    /** The most coins of one metal that fly. */
+    public static final int BURST_COINS_OF_A_KIND = 5;
 
     /** The sound of a holding filling up, in {@code sounds.json}. */
     public static final String FULL_SOUND = "estate.full";

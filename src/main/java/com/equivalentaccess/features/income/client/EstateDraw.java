@@ -1,11 +1,13 @@
 package com.equivalentaccess.features.income.client;
 
+import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.constants.IncomeConstants;
 import com.equivalentaccess.features.income.domain.EstateView;
 import com.equivalentaccess.features.income.domain.Span;
 import com.equivalentaccess.features.income.integration.EstateRow;
 import com.equivalentaccess.shared.codex.CodexHost;
 import com.equivalentaccess.shared.codex.Icons;
+import com.equivalentaccess.shared.money.Coins;
 import com.equivalentaccess.shared.platform.CoinLabels;
 import com.equivalentaccess.shared.platform.ModIds;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -171,21 +173,26 @@ final class EstateDraw {
         g.pose().popPose();
     }
 
-    /** Gold coins arcing from the button to the balance, one after another. */
+    /** The collected coins arcing from the button to the balance, one after another. */
     void coins(Collection from, float progress) {
+        List<Enums.Coin> pieces =
+                Coins.pieces(from.amount(), IncomeConstants.BURST_COINS_OF_A_KIND);
         g.pose().pushPose();
         g.pose().translate(0, 0, 200);
-        for (int i = 0; i < IncomeConstants.BURST_COINS; i++) {
-            float own = (progress - i * 0.05f) / (1 - IncomeConstants.BURST_COINS * 0.05f);
+        // the last coin leaves half way through, so that each has as long to fly
+        float apart = 0.5f / Math.max(1, pieces.size());
+        for (int i = 0; i < pieces.size(); i++) {
+            float own = (progress - i * apart) / 0.5f;
             if (own <= 0 || own >= 1) continue;
-            double x = from.fromX() + (i - 4) * 6 * (1 - own) + (RIGHT - 16 - from.fromX()) * own;
-            double arc = Math.sin(own * Math.PI) * (30 - i * 2);
+            int spread = i % 7 - 3;
+            double x = from.fromX() + spread * 7 * (1 - own) + (RIGHT - 16 - from.fromX()) * own;
+            double arc = Math.sin(own * Math.PI) * (30 - Math.abs(spread) * 4);
             double y = from.fromY() + (10 - from.fromY()) * own - arc;
             g.blit(
                     ModIds.id("textures/font/coins.png"),
                     host.left() + (int) x,
                     host.top() + (int) y,
-                    0,
+                    metal(pieces.get(i)),
                     0,
                     8,
                     8,
@@ -193,6 +200,15 @@ final class EstateDraw {
                     8);
         }
         g.pose().popPose();
+    }
+
+    /** Where a metal's coin starts in the coin picture. */
+    private static int metal(Enums.Coin coin) {
+        return switch (coin) {
+            case GOLD -> 0;
+            case SILVER -> 8;
+            case COPPER -> 16;
+        };
     }
 
     /** A button with its words, pale when it cannot be pressed. */

@@ -127,7 +127,10 @@ final class EstatePanel implements CodexPanel {
         if (IndexPage.collects(state.get())
                 && state.get().waiting() > 0
                 && IndexPage.onCollectAll(x, y)) {
-            effects.collecting(state.get().waiting(), current.balance(), 90, 186, ticks);
+            effects.collecting(
+                    new Collection(
+                            Optional.empty(), state.get().waiting(), current.balance(), 90, 186),
+                    ticks);
             PacketDistributor.sendToServer(new EstateCollectPayload(Optional.empty()));
             return true;
         }
@@ -162,7 +165,9 @@ final class EstatePanel implements CodexPanel {
             }
         }
         if (HoldingPage.onCollect(row, x, y)) {
-            effects.collecting(state.get().waiting(), current.balance(), 48, 140, ticks);
+            effects.collecting(
+                    new Collection(Optional.of(row.id()), row.stored(), current.balance(), 48, 140),
+                    ticks);
             PacketDistributor.sendToServer(new EstateCollectPayload(Optional.of(row.id())));
             return true;
         }

@@ -2,6 +2,8 @@ package com.equivalentaccess.shared.money;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.equivalentaccess.core.constants.Enums;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -59,6 +61,40 @@ class CoinsTest {
         @Test
         void splitUsesTheGivenFormats() {
             assertEquals("cr1 1s 1b", Coins.split(10_101, new CoinFormats("cr%s", "%ss", "%sb")));
+        }
+    }
+
+    /** Cases for {@code pieces()}. */
+    @Nested
+    @DisplayName("Method pieces() behaves correctly")
+    class PiecesCalls {
+        /** Three copper is three coins, not a shower of them. */
+        @Test
+        void piecesGivesOneForEachCoin() {
+            assertEquals(
+                    List.of(Enums.Coin.COPPER, Enums.Coin.COPPER, Enums.Coin.COPPER),
+                    Coins.pieces(3, 5));
+        }
+
+        /** A large sum shows a few of each metal it holds, highest first. */
+        @Test
+        void piecesCapsEachMetal() {
+            assertEquals(
+                    List.of(
+                            Enums.Coin.GOLD,
+                            Enums.Coin.GOLD,
+                            Enums.Coin.SILVER,
+                            Enums.Coin.SILVER,
+                            Enums.Coin.COPPER),
+                    Coins.pieces(141_001, 2));
+        }
+
+        /** A metal the amount lacks does not fly. */
+        @Test
+        void piecesLeavesOutWhatTheAmountLacks() {
+            assertEquals(List.of(Enums.Coin.SILVER), Coins.pieces(100, 5));
+            assertEquals(List.of(), Coins.pieces(0, 5));
+            assertEquals(List.of(), Coins.pieces(-4, 5));
         }
     }
 }
