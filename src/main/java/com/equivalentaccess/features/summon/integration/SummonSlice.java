@@ -12,8 +12,10 @@ import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingConversionEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
+import net.neoforged.neoforge.event.entity.living.MobSplitEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -61,6 +63,9 @@ public final class SummonSlice implements FeatureSlice {
         COMPONENTS.register(modBus);
         items.register(modBus);
         SummonedLoot loot = new SummonedLoot(rules);
+        NeoForge.EVENT_BUS.addListener(
+                EventPriority.LOWEST, MobSplitEvent.class, SummonMark::onSplit);
+        NeoForge.EVENT_BUS.addListener(LivingConversionEvent.Post.class, SummonMark::onConversion);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, LivingDropsEvent.class, loot::onDrops);
         NeoForge.EVENT_BUS.addListener(
                 EventPriority.LOWEST, LivingExperienceDropEvent.class, loot::onExperience);

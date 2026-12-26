@@ -1,0 +1,35 @@
+package com.equivalentaccess.features.bestiary.integration;
+
+import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.shared.platform.CountCodec;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Supplier;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+
+/** What the Bestiary keeps in a player's saved data. */
+final class BestiaryData {
+    static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
+            DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, ModConstants.MOD_ID);
+
+    /** Kills of creatures nobody summoned, by creature id. */
+    static final Supplier<AttachmentType<Map<String, Integer>>> KILLS = counts("kills");
+
+    /** Kills of summoned creatures, by creature id. */
+    static final Supplier<AttachmentType<Map<String, Integer>>> SIGIL_KILLS = counts("sigil_kills");
+
+    private static Supplier<AttachmentType<Map<String, Integer>>> counts(String name) {
+        return ATTACHMENTS.register(
+                name,
+                () ->
+                        AttachmentType.<Map<String, Integer>>builder(
+                                        () -> new HashMap<String, Integer>())
+                                .serialize(CountCodec.INSTANCE)
+                                .copyOnDeath()
+                                .build());
+    }
+
+    private BestiaryData() {}
+}

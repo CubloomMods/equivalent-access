@@ -16,6 +16,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - Favourite items, search by mod and price tooltips on every item.
 - Locks against selling: one single item when it does not stack, otherwise every one of its kind.
 - Commands to set, reset or remove an item's value.
+- Kills of every creature are counted per player, summoned ones apart.
 - `bestiary.json` and one file per creature configure sigils and their drops.
 - `sells_as` in `values.json` makes an item trade as another one.
 - Potions, tipped arrows and enchanted books sell as glass bottle, arrow and book.

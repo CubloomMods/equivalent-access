@@ -1,7 +1,6 @@
 package com.equivalentaccess.features.summon.integration;
 
 import com.equivalentaccess.core.constants.Enums;
-import com.equivalentaccess.core.constants.SummonConstants;
 import com.equivalentaccess.features.summon.domain.LootRule;
 import com.equivalentaccess.features.summon.domain.SummonRules;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -24,7 +23,7 @@ final class SummonedLoot {
     /** Cancels or thins the drops of a summoned creature. */
     void onDrops(LivingDropsEvent event) {
         LivingEntity entity = event.getEntity();
-        if (!summoned(entity)) return;
+        if (!SummonMark.isOn(entity)) return;
         LootRule rule = rules.loot(idOf(entity));
         if (rule.mode() == Enums.LootMode.NONE) {
             event.setCanceled(true);
@@ -40,7 +39,7 @@ final class SummonedLoot {
 
     /** Drops no experience when summons drop nothing. */
     void onExperience(LivingExperienceDropEvent event) {
-        if (summoned(event.getEntity())
+        if (SummonMark.isOn(event.getEntity())
                 && rules.loot(idOf(event.getEntity())).mode() == Enums.LootMode.NONE) {
             event.setDroppedExperience(0);
         }
@@ -48,9 +47,5 @@ final class SummonedLoot {
 
     private static String idOf(LivingEntity entity) {
         return BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
-    }
-
-    private static boolean summoned(LivingEntity entity) {
-        return entity.getPersistentData().getBoolean(SummonConstants.SUMMONED_TAG);
     }
 }

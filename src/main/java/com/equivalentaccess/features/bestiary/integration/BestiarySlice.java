@@ -9,8 +9,11 @@ import com.equivalentaccess.features.summon.domain.SummonRules;
 import com.equivalentaccess.shared.platform.ModPaths;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 
 /** The Bestiary: what the pack says about each creature. */
 public final class BestiarySlice implements FeatureSlice {
@@ -23,9 +26,13 @@ public final class BestiarySlice implements FeatureSlice {
         return "bestiary";
     }
 
-    /** Nothing to register yet. */
+    /** Adds the saved data and counts kills. */
     @Override
-    public void registerCommon(IEventBus modBus) {}
+    public void registerCommon(IEventBus modBus) {
+        BestiaryData.ATTACHMENTS.register(modBus);
+        NeoForge.EVENT_BUS.addListener(
+                EventPriority.LOWEST, LivingDeathEvent.class, KillCounter::onDeath);
+    }
 
     /** The settings of one creature, by the current rules. */
     CreatureSettings settings(String entityId) {

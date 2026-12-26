@@ -1,7 +1,6 @@
 package com.equivalentaccess.features.summon.integration;
 
 import com.equivalentaccess.core.constants.ModConstants;
-import com.equivalentaccess.core.constants.SummonConstants;
 import com.equivalentaccess.features.summon.domain.SummonWorld;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
@@ -54,8 +53,7 @@ final class LevelSummonWorld implements SummonWorld {
                                             MobSpawnType.MOB_SUMMONED,
                                             true,
                                             onTop));
-            spawned.ifPresent(
-                    e -> e.getPersistentData().putBoolean(SummonConstants.SUMMONED_TAG, true));
+            spawned.ifPresent(SummonMark::put);
             return spawned.isPresent();
         } catch (RuntimeException ex) {
             // Another mod's creature: its error fails the summon, not the server.
