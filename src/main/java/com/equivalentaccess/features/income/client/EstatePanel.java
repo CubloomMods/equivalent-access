@@ -129,6 +129,7 @@ final class EstatePanel implements CodexPanel {
         switch (EstateView.click(row.owned(), row.cost(), balance)) {
             case OPEN -> open = Optional.of(row.id());
             case BUY -> {
+                if (effects.awaiting(row.id())) return;
                 effects.asked(row, Enums.BuyAmount.ONE);
                 PacketDistributor.sendToServer(new EstateBuyPayload(row.id(), Enums.BuyAmount.ONE));
             }
@@ -158,6 +159,7 @@ final class EstatePanel implements CodexPanel {
         }
         Optional<Enums.BuyAmount> amount = HoldingPage.buyAt(row, x, y, current.balance());
         amount.ifPresent(a -> {
+            if (effects.awaiting(row.id())) return;
             effects.asked(row, a);
             PacketDistributor.sendToServer(new EstateBuyPayload(row.id(), a));
         });

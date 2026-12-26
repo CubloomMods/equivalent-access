@@ -4,6 +4,7 @@ import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.constants.IncomeConstants;
 import com.equivalentaccess.features.income.domain.AnimationClock;
 import com.equivalentaccess.features.income.domain.Motion;
+import com.equivalentaccess.features.income.domain.PendingAsk;
 import com.equivalentaccess.features.income.integration.EstateRow;
 import com.equivalentaccess.features.income.integration.EstateStatePayload;
 import com.equivalentaccess.shared.codex.ClientFeedback;
@@ -17,9 +18,6 @@ final class EstateEffects {
 
     /** A purchase asked for and not yet told. */
     private Optional<Purchase> asked = Optional.empty();
-
-    /** The tick it was asked for. */
-    private float askedAt;
 
     /** The tick collecting was asked for. */
     private float collectingAt;
@@ -42,6 +40,9 @@ final class EstateEffects {
     /** The tick it was confirmed. */
     private float collectedAt;
 
+    /** Keeps a second click from buying again before the answer. */
+    private final PendingAsk pending = new PendingAsk(IncomeConstants.ANSWER_TICKS);
+
     /** Times the animations, across windows. */
     private final AnimationClock clock = new AnimationClock(Util::getMillis);
 
@@ -52,8 +53,13 @@ final class EstateEffects {
 
     /** Remembers a purchase until the server tells its result. */
     void asked(EstateRow row, Enums.BuyAmount amount) {
-        askedAt = clock.ticks();
+        pending.ask(row.id(), clock.ticks());
         asked = Optional.of(new Purchase(row.id(), amount, row.owned(), row.income()));
+    }
+
+    /** True while a purchase of this holding has not been answered. */
+    boolean awaiting(String holdingId) {
+        return pending.awaits(holdingId, clock.ticks());
     }
 
     /** Remembers a collection until the server tells its result. */
@@ -68,7 +74,7 @@ final class EstateEffects {
      */
     Optional<String> confirm(EstateStatePayload state) {
         float now = clock.ticks();
-        if (now - askedAt > IncomeConstants.ANSWER_TICKS) asked = Optional.empty();
+        if (asked.filter(p -> pending.awaits(p.id(), now)).isEmpty()) asked = Optional.empty();
         if (now - collectingAt > IncomeConstants.ANSWER_TICKS) collecting = Optional.empty();
         confirmCollection(state, now);
         if (asked.isEmpty()) return Optional.empty();
@@ -79,6 +85,7 @@ final class EstateEffects {
                         .findFirst();
         if (row.isEmpty()) return Optional.empty();
         asked = Optional.empty();
+        pending.clear();
         bought = Optional.of(wanted);
         boughtAt = now;
         gained = row.get().income() - wanted.income();
@@ -129,6 +136,7 @@ final class EstateEffects {
     /** Drops what was asked and never told. */
     void forget() {
         asked = Optional.empty();
+        pending.clear();
         collecting = Optional.empty();
     }
 
