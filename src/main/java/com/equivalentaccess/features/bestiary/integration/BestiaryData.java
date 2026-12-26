@@ -50,6 +50,16 @@ final class BestiaryData {
                                     .copyOnDeath()
                                     .build());
 
+    /** Milestone rewards given, as creature id, {@code #} and kills. */
+    static final Supplier<AttachmentType<List<String>>> CLAIMED =
+            ATTACHMENTS.register(
+                    "milestones_claimed",
+                    () ->
+                            AttachmentType.<List<String>>builder(() -> new ArrayList<String>())
+                                    .serialize(Codec.STRING.listOf())
+                                    .copyOnDeath()
+                                    .build());
+
     private static Supplier<AttachmentType<Map<String, Integer>>> counts(String name) {
         return ATTACHMENTS.register(
                 name,

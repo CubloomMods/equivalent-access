@@ -2,15 +2,18 @@ package com.equivalentaccess.features.bestiary.client;
 
 import com.equivalentaccess.core.constants.BestiaryConstants;
 import com.equivalentaccess.features.bestiary.integration.BestiaryStatePayload;
+import com.equivalentaccess.features.bestiary.integration.MilestonePayload;
 import com.equivalentaccess.features.bestiary.integration.PurchasePayload;
 import com.equivalentaccess.features.bestiary.integration.UnlockedPayload;
 import com.equivalentaccess.shared.codex.ClientFeedback;
 import com.equivalentaccess.shared.codex.CodexHost;
 import com.equivalentaccess.shared.codex.HubTab;
 import com.equivalentaccess.shared.codex.HubTabs;
+import com.equivalentaccess.shared.platform.CoinLabels;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 
 /** The Bestiary tab, and routing of the server's state to its panel. */
 public final class BestiaryClient {
@@ -28,6 +31,22 @@ public final class BestiaryClient {
                 Component.translatable("toast.equivalent_access.unlocked"),
                 Component.literal(CreatureNames.of(unlocked.entityId())));
         feedback.play(BestiaryConstants.UNLOCK_SOUND);
+    }
+
+    /** Shows and sounds a milestone, unless the player turned notices off. */
+    public void handle(MilestonePayload reached) {
+        if (!feedback.notices()) return;
+        MutableComponent words = Component.literal(CreatureNames.of(reached.entityId()));
+        if (reached.discount() > 0) {
+            words.append(
+                    Component.translatable("toast.equivalent_access.discount", reached.discount()));
+        }
+        if (reached.coins() > 0) {
+            words.append(" +").append(CoinLabels.component(reached.coins()));
+        }
+        notice(Component.translatableWithFallback(reached.name(), reached.name()), words);
+        feedback.play(
+                reached.sound().isEmpty() ? BestiaryConstants.MILESTONE_SOUND : reached.sound());
     }
 
     private static void notice(Component title, Component words) {

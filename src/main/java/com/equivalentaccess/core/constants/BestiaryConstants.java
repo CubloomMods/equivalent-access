@@ -123,5 +123,8 @@ public final class BestiaryConstants {
     /** The sound of an unlocked sigil. */
     public static final String UNLOCK_SOUND = "bestiary.unlock";
 
+    /** The sound of a milestone, unless the pack names another. */
+    public static final String MILESTONE_SOUND = "bestiary.milestone";
+
     private BestiaryConstants() {}
 }

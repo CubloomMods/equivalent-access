@@ -1,12 +1,18 @@
 package com.equivalentaccess.features.bestiary.integration;
 
+import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.features.account.Accounts;
 import com.equivalentaccess.features.bestiary.domain.BestiaryRepository;
 import com.equivalentaccess.features.bestiary.domain.BestiaryRules;
 import com.equivalentaccess.features.bestiary.domain.CreatureSettings;
+import com.equivalentaccess.features.bestiary.domain.Milestone;
 import com.equivalentaccess.features.bestiary.domain.Progress;
+import com.equivalentaccess.features.bestiary.usecases.ClaimMilestonesParams;
+import com.equivalentaccess.features.bestiary.usecases.ClaimMilestonesUseCase;
 import com.equivalentaccess.features.summon.integration.SummonMark;
 import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -21,8 +27,11 @@ import net.neoforged.neoforge.network.PacketDistributor;
 final class KillCounter {
     private final BestiaryRepository repository;
     private final SigilOffers offers;
+    private final Accounts accounts;
+    private final ClaimMilestonesUseCase claim = new ClaimMilestonesUseCase();
 
-    KillCounter(BestiaryRepository repository, SigilOffers offers) {
+    KillCounter(BestiaryRepository repository, SigilOffers offers, Accounts accounts) {
+        this.accounts = accounts;
         this.repository = repository;
         this.offers = offers;
     }
@@ -55,7 +64,9 @@ final class KillCounter {
             boolean summoned = SummonMark.isOn(entity);
             PlayerKillBook book = new PlayerKillBook(player);
             book.record(id, summoned);
-            tell(player, id, book.of(id), summoned);
+            Progress progress = book.of(id);
+            tell(player, id, progress, summoned);
+            reward(player, id, progress, summoned);
         }
     }
 
@@ -66,6 +77,45 @@ final class KillCounter {
         CreatureSettings settings = offers.settings(id);
         if (settings.shown() && progress.unlockedNow(settings, summoned)) {
             PacketDistributor.sendToPlayer(player, new UnlockedPayload(id));
+        }
+    }
+
+    /** Gives what the kill earned among the milestones; the notices can be off, the rewards not. */
+    private void reward(ServerPlayer player, String id, Progress progress, boolean summoned) {
+        BestiaryRules rules = repository.rules();
+        if (!rules.enabled()) return;
+        List<Milestone> given =
+                claim.execute(
+                        new ClaimMilestonesParams(
+                                id,
+                                player.getGameProfile().getName(),
+                                offers.settings(id),
+                                progress,
+                                summoned,
+                                new PlayerClaims(player),
+                                accounts.of(player),
+                                command -> run(player.server, command)));
+        if (!rules.notices()) return;
+        for (Milestone each : given) {
+            PacketDistributor.sendToPlayer(
+                    player,
+                    new MilestonePayload(
+                            id,
+                            each.name(),
+                            each.discount(),
+                            each.coins(),
+                            each.sound().orElse("")));
+        }
+    }
+
+    private static void run(MinecraftServer server, String command) {
+        try {
+            server.getCommands()
+                    .performPrefixedCommand(
+                            server.createCommandSourceStack().withSuppressedOutput(), command);
+        } catch (RuntimeException ex) {
+            // Another mod's command: its error costs that command, not the server.
+            ModConstants.LOG.error("Milestone command '{}' threw", command, ex);
         }
     }
 }

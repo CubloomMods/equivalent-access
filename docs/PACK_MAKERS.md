@@ -129,6 +129,11 @@ A resource pack describes a creature with a language key, shown over its picture
 | `kills` | Kills that reach it; summoned creatures do not count |
 | `name` | What the page calls it, or a language key |
 | `discount` | Percent off that creature's sigils, 0 to 99; the highest reached applies |
+| `coins` | Copper paid once |
+| `commands` | Run once by the server; `{player}` and `{creature}` are filled in |
+| `sound` | Sound event of its notice |
+
+A resource pack changes the seals `codex/seal_1` to `seal_3`, may add more, and changes the sounds `bestiary.buy`, `bestiary.refused`, `bestiary.unlock` and `bestiary.milestone`.
 
 ```json
 { "price": 500, "keep": { "minecraft:blaze_rod": 0.5 } }
