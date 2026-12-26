@@ -105,6 +105,17 @@ final class BestiaryCommand {
                         case "keep" -> GSON.toJson(settings.keep());
                         case "codeDrops" -> GSON.toJson(settings.codeDrops());
                         case "trophy" -> settings.trophy().orElse("none");
+                        case "milestones" ->
+                                settings.milestones().stream()
+                                        .map(m ->
+                                                m.name()
+                                                        + " at "
+                                                        + m.kills()
+                                                        + " ("
+                                                        + m.discount()
+                                                        + "% off)")
+                                        .toList()
+                                        .toString();
                         default -> settings.portraitScale().map(String::valueOf).orElse("fitted");
                     };
             String layer = from.name().toLowerCase(Locale.ROOT).replace('_', ' ');

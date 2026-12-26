@@ -3,6 +3,7 @@ package com.equivalentaccess.features.bestiary.data;
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.bestiary.domain.BestiaryRules;
 import com.equivalentaccess.features.bestiary.domain.CreatureOverride;
+import com.equivalentaccess.features.bestiary.domain.Milestone;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.ArrayList;
@@ -65,6 +66,8 @@ public record RulesModel(BestiaryRules rules, List<String> problems) {
                                                 e.getAsString().toUpperCase(Locale.ROOT)),
                                 d.unseenDrops(),
                                 problems),
+                        milestones(root, "milestones", d.milestones(), problems),
+                        milestones(root, "bossMilestones", d.bossMilestones(), problems),
                         mods);
         List<String> known =
                 List.of(
@@ -78,11 +81,18 @@ public record RulesModel(BestiaryRules rules, List<String> problems) {
                         "loot",
                         "notices",
                         "unseenDrops",
+                        "milestones",
+                        "bossMilestones",
                         "mods");
         for (String key : root.keySet()) {
             if (!known.contains(key)) problems.add("unknown setting '" + key + "'");
         }
         return new RulesModel(rules, problems);
+    }
+
+    private static List<Milestone> milestones(
+            JsonObject root, String key, List<Milestone> otherwise, List<String> problems) {
+        return read(root, key, e -> MilestoneModel.fromJson(e, key, problems), otherwise, problems);
     }
 
     private static boolean flag(JsonElement element) {

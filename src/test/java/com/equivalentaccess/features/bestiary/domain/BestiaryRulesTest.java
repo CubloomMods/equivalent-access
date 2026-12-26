@@ -122,6 +122,24 @@ class BestiaryRulesTest {
             assertEquals(5, other.profitPercent());
         }
 
+        /** A boss has its own list, and a creature's list replaces either. */
+        @Test
+        void resolvePicksTheMilestones() {
+            BestiaryRules rules = BestiaryRules.DEFAULT;
+
+            assertEquals(
+                    2, rules.resolve("m:x", false, CreatureOverride.NOTHING).milestones().size());
+            assertEquals(
+                    "Champion",
+                    rules.resolve("m:x", true, CreatureOverride.NOTHING)
+                            .milestones()
+                            .get(0)
+                            .name());
+            assertEquals(
+                    List.of(),
+                    rules.resolve("m:x", true, own("{\"milestones\": []}")).milestones());
+        }
+
         /** Turning sigils off leaves the ones a mod or creature asks for. */
         @Test
         void resolveLetsACreatureKeepItsSigilWhenSigilsAreOff() {

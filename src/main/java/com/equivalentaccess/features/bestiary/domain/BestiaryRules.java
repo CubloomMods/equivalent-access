@@ -17,6 +17,8 @@ import java.util.Optional;
  * @param loot what summoned creatures leave behind, when the pack says
  * @param notices whether players are told when a sigil unlocks or a milestone is reached
  * @param unseenDrops what a page gives away of a drop not yet seen
+ * @param milestones what further kills of a creature earn
+ * @param bossMilestones the same for a boss
  * @param mods rules for every creature of one mod, by namespace
  */
 public record BestiaryRules(
@@ -30,6 +32,8 @@ public record BestiaryRules(
         Optional<Enums.LootMode> loot,
         boolean notices,
         Enums.UnseenDrops unseenDrops,
+        List<Milestone> milestones,
+        List<Milestone> bossMilestones,
         Map<String, CreatureOverride> mods) {
     private static final int DEFAULT_KILLS = BestiaryConstants.KILLS;
     private static final int DEFAULT_BOSS_KILLS = BestiaryConstants.BOSS_KILLS;
@@ -47,11 +51,15 @@ public record BestiaryRules(
                     Optional.empty(),
                     true,
                     Enums.UnseenDrops.CHANCE,
+                    List.of(Milestone.of(50, "Hunter", 10), Milestone.of(100, "Slayer", 20)),
+                    List.of(Milestone.of(10, "Champion", 10)),
                     Map.of());
 
     /** Keeps its own copy of the mod rules. */
     public BestiaryRules {
         mods = Map.copyOf(mods);
+        milestones = List.copyOf(milestones);
+        bossMilestones = List.copyOf(bossMilestones);
     }
 
     /**
@@ -79,7 +87,8 @@ public record BestiaryRules(
                 all.profitPercent().orElse(profitPercent),
                 all.keep(),
                 all.codeDrops().orElse(List.of()),
-                all.trophy().filter(t -> !t.equals(BestiaryConstants.NO_TROPHY)));
+                all.trophy().filter(t -> !t.equals(BestiaryConstants.NO_TROPHY)),
+                said.milestones().orElse(boss ? bossMilestones : milestones));
     }
 
     /**
@@ -119,6 +128,7 @@ public record BestiaryRules(
                 Optional.empty(),
                 Optional.of(profitPercent).filter(p -> p != BestiaryConstants.PROFIT_PERCENT),
                 Map.of(),
+                Optional.empty(),
                 Optional.empty(),
                 Optional.empty());
     }
@@ -166,6 +176,7 @@ public record BestiaryRules(
                 Optional.empty(),
                 Map.of(),
                 codeDrops.isEmpty() ? Optional.empty() : Optional.of(codeDrops),
-                trophy);
+                trophy,
+                Optional.empty());
     }
 }

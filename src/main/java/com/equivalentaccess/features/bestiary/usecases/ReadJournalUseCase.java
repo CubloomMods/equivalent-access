@@ -4,6 +4,7 @@ import com.equivalentaccess.features.bestiary.domain.CreatureSettings;
 import com.equivalentaccess.features.bestiary.domain.DropLines;
 import com.equivalentaccess.features.bestiary.domain.Journal;
 import com.equivalentaccess.features.bestiary.domain.JournalRow;
+import com.equivalentaccess.features.bestiary.domain.Milestones;
 import com.equivalentaccess.features.bestiary.domain.Progress;
 import com.equivalentaccess.features.bestiary.domain.SigilOffer;
 import java.util.ArrayList;
@@ -30,7 +31,8 @@ public final class ReadJournalUseCase {
                                 offer.price(),
                                 DropLines.of(offer, params.kills().drops(id), params.unseen()),
                                 settings.portraitScale().orElse(1.0),
-                                params.kills().favourite(id)));
+                                params.kills().favourite(id),
+                                Milestones.standing(settings.milestones(), progress.defeated())));
             } else {
                 unknown++;
             }

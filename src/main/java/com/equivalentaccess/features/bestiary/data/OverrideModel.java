@@ -2,6 +2,7 @@ package com.equivalentaccess.features.bestiary.data;
 
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.bestiary.domain.CreatureOverride;
+import com.equivalentaccess.features.bestiary.domain.Milestone;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.ArrayList;
@@ -44,11 +45,23 @@ public record OverrideModel(CreatureOverride override, List<String> problems) {
         Map<String, Double> keep = in.value("keep", OverrideModel::chances).orElse(Map.of());
         Optional<List<String>> codeDrops = in.value("codeDrops", OverrideModel::ids);
         Optional<String> trophy = in.value("trophy", JsonElement::getAsString);
+        Optional<List<Milestone>> milestones =
+                in.value("milestones", e -> MilestoneModel.fromJson(e, "milestones", in.problems));
         in.reportUnknown();
         return new OverrideModel(
                 new CreatureOverride(
-                        shown, sigil, price, kills, boss, loot, scale, profit, keep, codeDrops,
-                        trophy),
+                        shown,
+                        sigil,
+                        price,
+                        kills,
+                        boss,
+                        loot,
+                        scale,
+                        profit,
+                        keep,
+                        codeDrops,
+                        trophy,
+                        milestones),
                 in.problems);
     }
 

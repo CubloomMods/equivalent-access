@@ -23,6 +23,7 @@ final class SettingNames {
         names.put("codeDrops", o -> o.codeDrops().isPresent());
         names.put("trophy", o -> o.trophy().isPresent());
         names.put("portraitScale", o -> o.portraitScale().isPresent());
+        names.put("milestones", o -> o.milestones().isPresent());
         return names;
     }
 }

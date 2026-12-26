@@ -11,6 +11,7 @@ import java.util.List;
  * @param drops the drop slots of its page
  * @param portraitScale how large to draw it, 1 being fitted to the frame
  * @param favourite whether the player pinned it
+ * @param standing where the player is among its milestones
  */
 public record JournalRow(
         String id,
@@ -20,7 +21,8 @@ public record JournalRow(
         long price,
         List<DropLine> drops,
         double portraitScale,
-        boolean favourite) {
+        boolean favourite,
+        Standing standing) {
     /** Keeps its own copy of the drops. */
     public JournalRow {
         drops = List.copyOf(drops);
@@ -28,7 +30,7 @@ public record JournalRow(
 
     /** A row with no drops seen, drawn as fitted. */
     public JournalRow(String id, Progress progress, int needed, boolean sigil) {
-        this(id, progress, needed, sigil, 0, List.of(), 1, false);
+        this(id, progress, needed, sigil, 0, List.of(), 1, false, Standing.NONE);
     }
 
     /** Whether the sigil is unlocked. */

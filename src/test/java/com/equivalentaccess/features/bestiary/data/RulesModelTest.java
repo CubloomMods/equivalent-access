@@ -39,6 +39,19 @@ class RulesModelTest {
             assertEquals(false, parse("{\"notices\": false}").rules().notices());
         }
 
+        /** One bad milestone costs only itself. */
+        @Test
+        void fromJsonLeavesOutAWrongMilestone() {
+            RulesModel read =
+                    parse(
+                            "{\"milestones\": [{\"kills\": 5, \"name\": \"a\", \"coins\": 7},"
+                                    + " {\"kills\": 0}, {\"kills\": 3, \"discount\": 100}]}");
+
+            assertEquals(2, read.problems().size());
+            assertEquals(1, read.rules().milestones().size());
+            assertEquals(7, read.rules().milestones().get(0).coins());
+        }
+
         /** A wrong number keeps the default. */
         @Test
         void fromJsonKeepsTheDefaultForAWrongSetting() {

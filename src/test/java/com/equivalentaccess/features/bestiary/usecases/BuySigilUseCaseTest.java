@@ -88,6 +88,13 @@ class BuySigilUseCaseTest {
             }
         }
 
+        /** At fifty normal kills the purchase is a tenth cheaper. */
+        @Test
+        void executeTakesTheMilestoneDiscountOffTheTotal() {
+            assertEquals(Optional.empty(), buy("m:x", 50, 6, 16));
+            assertEquals(100 - 87, balance);
+        }
+
         /** A creature the pack hides is not sold, even once unlocked. */
         @Test
         void executeRefusesAHiddenCreature() {

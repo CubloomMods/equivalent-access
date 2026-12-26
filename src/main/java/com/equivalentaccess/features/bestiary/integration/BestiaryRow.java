@@ -4,6 +4,7 @@ import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.bestiary.domain.DropLine;
 import com.equivalentaccess.features.bestiary.domain.JournalRow;
 import com.equivalentaccess.features.bestiary.domain.Progress;
+import com.equivalentaccess.features.bestiary.domain.Standing;
 import java.util.Optional;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -26,6 +27,12 @@ final class BestiaryRow {
         buffer.writeCollection(row.drops(), (out, line) -> writeLine(out, line));
         buffer.writeDouble(row.portraitScale());
         buffer.writeBoolean(row.favourite());
+        Standing standing = row.standing();
+        buffer.writeVarInt(standing.tier());
+        buffer.writeUtf(standing.title());
+        buffer.writeVarInt(standing.discount());
+        buffer.writeUtf(standing.next());
+        buffer.writeVarInt(standing.nextKills());
     }
 
     private static JournalRow read(RegistryFriendlyByteBuf buffer) {
@@ -37,7 +44,13 @@ final class BestiaryRow {
                 buffer.readVarLong(),
                 buffer.readList(BestiaryRow::readLine),
                 buffer.readDouble(),
-                buffer.readBoolean());
+                buffer.readBoolean(),
+                new Standing(
+                        buffer.readVarInt(),
+                        buffer.readUtf(),
+                        buffer.readVarInt(),
+                        buffer.readUtf(),
+                        buffer.readVarInt()));
     }
 
     private static void writeLine(FriendlyByteBuf buffer, DropLine line) {

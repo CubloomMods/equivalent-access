@@ -61,6 +61,13 @@ public final class BestiaryConstants {
                 "loot": "full",
                 "notices": true,
                 "unseenDrops": "chance",
+                "milestones": [
+                    { "kills": 50, "name": "Hunter", "discount": 10 },
+                    { "kills": 100, "name": "Slayer", "discount": 20 }
+                ],
+                "bossMilestones": [
+                    { "kills": 10, "name": "Champion", "discount": 10 }
+                ],
                 "mods": {}
             }
             """;

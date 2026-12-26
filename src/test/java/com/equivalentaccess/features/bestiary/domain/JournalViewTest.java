@@ -70,7 +70,8 @@ class JournalViewTest {
                                     0,
                                     List.of(),
                                     1,
-                                    true));
+                                    true,
+                                    Standing.NONE));
             for (Enums.JournalFilter filter :
                     List.of(Enums.JournalFilter.ALL, Enums.JournalFilter.CLOSE)) {
                 assertEquals(

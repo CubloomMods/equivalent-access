@@ -20,6 +20,7 @@ import java.util.Optional;
  * @param keep the chance, 0 to 1, that a summoned one keeps a drop, by item id
  * @param codeDrops items the creature drops from code, which the price counts
  * @param trophy the item only it drops, or {@code none}
+ * @param milestones the kill milestones, replacing the shared ones; empty list for none
  */
 public record CreatureOverride(
         Optional<Boolean> shown,
@@ -32,7 +33,8 @@ public record CreatureOverride(
         Optional<Integer> profitPercent,
         Map<String, Double> keep,
         Optional<List<String>> codeDrops,
-        Optional<String> trophy) {
+        Optional<String> trophy,
+        Optional<List<Milestone>> milestones) {
     /** A layer that says nothing. */
     public static final CreatureOverride NOTHING =
             new CreatureOverride(
@@ -46,12 +48,14 @@ public record CreatureOverride(
                     Optional.empty(),
                     Map.of(),
                     Optional.empty(),
+                    Optional.empty(),
                     Optional.empty());
 
     /** Keeps its own copies of the collections. */
     public CreatureOverride {
         keep = Map.copyOf(keep);
         codeDrops = codeDrops.map(List::copyOf);
+        milestones = milestones.map(List::copyOf);
     }
 
     /** This layer laid over {@code lower}: what this one says wins, drop by drop for chances. */
@@ -69,6 +73,7 @@ public record CreatureOverride(
                 profitPercent.or(() -> lower.profitPercent),
                 chances,
                 codeDrops.or(() -> lower.codeDrops),
-                trophy.or(() -> lower.trophy));
+                trophy.or(() -> lower.trophy),
+                milestones.or(() -> lower.milestones));
     }
 }

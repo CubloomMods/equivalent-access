@@ -2,10 +2,11 @@ package com.equivalentaccess.features.bestiary.client;
 
 import com.equivalentaccess.core.constants.BestiaryConstants;
 import com.equivalentaccess.features.bestiary.domain.JournalRow;
+import com.equivalentaccess.features.bestiary.domain.Milestones;
+import com.equivalentaccess.features.bestiary.domain.Standing;
 import com.equivalentaccess.features.summon.integration.Sigils;
 import com.equivalentaccess.shared.codex.CodexHost;
 import com.equivalentaccess.shared.codex.CodexTheme;
-import com.equivalentaccess.shared.money.Pricing;
 import com.equivalentaccess.shared.platform.CoinLabels;
 import com.equivalentaccess.shared.platform.ModIds;
 import java.util.List;
@@ -109,9 +110,11 @@ final class CreaturePage {
                 theme.ink(),
                 false);
         tally(host, g, row.progress().defeated());
+        nextMilestone(host, g, row);
         g.fill(ox + LEFT, oy + 167, ox + RIGHT, oy + 168, theme.inkMuted());
         seal(host, g, row);
         hovered.ifPresent(lines -> g.renderComponentTooltip(host.font(), lines, mx, my));
+        total(host, g, row, mx, my);
         double x = mx - ox - LEFT;
         double y = my - oy - 32;
         if (x >= 0 && x < 60 && y >= 0 && y < 98) description(host, g, row.id(), mx, my);
@@ -158,6 +161,19 @@ final class CreaturePage {
         }
     }
 
+    /** The rank to come and the kills that reach it, beside the tally. */
+    private static void nextMilestone(CodexHost host, GuiGraphics g, JournalRow row) {
+        Standing standing = row.standing();
+        if (standing.nextKills() <= 0) return;
+        String words = name(standing.next()).getString() + " " + standing.nextKills();
+        JournalText.right(host, g, words, 153, host.theme().inkMuted());
+    }
+
+    /** A milestone's name, which a pack may give as a language key. */
+    private static Component name(String name) {
+        return Component.translatableWithFallback(name, name);
+    }
+
     private static void seal(CodexHost host, GuiGraphics g, JournalRow row) {
         int x = host.left() + 52;
         int y = host.top() + 175;
@@ -179,10 +195,25 @@ final class CreaturePage {
             g.drawString(host.font(), toGo, x, y + 6, theme.ink(), false);
             return;
         }
-        g.drawString(
-                host.font(), Component.translatable(KEY + "unlocked"), x, y, theme.ink(), false);
+        Standing standing = row.standing();
+        Component rank =
+                standing.title().isEmpty()
+                        ? Component.translatable(KEY + "unlocked")
+                        : name(standing.title());
+        g.drawString(host.font(), rank, x, y, theme.ink(), false);
         if (row.price() <= 0) return;
-        g.drawString(host.font(), CoinLabels.component(row.price()), x, y + 11, theme.ink(), false);
+        Component price =
+                CoinLabels.component(Milestones.cost(row.price(), 1, standing.discount()));
+        g.drawString(host.font(), price, x, y + 11, theme.ink(), false);
+        if (standing.discount() > 0) {
+            g.drawString(
+                    host.font(),
+                    "-" + standing.discount() + "%",
+                    x + host.font().width(price) + 4,
+                    y + 11,
+                    theme.wax(),
+                    false);
+        }
         g.drawString(
                 host.font(),
                 Component.translatable(KEY + "held", held(row.id())),
@@ -192,7 +223,8 @@ final class CreaturePage {
                 false);
         for (int count : new int[] {1, BestiaryConstants.MANY}) {
             int top = host.top() + buttonTop(count);
-            boolean affordable = host.balance() >= Pricing.total(row.price(), count);
+            boolean affordable =
+                    host.balance() >= Milestones.cost(row.price(), count, standing.discount());
             int left = host.left() + BUTTON_LEFT;
             g.fill(
                     left,
@@ -213,6 +245,14 @@ final class CreaturePage {
 
     private static int buttonTop(int count) {
         return count == 1 ? 171 : 188;
+    }
+
+    /** What a button charges, shown while the mouse is over it. */
+    private static void total(CodexHost host, GuiGraphics g, JournalRow row, int mx, int my) {
+        OptionalInt count = buyAt(row, mx - host.left(), my - host.top());
+        if (count.isEmpty()) return;
+        long cost = Milestones.cost(row.price(), count.getAsInt(), row.standing().discount());
+        g.renderTooltip(host.font(), CoinLabels.component(cost), mx, my);
     }
 
     /** Whether the point is on the star that pins the creature. */

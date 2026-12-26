@@ -12,6 +12,7 @@ import com.equivalentaccess.features.bestiary.domain.JournalRow;
 import com.equivalentaccess.features.bestiary.domain.KillBook;
 import com.equivalentaccess.features.bestiary.domain.Progress;
 import com.equivalentaccess.features.bestiary.domain.SigilOffer;
+import com.equivalentaccess.features.bestiary.domain.Standing;
 import com.google.gson.JsonParser;
 import java.util.List;
 import java.util.Map;
@@ -111,7 +112,8 @@ class ReadJournalUseCaseTest {
                                                     Optional.of(2.0),
                                                     Optional.empty())),
                                     1,
-                                    true)),
+                                    true,
+                                    new Standing(0, "", 0, "Hunter", 50))),
                     journal.known());
             assertEquals(1, journal.unknown());
         }

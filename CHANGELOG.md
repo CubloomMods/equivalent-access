@@ -22,6 +22,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - Sigils of unlocked creatures can be bought, priced from what the creature drops.
 - The warden and the elder guardian drop trophies worth 8 and 3 gold.
 - Arrow keys, right-click and a draggable scrollbar move around the Bestiary.
+- Kill milestones make a creature's sigils cheaper, and packs set them.
 - Drops show their chance and value, and packs set what unseen ones reveal.
 - A notice says when a sigil unlocks.
 - Buying a sigil sounds and says how many, or why not.

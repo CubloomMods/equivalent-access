@@ -1,13 +1,16 @@
 package com.equivalentaccess.features.bestiary.data;
 
 import com.equivalentaccess.features.bestiary.domain.CreatureSettings;
+import com.equivalentaccess.features.bestiary.domain.Milestone;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
@@ -47,6 +50,22 @@ public final class ReferenceFile {
         Files.writeString(file, GSON.toJson(root), StandardCharsets.UTF_8);
     }
 
+    /** Milestones in the words a config file uses, without what each leaves out. */
+    static JsonArray toJson(List<Milestone> milestones) {
+        JsonArray list = new JsonArray();
+        for (Milestone each : milestones) {
+            JsonObject json = new JsonObject();
+            json.addProperty("kills", each.kills());
+            json.addProperty("name", each.name());
+            json.addProperty("discount", each.discount());
+            if (each.coins() > 0) json.addProperty("coins", each.coins());
+            if (!each.commands().isEmpty()) json.add("commands", GSON.toJsonTree(each.commands()));
+            each.sound().ifPresent(sound -> json.addProperty("sound", sound));
+            list.add(json);
+        }
+        return list;
+    }
+
     /** The settings in the words a creature file uses. */
     static JsonObject toJson(CreatureSettings settings) {
         JsonObject json = new JsonObject();
@@ -63,6 +82,7 @@ public final class ReferenceFile {
         json.add("codeDrops", GSON.toJsonTree(settings.codeDrops()));
         json.addProperty("trophy", settings.trophy().orElse("none"));
         settings.portraitScale().ifPresent(scale -> json.addProperty("portraitScale", scale));
+        json.add("milestones", toJson(settings.milestones()));
         return json;
     }
 }

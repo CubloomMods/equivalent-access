@@ -122,6 +122,14 @@ A resource pack replaces a head on the contents page with `assets/equivalent_acc
 
 A resource pack describes a creature with a language key, shown over its picture: `bestiary.equivalent_access.minecraft.blaze`. It replaces the sprites `codex/paper`, `codex/seal` and `codex/seal_empty`, and the colours `ink`, `inkMuted`, `wax` and `paperRow` in `codex_theme.json`.
 
+`milestones` and `bossMilestones` list what further kills of a creature earn. A mod's or creature's own `milestones` replaces the list, and `[]` turns them off.
+
+| Setting of a milestone | Meaning |
+| --- | --- |
+| `kills` | Kills that reach it; summoned creatures do not count |
+| `name` | What the page calls it, or a language key |
+| `discount` | Percent off that creature's sigils, 0 to 99; the highest reached applies |
+
 ```json
 { "price": 500, "keep": { "minecraft:blaze_rod": 0.5 } }
 ```

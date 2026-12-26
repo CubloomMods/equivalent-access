@@ -3,7 +3,7 @@ package com.equivalentaccess.features.bestiary.usecases;
 import com.equivalentaccess.core.constants.BestiaryConstants;
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.errors.Failure;
-import com.equivalentaccess.shared.money.Pricing;
+import com.equivalentaccess.features.bestiary.domain.Milestones;
 import java.util.Optional;
 
 /** Sells sigils of a creature the player has unlocked. */
@@ -20,7 +20,10 @@ public final class BuySigilUseCase {
         if (!params.progress().unlocks(params.settings())) {
             return Failure.of(Enums.FailureReason.LOCKED);
         }
-        if (!params.wallet().tryCharge(Pricing.total(params.price(), params.count()))) {
+        int discount =
+                Milestones.standing(params.settings().milestones(), params.progress().defeated())
+                        .discount();
+        if (!params.wallet().tryCharge(Milestones.cost(params.price(), params.count(), discount))) {
             return Failure.of(Enums.FailureReason.CANNOT_AFFORD);
         }
         params.hand().accept(params.count());
