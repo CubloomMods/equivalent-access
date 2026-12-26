@@ -36,3 +36,10 @@ The economy is built for vanilla. A review does not report these, and no code gu
 - A pack corrects any of these for itself in `values.json`.
 
 A vanilla crafting, smelting, stonecutting or smithing recipe that makes money is still a bug.
+
+**EA-007 — Accepted behaviours (MUST).**
+
+The mod does not override these. A review does not report them, unless the owner asks:
+
+- A summoned baby zombie that mounts a chicken already there marks that chicken as summoned, by vanilla's own jockey roll.
+- Items another mod spawns from its own code never pass through the drop event, so `loot` and `keep` do not reach them and the sigil price does not count them.

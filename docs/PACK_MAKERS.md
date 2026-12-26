@@ -141,6 +141,8 @@ A resource pack changes the seals `codex/seal_1` to `seal_3`, may add more, and 
 
 A sigil's price is what the creature's drops sell for without Looting, less `profitPercent`. It follows your item values until you set `price`.
 
+Items another mod spawns from its own code still appear whatever `loot` and `keep` say, and the sigil price does not count them.
+
 Gear a summoned creature appears with never drops, except what a fox holds and a strider's saddle, which are a bonus. What it picks up or a player gives it always drops; `loot` and `keep` apply only to what its death makes.
 
 A summoned slime is the smallest size and a magma cube the next one, to match the price.
