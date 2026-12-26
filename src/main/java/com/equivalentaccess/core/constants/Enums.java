@@ -132,6 +132,16 @@ public final class Enums {
         AUTOMATIC
     }
 
+    /** What a drop the player has not seen gives away. */
+    public enum UnseenDrops {
+        /** Only how rare it is. */
+        SECRET,
+        /** How rare it is and its chance. */
+        CHANCE,
+        /** The item itself and its chance. */
+        SHOWN
+    }
+
     /** A way into the Codex, each of which a pack can turn off. */
     public enum CodexWay {
         /** The placed table. */

@@ -169,15 +169,20 @@ final class BestiaryPanel implements CodexPanel {
     }
 
     private void openAt(Optional<String> entityId) {
+        page.drops().reset();
         answer.clear();
         open = entityId;
         contents.show(open.isEmpty());
     }
 
-    /** The wheel moves through the lines of the contents. */
+    /** The wheel moves through the lines of the contents, or the drops of a page. */
     @Override
     public boolean mouseScrolled(double mx, double my, double amount) {
-        if (open.isEmpty()) contents.scroll(amount > 0 ? -1 : 1);
+        if (open.isEmpty()) {
+            contents.scroll(amount > 0 ? -1 : 1);
+        } else {
+            page.drops().scroll(amount > 0 ? -1 : 1);
+        }
         return true;
     }
 }

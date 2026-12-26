@@ -86,7 +86,13 @@ class ReadJournalUseCaseTest {
                                                                     ? hidden
                                                                     : CreatureOverride.NOTHING),
                                             kills,
-                                            id -> new SigilOffer(36, Map.of("m:fur", 1.0))));
+                                            id ->
+                                                    new SigilOffer(
+                                                            36,
+                                                            Map.of("m:fur", 1.0),
+                                                            Map.of("m:fur", 2.0),
+                                                            Map.of()),
+                                            Enums.UnseenDrops.CHANCE));
 
             assertEquals(
                     List.of(
@@ -98,7 +104,12 @@ class ReadJournalUseCaseTest {
                                     36,
                                     List.of(
                                             new DropLine(
-                                                    Optional.of("m:fur"), Enums.DropRarity.COMMON)),
+                                                    Optional.of("m:fur"),
+                                                    Enums.DropRarity.COMMON,
+                                                    true,
+                                                    Optional.of(1.0),
+                                                    Optional.of(2.0),
+                                                    Optional.empty())),
                                     1,
                                     true)),
                     journal.known());

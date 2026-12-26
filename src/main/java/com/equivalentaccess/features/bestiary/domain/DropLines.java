@@ -8,32 +8,59 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** The drop slots of a page: the likeliest first, and unseen items as unknown. */
+/**
+ * The drop slots of a page: the likeliest first. What the player has not seen is cut down here, on
+ * the server, so that a secret never reaches a client.
+ */
 public final class DropLines {
     private DropLines() {}
 
     /**
-     * One line for each drop the survey knows, then one for each seen item it does not know, such
-     * as gear the creature carried.
+     * One line for each drop the offer knows, then one for each seen item it does not know, such as
+     * gear the creature carried.
      *
-     * @param shares the share of kills that give each surveyed item
      * @param seen what the player has seen it drop
+     * @param unseen what a drop not yet seen gives away
      */
-    public static List<DropLine> of(Map<String, Double> shares, List<String> seen) {
+    public static List<DropLine> of(SigilOffer offer, List<String> seen, Enums.UnseenDrops unseen) {
         List<DropLine> lines = new ArrayList<>();
-        shares.entrySet().stream()
+        offer.shares().entrySet().stream()
                 .sorted(
                         Map.Entry.<String, Double>comparingByValue(Comparator.reverseOrder())
                                 .thenComparing(Map.Entry.comparingByKey()))
                 .forEach(e ->
                         lines.add(
-                                new DropLine(
-                                        Optional.of(e.getKey()).filter(seen::contains),
-                                        rarity(e.getValue()))));
+                                line(
+                                        offer,
+                                        e.getKey(),
+                                        e.getValue(),
+                                        seen.contains(e.getKey()),
+                                        unseen)));
         seen.stream()
-                .filter(item -> !shares.containsKey(item))
-                .forEach(item -> lines.add(new DropLine(Optional.of(item), Enums.DropRarity.RARE)));
+                .filter(item -> !offer.shares().containsKey(item))
+                .forEach(item ->
+                        lines.add(
+                                new DropLine(
+                                        Optional.of(item),
+                                        Enums.DropRarity.RARE,
+                                        true,
+                                        Optional.empty(),
+                                        Optional.empty(),
+                                        Optional.ofNullable(offer.values().get(item)))));
         return lines;
+    }
+
+    private static DropLine line(
+            SigilOffer offer, String item, double share, boolean seen, Enums.UnseenDrops unseen) {
+        boolean named = seen || unseen == Enums.UnseenDrops.SHOWN;
+        boolean odds = seen || unseen != Enums.UnseenDrops.SECRET;
+        return new DropLine(
+                Optional.of(item).filter(id -> named),
+                rarity(share),
+                seen,
+                Optional.of(share).filter(s -> odds),
+                Optional.ofNullable(offer.counts().get(item)).filter(c -> seen),
+                Optional.ofNullable(offer.values().get(item)).filter(v -> seen));
     }
 
     private static Enums.DropRarity rarity(double share) {

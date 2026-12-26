@@ -59,10 +59,15 @@ final class SigilOffers {
     SigilOffer offer(String entityId) {
         CreatureSettings settings = settings(entityId);
         Optional<DropSurvey> survey = survey(entityId);
-        if (survey.isEmpty()) return new SigilOffer(settings.price().orElse(0L), Map.of());
+        if (survey.isEmpty()) {
+            return new SigilOffer(settings.price().orElse(0L), Map.of(), Map.of(), Map.of());
+        }
         Map<String, Double> shares = new HashMap<>(survey.get().shares());
+        Map<String, Double> counts = new HashMap<>(survey.get().counts());
         settings.codeDrops().forEach(item -> shares.put(item, 1.0));
+        settings.codeDrops().forEach(item -> counts.put(item, 1.0));
         settings.trophy().ifPresent(item -> shares.put(item, 1.0));
+        settings.trophy().ifPresent(item -> counts.put(item, 1.0));
         long price =
                 settings.sigil()
                         ? SigilPrice.of(
@@ -72,7 +77,11 @@ final class SigilOffers {
                                 this::saleValue,
                                 repository.rules())
                         : 0;
-        return new SigilOffer(price, shares);
+        Map<String, Long> values = new HashMap<>();
+        for (String item : shares.keySet()) {
+            if (prices.hasValue(item)) values.put(item, prices.sellPrice(item, 0, 0));
+        }
+        return new SigilOffer(price, shares, counts, values);
     }
 
     private Optional<Double> saleValue(String item) {

@@ -97,6 +97,7 @@ A creature's file wins over `mods` in `bestiary.json`, and that wins over the re
 | `moddedBossMinimum` | `10000` | Least price of an unpriced modded boss, in copper |
 | `loot` | `"full"` | `"none"` makes summoned creatures drop nothing |
 | `notices` | `true` | Whether players are told when a sigil unlocks |
+| `unseenDrops` | `"chance"` | Unseen drops: `"secret"` rarity only, `"chance"` adds the chance, `"shown"` names the item |
 | `mods` | `{}` | The settings below, for every creature of one mod |
 
 | Setting of a creature or mod | Meaning |

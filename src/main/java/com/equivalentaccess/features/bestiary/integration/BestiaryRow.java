@@ -5,6 +5,7 @@ import com.equivalentaccess.features.bestiary.domain.DropLine;
 import com.equivalentaccess.features.bestiary.domain.JournalRow;
 import com.equivalentaccess.features.bestiary.domain.Progress;
 import java.util.Optional;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 
@@ -22,12 +23,7 @@ final class BestiaryRow {
         buffer.writeVarInt(row.needed());
         buffer.writeBoolean(row.sigil());
         buffer.writeVarLong(row.price());
-        buffer.writeCollection(
-                row.drops(),
-                (out, line) -> {
-                    out.writeUtf(line.item().orElse(""));
-                    out.writeEnum(line.rarity());
-                });
+        buffer.writeCollection(row.drops(), (out, line) -> writeLine(out, line));
         buffer.writeDouble(row.portraitScale());
         buffer.writeBoolean(row.favourite());
     }
@@ -39,11 +35,27 @@ final class BestiaryRow {
                 buffer.readVarInt(),
                 buffer.readBoolean(),
                 buffer.readVarLong(),
-                buffer.readList(in ->
-                        new DropLine(
-                                Optional.of(in.readUtf()).filter(id -> !id.isEmpty()),
-                                in.readEnum(Enums.DropRarity.class))),
+                buffer.readList(BestiaryRow::readLine),
                 buffer.readDouble(),
                 buffer.readBoolean());
+    }
+
+    private static void writeLine(FriendlyByteBuf buffer, DropLine line) {
+        buffer.writeUtf(line.item().orElse(""));
+        buffer.writeEnum(line.rarity());
+        buffer.writeBoolean(line.seen());
+        buffer.writeDouble(line.chance().orElse(-1.0));
+        buffer.writeDouble(line.average().orElse(-1.0));
+        buffer.writeVarLong(line.value().orElse(-1L));
+    }
+
+    private static DropLine readLine(FriendlyByteBuf buffer) {
+        return new DropLine(
+                Optional.of(buffer.readUtf()).filter(id -> !id.isEmpty()),
+                buffer.readEnum(Enums.DropRarity.class),
+                buffer.readBoolean(),
+                Optional.of(buffer.readDouble()).filter(chance -> chance >= 0),
+                Optional.of(buffer.readDouble()).filter(average -> average >= 0),
+                Optional.of(buffer.readVarLong()).filter(value -> value >= 0));
     }
 }

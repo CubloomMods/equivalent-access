@@ -57,6 +57,14 @@ public record RulesModel(BestiaryRules rules, List<String> problems) {
                                 d.loot(),
                                 problems),
                         read(root, "notices", RulesModel::flag, d.notices(), problems),
+                        read(
+                                root,
+                                "unseenDrops",
+                                e ->
+                                        Enums.UnseenDrops.valueOf(
+                                                e.getAsString().toUpperCase(Locale.ROOT)),
+                                d.unseenDrops(),
+                                problems),
                         mods);
         List<String> known =
                 List.of(
@@ -69,6 +77,7 @@ public record RulesModel(BestiaryRules rules, List<String> problems) {
                         "moddedBossMinimum",
                         "loot",
                         "notices",
+                        "unseenDrops",
                         "mods");
         for (String key : root.keySet()) {
             if (!known.contains(key)) problems.add("unknown setting '" + key + "'");

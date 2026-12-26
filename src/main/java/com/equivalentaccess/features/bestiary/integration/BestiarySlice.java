@@ -194,7 +194,8 @@ public final class BestiarySlice implements FeatureSlice {
                                         CreatureCatalog.ids(),
                                         offers::settings,
                                         new PlayerKillBook(player),
-                                        offers::offer))));
+                                        offers::offer,
+                                        repository.rules().unseenDrops()))));
     }
 
     /** What sigils may do, by these settings. */

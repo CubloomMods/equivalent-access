@@ -28,7 +28,7 @@ public final class ReadJournalUseCase {
                                 settings.kills(),
                                 settings.sigil(),
                                 offer.price(),
-                                DropLines.of(offer.shares(), params.kills().drops(id)),
+                                DropLines.of(offer, params.kills().drops(id), params.unseen()),
                                 settings.portraitScale().orElse(1.0),
                                 params.kills().favourite(id)));
             } else {

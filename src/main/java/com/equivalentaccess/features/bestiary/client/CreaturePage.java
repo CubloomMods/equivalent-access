@@ -1,20 +1,16 @@
 package com.equivalentaccess.features.bestiary.client;
 
 import com.equivalentaccess.core.constants.BestiaryConstants;
-import com.equivalentaccess.features.bestiary.domain.DropLine;
 import com.equivalentaccess.features.bestiary.domain.JournalRow;
 import com.equivalentaccess.features.summon.integration.Sigils;
 import com.equivalentaccess.shared.codex.CodexHost;
 import com.equivalentaccess.shared.codex.CodexTheme;
-import com.equivalentaccess.shared.codex.Icons;
 import com.equivalentaccess.shared.money.Pricing;
 import com.equivalentaccess.shared.platform.CoinLabels;
 import com.equivalentaccess.shared.platform.ModIds;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.OptionalInt;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.Holder;
@@ -37,13 +33,16 @@ final class CreaturePage {
     private static final int NAME_WIDTH = 88;
     private static final int COLUMN = 80;
     private static final int TALLY_SHOWN = 20;
-    private static final int SLOT = 20;
-    private static final int PER_ROW = 4;
     private static final int BUTTON_LEFT = 122;
     private static final int STAR = 9;
     private static final int STAR_TOP = 30;
 
     private final Portrait portrait = new Portrait();
+    private final DropGrid grid = new DropGrid();
+
+    DropGrid drops() {
+        return grid;
+    }
 
     void render(CodexHost host, GuiGraphics g, JournalRow row, int mx, int my) {
         int ox = host.left();
@@ -92,7 +91,7 @@ final class CreaturePage {
                 oy + 62,
                 theme.inkMuted(),
                 false);
-        Optional<List<Component>> hovered = drops(host, g, row.drops(), mx, my);
+        Optional<List<Component>> hovered = grid.render(host, g, row.drops(), mx, my);
         line(host, g, "from_sigils", Integer.toString(row.progress().fromSigils()), 116);
         g.drawString(
                 host.font(),
@@ -135,37 +134,6 @@ final class CreaturePage {
                 host.theme().inkMuted(),
                 false);
         JournalText.right(host, g, value, y, host.theme().ink());
-    }
-
-    /** The slots, and the words for the one under the mouse. */
-    private static Optional<List<Component>> drops(
-            CodexHost host, GuiGraphics g, List<DropLine> drops, int mx, int my) {
-        Optional<List<Component>> hovered = Optional.empty();
-        for (int i = 0; i < Math.min(drops.size(), PER_ROW * 2); i++) {
-            DropLine line = drops.get(i);
-            int x = host.left() + COLUMN + i % PER_ROW * SLOT;
-            int y = host.top() + 73 + i / PER_ROW * SLOT;
-            g.blitSprite(ModIds.id("codex/slot"), x, y, 18, 18);
-            Optional<ItemStack> stack = line.item().flatMap(Icons::of);
-            if (stack.isPresent()) {
-                g.renderItem(stack.get(), x + 1, y + 1);
-            } else {
-                g.drawString(host.font(), "?", x + 6, y + 5, host.theme().muted(), false);
-            }
-            if (mx >= x && mx < x + 18 && my >= y && my < y + 18) {
-                Component name =
-                        stack.map(ItemStack::getHoverName)
-                                .orElseGet(() -> Component.translatable(KEY + "unseen"));
-                String rarity = line.rarity().name().toLowerCase(Locale.ROOT);
-                hovered =
-                        Optional.of(
-                                List.of(
-                                        name,
-                                        Component.translatable(KEY + "rarity." + rarity)
-                                                .withStyle(ChatFormatting.GRAY)));
-            }
-        }
-        return hovered;
     }
 
     /** Strokes in fives, the fifth across the four; more than fit are counted in figures above. */

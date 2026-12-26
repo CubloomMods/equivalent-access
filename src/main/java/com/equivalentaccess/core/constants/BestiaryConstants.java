@@ -60,6 +60,7 @@ public final class BestiaryConstants {
                 "moddedBossMinimum": 10000,
                 "loot": "full",
                 "notices": true,
+                "unseenDrops": "chance",
                 "mods": {}
             }
             """;

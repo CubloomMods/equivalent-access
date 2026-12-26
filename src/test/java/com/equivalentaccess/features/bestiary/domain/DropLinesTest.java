@@ -12,25 +12,76 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link DropLines}. */
 class DropLinesTest {
+    private static final SigilOffer OFFER =
+            new SigilOffer(
+                    1,
+                    Map.of("m:often", 0.5, "m:rare", 0.05),
+                    Map.of("m:often", 1.5, "m:rare", 0.05),
+                    Map.of("m:often", 4L, "m:rare", 100L));
+
+    private static DropLine unseen(Enums.UnseenDrops mode) {
+        return DropLines.of(OFFER, List.of("m:often"), mode).get(1);
+    }
+
     /** Cases for {@code of()}. */
     @Nested
     @DisplayName("Method of() behaves correctly")
     class Of {
-        /** Likeliest first, unseen ones unnamed, and seen extras at the end. */
+        /** A seen drop tells everything. */
         @Test
-        void ofHidesUnseenDropsAndAddsSeenExtras() {
-            List<DropLine> lines =
-                    DropLines.of(
-                            Map.of("m:rare", 0.05, "m:often", 0.5, "m:some", 0.1),
-                            List.of("m:often", "m:sword"));
-
+        void ofTellsEverythingOfASeenDrop() {
             assertEquals(
-                    List.of(
-                            new DropLine(Optional.of("m:often"), Enums.DropRarity.COMMON),
-                            new DropLine(Optional.empty(), Enums.DropRarity.UNCOMMON),
-                            new DropLine(Optional.empty(), Enums.DropRarity.RARE),
-                            new DropLine(Optional.of("m:sword"), Enums.DropRarity.RARE)),
-                    lines);
+                    new DropLine(
+                            Optional.of("m:often"),
+                            Enums.DropRarity.COMMON,
+                            true,
+                            Optional.of(0.5),
+                            Optional.of(1.5),
+                            Optional.of(4L)),
+                    DropLines.of(OFFER, List.of("m:often"), Enums.UnseenDrops.SECRET).get(0));
+        }
+
+        /** Each mode gives away only its share, and never the value. */
+        @Test
+        void ofGivesAwayOnlyWhatTheModeAllows() {
+            assertEquals(
+                    new DropLine(
+                            Optional.empty(),
+                            Enums.DropRarity.RARE,
+                            false,
+                            Optional.empty(),
+                            Optional.empty(),
+                            Optional.empty()),
+                    unseen(Enums.UnseenDrops.SECRET));
+            assertEquals(
+                    new DropLine(
+                            Optional.empty(),
+                            Enums.DropRarity.RARE,
+                            false,
+                            Optional.of(0.05),
+                            Optional.empty(),
+                            Optional.empty()),
+                    unseen(Enums.UnseenDrops.CHANCE));
+            assertEquals(
+                    new DropLine(
+                            Optional.of("m:rare"),
+                            Enums.DropRarity.RARE,
+                            false,
+                            Optional.of(0.05),
+                            Optional.empty(),
+                            Optional.empty()),
+                    unseen(Enums.UnseenDrops.SHOWN));
+        }
+
+        /** Gear seen but not in the loot is listed without odds. */
+        @Test
+        void ofAddsSeenExtrasAtTheEnd() {
+            List<DropLine> lines =
+                    DropLines.of(OFFER, List.of("m:sword"), Enums.UnseenDrops.CHANCE);
+
+            assertEquals(3, lines.size());
+            assertEquals(Optional.of("m:sword"), lines.get(2).item());
+            assertEquals(Optional.empty(), lines.get(2).chance());
         }
     }
 }
