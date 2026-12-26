@@ -1,15 +1,17 @@
 package com.equivalentaccess.features.income.integration;
 
+import com.equivalentaccess.core.constants.IncomeConstants;
 import com.equivalentaccess.features.income.domain.Holding;
 import com.equivalentaccess.features.income.domain.HoldingRepository;
 import com.equivalentaccess.features.income.usecases.GrantHoldingParams;
 import com.equivalentaccess.features.income.usecases.GrantHoldingUseCase;
+import com.equivalentaccess.shared.platform.ModIds;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -68,10 +70,10 @@ public final class HoldingDeedItem extends Item {
         level.playSound(
                 null,
                 sp.blockPosition(),
-                SoundEvents.PLAYER_LEVELUP,
+                SoundEvent.createVariableRangeEvent(ModIds.id(IncomeConstants.DEED_SOUND)),
                 SoundSource.PLAYERS,
-                0.6f,
-                1.4f);
+                1f,
+                1f);
         return InteractionResultHolder.sidedSuccess(stack, false);
     }
 

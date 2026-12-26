@@ -37,5 +37,20 @@ class CodexThemeTest {
             assertEquals(
                     CodexTheme.DEFAULT, read("{\"title\":\"red\",\"text\":\"#12\",\"muted\":[]}"));
         }
+
+        /** The Estate's fades and animations are a resource pack's to set. */
+        @Test
+        void fromJsonReadsTheEstatesLookAndKeepsNumbersInBounds() {
+            CodexTheme theme =
+                    read(
+                            "{\"fade\":\"#80000000\",\"inkTicks\":0,\"coinTicks\":-3,"
+                                    + "\"coinsOfAKind\":99,\"stampTicks\":\"soon\"}");
+
+            assertEquals(0x80000000, theme.fade());
+            assertEquals(0, theme.inkTicks());
+            assertEquals(0, theme.coinTicks());
+            assertEquals(20, theme.coinsOfAKind());
+            assertEquals(CodexTheme.DEFAULT.stampTicks(), theme.stampTicks());
+        }
     }
 }

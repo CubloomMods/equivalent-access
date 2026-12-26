@@ -8,6 +8,7 @@ import com.equivalentaccess.features.income.domain.PendingAsk;
 import com.equivalentaccess.features.income.integration.EstateRow;
 import com.equivalentaccess.features.income.integration.EstateStatePayload;
 import com.equivalentaccess.shared.codex.ClientFeedback;
+import com.equivalentaccess.shared.codex.CodexTheme;
 import java.util.Optional;
 import net.minecraft.Util;
 
@@ -114,14 +115,14 @@ final class EstateEffects {
     }
 
     /** The balance to show: counting up while coins are still flying. */
-    long shownBalance(long balance) {
+    long shownBalance(long balance, CodexTheme theme) {
         float now = clock.ticks();
         return collected
                 .map(c ->
                         Motion.between(
                                 c.balance(),
                                 balance,
-                                Motion.progress(collectedAt, now, IncomeConstants.BURST_TICKS)))
+                                Motion.progress(collectedAt, now, theme.coinTicks())))
                 .orElse(balance);
     }
 
@@ -129,7 +130,7 @@ final class EstateEffects {
     void burst(EstateDraw draw) {
         float now = clock.ticks();
         if (collected.isEmpty()) return;
-        float progress = Motion.progress(collectedAt, now, IncomeConstants.BURST_TICKS);
+        float progress = Motion.progress(collectedAt, now, draw.theme().coinTicks());
         if (progress < 1) draw.coins(collected.get(), progress);
     }
 
@@ -141,10 +142,10 @@ final class EstateEffects {
     }
 
     /** How far a holding's first scene has inked in; 1 when there is nothing to show. */
-    float reveal(String holdingId) {
+    float reveal(String holdingId, CodexTheme theme) {
         float now = clock.ticks();
         return bought.filter(p -> p.id().equals(holdingId) && p.owned() == 0)
-                .map(p -> Motion.progress(boughtAt, now, IncomeConstants.REVEAL_TICKS))
+                .map(p -> Motion.progress(boughtAt, now, theme.inkTicks()))
                 .orElse(1f);
     }
 
@@ -154,7 +155,7 @@ final class EstateEffects {
         if (bought.isEmpty()) return;
         Purchase purchase = bought.get();
         if (!purchase.id().equals(holdingId) || purchase.owned() == 0) return;
-        float progress = Motion.progress(boughtAt, now, IncomeConstants.STAMP_TICKS);
+        float progress = Motion.progress(boughtAt, now, draw.theme().stampTicks());
         if (progress >= 1) return;
         draw.stamp(HoldingPage.sealY(purchase.amount()), progress);
         draw.note(EstateDraw.words("rate", EstateDraw.coins(gained)), EstateDraw.RIGHT, 69);

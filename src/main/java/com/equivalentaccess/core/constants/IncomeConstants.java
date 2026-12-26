@@ -75,23 +75,11 @@ public final class IncomeConstants {
     /** A scene picture's height. */
     public static final int SCENE_HEIGHT = 52;
 
-    /** Ticks a newly bought holding's scene takes to ink itself in. */
-    public static final int REVEAL_TICKS = 24;
-
-    /** Ticks a bought holding's seal takes to press down and scatter. */
-    public static final int STAMP_TICKS = 14;
-
     /** The sound of a seal coming down, in {@code sounds.json}. */
     public static final String STAMP_SOUND = "estate.stamp";
 
-    /** Ticks collected coins take to fly to the balance while it counts up. */
-    public static final int BURST_TICKS = 24;
-
     /** The sound of collecting, in {@code sounds.json}. */
     public static final String COLLECT_SOUND = "coins";
-
-    /** The most coins of one metal that fly. */
-    public static final int BURST_COINS_OF_A_KIND = 5;
 
     /** The sound of a holding filling up, in {@code sounds.json}. */
     public static final String FULL_SOUND = "estate.full";
@@ -101,6 +89,9 @@ public final class IncomeConstants {
 
     /** The fewest ticks between two answers to a client asking how its estate stands. */
     public static final int REQUEST_TICKS = 10;
+
+    /** The sound of signing a Holding Deed, in {@code sounds.json}. */
+    public static final String DEED_SOUND = "estate.deed";
 
     private IncomeConstants() {}
 }

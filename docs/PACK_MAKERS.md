@@ -253,12 +253,24 @@ A resource pack replaces any of these, with no change to the mod:
 | File under `assets/` | What it is |
 |---|---|
 | `equivalent_access/textures/gui/sprites/codex/*.png` | Window, slots, sell slot, search box, tabs, scrollbar, star, padlock and sparkle |
-| `equivalent_access/codex_theme.json` | Text and line colours, as `#RRGGBB` or `#AARRGGBB` |
+| `equivalent_access/codex_theme.json` | Text and line colours, as `#RRGGBB` or `#AARRGGBB`, and the Estate's fades and animations, below |
 | `equivalent_access/textures/font/coins.png` | The gold, silver and copper coin icons, 8x8 each |
 | `equivalent_access/textures/item/*.png` | Item icons |
 | `equivalent_access/textures/gui/sprites/estate/*.png` | The Estate's scenes, see [Estate](#estate) |
 | `equivalent_access/lang/*.json` | All wording, including how each coin is written (`coin.equivalent_access.*`) |
 | `equivalent_access/sounds.json` | The coin and page-turn sounds |
+
+The Estate reads these from `codex_theme.json` too:
+
+| Key | Meaning | Default |
+|---|---|---|
+| `fade` | The wash over the icon of a holding not yet owned | `#A0E9D9B0` |
+| `faint` | Writing for what is not yet yours | `#99806850` |
+| `fadedScene` | A tint over a scene before it inks in; its alpha says how much shows | `#66FFFFFF` |
+| `inkTicks` | Ticks a first scene takes to ink in; `0` for none | 24 |
+| `stampTicks` | Ticks the seal takes to come down; `0` for none | 14 |
+| `coinTicks` | Ticks collected coins fly; `0` for none | 24 |
+| `coinsOfAKind` | The most coins of one metal that fly, up to 20 | 5 |
 
 Buttons and the search box are Minecraft's own, so a pack restyles them the vanilla way.
 

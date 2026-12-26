@@ -6,6 +6,7 @@ import com.equivalentaccess.features.income.domain.EstateView;
 import com.equivalentaccess.features.income.domain.Span;
 import com.equivalentaccess.features.income.integration.EstateRow;
 import com.equivalentaccess.shared.codex.CodexHost;
+import com.equivalentaccess.shared.codex.CodexTheme;
 import com.equivalentaccess.shared.codex.Icons;
 import com.equivalentaccess.shared.money.Coins;
 import com.equivalentaccess.shared.platform.CoinLabels;
@@ -58,7 +59,7 @@ final class EstateDraw {
 
     /** The colour of what is not yet the player's. */
     int faint() {
-        return (host.theme().inkMuted() & 0x00FFFFFF) | 0x99000000;
+        return host.theme().faint();
     }
 
     /** The dark writing colour. */
@@ -69,6 +70,11 @@ final class EstateDraw {
     /** The lighter writing colour. */
     int muted() {
         return host.theme().inkMuted();
+    }
+
+    /** The window's colours and animation lengths. */
+    CodexTheme theme() {
+        return host.theme();
     }
 
     /** The colour of seals and of what needs a look. */
@@ -183,8 +189,7 @@ final class EstateDraw {
 
     /** The collected coins arcing from the button to the balance, one after another. */
     void coins(Collection from, float progress) {
-        List<Enums.Coin> pieces =
-                Coins.pieces(from.amount(), IncomeConstants.BURST_COINS_OF_A_KIND);
+        List<Enums.Coin> pieces = Coins.pieces(from.amount(), host.theme().coinsOfAKind());
         g.pose().pushPose();
         g.pose().translate(0, 0, 200);
         // the last coin leaves half way through, so that each has as long to fly
@@ -254,7 +259,7 @@ final class EstateDraw {
         if (inked < IncomeConstants.SCENE_WIDTH) {
             // without blending the faint colour would be ignored
             RenderSystem.enableBlend();
-            g.setColor(1, 1, 1, 0.4f);
+            tint(host.theme().fadedScene());
             picture(picture, x, y, IncomeConstants.SCENE_WIDTH);
             g.setColor(1, 1, 1, 1);
             RenderSystem.disableBlend();
@@ -264,6 +269,15 @@ final class EstateDraw {
             fill(x + inked, y, 1, IncomeConstants.SCENE_HEIGHT, wax());
         }
         if (picture.hasSign()) icon(row.icon(), x + 101, y + 18, 1, true);
+    }
+
+    /** Draws what follows through a colour, whose alpha says how much of it shows. */
+    private void tint(int colour) {
+        g.setColor(
+                (colour >> 16 & 255) / 255f,
+                (colour >> 8 & 255) / 255f,
+                (colour & 255) / 255f,
+                (colour >>> 24) / 255f);
     }
 
     /** The left part of a scene picture, {@code width} wide. */
@@ -294,7 +308,7 @@ final class EstateDraw {
         int size = Math.round(16 * scale);
         g.pose().pushPose();
         g.pose().translate(0, 0, 200);
-        fill(x, y, size, size, 0xA0E9D9B0);
+        fill(x, y, size, size, host.theme().fade());
         g.pose().popPose();
     }
 }

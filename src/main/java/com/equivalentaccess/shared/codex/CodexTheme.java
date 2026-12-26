@@ -21,7 +21,14 @@ public record CodexTheme(
         int ink,
         int inkMuted,
         int wax,
-        int paperRow) {
+        int paperRow,
+        int fade,
+        int faint,
+        int fadedScene,
+        int inkTicks,
+        int stampTicks,
+        int coinTicks,
+        int coinsOfAKind) {
     /** The alpha of a colour written without one. */
     private static final int OPAQUE = 0xFF000000;
 
@@ -44,7 +51,14 @@ public record CodexTheme(
                     0xFF382808,
                     0xFF806850,
                     0xFF8A2E1E,
-                    0xFFD8C494);
+                    0xFFD8C494,
+                    0xA0E9D9B0,
+                    0x99806850,
+                    0x66FFFFFF,
+                    24,
+                    14,
+                    24,
+                    5);
 
     /** Reads {@code codex_theme.json}: colours written as #RRGGBB or #AARRGGBB. */
     public static CodexTheme fromJson(JsonObject root) {
@@ -65,7 +79,25 @@ public record CodexTheme(
                 colour(root, "ink", DEFAULT.ink),
                 colour(root, "inkMuted", DEFAULT.inkMuted),
                 colour(root, "wax", DEFAULT.wax),
-                colour(root, "paperRow", DEFAULT.paperRow));
+                colour(root, "paperRow", DEFAULT.paperRow),
+                colour(root, "fade", DEFAULT.fade),
+                colour(root, "faint", DEFAULT.faint),
+                colour(root, "fadedScene", DEFAULT.fadedScene),
+                number(root, "inkTicks", DEFAULT.inkTicks, 200),
+                number(root, "stampTicks", DEFAULT.stampTicks, 200),
+                number(root, "coinTicks", DEFAULT.coinTicks, 200),
+                number(root, "coinsOfAKind", DEFAULT.coinsOfAKind, 20));
+    }
+
+    /** A count setting from 0 to {@code most}, or the fallback when absent or wrong. */
+    private static int number(JsonObject root, String key, int otherwise, int most) {
+        if (!root.has(key)) return otherwise;
+        try {
+            return Math.max(0, Math.min(most, root.get(key).getAsInt()));
+        } catch (RuntimeException ex) {
+            ModConstants.LOG.warn("Codex theme: '{}' is not a whole number", key);
+            return otherwise;
+        }
     }
 
     /** A colour setting, or the fallback when absent or wrong. */
