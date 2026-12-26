@@ -74,12 +74,6 @@ final class EstateService {
                 new EstateStatePayload(rows, rate.perMinute(estate), estate.earned(), waiting));
     }
 
-    /** What that many minutes of the income come to, stopping at the most copper. */
-    private static long capacity(long perMinute, int minutes) {
-        long most = IncomeConstants.MOST_COPPER;
-        return minutes > 0 && perMinute > most / minutes ? most : perMinute * minutes;
-    }
-
     /** What the owner is told about one holding. */
     private EstateRow row(Estate estate, Holding g, long balance, long now) {
         int owned = estate.owned(g.id());
@@ -98,7 +92,7 @@ final class EstateService {
                 income,
                 g.incomeOf(owned + 1) - income,
                 stores.at(estate, g, now).copper(),
-                capacity(income, stores.capMinutes(g, owned)),
+                stores.capacity(g, owned),
                 g.tiers().isEmpty() ? 0 : g.tiersReached(owned) + 1,
                 tier.map(HoldingTier::at).orElse(0),
                 tier.map(HoldingTier::percent).orElse(0),

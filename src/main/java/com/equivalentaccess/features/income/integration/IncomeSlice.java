@@ -44,6 +44,7 @@ import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -130,6 +131,9 @@ public final class IncomeSlice implements FeatureSlice {
     /** What each holding holds. */
     private final HoldingStores stores = new HoldingStores(holdings);
 
+    /** Says when a holding fills. */
+    private final FullNotices notices = new FullNotices(holdings, stores);
+
     /** Pays what is due. */
     private final PayIncomeUseCase pay = new PayIncomeUseCase(rate, holdings, stores);
 
@@ -202,6 +206,9 @@ public final class IncomeSlice implements FeatureSlice {
                 });
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, e -> onTick(e.getServer()));
         NeoForge.EVENT_BUS.addListener(PlayerContainerEvent.Open.class, this::onCodexOpened);
+        NeoForge.EVENT_BUS.addListener(
+                PlayerEvent.PlayerLoggedOutEvent.class,
+                e -> notices.forget(e.getEntity().getUUID()));
     }
 
     /** Adds what only a physical client has. */
@@ -220,6 +227,7 @@ public final class IncomeSlice implements FeatureSlice {
             pay.execute(
                     new PayIncomeParams(
                             tick, new PlayerEstate(player), accounts.of(player), gameTime(player)));
+            notices.check(player);
             // keeps the tab's count of full holdings right on every tab
             if (CodexSession.isOpenFor(player)) service.sendState(player);
         }
@@ -278,6 +286,10 @@ public final class IncomeSlice implements FeatureSlice {
         registrar.playToClient(
                 EstateStatePayload.TYPE,
                 EstateStatePayload.CODEC,
+                (p, ctx) -> GameThread.run(ctx, () -> client.ifPresent(c -> c.handle(p))));
+        registrar.playToClient(
+                EstateFullPayload.TYPE,
+                EstateFullPayload.CODEC,
                 (p, ctx) -> GameThread.run(ctx, () -> client.ifPresent(c -> c.handle(p))));
     }
 }
