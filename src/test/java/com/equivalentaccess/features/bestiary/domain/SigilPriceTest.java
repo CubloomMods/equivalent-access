@@ -1,0 +1,121 @@
+package com.equivalentaccess.features.bestiary.domain;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import com.equivalentaccess.features.bestiary.data.OverrideModel;
+import com.google.gson.JsonParser;
+import java.util.Map;
+import java.util.Optional;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
+/** Tests of {@link SigilPrice}. */
+class SigilPriceTest {
+    private static final Map<String, Double> VALUES =
+            Map.of("m:rod", 100.0, "minecraft:nether_star", 1000.0);
+
+    private static long price(String id, boolean boss, String own, Map<String, Double> counts) {
+        CreatureOverride override =
+                OverrideModel.fromJson(JsonParser.parseString(own).getAsJsonObject()).override();
+        return SigilPrice.of(
+                id,
+                BestiaryRules.DEFAULT.resolve(id, boss, override),
+                new DropSurvey(counts, counts),
+                item -> Optional.ofNullable(VALUES.get(item)),
+                BestiaryRules.DEFAULT);
+    }
+
+    /** Cases for {@code dropped()}. */
+    @Nested
+    @DisplayName("Method dropped() behaves correctly")
+    class Dropped {
+        /** What one kill gives of this loot, for a creature with these settings. */
+        private static DropSurvey dropped(String own, Map<String, Double> loot) {
+            CreatureOverride override =
+                    OverrideModel.fromJson(JsonParser.parseString(own).getAsJsonObject())
+                            .override();
+            return SigilPrice.dropped(
+                    BestiaryRules.DEFAULT.resolve("m:x", false, override),
+                    new DropSurvey(loot, Map.of("m:rod", 0.25)));
+        }
+
+        /** An item the loot gives and code adds too counts both, on every kill. */
+        @Test
+        void droppedAddsOneToWhatTheLootAlreadyGives() {
+            String own = "{\"codeDrops\": [\"m:rod\"]}";
+
+            DropSurvey result = dropped(own, Map.of("m:rod", 0.5));
+
+            assertEquals(Map.of("m:rod", 1.5), result.counts());
+            assertEquals(Map.of("m:rod", 1.0), result.shares());
+        }
+
+        /** A trophy the loot does not give counts one, beside the loot as it was. */
+        @Test
+        void droppedAddsATrophyToTheLoot() {
+            DropSurvey result = dropped("{\"trophy\": \"m:horn\"}", Map.of("m:rod", 0.5));
+
+            assertEquals(Map.of("m:rod", 0.5, "m:horn", 1.0), result.counts());
+            assertEquals(Map.of("m:rod", 0.25, "m:horn", 1.0), result.shares());
+        }
+
+        /** Keep chances and loot settings take nothing from what the page shows. */
+        @Test
+        void droppedLeavesTheSettingsToThePrice() {
+            String own = "{\"loot\": \"none\", \"keep\": {\"m:rod\": 0}}";
+
+            assertEquals(Map.of("m:rod", 0.5), dropped(own, Map.of("m:rod", 0.5)).counts());
+        }
+    }
+
+    /** Cases for {@code of()}. */
+    @Nested
+    @DisplayName("Method of() behaves correctly")
+    class Of {
+        /** Drops worth 125% of the price: farming earns a quarter. */
+        @Test
+        void ofLeavesTheMarginOnTopOfThePrice() {
+            assertEquals(40, price("m:x", false, "{}", Map.of("m:rod", 0.5)));
+        }
+
+        /** The pack's margin and fixed price are obeyed. */
+        @Test
+        void ofUsesThePacksMarginOrPrice() {
+            Map<String, Double> one = Map.of("m:rod", 1.0);
+
+            assertEquals(200, price("m:x", false, "{\"profitPercent\": -50}", one));
+            assertEquals(7, price("m:x", false, "{\"price\": 7}", one));
+        }
+
+        /** Nothing to sell costs the flat price, which makes no money. */
+        @Test
+        void ofChargesTheEmptyPriceForNothingToSell() {
+            assertEquals(20, price("m:x", false, "{}", Map.of()));
+            assertEquals(20, price("m:x", false, "{}", Map.of("m:junk", 3.0)));
+            assertEquals(20, price("m:x", false, "{\"loot\": \"none\"}", Map.of("m:rod", 1.0)));
+        }
+
+        /** A drop worth almost nothing still cannot be free. */
+        @Test
+        void ofNeverGoesBelowOneCopper() {
+            assertEquals(1, price("m:x", false, "{}", Map.of("m:rod", 0.001)));
+        }
+
+        /** Drops added by code and chances count. */
+        @Test
+        void ofCountsCodeDropsAndKeepChances() {
+            assertEquals(800, price("minecraft:wither", true, "{}", Map.of()));
+            assertEquals(
+                    40, price("m:x", false, "{\"keep\": {\"m:rod\": 0.5}}", Map.of("m:rod", 1.0)));
+        }
+
+        /** A modded boss with unpriced drops is never cheap; priced, it follows its drops. */
+        @Test
+        void ofHoldsAModdedBossToTheMinimumUntilItsDropsArePriced() {
+            assertEquals(10_000, price("m:boss", true, "{}", Map.of("m:junk", 1.0, "m:rod", 1.0)));
+            assertEquals(80, price("m:boss", true, "{}", Map.of("m:rod", 1.0)));
+            assertEquals(20, price("minecraft:boss", true, "{}", Map.of("m:junk", 1.0)));
+        }
+    }
+}

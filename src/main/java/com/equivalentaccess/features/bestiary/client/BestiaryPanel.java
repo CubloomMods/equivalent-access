@@ -1,0 +1,211 @@
+package com.equivalentaccess.features.bestiary.client;
+
+import com.equivalentaccess.core.constants.BestiaryConstants;
+import com.equivalentaccess.features.bestiary.domain.Journal;
+import com.equivalentaccess.features.bestiary.domain.JournalRow;
+import com.equivalentaccess.features.bestiary.integration.BestiaryBuyPayload;
+import com.equivalentaccess.features.bestiary.integration.BestiaryRequestPayload;
+import com.equivalentaccess.features.bestiary.integration.BestiaryStatePayload;
+import com.equivalentaccess.features.bestiary.integration.FavouritePayload;
+import com.equivalentaccess.features.bestiary.integration.OpenCreaturePayload;
+import com.equivalentaccess.features.bestiary.integration.PurchasePayload;
+import com.equivalentaccess.features.bestiary.integration.RowPayload;
+import com.equivalentaccess.features.bestiary.integration.ToggleCreatureFavouritePayload;
+import com.equivalentaccess.shared.codex.CodexHost;
+import com.equivalentaccess.shared.codex.CodexPanel;
+import com.equivalentaccess.shared.platform.ModIds;
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalInt;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.neoforged.neoforge.network.PacketDistributor;
+import org.lwjgl.glfw.GLFW;
+
+/** The Bestiary tab: a parchment journal, open at its contents or at one creature. */
+final class BestiaryPanel implements CodexPanel {
+    private final JournalBook book = new JournalBook();
+    private final ContentsPage contents = new ContentsPage(book);
+    private final CreaturePage page = new CreaturePage();
+    private final Answer answer = new Answer();
+    private Optional<CodexHost> host = Optional.empty();
+    private Optional<String> open = Optional.empty();
+    private int ticks;
+    private boolean waiting;
+
+    void update(BestiaryStatePayload state) {
+        book.update(new Journal(state.known(), state.unknown()));
+        waiting = false;
+    }
+
+    void update(RowPayload changed) {
+        book.update(changed.row());
+    }
+
+    void pinned(FavouritePayload favourite) {
+        book.pin(favourite.entityId(), favourite.pinned());
+    }
+
+    void answer(PurchasePayload purchase) {
+        answer.show(purchase);
+    }
+
+    /**
+     * Asks for the whole journal as soon as the tab is shown; after that the server sends only what
+     * changes.
+     */
+    @Override
+    public void onShow() {
+        waiting = true;
+        ask();
+    }
+
+    private static void ask() {
+        PacketDistributor.sendToServer(new BestiaryRequestPayload());
+    }
+
+    /** Asks again while no answer came: the server ignores requests that follow too closely. */
+    @Override
+    public void tick() {
+        answer.tick();
+        if (waiting && ++ticks % BestiaryConstants.RETRY_TICKS == 0) ask();
+    }
+
+    /** Adds the widgets of the open page. */
+    @Override
+    public void init(CodexHost opened) {
+        host = Optional.of(opened);
+        contents.init(opened);
+        contents.show(open.isEmpty());
+    }
+
+    /** Draws the parchment and the open page. */
+    @Override
+    public void render(CodexHost current, GuiGraphics g, int mx, int my, float pt) {
+        g.blitSprite(
+                ModIds.id("codex/paper"),
+                current.left() + 8,
+                current.top() + 8,
+                current.width() - 16,
+                current.height() - 16);
+        Optional<JournalRow> row = openRow();
+        if (row.isPresent()) {
+            page.render(current, g, row.get(), mx, my);
+            answer.render(current, g);
+        } else {
+            contents.render(current, g, mx, my, pt);
+        }
+    }
+
+    private Optional<JournalRow> openRow() {
+        return open.flatMap(
+                id -> book.known().stream().filter(row -> row.id().equals(id)).findFirst());
+    }
+
+    /** A filter or a line on the contents page; the index and arrows on a creature's page. */
+    @Override
+    public boolean mouseClicked(double mx, double my, int button) {
+        if (button == 1 && open.isPresent()) {
+            openAt(Optional.empty()); // a right click goes back to the contents
+            return true;
+        }
+        if (button != 0 || host.isEmpty()) return false;
+        CodexHost current = host.get();
+        if (open.isPresent()) {
+            double x = mx - current.left();
+            double y = my - current.top();
+            if (CreaturePage.onStar(x, y)) {
+                pin(open.get());
+                return true;
+            }
+            return purchase(x, y) || turn(current, x, y);
+        }
+        if (contents.grabScrollbar(current, mx, my)) return true;
+        Optional<String> clicked = contents.clickRow(current, mx, my);
+        // alt-click pins, as on the collection page
+        clicked.ifPresent(id -> {
+            if (Screen.hasAltDown()) {
+                pin(id);
+            } else {
+                openAt(Optional.of(id));
+            }
+        });
+        return clicked.isPresent() || contents.clickFilter(current, mx, my);
+    }
+
+    private static void pin(String entityId) {
+        PacketDistributor.sendToServer(new ToggleCreatureFavouritePayload(entityId));
+    }
+
+    private boolean purchase(double x, double y) {
+        Optional<JournalRow> row = openRow();
+        if (row.isEmpty()) return false;
+        OptionalInt count = CreaturePage.buyAt(row.get(), x, y);
+        count.ifPresent(many ->
+                PacketDistributor.sendToServer(new BestiaryBuyPayload(row.get().id(), many)));
+        return count.isPresent();
+    }
+
+    private boolean turn(CodexHost current, double x, double y) {
+        if (y < 12 || y >= 25) return false;
+        if (x >= 14 && x < 14 + 40) {
+            openAt(Optional.empty());
+            return true;
+        }
+        int right = 166;
+        int width = current.font().width("<  >");
+        if (x < right - width - 2 || x >= right + 2) return false;
+        step(x < right - width / 2.0 ? -1 : 1);
+        return true;
+    }
+
+    /** Opens the creature before or after the open one, among those the contents list. */
+    private void step(int by) {
+        List<JournalRow> rows = contents.rows();
+        if (rows.isEmpty()) return;
+        int at = 0;
+        while (at < rows.size() && !rows.get(at).id().equals(open.orElse(""))) at++;
+        openAt(Optional.of(rows.get(Math.floorMod(at + by, rows.size())).id()));
+    }
+
+    /** The left and right arrows turn a creature's page. */
+    @Override
+    public boolean keyPressed(int key) {
+        if (open.isEmpty() || (key != GLFW.GLFW_KEY_LEFT && key != GLFW.GLFW_KEY_RIGHT)) {
+            return false;
+        }
+        step(key == GLFW.GLFW_KEY_LEFT ? -1 : 1);
+        return true;
+    }
+
+    /** The scrollbar of the contents follows a drag. */
+    @Override
+    public void mouseDragged(double mx, double my) {
+        host.ifPresent(current -> contents.drag(current, my));
+    }
+
+    /** Letting go drops the scrollbar. */
+    @Override
+    public void mouseReleased() {
+        contents.release();
+    }
+
+    private void openAt(Optional<String> entityId) {
+        entityId.ifPresent(id -> PacketDistributor.sendToServer(new OpenCreaturePayload(id)));
+        page.drops().reset();
+        answer.clear();
+        open = entityId;
+        contents.show(open.isEmpty());
+    }
+
+    /** The wheel moves through the lines of the contents, or the drops of a page. */
+    @Override
+    public boolean mouseScrolled(double mx, double my, double amount) {
+        if (open.isEmpty()) {
+            contents.scroll(amount > 0 ? -1 : 1);
+        } else {
+            page.drops().scroll(amount > 0 ? -1 : 1);
+        }
+        return true;
+    }
+}

@@ -5,12 +5,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.errors.Failure;
-import com.equivalentaccess.features.summon.domain.SummonSettings;
+import com.equivalentaccess.features.summon.domain.LootRule;
+import com.equivalentaccess.features.summon.domain.SummonRules;
 import com.equivalentaccess.features.summon.domain.SummonWorld;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -20,6 +21,7 @@ class SummonCreatureUseCaseTest {
     private boolean known = true;
     private boolean peaceful;
     private boolean spawns = true;
+    private boolean room = true;
     private final List<String> spawned = new ArrayList<>();
 
     private final SummonWorld world =
@@ -36,6 +38,12 @@ class SummonCreatureUseCaseTest {
                     return peaceful;
                 }
 
+                /** As the test sets it. */
+                @Override
+                public boolean hasRoom(String entityId) {
+                    return room;
+                }
+
                 /** Records the creature when the test lets it appear. */
                 @Override
                 public boolean spawn(String entityId) {
@@ -45,7 +53,21 @@ class SummonCreatureUseCaseTest {
             };
 
     private Optional<Enums.FailureReason> summon(String id) {
-        return new SummonCreatureUseCase(() -> new SummonSettings(Set.of("m:a"), false, List.of()))
+        SummonRules rules =
+                new SummonRules() {
+                    /** Only the one creature. */
+                    @Override
+                    public boolean allows(String entityId) {
+                        return entityId.equals("m:a");
+                    }
+
+                    /** Not asked for when summoning. */
+                    @Override
+                    public LootRule loot(String entityId) {
+                        return new LootRule(Enums.LootMode.FULL, Map.of());
+                    }
+                };
+        return new SummonCreatureUseCase(rules)
                 .execute(new SummonCreatureParams(id, world))
                 .map(Failure::reason);
     }
@@ -81,6 +103,15 @@ class SummonCreatureUseCaseTest {
             peaceful = true;
 
             assertEquals(Optional.of(Enums.FailureReason.PEACEFUL), summon("m:a"));
+            assertTrue(spawned.isEmpty());
+        }
+
+        /** A large creature must not appear inside the walls. */
+        @Test
+        void executeRefusesASpotWithoutRoom() {
+            room = false;
+
+            assertEquals(Optional.of(Enums.FailureReason.NO_ROOM), summon("m:a"));
             assertTrue(spawned.isEmpty());
         }
 

@@ -17,7 +17,11 @@ public record CodexTheme(
         int highlight,
         int tabText,
         int selectedTabText,
-        int tooDear) {
+        int tooDear,
+        int ink,
+        int inkMuted,
+        int wax,
+        int paperRow) {
     private static final int OPAQUE = 0xFF000000;
 
     /** The fantasy library colours, used for whatever the file leaves out or gets wrong. */
@@ -35,7 +39,11 @@ public record CodexTheme(
                     0x80FFFFFF,
                     0xFFE8D8B0,
                     0xFF382808,
-                    0xA0CDB785);
+                    0xA0CDB785,
+                    0xFF382808,
+                    0xFF806850,
+                    0xFF8A2E1E,
+                    0xFFD8C494);
 
     /** Reads {@code codex_theme.json}: colours written as #RRGGBB or #AARRGGBB. */
     public static CodexTheme fromJson(JsonObject root) {
@@ -52,7 +60,11 @@ public record CodexTheme(
                 colour(root, "highlight", DEFAULT.highlight),
                 colour(root, "tabText", DEFAULT.tabText),
                 colour(root, "selectedTabText", DEFAULT.selectedTabText),
-                colour(root, "tooDear", DEFAULT.tooDear));
+                colour(root, "tooDear", DEFAULT.tooDear),
+                colour(root, "ink", DEFAULT.ink),
+                colour(root, "inkMuted", DEFAULT.inkMuted),
+                colour(root, "wax", DEFAULT.wax),
+                colour(root, "paperRow", DEFAULT.paperRow));
     }
 
     private static int colour(JsonObject root, String key, int otherwise) {

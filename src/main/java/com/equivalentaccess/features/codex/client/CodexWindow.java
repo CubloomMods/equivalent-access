@@ -4,6 +4,7 @@ import com.equivalentaccess.core.constants.CodexConstants;
 import com.equivalentaccess.features.account.ClientAccount;
 import com.equivalentaccess.features.codex.integration.ClientCodex;
 import com.equivalentaccess.features.codex.integration.CodexMenu;
+import com.equivalentaccess.shared.codex.ClientFeedback;
 import com.equivalentaccess.shared.codex.CodexThemes;
 import com.equivalentaccess.shared.codex.HubTab;
 import com.equivalentaccess.shared.codex.HubTabs;
@@ -35,9 +36,11 @@ public final class CodexWindow {
             CodexThemes themes,
             Supplier<MenuType<CodexMenu>> menu,
             ClientAccount account,
-            ClientCodex codex) {
+            ClientCodex codex,
+            ClientFeedback feedback) {
         CodexSettings settings = new CodexSettings();
         CodexSounds sounds = new CodexSounds(settings);
+        feedback.use(sounds::play, settings::notices);
         PriceTooltips tooltips = new PriceTooltips(codex, settings);
         ModContainer mod = ModLoadingContext.get().getActiveContainer();
         mod.registerConfig(ModConfig.Type.CLIENT, settings.spec());

@@ -90,6 +90,58 @@ public final class Enums {
         COPPER
     }
 
+    /** What a creature a sigil summoned leaves behind. */
+    public enum LootMode {
+        /** Its drops, thinned only where a chance says so. */
+        FULL,
+        /** No items and no experience. */
+        NONE
+    }
+
+    /** Which creatures the Bestiary's contents page lists. */
+    public enum JournalFilter {
+        /** Every one the player knows, and a dash for each other. */
+        ALL,
+        /** Those whose sigil is unlocked. */
+        SEALED,
+        /** Those on the way to unlocking, the nearest first. */
+        CLOSE
+    }
+
+    /** How often a creature leaves one of its drops. */
+    public enum DropRarity {
+        /** At least every other kill. */
+        COMMON,
+        /** At least one kill in ten. */
+        UNCOMMON,
+        /** Less often than that. */
+        RARE
+    }
+
+    /** Which layer decided a creature's setting. */
+    public enum SettingSource {
+        /** The creature's own file. */
+        CREATURE,
+        /** The rules for its mod. */
+        MOD,
+        /** The shared rules. */
+        RULES,
+        /** A choice the mod ships. */
+        BUILT_IN,
+        /** Nobody said, so it follows from the game. */
+        AUTOMATIC
+    }
+
+    /** What a drop the player has not seen gives away. */
+    public enum UnseenDrops {
+        /** Only how rare it is. */
+        SECRET,
+        /** How rare it is and its chance. */
+        CHANCE,
+        /** The item itself and its chance. */
+        SHOWN
+    }
+
     /** A way into the Codex, each of which a pack can turn off. */
     public enum CodexWay {
         /** The placed table. */

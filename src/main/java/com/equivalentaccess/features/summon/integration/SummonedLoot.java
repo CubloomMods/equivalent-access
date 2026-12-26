@@ -1,51 +1,58 @@
 package com.equivalentaccess.features.summon.integration;
 
-import com.equivalentaccess.core.constants.SummonConstants;
-import com.equivalentaccess.features.summon.domain.SummonSettings;
-import com.equivalentaccess.features.summon.domain.SummonSettingsRepository;
+import com.equivalentaccess.core.constants.Enums;
+import com.equivalentaccess.features.summon.domain.LootRule;
+import com.equivalentaccess.features.summon.domain.SummonRules;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
 
 /**
- * Lets what a sigil summoned die without dropping anything, or with some drops thinned out, as
- * {@code summon.json} says. Runs last, after other mods added their drops.
+ * Lets what a sigil summoned die without dropping anything, or with some drops thinned out, as its
+ * creature settings say. Runs last, after other mods added their drops.
  */
 final class SummonedLoot {
-    private final SummonSettingsRepository settings;
+    private final SummonRules rules;
 
-    /** Follows {@code settings}. */
-    SummonedLoot(SummonSettingsRepository settings) {
-        this.settings = settings;
+    /** Follows {@code rules}. */
+    SummonedLoot(SummonRules rules) {
+        this.rules = rules;
     }
 
-    /** Cancels or thins the drops of a summoned creature. */
+    /** Cancels or thins what the death of a summoned creature made; carried items stay. */
     void onDrops(LivingDropsEvent event) {
         LivingEntity entity = event.getEntity();
-        if (!summoned(entity)) return;
-        SummonSettings current = settings.get();
-        if (current.suppressesLoot(true)) {
-            event.setCanceled(true);
-            return;
-        }
-        String entityId = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
+        if (!SummonMark.isOn(entity)) return;
+        LootRule rule = rules.loot(idOf(entity));
+        CarriedItems carried = CarriedItems.noted(entity);
         event.getDrops()
-                .removeIf(drop -> {
-                    String itemId =
-                            BuiltInRegistries.ITEM.getKey(drop.getItem().getItem()).toString();
-                    return entity.getRandom().nextDouble() >= current.keepChance(entityId, itemId);
-                });
+                .removeIf(drop ->
+                        !rule.keeps(
+                                carried.take(drop.getItem()),
+                                idOf(drop.getItem().getItem()),
+                                entity.getRandom().nextDouble()));
+        // nothing was carried: cancel, so that no later listener adds to a summon that drops
+        // nothing
+        if (rule.mode() == Enums.LootMode.NONE && event.getDrops().isEmpty()) {
+            event.setCanceled(true);
+        }
+    }
+
+    private static String idOf(Item item) {
+        return BuiltInRegistries.ITEM.getKey(item).toString();
     }
 
     /** Drops no experience when summons drop nothing. */
     void onExperience(LivingExperienceDropEvent event) {
-        if (summoned(event.getEntity()) && settings.get().suppressesLoot(true)) {
+        if (SummonMark.isOn(event.getEntity())
+                && rules.loot(idOf(event.getEntity())).mode() == Enums.LootMode.NONE) {
             event.setDroppedExperience(0);
         }
     }
 
-    private static boolean summoned(LivingEntity entity) {
-        return entity.getPersistentData().getBoolean(SummonConstants.SUMMONED_TAG);
+    private static String idOf(LivingEntity entity) {
+        return BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
     }
 }

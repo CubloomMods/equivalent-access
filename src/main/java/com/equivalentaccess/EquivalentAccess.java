@@ -4,6 +4,7 @@ import com.equivalentaccess.app.FeatureSlice;
 import com.equivalentaccess.core.constants.ModConstants;
 import com.equivalentaccess.features.account.AccountSlice;
 import com.equivalentaccess.features.account.Accounts;
+import com.equivalentaccess.features.bestiary.integration.BestiarySlice;
 import com.equivalentaccess.features.chat.ChatSlice;
 import com.equivalentaccess.features.codex.integration.CodexSlice;
 import com.equivalentaccess.features.condition.integration.PlayerStats;
@@ -15,6 +16,7 @@ import com.equivalentaccess.features.shop.integration.ShopSlice;
 import com.equivalentaccess.features.summon.integration.SummonSlice;
 import com.equivalentaccess.features.value.integration.ValueSlice;
 import com.equivalentaccess.features.voucher.VoucherSlice;
+import com.equivalentaccess.shared.codex.ClientFeedback;
 import com.equivalentaccess.shared.codex.CodexThemes;
 import com.equivalentaccess.shared.codex.HubTabs;
 import java.math.BigInteger;
@@ -42,6 +44,7 @@ public final class EquivalentAccess {
 
     private static List<FeatureSlice> slices() {
         CodexThemes themes = new CodexThemes();
+        ClientFeedback feedback = new ClientFeedback();
         ValueSlice values = new ValueSlice();
         AccountSlice account = new AccountSlice();
         Accounts accounts = account.accounts();
@@ -50,15 +53,20 @@ public final class EquivalentAccess {
         PlayerStats stats =
                 new PlayerStats(
                         income.statistics(), p -> BigInteger.valueOf(accounts.of(p).balance()));
+        BestiarySlice bestiary = new BestiarySlice(accounts, values.prices(), feedback);
         return List.of(
                 values,
                 account,
-                new CodexSlice(accounts, values.prices(), account.client(), themes),
+                new CodexSlice(accounts, values.prices(), account.client(), themes, feedback),
                 new VoucherSlice(accounts),
                 knowledge,
                 income,
                 new MilestoneSlice(stats, knowledge),
-                new SummonSlice(),
+                // before the Bestiary: both thin and read drops at the lowest priority, so their
+                // order
+                // here keeps it from noting a drop that a summoned creature did not leave
+                new SummonSlice(bestiary.summonRules()),
+                bestiary,
                 new LocatorSlice(accounts),
                 new ShopSlice(stats, accounts),
                 new ChatSlice());

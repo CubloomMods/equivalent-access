@@ -41,7 +41,7 @@ public final class ReloadingConfig<M, E> {
             if (current.isPresent() && current.getAsLong() != stamp) {
                 value = mapper.apply(source.read());
                 stamp = current.getAsLong();
-                ModConstants.LOG.info("Loaded {}", source.name());
+                if (source.announces()) ModConstants.LOG.info("Loaded {}", source.name());
             }
         } catch (ConfigException ex) {
             ModConstants.LOG.error("Could not read {}; keeping previous values", source.name(), ex);

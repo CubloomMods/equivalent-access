@@ -24,4 +24,9 @@ public interface ConfigSource<M> {
      * @throws ConfigException when it cannot be read or parsed
      */
     M read() throws ConfigException;
+
+    /** Whether reading it is worth a log line; not while it is only allowed to be there. */
+    default boolean announces() {
+        return true;
+    }
 }

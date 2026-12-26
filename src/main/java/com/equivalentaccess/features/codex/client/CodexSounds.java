@@ -4,6 +4,7 @@ import com.equivalentaccess.features.codex.domain.SoundLevel;
 import com.equivalentaccess.shared.platform.ModIds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 
 /**
@@ -27,13 +28,16 @@ final class CodexSounds {
         play("page");
     }
 
-    private void play(String name) {
+    /** A name without a namespace is one of the mod's own; a pack may name any other. */
+    void play(String name) {
         float level = SoundLevel.of(settings.sounds(), settings.soundVolume());
-        if (level <= 0) return;
+        ResourceLocation id =
+                name.contains(":") ? ResourceLocation.tryParse(name) : ModIds.id(name);
+        if (level <= 0 || id == null) return;
         Minecraft.getInstance()
                 .getSoundManager()
                 .play(
                         SimpleSoundInstance.forUI(
-                                SoundEvent.createVariableRangeEvent(ModIds.id(name)), 1f, level));
+                                SoundEvent.createVariableRangeEvent(id), 1f, level));
     }
 }

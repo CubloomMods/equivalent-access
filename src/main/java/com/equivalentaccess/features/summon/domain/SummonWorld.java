@@ -10,4 +10,7 @@ public interface SummonWorld {
 
     /** Puts the creature in the world, marked as summoned; false when the game refused. */
     boolean spawn(String entityId);
+
+    /** Whether the creature fits at the spot without ending up inside blocks. */
+    boolean hasRoom(String entityId);
 }

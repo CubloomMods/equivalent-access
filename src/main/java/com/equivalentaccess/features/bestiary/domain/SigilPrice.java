@@ -1,0 +1,79 @@
+package com.equivalentaccess.features.bestiary.domain;
+
+import com.equivalentaccess.core.constants.BestiaryConstants;
+import com.equivalentaccess.core.constants.Enums;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Stream;
+
+/**
+ * What one sigil costs: what its creature's drops sell for without Looting, less the margin, so
+ * that farming earns that margin. A price the pack fixed wins.
+ */
+public final class SigilPrice {
+    private SigilPrice() {}
+
+    /**
+     * The price in copper, at least 1.
+     *
+     * @param saleValue what selling one of an item pays in copper; empty for an item without value
+     */
+    public static long of(
+            String entityId,
+            CreatureSettings settings,
+            DropSurvey survey,
+            Function<String, Optional<Double>> saleValue,
+            BestiaryRules rules) {
+        if (settings.price().isPresent()) return settings.price().get();
+        double total = 0;
+        boolean unpriced = false;
+        for (Map.Entry<String, Double> drop : expected(settings, survey).entrySet()) {
+            Optional<Double> value = saleValue.apply(drop.getKey());
+            unpriced |= value.isEmpty();
+            total += value.orElse(0.0) * drop.getValue();
+        }
+        long price =
+                total <= 0
+                        ? rules.emptyPrice()
+                        // the small addition keeps a whole result from being cut a copper short
+                        : Math.max(
+                                1,
+                                (long)
+                                        Math.floor(
+                                                total * 100 / (100 + settings.profitPercent())
+                                                        + 1e-6));
+        boolean modded = !entityId.startsWith(BestiaryConstants.VANILLA + ":");
+        if (settings.boss() && modded && (unpriced || total <= 0)) {
+            return Math.max(price, rules.moddedBossMinimum());
+        }
+        return price;
+    }
+
+    /**
+     * What one kill gives before the settings take any away: the loot, with one more of each drop
+     * added by code and of the trophy, which every kill gives.
+     */
+    public static DropSurvey dropped(CreatureSettings settings, DropSurvey survey) {
+        Map<String, Double> counts = new HashMap<>(survey.counts());
+        Map<String, Double> shares = new HashMap<>(survey.shares());
+        Stream.concat(settings.codeDrops().stream(), settings.trophy().stream())
+                .forEach(item -> {
+                    counts.merge(item, 1.0, Double::sum);
+                    shares.put(item, 1.0);
+                });
+        return new DropSurvey(counts, shares);
+    }
+
+    /**
+     * How many of each item one summoned kill gives on average: the loot, the drops added by code
+     * and the trophy, each less what the settings take away.
+     */
+    public static Map<String, Double> expected(CreatureSettings settings, DropSurvey survey) {
+        if (settings.loot() == Enums.LootMode.NONE) return Map.of();
+        Map<String, Double> counts = new HashMap<>(dropped(settings, survey).counts());
+        counts.replaceAll((item, count) -> count * settings.keep().getOrDefault(item, 1.0));
+        return counts;
+    }
+}

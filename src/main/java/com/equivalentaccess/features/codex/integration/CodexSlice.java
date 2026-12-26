@@ -13,6 +13,7 @@ import com.equivalentaccess.features.codex.domain.AccessRepository;
 import com.equivalentaccess.features.trade.usecases.BuyUseCase;
 import com.equivalentaccess.features.trade.usecases.SellUseCase;
 import com.equivalentaccess.features.value.domain.PriceList;
+import com.equivalentaccess.shared.codex.ClientFeedback;
 import com.equivalentaccess.shared.codex.CodexThemes;
 import com.equivalentaccess.shared.codex.HubTabs;
 import com.equivalentaccess.shared.config.JsonFileSource;
@@ -124,12 +125,18 @@ public final class CodexSlice implements FeatureSlice {
     private final CodexTrading trading;
     private final ValueSync values;
     private final ClientCodex client = new ClientCodex();
+    private final ClientFeedback feedback;
     private final ClientAccount account;
     private final CodexThemes themes;
 
     /** A Codex that trades at {@code prices} with the players' {@code accounts}. */
     public CodexSlice(
-            Accounts accounts, PriceList prices, ClientAccount account, CodexThemes themes) {
+            Accounts accounts,
+            PriceList prices,
+            ClientAccount account,
+            CodexThemes themes,
+            ClientFeedback feedback) {
+        this.feedback = feedback;
         this.account = account;
         this.themes = themes;
         this.values = new ValueSync(prices);
@@ -159,7 +166,7 @@ public final class CodexSlice implements FeatureSlice {
     /** Adds the key, the window and the theme. */
     @Override
     public void registerClient(IEventBus modBus, HubTabs tabs) {
-        CodexWindow.register(modBus, tabs, themes, MENU, account, client);
+        CodexWindow.register(modBus, tabs, themes, MENU, account, client, feedback);
     }
 
     private void registerMessages(RegisterPayloadHandlersEvent event) {

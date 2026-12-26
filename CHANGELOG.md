@@ -16,6 +16,21 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - Favourite items, search by mod and price tooltips on every item.
 - Locks against selling: one single item when it does not stack, otherwise every one of its kind.
 - Commands to set, reset or remove an item's value.
+- A Bestiary page listing the creatures you have met, with heads, search and filters.
+- A page per creature with its picture, health, attack, kills and drops seen.
+- Resource packs can describe creatures and restyle the Bestiary.
+- Sigils of unlocked creatures can be bought, priced from what the creature drops.
+- The warden and the elder guardian drop trophies worth 8 and 3 gold.
+- Arrow keys, right-click and a draggable scrollbar move around the Bestiary.
+- Kill milestones make a creature's sigils cheaper, and packs set them.
+- Milestones can pay coins, run commands and show a new seal.
+- Drops show their chance and value, and packs set what unseen ones reveal.
+- A notice says when a sigil unlocks.
+- Buying a sigil sounds and says how many, or why not.
+- Creatures can be pinned to the top of the Bestiary.
+- Commands to create, explain and check creature settings.
+- Kills of every creature are counted per player, summoned ones apart.
+- `bestiary.json` and one file per creature configure sigils and their drops.
 - `sells_as` in `values.json` makes an item trade as another one.
 - Potions, tipped arrows and enchanted books sell as glass bottle, arrow and book.
 - Modded containers with things inside cannot be sold; uncheckable ones warn first.
@@ -25,6 +40,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 
 ### Removed
 
+- `summon.json`; creature settings replace it.
 - The ProjectE dependency, its Transmutation screen in the Codex and EMC.
 
 ### Changed
@@ -32,6 +48,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - Shops, generators, vouchers, compasses, scrolls and milestones use coins and our learned items.
 - The server refuses a shop or Estate purchase unless the Codex is open.
 - `emc_voucher_*` items are now `coin_voucher_*`, with the `coins` component.
+- Summoned creatures drop what they picked up or were given, but not ordinary spawn gear.
 - Config fields: `baseEmcPerMinute` is `baseCoinsPerMinute`, a milestone's `emc` is `coins`, and the locator's `emcCost` is `cost`.
 - The `emc` statistic is now `coins`.
 - Config changes are picked up within a second.

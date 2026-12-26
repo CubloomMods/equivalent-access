@@ -16,6 +16,7 @@ com/equivalentaccess/
 | Feature | Owns |
 | --- | --- |
 | `account` | Each player's balance, learned items, favourites and locked item kinds |
+| `bestiary` | Creature settings, kill counts and the Bestiary tab |
 | `chat` | The client-side chat filter |
 | `codex` | The Codex menu, the ways into it, window, collection page, key and the lock on a single item |
 | `condition` | Requirements on statistics and saved player data |
@@ -51,6 +52,22 @@ item or message  ->  use case  ->  domain interfaces  <-  game adapters and repo
 - A feature's `*Slice` creates its repositories and use cases and passes them on.
 - To add a feature, add a folder with a `FeatureSlice` and list it in `EquivalentAccess`.
 
+## Mixins
+
+Both are in `summon` and listed in `equivalent_access.mixins.json`. `LivingEntityMixin` tells what a creature carried from what its death makes.
+
+| Hook on `LivingEntity` | Notes |
+| --- | --- |
+| around `dropAllDeathLoot` | the gear and inventory held as the creature dies |
+| around its call of `dropEquipment` | the saddles, chests and inventories dropped there |
+
+`MobDropChanceAccessor` reads a mob's gear drop chance, to tell given gear from gear it appeared with.
+
+- No NeoForge event can do this: one fires before the drops and one after, and saddles and chests are made in between.
+- They only read, and act only on summoned creatures and on kills a player is credited for.
+- A NeoForge update that changes a hooked method stops the game at startup, so check both when updating `neo_version`.
+- Another mod that stores carried items its own way and drops them elsewhere is not covered: they count as loot.
+
 ## Across features
 
 | From | To | Through |
@@ -64,6 +81,9 @@ item or message  ->  use case  ->  domain interfaces  <-  game adapters and repo
 | `income`, `locator`, `shop`, `voucher`, `knowledge` | `account` | `Accounts` |
 | `trade` | `value`, `account` | `PriceList` and `Account` |
 | `knowledge` | `value` | `PriceList` |
+| `bestiary` | `summon` | `SummonRules`: which sigils work and what they drop, `SummonMark` and `CarriedItems` |
+| `bestiary` | `value`, `account` | `PriceList` and `Accounts`, for sigils and milestone coins |
+| `bestiary` | `codex` | `CatalogView` and `Scrollbar` for its list, and `ClientFeedback` for sounds |
 
 ## Config files
 
@@ -82,6 +102,9 @@ The key sends `OpenCodexPayload`, or a player right-clicks the table or the tabl
 - A lock on an item that does not stack is a data component on that item; the client sends only the slot. A lock on a stacking item is its id in the player's account.
 
 The other tabs are panels that features add through `HubTabs`. They hide the menu's slots.
+
+The Bestiary tab gets its whole journal when it is shown and only changed lines after that.
+Drops are learned in the background, so a line can arrive before its price.
 
 The client gets the item values when it joins and when they change, to show prices on any item with the same `Appraiser` as a sale. It never decides one.
 

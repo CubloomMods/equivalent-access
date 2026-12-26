@@ -1,5 +1,7 @@
 # Equivalent Access: agent instructions
 
+@ai/standards/generic/answers.md
+
 Read the rules before changing files. Existing code is not a reason to break a rule.
 
 ## Shared rules

@@ -333,6 +333,7 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
             }
             return box.keyPressed(key, scan, mods) || box.canConsumeInput();
         }
+        if (panel(currentTab).keyPressed(key)) return true;
         if (CodexKey.KEY.matches(key, scan)) {
             onClose();
             return true;

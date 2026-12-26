@@ -9,7 +9,7 @@ Every task of Equivalent Access, its status and its pull requests. An ID is neve
 | [0003](tasks/0003.md) | Value every survival-obtainable vanilla item | Done | #14 |
 | [0004](tasks/0004.md) | Open the Codex by table, tablet or key | Done | #15 |
 | [0005](tasks/0005.md) | Run without ProjectE | Dropped | |
-| [0006](tasks/0006.md) | Unlock the Bestiary and buy sigils | Planned | |
+| [0006](tasks/0006.md) | Unlock the Bestiary and buy sigils | Done | #16 |
 | [0007](tasks/0007.md) | Redesign the Estate page | Planned | |
 | [0008](tasks/0008.md) | Follow a compass to a structure or biome | Planned | |
 | [0009](tasks/0009.md) | Buy upgrades from skill trees | Planned | |

@@ -84,6 +84,7 @@ public final class SummonSigilItem extends Item {
             case NOT_FOUND ->
                     Component.translatable(
                             "message.equivalent_access.summon_unknown", target.toString());
+            case NO_ROOM -> Component.translatable("message.equivalent_access.summon_no_room");
             case PEACEFUL -> Component.translatable("message.equivalent_access.summon_peaceful");
             default -> Component.translatable("message.equivalent_access.summon_failed");
         };

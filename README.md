@@ -7,13 +7,14 @@ It depends only on **NeoForge**. Everything is configured with plain JSON, hot-r
 ## What it adds
 - **The Codex** (a table, a tablet or one key, default apostrophe): a fantasy library window with tabs.
   - **Collection**: sell an item to learn it, then buy it back whenever you like. Favourites, locks against selling and prices on every item.
+  - **Bestiary**: a journal of every creature you have defeated, modded ones included. Ten kills unlock a sigil to farm it with, and further kills earn ranks that make it cheaper.
   - **Estate**: virtual generators bought with coins. They exist only in your account and pay out every few ticks. The next one of a kind costs `baseCost * growth^owned`.
   - **Shop tabs**: every file in `config/equivalent_access/shops/` becomes a tab that sells item stacks (including data components), with unlock conditions, requirements read from the player's data, purchase limits, and entries that run commands (e.g. teach a skill) instead of giving an item.
 - **Values**: `values.json` sets what each item is worth, and `economy.json` what buying costs and selling pays.
 - **Items for rewards**: Coin Vouchers (five tiers, any amount), Generator Deeds, Knowledge Scrolls, one-time Summoning Sigils, Surveyor's Compasses (find the nearest structure).
 - **Milestones**: when a player's coins, income, generators or lifetime earnings reach a threshold, grant a knowledge set, run commands, show a message. Great for completing quests automatically.
 - **Chat filter**: `chat_filters.json` hides chat lines other mods print that a pack does not want to see.
-- **Commands**: `/equivalentaccess value set|reset|remove <item>`, `/equivalentaccess learn <set> [players]`, `/equivalentaccess shop check <shop>`.
+- **Commands**: `/equivalentaccess value set|reset|remove <item>`, `/equivalentaccess learn <set> [players]`, `/equivalentaccess shop check <shop>`, `/equivalentaccess bestiary edit|info|check`.
 
 ## For pack makers
 See [docs/PACK_MAKERS.md](docs/PACK_MAKERS.md): every config file, every item, and a worked shop example.

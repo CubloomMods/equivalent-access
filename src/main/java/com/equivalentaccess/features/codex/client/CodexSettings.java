@@ -8,6 +8,7 @@ final class CodexSettings {
     private final ModConfigSpec.BooleanValue sounds;
     private final ModConfigSpec.IntValue volume;
     private final ModConfigSpec.BooleanValue priceTooltips;
+    private final ModConfigSpec.BooleanValue notices;
     private final ModConfigSpec spec;
 
     CodexSettings() {
@@ -19,6 +20,9 @@ final class CodexSettings {
         priceTooltips =
                 builder.comment("Show prices on items outside the Codex")
                         .define("priceTooltips", true);
+        notices =
+                builder.comment("Show a notice when a sigil unlocks or a milestone is reached")
+                        .define("notices", true);
         spec = builder.build();
     }
 
@@ -35,6 +39,11 @@ final class CodexSettings {
     /** The volume in percent, 0 to 100. */
     int soundVolume() {
         return volume.get();
+    }
+
+    /** True when the Bestiary may show its notices. */
+    boolean notices() {
+        return notices.get();
     }
 
     /** True when items show prices outside the Codex. */
