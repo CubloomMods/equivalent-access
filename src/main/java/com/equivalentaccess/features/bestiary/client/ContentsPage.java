@@ -1,0 +1,198 @@
+package com.equivalentaccess.features.bestiary.client;
+
+import com.equivalentaccess.core.constants.BestiaryConstants;
+import com.equivalentaccess.core.constants.Enums;
+import com.equivalentaccess.features.bestiary.domain.JournalRow;
+import com.equivalentaccess.features.bestiary.domain.JournalView;
+import com.equivalentaccess.features.codex.domain.Scrollbar;
+import com.equivalentaccess.shared.codex.CodexHost;
+import com.equivalentaccess.shared.codex.SearchBox;
+import com.equivalentaccess.shared.platform.CoinLabels;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
+
+/**
+ * The first page of the journal: search, filters and one line for each creature. Creatures the
+ * player has not met show as dashes at the end and cannot be searched for.
+ */
+final class ContentsPage {
+    private static final String KEY = "screen.equivalent_access.bestiary.";
+    private static final int LEFT = 14;
+    private static final int RIGHT = 166;
+    private static final int SEARCH_TOP = 28;
+    private static final int FILTER_TOP = 46;
+    private static final int ROW_TOP = 62;
+    private static final int ROW_HEIGHT = 13;
+
+    private final JournalBook book;
+    private String query = "";
+    private Enums.JournalFilter filter = Enums.JournalFilter.ALL;
+    private int firstRow;
+    private Optional<SearchBox> search = Optional.empty();
+
+    ContentsPage(JournalBook book) {
+        this.book = book;
+    }
+
+    void init(CodexHost host) {
+        SearchBox box =
+                host.add(
+                        new SearchBox(
+                                host.font(),
+                                host.left() + LEFT + 4,
+                                host.top() + SEARCH_TOP + 3,
+                                RIGHT - LEFT - 8,
+                                10,
+                                Component.translatable(KEY + "search"),
+                                host.theme().ink(),
+                                host.theme().inkMuted()));
+        box.setValue(query);
+        box.setResponder(text -> {
+            query = text;
+            firstRow = 0;
+        });
+        search = Optional.of(box);
+    }
+
+    /** The known creatures the search and filter leave. */
+    List<JournalRow> rows() {
+        return JournalView.rows(book.known(), row -> CreatureNames.of(row.id()), query, filter);
+    }
+
+    /** The dashes below them: only on the unfiltered, unsearched page. */
+    private int dashes() {
+        return filter == Enums.JournalFilter.ALL && query.isBlank() ? book.unknown() : 0;
+    }
+
+    private int lastRow(int lines) {
+        return Math.max(0, lines - BestiaryConstants.ROWS);
+    }
+
+    void render(CodexHost host, GuiGraphics g, int mx, int my, float pt) {
+        int ox = host.left();
+        int oy = host.top();
+        var theme = host.theme();
+        JournalText.centred(host, g, Component.translatable(KEY + "title"), 13, theme.ink());
+        g.fill(ox + LEFT, oy + 23, ox + RIGHT, oy + 24, theme.inkMuted());
+        g.renderOutline(ox + LEFT, oy + SEARCH_TOP, RIGHT - LEFT, 14, theme.inkMuted());
+        search.ifPresent(box -> box.render(g, mx, my, pt)); // the page was drawn over it
+        List<JournalRow> rows = rows();
+        int x = ox + LEFT;
+        for (Enums.JournalFilter each : Enums.JournalFilter.values()) {
+            Component label = filterLabel(each);
+            int width = host.font().width(label) + 10;
+            if (each == filter) {
+                g.fill(x, oy + FILTER_TOP, x + width, oy + FILTER_TOP + 13, theme.wax());
+            } else {
+                g.renderOutline(x, oy + FILTER_TOP, width, 13, theme.inkMuted());
+            }
+            int color = each == filter ? theme.paperRow() : theme.ink();
+            g.drawString(host.font(), label, x + 5, oy + FILTER_TOP + 3, color, false);
+            x += width + 3;
+        }
+        JournalText.right(
+                host,
+                g,
+                Integer.toString(rows.size() + dashes()),
+                FILTER_TOP + 3,
+                theme.inkMuted());
+        int lines = rows.size() + dashes();
+        firstRow = Math.min(firstRow, lastRow(lines));
+        for (int i = 0; i < BestiaryConstants.ROWS && firstRow + i < lines; i++) {
+            int index = firstRow + i;
+            int y = oy + ROW_TOP + i * ROW_HEIGHT;
+            if (index < rows.size()) {
+                drawRow(host, g, rows.get(index), y, index == rowAt(host, mx, my));
+            } else {
+                g.drawString(
+                        host.font(), "- - - - -", ox + LEFT + 4, y + 2, theme.inkMuted(), false);
+            }
+        }
+        if (lines > BestiaryConstants.ROWS) scrollbar(host, g, lines);
+        g.fill(ox + LEFT, oy + 193, ox + RIGHT, oy + 194, theme.inkMuted());
+        Component found =
+                Component.translatable(
+                        KEY + "found", book.known().size(), book.known().size() + book.unknown());
+        g.drawString(host.font(), found, ox + LEFT + 2, oy + 197, theme.inkMuted(), false);
+        Component balance = CoinLabels.component(host.balance());
+        g.drawString(
+                host.font(),
+                balance,
+                ox + RIGHT - host.font().width(balance),
+                oy + 197,
+                theme.ink(),
+                false);
+    }
+
+    private void drawRow(CodexHost host, GuiGraphics g, JournalRow row, int y, boolean hovered) {
+        int ox = host.left();
+        var theme = host.theme();
+        if (hovered) g.fill(ox + LEFT, y, ox + RIGHT - 1, y + ROW_HEIGHT, theme.paperRow());
+        String value =
+                row.sealed() || !row.sigil()
+                        ? "x" + row.progress().defeated()
+                        : row.progress().defeated() + "/" + row.needed();
+        int valueX = ox + RIGHT - 14 - host.font().width(value);
+        String name =
+                host.font().plainSubstrByWidth(CreatureNames.of(row.id()), valueX - ox - LEFT - 12);
+        g.drawString(host.font(), name, ox + LEFT + 4, y + 2, theme.ink(), false);
+        for (int dot = ox + LEFT + 8 + host.font().width(name); dot < valueX - 4; dot += 4) {
+            g.fill(dot, y + 8, dot + 1, y + 9, theme.inkMuted());
+        }
+        g.drawString(
+                host.font(),
+                value,
+                valueX,
+                y + 2,
+                row.sealed() ? theme.ink() : theme.inkMuted(),
+                false);
+        Seals.draw(g, row, ox + RIGHT - 11, y + 1, 9);
+    }
+
+    private void scrollbar(CodexHost host, GuiGraphics g, int lines) {
+        int track = BestiaryConstants.ROWS * ROW_HEIGHT;
+        int thumb = Scrollbar.thumbHeight(track, lines, BestiaryConstants.ROWS, 8);
+        int top = Scrollbar.thumbTop(track, thumb, firstRow, lastRow(lines));
+        int x = host.left() + RIGHT + 1;
+        int y = host.top() + ROW_TOP;
+        g.fill(x, y, x + 3, y + track, host.theme().paperRow());
+        g.fill(x, y + top, x + 3, y + top + thumb, host.theme().inkMuted());
+    }
+
+    private static Component filterLabel(Enums.JournalFilter filter) {
+        return Component.translatable(KEY + "filter." + filter.name().toLowerCase(Locale.ROOT));
+    }
+
+    /** The index of the known row under the point, or -1. */
+    private int rowAt(CodexHost host, double mx, double my) {
+        double x = mx - host.left();
+        double y = my - host.top() - ROW_TOP;
+        if (x < LEFT || x >= RIGHT || y < 0 || y >= BestiaryConstants.ROWS * ROW_HEIGHT) return -1;
+        int index = firstRow + (int) y / ROW_HEIGHT;
+        return index < rows().size() ? index : -1;
+    }
+
+    /** Picks a filter; returns whether the click was on one. */
+    boolean clickFilter(CodexHost host, double mx, double my) {
+        double y = my - host.top() - FILTER_TOP;
+        if (y < 0 || y >= 13) return false;
+        int x = host.left() + LEFT;
+        for (Enums.JournalFilter each : Enums.JournalFilter.values()) {
+            int width = host.font().width(filterLabel(each)) + 10;
+            if (mx >= x && mx < x + width) {
+                filter = each;
+                firstRow = 0;
+                return true;
+            }
+            x += width + 3;
+        }
+        return false;
+    }
+
+    void scroll(int rows) {
+        firstRow = Math.max(0, Math.min(firstRow + rows, lastRow(rows().size() + dashes())));
+    }
+}

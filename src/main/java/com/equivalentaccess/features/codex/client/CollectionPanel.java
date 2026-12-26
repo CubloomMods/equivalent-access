@@ -12,6 +12,7 @@ import com.equivalentaccess.shared.codex.CodexHost;
 import com.equivalentaccess.shared.codex.CodexPanel;
 import com.equivalentaccess.shared.codex.CodexTheme;
 import com.equivalentaccess.shared.codex.Icons;
+import com.equivalentaccess.shared.codex.SearchBox;
 import com.equivalentaccess.shared.platform.CoinLabels;
 import com.equivalentaccess.shared.platform.ModIds;
 import java.util.ArrayList;

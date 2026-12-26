@@ -16,7 +16,7 @@ com/equivalentaccess/
 | Feature | Owns |
 | --- | --- |
 | `account` | Each player's balance, learned items, favourites and locked item kinds |
-| `bestiary` | Creature settings: the shared rules, mod rules and creature files |
+| `bestiary` | Creature settings, kill counts and the Bestiary tab |
 | `chat` | The client-side chat filter |
 | `codex` | The Codex menu, the ways into it, window, collection page, key and the lock on a single item |
 | `condition` | Requirements on statistics and saved player data |
@@ -65,7 +65,8 @@ item or message  ->  use case  ->  domain interfaces  <-  game adapters and repo
 | `income`, `locator`, `shop`, `voucher`, `knowledge` | `account` | `Accounts` |
 | `trade` | `value`, `account` | `PriceList` and `Account` |
 | `knowledge` | `value` | `PriceList` |
-| `bestiary` | `summon` | `SummonRules`: which sigils work and what they drop |
+| `bestiary` | `summon` | `SummonRules`: which sigils work and what they drop, and `SummonMark` |
+| `bestiary` | `codex` | `CatalogView` and `Scrollbar` for its list |
 
 ## Config files
 

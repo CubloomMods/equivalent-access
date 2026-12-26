@@ -1,4 +1,4 @@
-package com.equivalentaccess.features.codex.client;
+package com.equivalentaccess.shared.codex;
 
 import net.minecraft.Util;
 import net.minecraft.client.gui.Font;
@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component;
  * smears dark letters, so this one draws the words and the cursor itself and leaves the editing to
  * vanilla.
  */
-final class SearchBox extends EditBox {
+public final class SearchBox extends EditBox {
     private static final long BLINK_MILLIS = 500;
 
     private final Font font;
@@ -19,7 +19,8 @@ final class SearchBox extends EditBox {
     private final int color;
     private final int emptyColor;
 
-    SearchBox(
+    /** A box for the words, saying {@code empty} while it holds none. */
+    public SearchBox(
             Font font,
             int x,
             int y,

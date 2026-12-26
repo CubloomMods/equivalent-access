@@ -1,0 +1,67 @@
+package com.equivalentaccess.features.bestiary.usecases;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import com.equivalentaccess.features.bestiary.data.OverrideModel;
+import com.equivalentaccess.features.bestiary.domain.BestiaryRules;
+import com.equivalentaccess.features.bestiary.domain.CreatureOverride;
+import com.equivalentaccess.features.bestiary.domain.Journal;
+import com.equivalentaccess.features.bestiary.domain.JournalRow;
+import com.equivalentaccess.features.bestiary.domain.KillBook;
+import com.equivalentaccess.features.bestiary.domain.Progress;
+import com.google.gson.JsonParser;
+import java.util.List;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
+/** Tests of {@link ReadJournalUseCase}. */
+class ReadJournalUseCaseTest {
+    private final KillBook kills =
+            new KillBook() {
+                /** One met creature, and one met but hidden. */
+                @Override
+                public Progress of(String entityId) {
+                    return entityId.equals("m:new") ? new Progress(0, 0) : new Progress(2, 1);
+                }
+
+                /** Reading counts nothing. */
+                @Override
+                public void record(String entityId, boolean summoned) {
+                    throw new AssertionError("reading must not count");
+                }
+            };
+
+    /** Cases for {@code execute()}. */
+    @Nested
+    @DisplayName("Method execute() behaves correctly")
+    class Execute {
+        /** Nothing is told about the unmet, and the hidden do not count at all. */
+        @Test
+        void executeListsMetCreaturesAndOnlyCountsTheRest() {
+            CreatureOverride hidden =
+                    OverrideModel.fromJson(
+                                    JsonParser.parseString("{\"shown\": false}").getAsJsonObject())
+                            .override();
+
+            Journal journal =
+                    new ReadJournalUseCase()
+                            .execute(
+                                    new ReadJournalParams(
+                                            List.of("m:met", "m:new", "m:hidden"),
+                                            id ->
+                                                    BestiaryRules.DEFAULT.resolve(
+                                                            id,
+                                                            false,
+                                                            id.equals("m:hidden")
+                                                                    ? hidden
+                                                                    : CreatureOverride.NOTHING),
+                                            kills));
+
+            assertEquals(
+                    List.of(new JournalRow("m:met", new Progress(2, 1), 10, true)),
+                    journal.known());
+            assertEquals(1, journal.unknown());
+        }
+    }
+}

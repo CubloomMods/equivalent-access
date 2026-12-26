@@ -63,5 +63,20 @@ public final class BestiaryConstants {
             }
             """;
 
+    /** The tab id of the Bestiary. */
+    public static final String TAB = "bestiary";
+
+    /** Where the tab stands: after the collection. */
+    public static final int TAB_ORDER = 5;
+
+    /** The file the mod writes every creature's current settings to. */
+    public static final String REFERENCE_FILE = "reference.json";
+
+    /** Lines of the contents page shown at once. */
+    public static final int ROWS = 10;
+
+    /** Client ticks between two requests for the page's state. */
+    public static final int REFRESH_TICKS = 20;
+
     private BestiaryConstants() {}
 }

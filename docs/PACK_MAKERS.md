@@ -109,6 +109,8 @@ A creature's file wins over `mods` in `bestiary.json`, and that wins over the re
 | `trophy` | Item only it drops, or `"none"` |
 | `portraitScale` | How large the page draws it |
 
+The mod writes every creature's current settings to `bestiary/reference.json` when the server starts.
+
 ```json
 { "price": 500, "keep": { "minecraft:blaze_rod": 0.5 } }
 ```

@@ -98,6 +98,16 @@ public final class Enums {
         NONE
     }
 
+    /** Which creatures the Bestiary's contents page lists. */
+    public enum JournalFilter {
+        /** Every one the player knows, and a dash for each other. */
+        ALL,
+        /** Those whose sigil is unlocked. */
+        SEALED,
+        /** Those on the way to unlocking, the nearest first. */
+        CLOSE
+    }
+
     /** A way into the Codex, each of which a pack can turn off. */
     public enum CodexWay {
         /** The placed table. */

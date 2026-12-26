@@ -1,0 +1,66 @@
+package com.equivalentaccess.features.bestiary.domain;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import com.equivalentaccess.core.constants.Enums;
+import java.util.List;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
+/** Tests of {@link JournalView}. */
+class JournalViewTest {
+    private static final List<JournalRow> KNOWN =
+            List.of(
+                    new JournalRow("minecraft:zombie", new Progress(14, 0), 10, true),
+                    new JournalRow("minecraft:pig", new Progress(7, 0), 10, true),
+                    new JournalRow("other:spider", new Progress(4, 0), 10, true),
+                    new JournalRow("minecraft:ender_dragon", new Progress(1, 0), 10, false),
+                    new JournalRow("minecraft:cow", new Progress(0, 2), 10, true));
+
+    private static List<String> ids(String query, Enums.JournalFilter filter) {
+        return JournalView.rows(
+                        KNOWN, row -> row.id().substring(row.id().indexOf(':') + 1), query, filter)
+                .stream()
+                .map(JournalRow::id)
+                .toList();
+    }
+
+    /** Cases for {@code rows()}. */
+    @Nested
+    @DisplayName("Method rows() behaves correctly")
+    class Rows {
+        /** The whole page reads by name. */
+        @Test
+        void rowsListsEveryKnownCreatureByName() {
+            assertEquals(
+                    List.of(
+                            "minecraft:cow",
+                            "minecraft:ender_dragon",
+                            "minecraft:pig",
+                            "other:spider",
+                            "minecraft:zombie"),
+                    ids("", Enums.JournalFilter.ALL));
+        }
+
+        /** Only unlocked sigils are sealed. */
+        @Test
+        void rowsKeepsOnlyUnlockedSigilsUnderSealed() {
+            assertEquals(List.of("minecraft:zombie"), ids("", Enums.JournalFilter.SEALED));
+        }
+
+        /** The nearest to unlocking leads; no sigil and no progress stay out. */
+        @Test
+        void rowsOrdersTheCloseOnesByHowCloseTheyAre() {
+            assertEquals(
+                    List.of("minecraft:pig", "other:spider"), ids("", Enums.JournalFilter.CLOSE));
+        }
+
+        /** Search works by name and by mod. */
+        @Test
+        void rowsSearchesByNameAndByMod() {
+            assertEquals(List.of("other:spider"), ids("SPI", Enums.JournalFilter.ALL));
+            assertEquals(List.of("other:spider"), ids("@oth", Enums.JournalFilter.ALL));
+        }
+    }
+}
