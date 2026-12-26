@@ -61,6 +61,7 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 - The Estate tab shows how many holdings are full, and a notice says when one fills.
 - The first of a holding is bought by clicking it on the index, and only owned holdings have a page.
 - It fills while the server runs, also while its owner is offline, and stops at its cap.
+- A new rate or cap also applies to the time since the holding was last collected or bought.
 - Buying is never refused by the cap: more holdings raise it.
 - `baseIncome` is copper a minute for everyone, paid straight to the balance.
 - A scene `mod:name` is four 152x52 sprites, `assets/mod/textures/gui/sprites/estate/name_1.png` to `name_4.png`.
