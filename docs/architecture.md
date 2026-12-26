@@ -38,18 +38,29 @@ com/equivalentaccess/
 
 ## Inside a feature
 
-A small feature is flat. A larger one has these folders:
+Every feature and part has the same layers. A part's slice sits at its root.
 
 | Folder | Holds |
 | --- | --- |
-| `domain/` | Entities, rules, and interfaces to repositories and the game, without Minecraft |
-| `usecases/` | One class per multi-step operation, with its params |
-| `data/` | JSON models and repositories for config files |
-| `integration/` | Items, registrations, messages and adapters that talk to the game |
-| `client/` | Screens and client-only routing |
+| `domain/` | Entities, logic, use cases and interfaces, without Minecraft |
+| `data/` | JSON models, repositories and data sources |
+| `game/` | Items, messages, event handlers and adapters that talk to the game |
+| `client/` | Screens, widgets and drawing |
+
+Inside a layer, a folder is the plural of the type its files end with, such as `domain/calculators/` (JAVA-007).
 
 ```text
-item or message  ->  use case  ->  domain interfaces  <-  game adapters and repositories
+estate/
+  domain/entities/HoldingEntity.java
+  domain/usecases/BuyHoldingUseCase.java
+  data/repositories/JsonEstateRepository.java
+  game/repositories/PlayerEstateRepository.java
+  client/screens/EstateScreen.java
+  IncomeSlice.java
+```
+
+```text
+item or message  ->  use case  ->  domain interfaces  <-  game and data implementations
 ```
 
 ## Composition
@@ -80,36 +91,36 @@ They are in `bestiary/sigil` and listed in `equivalent_access.mixins.json`. `Liv
 
 | From | To | Through |
 | --- | --- | --- |
-| `estate` | `economy` | `StatSource`: income, holdings and earned; `Accounts` |
-| `codex` | `economy` | `PriceList`, `Accounts`, and requirements for shops |
-| `milestones` | `economy` | `PlayerStats`, `PlayerFacts` and `KnowledgeTeacher` |
-| `surveyor` | `economy` | `Accounts` |
-| `bestiary` | `economy` | `PriceList` and `Accounts`, for sigils and milestone coins |
-| `estate`, `bestiary` | `codex` | `HubTabs` and `CodexHost`, for their tabs |
-| `bestiary` | `codex` | `CatalogView` and `Scrollbar` for its list, and `ClientFeedback` for sounds |
+| `estate` | `economy` | `StatGateway`: income, holdings and earned; `AccountsService` |
+| `codex` | `economy` | `PriceListService`, `AccountsService`, and requirements for shops |
+| `milestones` | `economy` | `PlayerStatsService`, `PlayerFactGateway` and `KnowledgeTeacherService` |
+| `surveyor` | `economy` | `AccountsService` |
+| `bestiary` | `economy` | `PriceListService` and `AccountsService`, for sigils and milestone coins |
+| `estate`, `bestiary` | `codex` | `HubTabsRegistry` and `CodexHostScreen`, for their tabs |
+| `bestiary` | `codex` | `CatalogViewCalculator` and `ScrollbarCalculator` for its list, and `ClientFeedbackService` for sounds |
 
 ## Config files
 
-A `ReloadingConfig` looks at its source at most once a second. A file that cannot be read is logged and the last good value stays.
+A `ReloadingConfigCache` looks at its source at most once a second. A file that cannot be read is logged and the last good value stays.
 
 ## The Codex window
 
 The key sends `OpenCodexPayload`, or a player right-clicks the table or the tablet, and the server opens `CodexMenu`: the player's inventory and a sell slot.
 
 - The server opens it only by a way that `access.json` leaves on, and closes it when that way no longer holds.
-- A tab's purchase is refused unless `CodexSession` says the sender has the Codex open.
+- A tab's purchase is refused unless `CodexSessionState` says the sender has the Codex open.
 
 - The sell slot never holds an item. A click on it, or a shift-click in the inventory, offers the stack where it is.
 - The client sends what it wants to buy, never a price. The server sends the catalog of learned items with their prices.
 - A sale that loses something is answered with a numbered question, and the answer must carry the same number.
 - A lock on an item that does not stack is a data component on that item; the client sends only the slot. A lock on a stacking item is its id in the player's account.
 
-The other tabs are panels that features add through `HubTabs`. They hide the menu's slots.
+The other tabs are panels that features add through `HubTabsRegistry`. They hide the menu's slots.
 
 The Bestiary tab gets its whole journal when it is shown and only changed lines after that.
 Drops are learned in the background, so a line can arrive before its price.
 
-The client gets the item values when it joins and when they change, to show prices on any item with the same `Appraiser` as a sale. It never decides one.
+The client gets the item values when it joins and when they change, to show prices on any item with the same `AppraiserCalculator` as a sale. It never decides one.
 
 ## Notes worth knowing
 
