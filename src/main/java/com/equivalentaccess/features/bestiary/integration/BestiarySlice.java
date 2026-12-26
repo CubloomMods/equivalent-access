@@ -150,6 +150,18 @@ public final class BestiarySlice implements FeatureSlice {
                                     }
                                 }));
         registrar.playToServer(
+                OpenCreaturePayload.TYPE,
+                OpenCreaturePayload.CODEC,
+                (p, ctx) ->
+                        GameThread.run(
+                                ctx,
+                                () -> {
+                                    if (ctx.player() instanceof ServerPlayer player
+                                            && CodexSession.isOpenFor(player)) {
+                                        feed.opened(player, p.entityId());
+                                    }
+                                }));
+        registrar.playToServer(
                 ToggleCreatureFavouritePayload.TYPE,
                 ToggleCreatureFavouritePayload.CODEC,
                 (p, ctx) ->

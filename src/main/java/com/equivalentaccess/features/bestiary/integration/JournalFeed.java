@@ -5,13 +5,12 @@ import com.equivalentaccess.features.bestiary.domain.BestiaryRepository;
 import com.equivalentaccess.features.bestiary.domain.BestiaryRules;
 import com.equivalentaccess.features.bestiary.domain.Journal;
 import com.equivalentaccess.features.bestiary.domain.SigilOffer;
+import com.equivalentaccess.features.bestiary.domain.SurveyQueue;
 import com.equivalentaccess.features.bestiary.usecases.ReadJournalParams;
 import com.equivalentaccess.features.bestiary.usecases.ReadJournalUseCase;
 import com.equivalentaccess.features.value.domain.PriceList;
 import com.equivalentaccess.shared.codex.CodexSession;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Set;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -28,7 +27,7 @@ final class JournalFeed {
     private final ReferenceWriter reference;
     private final ReadJournalUseCase read = new ReadJournalUseCase();
     // creatures a player is waiting to see the price of; at most one entry a creature
-    private final Set<String> wanted = new LinkedHashSet<>();
+    private final SurveyQueue wanted = new SurveyQueue();
     private Object rulesSent = BestiaryRules.DEFAULT;
     private Object valuesSent = new Object();
     private Object percentagesSent = new Object();
@@ -72,20 +71,19 @@ final class JournalFeed {
 
     private SigilOffer offer(String entityId) {
         if (offers.learned(entityId)) return offers.offer(entityId);
-        wanted.add(entityId);
+        wanted.want(entityId);
         return offers.pending(entityId);
     }
 
     /** Learns one creature a tick, those a player waits for first, and watches for changes. */
     void tick(MinecraftServer server) {
-        if (wanted.isEmpty()) {
-            reference.tick();
-        } else {
-            String id = wanted.iterator().next();
-            wanted.remove(id);
-            offers.offer(id);
-            server.getPlayerList().getPlayers().forEach(player -> line(player, id));
-        }
+        wanted.next()
+                .ifPresentOrElse(
+                        id -> {
+                            offers.offer(id);
+                            server.getPlayerList().getPlayers().forEach(player -> line(player, id));
+                        },
+                        reference::tick);
         if (server.getTickCount() % BestiaryConstants.CHANGE_CHECK_TICKS == 0) refresh(server);
     }
 
@@ -103,6 +101,15 @@ final class JournalFeed {
         server.getPlayerList().getPlayers().stream()
                 .filter(CodexSession::isOpenFor)
                 .forEach(this::whole);
+    }
+
+    /**
+     * Learns the creature a player is looking at before the others. Only one the player has met can
+     * jump the queue.
+     */
+    void opened(ServerPlayer player, String entityId) {
+        if (!CreatureCatalog.has(entityId) || offers.learned(entityId)) return;
+        if (new PlayerKillBook(player).of(entityId).revealed()) wanted.first(entityId);
     }
 
     /** Drops what was still to be learned. */

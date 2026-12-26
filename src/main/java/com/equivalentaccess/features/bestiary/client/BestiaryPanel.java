@@ -7,6 +7,7 @@ import com.equivalentaccess.features.bestiary.integration.BestiaryBuyPayload;
 import com.equivalentaccess.features.bestiary.integration.BestiaryRequestPayload;
 import com.equivalentaccess.features.bestiary.integration.BestiaryStatePayload;
 import com.equivalentaccess.features.bestiary.integration.FavouritePayload;
+import com.equivalentaccess.features.bestiary.integration.OpenCreaturePayload;
 import com.equivalentaccess.features.bestiary.integration.PurchasePayload;
 import com.equivalentaccess.features.bestiary.integration.RowPayload;
 import com.equivalentaccess.features.bestiary.integration.ToggleCreatureFavouritePayload;
@@ -190,6 +191,7 @@ final class BestiaryPanel implements CodexPanel {
     }
 
     private void openAt(Optional<String> entityId) {
+        entityId.ifPresent(id -> PacketDistributor.sendToServer(new OpenCreaturePayload(id)));
         page.drops().reset();
         answer.clear();
         open = entityId;
