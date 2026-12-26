@@ -3,6 +3,7 @@ package com.equivalentaccess.features.bestiary.integration;
 import com.equivalentaccess.core.constants.BestiaryConstants;
 import com.equivalentaccess.features.bestiary.domain.KillBook;
 import com.equivalentaccess.features.bestiary.domain.Progress;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -48,5 +49,17 @@ final class PlayerKillBook implements KillBook {
         Map<String, List<String>> seen = new HashMap<>(player.getData(BestiaryData.DROPS.get()));
         seen.put(entityId, all.stream().limit(BestiaryConstants.DROPS_REMEMBERED).toList());
         player.setData(BestiaryData.DROPS.get(), seen);
+    }
+
+    @Override
+    public boolean favourite(String entityId) {
+        return player.getData(BestiaryData.FAVOURITES.get()).contains(entityId);
+    }
+
+    @Override
+    public void toggleFavourite(String entityId) {
+        List<String> pinned = new ArrayList<>(player.getData(BestiaryData.FAVOURITES.get()));
+        if (!pinned.remove(entityId)) pinned.add(entityId);
+        player.setData(BestiaryData.FAVOURITES.get(), pinned);
     }
 }

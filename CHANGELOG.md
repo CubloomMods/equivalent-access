@@ -22,6 +22,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - Sigils of unlocked creatures can be bought, priced from what the creature drops.
 - The warden and the elder guardian drop trophies worth 8 and 3 gold.
 - Arrow keys, right-click and a draggable scrollbar move around the Bestiary.
+- Creatures can be pinned to the top of the Bestiary.
 - Commands to create, explain and check creature settings.
 - Kills of every creature are counted per player, summoned ones apart.
 - `bestiary.json` and one file per creature configure sigils and their drops.

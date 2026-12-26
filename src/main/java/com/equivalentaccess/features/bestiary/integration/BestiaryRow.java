@@ -29,6 +29,7 @@ final class BestiaryRow {
                     out.writeEnum(line.rarity());
                 });
         buffer.writeDouble(row.portraitScale());
+        buffer.writeBoolean(row.favourite());
     }
 
     private static JournalRow read(RegistryFriendlyByteBuf buffer) {
@@ -42,6 +43,7 @@ final class BestiaryRow {
                         new DropLine(
                                 Optional.of(in.readUtf()).filter(id -> !id.isEmpty()),
                                 in.readEnum(Enums.DropRarity.class))),
-                buffer.readDouble());
+                buffer.readDouble(),
+                buffer.readBoolean());
     }
 }

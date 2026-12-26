@@ -40,6 +40,8 @@ final class CreaturePage {
     private static final int SLOT = 20;
     private static final int PER_ROW = 4;
     private static final int BUTTON_LEFT = 122;
+    private static final int STAR = 9;
+    private static final int STAR_TOP = 30;
 
     private final Portrait portrait = new Portrait();
 
@@ -75,6 +77,12 @@ final class CreaturePage {
                 60,
                 98,
                 theme.ink());
+        g.blitSprite(
+                ModIds.id(row.favourite() ? "codex/star" : "codex/star_empty"),
+                ox + LEFT,
+                oy + STAR_TOP,
+                STAR,
+                STAR);
         line(host, g, "health", attribute(row.id(), Attributes.MAX_HEALTH), 36);
         line(host, g, "attack", attribute(row.id(), Attributes.ATTACK_DAMAGE), 47);
         g.drawString(
@@ -237,6 +245,11 @@ final class CreaturePage {
 
     private static int buttonTop(int count) {
         return count == 1 ? 171 : 188;
+    }
+
+    /** Whether the point is on the star that pins the creature. */
+    static boolean onStar(double x, double y) {
+        return x >= LEFT - 1 && x < LEFT + STAR + 1 && y >= STAR_TOP - 1 && y < STAR_TOP + STAR + 1;
     }
 
     /** How many sigils the button under the point buys, on a page that sells them. */

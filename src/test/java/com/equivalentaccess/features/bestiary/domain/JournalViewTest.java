@@ -56,6 +56,28 @@ class JournalViewTest {
                     List.of("minecraft:pig", "other:spider"), ids("", Enums.JournalFilter.CLOSE));
         }
 
+        /** Pinned creatures lead under every filter. */
+        @Test
+        void rowsPutsPinnedCreaturesFirst() {
+            List<JournalRow> known =
+                    List.of(
+                            new JournalRow("m:ant", new Progress(1, 0), 10, true),
+                            new JournalRow(
+                                    "m:zebra",
+                                    new Progress(1, 0),
+                                    10,
+                                    true,
+                                    0,
+                                    List.of(),
+                                    1,
+                                    true));
+            for (Enums.JournalFilter filter :
+                    List.of(Enums.JournalFilter.ALL, Enums.JournalFilter.CLOSE)) {
+                assertEquals(
+                        "m:zebra", JournalView.rows(known, JournalRow::id, "", filter).get(0).id());
+            }
+        }
+
         /** Search works by name and by mod. */
         @Test
         void rowsSearchesByNameAndByMod() {

@@ -11,8 +11,9 @@ public final class JournalView {
     private JournalView() {}
 
     /**
-     * The known creatures the filter and the query leave, by name; those close to unlocking are
-     * ordered by how close. The query works as on the collection page, {@code @} for a mod.
+     * The known creatures the filter and the query leave: pinned ones first, then by name, except
+     * that those close to unlocking are ordered by how close. The query works as on the collection
+     * page, {@code @} for a mod.
      */
     public static List<JournalRow> rows(
             List<JournalRow> known,
@@ -38,6 +39,7 @@ public final class JournalView {
                                 .reversed()
                                 .thenComparing(byName)
                         : byName;
-        return matching.stream().sorted(order).toList();
+        Comparator<JournalRow> pinned = Comparator.comparing(row -> !row.favourite());
+        return matching.stream().sorted(pinned.thenComparing(order)).toList();
     }
 }

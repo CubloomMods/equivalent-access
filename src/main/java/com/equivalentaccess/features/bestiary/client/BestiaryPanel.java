@@ -5,6 +5,7 @@ import com.equivalentaccess.features.bestiary.domain.JournalRow;
 import com.equivalentaccess.features.bestiary.integration.BestiaryBuyPayload;
 import com.equivalentaccess.features.bestiary.integration.BestiaryRequestPayload;
 import com.equivalentaccess.features.bestiary.integration.BestiaryStatePayload;
+import com.equivalentaccess.features.bestiary.integration.ToggleCreatureFavouritePayload;
 import com.equivalentaccess.shared.codex.CodexHost;
 import com.equivalentaccess.shared.codex.CodexPanel;
 import com.equivalentaccess.shared.platform.ModIds;
@@ -12,6 +13,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
@@ -82,12 +84,27 @@ final class BestiaryPanel implements CodexPanel {
         if (open.isPresent()) {
             double x = mx - current.left();
             double y = my - current.top();
+            if (CreaturePage.onStar(x, y)) {
+                pin(open.get());
+                return true;
+            }
             return purchase(x, y) || turn(current, x, y);
         }
         if (contents.grabScrollbar(current, mx, my)) return true;
         Optional<String> clicked = contents.clickRow(current, mx, my);
-        clicked.ifPresent(id -> openAt(Optional.of(id)));
+        // alt-click pins, as on the collection page
+        clicked.ifPresent(id -> {
+            if (Screen.hasAltDown()) {
+                pin(id);
+            } else {
+                openAt(Optional.of(id));
+            }
+        });
         return clicked.isPresent() || contents.clickFilter(current, mx, my);
+    }
+
+    private static void pin(String entityId) {
+        PacketDistributor.sendToServer(new ToggleCreatureFavouritePayload(entityId));
     }
 
     private boolean purchase(double x, double y) {
@@ -124,7 +141,7 @@ final class BestiaryPanel implements CodexPanel {
     /** The left and right arrows turn a creature's page. */
     @Override
     public boolean keyPressed(int key) {
-        if (open.isEmpty() || key != GLFW.GLFW_KEY_LEFT && key != GLFW.GLFW_KEY_RIGHT) {
+        if (open.isEmpty() || (key != GLFW.GLFW_KEY_LEFT && key != GLFW.GLFW_KEY_RIGHT)) {
             return false;
         }
         step(key == GLFW.GLFW_KEY_LEFT ? -1 : 1);

@@ -3,6 +3,7 @@ package com.equivalentaccess.features.bestiary.integration;
 import com.equivalentaccess.core.constants.ModConstants;
 import com.equivalentaccess.shared.platform.CountCodec;
 import com.mojang.serialization.Codec;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,6 +37,16 @@ final class BestiaryData {
                                                                     (Map<String, List<String>>)
                                                                             new HashMap<>(m),
                                                             m -> m))
+                                    .copyOnDeath()
+                                    .build());
+
+    /** The creatures the player pinned, by id. */
+    static final Supplier<AttachmentType<List<String>>> FAVOURITES =
+            ATTACHMENTS.register(
+                    "favourite_creatures",
+                    () ->
+                            AttachmentType.<List<String>>builder(() -> new ArrayList<String>())
+                                    .serialize(Codec.STRING.listOf())
                                     .copyOnDeath()
                                     .build());
 

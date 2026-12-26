@@ -2,7 +2,7 @@ package com.equivalentaccess.features.bestiary.domain;
 
 import java.util.List;
 
-/** What one player has killed, and what that dropped. */
+/** What one player has killed, what that dropped and which creatures they pinned. */
 public interface KillBook {
     /** The kills of one creature. */
     Progress of(String entityId);
@@ -15,4 +15,10 @@ public interface KillBook {
 
     /** Remembers items the creature dropped, up to a limit for each creature. */
     void found(String entityId, List<String> itemIds);
+
+    /** Whether the player pinned the creature. */
+    boolean favourite(String entityId);
+
+    /** Pins the creature, or takes the pin off. */
+    void toggleFavourite(String entityId);
 }

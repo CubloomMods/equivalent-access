@@ -8,6 +8,7 @@ import com.equivalentaccess.features.codex.domain.Scrollbar;
 import com.equivalentaccess.shared.codex.CodexHost;
 import com.equivalentaccess.shared.codex.SearchBox;
 import com.equivalentaccess.shared.platform.CoinLabels;
+import com.equivalentaccess.shared.platform.ModIds;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -143,10 +144,15 @@ final class ContentsPage {
                         : row.progress().defeated() + "/" + row.needed();
         int valueX = ox + RIGHT - 14 - host.font().width(value);
         String name =
-                host.font().plainSubstrByWidth(CreatureNames.of(row.id()), valueX - ox - LEFT - 23);
+                host.font().plainSubstrByWidth(CreatureNames.of(row.id()), valueX - ox - LEFT - 32);
         heads.draw(g, row.id(), ox + LEFT + 1, y + 1, HEAD);
         g.drawString(host.font(), name, ox + LEFT + NAME, y + 2, theme.ink(), false);
-        for (int dot = ox + LEFT + NAME + 4 + host.font().width(name); dot < valueX - 4; dot += 4) {
+        int after = ox + LEFT + NAME + host.font().width(name);
+        if (row.favourite()) {
+            g.blitSprite(ModIds.id("codex/star"), after + 2, y + 3, 7, 7);
+            after += 9;
+        }
+        for (int dot = after + 4; dot < valueX - 4; dot += 4) {
             g.fill(dot, y + 8, dot + 1, y + 9, theme.inkMuted());
         }
         g.drawString(

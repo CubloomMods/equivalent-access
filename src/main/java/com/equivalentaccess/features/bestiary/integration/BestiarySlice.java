@@ -145,6 +145,18 @@ public final class BestiarySlice implements FeatureSlice {
                                         buySigils(player, p.entityId(), p.count());
                                     }
                                 }));
+        registrar.playToServer(
+                ToggleCreatureFavouritePayload.TYPE,
+                ToggleCreatureFavouritePayload.CODEC,
+                (p, ctx) ->
+                        GameThread.run(
+                                ctx,
+                                () -> {
+                                    if (ctx.player() instanceof ServerPlayer player
+                                            && CodexSession.isOpenFor(player)) {
+                                        pin(player, p.entityId());
+                                    }
+                                }));
         registrar.playToClient(
                 BestiaryStatePayload.TYPE,
                 BestiaryStatePayload.CODEC,
@@ -189,6 +201,14 @@ public final class BestiarySlice implements FeatureSlice {
                 return new LootRule(settings.loot(), settings.keep());
             }
         };
+    }
+
+    /** Only a creature the player has met can be pinned, so the list cannot be flooded. */
+    private void pin(ServerPlayer player, String entityId) {
+        PlayerKillBook book = new PlayerKillBook(player);
+        if (!CreatureCatalog.has(entityId) || !book.of(entityId).revealed()) return;
+        book.toggleFavourite(entityId);
+        sendState(player);
     }
 
     private void buySigils(ServerPlayer player, String entityId, int count) {

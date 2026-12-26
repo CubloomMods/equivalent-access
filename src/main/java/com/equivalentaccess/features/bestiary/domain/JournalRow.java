@@ -10,6 +10,7 @@ import java.util.List;
  * @param price copper for one sigil, 0 when none is sold
  * @param drops the drop slots of its page
  * @param portraitScale how large to draw it, 1 being fitted to the frame
+ * @param favourite whether the player pinned it
  */
 public record JournalRow(
         String id,
@@ -18,7 +19,8 @@ public record JournalRow(
         boolean sigil,
         long price,
         List<DropLine> drops,
-        double portraitScale) {
+        double portraitScale,
+        boolean favourite) {
     /** Keeps its own copy of the drops. */
     public JournalRow {
         drops = List.copyOf(drops);
@@ -26,7 +28,7 @@ public record JournalRow(
 
     /** A row with no drops seen, drawn as fitted. */
     public JournalRow(String id, Progress progress, int needed, boolean sigil) {
-        this(id, progress, needed, sigil, 0, List.of(), 1);
+        this(id, progress, needed, sigil, 0, List.of(), 1, false);
     }
 
     /** Whether the sigil is unlocked. */

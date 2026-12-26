@@ -47,6 +47,18 @@ class ReadJournalUseCaseTest {
                 public void found(String entityId, List<String> itemIds) {
                     throw new AssertionError("reading must not remember");
                 }
+
+                /** The met creature is pinned. */
+                @Override
+                public boolean favourite(String entityId) {
+                    return entityId.equals("m:met");
+                }
+
+                /** Reading pins nothing. */
+                @Override
+                public void toggleFavourite(String entityId) {
+                    throw new AssertionError("reading must not pin");
+                }
             };
 
     /** Cases for {@code execute()}. */
@@ -87,7 +99,8 @@ class ReadJournalUseCaseTest {
                                     List.of(
                                             new DropLine(
                                                     Optional.of("m:fur"), Enums.DropRarity.COMMON)),
-                                    1)),
+                                    1,
+                                    true)),
                     journal.known());
             assertEquals(1, journal.unknown());
         }
