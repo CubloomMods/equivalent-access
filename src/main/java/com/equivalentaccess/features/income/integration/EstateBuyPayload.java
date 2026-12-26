@@ -8,7 +8,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 
-/** Client to server: "buy one of this holding". */
+/** Client to server: "buy this many of this holding". */
 public record EstateBuyPayload(String holdingId, Enums.BuyAmount amount)
         implements CustomPacketPayload {
     /** The message's registry name. */

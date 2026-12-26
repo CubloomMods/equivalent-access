@@ -11,7 +11,7 @@ import net.minecraft.network.codec.StreamCodec;
  * @param icon an item id
  * @param owned how many the player has
  * @param cost the price of one more
- * @param tenCost the price of ten more
+ * @param tenCost the price of one bulk purchase
  * @param allCount how many more the balance reaches
  * @param allCost the price of those
  * @param income what they yield a minute

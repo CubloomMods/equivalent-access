@@ -65,7 +65,6 @@ public final class IncomeConstants {
     /** Pixels from the top of the window to the first row. */
     public static final int FIRST_ROW_Y = 39;
 
-    /** Holds constants only: never made. */
     /** How long a purchase or collection is waited for; a refused one is forgotten after it. */
     public static final int ANSWER_TICKS = 40;
 
@@ -114,5 +113,6 @@ public final class IncomeConstants {
     /** The middle of the window. */
     public static final int PAGE_MIDDLE = 90;
 
+    /** Holds constants only: never made. */
     private IncomeConstants() {}
 }
