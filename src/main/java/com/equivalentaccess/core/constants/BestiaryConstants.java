@@ -59,6 +59,7 @@ public final class BestiaryConstants {
                 "emptyPrice": 20,
                 "moddedBossMinimum": 10000,
                 "loot": "full",
+                "notices": true,
                 "mods": {}
             }
             """;
@@ -110,6 +111,9 @@ public final class BestiaryConstants {
 
     /** Client ticks the answer to a purchase stays on the page. */
     public static final int ANSWER_TICKS = 60;
+
+    /** The sound of an unlocked sigil. */
+    public static final String UNLOCK_SOUND = "bestiary.unlock";
 
     private BestiaryConstants() {}
 }

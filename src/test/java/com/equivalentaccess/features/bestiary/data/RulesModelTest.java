@@ -32,6 +32,13 @@ class RulesModelTest {
                     BestiaryRules.DEFAULT.moddedBossMinimum(), sample.rules().moddedBossMinimum());
         }
 
+        /** Notices are on unless the pack says otherwise. */
+        @Test
+        void fromJsonReadsNotices() {
+            assertEquals(true, parse("{}").rules().notices());
+            assertEquals(false, parse("{\"notices\": false}").rules().notices());
+        }
+
         /** A wrong number keeps the default. */
         @Test
         void fromJsonKeepsTheDefaultForAWrongSetting() {

@@ -8,6 +8,9 @@
   "bestiary.buy": {
     "sounds": [{ "name": "minecraft:entity.experience_orb.pickup", "type": "event" }]
   },
+  "bestiary.unlock": {
+    "sounds": [{ "name": "minecraft:entity.player.levelup", "type": "event" }]
+  },
   "bestiary.refused": {
     "sounds": [{ "name": "minecraft:block.note_block.bass", "type": "event" }]
   }

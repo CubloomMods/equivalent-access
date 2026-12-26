@@ -47,4 +47,18 @@ class ProgressTest {
             assertFalse(new Progress(100, 0).unlocks(off));
         }
     }
+
+    /** Cases for {@code unlockedNow()}. */
+    @Nested
+    @DisplayName("Method unlockedNow() behaves correctly")
+    class UnlockedNow {
+        /** Only the kill that reaches the minimum, and only of a creature nobody summoned. */
+        @Test
+        void unlockedNowIsTrueOnTheCrossingKillAlone() {
+            assertFalse(new Progress(9, 0).unlockedNow(settings(), false));
+            assertTrue(new Progress(10, 0).unlockedNow(settings(), false));
+            assertFalse(new Progress(11, 0).unlockedNow(settings(), false));
+            assertFalse(new Progress(10, 1).unlockedNow(settings(), true));
+        }
+    }
 }

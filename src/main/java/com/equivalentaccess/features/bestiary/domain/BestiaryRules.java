@@ -15,6 +15,7 @@ import java.util.Optional;
  * @param enabled whether the Bestiary page exists
  * @param sigils whether sigils can be had at all, unless a mod or creature says otherwise
  * @param loot what summoned creatures leave behind, when the pack says
+ * @param notices whether players are told when a sigil unlocks or a milestone is reached
  * @param mods rules for every creature of one mod, by namespace
  */
 public record BestiaryRules(
@@ -26,6 +27,7 @@ public record BestiaryRules(
         long emptyPrice,
         long moddedBossMinimum,
         Optional<Enums.LootMode> loot,
+        boolean notices,
         Map<String, CreatureOverride> mods) {
     private static final int DEFAULT_KILLS = BestiaryConstants.KILLS;
     private static final int DEFAULT_BOSS_KILLS = BestiaryConstants.BOSS_KILLS;
@@ -41,6 +43,7 @@ public record BestiaryRules(
                     BestiaryConstants.EMPTY_PRICE,
                     BestiaryConstants.MODDED_BOSS_MINIMUM,
                     Optional.empty(),
+                    true,
                     Map.of());
 
     /** Keeps its own copy of the mod rules. */

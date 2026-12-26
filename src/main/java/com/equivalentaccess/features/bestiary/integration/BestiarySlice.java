@@ -85,10 +85,11 @@ public final class BestiarySlice implements FeatureSlice {
                 });
         TrophyDrop trophy = new TrophyDrop(id -> offers.settings(id).trophy());
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, LivingDropsEvent.class, trophy::onDrops);
+        KillCounter kills = new KillCounter(repository, offers);
         NeoForge.EVENT_BUS.addListener(
-                EventPriority.LOWEST, LivingDeathEvent.class, KillCounter::onDeath);
+                EventPriority.LOWEST, LivingDeathEvent.class, kills::onDeath);
         NeoForge.EVENT_BUS.addListener(
-                EventPriority.LOWEST, LivingDropsEvent.class, KillCounter::onDrops);
+                EventPriority.LOWEST, LivingDropsEvent.class, kills::onDrops);
         modBus.addListener(RegisterPayloadHandlersEvent.class, this::registerMessages);
         BestiaryCommand command = new BestiaryCommand(repository, offers);
         NeoForge.EVENT_BUS.addListener(
@@ -160,6 +161,10 @@ public final class BestiarySlice implements FeatureSlice {
                                         pin(player, p.entityId());
                                     }
                                 }));
+        registrar.playToClient(
+                UnlockedPayload.TYPE,
+                UnlockedPayload.CODEC,
+                (p, ctx) -> GameThread.run(ctx, () -> client.ifPresent(c -> c.handle(p))));
         registrar.playToClient(
                 PurchasePayload.TYPE,
                 PurchasePayload.CODEC,

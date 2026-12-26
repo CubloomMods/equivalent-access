@@ -90,6 +90,7 @@
   "screen.equivalent_access.bestiary.rarity.rare": "Rare",
   "screen.equivalent_access.bestiary.held": "You have %s",
   "screen.equivalent_access.bestiary.buy": "Buy %s",
+  "toast.equivalent_access.unlocked": "Sigil unlocked",
   "screen.equivalent_access.bestiary.bought": "Bought %s",
   "screen.equivalent_access.bestiary.refused.locked": "Not unlocked yet",
   "screen.equivalent_access.bestiary.refused.cannot_afford": "Not enough coins",
