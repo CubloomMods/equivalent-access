@@ -116,6 +116,56 @@ class BuyHoldingUseCaseTest {
             assertEquals(0, estate.owned("g"));
         }
 
+        /** The total would stop at the most copper, which is less than the ten cost. */
+        @Test
+        void executeRefusesTenThatCostMoreThanTheMostCopper() {
+            balance = IncomeConstants.MOST_COPPER;
+            long quarter = IncomeConstants.MOST_COPPER / 4;
+            var use =
+                    new BuyHoldingUseCase(
+                            () -> List.of(new Holding("g", "G", "i", quarter, 1, 1)),
+                            stores,
+                            settings);
+
+            var refused =
+                    use.execute(
+                            new BuyHoldingParams(
+                                    "g", Enums.BuyAmount.BULK, estate, wallet, balance, 1_200));
+
+            assertEquals(
+                    Optional.of(Enums.FailureReason.CANNOT_AFFORD), refused.map(Failure::reason));
+            assertEquals(IncomeConstants.MOST_COPPER, balance);
+            assertEquals(0, estate.owned("g"));
+        }
+
+        /** One price is held at the most copper on purpose, so it is still for sale. */
+        @Test
+        void executeSellsOneAtTheMostCopper() {
+            balance = IncomeConstants.MOST_COPPER;
+            var use =
+                    new BuyHoldingUseCase(
+                            () ->
+                                    List.of(
+                                            new Holding(
+                                                    "g",
+                                                    "G",
+                                                    "i",
+                                                    IncomeConstants.MOST_COPPER,
+                                                    1,
+                                                    1)),
+                            stores,
+                            settings);
+
+            var refused =
+                    use.execute(
+                            new BuyHoldingParams(
+                                    "g", Enums.BuyAmount.ONE, estate, wallet, balance, 1_200));
+
+            assertEquals(Optional.empty(), refused);
+            assertEquals(0, balance);
+            assertEquals(1, estate.owned("g"));
+        }
+
         /** All stops at the last one the balance reaches. */
         @Test
         void executeBuysAllTheBalanceReaches() {

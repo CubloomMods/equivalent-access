@@ -1,6 +1,7 @@
 package com.equivalentaccess.features.income.usecases;
 
 import com.equivalentaccess.core.constants.Enums;
+import com.equivalentaccess.core.constants.IncomeConstants;
 import com.equivalentaccess.core.errors.Failure;
 import com.equivalentaccess.features.income.domain.Holding;
 import com.equivalentaccess.features.income.domain.HoldingRepository;
@@ -43,7 +44,9 @@ public final class BuyHoldingUseCase {
                             holding.quote(owned, params.balance(), limits.mostPerPurchase())
                                     .count();
                 };
-        if (count == 0 || !params.wallet().tryCharge(holding.costOf(owned, count))) {
+        // costOf stops at the most copper, so a dearer purchase would be sold short
+        boolean tooDear = holding.quote(owned, IncomeConstants.MOST_COPPER, count).count() < count;
+        if (count == 0 || tooDear || !params.wallet().tryCharge(holding.costOf(owned, count))) {
             return Failure.of(Enums.FailureReason.CANNOT_AFFORD);
         }
         stores.settle(params.estate(), holding, params.now());
