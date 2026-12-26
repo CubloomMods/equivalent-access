@@ -135,6 +135,9 @@ public final class IncomeSlice implements FeatureSlice {
     /** Keeps a client's requests from being answered too often. */
     private final RequestThrottle requests = new RequestThrottle(IncomeConstants.REQUEST_TICKS);
 
+    /** Keeps purchases and collections, which each answer with the whole estate, apart in time. */
+    private final RequestThrottle actions = new RequestThrottle(IncomeConstants.ACTION_TICKS);
+
     /** Says when a holding fills. */
     private final FullNotices notices = new FullNotices(holdings, stores);
 
@@ -216,6 +219,7 @@ public final class IncomeSlice implements FeatureSlice {
                 e -> {
                     notices.forget(e.getEntity().getUUID());
                     requests.forget(e.getEntity().getUUID());
+                    actions.forget(e.getEntity().getUUID());
                 });
     }
 
@@ -280,7 +284,9 @@ public final class IncomeSlice implements FeatureSlice {
                                 ctx,
                                 () -> {
                                     if (ctx.player() instanceof ServerPlayer sp
-                                            && CodexSession.isOpenFor(sp)) {
+                                            && CodexSession.isOpenFor(sp)
+                                            && actions.allows(
+                                                    sp.getUUID(), sp.server.getTickCount())) {
                                         service.buy(sp, p.holdingId(), p.amount());
                                     }
                                 }));
@@ -292,7 +298,9 @@ public final class IncomeSlice implements FeatureSlice {
                                 ctx,
                                 () -> {
                                     if (ctx.player() instanceof ServerPlayer sp
-                                            && CodexSession.isOpenFor(sp)) {
+                                            && CodexSession.isOpenFor(sp)
+                                            && actions.allows(
+                                                    sp.getUUID(), sp.server.getTickCount())) {
                                         service.collect(sp, p.holdingId());
                                     }
                                 }));
