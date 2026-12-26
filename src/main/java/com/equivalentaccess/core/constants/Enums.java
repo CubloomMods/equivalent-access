@@ -90,6 +90,14 @@ public final class Enums {
         COPPER
     }
 
+    /** What a creature a sigil summoned leaves behind. */
+    public enum LootMode {
+        /** Its drops, thinned only where a chance says so. */
+        FULL,
+        /** No items and no experience. */
+        NONE
+    }
+
     /** A way into the Codex, each of which a pack can turn off. */
     public enum CodexWay {
         /** The placed table. */

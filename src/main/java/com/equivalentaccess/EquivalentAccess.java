@@ -4,6 +4,7 @@ import com.equivalentaccess.app.FeatureSlice;
 import com.equivalentaccess.core.constants.ModConstants;
 import com.equivalentaccess.features.account.AccountSlice;
 import com.equivalentaccess.features.account.Accounts;
+import com.equivalentaccess.features.bestiary.integration.BestiarySlice;
 import com.equivalentaccess.features.chat.ChatSlice;
 import com.equivalentaccess.features.codex.integration.CodexSlice;
 import com.equivalentaccess.features.condition.integration.PlayerStats;
@@ -50,6 +51,7 @@ public final class EquivalentAccess {
         PlayerStats stats =
                 new PlayerStats(
                         income.statistics(), p -> BigInteger.valueOf(accounts.of(p).balance()));
+        BestiarySlice bestiary = new BestiarySlice();
         return List.of(
                 values,
                 account,
@@ -58,7 +60,8 @@ public final class EquivalentAccess {
                 knowledge,
                 income,
                 new MilestoneSlice(stats, knowledge),
-                new SummonSlice(),
+                bestiary,
+                new SummonSlice(bestiary.summonRules()),
                 new LocatorSlice(accounts),
                 new ShopSlice(stats, accounts),
                 new ChatSlice());

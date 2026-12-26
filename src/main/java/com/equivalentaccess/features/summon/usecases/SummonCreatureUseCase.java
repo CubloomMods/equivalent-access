@@ -2,24 +2,24 @@ package com.equivalentaccess.features.summon.usecases;
 
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.errors.Failure;
-import com.equivalentaccess.features.summon.domain.SummonSettingsRepository;
+import com.equivalentaccess.features.summon.domain.SummonRules;
 import com.equivalentaccess.features.summon.domain.SummonWorld;
 import java.util.Optional;
 
 /** Summons a creature the pack allows. */
 public final class SummonCreatureUseCase {
-    private final SummonSettingsRepository settings;
+    private final SummonRules rules;
 
-    /** Allows what {@code settings} lists. */
-    public SummonCreatureUseCase(SummonSettingsRepository settings) {
-        this.settings = settings;
+    /** Allows what {@code rules} allows. */
+    public SummonCreatureUseCase(SummonRules rules) {
+        this.rules = rules;
     }
 
     /** Summons it, or says why not. */
     public Optional<Failure> execute(SummonCreatureParams params) {
         String id = params.entityId();
         SummonWorld world = params.world();
-        if (!settings.get().allowed().contains(id)) {
+        if (!rules.allows(id)) {
             return Failure.of(Enums.FailureReason.NOT_ALLOWED);
         }
         if (!world.knows(id)) return Failure.of(Enums.FailureReason.NOT_FOUND);

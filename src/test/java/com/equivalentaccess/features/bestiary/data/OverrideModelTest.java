@@ -1,0 +1,63 @@
+package com.equivalentaccess.features.bestiary.data;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import com.equivalentaccess.core.constants.Enums;
+import com.google.gson.JsonParser;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
+/** Tests of {@link OverrideModel}. */
+class OverrideModelTest {
+    private static OverrideModel parse(String json) {
+        return OverrideModel.fromJson(JsonParser.parseString(json).getAsJsonObject());
+    }
+
+    /** Cases for {@code fromJson()}. */
+    @Nested
+    @DisplayName("Method fromJson() behaves correctly")
+    class FromJson {
+        /** Every setting is read. */
+        @Test
+        void fromJsonReadsEverySetting() {
+            var read =
+                    parse(
+                            "{\"shown\": false, \"sigil\": true, \"price\": 7, \"kills\": 2,"
+                                    + " \"boss\": true, \"loot\": \"none\", \"portraitScale\": 0.5,"
+                                    + " \"profitPercent\": -10, \"keep\": {\"m:a\": 0.5},"
+                                    + " \"codeDrops\": [\"m:b\"], \"trophy\": \"m:c\"}");
+            var o = read.override();
+
+            assertEquals(List.of(), read.problems());
+            assertEquals(Optional.of(false), o.shown());
+            assertEquals(Optional.of(true), o.sigil());
+            assertEquals(Optional.of(7L), o.price());
+            assertEquals(Optional.of(2), o.kills());
+            assertEquals(Optional.of(true), o.boss());
+            assertEquals(Optional.of(Enums.LootMode.NONE), o.loot());
+            assertEquals(Optional.of(0.5), o.portraitScale());
+            assertEquals(Optional.of(-10), o.profitPercent());
+            assertEquals(Map.of("m:a", 0.5), o.keep());
+            assertEquals(Optional.of(List.of("m:b")), o.codeDrops());
+            assertEquals(Optional.of("m:c"), o.trophy());
+        }
+
+        /** One mistake costs only that setting, and is reported. */
+        @Test
+        void fromJsonReportsWrongAndUnknownSettingsAndKeepsTheRest() {
+            var read =
+                    parse(
+                            "{\"price\": 0, \"sigil\": \"yes\", \"keep\": {\"m:a\": 2},"
+                                    + " \"prise\": 3, \"kills\": 4}");
+
+            assertEquals(4, read.problems().size());
+            assertEquals(Optional.empty(), read.override().price());
+            assertEquals(Optional.empty(), read.override().sigil());
+            assertEquals(Optional.of(4), read.override().kills());
+        }
+    }
+}

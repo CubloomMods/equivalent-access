@@ -59,7 +59,8 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 | `knowledge_sets.json` | Named lists of items a Knowledge Scroll or milestone teaches (`#tag` entries allowed; items without a value are skipped). |
 | `shops/<name>.json` | A shop tab: categories and entries, see below. |
 | `chat_filters.json` | `{"hide": ["^Learned spell: "]}`: regular expressions; any system chat line that matches is hidden on the client (messages above the hotbar are never touched). Use it for noisy lines another mod prints, e.g. a raw id after a command your shop ran. Default: nothing hidden. Invalid expressions are skipped and logged. |
-| `summon.json`, `locator.json` | Whitelist of summonable entities for Summoning Sigils (`"noLoot": true` makes what a sigil summoned drop no items and no experience, so sigils can be sold for training without becoming a source of drops); `cost` and `searchRadiusChunks` of the Surveyor's Compass. |
+| `bestiary.json`, `bestiary/<mod>/<creature>.json` | Creatures and their Summoning Sigils, see [Bestiary](#bestiary). |
+| `locator.json` | `cost` and `searchRadiusChunks` of the Surveyor's Compass. |
 
 ## Commands (op level 2)
 
@@ -73,8 +74,44 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 - `equivalent_access:coin_voucher_<bronze|silver|gold|platinum|diamond>[equivalent_access:coins=5000]`
 - `equivalent_access:generator_deed[equivalent_access:generator="workshop"]`
 - `equivalent_access:knowledge_scroll[equivalent_access:set="starter"]`
-- `equivalent_access:summon_sigil[equivalent_access:summon="mod:entity"]` (whitelisted; right-click a block to summon it there, one sigil per summon, stacks to 64)
+- `equivalent_access:summon_sigil[equivalent_access:summon="mod:entity"]` (any creature with a sigil; right-click a block to summon it there, one sigil per summon, stacks to 64)
 - `equivalent_access:surveyor_compass[equivalent_access:locate="minecraft:ancient_city"]` (or `"#ns:tag"`)
+
+## Bestiary
+
+Every creature works without setup. What you set wins, and what you leave out is automatic.
+
+A creature's file wins over `mods` in `bestiary.json`, and that wins over the rest of `bestiary.json`.
+
+| Setting of `bestiary.json` | Default | Meaning |
+| --- | --- | --- |
+| `enabled` | `true` | Whether the Bestiary page exists |
+| `sigils` | `true` | Whether sigils can be had |
+| `killsToUnlock` | `10` | Kills that unlock a sigil |
+| `bossKillsToUnlock` | `3` | The same for a boss |
+| `profitPercent` | `25` | What farming earns over the sigil price without Looting |
+| `emptyPrice` | `20` | Price when nothing it drops can be sold, in copper |
+| `moddedBossMinimum` | `10000` | Least price of an unpriced modded boss, in copper |
+| `loot` | `"full"` | `"none"` makes summoned creatures drop nothing |
+| `mods` | `{}` | The settings below, for every creature of one mod |
+
+| Setting of a creature or mod | Meaning |
+| --- | --- |
+| `shown` | Whether the Bestiary lists it |
+| `sigil` | Whether it has a sigil |
+| `price` | Fixed sigil price in copper |
+| `kills` | Kills that unlock it |
+| `boss` | Whether it counts as a boss |
+| `loot` | `"full"` or `"none"` |
+| `keep` | Chance, 0 to 1, that a summoned one keeps a drop, by item id |
+| `profitPercent` | Its own margin |
+| `codeDrops` | Items it drops from code, which the price counts |
+| `trophy` | Item only it drops, or `"none"` |
+| `portraitScale` | How large the page draws it |
+
+```json
+{ "price": 500, "keep": { "minecraft:blaze_rod": 0.5 } }
+```
 
 ## A shop file
 ```json

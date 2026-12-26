@@ -1,0 +1,115 @@
+package com.equivalentaccess.features.bestiary.domain;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.equivalentaccess.core.constants.Enums;
+import com.equivalentaccess.features.bestiary.data.OverrideModel;
+import com.equivalentaccess.features.bestiary.data.RulesModel;
+import com.google.gson.JsonParser;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
+/** Tests of {@link BestiaryRules}. */
+class BestiaryRulesTest {
+    private static BestiaryRules rules(String json) {
+        return RulesModel.fromJson(JsonParser.parseString(json).getAsJsonObject()).rules();
+    }
+
+    private static CreatureOverride own(String json) {
+        return OverrideModel.fromJson(JsonParser.parseString(json).getAsJsonObject()).override();
+    }
+
+    private static CreatureSettings plain(String entityId) {
+        return BestiaryRules.DEFAULT.resolve(entityId, false, CreatureOverride.NOTHING);
+    }
+
+    /** Cases for {@code resolve()}. */
+    @Nested
+    @DisplayName("Method resolve() behaves correctly")
+    class Resolve {
+        /** A creature nobody configured works with no setup. */
+        @Test
+        void resolveGivesAnyCreatureASigilByDefault() {
+            CreatureSettings settings = plain("some_mod:beast");
+
+            assertTrue(settings.shown());
+            assertTrue(settings.sigil());
+            assertEquals(10, settings.kills());
+            assertEquals(25, settings.profitPercent());
+            assertEquals(Optional.empty(), settings.price());
+            assertEquals(Enums.LootMode.FULL, settings.loot());
+        }
+
+        /** A tagged boss needs fewer kills. */
+        @Test
+        void resolveTreatsATaggedCreatureAsABoss() {
+            CreatureSettings settings =
+                    BestiaryRules.DEFAULT.resolve("m:boss", true, CreatureOverride.NOTHING);
+
+            assertTrue(settings.boss());
+            assertEquals(3, settings.kills());
+        }
+
+        /** The choices the mod ships. */
+        @Test
+        void resolveAppliesTheBuiltInChoices() {
+            assertFalse(plain("minecraft:ender_dragon").sigil());
+            assertEquals(List.of("minecraft:nether_star"), plain("minecraft:wither").codeDrops());
+            assertTrue(plain("minecraft:warden").boss());
+            assertEquals(
+                    Optional.of("equivalent_access:elder_guardian_eye"),
+                    plain("minecraft:elder_guardian").trophy());
+        }
+
+        /** Creature over mod over shared rules, setting by setting. */
+        @Test
+        void resolveLetsTheMoreSpecificLayerWin() {
+            BestiaryRules rules =
+                    rules(
+                            "{\"killsToUnlock\": 4, \"mods\": {\"m\": {\"kills\": 6, \"price\": 50,"
+                                    + " \"keep\": {\"m:a\": 0.5, \"m:b\": 0.5}}}}");
+
+            CreatureSettings settings =
+                    rules.resolve("m:x", false, own("{\"kills\": 8, \"keep\": {\"m:b\": 0}}"));
+
+            assertEquals(8, settings.kills());
+            assertEquals(Optional.of(50L), settings.price());
+            assertEquals(Map.of("m:a", 0.5, "m:b", 0.0), settings.keep());
+            assertEquals(6, rules.resolve("m:y", false, CreatureOverride.NOTHING).kills());
+            assertEquals(4, rules.resolve("o:y", false, CreatureOverride.NOTHING).kills());
+        }
+
+        /** Turning sigils off leaves the ones a mod or creature asks for. */
+        @Test
+        void resolveLetsACreatureKeepItsSigilWhenSigilsAreOff() {
+            BestiaryRules rules = rules("{\"sigils\": false}");
+
+            assertFalse(rules.resolve("m:x", false, CreatureOverride.NOTHING).sigil());
+            assertTrue(rules.resolve("m:x", false, own("{\"sigil\": true}")).sigil());
+        }
+
+        /** A pack can take back what the mod ships. */
+        @Test
+        void resolveLetsACreatureFileReplaceTheBuiltInChoices() {
+            BestiaryRules rules = BestiaryRules.DEFAULT;
+
+            assertEquals(
+                    Optional.empty(),
+                    rules.resolve("minecraft:warden", false, own("{\"trophy\": \"none\"}"))
+                            .trophy());
+            assertEquals(
+                    List.of(),
+                    rules.resolve("minecraft:wither", false, own("{\"codeDrops\": []}"))
+                            .codeDrops());
+            assertTrue(
+                    rules.resolve("minecraft:ender_dragon", false, own("{\"sigil\": true}"))
+                            .sigil());
+        }
+    }
+}

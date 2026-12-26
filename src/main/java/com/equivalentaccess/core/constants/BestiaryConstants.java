@@ -1,0 +1,67 @@
+package com.equivalentaccess.core.constants;
+
+/** Fixed values and built-in choices of the Bestiary. */
+public final class BestiaryConstants {
+    /** The file of the shared rules. */
+    public static final String RULES_FILE = "bestiary.json";
+
+    /** The folder of the creature files, one per creature under its mod's folder. */
+    public static final String CREATURE_FOLDER = "bestiary";
+
+    /** Kills that unlock a sigil. */
+    public static final int KILLS = 10;
+
+    /** Kills that unlock the sigil of a boss. */
+    public static final int BOSS_KILLS = 3;
+
+    /** What farming earns over the price of a sigil, in percent, without Looting. */
+    public static final int PROFIT_PERCENT = 25;
+
+    /** What a sigil costs when the creature drops nothing that can be sold, in copper. */
+    public static final long EMPTY_PRICE = 20;
+
+    /** The least a modded boss's sigil costs while nothing prices its drops, in copper. */
+    public static final long MODDED_BOSS_MINIMUM = 10_000;
+
+    /** The word that takes a trophy away. */
+    public static final String NO_TROPHY = "none";
+
+    /** Without a sigil unless a pack says so: it needs the End fight around it. */
+    public static final String ENDER_DRAGON = "minecraft:ender_dragon";
+
+    /** Drops its star from code, so the loot table does not say so. */
+    public static final String WITHER = "minecraft:wither";
+
+    /** The wither's drop that code gives. */
+    public static final String NETHER_STAR = "minecraft:nether_star";
+
+    /** A boss although nothing tags it as one. */
+    public static final String WARDEN = "minecraft:warden";
+
+    /** A boss although nothing tags it as one. */
+    public static final String ELDER_GUARDIAN = "minecraft:elder_guardian";
+
+    /** What the warden alone drops. */
+    public static final String WARDENS_HEART = "equivalent_access:wardens_heart";
+
+    /** What the elder guardian alone drops. */
+    public static final String ELDER_GUARDIAN_EYE = "equivalent_access:elder_guardian_eye";
+
+    /** What a new pack finds in {@code bestiary.json}: nothing changed. */
+    public static final String SAMPLE_RULES =
+            """
+            {
+                "enabled": true,
+                "sigils": true,
+                "killsToUnlock": 10,
+                "bossKillsToUnlock": 3,
+                "profitPercent": 25,
+                "emptyPrice": 20,
+                "moddedBossMinimum": 10000,
+                "loot": "full",
+                "mods": {}
+            }
+            """;
+
+    private BestiaryConstants() {}
+}

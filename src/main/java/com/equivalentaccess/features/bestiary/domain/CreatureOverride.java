@@ -1,0 +1,74 @@
+package com.equivalentaccess.features.bestiary.domain;
+
+import com.equivalentaccess.core.constants.Enums;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * What one layer says about a creature. Whatever it leaves empty is left to the layer below.
+ *
+ * @param shown whether the Bestiary lists it
+ * @param sigil whether its sigil can be had
+ * @param price copper one sigil costs
+ * @param kills kills that unlock the sigil
+ * @param boss whether it counts as a boss
+ * @param loot what a summoned one leaves behind
+ * @param portraitScale how large the page draws it, 1 being fitted to the frame
+ * @param profitPercent what farming it earns over the price
+ * @param keep the chance, 0 to 1, that a summoned one keeps a drop, by item id
+ * @param codeDrops items the creature drops from code, which the price counts
+ * @param trophy the item only it drops, or {@code none}
+ */
+public record CreatureOverride(
+        Optional<Boolean> shown,
+        Optional<Boolean> sigil,
+        Optional<Long> price,
+        Optional<Integer> kills,
+        Optional<Boolean> boss,
+        Optional<Enums.LootMode> loot,
+        Optional<Double> portraitScale,
+        Optional<Integer> profitPercent,
+        Map<String, Double> keep,
+        Optional<List<String>> codeDrops,
+        Optional<String> trophy) {
+    /** A layer that says nothing. */
+    public static final CreatureOverride NOTHING =
+            new CreatureOverride(
+                    Optional.empty(),
+                    Optional.empty(),
+                    Optional.empty(),
+                    Optional.empty(),
+                    Optional.empty(),
+                    Optional.empty(),
+                    Optional.empty(),
+                    Optional.empty(),
+                    Map.of(),
+                    Optional.empty(),
+                    Optional.empty());
+
+    /** Keeps its own copies of the collections. */
+    public CreatureOverride {
+        keep = Map.copyOf(keep);
+        codeDrops = codeDrops.map(List::copyOf);
+    }
+
+    /** This layer laid over {@code lower}: what this one says wins, drop by drop for chances. */
+    public CreatureOverride over(CreatureOverride lower) {
+        Map<String, Double> chances = new HashMap<>(lower.keep);
+        chances.putAll(keep);
+        return new CreatureOverride(
+                shown.or(() -> lower.shown),
+                sigil.or(() -> lower.sigil),
+                price.or(() -> lower.price),
+                kills.or(() -> lower.kills),
+                boss.or(() -> lower.boss),
+                loot.or(() -> lower.loot),
+                portraitScale.or(() -> lower.portraitScale),
+                profitPercent.or(() -> lower.profitPercent),
+                chances,
+                codeDrops.or(() -> lower.codeDrops),
+                trophy.or(() -> lower.trophy));
+    }
+}

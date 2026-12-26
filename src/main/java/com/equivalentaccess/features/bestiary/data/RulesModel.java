@@ -1,0 +1,110 @@
+package com.equivalentaccess.features.bestiary.data;
+
+import com.equivalentaccess.core.constants.Enums;
+import com.equivalentaccess.features.bestiary.domain.BestiaryRules;
+import com.equivalentaccess.features.bestiary.domain.CreatureOverride;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
+
+/** {@code bestiary.json}. A wrong setting keeps its default and is listed in the problems. */
+public record RulesModel(BestiaryRules rules, List<String> problems) {
+    /** Keeps its own copy of the problems. */
+    public RulesModel {
+        problems = List.copyOf(problems);
+    }
+
+    /** Reads the file, filling in what it leaves out. */
+    public static RulesModel fromJson(JsonObject root) {
+        List<String> problems = new ArrayList<>();
+        BestiaryRules d = BestiaryRules.DEFAULT;
+        Map<String, CreatureOverride> mods = new HashMap<>();
+        if (root.has("mods")) {
+            for (Map.Entry<String, JsonElement> mod :
+                    read(root, "mods", e -> e.getAsJsonObject(), new JsonObject(), problems)
+                            .entrySet()) {
+                if (!mod.getValue().isJsonObject()) {
+                    problems.add("mods." + mod.getKey() + " is not an object");
+                    continue;
+                }
+                OverrideModel model = OverrideModel.fromJson(mod.getValue().getAsJsonObject());
+                model.problems().forEach(p -> problems.add("mods." + mod.getKey() + ": " + p));
+                mods.put(mod.getKey(), model.override());
+            }
+        }
+        BestiaryRules rules =
+                new BestiaryRules(
+                        read(root, "enabled", RulesModel::flag, d.enabled(), problems),
+                        read(root, "sigils", RulesModel::flag, d.sigils(), problems),
+                        (int) whole(root, "killsToUnlock", 1, d.killsToUnlock(), problems),
+                        (int) whole(root, "bossKillsToUnlock", 1, d.bossKillsToUnlock(), problems),
+                        (int) whole(root, "profitPercent", -99, d.profitPercent(), problems),
+                        whole(root, "emptyPrice", 1, d.emptyPrice(), problems),
+                        whole(root, "moddedBossMinimum", 0, d.moddedBossMinimum(), problems),
+                        read(
+                                root,
+                                "loot",
+                                e ->
+                                        Optional.of(
+                                                Enums.LootMode.valueOf(
+                                                        e.getAsString().toUpperCase(Locale.ROOT))),
+                                d.loot(),
+                                problems),
+                        mods);
+        List<String> known =
+                List.of(
+                        "enabled",
+                        "sigils",
+                        "killsToUnlock",
+                        "bossKillsToUnlock",
+                        "profitPercent",
+                        "emptyPrice",
+                        "moddedBossMinimum",
+                        "loot",
+                        "mods");
+        for (String key : root.keySet()) {
+            if (!known.contains(key)) problems.add("unknown setting '" + key + "'");
+        }
+        return new RulesModel(rules, problems);
+    }
+
+    private static boolean flag(JsonElement element) {
+        if (!element.getAsJsonPrimitive().isBoolean()) throw new IllegalArgumentException();
+        return element.getAsBoolean();
+    }
+
+    private static long whole(
+            JsonObject root, String key, long least, long otherwise, List<String> problems) {
+        return read(
+                root,
+                key,
+                e -> {
+                    long v = e.getAsLong();
+                    if (v < least) throw new IllegalArgumentException(key);
+                    return v;
+                },
+                otherwise,
+                problems);
+    }
+
+    private static <T> T read(
+            JsonObject root,
+            String key,
+            Function<JsonElement, T> parse,
+            T otherwise,
+            List<String> problems) {
+        if (!root.has(key)) return otherwise;
+        try {
+            return parse.apply(root.get(key));
+        } catch (RuntimeException ex) {
+            problems.add("wrong value for '" + key + "': " + root.get(key));
+            return otherwise;
+        }
+    }
+}

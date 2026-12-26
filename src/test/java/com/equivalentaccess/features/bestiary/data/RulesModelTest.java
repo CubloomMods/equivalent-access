@@ -1,0 +1,44 @@
+package com.equivalentaccess.features.bestiary.data;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import com.equivalentaccess.core.constants.BestiaryConstants;
+import com.equivalentaccess.features.bestiary.domain.BestiaryRules;
+import com.google.gson.JsonParser;
+import java.util.List;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
+/** Tests of {@link RulesModel}. */
+class RulesModelTest {
+    private static RulesModel parse(String json) {
+        return RulesModel.fromJson(JsonParser.parseString(json).getAsJsonObject());
+    }
+
+    /** Cases for {@code fromJson()}. */
+    @Nested
+    @DisplayName("Method fromJson() behaves correctly")
+    class FromJson {
+        /** The written sample changes nothing. */
+        @Test
+        void fromJsonReadsTheSampleAsTheDefaults() {
+            RulesModel sample = parse(BestiaryConstants.SAMPLE_RULES);
+
+            assertEquals(List.of(), sample.problems());
+            assertEquals(BestiaryRules.DEFAULT.killsToUnlock(), sample.rules().killsToUnlock());
+            assertEquals(BestiaryRules.DEFAULT.emptyPrice(), sample.rules().emptyPrice());
+            assertEquals(
+                    BestiaryRules.DEFAULT.moddedBossMinimum(), sample.rules().moddedBossMinimum());
+        }
+
+        /** A wrong number keeps the default. */
+        @Test
+        void fromJsonKeepsTheDefaultForAWrongSetting() {
+            RulesModel read = parse("{\"killsToUnlock\": 0, \"mods\": {\"m\": 3}, \"oops\": 1}");
+
+            assertEquals(3, read.problems().size());
+            assertEquals(10, read.rules().killsToUnlock());
+        }
+    }
+}

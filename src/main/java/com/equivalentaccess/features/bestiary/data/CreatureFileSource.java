@@ -1,0 +1,45 @@
+package com.equivalentaccess.features.bestiary.data;
+
+import com.equivalentaccess.shared.config.ConfigException;
+import com.equivalentaccess.shared.config.ConfigSource;
+import com.equivalentaccess.shared.config.JsonFileSource;
+import com.google.gson.JsonObject;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.OptionalLong;
+
+/** One creature's file. A missing file says nothing, and is not written. */
+final class CreatureFileSource implements ConfigSource<OverrideModel> {
+    private static final long MISSING = 0;
+
+    private final Path file;
+
+    CreatureFileSource(Path file) {
+        this.file = file;
+    }
+
+    /** The file path. */
+    @Override
+    public String name() {
+        return file.toString();
+    }
+
+    /** The modification time, or a fixed number while there is no file. */
+    @Override
+    public OptionalLong stamp() throws ConfigException {
+        if (!Files.exists(file)) return OptionalLong.of(MISSING);
+        try {
+            return OptionalLong.of(Files.getLastModifiedTime(file).toMillis());
+        } catch (IOException ex) {
+            throw new ConfigException("Could not open " + file, ex);
+        }
+    }
+
+    /** What the file says; nothing while there is none. */
+    @Override
+    public OverrideModel read() throws ConfigException {
+        if (!Files.exists(file)) return OverrideModel.fromJson(new JsonObject());
+        return new JsonFileSource<>(file, "", OverrideModel::fromJson).read();
+    }
+}
