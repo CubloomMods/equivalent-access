@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.condition.data;
 
-import com.equivalentaccess.core.constants.ConditionConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.condition.domain.BelowRequirement;
 import com.equivalentaccess.features.condition.domain.KnownRequirement;
 import com.equivalentaccess.features.condition.domain.LacksRequirement;
@@ -109,7 +109,7 @@ public record RequirementModel(Requirement entity) {
     /** The default brief name: the first words of a label. */
     static String firstWords(String text) {
         String[] words = text.trim().split("\\s+", -1);
-        int end = Math.min(ConditionConstants.BRIEF_WORDS, words.length);
+        int end = Math.min(Constants.Condition.BRIEF_WORDS, words.length);
         return String.join(" ", Arrays.copyOfRange(words, 0, end));
     }
 

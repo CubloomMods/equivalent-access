@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.income.client;
 
-import com.equivalentaccess.core.constants.IncomeConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.income.integration.EstateRow;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
@@ -16,12 +16,12 @@ final class SceneArt {
     static Picture of(EstateRow row) {
         Optional<ResourceLocation> named =
                 sprite(row.scene(), row.stage())
-                        .filter(at -> !row.scene().equals(IncomeConstants.DEFAULT_SCENE))
+                        .filter(at -> !row.scene().equals(Constants.Income.DEFAULT_SCENE))
                         .filter(SceneArt::exists);
         return named.map(found -> new Picture(found, false))
                 .orElseGet(() ->
                         new Picture(
-                                sprite(IncomeConstants.DEFAULT_SCENE, row.stage()).orElseThrow(),
+                                sprite(Constants.Income.DEFAULT_SCENE, row.stage()).orElseThrow(),
                                 true));
     }
 

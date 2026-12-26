@@ -1,8 +1,7 @@
 package com.equivalentaccess.features.voucher;
 
 import com.equivalentaccess.app.FeatureSlice;
-import com.equivalentaccess.core.constants.ModConstants;
-import com.equivalentaccess.core.constants.VoucherConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.account.Accounts;
 import com.mojang.serialization.Codec;
 import java.util.LinkedHashMap;
@@ -28,10 +27,10 @@ public final class VoucherSlice implements FeatureSlice {
     /** Where the voucher's item data type is registered. */
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(
-                    Registries.DATA_COMPONENT_TYPE, ModConstants.MOD_ID);
+                    Registries.DATA_COMPONENT_TYPE, Constants.Mod.MOD_ID);
 
     /** Where the voucher items are registered. */
-    private final DeferredRegister.Items items = DeferredRegister.createItems(ModConstants.MOD_ID);
+    private final DeferredRegister.Items items = DeferredRegister.createItems(Constants.Mod.MOD_ID);
 
     /** The copper a voucher holds. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> COINS =
@@ -45,7 +44,7 @@ public final class VoucherSlice implements FeatureSlice {
 
     /** Vouchers that are banked in {@code accounts}. */
     public VoucherSlice(Accounts accounts) {
-        for (Map.Entry<String, Long> entry : VoucherConstants.TIERS) {
+        for (Map.Entry<String, Long> entry : Constants.Voucher.TIERS) {
             String tier = entry.getKey();
             long amount = entry.getValue();
             vouchers.put(

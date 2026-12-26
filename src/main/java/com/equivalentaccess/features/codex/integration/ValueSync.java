@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.codex.integration;
 
-import com.equivalentaccess.core.constants.CodexConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.value.domain.EconomySettings;
 import com.equivalentaccess.features.value.domain.PriceList;
 import com.equivalentaccess.shared.money.Copper;
@@ -45,7 +45,7 @@ final class ValueSync {
         NeoForge.EVENT_BUS.addListener(
                 ServerTickEvent.Post.class,
                 event -> {
-                    if (event.getServer().getTickCount() % CodexConstants.VALUE_CHECK_TICKS != 0) {
+                    if (event.getServer().getTickCount() % Constants.Codex.VALUE_CHECK_TICKS != 0) {
                         return;
                     }
                     Map<String, Copper> values = prices.values();

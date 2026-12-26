@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.income.client;
 
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
-import com.equivalentaccess.core.constants.IncomeConstants;
 import com.equivalentaccess.features.income.domain.AnimationClock;
 import com.equivalentaccess.features.income.domain.Motion;
 import com.equivalentaccess.features.income.domain.PendingAsk;
@@ -42,7 +42,7 @@ final class EstateEffects {
     private float collectedAt;
 
     /** Keeps a second click from buying again before the answer. */
-    private final PendingAsk pending = new PendingAsk(IncomeConstants.ANSWER_TICKS);
+    private final PendingAsk pending = new PendingAsk(Constants.Income.ANSWER_TICKS);
 
     /** Times the animations, across windows. */
     private final AnimationClock clock = new AnimationClock(Util::getMillis);
@@ -76,7 +76,7 @@ final class EstateEffects {
     Optional<String> confirm(EstateStatePayload state) {
         float now = clock.ticks();
         if (asked.filter(p -> pending.awaits(p.id(), now)).isEmpty()) asked = Optional.empty();
-        if (now - collectingAt > IncomeConstants.ANSWER_TICKS) collecting = Optional.empty();
+        if (now - collectingAt > Constants.Income.ANSWER_TICKS) collecting = Optional.empty();
         confirmCollection(state, now);
         if (asked.isEmpty()) return Optional.empty();
         Purchase wanted = asked.get();
@@ -90,7 +90,7 @@ final class EstateEffects {
         bought = Optional.of(wanted);
         boughtAt = now;
         gained = row.get().income() - wanted.income();
-        feedback.play(IncomeConstants.STAMP_SOUND);
+        feedback.play(Constants.Income.STAMP_SOUND);
         return wanted.owned() == 0 ? Optional.of(wanted.id()) : Optional.empty();
     }
 
@@ -111,7 +111,7 @@ final class EstateEffects {
         collected = collecting;
         collecting = Optional.empty();
         collectedAt = now;
-        feedback.play(IncomeConstants.COLLECT_SOUND);
+        feedback.play(Constants.Income.COLLECT_SOUND);
     }
 
     /** The balance to show: counting up while coins are still flying. */
@@ -159,6 +159,8 @@ final class EstateEffects {
         if (progress >= 1) return;
         draw.stamp(HoldingPage.sealY(purchase.amount()), progress);
         draw.note(
-                EstateDraw.words("rate", EstateDraw.coins(gained)), IncomeConstants.PAGE_RIGHT, 69);
+                EstateDraw.words("rate", EstateDraw.coins(gained)),
+                Constants.Income.PAGE_RIGHT,
+                69);
     }
 }

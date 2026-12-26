@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.value.data;
 
-import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.value.domain.ValueOverrides;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -37,7 +37,7 @@ public record ValuesModel(Map<String, Long> values, Map<String, String> sellsAs)
                 if (copper < 0) throw new ArithmeticException("below 0");
                 numbers.put(key, copper);
             } catch (RuntimeException ex) {
-                ModConstants.LOG.warn(
+                Constants.Mod.LOG.warn(
                         "Left out the value of '{}': not a whole number of 0 or more, or sells_as",
                         key);
             }

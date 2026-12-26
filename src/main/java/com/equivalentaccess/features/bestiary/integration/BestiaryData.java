@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.bestiary.integration;
 
-import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.shared.platform.CountCodec;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
@@ -16,7 +16,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 final class BestiaryData {
     /** Where the Bestiary's saved player data is registered. */
     static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
-            DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, ModConstants.MOD_ID);
+            DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, Constants.Mod.MOD_ID);
 
     /** Kills of creatures nobody summoned, by creature id. */
     static final Supplier<AttachmentType<Map<String, Integer>>> KILLS = counts("kills");

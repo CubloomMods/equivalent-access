@@ -1,6 +1,6 @@
 package com.equivalentaccess.shared.codex;
 
-import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.google.gson.JsonObject;
 
 /** The colours of the Codex's text and lines, as ARGB. A resource pack changes them. */
@@ -98,7 +98,7 @@ public record CodexTheme(
         try {
             return Math.max(0, Math.min(most, root.get(key).getAsInt()));
         } catch (RuntimeException ex) {
-            ModConstants.LOG.warn("Codex theme: '{}' is not a whole number", key);
+            Constants.Mod.LOG.warn("Codex theme: '{}' is not a whole number", key);
             return otherwise;
         }
     }
@@ -114,7 +114,7 @@ public record CodexTheme(
             int value = Integer.parseUnsignedInt(text.substring(1), 16);
             return text.length() == 7 ? OPAQUE | value : value;
         } catch (RuntimeException ex) {
-            ModConstants.LOG.warn("Codex theme: '{}' is not a colour like #RRGGBB", key);
+            Constants.Mod.LOG.warn("Codex theme: '{}' is not a colour like #RRGGBB", key);
             return otherwise;
         }
     }

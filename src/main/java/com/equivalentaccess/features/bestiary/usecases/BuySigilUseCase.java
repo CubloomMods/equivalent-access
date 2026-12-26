@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.bestiary.usecases;
 
-import com.equivalentaccess.core.constants.BestiaryConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.errors.Failure;
 import com.equivalentaccess.features.bestiary.domain.Milestones;
@@ -10,7 +10,7 @@ import java.util.Optional;
 public final class BuySigilUseCase {
     /** Charges and hands them over, or says why not and changes nothing. */
     public Optional<Failure> execute(BuySigilParams params) {
-        boolean offered = params.count() == 1 || params.count() == BestiaryConstants.MANY;
+        boolean offered = params.count() == 1 || params.count() == Constants.Bestiary.MANY;
         if (!offered
                 || !params.settings().shown()
                 || !params.settings().sigil()

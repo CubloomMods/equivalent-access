@@ -2,7 +2,7 @@ package com.equivalentaccess.features.bestiary.data;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.equivalentaccess.core.constants.BestiaryConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.bestiary.domain.BestiaryRules;
 import com.equivalentaccess.features.bestiary.domain.Milestone;
 import com.google.gson.JsonParser;
@@ -25,7 +25,7 @@ class RulesModelTest {
         /** The written sample changes nothing. */
         @Test
         void fromJsonReadsTheSampleAsTheDefaults() {
-            RulesModel sample = parse(BestiaryConstants.SAMPLE_RULES);
+            RulesModel sample = parse(Constants.Bestiary.SAMPLE_RULES);
 
             assertEquals(List.of(), sample.problems());
             assertEquals(BestiaryRules.DEFAULT.killsToUnlock(), sample.rules().killsToUnlock());

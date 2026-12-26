@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.equivalentaccess.core.constants.ValueConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.value.domain.ShippedValues;
 import com.equivalentaccess.shared.config.ConfigException;
 import com.equivalentaccess.shared.config.JsonResourceSource;
@@ -54,7 +54,7 @@ class DefaultValuesModelTest {
         void fromJsonOfTheShippedFileReadsItsAnchors() throws ConfigException {
             Map<String, Copper> values =
                     new JsonResourceSource<>(
-                                    ValueConstants.DEFAULT_VALUES, DefaultValuesModel::fromJson)
+                                    Constants.Value.DEFAULT_VALUES, DefaultValuesModel::fromJson)
                             .read()
                             .values();
 
@@ -71,7 +71,7 @@ class DefaultValuesModelTest {
             try (JsonReader reader =
                     new JsonReader(
                             new InputStreamReader(
-                                    getClass().getResourceAsStream(ValueConstants.DEFAULT_VALUES),
+                                    getClass().getResourceAsStream(Constants.Value.DEFAULT_VALUES),
                                     StandardCharsets.UTF_8))) {
                 reader.beginObject();
                 reader.nextName();

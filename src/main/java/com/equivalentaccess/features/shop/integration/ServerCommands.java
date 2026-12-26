@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.shop.integration;
 
-import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.errors.CommandFailedException;
 import com.equivalentaccess.features.shop.domain.CommandRunner;
 import com.equivalentaccess.shared.text.Placeholders;
@@ -33,7 +33,7 @@ final class ServerCommands implements CommandRunner {
             throw new CommandFailedException("'" + command + "': " + ex.getMessage());
         } catch (RuntimeException ex) {
             // The command belongs to another mod: its error fails the purchase, not the server.
-            ModConstants.LOG.error("Command '{}' threw", command, ex);
+            Constants.Mod.LOG.error("Command '{}' threw", command, ex);
             throw new CommandFailedException("'" + command + "' threw");
         }
     }

@@ -1,7 +1,6 @@
 package com.equivalentaccess.features.income.data;
 
-import com.equivalentaccess.core.constants.IncomeConstants;
-import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.income.domain.EstateConfig;
 import com.equivalentaccess.features.income.domain.IncomeSettings;
 import com.google.gson.JsonArray;
@@ -31,7 +30,7 @@ public record EstateModel(
         int cap =
                 root.has("capMinutes")
                         ? root.get("capMinutes").getAsInt()
-                        : IncomeConstants.DEFAULT_CAP_MINUTES;
+                        : Constants.Income.DEFAULT_CAP_MINUTES;
         List<HoldingModel> out = new ArrayList<>();
         JsonArray list = root.has("holdings") ? root.getAsJsonArray("holdings") : new JsonArray();
         Set<String> ids = new HashSet<>();
@@ -41,30 +40,30 @@ public record EstateModel(
                 if (ids.add(model.id())) {
                     out.add(model);
                 } else {
-                    ModConstants.LOG.warn("estate.json: '{}' is listed twice", model.id());
+                    Constants.Mod.LOG.warn("estate.json: '{}' is listed twice", model.id());
                 }
             } catch (RuntimeException ex) {
-                ModConstants.LOG.warn("estate.json: skipped a holding: {}", ex.getMessage());
+                Constants.Mod.LOG.warn("estate.json: skipped a holding: {}", ex.getMessage());
             }
         }
         int most =
                 within(
                         root,
                         "mostPerPurchase",
-                        IncomeConstants.DEFAULT_MOST_PER_PURCHASE,
+                        Constants.Income.DEFAULT_MOST_PER_PURCHASE,
                         1,
-                        IncomeConstants.LARGEST_PURCHASE);
+                        Constants.Income.LARGEST_PURCHASE);
         return new EstateModel(
                 Math.max(0, base),
                 Math.max(0, cap),
-                within(root, "bulkAmount", IncomeConstants.DEFAULT_BULK, 1, most),
+                within(root, "bulkAmount", Constants.Income.DEFAULT_BULK, 1, most),
                 most,
                 within(
                         root,
                         "listedInHover",
-                        IncomeConstants.DEFAULT_LISTED,
+                        Constants.Income.DEFAULT_LISTED,
                         0,
-                        IncomeConstants.LARGEST_LISTED),
+                        Constants.Income.LARGEST_LISTED),
                 out);
     }
 

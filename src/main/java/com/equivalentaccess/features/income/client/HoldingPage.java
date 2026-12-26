@@ -1,11 +1,11 @@
 package com.equivalentaccess.features.income.client;
 
-import static com.equivalentaccess.core.constants.IncomeConstants.PAGE_LEFT;
-import static com.equivalentaccess.core.constants.IncomeConstants.PAGE_MIDDLE;
-import static com.equivalentaccess.core.constants.IncomeConstants.PAGE_RIGHT;
+import static com.equivalentaccess.core.constants.Constants.Income.PAGE_LEFT;
+import static com.equivalentaccess.core.constants.Constants.Income.PAGE_MIDDLE;
+import static com.equivalentaccess.core.constants.Constants.Income.PAGE_RIGHT;
 
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
-import com.equivalentaccess.core.constants.IncomeConstants;
 import com.equivalentaccess.features.income.domain.EstateView;
 import com.equivalentaccess.features.income.integration.EstateRow;
 import java.util.ArrayList;
@@ -125,7 +125,7 @@ final class HoldingPage {
                         case ONE -> EstateDraw.words("one");
                         // the usual ten is written as a word
                         case BULK ->
-                                bulk == IncomeConstants.DEFAULT_BULK
+                                bulk == Constants.Income.DEFAULT_BULK
                                         ? EstateDraw.words("ten")
                                         : EstateDraw.words("bulk", bulk);
                         case ALL ->

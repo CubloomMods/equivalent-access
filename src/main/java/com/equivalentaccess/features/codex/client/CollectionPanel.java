@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.codex.client;
 
-import com.equivalentaccess.core.constants.CodexConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.codex.domain.CatalogView;
 import com.equivalentaccess.features.codex.domain.PriceHint;
 import com.equivalentaccess.features.codex.domain.Scrollbar;
@@ -62,10 +62,10 @@ final class CollectionPanel implements CodexPanel {
                 host.add(
                         new SearchBox(
                                 host.font(),
-                                host.left() + CodexConstants.GRID_X + 4,
-                                host.top() + CodexConstants.SEARCH_Y + 3,
-                                CodexConstants.SEARCH_WIDTH - 8,
-                                CodexConstants.SEARCH_HEIGHT - 4,
+                                host.left() + Constants.Codex.GRID_X + 4,
+                                host.top() + Constants.Codex.SEARCH_Y + 3,
+                                Constants.Codex.SEARCH_WIDTH - 8,
+                                Constants.Codex.SEARCH_HEIGHT - 4,
                                 Component.translatable("screen.equivalent_access.search"),
                                 host.theme().selectedTabText(),
                                 host.theme().disabled()));
@@ -117,7 +117,7 @@ final class CollectionPanel implements CodexPanel {
         }
         OptionalInt index = entryAt(mx, my);
         if (index.isEmpty()) return false;
-        screen.play(CodexConstants.CLICK_SOUND);
+        screen.play(Constants.Codex.CLICK_SOUND);
         if (Screen.hasAltDown()) {
             PacketDistributor.sendToServer(
                     new ToggleFavouritePayload(
@@ -144,7 +144,7 @@ final class CollectionPanel implements CodexPanel {
         if (!dragging) return;
         int row =
                 Scrollbar.rowAt(
-                        my - screen.top() - CodexConstants.GRID_Y,
+                        my - screen.top() - Constants.Codex.GRID_Y,
                         trackHeight(),
                         thumbHeight(),
                         lastRow());
@@ -153,28 +153,28 @@ final class CollectionPanel implements CodexPanel {
 
     /** Whether the point is on a scrollbar that can move. */
     private boolean onScrollbar(double mx, double my) {
-        double x = mx - screen.left() - CodexConstants.SCROLL_X;
-        double y = my - screen.top() - CodexConstants.GRID_Y;
+        double x = mx - screen.left() - Constants.Codex.SCROLL_X;
+        double y = my - screen.top() - Constants.Codex.GRID_Y;
         return lastRow() > 0
                 && x >= 0
-                && x < CodexConstants.SCROLL_WIDTH
+                && x < Constants.Codex.SCROLL_WIDTH
                 && y >= 0
                 && y < trackHeight();
     }
 
     /** The height the scrollbar runs over. */
     private static int trackHeight() {
-        return CodexConstants.GRID_ROWS * CodexConstants.CELL;
+        return Constants.Codex.GRID_ROWS * Constants.Codex.CELL;
     }
 
     /** Rows the matching entries fill. */
     private int totalRows() {
-        return (shown.size() + CodexConstants.GRID_COLUMNS - 1) / CodexConstants.GRID_COLUMNS;
+        return (shown.size() + Constants.Codex.GRID_COLUMNS - 1) / Constants.Codex.GRID_COLUMNS;
     }
 
     /** The last row the grid can start at. */
     private int lastRow() {
-        return Math.max(0, totalRows() - CodexConstants.GRID_ROWS);
+        return Math.max(0, totalRows() - Constants.Codex.GRID_ROWS);
     }
 
     /** The thumb's height for this many rows. */
@@ -182,8 +182,8 @@ final class CollectionPanel implements CodexPanel {
         return Scrollbar.thumbHeight(
                 trackHeight(),
                 totalRows(),
-                CodexConstants.GRID_ROWS,
-                CodexConstants.SMALLEST_THUMB);
+                Constants.Codex.GRID_ROWS,
+                Constants.Codex.SMALLEST_THUMB);
     }
 
     /** Moves the grid a row for each notch of the wheel. */
@@ -199,18 +199,18 @@ final class CollectionPanel implements CodexPanel {
                 CatalogView.clampRow(
                         firstRow + rows,
                         shown.size(),
-                        CodexConstants.GRID_COLUMNS,
-                        CodexConstants.GRID_ROWS);
+                        Constants.Codex.GRID_COLUMNS,
+                        Constants.Codex.GRID_ROWS);
     }
 
     /** The entry under the point, if any. */
     private OptionalInt entryAt(double mx, double my) {
         return CatalogView.entryAt(
-                (int) Math.floor(mx - screen.left() - CodexConstants.GRID_X),
-                (int) Math.floor(my - screen.top() - CodexConstants.GRID_Y),
-                CodexConstants.CELL,
-                CodexConstants.GRID_COLUMNS,
-                CodexConstants.GRID_ROWS,
+                (int) Math.floor(mx - screen.left() - Constants.Codex.GRID_X),
+                (int) Math.floor(my - screen.top() - Constants.Codex.GRID_Y),
+                Constants.Codex.CELL,
+                Constants.Codex.GRID_COLUMNS,
+                Constants.Codex.GRID_ROWS,
                 firstRow,
                 shown.size());
     }
@@ -221,15 +221,15 @@ final class CollectionPanel implements CodexPanel {
         CodexTheme theme = host.theme();
         int ox = host.left();
         int oy = host.top();
-        int right = ox + host.width() - CodexConstants.GRID_X;
+        int right = ox + host.width() - Constants.Codex.GRID_X;
         boolean help = false;
         if (codex.sale().showing()) {
-            soldAmount(host, g, ox + CodexConstants.GRID_X, oy + 6);
+            soldAmount(host, g, ox + Constants.Codex.GRID_X, oy + 6);
         } else {
             g.drawString(
                     host.font(),
                     screen.getTitle(),
-                    ox + CodexConstants.GRID_X,
+                    ox + Constants.Codex.GRID_X,
                     oy + 6,
                     theme.title());
             help = helpMark(host, g, mx, my);
@@ -266,7 +266,7 @@ final class CollectionPanel implements CodexPanel {
 
     /** Draws the question mark beside the title and says whether the mouse is on it. */
     private boolean helpMark(CodexHost host, GuiGraphics g, int mx, int my) {
-        int x = host.left() + CodexConstants.GRID_X + host.font().width(screen.getTitle()) + 5;
+        int x = host.left() + Constants.Codex.GRID_X + host.font().width(screen.getTitle()) + 5;
         int y = host.top() + 6;
         boolean over = mx >= x - 2 && mx < x + 8 && my >= y - 2 && my < y + 10;
         g.drawString(
@@ -291,17 +291,17 @@ final class CollectionPanel implements CodexPanel {
                 host.font(),
                 message,
                 host.left() + (host.width() - host.font().width(message)) / 2,
-                host.top() + CodexConstants.GRID_Y + 40,
+                host.top() + Constants.Codex.GRID_Y + 40,
                 host.theme().selectedTabText(),
                 false);
     }
 
     /** A strip over the foot of the grid, with as many lines as the words need. */
     private static void notice(CodexHost host, GuiGraphics g, Component notice) {
-        int width = CodexConstants.GRID_COLUMNS * CodexConstants.CELL;
+        int width = Constants.Codex.GRID_COLUMNS * Constants.Codex.CELL;
         List<FormattedCharSequence> lines = host.font().split(notice, width - 12);
-        int x = host.left() + CodexConstants.GRID_X;
-        int y = host.top() + CodexConstants.NOTICE_Y;
+        int x = host.left() + Constants.Codex.GRID_X;
+        int y = host.top() + Constants.Codex.NOTICE_Y;
         g.pose().pushPose();
         g.pose().translate(0, 0, 300);
         int bottom = y + lines.size() * 10 + 8;
@@ -315,20 +315,20 @@ final class CollectionPanel implements CodexPanel {
 
     /** Draws the cells, items and their marks. */
     private void grid(CodexHost host, GuiGraphics g, int mx, int my) {
-        int x0 = host.left() + CodexConstants.GRID_X;
-        int y0 = host.top() + CodexConstants.GRID_Y;
+        int x0 = host.left() + Constants.Codex.GRID_X;
+        int y0 = host.top() + Constants.Codex.GRID_Y;
         g.blitSprite(
                 ModIds.id("codex/paper"),
                 x0,
                 y0,
-                CodexConstants.GRID_COLUMNS * CodexConstants.CELL,
+                Constants.Codex.GRID_COLUMNS * Constants.Codex.CELL,
                 trackHeight());
-        int first = firstRow * CodexConstants.GRID_COLUMNS;
+        int first = firstRow * Constants.Codex.GRID_COLUMNS;
         OptionalInt hovered = entryAt(mx, my);
-        for (int i = 0; i < CodexConstants.GRID_ROWS * CodexConstants.GRID_COLUMNS; i++) {
-            int x = x0 + i % CodexConstants.GRID_COLUMNS * CodexConstants.CELL;
-            int y = y0 + i / CodexConstants.GRID_COLUMNS * CodexConstants.CELL;
-            g.blitSprite(ModIds.id("codex/cell"), x, y, CodexConstants.CELL, CodexConstants.CELL);
+        for (int i = 0; i < Constants.Codex.GRID_ROWS * Constants.Codex.GRID_COLUMNS; i++) {
+            int x = x0 + i % Constants.Codex.GRID_COLUMNS * Constants.Codex.CELL;
+            int y = y0 + i / Constants.Codex.GRID_COLUMNS * Constants.Codex.CELL;
+            g.blitSprite(ModIds.id("codex/cell"), x, y, Constants.Codex.CELL, Constants.Codex.CELL);
             if (first + i >= shown.size()) continue;
             CatalogEntry entry = shown.get(first + i);
             Icons.of(entry.itemId()).ifPresent(stack -> g.renderItem(stack, x + 1, y + 1));
@@ -360,16 +360,16 @@ final class CollectionPanel implements CodexPanel {
     /** Draws the scrollbar when there is something to scroll. */
     private void scrollbar(CodexHost host, GuiGraphics g) {
         if (lastRow() == 0) return;
-        int x = host.left() + CodexConstants.SCROLL_X;
-        int y = host.top() + CodexConstants.GRID_Y;
+        int x = host.left() + Constants.Codex.SCROLL_X;
+        int y = host.top() + Constants.Codex.GRID_Y;
         int thumb = thumbHeight();
         g.blitSprite(
-                ModIds.id("codex/scroll_track"), x, y, CodexConstants.SCROLL_WIDTH, trackHeight());
+                ModIds.id("codex/scroll_track"), x, y, Constants.Codex.SCROLL_WIDTH, trackHeight());
         g.blitSprite(
                 ModIds.id("codex/scroll_thumb"),
                 x,
                 y + Scrollbar.thumbTop(trackHeight(), thumb, firstRow, lastRow()),
-                CodexConstants.SCROLL_WIDTH,
+                Constants.Codex.SCROLL_WIDTH,
                 thumb);
     }
 

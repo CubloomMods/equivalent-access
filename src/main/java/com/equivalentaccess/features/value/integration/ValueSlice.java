@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.value.integration;
 
 import com.equivalentaccess.app.FeatureSlice;
-import com.equivalentaccess.core.constants.ValueConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.value.data.DefaultValuesModel;
 import com.equivalentaccess.features.value.data.EconomyModel;
 import com.equivalentaccess.features.value.data.JsonEconomyRepository;
@@ -36,10 +36,10 @@ public final class ValueSlice implements FeatureSlice {
     private final JsonOverrideRepository overrides =
             new JsonOverrideRepository(
                     new JsonFileSource<>(
-                            ModPaths.config(ValueConstants.VALUES_FILE),
-                            ValueConstants.SAMPLE_VALUES,
+                            ModPaths.config(Constants.Value.VALUES_FILE),
+                            Constants.Value.SAMPLE_VALUES,
                             ValuesModel::fromJson),
-                    new ValuesFile(ModPaths.config(ValueConstants.VALUES_FILE)),
+                    new ValuesFile(ModPaths.config(Constants.Value.VALUES_FILE)),
                     () -> System.nanoTime() / 1_000_000);
 
     /** What everything costs and pays. */
@@ -48,8 +48,8 @@ public final class ValueSlice implements FeatureSlice {
                     new ItemValues(shipped, overrides, game),
                     new JsonEconomyRepository(
                             new JsonFileSource<>(
-                                    ModPaths.config(ValueConstants.ECONOMY_FILE),
-                                    ValueConstants.SAMPLE_ECONOMY,
+                                    ModPaths.config(Constants.Value.ECONOMY_FILE),
+                                    Constants.Value.SAMPLE_ECONOMY,
                                     EconomyModel::fromJson),
                             () -> System.nanoTime() / 1_000_000));
 
@@ -60,7 +60,7 @@ public final class ValueSlice implements FeatureSlice {
     private static ShippedValues shipped() {
         try {
             return new JsonResourceSource<>(
-                            ValueConstants.DEFAULT_VALUES, DefaultValuesModel::fromJson)
+                            Constants.Value.DEFAULT_VALUES, DefaultValuesModel::fromJson)
                     .read();
         } catch (ConfigException ex) {
             // the file is part of the jar, so this is a broken build and not something to survive

@@ -1,8 +1,7 @@
 package com.equivalentaccess.features.income.integration;
 
 import com.equivalentaccess.app.FeatureSlice;
-import com.equivalentaccess.core.constants.IncomeConstants;
-import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.account.Accounts;
 import com.equivalentaccess.features.condition.domain.StatSource;
 import com.equivalentaccess.features.income.client.EstateClient;
@@ -60,11 +59,11 @@ public final class IncomeSlice implements FeatureSlice {
     /** Where the deed's item data types are registered. */
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(
-                    Registries.DATA_COMPONENT_TYPE, ModConstants.MOD_ID);
+                    Registries.DATA_COMPONENT_TYPE, Constants.Mod.MOD_ID);
 
     /** Where the saved estate is registered. */
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
-            DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, ModConstants.MOD_ID);
+            DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, Constants.Mod.MOD_ID);
 
     /** Which holding a deed gives. */
     static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> DEED_HOLDING =
@@ -115,14 +114,14 @@ public final class IncomeSlice implements FeatureSlice {
                                     .build());
 
     /** Where the deed item is registered. */
-    private final DeferredRegister.Items items = DeferredRegister.createItems(ModConstants.MOD_ID);
+    private final DeferredRegister.Items items = DeferredRegister.createItems(Constants.Mod.MOD_ID);
 
     /** The pack's estate file: its holdings and settings. */
     private final JsonEstateRepository holdings =
             new JsonEstateRepository(
                     new JsonFileSource<>(
                             ModPaths.config("estate.json"),
-                            IncomeConstants.ESTATE_SAMPLE,
+                            Constants.Income.ESTATE_SAMPLE,
                             EstateModel::fromJson),
                     () -> System.nanoTime() / 1_000_000);
 
@@ -133,10 +132,10 @@ public final class IncomeSlice implements FeatureSlice {
     private final HoldingStores stores = new HoldingStores(holdings);
 
     /** Keeps a client's requests from being answered too often. */
-    private final RequestThrottle requests = new RequestThrottle(IncomeConstants.REQUEST_TICKS);
+    private final RequestThrottle requests = new RequestThrottle(Constants.Income.REQUEST_TICKS);
 
     /** Keeps purchases and collections, which each answer with the whole estate, apart in time. */
-    private final RequestThrottle actions = new RequestThrottle(IncomeConstants.ACTION_TICKS);
+    private final RequestThrottle actions = new RequestThrottle(Constants.Income.ACTION_TICKS);
 
     /** Says when a holding fills. */
     private final FullNotices notices = new FullNotices(holdings, stores);
@@ -234,7 +233,7 @@ public final class IncomeSlice implements FeatureSlice {
     /** Pays everyone when a payment is due. */
     private void onTick(MinecraftServer server) {
         int tick = server.getTickCount();
-        if (tick % IncomeConstants.TICKS_PER_PAYOUT != 0) return;
+        if (tick % Constants.Income.TICKS_PER_PAYOUT != 0) return;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             pay.execute(
                     new PayIncomeParams(

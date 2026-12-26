@@ -1,10 +1,10 @@
 package com.equivalentaccess.features.income.client;
 
-import static com.equivalentaccess.core.constants.IncomeConstants.PAGE_LEFT;
-import static com.equivalentaccess.core.constants.IncomeConstants.PAGE_RIGHT;
+import static com.equivalentaccess.core.constants.Constants.Income.PAGE_LEFT;
+import static com.equivalentaccess.core.constants.Constants.Income.PAGE_RIGHT;
 
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
-import com.equivalentaccess.core.constants.IncomeConstants;
 import com.equivalentaccess.features.income.domain.EstateView;
 import com.equivalentaccess.features.income.domain.Span;
 import com.equivalentaccess.features.income.integration.EstateRow;
@@ -251,18 +251,18 @@ final class EstateDraw {
     /** A holding's scene, inked in from the left as far as {@code reveal}, of 0 to 1. */
     void scene(EstateRow row, int x, int y, float reveal) {
         Picture picture = SceneArt.of(row);
-        int inked = Math.round(IncomeConstants.SCENE_WIDTH * reveal);
-        if (inked < IncomeConstants.SCENE_WIDTH) {
+        int inked = Math.round(Constants.Income.SCENE_WIDTH * reveal);
+        if (inked < Constants.Income.SCENE_WIDTH) {
             // without blending the faint colour would be ignored
             RenderSystem.enableBlend();
             tint(host.theme().fadedScene());
-            picture(picture, x, y, IncomeConstants.SCENE_WIDTH);
+            picture(picture, x, y, Constants.Income.SCENE_WIDTH);
             g.setColor(1, 1, 1, 1);
             RenderSystem.disableBlend();
         }
         picture(picture, x, y, inked);
-        if (inked > 0 && inked < IncomeConstants.SCENE_WIDTH) {
-            fill(x + inked, y, 1, IncomeConstants.SCENE_HEIGHT, wax());
+        if (inked > 0 && inked < Constants.Income.SCENE_WIDTH) {
+            fill(x + inked, y, 1, Constants.Income.SCENE_HEIGHT, wax());
         }
         if (picture.hasSign()) icon(row.icon(), x + 101, y + 18, 1, true);
     }
@@ -280,14 +280,14 @@ final class EstateDraw {
     private void picture(Picture picture, int x, int y, int width) {
         g.blitSprite(
                 picture.sprite(),
-                IncomeConstants.SCENE_WIDTH,
-                IncomeConstants.SCENE_HEIGHT,
+                Constants.Income.SCENE_WIDTH,
+                Constants.Income.SCENE_HEIGHT,
                 0,
                 0,
                 host.left() + x,
                 host.top() + y,
                 width,
-                IncomeConstants.SCENE_HEIGHT);
+                Constants.Income.SCENE_HEIGHT);
     }
 
     /** An item's picture, washed out when it is not yet the player's. */

@@ -1,7 +1,7 @@
 package com.equivalentaccess;
 
 import com.equivalentaccess.app.FeatureSlice;
-import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.account.AccountSlice;
 import com.equivalentaccess.features.account.Accounts;
 import com.equivalentaccess.features.bestiary.integration.BestiarySlice;
@@ -28,7 +28,7 @@ import net.neoforged.fml.loading.FMLEnvironment;
 /**
  * Mod entry point. Builds the shared services and composes the features; holds no feature logic.
  */
-@Mod(ModConstants.MOD_ID)
+@Mod(Constants.Mod.MOD_ID)
 public final class EquivalentAccess {
     /** Called by NeoForge. */
     public EquivalentAccess(IEventBus modBus) {
@@ -36,7 +36,7 @@ public final class EquivalentAccess {
         boolean client = FMLEnvironment.dist.isClient();
         HubTabs tabs = new HubTabs();
         for (FeatureSlice slice : slices) {
-            ModConstants.LOG.debug("Registering slice '{}'", slice.name());
+            Constants.Mod.LOG.debug("Registering slice '{}'", slice.name());
             slice.registerCommon(modBus);
             if (client) slice.registerClient(modBus, tabs);
         }

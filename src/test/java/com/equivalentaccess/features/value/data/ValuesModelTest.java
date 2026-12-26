@@ -49,7 +49,7 @@ class ValuesModelTest {
         void fromJsonOfTheSampleFileChangesNothing() {
             assertEquals(
                     Map.of(),
-                    read(com.equivalentaccess.core.constants.ValueConstants.SAMPLE_VALUES)
+                    read(com.equivalentaccess.core.constants.Constants.Value.SAMPLE_VALUES)
                             .values());
         }
     }

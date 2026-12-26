@@ -1,7 +1,6 @@
 package com.equivalentaccess.features.bestiary.client;
 
-import com.equivalentaccess.core.constants.BestiaryConstants;
-import com.equivalentaccess.core.constants.CodexConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.bestiary.domain.Journal;
 import com.equivalentaccess.features.bestiary.domain.JournalRow;
 import com.equivalentaccess.features.bestiary.integration.BestiaryBuyPayload;
@@ -89,7 +88,7 @@ final class BestiaryPanel implements CodexPanel {
     @Override
     public void tick() {
         answer.tick();
-        if (waiting && ++ticks % BestiaryConstants.RETRY_TICKS == 0) ask();
+        if (waiting && ++ticks % Constants.Bestiary.RETRY_TICKS == 0) ask();
     }
 
     /** Adds the widgets of the open page. */
@@ -154,13 +153,13 @@ final class BestiaryPanel implements CodexPanel {
         });
         if (clicked.isPresent()) return true;
         boolean filtered = contents.clickFilter(current, mx, my);
-        if (filtered) current.play(CodexConstants.PAGE_SOUND);
+        if (filtered) current.play(Constants.Codex.PAGE_SOUND);
         return filtered;
     }
 
     /** Asks the server to pin or unpin a creature. */
     private void pin(String entityId) {
-        host.ifPresent(current -> current.play(CodexConstants.CLICK_SOUND));
+        host.ifPresent(current -> current.play(Constants.Codex.CLICK_SOUND));
         PacketDistributor.sendToServer(new ToggleCreatureFavouritePayload(entityId));
     }
 
@@ -222,7 +221,7 @@ final class BestiaryPanel implements CodexPanel {
     /** Opens a creature's page, or the contents, and tells the server which is looked at. */
     private void openAt(Optional<String> entityId) {
         if (!entityId.equals(open)) {
-            host.ifPresent(current -> current.play(CodexConstants.PAGE_SOUND));
+            host.ifPresent(current -> current.play(Constants.Codex.PAGE_SOUND));
         }
         entityId.ifPresent(id -> PacketDistributor.sendToServer(new OpenCreaturePayload(id)));
         page.drops().reset();

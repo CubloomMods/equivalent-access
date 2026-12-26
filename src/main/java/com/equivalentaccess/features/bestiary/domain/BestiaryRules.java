@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.bestiary.domain;
 
-import com.equivalentaccess.core.constants.BestiaryConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -36,21 +36,21 @@ public record BestiaryRules(
         List<Milestone> bossMilestones,
         Map<String, CreatureOverride> mods) {
     /** The built-in kills, to tell whether a pack changed them. */
-    private static final int DEFAULT_KILLS = BestiaryConstants.KILLS;
+    private static final int DEFAULT_KILLS = Constants.Bestiary.KILLS;
 
     /** The same for a boss. */
-    private static final int DEFAULT_BOSS_KILLS = BestiaryConstants.BOSS_KILLS;
+    private static final int DEFAULT_BOSS_KILLS = Constants.Bestiary.BOSS_KILLS;
 
     /** The rules of a pack that says nothing. */
     public static final BestiaryRules DEFAULT =
             new BestiaryRules(
                     true,
                     true,
-                    BestiaryConstants.KILLS,
-                    BestiaryConstants.BOSS_KILLS,
-                    BestiaryConstants.PROFIT_PERCENT,
-                    BestiaryConstants.EMPTY_PRICE,
-                    BestiaryConstants.MODDED_BOSS_MINIMUM,
+                    Constants.Bestiary.KILLS,
+                    Constants.Bestiary.BOSS_KILLS,
+                    Constants.Bestiary.PROFIT_PERCENT,
+                    Constants.Bestiary.EMPTY_PRICE,
+                    Constants.Bestiary.MODDED_BOSS_MINIMUM,
                     Optional.empty(),
                     true,
                     Enums.UnseenDrops.CHANCE,
@@ -90,7 +90,7 @@ public record BestiaryRules(
                 all.profitPercent().orElse(profitPercent),
                 all.keep(),
                 all.codeDrops().orElse(List.of()),
-                all.trophy().filter(t -> !t.equals(BestiaryConstants.NO_TROPHY)),
+                all.trophy().filter(t -> !t.equals(Constants.Bestiary.NO_TROPHY)),
                 said.milestones().orElse(boss ? bossMilestones : milestones));
     }
 
@@ -129,7 +129,7 @@ public record BestiaryRules(
                 Optional.empty(),
                 loot,
                 Optional.empty(),
-                Optional.of(profitPercent).filter(p -> p != BestiaryConstants.PROFIT_PERCENT),
+                Optional.of(profitPercent).filter(p -> p != Constants.Bestiary.PROFIT_PERCENT),
                 Map.of(),
                 Optional.empty(),
                 Optional.empty(),
@@ -139,26 +139,26 @@ public record BestiaryRules(
     /** What the mod itself says about a few vanilla creatures. */
     private static CreatureOverride builtIn(String entityId) {
         return switch (entityId) {
-            case BestiaryConstants.ENDER_DRAGON ->
+            case Constants.Bestiary.ENDER_DRAGON ->
                     choice(Optional.of(false), Optional.empty(), List.of(), Optional.empty());
-            case BestiaryConstants.WITHER ->
+            case Constants.Bestiary.WITHER ->
                     choice(
                             Optional.empty(),
                             Optional.empty(),
-                            List.of(BestiaryConstants.NETHER_STAR),
+                            List.of(Constants.Bestiary.NETHER_STAR),
                             Optional.empty());
-            case BestiaryConstants.WARDEN ->
+            case Constants.Bestiary.WARDEN ->
                     choice(
                             Optional.empty(),
                             Optional.of(true),
                             List.of(),
-                            Optional.of(BestiaryConstants.WARDENS_HEART));
-            case BestiaryConstants.ELDER_GUARDIAN ->
+                            Optional.of(Constants.Bestiary.WARDENS_HEART));
+            case Constants.Bestiary.ELDER_GUARDIAN ->
                     choice(
                             Optional.empty(),
                             Optional.of(true),
                             List.of(),
-                            Optional.of(BestiaryConstants.ELDER_GUARDIAN_EYE));
+                            Optional.of(Constants.Bestiary.ELDER_GUARDIAN_EYE));
             default -> CreatureOverride.NOTHING;
         };
     }

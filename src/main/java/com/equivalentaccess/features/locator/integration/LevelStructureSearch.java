@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.locator.integration;
 
-import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.locator.domain.StructureSearch;
 import com.equivalentaccess.features.locator.domain.StructureSpot;
 import java.util.Optional;
@@ -36,7 +36,7 @@ final class LevelStructureSearch implements StructureSearch {
         try {
             return search(target, radiusChunks);
         } catch (RuntimeException ex) {
-            ModConstants.LOG.error("Could not search for {}", target, ex);
+            Constants.Mod.LOG.error("Could not search for {}", target, ex);
             return Optional.empty();
         }
     }

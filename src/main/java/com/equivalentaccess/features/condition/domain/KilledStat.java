@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.condition.domain;
 
-import com.equivalentaccess.core.constants.ConditionConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.shared.text.Fmt;
 import java.util.Locale;
 import java.util.Optional;
@@ -17,10 +17,10 @@ public final class KilledStat {
 
     /** The entity id when `stat` is a killed statistic. */
     public static Optional<String> entity(String stat) {
-        if (!stat.startsWith(ConditionConstants.KILLED_PREFIX)
-                || stat.length() == ConditionConstants.KILLED_PREFIX.length())
+        if (!stat.startsWith(Constants.Condition.KILLED_PREFIX)
+                || stat.length() == Constants.Condition.KILLED_PREFIX.length())
             return Optional.empty();
-        return Optional.of(stat.substring(ConditionConstants.KILLED_PREFIX.length()));
+        return Optional.of(stat.substring(Constants.Condition.KILLED_PREFIX.length()));
     }
 
     /** "Goblin" for "mushoku_tensei:goblin". */

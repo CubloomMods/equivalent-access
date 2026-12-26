@@ -1,8 +1,7 @@
 package com.equivalentaccess.features.milestone.integration;
 
 import com.equivalentaccess.app.FeatureSlice;
-import com.equivalentaccess.core.constants.MilestoneConstants;
-import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.condition.integration.PlayerStats;
 import com.equivalentaccess.features.knowledge.integration.KnowledgeTeacher;
 import com.equivalentaccess.features.milestone.data.JsonMilestoneRepository;
@@ -31,7 +30,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 public final class MilestoneSlice implements FeatureSlice {
     /** Where the saved list of reached milestones is registered. */
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
-            DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, ModConstants.MOD_ID);
+            DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, Constants.Mod.MOD_ID);
 
     /** The ids of the milestones a player has reached. */
     static final Supplier<AttachmentType<Set<String>>> REACHED =
@@ -54,7 +53,7 @@ public final class MilestoneSlice implements FeatureSlice {
             new JsonMilestoneRepository(
                     new JsonFileSource<>(
                             ModPaths.config("milestones.json"),
-                            MilestoneConstants.SAMPLE,
+                            Constants.Milestone.SAMPLE,
                             MilestoneSetModel::fromJson),
                     () -> System.nanoTime() / 1_000_000);
 

@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.bestiary.integration;
 
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
-import com.equivalentaccess.core.constants.ModConstants;
 import com.equivalentaccess.features.bestiary.domain.BestiaryRepository;
 import com.equivalentaccess.features.bestiary.domain.CreatureSettings;
 import com.equivalentaccess.features.bestiary.usecases.CheckBestiaryParams;
@@ -89,7 +89,7 @@ final class BestiaryCommand {
             say(source, "Edit config/equivalent_access/" + file);
             return 1;
         } catch (IOException ex) {
-            ModConstants.LOG.error("Could not make a file for {}", creature, ex);
+            Constants.Mod.LOG.error("Could not make a file for {}", creature, ex);
             source.sendFailure(Component.literal("Could not make the file; see the log."));
             return 0;
         }

@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.value.data;
 
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
-import com.equivalentaccess.core.constants.ModConstants;
 import com.equivalentaccess.core.errors.Failure;
 import com.equivalentaccess.features.value.domain.OverrideEditor;
 import com.equivalentaccess.features.value.domain.OverrideRepository;
@@ -49,7 +49,7 @@ public final class JsonOverrideRepository implements OverrideRepository, Overrid
             file.write(root);
             return Optional.empty();
         } catch (ConfigException ex) {
-            ModConstants.LOG.error("Could not change the value of {}", itemId, ex);
+            Constants.Mod.LOG.error("Could not change the value of {}", itemId, ex);
             return Failure.of(Enums.FailureReason.BROKEN);
         }
     }

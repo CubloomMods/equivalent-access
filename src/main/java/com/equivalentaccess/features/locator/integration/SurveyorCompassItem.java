@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.locator.integration;
 
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
-import com.equivalentaccess.core.constants.LocatorConstants;
 import com.equivalentaccess.core.errors.Failure;
 import com.equivalentaccess.features.account.Accounts;
 import com.equivalentaccess.features.locator.domain.Bearing;
@@ -60,7 +60,7 @@ public final class SurveyorCompassItem extends Item {
         ChatFormatting color =
                 result.failure().isEmpty() ? ChatFormatting.AQUA : ChatFormatting.RED;
         sp.displayClientMessage(message(target, result).withStyle(color), false);
-        sp.getCooldowns().addCooldown(this, LocatorConstants.COOLDOWN_TICKS);
+        sp.getCooldowns().addCooldown(this, Constants.Locator.COOLDOWN_TICKS);
         return InteractionResultHolder.sidedSuccess(stack, false);
     }
 

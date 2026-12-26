@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.bestiary.client;
 
-import com.equivalentaccess.core.constants.BestiaryConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.bestiary.domain.JournalRow;
 import com.equivalentaccess.features.bestiary.domain.JournalView;
@@ -48,7 +48,7 @@ final class ContentsPage {
     private static final int NAME = 15;
 
     /** The height the scrollbar runs over. */
-    private static final int TRACK = BestiaryConstants.ROWS * ROW_HEIGHT;
+    private static final int TRACK = Constants.Bestiary.ROWS * ROW_HEIGHT;
 
     /** The journal listed. */
     private final JournalBook book;
@@ -125,7 +125,7 @@ final class ContentsPage {
 
     /** The last line the list can start at. */
     private int lastRow(int lines) {
-        return Math.max(0, lines - BestiaryConstants.ROWS);
+        return Math.max(0, lines - Constants.Bestiary.ROWS);
     }
 
     /** Draws the title, search, filters, lines, count and balance. */
@@ -159,7 +159,7 @@ final class ContentsPage {
                 theme.inkMuted());
         int lines = rows.size() + dashes();
         firstRow = Math.min(firstRow, lastRow(lines));
-        for (int i = 0; i < BestiaryConstants.ROWS && firstRow + i < lines; i++) {
+        for (int i = 0; i < Constants.Bestiary.ROWS && firstRow + i < lines; i++) {
             int index = firstRow + i;
             int y = oy + ROW_TOP + i * ROW_HEIGHT;
             if (index < rows.size()) {
@@ -170,7 +170,7 @@ final class ContentsPage {
                         host.font(), "- - - - -", ox + LEFT + NAME, y + 2, theme.inkMuted(), false);
             }
         }
-        if (lines > BestiaryConstants.ROWS) scrollbar(host, g, lines);
+        if (lines > Constants.Bestiary.ROWS) scrollbar(host, g, lines);
         g.fill(ox + LEFT, oy + 193, ox + RIGHT, oy + 194, theme.inkMuted());
         Component found =
                 Component.translatable(
@@ -221,7 +221,7 @@ final class ContentsPage {
     /** Draws the thumb where the list stands. */
     private void scrollbar(CodexHost host, GuiGraphics g, int lines) {
         int track = TRACK;
-        int thumb = Scrollbar.thumbHeight(track, lines, BestiaryConstants.ROWS, 8);
+        int thumb = Scrollbar.thumbHeight(track, lines, Constants.Bestiary.ROWS, 8);
         int top = Scrollbar.thumbTop(track, thumb, firstRow, lastRow(lines));
         int x = host.left() + RIGHT + 1;
         int y = host.top() + ROW_TOP;
@@ -238,7 +238,7 @@ final class ContentsPage {
     private int rowAt(CodexHost host, double mx, double my, int known) {
         double x = mx - host.left();
         double y = my - host.top() - ROW_TOP;
-        if (x < LEFT || x >= RIGHT || y < 0 || y >= BestiaryConstants.ROWS * ROW_HEIGHT) return -1;
+        if (x < LEFT || x >= RIGHT || y < 0 || y >= Constants.Bestiary.ROWS * ROW_HEIGHT) return -1;
         int index = firstRow + (int) y / ROW_HEIGHT;
         return index < known ? index : -1;
     }
@@ -279,7 +279,7 @@ final class ContentsPage {
     boolean grabScrollbar(CodexHost host, double mx, double my) {
         double x = mx - host.left() - RIGHT - 1;
         double y = my - host.top() - ROW_TOP;
-        dragging = lines() > BestiaryConstants.ROWS && x >= -1 && x < 5 && y >= 0 && y < TRACK;
+        dragging = lines() > Constants.Bestiary.ROWS && x >= -1 && x < 5 && y >= 0 && y < TRACK;
         drag(host, my);
         return dragging;
     }
@@ -287,7 +287,7 @@ final class ContentsPage {
     /** Moves the list with the held thumb. */
     void drag(CodexHost host, double my) {
         if (!dragging) return;
-        int thumb = Scrollbar.thumbHeight(TRACK, lines(), BestiaryConstants.ROWS, 8);
+        int thumb = Scrollbar.thumbHeight(TRACK, lines(), Constants.Bestiary.ROWS, 8);
         firstRow = Scrollbar.rowAt(my - host.top() - ROW_TOP, TRACK, thumb, lastRow(lines()));
     }
 

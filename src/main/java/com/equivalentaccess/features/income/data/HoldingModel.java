@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.income.data;
 
-import com.equivalentaccess.core.constants.IncomeConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.income.domain.Holding;
 import com.equivalentaccess.features.income.domain.HoldingTier;
 import com.google.gson.JsonElement;
@@ -28,12 +28,12 @@ record HoldingModel(
                 new HoldingModel(
                         o.get("id").getAsString(),
                         o.get("name").getAsString(),
-                        o.has("icon") ? o.get("icon").getAsString() : IncomeConstants.DEFAULT_ICON,
+                        o.has("icon") ? o.get("icon").getAsString() : Constants.Income.DEFAULT_ICON,
                         o.get("baseCost").getAsLong(),
                         o.get("incomePerMinute").getAsLong(),
                         o.has("costGrowth")
                                 ? o.get("costGrowth").getAsDouble()
-                                : IncomeConstants.DEFAULT_COST_GROWTH,
+                                : Constants.Income.DEFAULT_COST_GROWTH,
                         tiersOf(o),
                         o.has("capMinutes")
                                 ? Optional.of(o.get("capMinutes").getAsInt())

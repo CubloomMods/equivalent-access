@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.bestiary.client;
 
-import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.bestiary.domain.PortraitFit;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Optional;
@@ -47,7 +47,7 @@ final class Portrait {
                 return;
             } catch (RuntimeException ex) {
                 // Another mod's model: its error costs the picture, not the game.
-                ModConstants.LOG.error("Could not draw {}", entityId, ex);
+                Constants.Mod.LOG.error("Could not draw {}", entityId, ex);
                 drawing = Optional.empty();
             }
         }
@@ -68,7 +68,7 @@ final class Portrait {
                     drawing.flatMap(CreatureDrawing::measure)
                             .map(found -> found.fit(width, height, factor));
         } catch (RuntimeException ex) {
-            ModConstants.LOG.error("Could not measure {}", entityId, ex);
+            Constants.Mod.LOG.error("Could not measure {}", entityId, ex);
         }
     }
 }

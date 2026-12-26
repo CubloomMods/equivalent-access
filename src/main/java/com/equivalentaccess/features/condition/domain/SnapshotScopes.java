@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.condition.domain;
 
-import com.equivalentaccess.core.constants.ConditionConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
 import java.util.Collection;
 
@@ -23,7 +23,7 @@ public final class SnapshotScopes {
 
     /** True when the path starts with the attachments key as a whole segment. */
     static boolean insideAttachments(String path) {
-        String key = ConditionConstants.ATTACHMENTS_KEY;
+        String key = Constants.Condition.ATTACHMENTS_KEY;
         if (!path.startsWith(key)) return false;
         if (path.length() == key.length()) return true;
         char next = path.charAt(key.length());

@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.income.integration;
 
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
-import com.equivalentaccess.core.constants.IncomeConstants;
 import com.equivalentaccess.features.account.Account;
 import com.equivalentaccess.features.account.Accounts;
 import com.equivalentaccess.features.income.domain.Estate;
@@ -73,7 +73,7 @@ final class EstateService {
         long waiting = 0;
         for (Holding g : holdings.all()) {
             EstateRow row = row(estate, g, balance, now);
-            waiting = Math.min(waiting + row.stored(), IncomeConstants.MOST_COPPER);
+            waiting = Math.min(waiting + row.stored(), Constants.Income.MOST_COPPER);
             rows.add(row);
         }
         PacketDistributor.sendToPlayer(
@@ -111,7 +111,7 @@ final class EstateService {
                 stores.capMinutes(g, owned),
                 tier.map(t -> stores.capMinutes(g, t.at())).orElse(0),
                 tier.map(t -> Double.compare(g.growthAt(t.at()), g.growthAt(owned))).orElse(0),
-                g.scene().orElse(IncomeConstants.DEFAULT_SCENE),
+                g.scene().orElse(Constants.Income.DEFAULT_SCENE),
                 g.sceneStage(owned));
     }
 

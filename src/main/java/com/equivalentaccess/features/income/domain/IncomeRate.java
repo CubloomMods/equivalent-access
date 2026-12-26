@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.income.domain;
 
-import com.equivalentaccess.core.constants.IncomeConstants;
+import com.equivalentaccess.core.constants.Constants;
 
 /** What an estate pays per minute: the pack's base income plus every holding owned. */
 public final class IncomeRate {
@@ -18,9 +18,9 @@ public final class IncomeRate {
 
     /** Copper per minute. */
     public long perMinute(Estate estate) {
-        long rate = Math.min(settings.get().baseIncome(), IncomeConstants.MOST_COPPER);
+        long rate = Math.min(settings.get().baseIncome(), Constants.Income.MOST_COPPER);
         for (Holding g : holdings.all()) {
-            rate = Math.min(rate + g.incomeOf(estate.owned(g.id())), IncomeConstants.MOST_COPPER);
+            rate = Math.min(rate + g.incomeOf(estate.owned(g.id())), Constants.Income.MOST_COPPER);
         }
         return rate;
     }
@@ -28,10 +28,10 @@ public final class IncomeRate {
     /** Copper per minute paid straight out: the base and the holdings that have no cap. */
     public long directPerMinute(Estate estate) {
         IncomeSettings current = settings.get();
-        long rate = Math.min(current.baseIncome(), IncomeConstants.MOST_COPPER);
+        long rate = Math.min(current.baseIncome(), Constants.Income.MOST_COPPER);
         for (Holding g : holdings.all()) {
             if (g.capMinutesAt(estate.owned(g.id()), current.capMinutes()) != 0) continue;
-            rate = Math.min(rate + g.incomeOf(estate.owned(g.id())), IncomeConstants.MOST_COPPER);
+            rate = Math.min(rate + g.incomeOf(estate.owned(g.id())), Constants.Income.MOST_COPPER);
         }
         return rate;
     }

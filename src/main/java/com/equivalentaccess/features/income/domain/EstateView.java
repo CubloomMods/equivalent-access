@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.income.domain;
 
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
-import com.equivalentaccess.core.constants.IncomeConstants;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -38,7 +38,7 @@ public final class EstateView {
                 sorted.stream()
                         .skip(most)
                         .mapToLong(Share::copper)
-                        .reduce(0, (a, b) -> Math.min(a + b, IncomeConstants.MOST_COPPER));
+                        .reduce(0, (a, b) -> Math.min(a + b, Constants.Income.MOST_COPPER));
         shown.add(new Share("", rest));
         return shown;
     }
@@ -63,11 +63,12 @@ public final class EstateView {
 
     /** The same wait in the largest unit that keeps the number short. */
     public static Span span(long minutes) {
-        if (minutes <= IncomeConstants.LONGEST_IN_MINUTES) {
+        if (minutes <= Constants.Income.LONGEST_IN_MINUTES) {
             return new Span(minutes, Enums.SpanUnit.MINUTES);
         }
         long hours = divideUp(minutes, 60);
-        if (hours <= IncomeConstants.LONGEST_IN_HOURS) return new Span(hours, Enums.SpanUnit.HOURS);
+        if (hours <= Constants.Income.LONGEST_IN_HOURS)
+            return new Span(hours, Enums.SpanUnit.HOURS);
         return new Span(divideUp(hours, 24), Enums.SpanUnit.DAYS);
     }
 

@@ -1,7 +1,6 @@
 package com.equivalentaccess.features.milestone.integration;
 
-import com.equivalentaccess.core.constants.MilestoneConstants;
-import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.condition.integration.PlayerFacts;
 import com.equivalentaccess.features.condition.integration.PlayerStats;
 import com.equivalentaccess.features.knowledge.integration.KnowledgeTeacher;
@@ -43,9 +42,9 @@ final class MilestoneService {
     /** Runs a pass when the tick is due; every online player is checked. */
     void onServerTick(MinecraftServer server) {
         int tick = server.getTickCount();
-        if (tick % MilestoneConstants.PASS_TICKS != 0) return;
-        boolean statistics = tick % MilestoneConstants.STATISTICS_TICKS == 0;
-        boolean savedData = tick % MilestoneConstants.SAVED_DATA_TICKS == 0;
+        if (tick % Constants.Milestone.PASS_TICKS != 0) return;
+        boolean statistics = tick % Constants.Milestone.STATISTICS_TICKS == 0;
+        boolean savedData = tick % Constants.Milestone.SAVED_DATA_TICKS == 0;
         if (!statistics && !savedData) return;
         if (milestones.current().milestones().isEmpty()) return;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
@@ -59,7 +58,7 @@ final class MilestoneService {
                                 savedData));
             } catch (RuntimeException ex) {
                 // Saved data and rewards come from other mods: skip this player for this pass.
-                ModConstants.LOG.error("Milestones failed for a player", ex);
+                Constants.Mod.LOG.error("Milestones failed for a player", ex);
             }
         }
     }

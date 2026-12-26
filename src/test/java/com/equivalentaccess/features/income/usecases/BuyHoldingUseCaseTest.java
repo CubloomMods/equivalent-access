@@ -2,8 +2,8 @@ package com.equivalentaccess.features.income.usecases;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
-import com.equivalentaccess.core.constants.IncomeConstants;
 import com.equivalentaccess.core.errors.Failure;
 import com.equivalentaccess.features.income.domain.Holding;
 import com.equivalentaccess.features.income.domain.HoldingRepository;
@@ -119,8 +119,8 @@ class BuyHoldingUseCaseTest {
         /** The total would stop at the most copper, which is less than the ten cost. */
         @Test
         void executeRefusesTenThatCostMoreThanTheMostCopper() {
-            balance = IncomeConstants.MOST_COPPER;
-            long quarter = IncomeConstants.MOST_COPPER / 4;
+            balance = Constants.Income.MOST_COPPER;
+            long quarter = Constants.Income.MOST_COPPER / 4;
             var use =
                     new BuyHoldingUseCase(
                             () -> List.of(new Holding("g", "G", "i", quarter, 1, 1)),
@@ -134,14 +134,14 @@ class BuyHoldingUseCaseTest {
 
             assertEquals(
                     Optional.of(Enums.FailureReason.CANNOT_AFFORD), refused.map(Failure::reason));
-            assertEquals(IncomeConstants.MOST_COPPER, balance);
+            assertEquals(Constants.Income.MOST_COPPER, balance);
             assertEquals(0, estate.owned("g"));
         }
 
         /** One price is held at the most copper on purpose, so it is still for sale. */
         @Test
         void executeSellsOneAtTheMostCopper() {
-            balance = IncomeConstants.MOST_COPPER;
+            balance = Constants.Income.MOST_COPPER;
             var use =
                     new BuyHoldingUseCase(
                             () ->
@@ -150,7 +150,7 @@ class BuyHoldingUseCaseTest {
                                                     "g",
                                                     "G",
                                                     "i",
-                                                    IncomeConstants.MOST_COPPER,
+                                                    Constants.Income.MOST_COPPER,
                                                     1,
                                                     1)),
                             stores,
@@ -203,7 +203,7 @@ class BuyHoldingUseCaseTest {
                             new BuyHoldingParams(
                                     "g", Enums.BuyAmount.ALL, estate, wallet, 0, 1_200));
 
-            assertEquals(IncomeConstants.DEFAULT_MOST_PER_PURCHASE, estate.owned("g"));
+            assertEquals(Constants.Income.DEFAULT_MOST_PER_PURCHASE, estate.owned("g"));
         }
 
         /** No holding without payment. */

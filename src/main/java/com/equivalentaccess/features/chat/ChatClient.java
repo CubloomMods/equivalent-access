@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.chat;
 
-import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.constants.Constants;
 import java.util.List;
 import net.neoforged.neoforge.common.NeoForge;
 
@@ -37,7 +37,7 @@ final class ChatClient {
         if (filter.rejected().equals(reported)) return;
         reported = filter.rejected();
         if (!reported.isEmpty()) {
-            ModConstants.LOG.warn(
+            Constants.Mod.LOG.warn(
                     "chat_filters.json: not valid regular expressions, skipped: {}", reported);
         }
     }

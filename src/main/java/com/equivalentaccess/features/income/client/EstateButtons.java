@@ -1,10 +1,10 @@
 package com.equivalentaccess.features.income.client;
 
-import static com.equivalentaccess.core.constants.IncomeConstants.PAGE_LEFT;
-import static com.equivalentaccess.core.constants.IncomeConstants.PAGE_RIGHT;
+import static com.equivalentaccess.core.constants.Constants.Income.PAGE_LEFT;
+import static com.equivalentaccess.core.constants.Constants.Income.PAGE_RIGHT;
 
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
-import com.equivalentaccess.core.constants.IncomeConstants;
 import com.equivalentaccess.features.income.domain.EstateView;
 import com.equivalentaccess.features.income.integration.EstateRow;
 import com.equivalentaccess.features.income.integration.EstateStatePayload;
@@ -43,15 +43,15 @@ final class EstateButtons {
 
     /** Adds them to the window, in the order Tab visits them; presses go to {@code panel}. */
     EstateButtons(CodexHost host, EstatePanel panel) {
-        for (int i = 0; i < IncomeConstants.ROWS_PER_PAGE; i++) {
+        for (int i = 0; i < Constants.Income.ROWS_PER_PAGE; i++) {
             int line = i;
             lines.add(
                     add(
                             host,
                             PAGE_LEFT,
-                            IncomeConstants.FIRST_ROW_Y + i * IncomeConstants.ROW_HEIGHT - 2,
+                            Constants.Income.FIRST_ROW_Y + i * Constants.Income.ROW_HEIGHT - 2,
                             PAGE_RIGHT - PAGE_LEFT,
-                            IncomeConstants.ROW_HEIGHT,
+                            Constants.Income.ROW_HEIGHT,
                             () -> panel.line(line)));
         }
         collectAll = add(host, 30, 182, 120, 17, panel::collectAll);

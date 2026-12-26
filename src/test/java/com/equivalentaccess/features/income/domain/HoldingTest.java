@@ -2,7 +2,7 @@ package com.equivalentaccess.features.income.domain;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.equivalentaccess.core.constants.IncomeConstants;
+import com.equivalentaccess.core.constants.Constants;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
@@ -29,7 +29,7 @@ class HoldingTest {
         /** A huge count must not wrap around to a negative price. */
         @Test
         void costOfNextStaysBelowOverflow() {
-            assertEquals(IncomeConstants.MOST_COPPER, holding.costOfNext(10_000));
+            assertEquals(Constants.Income.MOST_COPPER, holding.costOfNext(10_000));
         }
     }
 
@@ -127,7 +127,7 @@ class HoldingTest {
                             Optional.empty(),
                             Optional.empty());
 
-            assertEquals(IncomeConstants.MOST_COPPER, huge.incomeOf(1_000));
+            assertEquals(Constants.Income.MOST_COPPER, huge.incomeOf(1_000));
         }
     }
 

@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.value.integration;
 
-import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.value.domain.GameItems;
 import com.equivalentaccess.features.value.domain.Recipe;
 import java.util.ArrayList;
@@ -74,7 +74,7 @@ final class RegistryGameItems implements GameItems {
                 try {
                     read(running, holder).ifPresent(found::add);
                 } catch (RuntimeException ex) {
-                    ModConstants.LOG.warn("Could not price from the recipe {}", holder.id(), ex);
+                    Constants.Mod.LOG.warn("Could not price from the recipe {}", holder.id(), ex);
                 }
             }
         });

@@ -1,7 +1,6 @@
 package com.equivalentaccess.shared.config;
 
-import com.equivalentaccess.core.constants.ConfigConstants;
-import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.constants.Constants;
 import java.util.OptionalLong;
 import java.util.function.Function;
 import java.util.function.LongSupplier;
@@ -44,7 +43,7 @@ public final class ReloadingConfig<M, E> {
     /** The current value; a source that cannot be read leaves the previous one in place. */
     public synchronized E get() {
         long now = clock.getAsLong();
-        if (lookedAt != Long.MIN_VALUE && now - lookedAt < ConfigConstants.LOOK_MILLIS)
+        if (lookedAt != Long.MIN_VALUE && now - lookedAt < Constants.Config.LOOK_MILLIS)
             return value;
         lookedAt = now;
         try {
@@ -52,10 +51,11 @@ public final class ReloadingConfig<M, E> {
             if (current.isPresent() && current.getAsLong() != stamp) {
                 value = mapper.apply(source.read());
                 stamp = current.getAsLong();
-                if (source.announces()) ModConstants.LOG.info("Loaded {}", source.name());
+                if (source.announces()) Constants.Mod.LOG.info("Loaded {}", source.name());
             }
         } catch (ConfigException ex) {
-            ModConstants.LOG.error("Could not read {}; keeping previous values", source.name(), ex);
+            Constants.Mod.LOG.error(
+                    "Could not read {}; keeping previous values", source.name(), ex);
         }
         return value;
     }

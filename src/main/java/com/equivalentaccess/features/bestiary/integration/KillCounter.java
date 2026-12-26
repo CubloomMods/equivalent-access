@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.bestiary.integration;
 
-import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.account.Accounts;
 import com.equivalentaccess.features.bestiary.domain.BestiaryRepository;
 import com.equivalentaccess.features.bestiary.domain.BestiaryRules;
@@ -141,7 +141,7 @@ final class KillCounter {
                             server.createCommandSourceStack().withSuppressedOutput(), command);
         } catch (RuntimeException ex) {
             // Another mod's command: its error costs that command, not the server.
-            ModConstants.LOG.error("Milestone command '{}' threw", command, ex);
+            Constants.Mod.LOG.error("Milestone command '{}' threw", command, ex);
         }
     }
 }

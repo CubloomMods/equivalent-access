@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.milestone.integration;
 
-import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.condition.integration.PlayerFacts;
 import com.equivalentaccess.features.condition.integration.PlayerStats;
 import com.equivalentaccess.features.milestone.domain.Progress;
@@ -35,7 +35,7 @@ final class QuestCheck implements InvocationHandler {
         try {
             return check(method, args);
         } catch (ReflectiveOperationException | RuntimeException | LinkageError ex) {
-            ModConstants.LOG.warn("Quest progress: could not check a task", ex);
+            Constants.Mod.LOG.warn("Quest progress: could not check a task", ex);
             return null; // FTB Quests expects nothing back
         }
     }

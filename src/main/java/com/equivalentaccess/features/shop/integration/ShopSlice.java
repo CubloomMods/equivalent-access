@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.shop.integration;
 
 import com.equivalentaccess.app.FeatureSlice;
-import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.account.Accounts;
 import com.equivalentaccess.features.condition.integration.PlayerStats;
 import com.equivalentaccess.features.shop.client.ShopClient;
@@ -38,7 +38,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 public final class ShopSlice implements FeatureSlice {
     /** Where the saved purchase counts are registered. */
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
-            DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, ModConstants.MOD_ID);
+            DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, Constants.Mod.MOD_ID);
 
     /** "shop/entry" to times bought, kept only for entries that have a limit. */
     static final Supplier<AttachmentType<Map<String, Integer>>> PURCHASES =

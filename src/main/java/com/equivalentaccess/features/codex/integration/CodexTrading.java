@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.codex.integration;
 
-import com.equivalentaccess.core.constants.CodexConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.account.Account;
 import com.equivalentaccess.features.account.Accounts;
@@ -67,7 +67,7 @@ final class CodexTrading {
         if (result.failure().isEmpty()) {
             stack.shrink(count);
             PacketDistributor.sendToPlayer(player, new SoldPayload(result.quote().total()));
-            if (source != CodexConstants.CURSOR) menu.getSlot(source).setChanged();
+            if (source != Constants.Codex.CURSOR) menu.getSlot(source).setChanged();
             if (!taught || !offered.contents().isEmpty()) sendCatalog(player);
         } else if (result.failure().get().reason() == Enums.FailureReason.NOT_CONFIRMED) {
             int question = menu.nextQuestion();
@@ -146,7 +146,7 @@ final class CodexTrading {
      * other as every item of its kind.
      */
     void toggleLock(ServerPlayer player, CodexMenu menu, int slot) {
-        if (slot < 0 || slot >= CodexConstants.INVENTORY_SLOTS) return;
+        if (slot < 0 || slot >= Constants.Codex.INVENTORY_SLOTS) return;
         ItemStack stack = menu.getSlot(slot).getItem();
         if (stack.isEmpty()) return;
         if (stack.getMaxStackSize() > 1) {
@@ -189,7 +189,9 @@ final class CodexTrading {
 
     /** The stack at a slot of the menu, or the one on the cursor. */
     private static ItemStack at(CodexMenu menu, int source) {
-        return source == CodexConstants.CURSOR ? menu.getCarried() : menu.getSlot(source).getItem();
+        return source == Constants.Codex.CURSOR
+                ? menu.getCarried()
+                : menu.getSlot(source).getItem();
     }
 
     /** How many more of this stack the inventory can take. */

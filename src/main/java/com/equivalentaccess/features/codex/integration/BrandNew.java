@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.codex.integration;
 
-import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.constants.Constants;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
@@ -24,7 +24,7 @@ final class BrandNew {
         try {
             fresh.inventoryTick(player.level(), player, 0, false);
         } catch (RuntimeException ex) {
-            ModConstants.LOG.warn("Could not try out a new {}", item, ex);
+            Constants.Mod.LOG.warn("Could not try out a new {}", item, ex);
             return DataComponentPatch.EMPTY;
         }
         return fresh.getComponentsPatch();

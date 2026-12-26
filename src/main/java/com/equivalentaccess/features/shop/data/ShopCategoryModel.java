@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.shop.data;
 
-import com.equivalentaccess.core.constants.ShopConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.shop.domain.ShopCategory;
 import com.google.gson.JsonObject;
 
@@ -11,7 +11,7 @@ record ShopCategoryModel(String id, String name, String icon) {
         return new ShopCategoryModel(
                 o.get("id").getAsString(),
                 o.get("name").getAsString(),
-                o.has("icon") ? o.get("icon").getAsString() : ShopConstants.DEFAULT_ICON);
+                o.has("icon") ? o.get("icon").getAsString() : Constants.Shop.DEFAULT_ICON);
     }
 
     /** The domain value of what was read. */

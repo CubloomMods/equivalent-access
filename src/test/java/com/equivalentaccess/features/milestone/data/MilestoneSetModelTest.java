@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.equivalentaccess.core.constants.MilestoneConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.condition.domain.StatRequirement;
 import com.equivalentaccess.features.milestone.domain.Milestone;
 import com.equivalentaccess.features.milestone.domain.MilestoneSet;
@@ -81,7 +81,7 @@ class MilestoneSetModelTest {
         void fromJsonReadsTheSampleAsNoMilestones() {
             assertTrue(
                     MilestoneSetModel.fromJson(new JsonObject()).toEntity().milestones().isEmpty());
-            assertTrue(set(MilestoneConstants.SAMPLE).milestones().isEmpty());
+            assertTrue(set(Constants.Milestone.SAMPLE).milestones().isEmpty());
         }
 
         /** The facts are shared by every milestone of the file. */

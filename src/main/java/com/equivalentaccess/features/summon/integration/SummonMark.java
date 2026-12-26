@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.summon.integration;
 
-import com.equivalentaccess.core.constants.SummonConstants;
+import com.equivalentaccess.core.constants.Constants;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.neoforged.neoforge.event.entity.living.LivingConversionEvent;
@@ -16,12 +16,12 @@ public final class SummonMark {
 
     /** Whether a sigil summoned this creature, or what it came from. */
     public static boolean isOn(Entity entity) {
-        return entity.getPersistentData().getBoolean(SummonConstants.SUMMONED_TAG);
+        return entity.getPersistentData().getBoolean(Constants.Summon.SUMMONED_TAG);
     }
 
     /** Marks a creature as summoned. */
     static void put(Entity entity) {
-        entity.getPersistentData().putBoolean(SummonConstants.SUMMONED_TAG, true);
+        entity.getPersistentData().putBoolean(Constants.Summon.SUMMONED_TAG, true);
     }
 
     /** Marks the pieces a summoned creature splits into. */

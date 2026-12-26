@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.trade.domain;
 
-import com.equivalentaccess.core.constants.TradeConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.value.domain.PriceList;
 import com.equivalentaccess.shared.money.Copper;
 import java.util.LinkedHashSet;
@@ -30,7 +30,7 @@ public final class Appraiser {
 
     /** What the stack and its contents pay; what cannot be priced is collected instead. */
     private Copper add(TradeStack stack, int depth, Set<String> learns, Set<String> untradable) {
-        if (depth > TradeConstants.DEEPEST_CONTENTS || !prices.hasValue(stack.itemId())) {
+        if (depth > Constants.Trade.DEEPEST_CONTENTS || !prices.hasValue(stack.itemId())) {
             untradable.add(stack.itemId());
             return Copper.ZERO;
         }

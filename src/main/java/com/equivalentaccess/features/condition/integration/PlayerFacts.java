@@ -1,8 +1,7 @@
 package com.equivalentaccess.features.condition.integration;
 
-import com.equivalentaccess.core.constants.ConditionConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
-import com.equivalentaccess.core.constants.ModConstants;
 import com.equivalentaccess.features.condition.domain.FactSource;
 import com.equivalentaccess.features.condition.domain.SnapshotScopes;
 import com.equivalentaccess.features.condition.domain.StatText;
@@ -107,7 +106,7 @@ public final class PlayerFacts implements FactSource {
             NbtPathArgument.NbtPath.of(path);
             return true;
         } catch (CommandSyntaxException ex) {
-            ModConstants.LOG.warn("Fact '{}' has an invalid data path: {}", factId, path);
+            Constants.Mod.LOG.warn("Fact '{}' has an invalid data path: {}", factId, path);
             return false;
         }
     }
@@ -119,7 +118,7 @@ public final class PlayerFacts implements FactSource {
         if (scope == Enums.SnapshotScope.FULL) return player.saveWithoutId(new CompoundTag());
         CompoundTag root = new CompoundTag();
         Optional.ofNullable(player.serializeAttachments(player.registryAccess()))
-                .ifPresent(a -> root.put(ConditionConstants.ATTACHMENTS_KEY, a));
+                .ifPresent(a -> root.put(Constants.Condition.ATTACHMENTS_KEY, a));
         return root;
     }
 

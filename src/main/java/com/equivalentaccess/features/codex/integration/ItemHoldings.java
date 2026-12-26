@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.codex.integration;
 
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
-import com.equivalentaccess.core.constants.ModConstants;
 import com.equivalentaccess.features.trade.domain.HeldContents;
 import java.util.ArrayList;
 import java.util.List;
@@ -47,7 +47,7 @@ final class ItemHoldings {
                     reportsMore(stack, counted),
                     data.stream().anyMatch(ItemHoldings::isAnId));
         } catch (RuntimeException ex) {
-            ModConstants.LOG.warn("Could not look inside {}", stack.getItem(), ex);
+            Constants.Mod.LOG.warn("Could not look inside {}", stack.getItem(), ex);
             return Enums.Holding.UNKNOWN;
         }
     }
@@ -61,7 +61,7 @@ final class ItemHoldings {
             if (type != DataComponents.CUSTOM_DATA
                     && (id == null
                             || id.getNamespace().equals("minecraft")
-                            || id.getNamespace().equals(ModConstants.MOD_ID))) {
+                            || id.getNamespace().equals(Constants.Mod.MOD_ID))) {
                 continue;
             }
             TypedDataComponent<?> component = stack.getComponents().getTyped(type);

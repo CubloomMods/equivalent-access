@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.codex.integration;
 
-import com.equivalentaccess.core.constants.CodexConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.codex.domain.NewItems;
 import com.equivalentaccess.features.codex.domain.SaleFloat;
 import com.equivalentaccess.features.value.domain.EconomySettings;
@@ -145,7 +145,7 @@ public final class ClientCodex {
     /** Shows a message for a while. */
     void notify(Component message) {
         notice = Optional.of(message);
-        noticeTicks = CodexConstants.NOTICE_TICKS;
+        noticeTicks = Constants.Codex.NOTICE_TICKS;
     }
 
     /** Asks the player about a sale. */

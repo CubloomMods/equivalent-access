@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.bestiary.integration;
 
-import com.equivalentaccess.core.constants.BestiaryConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.bestiary.domain.BestiaryRepository;
 import com.equivalentaccess.features.bestiary.domain.BestiaryRules;
 import com.equivalentaccess.features.bestiary.domain.Journal;
@@ -109,7 +109,7 @@ final class JournalFeed {
                             server.getPlayerList().getPlayers().forEach(player -> line(player, id));
                         },
                         reference::tick);
-        if (server.getTickCount() % BestiaryConstants.CHANGE_CHECK_TICKS == 0) refresh(server);
+        if (server.getTickCount() % Constants.Bestiary.CHANGE_CHECK_TICKS == 0) refresh(server);
     }
 
     /** Sends open journals again after the rules, a value or a percentage changed. */

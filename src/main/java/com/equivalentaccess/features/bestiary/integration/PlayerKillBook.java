@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.bestiary.integration;
 
-import com.equivalentaccess.core.constants.BestiaryConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.bestiary.domain.KillBook;
 import com.equivalentaccess.features.bestiary.domain.Progress;
 import java.util.ArrayList;
@@ -53,7 +53,7 @@ final class PlayerKillBook implements KillBook {
         Set<String> all = new LinkedHashSet<>(drops(entityId));
         all.addAll(itemIds);
         Map<String, List<String>> seen = new HashMap<>(player.getData(BestiaryData.DROPS.get()));
-        seen.put(entityId, all.stream().limit(BestiaryConstants.DROPS_REMEMBERED).toList());
+        seen.put(entityId, all.stream().limit(Constants.Bestiary.DROPS_REMEMBERED).toList());
         player.setData(BestiaryData.DROPS.get(), seen);
     }
 

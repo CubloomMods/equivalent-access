@@ -1,7 +1,6 @@
 package com.equivalentaccess.features.shop.data;
 
-import com.equivalentaccess.core.constants.ModConstants;
-import com.equivalentaccess.core.constants.ShopConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.condition.data.FactsModel;
 import com.equivalentaccess.features.shop.domain.Shop;
 import com.google.gson.JsonElement;
@@ -49,7 +48,7 @@ public record ShopModel(
             for (JsonElement e : o.getAsJsonArray("entries")) {
                 ShopEntryModel entry = ShopEntryModel.fromJson(e.getAsJsonObject(), facts);
                 if (entries.stream().anyMatch(known -> known.id().equals(entry.id()))) {
-                    ModConstants.LOG.warn("A shop lists the entry '{}' twice", entry.id());
+                    Constants.Mod.LOG.warn("A shop lists the entry '{}' twice", entry.id());
                 } else {
                     entries.add(entry);
                 }
@@ -59,8 +58,8 @@ public record ShopModel(
         return new ShopModel(
                 id,
                 o.has("title") ? o.get("title").getAsString() : id,
-                o.has("icon") ? o.get("icon").getAsString() : ShopConstants.DEFAULT_ICON,
-                o.has("order") ? o.get("order").getAsInt() : ShopConstants.DEFAULT_ORDER,
+                o.has("icon") ? o.get("icon").getAsString() : Constants.Shop.DEFAULT_ICON,
+                o.has("order") ? o.get("order").getAsInt() : Constants.Shop.DEFAULT_ORDER,
                 facts,
                 categories,
                 entries);

@@ -1,9 +1,9 @@
 package com.equivalentaccess.features.income.client;
 
-import static com.equivalentaccess.core.constants.IncomeConstants.PAGE_LEFT;
-import static com.equivalentaccess.core.constants.IncomeConstants.PAGE_RIGHT;
+import static com.equivalentaccess.core.constants.Constants.Income.PAGE_LEFT;
+import static com.equivalentaccess.core.constants.Constants.Income.PAGE_RIGHT;
 
-import com.equivalentaccess.core.constants.IncomeConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.income.domain.EstateView;
 import com.equivalentaccess.features.income.domain.Share;
 import com.equivalentaccess.features.income.integration.EstateRow;
@@ -34,11 +34,11 @@ final class IndexPage {
                 draw.muted());
         List<EstateRow> rows = state.rows();
         scroll(0, rows.size());
-        for (int i = 0; i < IncomeConstants.ROWS_PER_PAGE && first + i < rows.size(); i++) {
+        for (int i = 0; i < Constants.Income.ROWS_PER_PAGE && first + i < rows.size(); i++) {
             row(
                     draw,
                     rows.get(first + i),
-                    IncomeConstants.FIRST_ROW_Y + i * IncomeConstants.ROW_HEIGHT);
+                    Constants.Income.FIRST_ROW_Y + i * Constants.Income.ROW_HEIGHT);
         }
         scrollbar(draw, rows.size());
         draw.rule(162);
@@ -67,11 +67,11 @@ final class IndexPage {
 
     /** A mark beside the rows when there are more than fit. */
     private void scrollbar(EstateDraw draw, int rows) {
-        int hidden = rows - IncomeConstants.ROWS_PER_PAGE;
+        int hidden = rows - Constants.Income.ROWS_PER_PAGE;
         if (hidden <= 0) return;
-        int height = IncomeConstants.ROWS_PER_PAGE * IncomeConstants.ROW_HEIGHT;
-        int thumb = Math.max(8, height * IncomeConstants.ROWS_PER_PAGE / rows);
-        int y = IncomeConstants.FIRST_ROW_Y + (height - thumb) * first / hidden;
+        int height = Constants.Income.ROWS_PER_PAGE * Constants.Income.ROW_HEIGHT;
+        int thumb = Math.max(8, height * Constants.Income.ROWS_PER_PAGE / rows);
+        int y = Constants.Income.FIRST_ROW_Y + (height - thumb) * first / hidden;
         draw.fill(PAGE_RIGHT + 2, y, 2, thumb, draw.muted());
     }
 
@@ -82,7 +82,7 @@ final class IndexPage {
 
     /** Moves the list, staying within it. */
     void scroll(int by, int rows) {
-        first = Math.max(0, Math.min(first + by, rows - IncomeConstants.ROWS_PER_PAGE));
+        first = Math.max(0, Math.min(first + by, rows - Constants.Income.ROWS_PER_PAGE));
     }
 
     /** Whether a click is on the button that collects everything. */
@@ -92,10 +92,10 @@ final class IndexPage {
 
     /** The holding whose line is at this point. */
     Optional<EstateRow> rowAt(double x, double y, List<EstateRow> rows) {
-        if (x < PAGE_LEFT || x >= PAGE_RIGHT || y < IncomeConstants.FIRST_ROW_Y)
+        if (x < PAGE_LEFT || x >= PAGE_RIGHT || y < Constants.Income.FIRST_ROW_Y)
             return Optional.empty();
-        int line = (int) (y - IncomeConstants.FIRST_ROW_Y) / IncomeConstants.ROW_HEIGHT;
-        if (line >= IncomeConstants.ROWS_PER_PAGE || first + line >= rows.size()) {
+        int line = (int) (y - Constants.Income.FIRST_ROW_Y) / Constants.Income.ROW_HEIGHT;
+        if (line >= Constants.Income.ROWS_PER_PAGE || first + line >= rows.size()) {
             return Optional.empty();
         }
         return Optional.of(rows.get(first + line));

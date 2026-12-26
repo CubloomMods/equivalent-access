@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.bestiary.client;
 
-import com.equivalentaccess.core.constants.BestiaryConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.bestiary.domain.JournalRow;
 import com.equivalentaccess.features.bestiary.domain.Milestones;
 import com.equivalentaccess.features.bestiary.domain.RoundArea;
@@ -236,7 +236,7 @@ final class CreaturePage {
                         ? Component.translatable(KEY + "unlocked")
                         : name(standing.title());
         g.drawString(host.font(), rank, x, y, theme.ink(), false);
-        if (row.price() == BestiaryConstants.PRICE_PENDING) {
+        if (row.price() == Constants.Bestiary.PRICE_PENDING) {
             Component soon = Component.translatable(KEY + "pricing");
             g.drawString(host.font(), soon, x, y + 11, theme.inkMuted(), false);
         }
@@ -263,7 +263,7 @@ final class CreaturePage {
                 y + 22,
                 theme.inkMuted(),
                 false);
-        for (int count : new int[] {1, BestiaryConstants.MANY}) {
+        for (int count : new int[] {1, Constants.Bestiary.MANY}) {
             int top = host.top() + buttonTop(count);
             boolean affordable =
                     host.balance() >= Milestones.cost(row.price(), count, standing.discount());
@@ -308,7 +308,7 @@ final class CreaturePage {
         if (!row.sealed() || row.price() <= 0 || x < BUTTON_LEFT || x >= RIGHT) {
             return OptionalInt.empty();
         }
-        for (int count : new int[] {1, BestiaryConstants.MANY}) {
+        for (int count : new int[] {1, Constants.Bestiary.MANY}) {
             if (y >= buttonTop(count) && y < buttonTop(count) + 14) return OptionalInt.of(count);
         }
         return OptionalInt.empty();

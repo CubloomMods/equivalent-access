@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.milestone.integration;
 
-import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.knowledge.integration.KnowledgeTeacher;
 import com.equivalentaccess.features.milestone.domain.MilestoneRewards;
 import com.equivalentaccess.shared.text.Placeholders;
@@ -36,7 +36,7 @@ final class PlayerRewards implements MilestoneRewards {
         try {
             player.server.getCommands().performPrefixedCommand(source, filled);
         } catch (RuntimeException ex) {
-            ModConstants.LOG.error("Milestone command '{}' failed", command, ex);
+            Constants.Mod.LOG.error("Milestone command '{}' failed", command, ex);
         }
     }
 

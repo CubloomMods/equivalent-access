@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.codex.client;
 
-import com.equivalentaccess.core.constants.CodexConstants;
+import com.equivalentaccess.core.constants.Constants;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /** The player's own settings for the Codex, kept in the client config. */
@@ -26,7 +26,7 @@ final class CodexSettings {
         sounds = builder.comment("Play the Codex's sounds").define("sounds", true);
         volume =
                 builder.comment("How loud they are, in percent")
-                        .defineInRange("soundVolume", CodexConstants.DEFAULT_VOLUME, 0, 100);
+                        .defineInRange("soundVolume", Constants.Codex.DEFAULT_VOLUME, 0, 100);
         priceTooltips =
                 builder.comment("Show prices on items outside the Codex")
                         .define("priceTooltips", true);

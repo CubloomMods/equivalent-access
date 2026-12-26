@@ -1,8 +1,7 @@
 package com.equivalentaccess.features.income.client;
 
-import com.equivalentaccess.core.constants.CodexConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
-import com.equivalentaccess.core.constants.IncomeConstants;
 import com.equivalentaccess.features.income.domain.EstateView;
 import com.equivalentaccess.features.income.integration.EstateBuyPayload;
 import com.equivalentaccess.features.income.integration.EstateCollectPayload;
@@ -76,7 +75,7 @@ final class EstatePanel implements CodexPanel {
         draw.paper();
         offer();
         if (state.isEmpty()) {
-            draw.text(EstateDraw.words("loading"), IncomeConstants.PAGE_LEFT, 30, draw.muted());
+            draw.text(EstateDraw.words("loading"), Constants.Income.PAGE_LEFT, 30, draw.muted());
             return;
         }
         Optional<HitButton> focused = keyboardFocus(current);
@@ -152,11 +151,11 @@ final class EstatePanel implements CodexPanel {
         EstateRow row = rows().get(at);
         switch (EstateView.click(row.owned(), row.cost(), host.get().balance())) {
             case OPEN -> {
-                play(CodexConstants.PAGE_SOUND);
+                play(Constants.Codex.PAGE_SOUND);
                 show(row.id());
             }
             case BUY -> buy(row, Enums.BuyAmount.ONE);
-            case NOTHING -> play(CodexConstants.REFUSED_SOUND);
+            case NOTHING -> play(Constants.Codex.REFUSED_SOUND);
         }
     }
 
@@ -169,12 +168,12 @@ final class EstatePanel implements CodexPanel {
 
     /** Returns to the index, with the keyboard on the line that was open. */
     void back() {
-        play(CodexConstants.PAGE_SOUND);
+        play(Constants.Codex.PAGE_SOUND);
         int line = 0;
         for (int i = 0; i < rows().size(); i++) {
             if (rows().get(i).id().equals(open.orElse(""))) line = i - index.first();
         }
-        int at = Math.max(0, Math.min(line, IncomeConstants.ROWS_PER_PAGE - 1));
+        int at = Math.max(0, Math.min(line, Constants.Income.ROWS_PER_PAGE - 1));
         open = Optional.empty();
         offer();
         buttons.ifPresent(b -> host.ifPresent(current -> current.focus(b.line(at))));
@@ -208,7 +207,7 @@ final class EstatePanel implements CodexPanel {
         Optional<EstateRow> row = openRow();
         if (host.isEmpty() || row.isEmpty()) return;
         if (!HoldingPage.affordable(row.get(), amount, host.get().balance())) {
-            play(CodexConstants.REFUSED_SOUND);
+            play(Constants.Codex.REFUSED_SOUND);
             return;
         }
         buy(row.get(), amount);
@@ -227,7 +226,7 @@ final class EstatePanel implements CodexPanel {
         for (int i = 0; i < owned.size(); i++) {
             if (owned.get(i).id().equals(open.orElse(""))) {
                 open = Optional.of(owned.get(Math.floorMod(i + by, owned.size())).id());
-                play(CodexConstants.PAGE_SOUND);
+                play(Constants.Codex.PAGE_SOUND);
                 offer();
                 return;
             }
@@ -254,7 +253,7 @@ final class EstatePanel implements CodexPanel {
     private boolean scrollPast(int key) {
         int by = key == GLFW.GLFW_KEY_DOWN ? 1 : key == GLFW.GLFW_KEY_UP ? -1 : 0;
         if (by == 0 || buttons.isEmpty()) return false;
-        int edge = by > 0 ? IncomeConstants.ROWS_PER_PAGE - 1 : 0;
+        int edge = by > 0 ? Constants.Income.ROWS_PER_PAGE - 1 : 0;
         if (!buttons.get().line(edge).isFocused()) return false;
         int before = index.first();
         index.scroll(by, rows().size());

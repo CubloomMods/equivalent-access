@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.bestiary.domain;
 
-import com.equivalentaccess.core.constants.BestiaryConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -79,8 +79,8 @@ public final class DropLines {
 
     /** How rare a share of kills makes a drop. */
     private static Enums.DropRarity rarity(double share) {
-        if (share >= BestiaryConstants.COMMON_SHARE) return Enums.DropRarity.COMMON;
-        return share >= BestiaryConstants.UNCOMMON_SHARE
+        if (share >= Constants.Bestiary.COMMON_SHARE) return Enums.DropRarity.COMMON;
+        return share >= Constants.Bestiary.UNCOMMON_SHARE
                 ? Enums.DropRarity.UNCOMMON
                 : Enums.DropRarity.RARE;
     }

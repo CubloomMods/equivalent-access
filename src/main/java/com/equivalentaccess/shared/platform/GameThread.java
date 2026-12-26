@@ -1,6 +1,6 @@
 package com.equivalentaccess.shared.platform;
 
-import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.constants.Constants;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /** Moves the handling of a network message onto the game thread. */
@@ -13,7 +13,7 @@ public final class GameThread {
         var unused =
                 context.enqueueWork(work)
                         .exceptionally(error -> {
-                            ModConstants.LOG.error("A network message failed", error);
+                            Constants.Mod.LOG.error("A network message failed", error);
                             throw new java.util.concurrent.CompletionException(error);
                         });
     }

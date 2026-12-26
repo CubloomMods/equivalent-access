@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.bestiary.client;
 
-import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.bestiary.domain.PortraitFit;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -44,7 +44,7 @@ final class CreatureDrawing {
             return made;
         } catch (RuntimeException ex) {
             // Another mod's creature: its error costs the picture, not the game.
-            ModConstants.LOG.error("Could not make a picture of {}", entityId, ex);
+            Constants.Mod.LOG.error("Could not make a picture of {}", entityId, ex);
             return Optional.empty();
         }
     }

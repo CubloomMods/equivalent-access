@@ -1,7 +1,7 @@
 package com.equivalentaccess.shared.money;
 
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
-import com.equivalentaccess.core.constants.MoneyConstants;
 import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,9 +16,9 @@ public final class Coins {
     /** The coins that make up an amount, without the empty ones; nothing is zero copper. */
     public static List<CoinAmount> parts(long copper) {
         long amount = Math.max(0, copper);
-        long gold = amount / MoneyConstants.COPPER_PER_GOLD;
-        long silver = amount % MoneyConstants.COPPER_PER_GOLD / MoneyConstants.COPPER_PER_SILVER;
-        long rest = amount % MoneyConstants.COPPER_PER_SILVER;
+        long gold = amount / Constants.Money.COPPER_PER_GOLD;
+        long silver = amount % Constants.Money.COPPER_PER_GOLD / Constants.Money.COPPER_PER_SILVER;
+        long rest = amount % Constants.Money.COPPER_PER_SILVER;
         List<CoinAmount> parts = new ArrayList<>();
         if (gold > 0) {
             String number = NumberFormat.getIntegerInstance(Locale.US).format(gold);
@@ -37,9 +37,9 @@ public final class Coins {
      */
     public static List<Enums.Coin> pieces(long copper, int most) {
         long amount = Math.max(0, copper);
-        long gold = amount / MoneyConstants.COPPER_PER_GOLD;
-        long silver = amount % MoneyConstants.COPPER_PER_GOLD / MoneyConstants.COPPER_PER_SILVER;
-        long rest = amount % MoneyConstants.COPPER_PER_SILVER;
+        long gold = amount / Constants.Money.COPPER_PER_GOLD;
+        long silver = amount % Constants.Money.COPPER_PER_GOLD / Constants.Money.COPPER_PER_SILVER;
+        long rest = amount % Constants.Money.COPPER_PER_SILVER;
         List<Enums.Coin> pieces = new ArrayList<>();
         for (int i = 0; i < Math.min(gold, most); i++) pieces.add(Enums.Coin.GOLD);
         for (int i = 0; i < Math.min(silver, most); i++) pieces.add(Enums.Coin.SILVER);

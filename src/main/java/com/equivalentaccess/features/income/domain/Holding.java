@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.income.domain;
 
-import com.equivalentaccess.core.constants.IncomeConstants;
+import com.equivalentaccess.core.constants.Constants;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -57,12 +57,13 @@ public record Holding(
     /** Copper per minute that {@code owned} of them pay together, capped well below overflow. */
     public long incomeOf(int owned) {
         if (owned <= 0) return 0;
-        long plain = times(Math.min(incomePerMinute, IncomeConstants.MOST_COPPER), owned);
+        long plain = times(Math.min(incomePerMinute, Constants.Income.MOST_COPPER), owned);
         long percent = percentAt(owned);
         // the hundreds and the rest apart, so that a large income is not lost to overflow
         long extra = times(plain / 100, percent) + times(plain % 100, percent) / 100;
         return Math.min(
-                plain + Math.min(extra, IncomeConstants.MOST_COPPER), IncomeConstants.MOST_COPPER);
+                plain + Math.min(extra, Constants.Income.MOST_COPPER),
+                Constants.Income.MOST_COPPER);
     }
 
     /** The percentages of every tier {@code owned} of them have reached, added up. */
@@ -106,7 +107,7 @@ public record Holding(
     public long costOf(int owned, int count) {
         long total = 0;
         for (int i = 0; i < count; i++) {
-            total = Math.min(total + costOfNext(owned + i), IncomeConstants.MOST_COPPER);
+            total = Math.min(total + costOfNext(owned + i), Constants.Income.MOST_COPPER);
         }
         return total;
     }
@@ -117,7 +118,7 @@ public record Holding(
      */
     public Quote quote(int owned, long copper, int limit) {
         // no more than the most copper, so that the total never wraps around
-        long most = Math.min(copper, IncomeConstants.MOST_COPPER);
+        long most = Math.min(copper, Constants.Income.MOST_COPPER);
         long total = 0;
         int count = 0;
         while (count < limit) {
@@ -136,15 +137,15 @@ public record Holding(
     public int sceneStage(int owned) {
         List<Integer> steps =
                 tiers.isEmpty()
-                        ? IncomeConstants.SCENE_STEPS
+                        ? Constants.Income.SCENE_STEPS
                         : tiers.stream().map(HoldingTier::at).toList();
         long reached = steps.stream().filter(at -> owned >= at).count();
-        return (int) Math.min(reached, IncomeConstants.SCENE_STEPS.size()) + 1;
+        return (int) Math.min(reached, Constants.Income.SCENE_STEPS.size()) + 1;
     }
 
     /** A product of two numbers of at least 0 that stops at the most copper. */
     private static long times(long copper, long factor) {
-        long most = IncomeConstants.MOST_COPPER;
+        long most = Constants.Income.MOST_COPPER;
         return factor != 0 && copper > most / factor ? most : copper * factor;
     }
 
@@ -163,6 +164,6 @@ public record Holding(
             from = tier.at();
         }
         cost *= Math.pow(growth, owned - from + 1);
-        return Math.min((long) Math.ceil(cost), IncomeConstants.MOST_COPPER);
+        return Math.min((long) Math.ceil(cost), Constants.Income.MOST_COPPER);
     }
 }

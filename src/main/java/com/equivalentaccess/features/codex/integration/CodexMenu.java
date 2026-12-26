@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.codex.integration;
 
-import com.equivalentaccess.core.constants.CodexConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.shared.codex.CodexSession;
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -40,7 +40,7 @@ public final class CodexMenu extends AbstractContainerMenu implements CodexSessi
     /**
      * {@code trading} is there on the server and empty on the client. {@code stillOpen} says
      * whether the way the player came in still holds. {@code kept} is the inventory slot of the
-     * tablet in use, which may not be moved, or {@link CodexConstants#NO_KEPT_SLOT}.
+     * tablet in use, which may not be moved, or {@link Constants.Codex#NO_KEPT_SLOT}.
      */
     CodexMenu(
             int containerId,
@@ -52,7 +52,7 @@ public final class CodexMenu extends AbstractContainerMenu implements CodexSessi
         this.trading = trading;
         this.stillOpen = stillOpen;
         this.kept = kept;
-        for (int i = 0; i < CodexConstants.INVENTORY_SLOTS; i++) {
+        for (int i = 0; i < Constants.Codex.INVENTORY_SLOTS; i++) {
             // the main inventory first, then the hotbar, as vanilla lays them out
             int index = i < 27 ? i + 9 : i - 27;
             int row = i < 27 ? i / 9 : 3;
@@ -60,11 +60,12 @@ public final class CodexMenu extends AbstractContainerMenu implements CodexSessi
                     shown(
                             inventory,
                             index,
-                            CodexConstants.INVENTORY_X + i % 9 * 18,
-                            CodexConstants.INVENTORY_Y + row * 18 + (row == 3 ? 4 : 0)));
+                            Constants.Codex.INVENTORY_X + i % 9 * 18,
+                            Constants.Codex.INVENTORY_Y + row * 18 + (row == 3 ? 4 : 0)));
         }
         addSlot(
-                new Slot(new SimpleContainer(1), 0, CodexConstants.SELL_X, CodexConstants.SELL_Y) {
+                new Slot(
+                        new SimpleContainer(1), 0, Constants.Codex.SELL_X, Constants.Codex.SELL_Y) {
                     /** Takes nothing by hand: the sell slot sells through the server. */
                     @Override
                     public boolean mayPlace(ItemStack stack) {
@@ -127,20 +128,20 @@ public final class CodexMenu extends AbstractContainerMenu implements CodexSessi
     public void clicked(int slotId, int button, ClickType type, Player player) {
         // a number key or the swap key moves a slot that was not the one clicked
         if (type == ClickType.SWAP && button == kept) return;
-        if (slotId != CodexConstants.SELL_SLOT) {
+        if (slotId != Constants.Codex.SELL_SLOT) {
             super.clicked(slotId, button, type, player);
             return;
         }
         if (type == ClickType.PICKUP && player instanceof ServerPlayer seller) {
             int amount = button == 1 ? 1 : getCarried().getCount();
-            trading.ifPresent(t -> t.sell(seller, this, CodexConstants.CURSOR, amount, false));
+            trading.ifPresent(t -> t.sell(seller, this, Constants.Codex.CURSOR, amount, false));
         }
     }
 
     /** Shift-clicking an inventory slot sells what is in it. */
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
-        if (index < CodexConstants.INVENTORY_SLOTS && player instanceof ServerPlayer seller) {
+        if (index < Constants.Codex.INVENTORY_SLOTS && player instanceof ServerPlayer seller) {
             int amount = getSlot(index).getItem().getCount();
             trading.ifPresent(t -> t.sell(seller, this, index, amount, false));
         }

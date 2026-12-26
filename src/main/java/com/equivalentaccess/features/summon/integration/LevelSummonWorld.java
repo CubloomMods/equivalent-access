@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.summon.integration;
 
-import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.summon.domain.SummonWorld;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
@@ -83,7 +83,7 @@ final class LevelSummonWorld implements SummonWorld {
             return spawned.isPresent();
         } catch (RuntimeException ex) {
             // Another mod's creature: its error fails the summon, not the server.
-            ModConstants.LOG.error("Could not summon {}", entityId, ex);
+            Constants.Mod.LOG.error("Could not summon {}", entityId, ex);
             return false;
         }
     }

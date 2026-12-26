@@ -1,6 +1,6 @@
 package com.equivalentaccess.shared.config;
 
-import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.google.gson.JsonObject;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -64,7 +64,7 @@ public final class JsonDirectorySource<M> implements ConfigSource<List<M>> {
                 models.add(files.apply(file).read());
             } catch (ConfigException ex) {
                 if (ex.getCause() instanceof IOException) throw ex; // keep the previous files
-                ModConstants.LOG.error("Could not read {}", file, ex);
+                Constants.Mod.LOG.error("Could not read {}", file, ex);
             }
         }
         return models;

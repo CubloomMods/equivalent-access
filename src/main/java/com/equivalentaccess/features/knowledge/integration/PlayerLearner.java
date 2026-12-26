@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.knowledge.integration;
 
-import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.account.Accounts;
 import com.equivalentaccess.features.knowledge.domain.Learner;
 import com.equivalentaccess.features.value.domain.PriceList;
@@ -60,7 +60,7 @@ final class PlayerLearner implements Learner {
                 .ifPresentOrElse(
                         out::add,
                         () ->
-                                ModConstants.LOG.warn(
+                                Constants.Mod.LOG.warn(
                                         "Knowledge set '{}': unknown item '{}'", setId, entry));
     }
 }

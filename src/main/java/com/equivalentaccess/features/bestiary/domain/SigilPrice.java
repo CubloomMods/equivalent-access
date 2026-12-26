@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.bestiary.domain;
 
-import com.equivalentaccess.core.constants.BestiaryConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
 import java.util.HashMap;
 import java.util.Map;
@@ -45,7 +45,7 @@ public final class SigilPrice {
                                         Math.floor(
                                                 total * 100 / (100 + settings.profitPercent())
                                                         + 1e-6));
-        boolean modded = !entityId.startsWith(BestiaryConstants.VANILLA + ":");
+        boolean modded = !entityId.startsWith(Constants.Bestiary.VANILLA + ":");
         if (settings.boss() && modded && (unpriced || total <= 0)) {
             return Math.max(price, rules.moddedBossMinimum());
         }

@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.bestiary.integration;
 
 import com.equivalentaccess.app.FeatureSlice;
-import com.equivalentaccess.core.constants.BestiaryConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.errors.Failure;
 import com.equivalentaccess.features.account.Accounts;
 import com.equivalentaccess.features.bestiary.client.BestiaryClient;
@@ -221,7 +221,7 @@ public final class BestiarySlice implements FeatureSlice {
     private boolean mayAsk(ServerPlayer player) {
         int now = player.server.getTickCount();
         Integer last = answered.get(player.getUUID());
-        if (last != null && now - last < BestiaryConstants.REQUEST_TICKS) return false;
+        if (last != null && now - last < Constants.Bestiary.REQUEST_TICKS) return false;
         answered.put(player.getUUID(), now);
         return true;
     }

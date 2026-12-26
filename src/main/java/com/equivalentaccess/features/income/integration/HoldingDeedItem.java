@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.income.integration;
 
-import com.equivalentaccess.core.constants.IncomeConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.income.domain.Holding;
 import com.equivalentaccess.features.income.domain.HoldingRepository;
 import com.equivalentaccess.features.income.usecases.GrantHoldingParams;
@@ -70,7 +70,7 @@ public final class HoldingDeedItem extends Item {
         level.playSound(
                 null,
                 sp.blockPosition(),
-                SoundEvent.createVariableRangeEvent(ModIds.id(IncomeConstants.DEED_SOUND)),
+                SoundEvent.createVariableRangeEvent(ModIds.id(Constants.Income.DEED_SOUND)),
                 SoundSource.PLAYERS,
                 1f,
                 1f);

@@ -1,6 +1,6 @@
 package com.equivalentaccess.shared.codex;
 
-import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.shared.platform.ModIds;
 import com.google.gson.JsonParser;
 import java.io.BufferedReader;
@@ -30,7 +30,7 @@ public final class CodexThemes implements ResourceManagerReloadListener {
                                 CodexTheme.fromJson(
                                         JsonParser.parseReader(reader).getAsJsonObject());
                     } catch (IOException | RuntimeException ex) {
-                        ModConstants.LOG.error("Could not read codex_theme.json", ex);
+                        Constants.Mod.LOG.error("Could not read codex_theme.json", ex);
                     }
                 });
     }

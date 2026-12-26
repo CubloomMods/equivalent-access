@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.account;
 
 import com.equivalentaccess.app.FeatureSlice;
-import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.shared.platform.GameThread;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
@@ -25,7 +25,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 public final class AccountSlice implements FeatureSlice {
     /** Where the account's saved player data is registered. */
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
-            DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, ModConstants.MOD_ID);
+            DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, Constants.Mod.MOD_ID);
 
     /** A player's copper. */
     static final Supplier<AttachmentType<Long>> BALANCE =

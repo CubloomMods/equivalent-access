@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.knowledge.integration;
 
-import com.equivalentaccess.core.constants.KnowledgeConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.account.Accounts;
 import com.equivalentaccess.features.knowledge.usecases.LearnKnowledgeSetParams;
 import com.equivalentaccess.features.knowledge.usecases.LearnKnowledgeSetUseCase;
@@ -46,7 +46,7 @@ public final class KnowledgeScrollItem extends Item {
 
     /** The set the stack teaches, the starter set when it names none. */
     static String setOf(ItemStack stack) {
-        return stack.getOrDefault(KnowledgeSlice.SET.get(), KnowledgeConstants.DEFAULT_SET);
+        return stack.getOrDefault(KnowledgeSlice.SET.get(), Constants.Knowledge.DEFAULT_SET);
     }
 
     /** Teaches the set and uses up the scroll; a scroll with nothing new is kept. */

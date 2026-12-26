@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.locator.data;
 
-import com.equivalentaccess.core.constants.LocatorConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.locator.domain.LocatorSettings;
 import com.google.gson.JsonObject;
 
@@ -12,7 +12,7 @@ public record LocatorSettingsModel(long cost, int searchRadiusChunks) {
         int radius =
                 root.has("searchRadiusChunks")
                         ? Math.max(1, root.get("searchRadiusChunks").getAsInt())
-                        : LocatorConstants.DEFAULT_RADIUS_CHUNKS;
+                        : Constants.Locator.DEFAULT_RADIUS_CHUNKS;
         return new LocatorSettingsModel(cost, radius);
     }
 

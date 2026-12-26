@@ -1,7 +1,6 @@
 package com.equivalentaccess.features.milestone.integration;
 
-import com.equivalentaccess.core.constants.MilestoneConstants;
-import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.condition.integration.PlayerStats;
 import com.equivalentaccess.features.milestone.domain.Milestone;
 import com.equivalentaccess.features.milestone.domain.MilestoneRepository;
@@ -48,7 +47,7 @@ final class QuestProgressBridge {
 
     /** Listens for custom tasks when FTB Quests is loaded. */
     void register() {
-        if (!ModList.get().isLoaded(MilestoneConstants.QUEST_MOD)) return;
+        if (!ModList.get().isLoaded(Constants.Milestone.QUEST_MOD)) return;
         try {
             ClassLoader loader = QuestProgressBridge.class.getClassLoader();
             Class<?> eventClass =
@@ -72,9 +71,9 @@ final class QuestProgressBridge {
                                 // and every other listener carry on
                             });
             register.invoke(event, actor);
-            ModConstants.LOG.info("Quest progress bars: listening for FTB Quests custom tasks");
+            Constants.Mod.LOG.info("Quest progress bars: listening for FTB Quests custom tasks");
         } catch (ReflectiveOperationException | LinkageError | RuntimeException ex) {
-            ModConstants.LOG.warn(
+            Constants.Mod.LOG.warn(
                     "Quest progress bars are off: FTB Quests looks different from what was expected ({})",
                     ex.toString());
         }
@@ -95,7 +94,7 @@ final class QuestProgressBridge {
                     .invoke(task, Progress.maxOf(named.get(0).requires()));
             taskClass
                     .getMethod("setCheckTimer", int.class)
-                    .invoke(task, MilestoneConstants.QUEST_CHECK_TICKS);
+                    .invoke(task, Constants.Milestone.QUEST_CHECK_TICKS);
             Class<?> checkClass =
                     Class.forName(
                             "dev.ftb.mods.ftbquests.quest.task.CustomTask$Check", true, loader);
@@ -106,14 +105,14 @@ final class QuestProgressBridge {
                             new QuestCheck(progress, stats, code));
             taskClass.getMethod("setCheck", checkClass).invoke(task, check);
             if (setUp.incrementAndGet() == 1)
-                ModConstants.LOG.info(
+                Constants.Mod.LOG.info(
                         "Quest progress: first progress bar set up (task {}, length {})",
                         code,
                         Progress.maxOf(named.get(0).requires()));
-            ModConstants.LOG.debug(
+            Constants.Mod.LOG.debug(
                     "Quest progress: task {} follows milestone {}", code, named.get(0).id());
         } catch (ReflectiveOperationException | RuntimeException | LinkageError ex) {
-            ModConstants.LOG.warn(
+            Constants.Mod.LOG.warn(
                     "Quest progress: could not set up a custom task ({})", ex.toString());
         }
     }

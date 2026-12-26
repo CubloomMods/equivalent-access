@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.income.usecases;
 
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
-import com.equivalentaccess.core.constants.IncomeConstants;
 import com.equivalentaccess.core.errors.Failure;
 import com.equivalentaccess.features.income.domain.Holding;
 import com.equivalentaccess.features.income.domain.HoldingRepository;
@@ -40,7 +40,7 @@ public final class CollectIncomeUseCase {
         for (Holding g : chosen) {
             StoredIncome stored = stores.at(params.estate(), g, params.now());
             // what would pass the most copper stays stored for the next time
-            if (stored.copper() == 0 || stored.copper() > IncomeConstants.MOST_COPPER - total) {
+            if (stored.copper() == 0 || stored.copper() > Constants.Income.MOST_COPPER - total) {
                 continue;
             }
             total += stored.copper();

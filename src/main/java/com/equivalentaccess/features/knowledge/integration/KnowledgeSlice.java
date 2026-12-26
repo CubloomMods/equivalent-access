@@ -1,8 +1,7 @@
 package com.equivalentaccess.features.knowledge.integration;
 
 import com.equivalentaccess.app.FeatureSlice;
-import com.equivalentaccess.core.constants.KnowledgeConstants;
-import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.account.Accounts;
 import com.equivalentaccess.features.knowledge.data.JsonKnowledgeSetRepository;
 import com.equivalentaccess.features.knowledge.data.KnowledgeSetsModel;
@@ -36,7 +35,7 @@ public final class KnowledgeSlice implements FeatureSlice, KnowledgeTeacher {
     /** Where the scroll's item data type is registered. */
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(
-                    Registries.DATA_COMPONENT_TYPE, ModConstants.MOD_ID);
+                    Registries.DATA_COMPONENT_TYPE, Constants.Mod.MOD_ID);
 
     /** Which set a scroll teaches. */
     static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> SET =
@@ -45,14 +44,14 @@ public final class KnowledgeSlice implements FeatureSlice, KnowledgeTeacher {
                     b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
 
     /** Where the scroll item is registered. */
-    private final DeferredRegister.Items items = DeferredRegister.createItems(ModConstants.MOD_ID);
+    private final DeferredRegister.Items items = DeferredRegister.createItems(Constants.Mod.MOD_ID);
 
     /** The pack's knowledge sets. */
     private final KnowledgeSetRepository sets =
             new JsonKnowledgeSetRepository(
                     new JsonFileSource<>(
                             ModPaths.config("knowledge_sets.json"),
-                            KnowledgeConstants.SAMPLE,
+                            Constants.Knowledge.SAMPLE,
                             KnowledgeSetsModel::fromJson),
                     () -> System.nanoTime() / 1_000_000);
 
@@ -80,7 +79,7 @@ public final class KnowledgeSlice implements FeatureSlice, KnowledgeTeacher {
                                         new Item.Properties()
                                                 .stacksTo(16)
                                                 .component(
-                                                        SET.get(), KnowledgeConstants.DEFAULT_SET),
+                                                        SET.get(), Constants.Knowledge.DEFAULT_SET),
                                         learn,
                                         accounts,
                                         prices));
@@ -109,7 +108,7 @@ public final class KnowledgeSlice implements FeatureSlice, KnowledgeTeacher {
                 event -> {
                     if (!event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)) return;
                     ItemStack stack = new ItemStack(scroll.get());
-                    stack.set(SET.get(), KnowledgeConstants.DEFAULT_SET);
+                    stack.set(SET.get(), Constants.Knowledge.DEFAULT_SET);
                     event.accept(stack);
                 });
         KnowledgeCommand command = new KnowledgeCommand(sets, learn, accounts, prices);

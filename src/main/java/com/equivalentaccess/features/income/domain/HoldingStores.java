@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.income.domain;
 
-import com.equivalentaccess.core.constants.IncomeConstants;
+import com.equivalentaccess.core.constants.Constants;
 
 /** What a player's holdings hold, under the pack's caps. */
 public final class HoldingStores {
@@ -21,7 +21,7 @@ public final class HoldingStores {
     public long capacity(Holding holding, int owned) {
         long perMinute = holding.incomeOf(owned);
         int minutes = capMinutes(holding, owned);
-        long most = IncomeConstants.MOST_COPPER;
+        long most = Constants.Income.MOST_COPPER;
         return minutes > 0 && perMinute > most / minutes ? most : perMinute * minutes;
     }
 

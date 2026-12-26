@@ -1,7 +1,6 @@
 package com.equivalentaccess.features.bestiary.integration;
 
-import com.equivalentaccess.core.constants.BestiaryConstants;
-import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.bestiary.data.ReferenceFile;
 import com.equivalentaccess.features.bestiary.domain.CreatureSettings;
 import com.equivalentaccess.shared.platform.ModPaths;
@@ -64,12 +63,12 @@ final class ReferenceWriter {
     /** Writes what was gathered; a failure is logged. */
     private void write() {
         Path file =
-                ModPaths.config(BestiaryConstants.CREATURE_FOLDER)
-                        .resolve(BestiaryConstants.REFERENCE_FILE);
+                ModPaths.config(Constants.Bestiary.CREATURE_FOLDER)
+                        .resolve(Constants.Bestiary.REFERENCE_FILE);
         try {
             ReferenceFile.write(file, creatures, prices);
         } catch (IOException ex) {
-            ModConstants.LOG.error("Could not write {}", file, ex);
+            Constants.Mod.LOG.error("Could not write {}", file, ex);
         }
     }
 }

@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.shop.domain;
 
-import com.equivalentaccess.core.constants.ShopConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.condition.domain.FactSource;
 
 /**
@@ -13,6 +13,6 @@ public record PerMissingPrice(String fact, double target, double perMissing) imp
     public long of(FactSource facts) {
         double missing = target - facts.number(fact).orElse(0);
         if (missing <= 0) return 0;
-        return Math.max(1, (long) Math.ceil(missing * perMissing - ShopConstants.PRICE_NOISE));
+        return Math.max(1, (long) Math.ceil(missing * perMissing - Constants.Shop.PRICE_NOISE));
     }
 }

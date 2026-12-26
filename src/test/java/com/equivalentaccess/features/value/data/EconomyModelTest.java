@@ -52,7 +52,7 @@ class EconomyModelTest {
         void fromJsonOfTheSampleFileIsValid() {
             assertEquals(
                     new EconomySettings(100, 75),
-                    read(com.equivalentaccess.core.constants.ValueConstants.SAMPLE_ECONOMY)
+                    read(com.equivalentaccess.core.constants.Constants.Value.SAMPLE_ECONOMY)
                             .toEntity());
         }
     }

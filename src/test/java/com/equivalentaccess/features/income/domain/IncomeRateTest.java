@@ -2,7 +2,7 @@ package com.equivalentaccess.features.income.domain;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.equivalentaccess.core.constants.IncomeConstants;
+import com.equivalentaccess.core.constants.Constants;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
@@ -149,7 +149,7 @@ class IncomeRateTest {
         void perMinuteStaysBelowOverflow() {
             IncomeRate huge = new IncomeRate(List::of, () -> new IncomeSettings(Long.MAX_VALUE, 0));
 
-            assertEquals(IncomeConstants.MOST_COPPER, huge.perMinute(estateOwningNothing()));
+            assertEquals(Constants.Income.MOST_COPPER, huge.perMinute(estateOwningNothing()));
         }
     }
 }

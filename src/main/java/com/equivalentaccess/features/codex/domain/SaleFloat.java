@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.codex.domain;
 
-import com.equivalentaccess.core.constants.CodexConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.shared.money.Pricing;
 
 /** The amount shown after a sale. Sales made while it still shows add up into one amount. */
@@ -19,7 +19,7 @@ public final class SaleFloat {
         sales++;
         if (copper <= 0) return;
         amount = ticksLeft > 0 ? Pricing.sum(amount, copper) : copper;
-        ticksLeft = CodexConstants.FLOAT_TICKS;
+        ticksLeft = Constants.Codex.FLOAT_TICKS;
     }
 
     /** One client tick passed. */

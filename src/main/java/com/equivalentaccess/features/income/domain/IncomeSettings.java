@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.income.domain;
 
-import com.equivalentaccess.core.constants.IncomeConstants;
+import com.equivalentaccess.core.constants.Constants;
 
 /**
  * The Estate's settings: the income every player gets, how long holdings fill and how buying works.
@@ -18,8 +18,8 @@ public record IncomeSettings(
         this(
                 baseIncome,
                 capMinutes,
-                IncomeConstants.DEFAULT_BULK,
-                IncomeConstants.DEFAULT_MOST_PER_PURCHASE,
-                IncomeConstants.DEFAULT_LISTED);
+                Constants.Income.DEFAULT_BULK,
+                Constants.Income.DEFAULT_MOST_PER_PURCHASE,
+                Constants.Income.DEFAULT_LISTED);
     }
 }

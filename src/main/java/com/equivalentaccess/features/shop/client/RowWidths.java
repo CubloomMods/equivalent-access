@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.shop.client;
 
-import com.equivalentaccess.core.constants.ShopConstants;
+import com.equivalentaccess.core.constants.Constants;
 
 /**
  * How a row shares its width. A locked row needs only a padlock for a button, which leaves its
@@ -18,11 +18,11 @@ final class RowWidths {
 
     /** The width of the row's button. */
     static int button(boolean locked) {
-        return locked ? ShopConstants.LOCKED_BUTTON_WIDTH : ShopConstants.BUTTON_WIDTH;
+        return locked ? Constants.Shop.LOCKED_BUTTON_WIDTH : Constants.Shop.BUTTON_WIDTH;
     }
 
     /** The room for the name and the line under it, in a window this wide. */
     static int text(int window, boolean locked) {
-        return window - 2 * ShopConstants.MARGIN - ICON - button(locked) - GAP;
+        return window - 2 * Constants.Shop.MARGIN - ICON - button(locked) - GAP;
     }
 }

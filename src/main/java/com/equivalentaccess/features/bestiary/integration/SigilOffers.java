@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.bestiary.integration;
 
-import com.equivalentaccess.core.constants.BestiaryConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.bestiary.domain.BestiaryRepository;
 import com.equivalentaccess.features.bestiary.domain.CreatureSettings;
 import com.equivalentaccess.features.bestiary.domain.DropSurvey;
@@ -71,7 +71,7 @@ final class SigilOffers {
     SigilOffer pending(String entityId) {
         CreatureSettings settings = settings(entityId);
         long price =
-                settings.sigil() ? settings.price().orElse(BestiaryConstants.PRICE_PENDING) : 0;
+                settings.sigil() ? settings.price().orElse(Constants.Bestiary.PRICE_PENDING) : 0;
         return new SigilOffer(price, Map.of(), Map.of());
     }
 

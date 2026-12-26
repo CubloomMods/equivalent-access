@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.bestiary.client;
 
-import com.equivalentaccess.core.constants.BestiaryConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.bestiary.integration.BestiaryStatePayload;
 import com.equivalentaccess.features.bestiary.integration.FavouritePayload;
 import com.equivalentaccess.features.bestiary.integration.MilestonePayload;
@@ -33,7 +33,7 @@ public final class BestiaryClient {
         notice(
                 Component.translatable("toast.equivalent_access.unlocked"),
                 Component.literal(CreatureNames.of(unlocked.entityId())));
-        feedback.play(BestiaryConstants.UNLOCK_SOUND);
+        feedback.play(Constants.Bestiary.UNLOCK_SOUND);
     }
 
     /** Shows and sounds a milestone, unless the player turned notices off. */
@@ -49,7 +49,7 @@ public final class BestiaryClient {
         }
         notice(Component.translatableWithFallback(reached.name(), reached.name()), words);
         feedback.play(
-                reached.sound().isEmpty() ? BestiaryConstants.MILESTONE_SOUND : reached.sound());
+                reached.sound().isEmpty() ? Constants.Bestiary.MILESTONE_SOUND : reached.sound());
     }
 
     /** Puts a toast in the corner, replacing the one before it. */
@@ -64,9 +64,11 @@ public final class BestiaryClient {
     /** Sounds the answer to a purchase and writes it on the open page. */
     public void handle(PurchasePayload answer) {
         feedback.play(
-                answer.count() > 0 ? BestiaryConstants.BUY_SOUND : BestiaryConstants.REFUSED_SOUND);
+                answer.count() > 0
+                        ? Constants.Bestiary.BUY_SOUND
+                        : Constants.Bestiary.REFUSED_SOUND);
         if (Minecraft.getInstance().screen instanceof CodexHost host
-                && host.panel(BestiaryConstants.TAB) instanceof BestiaryPanel panel) {
+                && host.panel(Constants.Bestiary.TAB) instanceof BestiaryPanel panel) {
             panel.answer(answer);
         }
     }
@@ -75,17 +77,17 @@ public final class BestiaryClient {
     public void register(HubTabs tabs) {
         tabs.register(
                 new HubTab(
-                        BestiaryConstants.TAB,
+                        Constants.Bestiary.TAB,
                         "tab.equivalent_access.bestiary",
                         "minecraft:skeleton_skull",
-                        BestiaryConstants.TAB_ORDER,
+                        Constants.Bestiary.TAB_ORDER,
                         host -> new BestiaryPanel()));
     }
 
     /** Shows a pin on the open window at once. */
     public void handle(FavouritePayload favourite) {
         if (Minecraft.getInstance().screen instanceof CodexHost host
-                && host.panel(BestiaryConstants.TAB) instanceof BestiaryPanel panel) {
+                && host.panel(Constants.Bestiary.TAB) instanceof BestiaryPanel panel) {
             panel.pinned(favourite);
         }
     }
@@ -93,7 +95,7 @@ public final class BestiaryClient {
     /** Brings one line of the open window up to date. */
     public void handle(RowPayload changed) {
         if (Minecraft.getInstance().screen instanceof CodexHost host
-                && host.panel(BestiaryConstants.TAB) instanceof BestiaryPanel panel) {
+                && host.panel(Constants.Bestiary.TAB) instanceof BestiaryPanel panel) {
             panel.update(changed);
         }
     }
@@ -101,7 +103,7 @@ public final class BestiaryClient {
     /** Gives a state from the server to the panel of the open Codex window, if any. */
     public void handle(BestiaryStatePayload state) {
         if (Minecraft.getInstance().screen instanceof CodexHost host
-                && host.panel(BestiaryConstants.TAB) instanceof BestiaryPanel panel) {
+                && host.panel(Constants.Bestiary.TAB) instanceof BestiaryPanel panel) {
             panel.update(state);
         }
     }

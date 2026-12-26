@@ -1,9 +1,8 @@
 package com.equivalentaccess.features.codex.integration;
 
 import com.equivalentaccess.app.FeatureSlice;
-import com.equivalentaccess.core.constants.CodexConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums.CodexWay;
-import com.equivalentaccess.core.constants.ModConstants;
 import com.equivalentaccess.features.account.Accounts;
 import com.equivalentaccess.features.account.ClientAccount;
 import com.equivalentaccess.features.codex.client.CodexWindow;
@@ -59,12 +58,12 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class CodexSlice implements FeatureSlice {
     /** Where the Codex menu type is registered. */
     private static final DeferredRegister<MenuType<?>> MENUS =
-            DeferredRegister.create(Registries.MENU, ModConstants.MOD_ID);
+            DeferredRegister.create(Registries.MENU, Constants.Mod.MOD_ID);
 
     /** Where the Codex's item data types are registered. */
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(
-                    Registries.DATA_COMPONENT_TYPE, ModConstants.MOD_ID);
+                    Registries.DATA_COMPONENT_TYPE, Constants.Mod.MOD_ID);
 
     /**
      * On an item that does not stack: this very one is not to be sold. Items that stack are locked
@@ -92,11 +91,11 @@ public final class CodexSlice implements FeatureSlice {
 
     /** Where the table block is registered. */
     private static final DeferredRegister.Blocks BLOCKS =
-            DeferredRegister.createBlocks(ModConstants.MOD_ID);
+            DeferredRegister.createBlocks(Constants.Mod.MOD_ID);
 
     /** Where the table and tablet items are registered. */
     private static final DeferredRegister.Items ITEMS =
-            DeferredRegister.createItems(ModConstants.MOD_ID);
+            DeferredRegister.createItems(Constants.Mod.MOD_ID);
 
     /** The Codex Table. */
     private final DeferredBlock<CodexTableBlock> table =
@@ -127,8 +126,8 @@ public final class CodexSlice implements FeatureSlice {
     private final AccessRepository access =
             new JsonAccessRepository(
                     new JsonFileSource<>(
-                            ModPaths.config(CodexConstants.ACCESS_FILE),
-                            CodexConstants.SAMPLE_ACCESS,
+                            ModPaths.config(Constants.Codex.ACCESS_FILE),
+                            Constants.Codex.SAMPLE_ACCESS,
                             AccessModel::fromJson),
                     System::currentTimeMillis);
 
@@ -204,7 +203,7 @@ public final class CodexSlice implements FeatureSlice {
                                                 ctx.player(),
                                                 CodexWay.KEY,
                                                 holder -> true,
-                                                CodexConstants.NO_KEPT_SLOT)));
+                                                Constants.Codex.NO_KEPT_SLOT)));
         registrar.playToServer(
                 BuyPayload.TYPE,
                 BuyPayload.CODEC,
@@ -330,8 +329,8 @@ public final class CodexSlice implements FeatureSlice {
                         holder.level() == level
                                 && level.getBlockState(pos).is(table.get())
                                 && holder.canInteractWithBlock(
-                                        pos, CodexConstants.TABLE_EXTRA_REACH),
-                CodexConstants.NO_KEPT_SLOT);
+                                        pos, Constants.Codex.TABLE_EXTRA_REACH),
+                Constants.Codex.NO_KEPT_SLOT);
     }
 
     /**

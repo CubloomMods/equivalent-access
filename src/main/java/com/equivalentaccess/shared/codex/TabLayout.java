@@ -1,6 +1,6 @@
 package com.equivalentaccess.shared.codex;
 
-import com.equivalentaccess.core.constants.CodexConstants;
+import com.equivalentaccess.core.constants.Constants;
 
 /**
  * How wide the Codex tabs are: as wide as they like, but never wider than the window allows. Pure
@@ -10,8 +10,8 @@ public final class TabLayout {
     /** Holds functions only: never made. */
     private TabLayout() {}
 
-    /** The widest tab (at most CodexConstants.TAB_WIDTH) that lets `tabs` tabs fit in `width`. */
+    /** The widest tab (at most Constants.Codex.TAB_WIDTH) that lets `tabs` tabs fit in `width`. */
     public static int tabWidthFor(int width, int tabs) {
-        return Math.min(CodexConstants.TAB_WIDTH, width / Math.max(1, tabs));
+        return Math.min(Constants.Codex.TAB_WIDTH, width / Math.max(1, tabs));
     }
 }

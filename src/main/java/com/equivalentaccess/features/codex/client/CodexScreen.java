@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.codex.client;
 
-import com.equivalentaccess.core.constants.CodexConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.account.ClientAccount;
 import com.equivalentaccess.features.codex.integration.ClientCodex;
 import com.equivalentaccess.features.codex.integration.CodexMenu;
@@ -59,7 +59,7 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
     private final ClientCodex codex;
 
     /** The id of the tab shown. */
-    private String currentTab = CodexConstants.COLLECTION_TAB;
+    private String currentTab = Constants.Codex.COLLECTION_TAB;
 
     /** Whether letting go of the button must not reach the container. */
     private boolean swallowRelease;
@@ -87,8 +87,8 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
         this.codex = codex;
         this.sounds = sounds;
         this.heard = codex.sale().sales();
-        this.imageWidth = CodexConstants.WIDTH;
-        this.imageHeight = CodexConstants.HEIGHT;
+        this.imageWidth = Constants.Codex.WIDTH;
+        this.imageHeight = Constants.Codex.HEIGHT;
     }
 
     /** The window's left edge on screen. */
@@ -106,13 +106,13 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
     /** The window's width in pixels. */
     @Override
     public int width() {
-        return CodexConstants.WIDTH;
+        return Constants.Codex.WIDTH;
     }
 
     /** The window's height in pixels. */
     @Override
     public int height() {
-        return CodexConstants.HEIGHT;
+        return Constants.Codex.HEIGHT;
     }
 
     /** The copper the server last reported. */
@@ -180,18 +180,18 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
     @Override
     protected void init() {
         super.init();
-        topPos += CodexConstants.TAB_HEIGHT / 2; // centre the window together with its tabs
+        topPos += Constants.Codex.TAB_HEIGHT / 2; // centre the window together with its tabs
         // a tab can stop having anything to show while the window is open
         if (tabs.shown().stream().noneMatch(t -> t.id().equals(currentTab))) {
-            currentTab = CodexConstants.COLLECTION_TAB;
+            currentTab = Constants.Codex.COLLECTION_TAB;
         }
         add(
                 new TabBarWidget(
                         tabs,
                         themes,
                         leftPos,
-                        topPos - CodexConstants.TAB_HEIGHT,
-                        CodexConstants.WIDTH,
+                        topPos - Constants.Codex.TAB_HEIGHT,
+                        Constants.Codex.WIDTH,
                         () -> currentTab,
                         this::select));
         menu.showSlots(onCollection());
@@ -200,7 +200,7 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
 
     /** Whether the collection, the only tab with item slots, is shown. */
     private boolean onCollection() {
-        return currentTab.equals(CodexConstants.COLLECTION_TAB);
+        return currentTab.equals(Constants.Codex.COLLECTION_TAB);
     }
 
     /** Shows another tab and builds its widgets. */
@@ -249,11 +249,11 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
     private boolean toggleLockAt(double mx, double my) {
         if (!onCollection() || !menu.getCarried().isEmpty()) return false;
         for (Slot slot : menu.slots) {
-            if (slot.index < CodexConstants.INVENTORY_SLOTS
+            if (slot.index < Constants.Codex.INVENTORY_SLOTS
                     && slot.hasItem()
                     && isHovering(slot.x, slot.y, 16, 16, mx, my)) {
                 PacketDistributor.sendToServer(new ToggleLockPayload(menu.containerId, slot.index));
-                play(CodexConstants.CLICK_SOUND);
+                play(Constants.Codex.CLICK_SOUND);
                 return true;
             }
         }
@@ -279,7 +279,7 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
     /** Names the sell slot when the empty cursor is over it. */
     private void sellHint(GuiGraphics g, int mx, int my) {
         if (hoveredSlot != null
-                && hoveredSlot.index == CodexConstants.SELL_SLOT
+                && hoveredSlot.index == Constants.Codex.SELL_SLOT
                 && menu.getCarried().isEmpty()) {
             g.renderTooltip(font, Component.translatable("screen.equivalent_access.sell"), mx, my);
         }
@@ -292,24 +292,24 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
                 ModIds.id("codex/panel"),
                 leftPos,
                 topPos,
-                CodexConstants.WIDTH,
-                CodexConstants.HEIGHT);
+                Constants.Codex.WIDTH,
+                Constants.Codex.HEIGHT);
         if (!onCollection()) return;
         g.fill(
-                leftPos + CodexConstants.GRID_X,
+                leftPos + Constants.Codex.GRID_X,
                 topPos + 17,
-                leftPos + CodexConstants.WIDTH - CodexConstants.GRID_X,
+                leftPos + Constants.Codex.WIDTH - Constants.Codex.GRID_X,
                 topPos + 18,
                 theme().line());
         g.blitSprite(
                 ModIds.id("codex/search"),
-                leftPos + CodexConstants.GRID_X,
-                topPos + CodexConstants.SEARCH_Y,
-                CodexConstants.SEARCH_WIDTH,
-                CodexConstants.SEARCH_HEIGHT);
+                leftPos + Constants.Codex.GRID_X,
+                topPos + Constants.Codex.SEARCH_Y,
+                Constants.Codex.SEARCH_WIDTH,
+                Constants.Codex.SEARCH_HEIGHT);
         for (Slot slot : menu.slots) {
             String sprite =
-                    slot.index == CodexConstants.SELL_SLOT ? "codex/sell_slot" : "codex/slot";
+                    slot.index == Constants.Codex.SELL_SLOT ? "codex/sell_slot" : "codex/slot";
             g.blitSprite(ModIds.id(sprite), leftPos + slot.x - 1, topPos + slot.y - 1, 18, 18);
         }
     }
@@ -328,7 +328,7 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
             if (button == 0)
                 question.answerAt(mx, my)
                         .ifPresent(sell -> {
-                            play(CodexConstants.CLICK_SOUND);
+                            play(Constants.Codex.CLICK_SOUND);
                             answer(asked.get(), sell);
                         });
             return true;

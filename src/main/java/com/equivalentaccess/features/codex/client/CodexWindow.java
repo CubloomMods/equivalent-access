@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.codex.client;
 
-import com.equivalentaccess.core.constants.CodexConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.account.ClientAccount;
 import com.equivalentaccess.features.codex.integration.ClientCodex;
 import com.equivalentaccess.features.codex.integration.CodexMenu;
@@ -48,7 +48,7 @@ public final class CodexWindow {
         mod.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         tabs.register(
                 new HubTab(
-                        CodexConstants.COLLECTION_TAB,
+                        Constants.Codex.COLLECTION_TAB,
                         "tab.equivalent_access.collection",
                         "minecraft:book",
                         0,

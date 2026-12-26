@@ -1,7 +1,6 @@
 package com.equivalentaccess.features.bestiary.client;
 
-import com.equivalentaccess.core.constants.BestiaryConstants;
-import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.shared.cache.BoundedCache;
 import com.equivalentaccess.shared.platform.ModIds;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -37,7 +36,7 @@ final class HeadIcons {
 
     /** The heads worked out so far, the least used forgotten first. */
     private final BoundedCache<String, HeadIcon> icons =
-            new BoundedCache<>(BestiaryConstants.HEADS_KEPT);
+            new BoundedCache<>(Constants.Bestiary.HEADS_KEPT);
 
     /** Draws a creature's head: a resource pack's sprite, or its model. */
     void draw(GuiGraphics g, String entityId, int x, int y, int size) {
@@ -48,7 +47,7 @@ final class HeadIcons {
             CreatureDrawing.draw(g, icon.drawing().get(), icon.fit().get(), x, y, size, size);
         } catch (RuntimeException ex) {
             // Another mod's model: its error costs the picture, not the game.
-            ModConstants.LOG.error("Could not draw the head of {}", entityId, ex);
+            Constants.Mod.LOG.error("Could not draw the head of {}", entityId, ex);
             icons.put(entityId, HeadIcon.NONE);
         }
     }
@@ -77,7 +76,7 @@ final class HeadIcons {
                         Optional.of(ways.get(i)), Optional.of(found.get().fit(size, size, 1)));
             }
         } catch (RuntimeException ex) {
-            ModConstants.LOG.error("Could not make a head of {}", entityId, ex);
+            Constants.Mod.LOG.error("Could not make a head of {}", entityId, ex);
         }
         return HeadIcon.NONE;
     }

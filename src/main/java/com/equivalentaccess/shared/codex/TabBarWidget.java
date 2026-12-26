@@ -1,6 +1,6 @@
 package com.equivalentaccess.shared.codex;
 
-import com.equivalentaccess.core.constants.CodexConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.shared.platform.ModIds;
 import java.util.List;
 import java.util.Optional;
@@ -43,7 +43,7 @@ public final class TabBarWidget extends AbstractWidget {
                 y,
                 TabLayout.tabWidthFor(width, tabs.shown().size())
                         * Math.max(1, tabs.shown().size()),
-                CodexConstants.TAB_HEIGHT,
+                Constants.Codex.TAB_HEIGHT,
                 Component.empty());
         this.tabs = tabs;
         this.themes = themes;
@@ -57,7 +57,7 @@ public final class TabBarWidget extends AbstractWidget {
     protected void renderWidget(GuiGraphics g, int mx, int my, float pt) {
         Minecraft mc = Minecraft.getInstance();
         List<HubTab> shownTabs = tabs.shown();
-        boolean iconOnly = tabWidth < CodexConstants.ICON_ONLY_BELOW;
+        boolean iconOnly = tabWidth < Constants.Codex.ICON_ONLY_BELOW;
         Optional<Component> hovered = Optional.empty();
         for (int i = 0; i < shownTabs.size(); i++) {
             HubTab tab = shownTabs.get(i);
@@ -67,13 +67,13 @@ public final class TabBarWidget extends AbstractWidget {
                     mx >= x
                             && mx < x + tabWidth
                             && my >= getY()
-                            && my < getY() + CodexConstants.TAB_HEIGHT;
+                            && my < getY() + Constants.Codex.TAB_HEIGHT;
             if (hover)
                 hovered =
                         Optional.of(
                                 Component.translatableWithFallback(tab.titleKey(), tab.titleKey()));
             String sprite = selected || hover ? "codex/tab_selected" : "codex/tab";
-            g.blitSprite(ModIds.id(sprite), x, getY(), tabWidth - 2, CodexConstants.TAB_HEIGHT);
+            g.blitSprite(ModIds.id(sprite), x, getY(), tabWidth - 2, Constants.Codex.TAB_HEIGHT);
             int iconX = iconOnly ? x + (tabWidth - 18) / 2 : x + 4;
             Icons.of(tab.iconItem()).ifPresent(icon -> g.renderItem(icon, iconX, getY() + 2));
             badge(g, tab.badge().getAsInt(), x + tabWidth - 3);
@@ -117,7 +117,7 @@ public final class TabBarWidget extends AbstractWidget {
     /** A left click selects the tab under the mouse. */
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
-        if (button != 0 || my < getY() || my >= getY() + CodexConstants.TAB_HEIGHT) return false;
+        if (button != 0 || my < getY() || my >= getY() + Constants.Codex.TAB_HEIGHT) return false;
         List<HubTab> shownTabs = tabs.shown();
         int index = (int) ((mx - getX()) / tabWidth);
         if (mx < getX() || index < 0 || index >= shownTabs.size()) return false;

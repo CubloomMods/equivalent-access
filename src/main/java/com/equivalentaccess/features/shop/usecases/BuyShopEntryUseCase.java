@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.shop.usecases;
 
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
-import com.equivalentaccess.core.constants.ModConstants;
 import com.equivalentaccess.core.errors.CommandFailedException;
 import com.equivalentaccess.core.errors.Failure;
 import com.equivalentaccess.features.condition.domain.FactSource;
@@ -54,7 +54,7 @@ public final class BuyShopEntryUseCase {
             failure = deliver(params, shop, entry);
         } catch (RuntimeException ex) {
             // Commands and saved data belong to other mods: their error fails the purchase.
-            ModConstants.LOG.error("Shop '{}' entry '{}' failed", shop.id(), entry.id(), ex);
+            Constants.Mod.LOG.error("Shop '{}' entry '{}' failed", shop.id(), entry.id(), ex);
             failure = Failure.of(Enums.FailureReason.COMMAND_FAILED);
         }
         if (failure.isPresent()) {
@@ -72,11 +72,11 @@ public final class BuyShopEntryUseCase {
     /** Gives the price back after a failed delivery; false when that failed too. */
     private static boolean refund(Wallet wallet, long price, Shop shop, ShopEntry entry) {
         if (wallet.add(price)) {
-            ModConstants.LOG.info(
+            Constants.Mod.LOG.info(
                     "Shop '{}' entry '{}': {} coins refunded", shop.id(), entry.id(), price);
             return true;
         }
-        ModConstants.LOG.error(
+        Constants.Mod.LOG.error(
                 "Shop '{}' entry '{}': the refund of {} coins was refused, the player did not get it back",
                 shop.id(),
                 entry.id(),
@@ -94,13 +94,13 @@ public final class BuyShopEntryUseCase {
         try {
             for (String command : entry.commands()) params.commands().run(command);
         } catch (CommandFailedException ex) {
-            ModConstants.LOG.warn(
+            Constants.Mod.LOG.warn(
                     "Shop '{}' entry '{}': {}", shop.id(), entry.id(), ex.getMessage());
             return Failure.of(Enums.FailureReason.COMMAND_FAILED);
         }
         FactSource after = params.freshFacts().apply(shop);
         if (Requirements.firstUnmet(entry.verify(), after).isEmpty()) return Optional.empty();
-        ModConstants.LOG.warn(
+        Constants.Mod.LOG.warn(
                 "Shop '{}' entry '{}': the commands ran but the player's data does not show the result",
                 shop.id(),
                 entry.id());

@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.shop.usecases;
 
-import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.shop.domain.Shop;
 import com.equivalentaccess.features.shop.domain.ShopEntry;
 import com.equivalentaccess.features.shop.domain.ShopInspector;
@@ -33,7 +33,7 @@ public final class CheckShopUseCase {
         for (ShopEntry entry : shop.entries()) {
             for (String command : entry.commands()) {
                 if (inspector.commandParses(command)) continue;
-                ModConstants.LOG.warn(
+                Constants.Mod.LOG.warn(
                         "Shop '{}' entry '{}': command does not parse: {}",
                         shop.id(),
                         entry.id(),
@@ -43,7 +43,7 @@ public final class CheckShopUseCase {
         }
         inspector.invalidFacts(shop.facts()).forEach(f -> problems.add("fact:" + f));
         if (!problems.isEmpty()) {
-            ModConstants.LOG.warn(
+            Constants.Mod.LOG.warn(
                     "Shop '{}': {} entr(ies) do not resolve", shop.id(), problems.size());
         }
         return new CheckShopReport(shop.entries().size(), List.copyOf(problems));

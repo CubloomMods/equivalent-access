@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.equivalentaccess.core.constants.ChatConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.util.List;
@@ -26,7 +26,7 @@ class ChatFilterModelTest {
         /** The default hides nothing. */
         @Test
         void fromJsonReadsTheSampleAsHidingNothing() {
-            ChatFilter filter = parse(ChatConstants.SAMPLE);
+            ChatFilter filter = parse(Constants.Chat.SAMPLE);
             assertFalse(filter.hides("Learned spell: mushoku_tensei:water_ball"));
         }
 

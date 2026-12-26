@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.income.domain;
 
-import com.equivalentaccess.core.constants.IncomeConstants;
+import com.equivalentaccess.core.constants.Constants;
 
 /**
  * The income one kind of holding holds for its owner until it is collected.
@@ -15,7 +15,7 @@ public record StoredIncome(long copperTicks, long settledAt) {
      */
     public StoredIncome grownTo(long now, long perMinute, int capMinutes) {
         long elapsed = Math.max(0, now - settledAt);
-        long room = times(times(perMinute, capMinutes), IncomeConstants.TICKS_PER_MINUTE);
+        long room = times(times(perMinute, capMinutes), Constants.Income.TICKS_PER_MINUTE);
         long gained = capMinutes == 0 ? 0 : times(perMinute, elapsed);
         long filled = gained > room - copperTicks ? room : copperTicks + gained;
         return new StoredIncome(Math.max(copperTicks, filled), Math.max(now, settledAt));
@@ -23,12 +23,12 @@ public record StoredIncome(long copperTicks, long settledAt) {
 
     /** The whole copper that can be collected. */
     public long copper() {
-        return copperTicks / IncomeConstants.TICKS_PER_MINUTE;
+        return copperTicks / Constants.Income.TICKS_PER_MINUTE;
     }
 
     /** What is left after the whole copper is taken. */
     public StoredIncome collected() {
-        return new StoredIncome(copperTicks % IncomeConstants.TICKS_PER_MINUTE, settledAt);
+        return new StoredIncome(copperTicks % Constants.Income.TICKS_PER_MINUTE, settledAt);
     }
 
     /** A product of two numbers of at least 0 that stops at the largest one. */

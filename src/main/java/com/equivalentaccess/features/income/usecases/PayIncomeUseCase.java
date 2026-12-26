@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.income.usecases;
 
-import com.equivalentaccess.core.constants.IncomeConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.income.domain.Estate;
 import com.equivalentaccess.features.income.domain.Holding;
 import com.equivalentaccess.features.income.domain.HoldingRepository;
@@ -30,17 +30,17 @@ public final class PayIncomeUseCase {
 
     /** Pays a second's income on every twentieth tick. */
     public void execute(PayIncomeParams params) {
-        if (params.serverTick() % IncomeConstants.TICKS_PER_PAYOUT != 0) return;
+        if (params.serverTick() % Constants.Income.TICKS_PER_PAYOUT != 0) return;
         Estate estate = params.estate();
         stamp(estate, params.now());
         // bounded, so that a huge rate from a pack cannot wrap around
         long perMinute =
                 Math.min(
                         rate.directPerMinute(estate),
-                        IncomeConstants.MOST_COPPER / IncomeConstants.TICKS_PER_PAYOUT);
-        long carry = estate.carry() + perMinute * IncomeConstants.TICKS_PER_PAYOUT;
-        long pay = carry / IncomeConstants.TICKS_PER_MINUTE;
-        estate.setCarry(carry % IncomeConstants.TICKS_PER_MINUTE);
+                        Constants.Income.MOST_COPPER / Constants.Income.TICKS_PER_PAYOUT);
+        long carry = estate.carry() + perMinute * Constants.Income.TICKS_PER_PAYOUT;
+        long pay = carry / Constants.Income.TICKS_PER_MINUTE;
+        estate.setCarry(carry % Constants.Income.TICKS_PER_MINUTE);
         if (pay > 0 && params.wallet().add(pay)) estate.addEarned(pay);
     }
 

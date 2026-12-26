@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.chat;
 
 import com.equivalentaccess.app.FeatureSlice;
-import com.equivalentaccess.core.constants.ChatConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.shared.codex.HubTabs;
 import com.equivalentaccess.shared.config.JsonFileSource;
 import com.equivalentaccess.shared.platform.ModPaths;
@@ -26,7 +26,7 @@ public final class ChatSlice implements FeatureSlice {
                 new JsonChatFilterRepository(
                         new JsonFileSource<>(
                                 ModPaths.config("chat_filters.json"),
-                                ChatConstants.SAMPLE,
+                                Constants.Chat.SAMPLE,
                                 ChatFilterModel::fromJson),
                         () -> System.nanoTime() / 1_000_000);
         new ChatClient(filters).register();

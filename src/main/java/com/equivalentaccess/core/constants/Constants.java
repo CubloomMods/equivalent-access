@@ -1,0 +1,658 @@
+package com.equivalentaccess.core.constants;
+
+import java.util.List;
+import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/** Every named constant of the mod, one group for each area. */
+public final class Constants {
+    /** Fixed values and built-in choices of the Bestiary. */
+    public static final class Bestiary {
+        /** The file of the shared rules. */
+        public static final String RULES_FILE = "bestiary.json";
+
+        /** The folder of the creature files, one per creature under its mod's folder. */
+        public static final String CREATURE_FOLDER = "bestiary";
+
+        /** Kills that unlock a sigil. */
+        public static final int KILLS = 10;
+
+        /** Kills that unlock the sigil of a boss. */
+        public static final int BOSS_KILLS = 3;
+
+        /** What farming earns over the price of a sigil, in percent, without Looting. */
+        public static final int PROFIT_PERCENT = 25;
+
+        /** What a sigil costs when the creature drops nothing that can be sold, in copper. */
+        public static final long EMPTY_PRICE = 20;
+
+        /** The least a modded boss's sigil costs while nothing prices its drops, in copper. */
+        public static final long MODDED_BOSS_MINIMUM = 10_000;
+
+        /** The word that takes a trophy away. */
+        public static final String NO_TROPHY = "none";
+
+        /** Without a sigil unless a pack says so: it needs the End fight around it. */
+        public static final String ENDER_DRAGON = "minecraft:ender_dragon";
+
+        /** Drops its star from code, so the loot table does not say so. */
+        public static final String WITHER = "minecraft:wither";
+
+        /** The wither's drop that code gives. */
+        public static final String NETHER_STAR = "minecraft:nether_star";
+
+        /** A boss although nothing tags it as one. */
+        public static final String WARDEN = "minecraft:warden";
+
+        /** A boss although nothing tags it as one. */
+        public static final String ELDER_GUARDIAN = "minecraft:elder_guardian";
+
+        /** What the warden alone drops. */
+        public static final String WARDENS_HEART = "equivalent_access:wardens_heart";
+
+        /** What the elder guardian alone drops. */
+        public static final String ELDER_GUARDIAN_EYE = "equivalent_access:elder_guardian_eye";
+
+        /** What a new pack finds in {@code bestiary.json}: nothing changed. */
+        public static final String SAMPLE_RULES =
+                """
+                {
+                    "enabled": true,
+                    "sigils": true,
+                    "killsToUnlock": 10,
+                    "bossKillsToUnlock": 3,
+                    "profitPercent": 25,
+                    "emptyPrice": 20,
+                    "moddedBossMinimum": 10000,
+                    "loot": "full",
+                    "notices": true,
+                    "unseenDrops": "chance",
+                    "milestones": [
+                        { "kills": 50, "name": "Hunter", "discount": 10 },
+                        { "kills": 100, "name": "Slayer", "discount": 20 }
+                    ],
+                    "bossMilestones": [
+                        { "kills": 10, "name": "Champion", "discount": 10 }
+                    ],
+                    "mods": {}
+                }
+                """;
+
+        /** The tab id of the Bestiary. */
+        public static final String TAB = "bestiary";
+
+        /** Where the tab stands: after the collection. */
+        public static final int TAB_ORDER = 5;
+
+        /** The file the mod writes every creature's current settings to. */
+        public static final String REFERENCE_FILE = "reference.json";
+
+        /** Lines of the contents page shown at once. */
+        public static final int ROWS = 10;
+
+        /** Client ticks before an unanswered request for the journal is sent again. */
+        public static final int RETRY_TICKS = 20;
+
+        /**
+         * Server ticks between two looks at whether rules or values changed under open journals.
+         */
+        public static final int CHANGE_CHECK_TICKS = 20;
+
+        /** The price of a sigil whose creature's drops are not learned yet. */
+        public static final long PRICE_PENDING = -1;
+
+        /** How many different drops of one creature a player's book remembers. */
+        public static final int DROPS_REMEMBERED = 32;
+
+        /** How often a creature's loot is rolled to learn what it drops. */
+        public static final int SURVEY_ROLLS = 2_000;
+
+        /** The share of kills from which a drop counts as common. */
+        public static final double COMMON_SHARE = 0.5;
+
+        /** The share of kills from which a drop counts as uncommon. */
+        public static final double UNCOMMON_SHARE = 0.1;
+
+        /** How many sigils the second button buys. */
+        public static final int MANY = 16;
+
+        /** The namespace of the game's own creatures. */
+        public static final String VANILLA = "minecraft";
+
+        /** The least ticks between two answered requests of one player. */
+        public static final int REQUEST_TICKS = 10;
+
+        /** How many creatures' heads are kept ready. */
+        public static final int HEADS_KEPT = 128;
+
+        /** The sound of a purchase, by its name in {@code sounds.json}. */
+        public static final String BUY_SOUND = "bestiary.buy";
+
+        /** The sound of a refused purchase. */
+        public static final String REFUSED_SOUND = "bestiary.refused";
+
+        /** Client ticks the answer to a purchase stays on the page. */
+        public static final int ANSWER_TICKS = 60;
+
+        /** The sound of an unlocked sigil. */
+        public static final String UNLOCK_SOUND = "bestiary.unlock";
+
+        /** The sound of a milestone, unless the pack names another. */
+        public static final String MILESTONE_SOUND = "bestiary.milestone";
+
+        /** Holds constants only: never made. */
+        private Bestiary() {}
+    }
+
+    /** Fixed values of the chat filter. */
+    public static final class Chat {
+        /** The filter file a fresh install gets: nothing is hidden. */
+        public static final String SAMPLE =
+                """
+                {
+                  "hide": []
+                }
+                """;
+
+        /** Holds constants only: never made. */
+        private Chat() {}
+    }
+
+    /** Sizes and names of the Codex window. */
+    public static final class Codex {
+        /** Window width in pixels. */
+        public static final int WIDTH = 180;
+
+        /** Window height in pixels. */
+        public static final int HEIGHT = 216;
+
+        /** Height of the tab row in pixels. */
+        public static final int TAB_HEIGHT = 20;
+
+        /** The widest a tab gets, in pixels. */
+        public static final int TAB_WIDTH = 82;
+
+        /** A tab narrower than this shows only its icon. */
+        public static final int ICON_ONLY_BELOW = 70;
+
+        /** The tab id of the collection, the first page. */
+        public static final String COLLECTION_TAB = "collection";
+
+        /** Width of one cell of the catalog grid. */
+        public static final int CELL = 18;
+
+        /** Columns of the catalog grid. */
+        public static final int GRID_COLUMNS = 9;
+
+        /** Rows of the catalog grid that are shown at once. */
+        public static final int GRID_ROWS = 5;
+
+        /** Left edge of the grid inside the window. */
+        public static final int GRID_X = 9;
+
+        /** Top edge of the grid inside the window. */
+        public static final int GRID_Y = 39;
+
+        /** Names listed in the question before a sale; the rest are counted. */
+        public static final int LISTED_CONTENTS = 5;
+
+        /** Slots of the player's inventory in the menu; they come first. */
+        public static final int INVENTORY_SLOTS = 36;
+
+        /** The menu's sell slot. */
+        public static final int SELL_SLOT = INVENTORY_SLOTS;
+
+        /** Stands for the cursor where a slot index is expected. */
+        public static final int CURSOR = -1;
+
+        /** Left edge of the inventory inside the window. */
+        public static final int INVENTORY_X = 10;
+
+        /** Top edge of the inventory inside the window. */
+        public static final int INVENTORY_Y = 133;
+
+        /** Left edge of the sell slot. */
+        public static final int SELL_X = 154;
+
+        /** Top edge of the sell slot. */
+        public static final int SELL_Y = 19;
+
+        /** Top of the line that says why a trade failed, inside the window. */
+        public static final int NOTICE_Y = 110;
+
+        /** Client ticks that line stays. */
+        public static final int NOTICE_TICKS = 80;
+
+        /** Left edge of the scrollbar inside the window. */
+        public static final int SCROLL_X = 173;
+
+        /** Width of the scrollbar. */
+        public static final int SCROLL_WIDTH = 4;
+
+        /** The thumb of the scrollbar is never shorter than this. */
+        public static final int SMALLEST_THUMB = 8;
+
+        /** Client ticks a sale's amount shows: two seconds. */
+        public static final int FLOAT_TICKS = 40;
+
+        /** How loud the Codex plays when the player has not chosen, in percent. */
+        public static final int DEFAULT_VOLUME = 60;
+
+        /** Top of the search box inside the window. */
+        public static final int SEARCH_Y = 20;
+
+        /** Width of the search box. */
+        public static final int SEARCH_WIDTH = 141;
+
+        /** Height of the search box. */
+        public static final int SEARCH_HEIGHT = 14;
+
+        /** How often the server looks whether prices changed, in ticks. */
+        public static final int VALUE_CHECK_TICKS = 20;
+
+        /** The file that turns the ways into the Codex on and off. */
+        public static final String ACCESS_FILE = "access.json";
+
+        /** What a new pack finds in {@code access.json}: every way on. */
+        public static final String SAMPLE_ACCESS =
+                """
+                {
+                    "table": true,
+                    "tablet": true,
+                    "key": true
+                }
+                """;
+
+        /**
+         * Blocks past normal reach that a player may step from the table before the Codex closes.
+         */
+        public static final double TABLE_EXTRA_REACH = 4.0;
+
+        /** Stands for "no inventory slot is held in place". */
+        public static final int NO_KEPT_SLOT = -1;
+
+        /** Holds constants only: never made. */
+        /** The sound of turning a page or changing what a list shows, in {@code sounds.json}. */
+        public static final String PAGE_SOUND = "page";
+
+        /** The sound of marking, locking or answering, in {@code sounds.json}. */
+        public static final String CLICK_SOUND = "click";
+
+        /** The sound of a click that cannot be carried out, in {@code sounds.json}. */
+        public static final String REFUSED_SOUND = "refused";
+
+        private Codex() {}
+    }
+
+    /** Fixed names of the conditions shops and milestones use. */
+    public static final class Condition {
+        /** The start of the statistic that counts how often a creature was defeated. */
+        public static final String KILLED_PREFIX = "killed:";
+
+        /** The key of a player's saved data that holds every mod attachment. */
+        public static final String ATTACHMENTS_KEY = "neoforge:attachments";
+
+        /** How many words of a label the narrow line under an entry shows. */
+        public static final int BRIEF_WORDS = 1;
+
+        /** Holds constants only: never made. */
+        private Condition() {}
+    }
+
+    /** How config files are watched. */
+    public static final class Config {
+        /** A config source is looked at no more often than this. */
+        public static final long LOOK_MILLIS = 1_000;
+
+        /** Holds constants only: never made. */
+        private Config() {}
+    }
+
+    /** Names, defaults and samples of the income feature. */
+    public static final class Income {
+        /**
+         * The estate file a fresh install gets: no base income and no holdings, so packs opt in.
+         */
+        public static final String ESTATE_SAMPLE =
+                """
+                {
+                  "baseIncome": 0,
+                  "capMinutes": 120,
+                  "bulkAmount": 10,
+                  "mostPerPurchase": 1000,
+                  "listedInHover": 8,
+                  "holdings": []
+                }
+                """;
+
+        /** The icon of a holding that names none. */
+        public static final String DEFAULT_ICON = "minecraft:gold_ingot";
+
+        /** No price or income goes past this, so that sums of them cannot wrap around. */
+        public static final long MOST_COPPER = Long.MAX_VALUE / 4;
+
+        /** How much more each further holding costs when the file does not say. */
+        public static final double DEFAULT_COST_GROWTH = 1.15;
+
+        /** Passive income is paid once a second. */
+        public static final int TICKS_PER_PAYOUT = 20;
+
+        /** How long a holding fills before it stops, unless the pack says otherwise. */
+        public static final int DEFAULT_CAP_MINUTES = 120;
+
+        /** How many the middle seal buys, unless the pack says otherwise. */
+        public static final int DEFAULT_BULK = 10;
+
+        /** The most one purchase buys, unless the pack says otherwise. */
+        public static final int DEFAULT_MOST_PER_PURCHASE = 1_000;
+
+        /** The most a pack may let one purchase buy, as every price is worked out. */
+        public static final int LARGEST_PURCHASE = 10_000;
+
+        /** The holdings named in the hover over "Collect all", unless the pack says otherwise. */
+        public static final int DEFAULT_LISTED = 8;
+
+        /** The most holdings that hover may name, so that it fits a screen. */
+        public static final int LARGEST_LISTED = 20;
+
+        /** Game ticks in a minute. */
+        public static final long TICKS_PER_MINUTE = 20L * 60L;
+
+        /** The tab id of the Estate. */
+        public static final String ESTATE_TAB = "estate";
+
+        /** Where the Estate tab goes in the tab row. */
+        public static final int ESTATE_TAB_ORDER = 10;
+
+        /** The height of one holding on the index. */
+        public static final int ROW_HEIGHT = 20;
+
+        /** Holding rows on one page. */
+        public static final int ROWS_PER_PAGE = 6;
+
+        /** Pixels from the top of the window to the first row. */
+        public static final int FIRST_ROW_Y = 39;
+
+        /** How long a purchase or collection is waited for; a refused one is forgotten after it. */
+        public static final int ANSWER_TICKS = 40;
+
+        /** The longest wait still told in minutes. */
+        public static final long LONGEST_IN_MINUTES = 90;
+
+        /** The longest wait still told in hours. */
+        public static final long LONGEST_IN_HOURS = 48;
+
+        /** The scene of a holding that names none, or one no resource pack has. */
+        public static final String DEFAULT_SCENE = "equivalent_access:workshop";
+
+        /** The numbers owned at which a scene grows, for a holding without tiers. */
+        public static final List<Integer> SCENE_STEPS = List.of(10, 25, 50);
+
+        /** A scene picture's width. */
+        public static final int SCENE_WIDTH = 152;
+
+        /** A scene picture's height. */
+        public static final int SCENE_HEIGHT = 52;
+
+        /** The sound of a seal coming down, in {@code sounds.json}. */
+        public static final String STAMP_SOUND = "estate.stamp";
+
+        /** The sound of collecting, in {@code sounds.json}. */
+        public static final String COLLECT_SOUND = "coins";
+
+        /** The sound of a holding filling up, in {@code sounds.json}. */
+        public static final String FULL_SOUND = "estate.full";
+
+        /** The fewest ticks between two answers to a client asking how its estate stands. */
+        public static final int REQUEST_TICKS = 10;
+
+        /** The fewest ticks between two purchases or collections answered for one player. */
+        public static final int ACTION_TICKS = 4;
+
+        /** The sound of signing a Holding Deed, in {@code sounds.json}. */
+        public static final String DEED_SOUND = "estate.deed";
+
+        /** The left edge of what the Estate writes on its paper, from the window's own. */
+        public static final int PAGE_LEFT = 14;
+
+        /** The right edge of it. */
+        public static final int PAGE_RIGHT = 166;
+
+        /** The middle of the window. */
+        public static final int PAGE_MIDDLE = 90;
+
+        /** Holds constants only: never made. */
+        private Income() {}
+    }
+
+    /** Fixed values of knowledge sets. */
+    public static final class Knowledge {
+        /** The knowledge file a fresh install gets. */
+        public static final String SAMPLE =
+                """
+                {
+                  "starter": [
+                    "minecraft:cobblestone", "minecraft:dirt", "minecraft:sand", "minecraft:gravel",
+                    "#minecraft:logs", "#minecraft:planks", "minecraft:stick", "minecraft:torch",
+                    "minecraft:iron_ingot", "minecraft:gold_ingot", "minecraft:coal", "minecraft:redstone"
+                  ]
+                }
+                """;
+
+        /** The set a scroll teaches when it names none. */
+        public static final String DEFAULT_SET = "starter";
+
+        /** Holds constants only: never made. */
+        private Knowledge() {}
+    }
+
+    /** Fixed values of the structure locator. */
+    public static final class Locator {
+        /** The locator file a fresh install gets: searching is free. */
+        public static final String SAMPLE =
+                """
+                {
+                  "cost": 0,
+                  "searchRadiusChunks": 100
+                }
+                """;
+
+        /** How far a search reaches when the file does not say, in chunks. */
+        public static final int DEFAULT_RADIUS_CHUNKS = 100;
+
+        /** Ticks the compass rests after a search. */
+        public static final int COOLDOWN_TICKS = 40;
+
+        /** Compass directions clockwise from south, which is towards growing z. */
+        public static final java.util.List<String> DIRECTIONS =
+                java.util.List.of(
+                        "south",
+                        "south-west",
+                        "west",
+                        "north-west",
+                        "north",
+                        "north-east",
+                        "east",
+                        "south-east");
+
+        /** Holds constants only: never made. */
+        private Locator() {}
+    }
+
+    /** Fixed values of milestones. */
+    public static final class Milestone {
+        /** The milestones file a fresh install gets. */
+        public static final String SAMPLE =
+                """
+                {
+                  "facts": {},
+                  "milestones": []
+                }
+                """;
+
+        /** Ticks between checks of statistics, which are cheap. */
+        public static final int STATISTICS_TICKS = 40;
+
+        /** Ticks between checks of saved data, which cost a snapshot. */
+        public static final int SAVED_DATA_TICKS = 100;
+
+        /** Ticks between passes; both intervals are multiples of it. */
+        public static final int PASS_TICKS = 20;
+
+        /** The mod whose quests show milestone progress. */
+        public static final String QUEST_MOD = "ftbquests";
+
+        /** Ticks between checks of one quest task. */
+        public static final int QUEST_CHECK_TICKS = 100;
+
+        /** Holds constants only: never made. */
+        private Milestone() {}
+    }
+
+    /** Names the whole mod shares. */
+    public static final class Mod {
+        /** The mod id: the namespace of registry names and the config folder. */
+        public static final String MOD_ID = "equivalent_access";
+
+        /** The one logger of the mod. */
+        public static final Logger LOG = LoggerFactory.getLogger("EquivalentAccess");
+
+        /** Holds constants only: never made. */
+        private Mod() {}
+    }
+
+    /** The denominations of the one balance, which is kept in copper. */
+    public static final class Money {
+        /** Copper in one silver. */
+        public static final long COPPER_PER_SILVER = 100;
+
+        /** Copper in one gold. */
+        public static final long COPPER_PER_GOLD = 10_000;
+
+        /** Holds constants only: never made. */
+        private Money() {}
+    }
+
+    /** Defaults of shop files. */
+    public static final class Shop {
+        /** The icon of a shop or category that names none. */
+        public static final String DEFAULT_ICON = "minecraft:book";
+
+        /** Where a shop's tab goes when its file does not say. */
+        public static final int DEFAULT_ORDER = 30;
+
+        /** A rounding remainder this small does not cost a whole extra copper. */
+        public static final double PRICE_NOISE = 1e-9;
+
+        /** Height of one entry row, in pixels. */
+        public static final int ROW_HEIGHT = 26;
+
+        /** Entry rows on one page. */
+        public static final int ROWS_PER_PAGE = 6;
+
+        /** Pixels from the top of the window to the row of categories. */
+        public static final int CATEGORY_Y = 18;
+
+        /** Height of the row of categories. */
+        public static final int CATEGORY_HEIGHT = 14;
+
+        /** Pixels from the top of the window to the first entry. */
+        public static final int TOP_Y = 35;
+
+        /** Space left and right of the content. */
+        public static final int MARGIN = 9;
+
+        /** Width of a row's buy button. */
+        public static final int BUTTON_WIDTH = 64;
+
+        /** Width of the padlock button of a locked row. */
+        public static final int LOCKED_BUTTON_WIDTH = 20;
+
+        /** How many stack texts stay parsed; far more than a pack's shops hold. */
+        public static final int PARSED_STACKS = 4_096;
+
+        /** Holds constants only: never made. */
+        private Shop() {}
+    }
+
+    /** Fixed values of summoning. */
+    public static final class Summon {
+        /** Marks a summoned creature in its saved data, so the mark survives restarts. */
+        public static final String SUMMONED_TAG = "equivalent_access_summoned";
+
+        /** Sigils are bought and used in numbers, so a slot holds many. */
+        public static final int MAX_STACK = 64;
+
+        /** Holds constants only: never made. */
+        private Summon() {}
+    }
+
+    /** Limits of trading. */
+    public static final class Trade {
+        /** Containers inside containers deeper than this are not sold. */
+        public static final int DEEPEST_CONTENTS = 8;
+
+        /** Holds constants only: never made. */
+        private Trade() {}
+    }
+
+    /** The files that price items, and what a missing one is given. */
+    public static final class Value {
+        /** The file of item values. */
+        public static final String VALUES_FILE = "values.json";
+
+        /** The file of the economy settings. */
+        public static final String ECONOMY_FILE = "economy.json";
+
+        /** What buying costs, as a percentage of the value, when the pack says nothing. */
+        public static final int DEFAULT_BUY_PERCENT = 100;
+
+        /** What selling pays, as a percentage of the value, when the pack says nothing. */
+        public static final int DEFAULT_SELL_PERCENT = 75;
+
+        /** The highest percentage a pack may set. */
+        public static final int LARGEST_PERCENT = 10_000;
+
+        /** The economy settings a pack starts from. */
+        public static final String SAMPLE_ECONOMY =
+                """
+                {
+                    "buyPercent": 100,
+                    "sellPercent": 75
+                }
+                """;
+
+        /** The values the mod ships with, inside its jar. */
+        public static final String DEFAULT_VALUES = "/equivalent_access/default_values.json";
+
+        /** What a new pack finds in {@code values.json}: no changes. */
+        public static final String SAMPLE_VALUES =
+                """
+                {
+                    "values": {}
+                }
+                """;
+
+        /** Holds constants only: never made. */
+        private Value() {}
+    }
+
+    /** The voucher tiers. */
+    public static final class Voucher {
+        /** Tier name to the copper a fresh voucher of that tier holds, lowest first. */
+        public static final List<Map.Entry<String, Long>> TIERS =
+                List.of(
+                        Map.entry("bronze", 100L),
+                        Map.entry("silver", 1_000L),
+                        Map.entry("gold", 10_000L),
+                        Map.entry("platinum", 100_000L),
+                        Map.entry("diamond", 1_000_000L));
+
+        /** Holds constants only: never made. */
+        private Voucher() {}
+    }
+
+    /** Holds the groups only: never made. */
+    private Constants() {}
+}

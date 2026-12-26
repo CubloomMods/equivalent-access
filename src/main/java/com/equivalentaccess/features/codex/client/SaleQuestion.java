@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.codex.client;
 
-import com.equivalentaccess.core.constants.CodexConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.codex.integration.ConfirmSalePayload;
 import com.equivalentaccess.shared.codex.CodexHost;
 import com.equivalentaccess.shared.codex.Icons;
@@ -110,9 +110,9 @@ final class SaleQuestion {
         }
         lines.add(item(sale.itemId(), sale.count()));
         sale.contents().stream()
-                .limit(CodexConstants.LISTED_CONTENTS)
+                .limit(Constants.Codex.LISTED_CONTENTS)
                 .forEach(c -> lines.add(item(c.itemId(), c.count())));
-        int more = sale.contents().size() - CodexConstants.LISTED_CONTENTS;
+        int more = sale.contents().size() - Constants.Codex.LISTED_CONTENTS;
         if (more > 0) {
             lines.add(Component.translatable("screen.equivalent_access.and_more", more));
         }

@@ -1,7 +1,6 @@
 package com.equivalentaccess.features.bestiary.data;
 
-import com.equivalentaccess.core.constants.BestiaryConstants;
-import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.bestiary.domain.BestiaryRepository;
 import com.equivalentaccess.features.bestiary.domain.BestiaryRules;
 import com.equivalentaccess.features.bestiary.domain.ConfigReport;
@@ -47,11 +46,11 @@ public final class JsonBestiaryRepository implements BestiaryRepository {
         this.rules =
                 new ReloadingConfig<>(
                         new JsonFileSource<>(
-                                folder.resolve(BestiaryConstants.RULES_FILE),
-                                BestiaryConstants.SAMPLE_RULES,
+                                folder.resolve(Constants.Bestiary.RULES_FILE),
+                                Constants.Bestiary.SAMPLE_RULES,
                                 RulesModel::fromJson),
                         model -> {
-                            log(BestiaryConstants.RULES_FILE, model.problems());
+                            log(Constants.Bestiary.RULES_FILE, model.problems());
                             return model.rules();
                         },
                         BestiaryRules.DEFAULT,
@@ -68,9 +67,9 @@ public final class JsonBestiaryRepository implements BestiaryRepository {
     @Override
     public List<ConfigReport> reports() {
         List<ConfigReport> reports = new ArrayList<>();
-        Path shared = folder.resolve(BestiaryConstants.RULES_FILE);
+        Path shared = folder.resolve(Constants.Bestiary.RULES_FILE);
         if (Files.exists(shared)) reports.add(sharedReport(shared));
-        Path creatureFolder = folder.resolve(BestiaryConstants.CREATURE_FOLDER);
+        Path creatureFolder = folder.resolve(Constants.Bestiary.CREATURE_FOLDER);
         if (!Files.isDirectory(creatureFolder)) return reports;
         try (Stream<Path> files = Files.walk(creatureFolder)) {
             files.filter(f -> Files.isRegularFile(f) && f.toString().endsWith(".json"))
@@ -78,10 +77,10 @@ public final class JsonBestiaryRepository implements BestiaryRepository {
                     .filter(f ->
                             !creatureFolder
                                     .relativize(f)
-                                    .equals(Path.of(BestiaryConstants.REFERENCE_FILE)))
+                                    .equals(Path.of(Constants.Bestiary.REFERENCE_FILE)))
                     .forEach(f -> reports.add(creatureReport(creatureFolder.relativize(f), f)));
         } catch (IOException | UncheckedIOException ex) {
-            ModConstants.LOG.error("Could not list {}", creatureFolder, ex);
+            Constants.Mod.LOG.error("Could not list {}", creatureFolder, ex);
         }
         return reports;
     }
@@ -93,16 +92,16 @@ public final class JsonBestiaryRepository implements BestiaryRepository {
             List<String> items = new ArrayList<>();
             model.rules().mods().values().forEach(o -> items.addAll(itemsOf(o)));
             return new ConfigReport(
-                    BestiaryConstants.RULES_FILE, Optional.empty(), model.problems(), items);
+                    Constants.Bestiary.RULES_FILE, Optional.empty(), model.problems(), items);
         } catch (ConfigException ex) {
-            return broken(BestiaryConstants.RULES_FILE, Optional.empty());
+            return broken(Constants.Bestiary.RULES_FILE, Optional.empty());
         }
     }
 
     /** What is wrong with one creature's file, and which creature it names. */
     private ConfigReport creatureReport(Path relative, Path file) {
         String path = relative.toString().replace('\\', '/');
-        String name = BestiaryConstants.CREATURE_FOLDER + "/" + path;
+        String name = Constants.Bestiary.CREATURE_FOLDER + "/" + path;
         int slash = path.indexOf('/');
         if (slash < 0) {
             return new ConfigReport(
@@ -131,7 +130,9 @@ public final class JsonBestiaryRepository implements BestiaryRepository {
     private static List<String> itemsOf(CreatureOverride override) {
         List<String> items = new ArrayList<>(override.keep().keySet());
         override.codeDrops().ifPresent(items::addAll);
-        override.trophy().filter(t -> !t.equals(BestiaryConstants.NO_TROPHY)).ifPresent(items::add);
+        override.trophy()
+                .filter(t -> !t.equals(Constants.Bestiary.NO_TROPHY))
+                .ifPresent(items::add);
         return items;
     }
 
@@ -140,7 +141,7 @@ public final class JsonBestiaryRepository implements BestiaryRepository {
     public String create(String entityId) throws IOException {
         Path file = file(entityId);
         Path mod =
-                folder.resolve(BestiaryConstants.CREATURE_FOLDER)
+                folder.resolve(Constants.Bestiary.CREATURE_FOLDER)
                         .resolve(entityId.substring(0, Math.max(0, entityId.indexOf(':'))));
         if (!file.startsWith(mod)) throw new IOException("No file can be made for " + entityId);
         if (!Files.exists(file)) {
@@ -155,7 +156,7 @@ public final class JsonBestiaryRepository implements BestiaryRepository {
     public CreatureOverride override(String entityId) {
         Path file = file(entityId);
         Path mod =
-                folder.resolve(BestiaryConstants.CREATURE_FOLDER)
+                folder.resolve(Constants.Bestiary.CREATURE_FOLDER)
                         .resolve(entityId.substring(0, Math.max(0, entityId.indexOf(':'))));
         if (!file.startsWith(mod)) {
             return CreatureOverride.NOTHING;
@@ -178,7 +179,7 @@ public final class JsonBestiaryRepository implements BestiaryRepository {
     /** Where a creature's file is, or would be. */
     public Path file(String entityId) {
         int colon = entityId.indexOf(':');
-        return folder.resolve(BestiaryConstants.CREATURE_FOLDER)
+        return folder.resolve(Constants.Bestiary.CREATURE_FOLDER)
                 .resolve(entityId.substring(0, Math.max(0, colon)))
                 .resolve(entityId.substring(colon + 1) + ".json")
                 .normalize();
@@ -186,6 +187,6 @@ public final class JsonBestiaryRepository implements BestiaryRepository {
 
     /** Warns of each thing wrong in a file. */
     private static void log(String file, Iterable<String> problems) {
-        for (String problem : problems) ModConstants.LOG.warn("{}: {}", file, problem);
+        for (String problem : problems) Constants.Mod.LOG.warn("{}: {}", file, problem);
     }
 }

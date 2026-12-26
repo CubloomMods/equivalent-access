@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.income.client;
 
-import com.equivalentaccess.core.constants.IncomeConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.income.domain.EstateView;
 import com.equivalentaccess.features.income.integration.EstateFullPayload;
 import com.equivalentaccess.features.income.integration.EstateStatePayload;
@@ -36,10 +36,10 @@ public final class EstateClient {
     public void register(HubTabs tabs) {
         tabs.register(
                 new HubTab(
-                        IncomeConstants.ESTATE_TAB,
+                        Constants.Income.ESTATE_TAB,
                         "tab.equivalent_access.estate",
                         "equivalent_access:holding_deed",
-                        IncomeConstants.ESTATE_TAB_ORDER,
+                        Constants.Income.ESTATE_TAB_ORDER,
                         host -> new EstatePanel(effects),
                         () -> offered,
                         () -> full));
@@ -55,7 +55,7 @@ public final class EstateClient {
                                 .filter(r -> EstateView.full(r.stored(), r.capacity()))
                                 .count();
         if (Minecraft.getInstance().screen instanceof CodexHost host
-                && host.panel(IncomeConstants.ESTATE_TAB) instanceof EstatePanel panel) {
+                && host.panel(Constants.Income.ESTATE_TAB) instanceof EstatePanel panel) {
             panel.update(state);
             if (offered != offeredBefore) host.rebuild();
         }
@@ -73,6 +73,6 @@ public final class EstateClient {
                 SystemToast.SystemToastId.PERIODIC_NOTIFICATION,
                 EstateDraw.words("title"),
                 words);
-        feedback.play(IncomeConstants.FULL_SOUND);
+        feedback.play(Constants.Income.FULL_SOUND);
     }
 }

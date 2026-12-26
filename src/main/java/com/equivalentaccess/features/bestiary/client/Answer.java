@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.bestiary.client;
 
-import com.equivalentaccess.core.constants.BestiaryConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.bestiary.integration.PurchasePayload;
 import com.equivalentaccess.shared.codex.CodexHost;
 import java.util.Locale;
@@ -29,7 +29,7 @@ final class Answer {
                                         KEY
                                                 + "refused."
                                                 + answer.refusal().toLowerCase(Locale.ROOT)));
-        left = BestiaryConstants.ANSWER_TICKS;
+        left = Constants.Bestiary.ANSWER_TICKS;
     }
 
     /** Counts down, and clears when the time is up. */

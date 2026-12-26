@@ -1,8 +1,7 @@
 package com.equivalentaccess.features.summon.integration;
 
 import com.equivalentaccess.app.FeatureSlice;
-import com.equivalentaccess.core.constants.ModConstants;
-import com.equivalentaccess.core.constants.SummonConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.summon.domain.SummonRules;
 import com.equivalentaccess.features.summon.usecases.SummonCreatureUseCase;
 import net.minecraft.core.component.DataComponentType;
@@ -28,7 +27,7 @@ public final class SummonSlice implements FeatureSlice {
     /** Where the sigil's item data type is registered. */
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(
-                    Registries.DATA_COMPONENT_TYPE, ModConstants.MOD_ID);
+                    Registries.DATA_COMPONENT_TYPE, Constants.Mod.MOD_ID);
 
     /** Which creature a sigil summons. */
     static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>> TARGET =
@@ -39,7 +38,7 @@ public final class SummonSlice implements FeatureSlice {
                                     .networkSynchronized(ResourceLocation.STREAM_CODEC));
 
     /** Where the sigil item is registered. */
-    private final DeferredRegister.Items items = DeferredRegister.createItems(ModConstants.MOD_ID);
+    private final DeferredRegister.Items items = DeferredRegister.createItems(Constants.Mod.MOD_ID);
 
     /** What sigils may summon and what that drops. */
     private final SummonRules rules;
@@ -52,7 +51,8 @@ public final class SummonSlice implements FeatureSlice {
                 "summon_sigil",
                 () ->
                         new SummonSigilItem(
-                                new Item.Properties().stacksTo(SummonConstants.MAX_STACK), summon));
+                                new Item.Properties().stacksTo(Constants.Summon.MAX_STACK),
+                                summon));
     }
 
     /** Returns "summon". */

@@ -1,8 +1,7 @@
 package com.equivalentaccess.features.shop.client;
 
-import com.equivalentaccess.core.constants.CodexConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
-import com.equivalentaccess.core.constants.ShopConstants;
 import com.equivalentaccess.features.shop.integration.ShopBuyPayload;
 import com.equivalentaccess.features.shop.integration.ShopCategoryPayload;
 import com.equivalentaccess.features.shop.integration.ShopEntryPayload;
@@ -80,7 +79,7 @@ final class ShopPanel implements CodexPanel {
         host.ifPresent(current -> {
             long balance = current.balance();
             for (int i = 0; i < buttons.size(); i++) {
-                ShopEntryPayload e = shown.get(page * ShopConstants.ROWS_PER_PAGE + i);
+                ShopEntryPayload e = shown.get(page * Constants.Shop.ROWS_PER_PAGE + i);
                 buttons.get(i).active = canBuy(e, balance);
             }
         });
@@ -99,16 +98,20 @@ final class ShopPanel implements CodexPanel {
         page = Math.min(page, pageCount() - 1);
         List<ShopEntryPayload> rows = visible();
         for (int i = 0; i < rows.size(); i++) buttons.add(button(host, rows.get(i), i));
-        int by = host.top() + rowY(ShopConstants.ROWS_PER_PAGE) + 4;
+        int by = host.top() + rowY(Constants.Shop.ROWS_PER_PAGE) + 4;
         host.add(
                                 Button.builder(Component.literal("<"), b -> turn(-1))
-                                        .bounds(host.left() + ShopConstants.MARGIN, by, 22, 16)
+                                        .bounds(host.left() + Constants.Shop.MARGIN, by, 22, 16)
                                         .build())
                         .active =
                 page > 0;
         host.add(
                                 Button.builder(Component.literal(">"), b -> turn(1))
-                                        .bounds(host.left() + ShopConstants.MARGIN + 26, by, 22, 16)
+                                        .bounds(
+                                                host.left() + Constants.Shop.MARGIN + 26,
+                                                by,
+                                                22,
+                                                16)
                                         .build())
                         .active =
                 page < pageCount() - 1;
@@ -121,14 +124,14 @@ final class ShopPanel implements CodexPanel {
         List<ShopCategoryPayload> categories = state.get().categories();
         for (int i = 0; i < categories.size(); i++) {
             int x = categoryLeft(host.get(), i, categories.size());
-            int y = host.get().top() + ShopConstants.CATEGORY_Y;
+            int y = host.get().top() + Constants.Shop.CATEGORY_Y;
             if (mx >= x
                     && mx < x + categoryWidth(host.get(), categories.size())
                     && my >= y
-                    && my < y + ShopConstants.CATEGORY_HEIGHT) {
+                    && my < y + Constants.Shop.CATEGORY_HEIGHT) {
                 category = Optional.of(categories.get(i).id());
                 page = 0;
-                host.get().play(CodexConstants.PAGE_SOUND);
+                host.get().play(Constants.Codex.PAGE_SOUND);
                 host.get().rebuild();
                 return true;
             }
@@ -138,12 +141,12 @@ final class ShopPanel implements CodexPanel {
 
     /** The width of one category button. */
     private static int categoryWidth(CodexHost host, int count) {
-        return (host.width() - 2 * ShopConstants.MARGIN) / Math.max(1, count);
+        return (host.width() - 2 * Constants.Shop.MARGIN) / Math.max(1, count);
     }
 
     /** The left edge of one category button. */
     private static int categoryLeft(CodexHost host, int index, int count) {
-        return host.left() + ShopConstants.MARGIN + index * categoryWidth(host, count);
+        return host.left() + Constants.Shop.MARGIN + index * categoryWidth(host, count);
     }
 
     /** Draws the header, the categories, the rows and the tooltip of the row under the mouse. */
@@ -153,12 +156,17 @@ final class ShopPanel implements CodexPanel {
         int oy = host.top();
         Component title = Component.literal(state.map(ShopStatePayload::title).orElse("..."));
         g.drawString(
-                host.font(), title, ox + ShopConstants.MARGIN, oy + 6, host.theme().title(), false);
+                host.font(),
+                title,
+                ox + Constants.Shop.MARGIN,
+                oy + 6,
+                host.theme().title(),
+                false);
         Component balance = CoinLabels.component(host.balance());
         g.drawString(
                 host.font(),
                 balance,
-                ox + host.width() - ShopConstants.MARGIN - host.font().width(balance),
+                ox + host.width() - Constants.Shop.MARGIN - host.font().width(balance),
                 oy + 6,
                 host.theme().balance(),
                 false);
@@ -166,7 +174,7 @@ final class ShopPanel implements CodexPanel {
             g.drawString(
                     host.font(),
                     "Opening...",
-                    ox + ShopConstants.MARGIN,
+                    ox + Constants.Shop.MARGIN,
                     oy + 30,
                     host.theme().muted(),
                     false);
@@ -179,22 +187,22 @@ final class ShopPanel implements CodexPanel {
             int y = oy + rowY(i);
             drawRow(host, g, rows.get(i), y);
             if (isLocked(rows.get(i))) padlock(host, g, y);
-            if (mx >= ox + ShopConstants.MARGIN
+            if (mx >= ox + Constants.Shop.MARGIN
                     && mx
                             < ox
                                     + host.width()
-                                    - ShopConstants.MARGIN
+                                    - Constants.Shop.MARGIN
                                     - RowWidths.button(isLocked(rows.get(i)))
                     && my >= y
-                    && my < y + ShopConstants.ROW_HEIGHT) {
+                    && my < y + Constants.Shop.ROW_HEIGHT) {
                 hovered = Optional.of(rows.get(i));
             }
         }
         g.drawString(
                 host.font(),
                 Component.literal("Page " + (page + 1) + " / " + pageCount()),
-                ox + ShopConstants.MARGIN + 56,
-                oy + rowY(ShopConstants.ROWS_PER_PAGE) + 8,
+                ox + Constants.Shop.MARGIN + 56,
+                oy + rowY(Constants.Shop.ROWS_PER_PAGE) + 8,
                 host.theme().muted(),
                 false);
         hovered.ifPresent(e -> drawTooltip(host, g, e, mx, my));
@@ -204,7 +212,7 @@ final class ShopPanel implements CodexPanel {
     private void drawCategories(
             CodexHost host, GuiGraphics g, List<ShopCategoryPayload> categories) {
         int width = categoryWidth(host, categories.size());
-        int y = host.top() + ShopConstants.CATEGORY_Y;
+        int y = host.top() + Constants.Shop.CATEGORY_Y;
         for (int i = 0; i < categories.size(); i++) {
             ShopCategoryPayload c = categories.get(i);
             int x = categoryLeft(host, i, categories.size());
@@ -214,7 +222,7 @@ final class ShopPanel implements CodexPanel {
                         x,
                         y,
                         x + width - 1,
-                        y + ShopConstants.CATEGORY_HEIGHT,
+                        y + Constants.Shop.CATEGORY_HEIGHT,
                         host.theme().selection());
             }
             String name = host.font().plainSubstrByWidth(c.name(), width - 4);
@@ -230,7 +238,7 @@ final class ShopPanel implements CodexPanel {
 
     /** Draws one entry's row. */
     private static void drawRow(CodexHost host, GuiGraphics g, ShopEntryPayload e, int y) {
-        int x = host.left() + ShopConstants.MARGIN;
+        int x = host.left() + Constants.Shop.MARGIN;
         RowStatus status = statusOf(e);
         boolean dim = status.tone() == Enums.RowTone.LOCKED;
         int textWidth = RowWidths.text(host.width(), dim);
@@ -281,7 +289,7 @@ final class ShopPanel implements CodexPanel {
                                                 PacketDistributor.sendToServer(
                                                         new ShopBuyPayload(shopId, e.id())))
                                 .bounds(
-                                        host.left() + host.width() - ShopConstants.MARGIN - width,
+                                        host.left() + host.width() - Constants.Shop.MARGIN - width,
                                         host.top() + rowY(index) + 3,
                                         width,
                                         20)
@@ -302,10 +310,10 @@ final class ShopPanel implements CodexPanel {
 
     /** Drawn after the widgets, so that it sits on the row's button. */
     private static void padlock(CodexHost host, GuiGraphics g, int rowTop) {
-        int x = host.left() + host.width() - ShopConstants.MARGIN;
+        int x = host.left() + host.width() - Constants.Shop.MARGIN;
         g.blitSprite(
                 ModIds.id("codex/lock"),
-                x - ShopConstants.LOCKED_BUTTON_WIDTH + 7,
+                x - Constants.Shop.LOCKED_BUTTON_WIDTH + 7,
                 rowTop + 9,
                 6,
                 8);
@@ -347,22 +355,22 @@ final class ShopPanel implements CodexPanel {
 
     /** The top of a row. */
     private static int rowY(int index) {
-        return ShopConstants.TOP_Y + index * ShopConstants.ROW_HEIGHT;
+        return Constants.Shop.TOP_Y + index * Constants.Shop.ROW_HEIGHT;
     }
 
     /** How many pages the entries fill. */
     private int pageCount() {
-        return Pages.count(shown.size(), ShopConstants.ROWS_PER_PAGE);
+        return Pages.count(shown.size(), Constants.Shop.ROWS_PER_PAGE);
     }
 
     /** The entries of the page shown. */
     private List<ShopEntryPayload> visible() {
-        return Pages.visible(shown, page, ShopConstants.ROWS_PER_PAGE);
+        return Pages.visible(shown, page, Constants.Shop.ROWS_PER_PAGE);
     }
 
     /** Turns the page and rebuilds the buttons. */
     private void turn(int by) {
-        page = Pages.clamp(page + by, shown.size(), ShopConstants.ROWS_PER_PAGE);
+        page = Pages.clamp(page + by, shown.size(), Constants.Shop.ROWS_PER_PAGE);
         host.ifPresent(CodexHost::rebuild);
     }
 }

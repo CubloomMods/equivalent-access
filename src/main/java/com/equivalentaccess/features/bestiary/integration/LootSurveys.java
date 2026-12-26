@@ -1,7 +1,6 @@
 package com.equivalentaccess.features.bestiary.integration;
 
-import com.equivalentaccess.core.constants.BestiaryConstants;
-import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.bestiary.domain.DropSurvey;
 import com.equivalentaccess.features.summon.integration.LootRolls;
 import com.equivalentaccess.features.summon.integration.SummonedShape;
@@ -56,8 +55,8 @@ final class LootSurveys {
             RandomSource random = RandomSource.create(entityId.hashCode());
             Map<String, Double> counts = new HashMap<>();
             Map<String, Double> shares = new HashMap<>();
-            double each = 1.0 / BestiaryConstants.SURVEY_ROLLS;
-            for (int i = 0; i < BestiaryConstants.SURVEY_ROLLS; i++) {
+            double each = 1.0 / Constants.Bestiary.SURVEY_ROLLS;
+            for (int i = 0; i < Constants.Bestiary.SURVEY_ROLLS; i++) {
                 Set<String> given = new HashSet<>();
                 for (ItemStack stack : rolls.roll(random)) {
                     if (stack.isEmpty()) continue;
@@ -70,7 +69,7 @@ final class LootSurveys {
             return Optional.of(new DropSurvey(counts, shares));
         } catch (RuntimeException ex) {
             // Another mod's creature or loot: its error costs its sigil, not the server.
-            ModConstants.LOG.error("Could not learn what {} drops", entityId, ex);
+            Constants.Mod.LOG.error("Could not learn what {} drops", entityId, ex);
             return Optional.empty();
         }
     }

@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.value.data;
 
-import com.equivalentaccess.core.constants.ValueConstants;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.value.domain.EconomyRepository;
 import com.equivalentaccess.features.value.domain.EconomySettings;
 import com.equivalentaccess.shared.config.ConfigSource;
@@ -19,8 +19,8 @@ public final class JsonEconomyRepository implements EconomyRepository {
                         source,
                         EconomyModel::toEntity,
                         new EconomySettings(
-                                ValueConstants.DEFAULT_BUY_PERCENT,
-                                ValueConstants.DEFAULT_SELL_PERCENT),
+                                Constants.Value.DEFAULT_BUY_PERCENT,
+                                Constants.Value.DEFAULT_SELL_PERCENT),
                         clock);
     }
 
