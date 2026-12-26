@@ -18,6 +18,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.Holder;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
@@ -104,6 +105,17 @@ final class CreaturePage {
         g.fill(ox + LEFT, oy + 167, ox + RIGHT, oy + 168, theme.inkMuted());
         seal(host, g, row);
         hovered.ifPresent(lines -> g.renderComponentTooltip(host.font(), lines, mx, my));
+        double x = mx - ox - LEFT;
+        double y = my - oy - 32;
+        if (x >= 0 && x < 60 && y >= 0 && y < 98) description(host, g, row.id(), mx, my);
+    }
+
+    /** What a pack wrote about the creature, shown over its picture; nothing without it. */
+    private static void description(
+            CodexHost host, GuiGraphics g, String entityId, int mx, int my) {
+        String key = "bestiary.equivalent_access." + entityId.replace(':', '.').replace('/', '.');
+        if (!Language.getInstance().has(key)) return;
+        g.renderTooltip(host.font(), host.font().split(Component.translatable(key), 150), mx, my);
     }
 
     private static void line(CodexHost host, GuiGraphics g, String key, String value, int y) {

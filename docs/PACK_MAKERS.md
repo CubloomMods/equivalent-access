@@ -114,6 +114,10 @@ A creature's file wins over `mods` in `bestiary.json`, and that wins over the re
 
 The mod writes every creature's current settings to `bestiary/reference.json` when the server starts.
 
+Ship the same `bestiary.json` to players: their game reads `enabled` to decide whether the tab exists.
+
+A resource pack describes a creature with a language key, shown over its picture: `bestiary.equivalent_access.minecraft.blaze`. It replaces the sprites `codex/paper`, `codex/seal` and `codex/seal_empty`, and the colours `ink`, `inkMuted`, `wax` and `paperRow` in `codex_theme.json`.
+
 ```json
 { "price": 500, "keep": { "minecraft:blaze_rod": 0.5 } }
 ```

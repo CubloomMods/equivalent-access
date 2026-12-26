@@ -18,6 +18,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - Commands to set, reset or remove an item's value.
 - A Bestiary page listing the creatures you have met, with search and filters.
 - A page per creature with its picture, health, attack, kills and drops seen.
+- Resource packs can describe creatures and restyle the Bestiary.
 - Sigils of unlocked creatures can be bought, priced from what the creature drops.
 - The warden and the elder guardian drop trophies worth 8 and 3 gold.
 - Commands to create, explain and check creature settings.
