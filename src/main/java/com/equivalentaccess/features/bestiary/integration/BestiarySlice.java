@@ -214,7 +214,7 @@ public final class BestiarySlice implements FeatureSlice {
             /** Whether the creature has a sigil. */
             @Override
             public boolean allows(String entityId) {
-                return offers.settings(entityId).sigil();
+                return CreatureCatalog.has(entityId) && offers.settings(entityId).sigil();
             }
 
             /** The creature's loot settings. */
