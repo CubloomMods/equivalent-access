@@ -23,7 +23,7 @@ final class PriceTooltipsHandler {
     }
 
     /** Adds the price lines to an item's tooltip. */
-    void add(ItemTooltipEvent event) {
+    public void add(ItemTooltipEvent event) {
         Minecraft game = Minecraft.getInstance();
         var level = game.level;
         // tooltips are also built while the game loads, before there is a world or a price

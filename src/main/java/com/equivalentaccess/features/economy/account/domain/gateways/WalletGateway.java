@@ -6,5 +6,5 @@ public interface WalletGateway {
     boolean tryCharge(long copper);
 
     /** Gives copper; false when the amount is negative. */
-    boolean add(long copper);
+    public boolean add(long copper);
 }

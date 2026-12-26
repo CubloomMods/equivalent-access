@@ -31,13 +31,13 @@ public interface CodexHostScreen {
     CodexThemeEntity theme();
 
     /** The font panels draw with. */
-    Font font();
+    public Font font();
 
     /** The client. */
     Minecraft minecraft();
 
     /** Adds a widget that is drawn and clicked while this panel is shown. */
-    <T extends GuiEventListener & Renderable & NarratableEntry> T add(T widget);
+    public <T extends GuiEventListener & Renderable & NarratableEntry> T add(T widget);
 
     /** Plays one of the mod's sounds by its name in {@code sounds.json}, as the player set them. */
     public void play(String sound);

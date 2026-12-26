@@ -16,7 +16,7 @@ public interface CodexPanelScreen {
     default void onShow() {}
 
     /** Called every client tick while shown. */
-    default void tick() {}
+    public default void tick() {}
 
     /** Panel-specific clicks that are not widget clicks. Return true if handled. */
     default boolean mouseClicked(double mouseX, double mouseY, int button) {
