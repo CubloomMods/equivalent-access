@@ -36,6 +36,12 @@ final class CreatureFileSource implements ConfigSource<OverrideModel> {
         }
     }
 
+    /** Only a file somebody made is mentioned. */
+    @Override
+    public boolean announces() {
+        return Files.exists(file);
+    }
+
     /** What the file says; nothing while there is none. */
     @Override
     public OverrideModel read() throws ConfigException {
