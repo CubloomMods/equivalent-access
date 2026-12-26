@@ -5,12 +5,22 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 /** The player's own settings for the Codex, kept in the client config. */
 final class CodexSettings {
+    /** Whether the Codex makes sounds. */
     private final ModConfigSpec.BooleanValue sounds;
+
+    /** How loud they are, in percent. */
     private final ModConfigSpec.IntValue volume;
+
+    /** Whether items outside the Codex show prices. */
     private final ModConfigSpec.BooleanValue priceTooltips;
+
+    /** Whether unlocks and milestones show a toast. */
     private final ModConfigSpec.BooleanValue notices;
+
+    /** What the game reads and saves these from. */
     private final ModConfigSpec spec;
 
+    /** Defines the settings and their defaults. */
     CodexSettings() {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
         sounds = builder.comment("Play the Codex's sounds").define("sounds", true);

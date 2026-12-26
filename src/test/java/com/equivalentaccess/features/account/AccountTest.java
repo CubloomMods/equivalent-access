@@ -11,68 +11,89 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+/** Tests of {@link Account}. */
 class AccountTest {
+    /** The saved balance. */
     private long balance = 100;
+
+    /** How often the balance was saved. */
     private int writes;
+
+    /** The saved learned items. */
     private final Set<String> learned = new HashSet<>();
+
+    /** The saved favourites. */
     private Set<String> favourites = new HashSet<>();
+
+    /** The saved locks. */
     private Set<String> locked = new HashSet<>();
 
     private final Account account =
             new Account(
                     new AccountData() {
+                        /** The test's copper. */
                         @Override
                         public long balance() {
                             return balance;
                         }
 
+                        /** Keeps the balance and counts the save. */
                         @Override
                         public void setBalance(long copper) {
                             balance = copper;
                             writes++;
                         }
 
+                        /** The test's learned items. */
                         @Override
                         public Set<String> learned() {
                             return learned;
                         }
 
+                        /** Adds them and counts the save. */
                         @Override
                         public void addLearned(Set<String> itemIds) {
                             learned.addAll(itemIds);
                             writes++;
                         }
 
+                        /** The test's pins. */
                         @Override
                         public Set<String> favourites() {
                             return favourites;
                         }
 
+                        /** Keeps the pins and counts the save. */
                         @Override
                         public void setFavourites(Set<String> itemIds) {
                             favourites = itemIds;
                         }
 
+                        /** The test's locks. */
                         @Override
                         public Set<String> locked() {
                             return locked;
                         }
 
+                        /** Keeps the locks and counts the save. */
                         @Override
                         public void setLocked(Set<String> itemIds) {
                             locked = itemIds;
                         }
                     });
 
+    /** Cases for {@code tryCharge()}. */
     @Nested
     @DisplayName("Method tryCharge() behaves correctly")
     class TryCharge {
+        /** Spending the whole balance leaves nothing. */
         @Test
         void tryChargeTakesExactlyWhatIsHeld() {
             assertTrue(account.tryCharge(100));
             assertEquals(0, account.balance());
         }
 
+        /** Spending more than is held is refused and takes nothing. */
         @Test
         void tryChargeAboveTheBalanceChangesNothing() {
             assertFalse(account.tryCharge(101));
@@ -80,6 +101,7 @@ class AccountTest {
             assertEquals(0, writes);
         }
 
+        /** A charge of zero or less succeeds and saves nothing. */
         @Test
         void tryChargeOfNothingSucceedsWithoutWriting() {
             assertTrue(account.tryCharge(0));
@@ -88,27 +110,32 @@ class AccountTest {
         }
     }
 
+    /** Cases for {@code add()}. */
     @Nested
     @DisplayName("Method add() behaves correctly")
     class Add {
+        /** Paying nothing saves nothing. */
         @Test
         void addOfNothingWritesNothing() {
             assertTrue(account.add(0));
             assertEquals(0, writes);
         }
 
+        /** A payment goes onto the balance. */
         @Test
         void addRaisesTheBalance() {
             assertTrue(account.add(5));
             assertEquals(105, balance);
         }
 
+        /** Taking money away through a payment is refused. */
         @Test
         void addOfANegativeAmountIsRefused() {
             assertFalse(account.add(-1));
             assertEquals(100, balance);
         }
 
+        /** The balance stops at the largest amount instead of wrapping. */
         @Test
         void addBeyondTheLargestAmountStaysThere() {
             account.add(Long.MAX_VALUE);
@@ -116,15 +143,18 @@ class AccountTest {
         }
     }
 
+    /** Cases for {@code learn()}. */
     @Nested
     @DisplayName("Method learn() behaves correctly")
     class Learn {
+        /** An empty list teaches nothing and saves nothing. */
         @Test
         void learnOfNoItemsWritesNothing() {
             assertEquals(0, account.learn(List.of()));
             assertEquals(0, writes);
         }
 
+        /** Repeats and known items are not counted twice. */
         @Test
         void learnCountsOnlyNewItems() {
             assertEquals(2, account.learn(List.of("a:a", "a:b", "a:a")));
@@ -133,6 +163,7 @@ class AccountTest {
             assertFalse(account.knows("a:d"));
         }
 
+        /** Teaching what is already known saves nothing. */
         @Test
         void learnOfKnownItemsWritesNothing() {
             account.learn(List.of("a:a"));
@@ -141,9 +172,11 @@ class AccountTest {
         }
     }
 
+    /** Cases for {@code toggleFavourite()}. */
     @Nested
     @DisplayName("Method toggleFavourite() behaves correctly")
     class ToggleFavourite {
+        /** Pinning a learned item and pinning it again unpins it. */
         @Test
         void toggleFavouriteOfALearnedItemAddsThenRemovesIt() {
             account.learn(List.of("a:a"));
@@ -155,6 +188,7 @@ class AccountTest {
             assertTrue(account.favourites().isEmpty());
         }
 
+        /** An item never learned cannot be pinned. */
         @Test
         void toggleFavouriteOfAnUnlearnedItemChangesNothing() {
             account.toggleFavourite("a:a");
@@ -163,9 +197,11 @@ class AccountTest {
         }
     }
 
+    /** Cases for {@code toggleLock()}. */
     @Nested
     @DisplayName("Method toggleLock() behaves correctly")
     class ToggleLock {
+        /** Locking needs no learning, and locking again unlocks. */
         @Test
         void toggleLockLocksAnyItemThenUnlocksIt() {
             account.toggleLock("a:a");

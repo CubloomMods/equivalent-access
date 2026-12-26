@@ -10,8 +10,13 @@ import org.junit.jupiter.api.Test;
 /** Tests of {@link ReloadingConfig}. */
 class ReloadingConfigTest {
 
+    /** The source the test changes. */
     private final FakeSource source = new FakeSource();
+
+    /** The clock the config reads. */
     private final AtomicLong clock = new AtomicLong();
+
+    /** Keeps the source's text in capitals. */
     private final ReloadingConfig<String, String> config =
             new ReloadingConfig<>(
                     source, s -> s.toUpperCase(java.util.Locale.ROOT), "", clock::get);

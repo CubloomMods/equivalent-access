@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link DescribeShopUseCase}. */
 class DescribeShopUseCaseTest {
+    /** A shop entry with these settings. */
     private static ShopEntry entry(
             String id,
             long price,
@@ -42,11 +43,13 @@ class DescribeShopUseCaseTest {
                 verify);
     }
 
+    /** A repository holding one shop of these entries. */
     private static ShopRepository shops(ShopEntry... entries) {
         Shop shop = new Shop("s", "S", "i", 1, Map.of(), List.of(), List.of(entries));
         return () -> List.of(shop);
     }
 
+    /** Everything was bought once. */
     private final PurchaseRecords boughtOnce =
             new PurchaseRecords() {
                 /** The count kept. */
@@ -59,6 +62,8 @@ class DescribeShopUseCaseTest {
                 @Override
                 public void record(String shopId, String entryId) {}
             };
+
+    /** Goods that only know some entries. */
     private final Goods onlyKnown =
             new Goods() {
                 /** As the test sets it. */
@@ -72,6 +77,7 @@ class DescribeShopUseCaseTest {
                 public void give(ShopEntry entry) {}
             };
 
+    /** What a player sees of the shop. */
     private Optional<ShopView> describe(String shopId, ShopEntry... entries) {
         return new DescribeShopUseCase(shops(entries))
                 .execute(new DescribeShopParams(shopId, s -> new NoFacts(), boughtOnce, onlyKnown));

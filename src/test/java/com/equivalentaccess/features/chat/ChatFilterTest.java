@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link ChatFilter}. */
 class ChatFilterTest {
+    /** One good pattern and one broken one. */
     private final ChatFilter filter =
             new ChatFilter(List.of(Pattern.compile("spell")), List.of("["));
 

@@ -25,6 +25,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * say which creatures work.
  */
 public final class SummonSlice implements FeatureSlice {
+    /** Where the sigil's item data type is registered. */
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(
                     Registries.DATA_COMPONENT_TYPE, ModConstants.MOD_ID);
@@ -37,7 +38,10 @@ public final class SummonSlice implements FeatureSlice {
                             b.persistent(ResourceLocation.CODEC)
                                     .networkSynchronized(ResourceLocation.STREAM_CODEC));
 
+    /** Where the sigil item is registered. */
     private final DeferredRegister.Items items = DeferredRegister.createItems(ModConstants.MOD_ID);
+
+    /** What sigils may summon and what that drops. */
     private final SummonRules rules;
 
     /** Registers the sigil item; {@code rules} say what it may summon and what that drops. */

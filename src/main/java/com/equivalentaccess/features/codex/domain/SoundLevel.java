@@ -2,6 +2,7 @@ package com.equivalentaccess.features.codex.domain;
 
 /** How loud the Codex plays, from the player's two settings. */
 public final class SoundLevel {
+    /** Holds functions only: never made. */
     private SoundLevel() {}
 
     /** 0 to 1: nothing when sounds are off, else the percentage kept inside 0 to 100. */

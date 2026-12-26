@@ -22,9 +22,13 @@ import org.junit.jupiter.api.Test;
 /** Tests of {@link AwardMilestonesUseCase}. */
 class AwardMilestonesUseCaseTest {
 
+    /** The ids of the milestones reached. */
     private final Set<String> reached = new HashSet<>();
+
+    /** What was given, in order. */
     private final List<String> rewards = new ArrayList<>();
 
+    /** A record of reached milestones kept in memory. */
     private final ReachedMilestones store =
             new ReachedMilestones() {
                 /** The ids kept. */
@@ -39,6 +43,8 @@ class AwardMilestonesUseCaseTest {
                     reached.add(id);
                 }
             };
+
+    /** Rewards that are only written down. */
     private final MilestoneRewards given =
             new MilestoneRewards() {
                 /** Records the set taught. */
@@ -61,6 +67,7 @@ class AwardMilestonesUseCaseTest {
                 }
             };
 
+    /** A milestone at this many coins that teaches and runs a command. */
     private static Milestone milestone(String id, long copper) {
         return new Milestone(
                 id,
@@ -71,8 +78,10 @@ class AwardMilestonesUseCaseTest {
                 Optional.empty());
     }
 
+    /** The rewards in use; a test may replace them. */
     private MilestoneRewards rewardsGiven = given;
 
+    /** Awards what is due and returns the ids. */
     private List<String> award(Milestone... milestones) {
         MilestoneSet set = new MilestoneSet(Map.of(), List.of(milestones));
         return new AwardMilestonesUseCase(() -> set)

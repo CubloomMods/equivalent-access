@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** The estate in a player's saved data. */
 final class PlayerEstate implements Estate {
+    /** Whose generators these are. */
     private final ServerPlayer player;
 
     /** The estate of this player. */

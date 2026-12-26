@@ -5,6 +5,7 @@ import java.util.Locale;
 
 /** Number formatting for the Codex and item names. */
 public final class Fmt {
+    /** Holds functions only: never made. */
     private Fmt() {}
 
     /** With thousands separators, such as 1,200,000. */
@@ -25,6 +26,7 @@ public final class Fmt {
         return compact(value);
     }
 
+    /** A number without a needless decimal. */
     private static String trim(double d) {
         return d == Math.floor(d) ? String.valueOf((long) d) : String.format(Locale.US, "%.1f", d);
     }

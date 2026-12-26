@@ -17,8 +17,13 @@ import net.minecraft.world.item.Item;
 
 /** Teaches one player, turning ids and tags into the game's items. */
 final class PlayerLearner implements Learner {
+    /** The players' accounts. */
     private final Accounts accounts;
+
+    /** Which items have a value. */
     private final PriceList prices;
+
+    /** Who learns. */
     private final ServerPlayer player;
 
     /** Teaches this player the items that have a value. */
@@ -41,6 +46,7 @@ final class PlayerLearner implements Learner {
         return accounts.of(player).learn(tradable);
     }
 
+    /** Adds the item or every item of the tag an entry names. */
     private static void add(Set<Item> out, String setId, String entry) {
         if (entry.startsWith("#")) {
             Optional.ofNullable(ResourceLocation.tryParse(entry.substring(1)))

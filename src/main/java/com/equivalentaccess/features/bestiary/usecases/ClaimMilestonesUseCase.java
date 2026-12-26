@@ -32,6 +32,7 @@ public final class ClaimMilestonesUseCase {
         return given;
     }
 
+    /** Puts the player and creature into a command. */
     private static String fill(String command, ClaimMilestonesParams params) {
         return command.replace("{player}", params.playerName())
                 .replace("%player%", params.playerName())

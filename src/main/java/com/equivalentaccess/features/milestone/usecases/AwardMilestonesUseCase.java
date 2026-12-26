@@ -11,6 +11,7 @@ import java.util.List;
 
 /** Grants a player each milestone they have reached, once. */
 public final class AwardMilestonesUseCase {
+    /** The pack's milestones. */
     private final MilestoneRepository milestones;
 
     /** Awards the milestones of {@code milestones}. */
@@ -37,6 +38,7 @@ public final class AwardMilestonesUseCase {
         return granted;
     }
 
+    /** Gives a milestone's knowledge and commands. */
     private static void reward(MilestoneRewards rewards, Milestone m) {
         m.knowledgeSet()
                 .filter(set -> !rewards.learn(set))

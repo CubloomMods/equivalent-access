@@ -13,8 +13,13 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** The check FTB Quests runs every few seconds for a player who has not finished one task. */
 final class QuestCheck implements InvocationHandler {
+    /** Works out how far the player is. */
     private final QuestProgressUseCase progress;
+
+    /** The players' statistics. */
     private final PlayerStats stats;
+
+    /** The code of the quest task. */
     private final String code;
 
     /** Follows the milestones of one task code. */
@@ -35,6 +40,7 @@ final class QuestCheck implements InvocationHandler {
         }
     }
 
+    /** Writes progress into the quest data when it grew. */
     private Object check(Method method, Object[] args) throws ReflectiveOperationException {
         if (!method.getName().equals("check")) return null;
         Object data = args[0];

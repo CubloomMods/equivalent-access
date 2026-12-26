@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link MilestoneSetModel}. */
 class MilestoneSetModelTest {
+    /** Reads the text as a milestones file. */
     private static MilestoneSet set(String text) {
         return MilestoneSetModel.fromJson(JsonParser.parseString(text).getAsJsonObject())
                 .toEntity();

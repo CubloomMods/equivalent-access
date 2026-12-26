@@ -17,14 +17,17 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link BestiaryRules}. */
 class BestiaryRulesTest {
+    /** The rules a file with this text gives. */
     private static BestiaryRules rules(String json) {
         return RulesModel.fromJson(JsonParser.parseString(json).getAsJsonObject()).rules();
     }
 
+    /** The settings a creature file with this text gives. */
     private static CreatureOverride own(String json) {
         return OverrideModel.fromJson(JsonParser.parseString(json).getAsJsonObject()).override();
     }
 
+    /** A creature's settings when a pack says nothing. */
     private static CreatureSettings plain(String entityId) {
         return BestiaryRules.DEFAULT.resolve(entityId, false, CreatureOverride.NOTHING);
     }

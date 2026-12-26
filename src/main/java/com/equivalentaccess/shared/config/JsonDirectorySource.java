@@ -19,7 +19,10 @@ import java.util.stream.Stream;
  * @param <M> the model each file holds
  */
 public final class JsonDirectorySource<M> implements ConfigSource<List<M>> {
+    /** The folder of files. */
     private final Path directory;
+
+    /** Makes a reader for one file. */
     private final Function<Path, ConfigSource<M>> files;
 
     /** Reads {@code directory}; {@code parser} turns one file's JSON into a model. */
@@ -67,6 +70,7 @@ public final class JsonDirectorySource<M> implements ConfigSource<List<M>> {
         return models;
     }
 
+    /** The folder's JSON files in name order. */
     private List<Path> list() throws ConfigException {
         try (Stream<Path> entries = Files.list(directory)) {
             return entries.filter(f -> f.toString().endsWith(".json")).sorted().toList();

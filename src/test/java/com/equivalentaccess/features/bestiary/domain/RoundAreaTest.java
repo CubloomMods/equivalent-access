@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link RoundArea}. */
 class RoundAreaTest {
+    /** A circle of radius five, cut off above its top. */
     private static final RoundArea AREA = new RoundArea(10, 10, 5, 8);
 
     /** Cases for {@code contains()}. */

@@ -54,10 +54,12 @@ public record Progress(long value, long max) {
                 .orElse(new Progress(0, 1));
     }
 
+    /** How far along, from 0 to 1. */
     private static double ratio(Progress p) {
         return (double) p.value / p.max;
     }
 
+    /** A big number held within what a long can show. */
     private static long clampToLong(BigInteger value) {
         return value.bitLength() > 62
                 ? (value.signum() < 0 ? 0 : Long.MAX_VALUE)

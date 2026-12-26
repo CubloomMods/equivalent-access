@@ -16,15 +16,34 @@ import net.minecraft.network.chat.Component;
 
 /** What the server last told this client about its Codex. Holds no authority. */
 public final class ClientCodex {
+    /** What can be bought, as last sent. */
     private List<CatalogEntry> catalog = List.of();
+
+    /** The sale waiting for the player's answer. */
     private Optional<ConfirmSalePayload> question = Optional.empty();
+
+    /** Counts changes, so that lists are made again. */
     private int revision;
+
+    /** The amount shown after selling. */
     private final SaleFloat sale = new SaleFloat();
+
+    /** The pinned item ids. */
     private Set<String> favourites = Set.of();
+
+    /** The locked item ids. */
     private Set<String> locked = Set.of();
+
+    /** Item values, once the server sent them. */
     private Optional<PriceList> prices = Optional.empty();
+
+    /** Items the player has not looked at yet. */
     private final NewItems fresh = new NewItems();
+
+    /** The message shown over the grid. */
     private Optional<Component> notice = Optional.empty();
+
+    /** Ticks before the message goes. */
     private int noticeTicks;
 
     /** The items that can be bought. */
@@ -68,6 +87,7 @@ public final class ClientCodex {
         return locked.contains(itemId);
     }
 
+    /** Takes the pins and locks the server sent. */
     void setMarks(MarksPayload payload) {
         favourites = Set.copyOf(payload.favourites());
         locked = Set.copyOf(payload.locked());
@@ -79,6 +99,7 @@ public final class ClientCodex {
         return prices;
     }
 
+    /** Takes the values and percentages the server sent. */
     void setValues(ValuesPayload payload) {
         Map<String, Copper> values =
                 payload.values().stream()
@@ -114,17 +135,20 @@ public final class ClientCodex {
         revision++;
     }
 
+    /** Takes a new catalogue and notes what is new in it. */
     void setCatalog(List<CatalogEntry> entries) {
         catalog = List.copyOf(entries);
         fresh.receive(entries.stream().map(CatalogEntry::itemId).toList());
         revision++;
     }
 
+    /** Shows a message for a while. */
     void notify(Component message) {
         notice = Optional.of(message);
         noticeTicks = CodexConstants.NOTICE_TICKS;
     }
 
+    /** Asks the player about a sale. */
     void ask(ConfirmSalePayload payload) {
         question = Optional.of(payload);
     }

@@ -17,6 +17,7 @@ import java.util.Optional;
  * when a command fails, so nobody pays for something they did not get.
  */
 public final class BuyShopEntryUseCase {
+    /** The pack's shops. */
     private final ShopRepository shops;
 
     /** Sells from {@code shops}. */
@@ -35,6 +36,7 @@ public final class BuyShopEntryUseCase {
         return new BuyShopEntryResult(entry, buy(params, shop.get(), entry.get()));
     }
 
+    /** Checks, charges and delivers one entry. */
     private static Optional<Failure> buy(BuyShopEntryParams params, Shop shop, ShopEntry entry) {
         if (!params.goods().exists(entry)) return Failure.of(Enums.FailureReason.BROKEN);
         FactSource facts = params.facts().apply(shop);
@@ -67,6 +69,7 @@ public final class BuyShopEntryUseCase {
     }
 
     // A wallet can refuse a refund, and the player is then told that the coins did not come back.
+    /** Gives the price back after a failed delivery; false when that failed too. */
     private static boolean refund(Wallet wallet, long price, Shop shop, ShopEntry entry) {
         if (wallet.add(price)) {
             ModConstants.LOG.info(
@@ -81,6 +84,7 @@ public final class BuyShopEntryUseCase {
         return false;
     }
 
+    /** Hands over the stack, or runs the commands and checks they took. */
     private static Optional<Failure> deliver(
             BuyShopEntryParams params, Shop shop, ShopEntry entry) {
         if (!entry.runsCommands()) {

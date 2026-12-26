@@ -5,6 +5,7 @@ import java.util.Optional;
 
 /** Questions about a list of requirements as a whole. */
 public final class Requirements {
+    /** Holds functions only: never made. */
     private Requirements() {}
 
     /** The full reason of the first unmet requirement; empty when all are met. */
@@ -24,6 +25,7 @@ public final class Requirements {
                 .anyMatch(r -> r instanceof LacksRequirement && r.unmet(facts).isPresent());
     }
 
+    /** The first requirement not met, if any. */
     private static Optional<UnmetRequirement> first(
             List<Requirement> requirements, FactSource facts) {
         for (Requirement requirement : requirements) {

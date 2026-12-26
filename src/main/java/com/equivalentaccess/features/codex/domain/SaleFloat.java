@@ -5,8 +5,13 @@ import com.equivalentaccess.shared.money.Pricing;
 
 /** The amount shown after a sale. Sales made while it still shows add up into one amount. */
 public final class SaleFloat {
+    /** The copper shown, summed over sales in quick succession. */
     private long amount;
+
+    /** Ticks before the amount fades. */
     private int ticksLeft;
+
+    /** How many sales were counted, to play a sound for each. */
     private int sales;
 
     /** Shows a sale of this much; a sale that paid nothing is only counted. */

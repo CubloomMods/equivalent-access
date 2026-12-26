@@ -14,7 +14,10 @@ import java.util.Optional;
  * stack only when the result has no failure.
  */
 public final class SellUseCase {
+    /** What items are worth. */
     private final PriceList prices;
+
+    /** Values an offered stack with what is inside it. */
     private final Appraiser appraiser;
 
     /** Pays the prices of {@code prices}. */

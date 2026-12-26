@@ -14,5 +14,6 @@ public final class VoucherConstants {
                     Map.entry("platinum", 100_000L),
                     Map.entry("diamond", 1_000_000L));
 
+    /** Holds constants only: never made. */
     private VoucherConstants() {}
 }

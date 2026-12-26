@@ -18,9 +18,16 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** {@code /equivalentaccess learn <set> [targets]}: teaches a knowledge set (op level 2). */
 final class KnowledgeCommand {
+    /** The pack's knowledge sets. */
     private final KnowledgeSetRepository sets;
+
+    /** Teaches a set. */
     private final LearnKnowledgeSetUseCase learn;
+
+    /** The players' accounts. */
     private final Accounts accounts;
+
+    /** Which items have a value. */
     private final PriceList prices;
 
     /** Teaches sets of {@code sets} through {@code learn}. */
@@ -75,6 +82,7 @@ final class KnowledgeCommand {
                                                                                                         "targets")))))));
     }
 
+    /** Teaches a set to each target and says how it went. */
     private int run(CommandSourceStack source, String setId, Collection<ServerPlayer> targets) {
         if (sets.entries(setId).isEmpty()) {
             source.sendFailure(

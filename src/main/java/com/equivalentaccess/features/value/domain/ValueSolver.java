@@ -20,6 +20,7 @@ public final class ValueSolver {
      */
     private static final int PASSES = 64;
 
+    /** Holds functions only: never made. */
     private ValueSolver() {}
 
     /**

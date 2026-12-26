@@ -15,11 +15,19 @@ import net.minecraft.world.item.ItemStack;
 
 /** The question drawn over the Codex before a sale that loses something. */
 final class SaleQuestion {
+    /** The dialog's width in pixels. */
     private static final int WIDTH = 172;
+
+    /** The width of each of its two buttons. */
     private static final int BUTTON_WIDTH = 68;
+
+    /** The height of each button. */
     private static final int BUTTON_HEIGHT = 16;
 
+    /** The dialog's left edge, as last drawn. */
     private int left;
+
+    /** The top of the buttons, as last drawn. */
     private int buttonsTop;
 
     /** Draws the question centred in the window. */
@@ -54,14 +62,17 @@ final class SaleQuestion {
         return Optional.empty();
     }
 
+    /** The left edge of the button that keeps the item. */
     private int keepLeft() {
         return left + 14;
     }
 
+    /** The left edge of the button that sells it. */
     private int sellLeft() {
         return left + WIDTH - 14 - BUTTON_WIDTH;
     }
 
+    /** Draws one button, lit under the mouse. */
     private void button(CodexHost host, GuiGraphics g, String key, int x, int mx, int my) {
         boolean hover =
                 mx >= x
@@ -84,6 +95,7 @@ final class SaleQuestion {
                 false);
     }
 
+    /** What the sale would lose, one line per reason. */
     private static List<Component> lines(ConfirmSalePayload sale) {
         List<Component> lines = new ArrayList<>();
         if (sale.unchecked()) {
@@ -110,6 +122,7 @@ final class SaleQuestion {
         return lines;
     }
 
+    /** An item's name with how many there are. */
     private static Component item(String itemId, int count) {
         Component name =
                 Icons.of(itemId)

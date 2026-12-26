@@ -10,5 +10,6 @@ public final class ChatConstants {
             }
             """;
 
+    /** Holds constants only: never made. */
     private ChatConstants() {}
 }

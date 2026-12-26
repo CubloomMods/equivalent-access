@@ -23,9 +23,11 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
  * death.
  */
 public final class AccountSlice implements FeatureSlice {
+    /** Where the account's saved player data is registered. */
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, ModConstants.MOD_ID);
 
+    /** A player's copper. */
     static final Supplier<AttachmentType<Long>> BALANCE =
             ATTACHMENTS.register(
                     "balance",
@@ -35,10 +37,13 @@ public final class AccountSlice implements FeatureSlice {
                                     .copyOnDeath()
                                     .build());
 
+    /** The ids of the items a player has sold at least once. */
     static final Supplier<AttachmentType<Set<String>>> LEARNED = itemIds("learned_items");
 
+    /** The ids of the items a player pinned. */
     static final Supplier<AttachmentType<Set<String>>> FAVOURITES = itemIds("favourite_items");
 
+    /** The ids of the item kinds a player locked against selling. */
     static final Supplier<AttachmentType<Set<String>>> LOCKED = itemIds("locked_items");
 
     /** A saved set of item ids that stays with the player after death. */
@@ -58,7 +63,10 @@ public final class AccountSlice implements FeatureSlice {
                                 .build());
     }
 
+    /** Every player's account, handed to the features that charge or pay. */
     private final Accounts accounts = new Accounts();
+
+    /** What this client was last told about its own account. */
     private final ClientAccount client = new ClientAccount();
 
     /** The accounts on the server. */

@@ -10,7 +10,10 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** Gives one player a milestone's rewards in the game. */
 final class PlayerRewards implements MilestoneRewards {
+    /** Who is rewarded. */
     private final ServerPlayer player;
+
+    /** Teaches a knowledge set. */
     private final KnowledgeTeacher knowledge;
 
     /** Rewards for this player, teaching through {@code knowledge}. */

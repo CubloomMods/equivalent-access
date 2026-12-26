@@ -9,6 +9,7 @@ import java.util.function.LongSupplier;
 
 /** The generators of {@code generators.json}. */
 public final class JsonGeneratorRepository implements GeneratorRepository {
+    /** The generator file, read again when it changes. */
     private final ReloadingConfig<GeneratorsModel, List<Generator>> config;
 
     /** Reads {@code source}, looking at it no more often than {@code clock} allows. */

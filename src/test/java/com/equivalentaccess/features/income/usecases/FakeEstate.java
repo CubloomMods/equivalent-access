@@ -6,8 +6,13 @@ import java.util.Map;
 
 /** An estate kept in memory. */
 final class FakeEstate implements Estate {
+    /** Generators owned by id. */
     final Map<String, Integer> owned = new HashMap<>();
+
+    /** Everything earned so far. */
     long earned;
+
+    /** The fraction of a copper not yet paid. */
     long carry;
 
     /** Test double: the count kept in memory. */

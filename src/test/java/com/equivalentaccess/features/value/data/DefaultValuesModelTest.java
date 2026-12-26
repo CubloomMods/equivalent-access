@@ -21,14 +21,18 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+/** Tests of {@link DefaultValuesModel}. */
 class DefaultValuesModelTest {
+    /** Reads the text as the shipped values file. */
     private static ShippedValues read(String json) {
         return DefaultValuesModel.fromJson(JsonParser.parseString(json).getAsJsonObject());
     }
 
+    /** Cases for {@code fromJson()}. */
     @Nested
     @DisplayName("Method fromJson() behaves correctly")
     class FromJson {
+        /** Prices, followers and stand-ins are each read. */
         @Test
         void fromJsonReadsPricesFollowersAndWhatSellsAsAnother() {
             ShippedValues read =
@@ -39,11 +43,13 @@ class DefaultValuesModelTest {
             assertEquals(Map.of("a:d", "a:b"), read.sellsAs());
         }
 
+        /** A value with a fraction is refused. */
         @Test
         void fromJsonOfAFractionalValueThrows() {
             assertThrows(ArithmeticException.class, () -> read("{\"values\":{\"a:b\":1.5}}"));
         }
 
+        /** The values the mod ships can be read. */
         @Test
         void fromJsonOfTheShippedFileReadsItsAnchors() throws ConfigException {
             Map<String, Copper> values =
@@ -58,6 +64,7 @@ class DefaultValuesModelTest {
             assertTrue(values.values().stream().noneMatch(Copper::isZero));
         }
 
+        /** No item is listed twice in the shipped file. */
         @Test
         void fromJsonOfTheShippedFileHasNoItemTwice() throws IOException {
             Set<String> seen = new HashSet<>();

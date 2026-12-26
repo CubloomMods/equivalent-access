@@ -47,6 +47,7 @@ public record ShopEntryPayload(
                 && owned == other.owned;
     }
 
+    /** Writes one entry. */
     private static void write(RegistryFriendlyByteBuf buf, ShopEntryPayload e) {
         buf.writeUtf(e.id());
         buf.writeUtf(e.category().orElse(""));
@@ -63,6 +64,7 @@ public record ShopEntryPayload(
         buf.writeCollection(e.details(), FriendlyByteBuf::writeUtf);
     }
 
+    /** Reads one entry, in the order it was written. */
     private static ShopEntryPayload read(RegistryFriendlyByteBuf buf) {
         return new ShopEntryPayload(
                 buf.readUtf(),
@@ -81,6 +83,7 @@ public record ShopEntryPayload(
     }
 
     // An empty string on the wire stands for a missing value.
+    /** A text, with an empty one meaning none. */
     private static Optional<String> optional(RegistryFriendlyByteBuf buf) {
         return Optional.of(buf.readUtf()).filter(t -> !t.isEmpty());
     }

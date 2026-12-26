@@ -11,6 +11,7 @@ import java.util.Optional;
 
 /** Works out what a player sees of a shop. Entries whose stack does not exist are left out. */
 public final class DescribeShopUseCase {
+    /** The pack's shops. */
     private final ShopRepository shops;
 
     /** Describes the shops of {@code shops}. */
@@ -23,6 +24,7 @@ public final class DescribeShopUseCase {
         return shops.find(params.shopId()).map(shop -> describe(params, shop));
     }
 
+    /** One shop as this player sees it, locks included. */
     private static ShopView describe(DescribeShopParams params, Shop shop) {
         FactSource facts = params.facts().apply(shop);
         List<ShopRow> rows = new ArrayList<>();

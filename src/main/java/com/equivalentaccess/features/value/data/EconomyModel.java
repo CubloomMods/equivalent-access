@@ -19,6 +19,7 @@ public record EconomyModel(int buyPercent, int sellPercent) {
         return model;
     }
 
+    /** A whole percentage, or the default when absent. */
     private static int percent(JsonObject root, String key, int otherwise) {
         if (!root.has(key)) return otherwise;
         int percent = root.get(key).getAsBigDecimal().intValueExact();

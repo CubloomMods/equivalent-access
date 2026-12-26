@@ -6,6 +6,7 @@ import net.neoforged.fml.loading.FMLPaths;
 
 /** Where the mod's files are. */
 public final class ModPaths {
+    /** Holds functions only: never made. */
     private ModPaths() {}
 
     /** A file or folder under {@code config/equivalent_access/}. */

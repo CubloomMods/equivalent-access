@@ -15,8 +15,10 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link BuyGeneratorUseCase}. */
 class BuyGeneratorUseCaseTest {
+    /** The buyer's copper. */
     private long balance = 1_000;
 
+    /** A wallet over the balance. */
     private final Wallet wallet =
             new Wallet() {
                 /** Takes from the balance when it is enough. */
@@ -35,10 +37,14 @@ class BuyGeneratorUseCaseTest {
                 }
             };
 
+    /** What the buyer owns. */
     private final FakeEstate estate = new FakeEstate();
+
+    /** One generator that doubles in price. */
     private final GeneratorRepository generators =
             () -> List.of(new Generator("g", "G", "i", 100, 60, 2));
 
+    /** Buys and says why it was refused. */
     private Optional<Enums.FailureReason> buy(String id) {
         return new BuyGeneratorUseCase(generators)
                 .execute(new BuyGeneratorParams(id, estate, wallet))

@@ -8,6 +8,7 @@ import java.util.Optional;
 
 /** Summons a creature the pack allows. */
 public final class SummonCreatureUseCase {
+    /** What sigils may summon. */
     private final SummonRules rules;
 
     /** Allows what {@code rules} allows. */

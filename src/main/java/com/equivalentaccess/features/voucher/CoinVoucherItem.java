@@ -21,8 +21,10 @@ import net.minecraft.world.level.Level;
  * data component.
  */
 public final class CoinVoucherItem extends Item {
+    /** The voucher's tier, part of its name. */
     private final String tier;
 
+    /** The players' money. */
     private final Accounts accounts;
 
     /** A voucher of one tier, banked in {@code accounts}. */

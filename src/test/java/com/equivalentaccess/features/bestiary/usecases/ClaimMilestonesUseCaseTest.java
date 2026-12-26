@@ -21,10 +21,16 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link ClaimMilestonesUseCase}. */
 class ClaimMilestonesUseCaseTest {
+    /** The rewards already claimed. */
     private final Set<String> had = new HashSet<>();
+
+    /** The commands run. */
     private final List<String> ran = new ArrayList<>();
+
+    /** The copper paid. */
     private long paid;
 
+    /** Claims kept in the test's set. */
     private final ClaimedMilestones claimed =
             new ClaimedMilestones() {
                 /** What was claimed before. */
@@ -40,6 +46,7 @@ class ClaimMilestonesUseCaseTest {
                 }
             };
 
+    /** A wallet that only counts payments. */
     private final Wallet wallet =
             new Wallet() {
                 /** Rewards never charge. */
@@ -56,6 +63,7 @@ class ClaimMilestonesUseCaseTest {
                 }
             };
 
+    /** Claims after so many kills and returns the milestones given. */
     private List<Integer> claim(int kills, boolean summoned) {
         CreatureSettings settings =
                 BestiaryRules.DEFAULT.resolve(

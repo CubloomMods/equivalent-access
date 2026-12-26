@@ -37,5 +37,6 @@ public final class ValueConstants {
             }
             """;
 
+    /** Holds constants only: never made. */
     private ValueConstants() {}
 }

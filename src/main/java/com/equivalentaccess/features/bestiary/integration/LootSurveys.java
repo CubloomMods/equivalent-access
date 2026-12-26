@@ -24,6 +24,7 @@ import net.minecraft.world.item.ItemStack;
  */
 final class LootSurveys {
     // One entry per creature asked about, so no more than the game has creatures.
+    /** What each creature drops, or empty when it could not be learned. */
     private final Map<String, Optional<DropSurvey>> surveys = new HashMap<>();
 
     /** Forgets what was learned. */
@@ -41,6 +42,7 @@ final class LootSurveys {
         return surveys.computeIfAbsent(entityId, id -> survey(level, id));
     }
 
+    /** Rolls a creature's loot many times with numbers fixed by its id. */
     private static Optional<DropSurvey> survey(ServerLevel level, String entityId) {
         try {
             var type = BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.parse(entityId));

@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link SurveyQueue}. */
 class SurveyQueueTest {
+    /** Takes every creature off the queue, in order. */
     private static List<String> drain(SurveyQueue queue) {
         List<String> taken = new ArrayList<>();
         for (var id = queue.next(); id.isPresent(); id = queue.next()) taken.add(id.get());

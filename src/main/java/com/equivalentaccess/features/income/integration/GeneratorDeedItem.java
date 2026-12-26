@@ -21,7 +21,10 @@ import net.minecraft.world.level.Level;
 
 /** Right-click to receive one free generator, named by the item's component. */
 public final class GeneratorDeedItem extends Item {
+    /** The generators that exist. */
     private final GeneratorRepository generators;
+
+    /** Grants what a deed names. */
     private final GrantGeneratorUseCase grant;
 
     /** A deed that names generators from {@code generators} and grants through {@code grant}. */

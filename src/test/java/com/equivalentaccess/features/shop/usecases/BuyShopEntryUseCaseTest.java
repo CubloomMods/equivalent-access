@@ -28,8 +28,10 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link BuyShopEntryUseCase}. */
 class BuyShopEntryUseCaseTest {
+    /** The buyer's copper. */
     private long balance = 1_000;
 
+    /** A wallet over the balance. */
     private final Wallet wallet =
             new Wallet() {
                 /** Takes from the balance when it is enough. */
@@ -49,13 +51,25 @@ class BuyShopEntryUseCaseTest {
                 }
             };
 
+    /** The commands run. */
     private final List<String> ran = new ArrayList<>();
+
+    /** The entries handed over. */
     private final List<String> given = new ArrayList<>();
+
+    /** How often each entry was bought. */
     private final Map<String, Integer> counts = new HashMap<>();
+
+    /** The command that fails, or none. */
     private String failOn = "";
+
+    /** Whether the entry's stack can be built. */
     private boolean exists = true;
+
+    /** Whether giving coins back works. */
     private boolean refunds = true;
 
+    /** Purchase counts kept in memory. */
     private final PurchaseRecords records =
             new PurchaseRecords() {
                 /** The count kept. */
@@ -70,6 +84,8 @@ class BuyShopEntryUseCaseTest {
                     counts.merge(entryId, 1, Integer::sum);
                 }
             };
+
+    /** Goods that only write down what was handed over. */
     private final Goods goods =
             new Goods() {
                 /** As the test sets it. */
@@ -84,12 +100,15 @@ class BuyShopEntryUseCaseTest {
                     given.add(entry.id());
                 }
             };
+
+    /** Runs commands, failing the chosen one. */
     private final CommandRunner runner =
             command -> {
                 if (command.equals(failOn)) throw new CommandFailedException("boom");
                 ran.add(command);
             };
 
+    /** A shop entry with these settings. */
     private static ShopEntry entry(
             String id,
             long price,
@@ -111,11 +130,13 @@ class BuyShopEntryUseCaseTest {
                 verify);
     }
 
+    /** A repository holding one shop of these entries. */
     private static ShopRepository shops(ShopEntry... entries) {
         Shop shop = new Shop("s", "S", "i", 1, Map.of(), List.of(), List.of(entries));
         return () -> List.of(shop);
     }
 
+    /** Buys the entry and says why it was refused. */
     private Optional<Enums.FailureReason> buy(ShopEntry entry) {
         return new BuyShopEntryUseCase(shops(entry))
                 .execute(params(entry.id()))
@@ -123,6 +144,7 @@ class BuyShopEntryUseCaseTest {
                 .map(Failure::reason);
     }
 
+    /** The request to buy one entry. */
     private BuyShopEntryParams params(String entryId) {
         return new BuyShopEntryParams(
                 "s",
@@ -135,10 +157,12 @@ class BuyShopEntryUseCaseTest {
                 runner);
     }
 
+    /** An entry that hands over an item. */
     private static ShopEntry item(long price, int limit) {
         return entry("e", price, limit, List.of(), List.of(), List.of());
     }
 
+    /** An entry that runs commands, once. */
     private static ShopEntry commands(String... commands) {
         return entry("e", 300, 1, List.of(commands), List.of(), List.of());
     }

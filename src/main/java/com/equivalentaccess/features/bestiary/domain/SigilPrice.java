@@ -13,6 +13,7 @@ import java.util.stream.Stream;
  * that farming earns that margin. A price the pack fixed wins.
  */
 public final class SigilPrice {
+    /** Holds functions only: never made. */
     private SigilPrice() {}
 
     /**

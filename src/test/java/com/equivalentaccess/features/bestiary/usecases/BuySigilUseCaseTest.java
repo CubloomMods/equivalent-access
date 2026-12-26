@@ -25,9 +25,13 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link BuySigilUseCase}. */
 class BuySigilUseCaseTest {
+    /** The buyer's copper. */
     private long balance = 100;
+
+    /** How many sigils each purchase handed over. */
     private final List<Integer> handed = new ArrayList<>();
 
+    /** A wallet over the balance. */
     private final Wallet wallet =
             new Wallet() {
                 /** Takes it when it is there. */
@@ -45,6 +49,7 @@ class BuySigilUseCaseTest {
                 }
             };
 
+    /** Buys after so many kills and says why it was refused. */
     private Optional<Enums.FailureReason> buy(String id, int kills, long price, int count) {
         CreatureSettings settings =
                 BestiaryRules.DEFAULT.resolve(id, false, CreatureOverride.NOTHING);

@@ -14,8 +14,13 @@ import net.minecraft.world.entity.MobSpawnType;
 
 /** Summons at one spot of one player's level. */
 final class LevelSummonWorld implements SummonWorld {
+    /** Who summons. */
     private final ServerPlayer player;
+
+    /** Where the creature appears. */
     private final BlockPos spot;
+
+    /** Whether it stands on the clicked block. */
     private final boolean onTop;
 
     /** A summon at {@code spot}; {@code onTop} puts the creature on that block. */
@@ -83,6 +88,7 @@ final class LevelSummonWorld implements SummonWorld {
         }
     }
 
+    /** The creature type of an id, if any. */
     private static Optional<EntityType<?>> type(String entityId) {
         return Optional.ofNullable(ResourceLocation.tryParse(entityId))
                 .flatMap(BuiltInRegistries.ENTITY_TYPE::getOptional);

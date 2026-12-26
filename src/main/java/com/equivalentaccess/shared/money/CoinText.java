@@ -8,8 +8,10 @@ import java.util.regex.Pattern;
  * its own language.
  */
 public final class CoinText {
+    /** A coin amount written inside a text. */
     private static final Pattern MARK = Pattern.compile("\\{coins:(\\d{1,19})}");
 
+    /** Holds functions only: never made. */
     private CoinText() {}
 
     /** The mark that stands for an amount of copper. */

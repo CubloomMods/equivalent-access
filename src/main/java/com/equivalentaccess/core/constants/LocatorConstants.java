@@ -29,5 +29,6 @@ public final class LocatorConstants {
                     "east",
                     "south-east");
 
+    /** Holds constants only: never made. */
     private LocatorConstants() {}
 }

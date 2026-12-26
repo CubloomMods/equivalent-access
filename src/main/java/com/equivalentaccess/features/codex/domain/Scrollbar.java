@@ -2,6 +2,7 @@ package com.equivalentaccess.features.codex.domain;
 
 /** Where the thumb of a scrollbar sits, and which row a place on its track stands for. */
 public final class Scrollbar {
+    /** Holds functions only: never made. */
     private Scrollbar() {}
 
     /** The thumb's height: the track's share that is visible, never below {@code smallest}. */

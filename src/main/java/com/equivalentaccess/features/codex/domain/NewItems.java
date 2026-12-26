@@ -9,8 +9,13 @@ import java.util.Set;
  * not new.
  */
 public final class NewItems {
+    /** Every item seen in a catalogue so far. */
     private final Set<String> known = new HashSet<>();
+
+    /** Those not yet looked at. */
     private final Set<String> fresh = new HashSet<>();
+
+    /** Whether a first catalogue arrived, which marks nothing as new. */
     private boolean started;
 
     /** Takes the latest catalog. */

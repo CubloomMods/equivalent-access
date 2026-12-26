@@ -8,6 +8,7 @@ import java.util.Optional;
 
 /** Buys one generator with copper. */
 public final class BuyGeneratorUseCase {
+    /** The generators that exist. */
     private final GeneratorRepository generators;
 
     /** Sells the generators of {@code generators}. */

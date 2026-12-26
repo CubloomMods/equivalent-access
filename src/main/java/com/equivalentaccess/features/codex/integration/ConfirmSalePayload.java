@@ -39,9 +39,11 @@ public record ConfirmSalePayload(
     public static final StreamCodec<RegistryFriendlyByteBuf, ConfirmSalePayload> CODEC =
             StreamCodec.of(ConfirmSalePayload::write, ConfirmSalePayload::read);
 
+    /** How the list of contents travels. */
     private static final StreamCodec<RegistryFriendlyByteBuf, List<ContentLine>> CONTENTS =
             ContentLine.CODEC.apply(ByteBufCodecs.list());
 
+    /** Writes the question. */
     private static void write(RegistryFriendlyByteBuf buffer, ConfirmSalePayload sale) {
         buffer.writeVarInt(sale.containerId());
         buffer.writeVarInt(sale.question());
@@ -52,6 +54,7 @@ public record ConfirmSalePayload(
         buffer.writeBoolean(sale.unchecked());
     }
 
+    /** Reads the question, in the order it was written. */
     private static ConfirmSalePayload read(RegistryFriendlyByteBuf buffer) {
         return new ConfirmSalePayload(
                 buffer.readVarInt(),

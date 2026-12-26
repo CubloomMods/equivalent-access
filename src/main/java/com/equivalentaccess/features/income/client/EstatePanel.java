@@ -20,11 +20,22 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** The Estate tab: every generator with its price, how many you own and its income. */
 final class EstatePanel implements CodexPanel {
+    /** The estate as the server last sent it. */
     private Optional<LedgerStatePayload> state = Optional.empty();
+
+    /** The window the panel is in. */
     private Optional<CodexHost> host = Optional.empty();
+
+    /** The page of rows shown. */
     private int page;
+
+    /** Client ticks counted between refreshes. */
     private int ticks;
+
+    /** The buy buttons of the shown rows. */
     private final List<Button> buyButtons = new ArrayList<>();
+
+    /** What each of those buttons costs. */
     private final List<Long> buyCosts = new ArrayList<>();
 
     /**
@@ -156,6 +167,7 @@ final class EstatePanel implements CodexPanel {
                 false);
     }
 
+    /** Draws one generator's row. */
     private static void drawRow(CodexHost host, GuiGraphics g, LedgerRow row, int y) {
         int ox = host.left();
         Icons.of(row.icon()).ifPresent(icon -> g.renderItem(icon, ox + 9, y + 3));
@@ -172,22 +184,27 @@ final class EstatePanel implements CodexPanel {
                 false);
     }
 
+    /** The top of a row. */
     private static int rowY(int index) {
         return IncomeConstants.FIRST_ROW_Y + index * IncomeConstants.ROW_HEIGHT;
     }
 
+    /** How many pages the rows fill. */
     private int pageCount() {
         return Pages.count(rows().size(), IncomeConstants.ROWS_PER_PAGE);
     }
 
+    /** The rows of the page shown. */
     private List<LedgerRow> visibleRows() {
         return Pages.visible(rows(), page, IncomeConstants.ROWS_PER_PAGE);
     }
 
+    /** Every row; none before the server answers. */
     private List<LedgerRow> rows() {
         return state.map(LedgerStatePayload::rows).orElse(List.of());
     }
 
+    /** Turns the page and rebuilds the buttons. */
     private void turn(int by) {
         page = Pages.clamp(page + by, rows().size(), IncomeConstants.ROWS_PER_PAGE);
         host.ifPresent(CodexHost::rebuild);

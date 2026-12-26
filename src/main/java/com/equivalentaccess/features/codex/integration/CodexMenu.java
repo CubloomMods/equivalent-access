@@ -19,11 +19,22 @@ import net.minecraft.world.item.ItemStack;
  * where it is.
  */
 public final class CodexMenu extends AbstractContainerMenu implements CodexSession {
+    /** Selling and buying; empty on the client. */
     private final Optional<CodexTrading> trading;
+
+    /** Whether the way it was opened still holds. */
     private final Predicate<Player> stillOpen;
+
+    /** The slot of the tablet in use, which may not move, or none. */
     private final int kept;
+
+    /** The sale that waits for a yes. */
     private Optional<PendingSale> pending = Optional.empty();
+
+    /** Whether this tab shows the item slots. */
     private boolean slotsShown = true;
+
+    /** Numbers the questions, so that an old answer is ignored. */
     private int questions;
 
     /**
@@ -54,11 +65,13 @@ public final class CodexMenu extends AbstractContainerMenu implements CodexSessi
         }
         addSlot(
                 new Slot(new SimpleContainer(1), 0, CodexConstants.SELL_X, CodexConstants.SELL_Y) {
+                    /** Takes nothing by hand: the sell slot sells through the server. */
                     @Override
                     public boolean mayPlace(ItemStack stack) {
                         return false;
                     }
 
+                    /** Hides the slot with its tab. */
                     @Override
                     public boolean isActive() {
                         return slotsShown;
@@ -66,18 +79,22 @@ public final class CodexMenu extends AbstractContainerMenu implements CodexSessi
                 });
     }
 
+    /** A player slot that hides with the tab and cannot move the tablet in use. */
     private Slot shown(Inventory inventory, int inventorySlot, int x, int y) {
         return new Slot(inventory, inventorySlot, x, y) {
+            /** Hides the slot with its tab. */
             @Override
             public boolean isActive() {
                 return slotsShown;
             }
 
+            /** Keeps the tablet in use where it is. */
             @Override
             public boolean mayPickup(Player player) {
                 return inventorySlot != kept && super.mayPickup(player);
             }
 
+            /** Nothing may be put over the tablet in use. */
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return inventorySlot != kept && super.mayPlace(stack);
@@ -95,10 +112,12 @@ public final class CodexMenu extends AbstractContainerMenu implements CodexSessi
         return ++questions;
     }
 
+    /** The sale that waits for a yes. */
     Optional<PendingSale> pending() {
         return pending;
     }
 
+    /** Holds a sale until the player answers, or drops it. */
     void setPending(Optional<PendingSale> sale) {
         pending = sale;
     }

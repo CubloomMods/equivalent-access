@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 /** Tests of {@link QuestProgressUseCase}. */
 class QuestProgressUseCaseTest {
 
+    /** A milestone at this many coins for the quest. */
     private static Milestone milestone(String id, long copper) {
         return new Milestone(
                 id,
@@ -27,6 +28,7 @@ class QuestProgressUseCaseTest {
                 Optional.of("AB"));
     }
 
+    /** The progress shown on the task of this code. */
     private Optional<Progress> progress(String code) {
         MilestoneSet set =
                 new MilestoneSet(Map.of(), List.of(milestone("a", 100), milestone("b", 20)));

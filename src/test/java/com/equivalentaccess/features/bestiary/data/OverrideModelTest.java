@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link OverrideModel}. */
 class OverrideModelTest {
+    /** Reads the text as a creature file. */
     private static OverrideModel parse(String json) {
         return OverrideModel.fromJson(JsonParser.parseString(json).getAsJsonObject());
     }

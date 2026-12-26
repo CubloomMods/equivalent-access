@@ -42,6 +42,9 @@ public final class EquivalentAccess {
         }
     }
 
+    /**
+     * Builds every feature with the services they share; the order is the order they register in.
+     */
     private static List<FeatureSlice> slices() {
         CodexThemes themes = new CodexThemes();
         ClientFeedback feedback = new ClientFeedback();

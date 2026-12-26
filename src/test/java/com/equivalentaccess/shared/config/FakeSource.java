@@ -4,9 +4,16 @@ import java.util.OptionalLong;
 
 /** A config source a test changes by hand. */
 final class FakeSource implements ConfigSource<String> {
+    /** The modification stamp reported. */
     long stamp = 1;
+
+    /** What a read returns. */
     String content = "first";
+
+    /** Whether reading fails. */
     boolean broken;
+
+    /** How often the stamp was asked for. */
     int looks;
 
     /** Test double name. */

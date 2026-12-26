@@ -19,8 +19,10 @@ class JsonBestiaryRepositoryTest {
     /** A config folder of its own for each test. */
     @TempDir Path folder;
 
+    /** The clock the repository reads. */
     private long now;
 
+    /** A repository over the test's folder. */
     private JsonBestiaryRepository repository() {
         return new JsonBestiaryRepository(folder, () -> now);
     }

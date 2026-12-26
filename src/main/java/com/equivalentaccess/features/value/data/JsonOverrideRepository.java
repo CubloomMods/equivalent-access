@@ -15,7 +15,10 @@ import java.util.function.LongSupplier;
 
 /** The changes of {@code values.json}. */
 public final class JsonOverrideRepository implements OverrideRepository, OverrideEditor {
+    /** The values file, read again when it changes. */
     private final ReloadingConfig<ValuesModel, ValueOverrides> config;
+
+    /** Writes the changes commands make. */
     private final ValuesFile file;
 
     /**
@@ -29,11 +32,13 @@ public final class JsonOverrideRepository implements OverrideRepository, Overrid
         this.file = file;
     }
 
+    /** The pack's current changes. */
     @Override
     public ValueOverrides get() {
         return config.get();
     }
 
+    /** Writes one change to the values file. */
     @Override
     public Optional<Failure> change(String itemId, Optional<Long> value) {
         try {

@@ -9,9 +9,13 @@ import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 /** Every creature the game has: what lives, mods' included, but not players or armor stands. */
 final class CreatureCatalog {
     // registries are fixed by the time anything asks, so the list is made once
+    /** The ids, made once: registries are fixed by the time anything asks. */
     private static final List<String> IDS = list();
+
+    /** The same ids, for looking one up. */
     private static final Set<String> SET = Set.copyOf(IDS);
 
+    /** Holds functions only: never made. */
     private CreatureCatalog() {}
 
     /** Their ids. */
@@ -24,6 +28,7 @@ final class CreatureCatalog {
         return SET.contains(entityId);
     }
 
+    /** Every type with living attributes, but for players and armor stands. */
     private static List<String> list() {
         return BuiltInRegistries.ENTITY_TYPE.stream()
                 .filter(type -> DefaultAttributes.hasSupplier(type))

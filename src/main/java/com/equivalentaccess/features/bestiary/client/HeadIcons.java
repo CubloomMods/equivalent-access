@@ -29,12 +29,17 @@ import net.minecraft.world.entity.LivingEntity;
  * heads/<mod>/<creature>} replaces either.
  */
 final class HeadIcons {
+    /** Degrees that turn a creature to face the player. */
     private static final float FACING = 180;
+
+    /** Degrees of tilt that show a flat creature from above. */
     private static final float FROM_ABOVE = 50;
 
+    /** The heads worked out so far, the least used forgotten first. */
     private final BoundedCache<String, HeadIcon> icons =
             new BoundedCache<>(BestiaryConstants.HEADS_KEPT);
 
+    /** Draws a creature's head: a resource pack's sprite, or its model. */
     void draw(GuiGraphics g, String entityId, int x, int y, int size) {
         if (sprite(g, entityId, x, y, size)) return;
         HeadIcon icon = icons.get(entityId, id -> load(id, size));
@@ -48,6 +53,7 @@ final class HeadIcons {
         }
     }
 
+    /** Draws the pack's sprite; false when it has none. */
     private static boolean sprite(GuiGraphics g, String entityId, int x, int y, int size) {
         String name = "heads/" + entityId.replace(':', '/');
         ResourceLocation file = ModIds.id("textures/gui/sprites/" + name + ".png");
@@ -56,6 +62,7 @@ final class HeadIcons {
         return true;
     }
 
+    /** Finds a way to draw the head, trying the closest first; an error leaves none. */
     private static HeadIcon load(String entityId, int size) {
         try {
             Optional<LivingEntity> made = CreatureDrawing.make(entityId, FACING);

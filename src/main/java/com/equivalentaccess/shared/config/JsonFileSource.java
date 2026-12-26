@@ -17,10 +17,16 @@ import java.util.function.Function;
  * @param <M> the model the file holds
  */
 public final class JsonFileSource<M> implements ConfigSource<M> {
+    /** Reads the file's text into JSON. */
     private static final Gson GSON = new Gson();
 
+    /** The file read. */
     private final Path file;
+
+    /** What a missing file is created with. */
     private final String sample;
+
+    /** Turns the JSON into a model. */
     private final Function<JsonObject, M> parser;
 
     /** Reads {@code file} with {@code parser}; {@code sample} is what a missing file is given. */

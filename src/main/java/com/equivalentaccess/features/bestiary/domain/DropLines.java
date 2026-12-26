@@ -14,6 +14,7 @@ import java.util.function.Function;
  * the server, so that a secret never reaches a client.
  */
 public final class DropLines {
+    /** Holds functions only: never made. */
     private DropLines() {}
 
     /**
@@ -57,6 +58,7 @@ public final class DropLines {
         return lines;
     }
 
+    /** One drop, with only as much as the player may know of it. */
     private static DropLine line(
             SigilOffer offer,
             String item,
@@ -75,6 +77,7 @@ public final class DropLines {
                 seen ? sells.apply(item) : Optional.empty());
     }
 
+    /** How rare a share of kills makes a drop. */
     private static Enums.DropRarity rarity(double share) {
         if (share >= BestiaryConstants.COMMON_SHARE) return Enums.DropRarity.COMMON;
         return share >= BestiaryConstants.UNCOMMON_SHARE

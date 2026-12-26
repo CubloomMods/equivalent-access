@@ -22,6 +22,7 @@ public record CodexTheme(
         int inkMuted,
         int wax,
         int paperRow) {
+    /** The alpha of a colour written without one. */
     private static final int OPAQUE = 0xFF000000;
 
     /** The fantasy library colours, used for whatever the file leaves out or gets wrong. */
@@ -67,6 +68,7 @@ public record CodexTheme(
                 colour(root, "paperRow", DEFAULT.paperRow));
     }
 
+    /** A colour setting, or the fallback when absent or wrong. */
     private static int colour(JsonObject root, String key, int otherwise) {
         if (!root.has(key)) return otherwise;
         try {

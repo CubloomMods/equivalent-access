@@ -33,6 +33,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * equivalent_access:knowledge_scroll[equivalent_access:set="starter"]}.
  */
 public final class KnowledgeSlice implements FeatureSlice, KnowledgeTeacher {
+    /** Where the scroll's item data type is registered. */
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(
                     Registries.DATA_COMPONENT_TYPE, ModConstants.MOD_ID);
@@ -43,7 +44,10 @@ public final class KnowledgeSlice implements FeatureSlice, KnowledgeTeacher {
                     "set",
                     b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
 
+    /** Where the scroll item is registered. */
     private final DeferredRegister.Items items = DeferredRegister.createItems(ModConstants.MOD_ID);
+
+    /** The pack's knowledge sets. */
     private final KnowledgeSetRepository sets =
             new JsonKnowledgeSetRepository(
                     new JsonFileSource<>(
@@ -51,9 +55,17 @@ public final class KnowledgeSlice implements FeatureSlice, KnowledgeTeacher {
                             KnowledgeConstants.SAMPLE,
                             KnowledgeSetsModel::fromJson),
                     () -> System.nanoTime() / 1_000_000);
+
+    /** Teaches a set. */
     private final LearnKnowledgeSetUseCase learn = new LearnKnowledgeSetUseCase(sets);
+
+    /** The players' accounts. */
     private final Accounts accounts;
+
+    /** Which items have a value. */
     private final PriceList prices;
+
+    /** The Knowledge Scroll. */
     private final DeferredHolder<Item, KnowledgeScrollItem> scroll;
 
     /** Teaches into {@code accounts} the items that {@code prices} values. */

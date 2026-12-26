@@ -25,9 +25,11 @@ import net.neoforged.neoforge.items.IItemHandler;
 
 /** Asks a game stack what {@link HeldContents} judges: its item capability and modded data. */
 final class ItemHoldings {
+    /** Text shaped like a UUID, which marks storage kept elsewhere. */
     private static final Pattern UUID_TEXT =
             Pattern.compile("[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}");
 
+    /** Holds functions only: never made. */
     private ItemHoldings() {}
 
     /**
@@ -68,6 +70,7 @@ final class ItemHoldings {
         return found;
     }
 
+    /** A data component as saved data, if it can be saved. */
     private static <T> Optional<Tag> saved(
             TypedDataComponent<T> component, HolderLookup.Provider registries) {
         var codec = component.type().codec();

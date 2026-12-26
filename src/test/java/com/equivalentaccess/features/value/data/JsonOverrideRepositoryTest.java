@@ -24,26 +24,37 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Tests of {@link JsonOverrideRepository}. */
 class JsonOverrideRepositoryTest {
+    /** The file's text; null while there is none. */
     private final AtomicReference<String> file = new AtomicReference<>();
+
+    /** The clock the repository reads. */
     private final AtomicLong time = new AtomicLong();
+
+    /** Grows on each write, as a modification time does. */
     private long stamp;
 
+    /** A repository over the pretend file. */
     private final JsonOverrideRepository repository =
             new JsonOverrideRepository(source(), new ValuesFile(Path.of("unused")), time::get);
 
+    /** The pretend file as a config source. */
     private ConfigSource<ValuesModel> source() {
         return new ConfigSource<ValuesModel>() {
+            /** A name for the log. */
             @Override
             public String name() {
                 return "test";
             }
 
+            /** Grows with each of the test's writes. */
             @Override
             public OptionalLong stamp() {
                 return file.get() == null ? OptionalLong.empty() : OptionalLong.of(stamp);
             }
 
+            /** Parses the test's text. */
             @Override
             public ValuesModel read() throws ConfigException {
                 try {
@@ -56,20 +67,24 @@ class JsonOverrideRepositoryTest {
         };
     }
 
+    /** Changes the file. */
     private void write(String json) {
         file.set(json);
         stamp++;
         time.addAndGet(5_000);
     }
 
+    /** Cases for {@code get()}. */
     @Nested
     @DisplayName("Method get() behaves correctly")
     class Get {
+        /** No file means no changes. */
         @Test
         void getWithNoFileReturnsNoChanges() {
             assertEquals(ValueOverrides.NONE, repository.get());
         }
 
+        /** A broken edit keeps the changes last read. */
         @Test
         void getAfterAWrongChangeKeepsTheLastGoodChanges() {
             write("{\"values\":{\"a:b\":3}}");
@@ -81,21 +96,26 @@ class JsonOverrideRepositoryTest {
         }
     }
 
+    /** Cases for {@code change()}. */
     @Nested
     @DisplayName("Method change() behaves correctly")
     class Change {
+        /** A folder for the tests that write real files. */
         @TempDir Path folder;
 
+        /** A repository that writes to this file. */
         private JsonOverrideRepository over(Path path) {
             return new JsonOverrideRepository(source(), new ValuesFile(path), time::get);
         }
 
+        /** The values object of a written file. */
         private JsonObject values(Path path) throws IOException {
             return JsonParser.parseString(Files.readString(path))
                     .getAsJsonObject()
                     .getAsJsonObject("values");
         }
 
+        /** Setting and removing one entry leaves the rest of the file. */
         @Test
         void changeSetsAndRemovesAnEntryAndKeepsTheOthers() throws IOException {
             Path path = folder.resolve("values.json");
@@ -108,6 +128,7 @@ class JsonOverrideRepositoryTest {
             assertTrue(Files.readString(path).contains("note"));
         }
 
+        /** A missing file is created by the first change. */
         @Test
         void changeWithoutAFileWritesOne() throws IOException {
             Path path = folder.resolve("new/values.json");
@@ -117,6 +138,7 @@ class JsonOverrideRepositoryTest {
             assertEquals(0, values(path).get("a:b").getAsLong());
         }
 
+        /** A file that cannot be read is not overwritten. */
         @Test
         void changeOfAnUnreadableFileFailsAndLeavesIt() throws IOException {
             Path path = folder.resolve("values.json");
@@ -128,6 +150,7 @@ class JsonOverrideRepositoryTest {
             assertEquals("{ not json", Files.readString(path));
         }
 
+        /** Setting an item again replaces its value. */
         @Test
         void changeOverwritesAnEntry() throws IOException {
             Path path = folder.resolve("values.json");
@@ -138,6 +161,7 @@ class JsonOverrideRepositoryTest {
             assertEquals(5, values(path).get("a:b").getAsLong());
         }
 
+        /** A file of another shape is refused. */
         @Test
         void changeOfAFileWithoutValuesFails() throws IOException {
             Path path = folder.resolve("values.json");
@@ -148,6 +172,7 @@ class JsonOverrideRepositoryTest {
                     over(path).change("a:b", Optional.of(1L)));
         }
 
+        /** A folder that cannot be made reports a failure. */
         @Test
         void changeThatCannotBeWrittenFails() throws IOException {
             Path blocker = Files.writeString(folder.resolve("blocker"), "a file, not a folder");

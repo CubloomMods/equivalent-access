@@ -11,6 +11,7 @@ import net.minecraft.world.entity.monster.Slime;
  * from the same shape.
  */
 public final class SummonedShape {
+    /** Holds functions only: never made. */
     private SummonedShape() {}
 
     /**

@@ -8,6 +8,7 @@ package com.equivalentaccess.features.bestiary.domain;
  * @param centreY the middle of the model up, in blocks
  */
 public record PortraitFit(float scale, float centreX, float centreY) {
+    /** The least a model counts as measuring, so that the scale stays finite. */
     private static final float SMALLEST_SIZE = 0.05f;
 
     /**

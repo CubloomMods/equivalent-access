@@ -2,6 +2,7 @@ package com.equivalentaccess.features.account;
 
 /** What the client was last told about its own account. Holds no authority. */
 public final class ClientAccount {
+    /** The balance the server last sent, in copper; the client never changes it. */
     private long balance;
 
     /** Copper held. */
@@ -9,6 +10,7 @@ public final class ClientAccount {
         return balance;
     }
 
+    /** Takes the balance the server sent. */
     void setBalance(long copper) {
         balance = copper;
     }

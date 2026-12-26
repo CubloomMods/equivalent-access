@@ -15,20 +15,26 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+/** Tests of {@link ValueSolver}. */
 class ValueSolverTest {
+    /** A recipe with one choice for each ingredient. */
     private static Recipe recipe(String result, int count, String... ingredients) {
         return new Recipe(result, count, List.of(ingredients).stream().map(List::of).toList());
     }
 
+    /** Prices what the recipes make from these fixed values. */
     private static Map<String, Copper> solve(Map<String, Copper> fixed, Recipe... recipes) {
         return ValueSolver.solve(fixed, Set.of(), List.of(recipes), id -> Optional.empty());
     }
 
+    /** Cases for {@code solve()}. */
     @Nested
     @DisplayName("Method solve() behaves correctly")
     class Solve {
+        /** One fixed value to build on. */
         private final Map<String, Copper> stone = Map.of("a:stone", Copper.of(1));
 
+        /** A recipe's cost is split over its output. */
         @Test
         void solveSharesTheCostOverWhatIsMade() {
             Map<String, Copper> values =
@@ -37,6 +43,7 @@ class ValueSolverTest {
             assertEquals(Copper.of(1, 2), values.get("a:slab"));
         }
 
+        /** Prices pass down a chain whatever its order. */
         @Test
         void solveFollowsAChainGivenInAnyOrder() {
             Map<String, Copper> values =
@@ -48,6 +55,7 @@ class ValueSolverTest {
             assertEquals(Copper.of(4), values.get("a:c"));
         }
 
+        /** The cheapest way to make an item sets its price. */
         @Test
         void solveTakesTheCheapestRecipeAndChoice() {
             Map<String, Copper> fixed = Map.of("a:dear", Copper.of(9), "a:cheap", Copper.of(2));
@@ -58,11 +66,13 @@ class ValueSolverTest {
             assertEquals(Copper.of(2), values.get("a:x"));
         }
 
+        /** One unknown ingredient leaves the result unknown. */
         @Test
         void solveLeavesAnItemUnpricedWhileAnIngredientIs() {
             assertFalse(solve(stone, recipe("a:x", 1, "a:stone", "a:none")).containsKey("a:x"));
         }
 
+        /** Solving never touches fixed or untradable items. */
         @Test
         void solveNeverChangesAFixedValueOrPricesAnUntradableItem() {
             Map<String, Copper> fixed = Map.of("a:stone", Copper.of(1), "a:gem", Copper.of(50));
@@ -77,6 +87,7 @@ class ValueSolverTest {
             assertEquals(fixed, values);
         }
 
+        /** A returned bucket is not part of the cost. */
         @Test
         void solveTakesOffWhatAnIngredientHandsBack() {
             Map<String, Copper> fixed = Map.of("a:bucket", Copper.of(90), "a:milk", Copper.of(92));
@@ -91,6 +102,7 @@ class ValueSolverTest {
             assertEquals(Copper.of(2), values.get("a:cake"));
         }
 
+        /** An unknown return leaves the result unknown. */
         @Test
         void solveLeavesUnpricedWhatHandsBackAnUnpricedItem() {
             Map<String, Copper> values =
@@ -103,6 +115,7 @@ class ValueSolverTest {
             assertFalse(values.containsKey("a:x"));
         }
 
+        /** Recipes without cost or output are skipped. */
         @Test
         void solveIgnoresARecipeThatCostsOrMakesNothing() {
             Map<String, Copper> values =
@@ -111,6 +124,7 @@ class ValueSolverTest {
             assertEquals(stone, values);
         }
 
+        /** Recipes that reverse each other settle. */
         @Test
         void solveOfRecipesThatUndoEachOtherEndsWithTheSameValues() {
             List<Recipe> recipes =
@@ -132,6 +146,7 @@ class ValueSolverTest {
             assertEquals(Copper.of(10, 3), first.get("a:nugget"));
         }
 
+        /** A recipe that multiplies its own input ends. */
         @Test
         void solveOfAnItemThatMakesMoreOfItselfStops() {
             Map<String, Copper> values =

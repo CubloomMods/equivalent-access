@@ -9,6 +9,7 @@ import net.minecraft.network.chat.Component;
 
 /** Price tags written in the player's language. */
 final class PriceLines {
+    /** Holds functions only: never made. */
     private PriceLines() {}
 
     /** One grey line for each tag. */

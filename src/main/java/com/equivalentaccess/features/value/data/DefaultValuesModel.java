@@ -12,6 +12,7 @@ import java.util.Map;
  * item it is worth as much as, or to {@code {"sells_as": id}}.
  */
 public final class DefaultValuesModel {
+    /** Holds functions only: never made. */
     private DefaultValuesModel() {}
 
     /** Reads the shipped file; anything wrong in it is a fault of the build and throws. */

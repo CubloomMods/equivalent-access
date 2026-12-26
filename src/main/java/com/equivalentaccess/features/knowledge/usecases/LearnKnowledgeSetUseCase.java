@@ -5,6 +5,7 @@ import java.util.Optional;
 
 /** Teaches a knowledge set. */
 public final class LearnKnowledgeSetUseCase {
+    /** The pack's knowledge sets. */
     private final KnowledgeSetRepository sets;
 
     /** Teaches the sets of {@code sets}. */

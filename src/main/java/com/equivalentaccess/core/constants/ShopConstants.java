@@ -38,5 +38,6 @@ public final class ShopConstants {
     /** How many stack texts stay parsed; far more than a pack's shops hold. */
     public static final int PARSED_STACKS = 4_096;
 
+    /** Holds constants only: never made. */
     private ShopConstants() {}
 }

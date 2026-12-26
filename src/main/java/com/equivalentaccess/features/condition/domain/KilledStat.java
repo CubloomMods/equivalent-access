@@ -12,6 +12,7 @@ import java.util.Optional;
  */
 public final class KilledStat {
 
+    /** Holds functions only: never made. */
     private KilledStat() {}
 
     /** The entity id when `stat` is a killed statistic. */

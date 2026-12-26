@@ -12,6 +12,7 @@ import net.minecraft.world.item.ItemStack;
 
 /** Builds real stacks from the JSON of shop files, parsing each text once. */
 public final class ItemStacks {
+    /** Item stacks already parsed, so that a row is not read again each time. */
     private final BoundedCache<String, JsonElement> parsed =
             new BoundedCache<>(ShopConstants.PARSED_STACKS);
 

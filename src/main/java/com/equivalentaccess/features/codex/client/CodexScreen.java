@@ -40,17 +40,37 @@ import org.lwjgl.glfw.GLFW;
  * collection, so the other tabs hide them.
  */
 public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implements CodexHost {
+    /** The tabs built so far, so that each keeps its state. */
     private final Map<String, CodexPanel> panels = new LinkedHashMap<>();
+
+    /** The question asked before selling something that could be missed. */
     private final SaleQuestion question = new SaleQuestion();
+
+    /** The tabs the window offers. */
     private final HubTabs tabs;
+
+    /** The window's colours. */
     private final CodexThemes themes;
+
+    /** What this client knows of its account. */
     private final ClientAccount account;
+
+    /** What this client knows of the Codex. */
     private final ClientCodex codex;
+
+    /** The id of the tab shown. */
     private String currentTab = CodexConstants.COLLECTION_TAB;
+
+    /** Whether letting go of the button must not reach the container. */
     private boolean swallowRelease;
+
+    /** Coin and page sounds. */
     private final CodexSounds sounds;
+
+    /** How many sales were already heard. */
     private int heard;
 
+    /** The window over this menu. */
     CodexScreen(
             HubTabs tabs,
             CodexThemes themes,
@@ -71,62 +91,74 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
         this.imageHeight = CodexConstants.HEIGHT;
     }
 
+    /** The window's left edge on screen. */
     @Override
     public int left() {
         return leftPos;
     }
 
+    /** The window's top edge on screen. */
     @Override
     public int top() {
         return topPos;
     }
 
+    /** The window's width in pixels. */
     @Override
     public int width() {
         return CodexConstants.WIDTH;
     }
 
+    /** The window's height in pixels. */
     @Override
     public int height() {
         return CodexConstants.HEIGHT;
     }
 
+    /** The copper the server last reported. */
     @Override
     public long balance() {
         return account.balance();
     }
 
+    /** The colours in use. */
     @Override
     public CodexTheme theme() {
         return themes.current();
     }
 
+    /** The game's font. */
     @Override
     public Font font() {
         return font;
     }
 
+    /** The running client. */
     @Override
     public Minecraft minecraft() {
         return minecraft;
     }
 
+    /** Adds a widget that the window draws and clicks. */
     @Override
     public <T extends GuiEventListener & Renderable & NarratableEntry> T add(T widget) {
         return addRenderableWidget(widget);
     }
 
+    /** A tab's panel, built on first use. */
     @Override
     public CodexPanel panel(String tabId) {
         return panels.computeIfAbsent(
                 tabId, id -> tabs.find(id).orElseThrow().factory().apply(this));
     }
 
+    /** Whether this tab is the one shown. */
     @Override
     public boolean shows(String tabId) {
         return currentTab.equals(tabId);
     }
 
+    /** Makes the widgets again. */
     @Override
     public void rebuild() {
         rebuildWidgets();
@@ -150,10 +182,12 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
         panel(currentTab).init(this);
     }
 
+    /** Whether the collection, the only tab with item slots, is shown. */
     private boolean onCollection() {
         return currentTab.equals(CodexConstants.COLLECTION_TAB);
     }
 
+    /** Shows another tab and builds its widgets. */
     private void select(HubTab tab) {
         if (tab.id().equals(currentTab)) return;
         currentTab = tab.id();
@@ -163,6 +197,7 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
         panel(currentTab).onShow();
     }
 
+    /** Counts down messages and plays the coin sound. */
     @Override
     protected void containerTick() {
         super.containerTick();
@@ -189,6 +224,7 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
         }
     }
 
+    /** The id of a stack's item. */
     private static String itemId(ItemStack stack) {
         return BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
     }
@@ -232,6 +268,7 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
         }
     }
 
+    /** Draws the window and its slots. */
     @Override
     protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
         g.blitSprite(
@@ -264,6 +301,7 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
     @Override
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {}
 
+    /** Gives the click to the question, a lock, the tab or the slots. */
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         swallowRelease = false;
@@ -292,6 +330,7 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
         return handled;
     }
 
+    /** Gives a drag the tab started to the tab. */
     @Override
     public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
         if (swallowRelease) {
@@ -301,6 +340,7 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
         return super.mouseDragged(mx, my, button, dx, dy);
     }
 
+    /** Ends a drag without letting the container act on it. */
     @Override
     public boolean mouseReleased(double mx, double my, int button) {
         panel(currentTab).mouseReleased();
@@ -311,6 +351,7 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
         return super.mouseReleased(mx, my, button);
     }
 
+    /** Scrolls the tab, unless a question is open. */
     @Override
     public boolean mouseScrolled(double mx, double my, double scrollX, double scrollY) {
         if (codex.question(menu.containerId).isPresent()) return true;
@@ -341,6 +382,7 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
         return super.keyPressed(key, scan, mods);
     }
 
+    /** Sends the answer to the sale question. */
     private void answer(ConfirmSalePayload sale, boolean sell) {
         codex.answered();
         PacketDistributor.sendToServer(

@@ -11,6 +11,7 @@ import net.minecraft.world.item.ItemStack;
  * item as soon as it is in an inventory, which is no change the player would lose.
  */
 final class BrandNew {
+    /** Holds functions only: never made. */
     private BrandNew() {}
 
     /**

@@ -20,8 +20,10 @@ import java.util.TreeMap;
  * and never read back.
  */
 public final class ReferenceFile {
+    /** Writes the file indented, for people to read. */
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
+    /** Holds functions only: never made. */
     private ReferenceFile() {}
 
     /**

@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link RulesModel}. */
 class RulesModelTest {
+    /** Reads the text as the shared rules file. */
     private static RulesModel parse(String json) {
         return RulesModel.fromJson(JsonParser.parseString(json).getAsJsonObject());
     }

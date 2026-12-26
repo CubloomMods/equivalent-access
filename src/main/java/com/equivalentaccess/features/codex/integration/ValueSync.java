@@ -16,11 +16,19 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * again to everyone when a value or a percentage changes.
  */
 final class ValueSync {
+    /** The values to send. */
     private final PriceList prices;
+
+    /** The values last sent, to send only on a change. */
     private Map<String, Copper> sent = Map.of();
+
+    /** The stand-in items last sent. */
     private Map<String, String> sentSellsAs = Map.of();
+
+    /** The percentages last sent. */
     private EconomySettings sentSettings = new EconomySettings(1, 0);
 
+    /** Sends these prices. */
     ValueSync(PriceList prices) {
         this.prices = prices;
     }
@@ -55,6 +63,7 @@ final class ValueSync {
                 });
     }
 
+    /** Everything a client needs to show prices. */
     private ValuesPayload payload() {
         EconomySettings settings = prices.settings();
         return new ValuesPayload(

@@ -17,5 +17,6 @@ public final class KnowledgeConstants {
     /** The set a scroll teaches when it names none. */
     public static final String DEFAULT_SET = "starter";
 
+    /** Holds constants only: never made. */
     private KnowledgeConstants() {}
 }

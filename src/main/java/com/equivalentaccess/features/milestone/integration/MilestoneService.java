@@ -16,9 +16,16 @@ import net.minecraft.server.level.ServerPlayer;
  * less often, with one lazy snapshot per player per pass.
  */
 final class MilestoneService {
+    /** The pack's milestones. */
     private final MilestoneRepository milestones;
+
+    /** Awards those that are due. */
     private final AwardMilestonesUseCase award;
+
+    /** The players' statistics. */
     private final PlayerStats stats;
+
+    /** Teaches the sets milestones grant. */
     private final KnowledgeTeacher knowledge;
 
     /** Awards through {@code award} on the server tick. */

@@ -53,9 +53,12 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
  * ({@code generators.json}). Nothing exists in the world. Deeds give a generator for free.
  */
 public final class IncomeSlice implements FeatureSlice {
+    /** Where the deed's item data types are registered. */
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(
                     Registries.DATA_COMPONENT_TYPE, ModConstants.MOD_ID);
+
+    /** Where the saved estate is registered. */
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, ModConstants.MOD_ID);
 
@@ -96,7 +99,10 @@ public final class IncomeSlice implements FeatureSlice {
                                     .copyOnDeath()
                                     .build());
 
+    /** Where the deed item is registered. */
     private final DeferredRegister.Items items = DeferredRegister.createItems(ModConstants.MOD_ID);
+
+    /** The pack's generators. */
     private final GeneratorRepository generators =
             new JsonGeneratorRepository(
                     new JsonFileSource<>(
@@ -104,6 +110,8 @@ public final class IncomeSlice implements FeatureSlice {
                             IncomeConstants.GENERATORS_SAMPLE,
                             GeneratorsModel::fromJson),
                     () -> System.nanoTime() / 1_000_000);
+
+    /** The pack's income settings. */
     private final IncomeSettingsRepository settings =
             new JsonIncomeSettingsRepository(
                     new JsonFileSource<>(
@@ -111,11 +119,23 @@ public final class IncomeSlice implements FeatureSlice {
                             IncomeConstants.INCOME_SAMPLE,
                             IncomeSettingsModel::fromJson),
                     () -> System.nanoTime() / 1_000_000);
+
+    /** What an estate earns. */
     private final IncomeRate rate = new IncomeRate(generators, settings);
+
+    /** Pays what is due. */
     private final PayIncomeUseCase pay = new PayIncomeUseCase(settings, rate);
+
+    /** The players' money. */
     private final Accounts accounts;
+
+    /** Lists and sells generators. */
     private final LedgerService ledger;
+
+    /** The Generator Deed. */
     private final DeferredHolder<Item, GeneratorDeedItem> deed;
+
+    /** The Estate tab, only on a client. */
     private Optional<LedgerClient> client = Optional.empty();
 
     /** Income paid into and charged from {@code accounts}. */
@@ -174,6 +194,7 @@ public final class IncomeSlice implements FeatureSlice {
         client = Optional.of(ledgerClient);
     }
 
+    /** Pays everyone when a payment is due. */
     private void onTick(MinecraftServer server) {
         int tick = server.getTickCount();
         if (!settings.get().isDue(tick)) return;
@@ -182,6 +203,7 @@ public final class IncomeSlice implements FeatureSlice {
         }
     }
 
+    /** Registers what the client and server say to each other. */
     private void registerMessages(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar("1");
         registrar.playToServer(

@@ -23,6 +23,7 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link ReadJournalUseCase}. */
 class ReadJournalUseCaseTest {
+    /** A kill book with fixed counts. */
     private final KillBook kills =
             new KillBook() {
                 /** One met creature, and one met but hidden. */

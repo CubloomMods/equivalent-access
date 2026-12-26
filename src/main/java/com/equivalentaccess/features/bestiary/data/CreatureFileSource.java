@@ -11,10 +11,13 @@ import java.util.OptionalLong;
 
 /** One creature's file. A missing file says nothing, and is not written. */
 final class CreatureFileSource implements ConfigSource<OverrideModel> {
+    /** The stamp of a file that is not there. */
     private static final long MISSING = 0;
 
+    /** The creature's file. */
     private final Path file;
 
+    /** Reads this file, which may not exist. */
     CreatureFileSource(Path file) {
         this.file = file;
     }

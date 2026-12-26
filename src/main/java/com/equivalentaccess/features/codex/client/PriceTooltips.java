@@ -7,14 +7,19 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 /** Adds the price lines to the tooltip of every item. */
 final class PriceTooltips {
+    /** What this client knows of values and marks. */
     private final ClientCodex codex;
+
+    /** Whether the player wants these lines. */
     private final CodexSettings settings;
 
+    /** Adds prices from this data. */
     PriceTooltips(ClientCodex codex, CodexSettings settings) {
         this.codex = codex;
         this.settings = settings;
     }
 
+    /** Adds the price lines to an item's tooltip. */
     void add(ItemTooltipEvent event) {
         Minecraft game = Minecraft.getInstance();
         var level = game.level;

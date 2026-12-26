@@ -13,8 +13,10 @@ import java.util.Optional;
  * parts its own way, so this looks them up by name at run time and finds nothing rather than fail.
  */
 final class HeadFinder {
+    /** The name a model usually gives its head. */
     private static final String HEAD = "head";
 
+    /** Holds functions only: never made. */
     private HeadFinder() {}
 
     /** A field of the model called head, or a part called head anywhere below its root. */

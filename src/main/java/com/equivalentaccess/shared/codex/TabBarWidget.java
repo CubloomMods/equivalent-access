@@ -14,11 +14,19 @@ import net.minecraft.network.chat.Component;
 
 /** The row of tabs above the Codex window. Reads the registry; reports clicks to the window. */
 public final class TabBarWidget extends AbstractWidget {
+    /** The width of one tab. */
     private final int tabWidth;
+
+    /** Which tab is shown. */
     private final Supplier<String> current;
+
+    /** What picking a tab does. */
     private final Consumer<HubTab> onSelect;
 
+    /** The tabs offered. */
     private final HubTabs tabs;
+
+    /** The window's colours. */
     private final CodexThemes themes;
 
     /** A bar over the window for {@code tabs}. */

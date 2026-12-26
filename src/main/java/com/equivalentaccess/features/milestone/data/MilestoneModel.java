@@ -63,6 +63,7 @@ record MilestoneModel(
         return new Milestone(id, requires, knowledge, commands, message, task);
     }
 
+    /** A text setting, if present. */
     private static Optional<String> text(JsonObject o, String key) {
         return o.has(key) ? Optional.of(o.get(key).getAsString()) : Optional.empty();
     }

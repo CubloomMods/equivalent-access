@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link IncomeSettingsModel}. */
 class IncomeSettingsModelTest {
+    /** Reads the text as an income file. */
     private static IncomeSettings parse(String json) {
         return IncomeSettingsModel.fromJson(JsonParser.parseString(json).getAsJsonObject())
                 .toEntity();

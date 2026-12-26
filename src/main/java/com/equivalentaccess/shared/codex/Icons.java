@@ -7,6 +7,7 @@ import net.minecraft.world.item.ItemStack;
 
 /** The item icons tabs and rows draw. */
 public final class Icons {
+    /** Holds functions only: never made. */
     private Icons() {}
 
     /** A stack of the item with this id, if the game has it. */

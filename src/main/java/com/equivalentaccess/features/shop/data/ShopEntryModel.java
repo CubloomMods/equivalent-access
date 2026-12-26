@@ -73,18 +73,21 @@ record ShopEntryModel(
                 verify.stream().map(RequirementModel::toEntity).toList());
     }
 
+    /** A text setting that is present and not empty. */
     private static Optional<String> text(JsonObject o, String key) {
         return o.has(key)
                 ? Optional.of(o.get(key).getAsString()).filter(t -> !t.isEmpty())
                 : Optional.empty();
     }
 
+    /** A list of texts; empty when absent. */
     private static List<String> strings(JsonObject o, String key) {
         List<String> out = new ArrayList<>();
         for (JsonElement element : array(o, key)) out.add(element.getAsString());
         return List.copyOf(out);
     }
 
+    /** A list setting, or an empty one. */
     private static JsonArray array(JsonObject o, String key) {
         return o.has(key) ? o.getAsJsonArray(key) : new JsonArray();
     }

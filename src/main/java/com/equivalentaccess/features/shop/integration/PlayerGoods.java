@@ -11,8 +11,13 @@ import net.minecraft.world.item.ItemStack;
 
 /** Hands shop stacks to one player, for one request: each stack is built once. */
 final class PlayerGoods implements Goods {
+    /** Who receives. */
     private final ServerPlayer player;
+
+    /** Parses the stacks entries name. */
     private final ItemStacks stacks;
+
+    /** The stack of each entry, built once per request. */
     private final Map<String, Optional<ItemStack>> built = new HashMap<>();
 
     /** Goods for this player, built by {@code stacks}. */

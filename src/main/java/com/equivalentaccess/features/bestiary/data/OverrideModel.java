@@ -63,10 +63,12 @@ public record OverrideModel(CreatureOverride override, List<String> problems) {
                 in.problems);
     }
 
+    /** Whether the number has no fraction. */
     private static boolean whole(double value) {
         return value == Math.rint(value);
     }
 
+    /** Reads keep chances by item id, each from 0 to 1. */
     private static Map<String, Double> chances(JsonElement element) {
         Map<String, Double> chances = new HashMap<>();
         for (Map.Entry<String, JsonElement> entry : element.getAsJsonObject().entrySet()) {
@@ -77,6 +79,7 @@ public record OverrideModel(CreatureOverride override, List<String> problems) {
         return chances;
     }
 
+    /** Reads a list of item ids. */
     private static List<String> ids(JsonElement element) {
         List<String> ids = new ArrayList<>();
         element.getAsJsonArray().forEach(e -> ids.add(e.getAsString()));

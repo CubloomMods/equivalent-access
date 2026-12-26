@@ -10,6 +10,7 @@ import java.util.function.ToLongFunction;
 
 /** The part of a list a grid shows: searching, scrolling and which cell a point is in. */
 public final class CatalogView {
+    /** Holds functions only: never made. */
     private CatalogView() {}
 
     /**

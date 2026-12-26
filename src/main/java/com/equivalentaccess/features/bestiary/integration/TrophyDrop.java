@@ -14,6 +14,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 
 /** Adds a creature's trophy to what it drops for a player. */
 final class TrophyDrop {
+    /** The trophy of a creature id, if it has one. */
     private final Function<String, Optional<String>> trophies;
 
     /** Drops what {@code trophies} names for a creature id. */

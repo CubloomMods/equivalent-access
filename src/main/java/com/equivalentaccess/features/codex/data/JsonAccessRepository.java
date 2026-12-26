@@ -8,6 +8,7 @@ import java.util.function.LongSupplier;
 
 /** The settings of {@code access.json}; a file that is wrong keeps the last good settings. */
 public final class JsonAccessRepository implements AccessRepository {
+    /** The access file, read again when it changes. */
     private final ReloadingConfig<AccessModel, AccessSettings> config;
 
     /** Reads {@code source}, looking at it no more often than {@code clock} allows. */

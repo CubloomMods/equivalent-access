@@ -14,11 +14,22 @@ import java.util.function.LongSupplier;
  * @param <E> what the model is turned into
  */
 public final class ReloadingConfig<M, E> {
+    /** Where the settings come from. */
     private final ConfigSource<M> source;
+
+    /** Turns what was read into what is used. */
     private final Function<M, E> mapper;
+
+    /** Milliseconds, to limit how often the source is looked at. */
     private final LongSupplier clock;
+
+    /** The last good value. */
     private E value;
+
+    /** The source's stamp when it was last read. */
     private long stamp = Long.MIN_VALUE;
+
+    /** When the source was last looked at. */
     private long lookedAt = Long.MIN_VALUE;
 
     /** Holds {@code initial} until the source has been read once. */

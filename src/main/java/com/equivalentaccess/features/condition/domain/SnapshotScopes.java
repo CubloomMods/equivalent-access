@@ -9,6 +9,7 @@ import java.util.Collection;
  * serialising the whole player. Paths that start with that key read the same values either way.
  */
 public final class SnapshotScopes {
+    /** Holds functions only: never made. */
     private SnapshotScopes() {}
 
     /** ATTACHMENTS when there is at least one path and every path is inside that key; else FULL. */

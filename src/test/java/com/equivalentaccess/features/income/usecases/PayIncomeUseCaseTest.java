@@ -15,8 +15,10 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link PayIncomeUseCase}. */
 class PayIncomeUseCaseTest {
+    /** The owner's copper. */
     private long balance = 1_000;
 
+    /** A wallet over the balance. */
     private final Wallet wallet =
             new Wallet() {
                 /** Takes from the balance when it is enough. */
@@ -35,14 +37,21 @@ class PayIncomeUseCaseTest {
                 }
             };
 
+    /** What the owner has. */
     private final FakeEstate estate = new FakeEstate();
+
+    /** One generator that earns. */
     private final GeneratorRepository generators =
             () -> List.of(new Generator("g", "G", "i", 100, 60, 2));
 
+    /** A payment every thirty seconds. */
     private final IncomeSettingsRepository settings = () -> new IncomeSettings(30, 20);
+
+    /** Pays by those settings. */
     private final PayIncomeUseCase pay =
             new PayIncomeUseCase(settings, new IncomeRate(generators, settings));
 
+    /** Runs the payment for one server tick. */
     private void tick(int serverTick) {
         pay.execute(new PayIncomeParams(serverTick, estate, wallet));
     }

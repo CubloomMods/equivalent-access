@@ -17,6 +17,7 @@ import net.minecraft.world.item.ItemStack;
 
 /** The lines a hovered item gets about its price, or about why it cannot be sold. */
 final class SaleHint {
+    /** Holds functions only: never made. */
     private SaleHint() {}
 
     /**
@@ -64,6 +65,7 @@ final class SaleHint {
         return ItemTradeStacks.of(stack, registries, item -> DataComponentPatch.EMPTY);
     }
 
+    /** The reason line, only shown inside the Codex. */
     private static List<Component> why(boolean inCodex, String key, ChatFormatting colour) {
         return inCodex ? List.of(Component.translatable(key).withStyle(colour)) : List.of();
     }

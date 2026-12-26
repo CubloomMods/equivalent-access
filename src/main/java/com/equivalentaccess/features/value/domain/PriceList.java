@@ -5,7 +5,10 @@ import java.util.Map;
 
 /** What items cost and pay. Items are named by id; one without a value is worth nothing. */
 public final class PriceList {
+    /** Every item's value. */
     private final ValueRepository values;
+
+    /** The buy and sell percentages. */
     private final EconomyRepository economy;
 
     /** Prices from {@code values} at the percentages of {@code economy}. */
@@ -65,6 +68,7 @@ public final class PriceList {
         return sellValue(itemId, remaining, maxDurability).roundedUp();
     }
 
+    /** An item's value, zero when it has none. */
     private Copper value(String itemId) {
         return values.all().getOrDefault(itemId, Copper.ZERO);
     }

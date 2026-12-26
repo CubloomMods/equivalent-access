@@ -7,6 +7,7 @@ import net.minecraft.world.item.ItemStack;
 
 /** Summoning Sigils, for whoever sells or counts them. */
 public final class Sigils {
+    /** Holds functions only: never made. */
     private Sigils() {}
 
     /** That many sigils of a creature. */

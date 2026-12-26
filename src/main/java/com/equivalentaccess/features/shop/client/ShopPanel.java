@@ -27,13 +27,28 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** A shop tab: categories across the top, the selected category's entries below. */
 final class ShopPanel implements CodexPanel {
+    /** The shop shown. */
     private final String shopId;
+
+    /** The shop as the server last sent it. */
     private Optional<ShopStatePayload> state = Optional.empty();
+
+    /** The window the panel is in. */
     private Optional<CodexHost> host = Optional.empty();
+
+    /** The category picked. */
     private Optional<String> category = Optional.empty();
+
+    /** The page of entries shown. */
     private int page;
+
+    /** Client ticks counted between refreshes. */
     private int ticks;
+
+    /** The buy buttons of the shown entries. */
     private final List<Button> buttons = new ArrayList<>();
+
+    /** The entries of the picked category. */
     private final List<ShopEntryPayload> shown = new ArrayList<>();
 
     /** The tab of one shop. */
@@ -119,10 +134,12 @@ final class ShopPanel implements CodexPanel {
         return false;
     }
 
+    /** The width of one category button. */
     private static int categoryWidth(CodexHost host, int count) {
         return (host.width() - 2 * ShopConstants.MARGIN) / Math.max(1, count);
     }
 
+    /** The left edge of one category button. */
     private static int categoryLeft(CodexHost host, int index, int count) {
         return host.left() + ShopConstants.MARGIN + index * categoryWidth(host, count);
     }
@@ -181,6 +198,7 @@ final class ShopPanel implements CodexPanel {
         hovered.ifPresent(e -> drawTooltip(host, g, e, mx, my));
     }
 
+    /** Draws the category buttons. */
     private void drawCategories(
             CodexHost host, GuiGraphics g, List<ShopCategoryPayload> categories) {
         int width = categoryWidth(host, categories.size());
@@ -208,6 +226,7 @@ final class ShopPanel implements CodexPanel {
         }
     }
 
+    /** Draws one entry's row. */
     private static void drawRow(CodexHost host, GuiGraphics g, ShopEntryPayload e, int y) {
         int x = host.left() + ShopConstants.MARGIN;
         RowStatus status = statusOf(e);
@@ -237,6 +256,7 @@ final class ShopPanel implements CodexPanel {
                 false);
     }
 
+    /** Shows what an entry is and what it needs. */
     private static void drawTooltip(
             CodexHost host, GuiGraphics g, ShopEntryPayload e, int mx, int my) {
         List<Component> lines =
@@ -246,6 +266,7 @@ final class ShopPanel implements CodexPanel {
         g.renderComponentTooltip(host.font(), lines, mx, my);
     }
 
+    /** The buy button of one entry. */
     private Button button(CodexHost host, ShopEntryPayload e, int index) {
         boolean locked = isLocked(e);
         int width = RowWidths.button(locked);
@@ -272,6 +293,7 @@ final class ShopPanel implements CodexPanel {
         return button;
     }
 
+    /** Whether the entry still has a condition to meet. */
     private static boolean isLocked(ShopEntryPayload e) {
         return statusOf(e).tone() == Enums.RowTone.LOCKED;
     }
@@ -287,6 +309,7 @@ final class ShopPanel implements CodexPanel {
                 8);
     }
 
+    /** Whether the server's list differs from the one shown. */
     private static boolean changed(List<ShopEntryPayload> old, List<ShopEntryPayload> fresh) {
         if (old.size() != fresh.size()) return true;
         for (int i = 0; i < fresh.size(); i++) {
@@ -295,10 +318,12 @@ final class ShopPanel implements CodexPanel {
         return false;
     }
 
+    /** Whether the player could buy it now. */
     private static boolean canBuy(ShopEntryPayload e, long balance) {
         return !e.owned() && e.lock().isEmpty() && !soldOut(e) && balance >= e.price();
     }
 
+    /** How the row looks: done, locked or open. */
     private static RowStatus statusOf(ShopEntryPayload e) {
         return RowStatus.of(
                 e.owned() || soldOut(e),
@@ -313,22 +338,27 @@ final class ShopPanel implements CodexPanel {
         return CoinText.expand(text, CoinLabels.formats());
     }
 
+    /** Whether its purchase limit is reached. */
     private static boolean soldOut(ShopEntryPayload e) {
         return e.limit() > 0 && e.bought() >= e.limit();
     }
 
+    /** The top of a row. */
     private static int rowY(int index) {
         return ShopConstants.TOP_Y + index * ShopConstants.ROW_HEIGHT;
     }
 
+    /** How many pages the entries fill. */
     private int pageCount() {
         return Pages.count(shown.size(), ShopConstants.ROWS_PER_PAGE);
     }
 
+    /** The entries of the page shown. */
     private List<ShopEntryPayload> visible() {
         return Pages.visible(shown, page, ShopConstants.ROWS_PER_PAGE);
     }
 
+    /** Turns the page and rebuilds the buttons. */
     private void turn(int by) {
         page = Pages.clamp(page + by, shown.size(), ShopConstants.ROWS_PER_PAGE);
         host.ifPresent(CodexHost::rebuild);

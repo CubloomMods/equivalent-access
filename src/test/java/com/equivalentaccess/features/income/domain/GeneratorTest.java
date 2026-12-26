@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link Generator}. */
 class GeneratorTest {
+    /** Costs 100 and half again for each one owned. */
     private final Generator generator = new Generator("g", "G", "i", 100, 1, 1.5);
 
     /** Cases for {@code costOfNext()}. */

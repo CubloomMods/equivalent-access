@@ -23,8 +23,13 @@ import net.minecraft.world.level.Level;
 
 /** Right-click to learn every item of the scroll's knowledge set. */
 public final class KnowledgeScrollItem extends Item {
+    /** Teaches a set. */
     private final LearnKnowledgeSetUseCase learn;
+
+    /** The players' accounts. */
     private final Accounts accounts;
+
+    /** Which items have a value. */
     private final PriceList prices;
 
     /** A scroll that teaches through {@code learn}. */

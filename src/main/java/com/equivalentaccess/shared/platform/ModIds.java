@@ -5,6 +5,7 @@ import net.minecraft.resources.ResourceLocation;
 
 /** Registry and message names in the mod's namespace. */
 public final class ModIds {
+    /** Holds functions only: never made. */
     private ModIds() {}
 
     /** {@code equivalent_access:<path>}. */

@@ -10,14 +10,18 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+/** Tests of {@link PriceList}. */
 class PriceListTest {
+    /** A gem worth 100, bought at 110% and sold at 75%. */
     private final PriceList prices =
             new PriceList(
                     () -> Map.of("a:gem", Copper.of(100)), () -> new EconomySettings(110, 75));
 
+    /** Cases for {@code hasValue()}. */
     @Nested
     @DisplayName("Method hasValue() behaves correctly")
     class HasValue {
+        /** Only listed items have a value. */
         @Test
         void hasValueIsTrueOnlyForListedItems() {
             assertTrue(prices.hasValue("a:gem"));
@@ -25,9 +29,11 @@ class PriceListTest {
         }
     }
 
+    /** Cases for {@code buyPrice()}. */
     @Nested
     @DisplayName("Method buyPrice() behaves correctly")
     class BuyPrice {
+        /** Buying adds the percentage; an unlisted item is free of price. */
         @Test
         void buyPriceAppliesTheBuyPercentage() {
             assertEquals(110, prices.buyPrice("a:gem"));
@@ -35,9 +41,11 @@ class PriceListTest {
         }
     }
 
+    /** Cases for {@code sellPrice()}. */
     @Nested
     @DisplayName("Method sellPrice() behaves correctly")
     class SellPrice {
+        /** Wear lowers what a sale pays. */
         @Test
         void sellPriceAppliesTheSellPercentageAndTheWear() {
             assertEquals(75, prices.sellPrice("a:gem", 0, 0));
@@ -45,6 +53,7 @@ class PriceListTest {
             assertEquals(0, prices.sellPrice("a:rock", 0, 0));
         }
 
+        /** Impossible wear is held between new and broken. */
         @Test
         void sellPriceOfWearOutsideItsRangeIsClamped() {
             assertEquals(75, prices.sellPrice("a:gem", 500, 100));

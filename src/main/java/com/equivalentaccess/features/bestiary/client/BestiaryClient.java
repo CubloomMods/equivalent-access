@@ -19,6 +19,7 @@ import net.minecraft.network.chat.MutableComponent;
 
 /** The Bestiary tab, and routing of the server's state to its panel. */
 public final class BestiaryClient {
+    /** Plays the Bestiary's sounds and says whether notices are wanted. */
     private final ClientFeedback feedback;
 
     /** Sounds and notices go through {@code feedback}. */
@@ -51,6 +52,7 @@ public final class BestiaryClient {
                 reached.sound().isEmpty() ? BestiaryConstants.MILESTONE_SOUND : reached.sound());
     }
 
+    /** Puts a toast in the corner, replacing the one before it. */
     private static void notice(Component title, Component words) {
         SystemToast.add(
                 Minecraft.getInstance().getToasts(),

@@ -10,6 +10,7 @@ import java.math.BigInteger;
  * @param denominator at least 1, with no factor shared with the numerator
  */
 public record Copper(BigInteger numerator, BigInteger denominator) implements Comparable<Copper> {
+    /** The most copper an amount can hold. */
     private static final BigInteger LARGEST = BigInteger.valueOf(Long.MAX_VALUE);
 
     /** Nothing. */
@@ -103,6 +104,7 @@ public record Copper(BigInteger numerator, BigInteger denominator) implements Co
                 .longValue();
     }
 
+    /** Orders by amount. */
     @Override
     public int compareTo(Copper other) {
         return numerator

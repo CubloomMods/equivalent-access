@@ -28,28 +28,56 @@ import net.minecraft.world.item.ItemStack;
 
 /** One creature's page: its picture, what is known of it and how far its seal is. */
 final class CreaturePage {
+    /** The start of every text key of the page. */
     private static final String KEY = "screen.equivalent_access.bestiary.";
+
+    /** Where the page's content begins, in pixels from the window's left. */
     private static final int LEFT = 14;
+
+    /** Where the page's content ends. */
     private static final int RIGHT = 166;
+
+    /** The middle of the creature's name, between the way back and the arrows. */
     private static final int NAME_CENTRE = 100;
+
+    /** The widest a name is drawn before it is shrunk. */
     private static final int NAME_WIDTH = 88;
+
+    /** Where the column of facts starts, beside the portrait. */
     private static final int COLUMN = 80;
+
+    /** The most tally marks drawn, whatever the kills. */
     private static final int TALLY_SHOWN = 20;
+
+    /** The left edge of the buy buttons. */
     private static final int BUTTON_LEFT = 122;
+
+    /** The widest a price is drawn before it is shrunk. */
     private static final int PRICE_WIDTH = 68;
+
+    /** The size of the pin star. */
     private static final int STAR = 9;
+
+    /** The top of the pin star. */
     private static final int STAR_TOP = 30;
+
     // much wider than the star, and kept below the line under the page's title
+    /** Where a click counts as on the star: a circle much wider than it. */
     private static final RoundArea STAR_AREA =
             new RoundArea(LEFT + STAR / 2.0, STAR_TOP + STAR / 2.0, 12, 27);
 
+    /** The living creature drawn on the left. */
     private final Portrait portrait = new Portrait();
+
+    /** The drops and their tooltips. */
     private final DropGrid grid = new DropGrid();
 
+    /** The drop grid, so that the panel can scroll it. */
     DropGrid drops() {
         return grid;
     }
 
+    /** Draws the whole page of one creature, with whatever the mouse is over. */
     void render(CodexHost host, GuiGraphics g, JournalRow row, int mx, int my) {
         int ox = host.left();
         int oy = host.top();
@@ -133,6 +161,7 @@ final class CreaturePage {
         g.renderTooltip(host.font(), host.font().split(Component.translatable(key), 150), mx, my);
     }
 
+    /** Draws a fact's name on the left of the column and its value on the right. */
     private static void line(CodexHost host, GuiGraphics g, String key, String value, int y) {
         g.drawString(
                 host.font(),
@@ -179,6 +208,7 @@ final class CreaturePage {
         return Component.translatableWithFallback(name, name);
     }
 
+    /** Draws the seal and, once unlocked, the rank, price and buy buttons. */
     private static void seal(CodexHost host, GuiGraphics g, JournalRow row) {
         int x = host.left() + 52;
         int y = host.top() + 175;
@@ -255,6 +285,7 @@ final class CreaturePage {
         }
     }
 
+    /** The top of the button that buys this many. */
     private static int buttonTop(int count) {
         return count == 1 ? 171 : 188;
     }
@@ -283,6 +314,7 @@ final class CreaturePage {
         return OptionalInt.empty();
     }
 
+    /** How many sigils of this creature the player carries. */
     private static int held(String entityId) {
         var player = Minecraft.getInstance().player;
         ResourceLocation target = ResourceLocation.tryParse(entityId);

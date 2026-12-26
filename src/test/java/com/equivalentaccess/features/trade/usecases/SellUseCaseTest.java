@@ -19,54 +19,73 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+/** Tests of {@link SellUseCase}. */
 class SellUseCaseTest {
+    /** The seller's copper. */
     private long balance;
+
+    /** The items the seller learned. */
     private final Set<String> learned = new HashSet<>();
+
+    /** The seller's pins. */
     private Set<String> favourites = new HashSet<>();
+
+    /** The seller's locks. */
     private Set<String> locked = new HashSet<>();
+
     private final Account account =
             new Account(
                     new AccountData() {
+                        /** The test's copper. */
                         @Override
                         public long balance() {
                             return balance;
                         }
 
+                        /** Keeps the balance. */
                         @Override
                         public void setBalance(long copper) {
                             balance = copper;
                         }
 
+                        /** The test's learned items. */
                         @Override
                         public Set<String> learned() {
                             return learned;
                         }
 
+                        /** Adds learned items. */
                         @Override
                         public void addLearned(Set<String> itemIds) {
                             learned.addAll(itemIds);
                         }
 
+                        /** The test's pins. */
                         @Override
                         public Set<String> favourites() {
                             return favourites;
                         }
 
+                        /** Keeps the pins. */
                         @Override
                         public void setFavourites(Set<String> itemIds) {
                             favourites = itemIds;
                         }
 
+                        /** The test's locks. */
                         @Override
                         public Set<String> locked() {
                             return locked;
                         }
 
+                        /** Keeps the locks. */
                         @Override
                         public void setLocked(Set<String> itemIds) {
                             locked = itemIds;
                         }
                     });
+
+    /** Values for a few test items. */
     private final PriceList prices =
             new PriceList(
                     () ->
@@ -81,23 +100,29 @@ class SellUseCaseTest {
                                     Copper.of(1)),
                     () -> new EconomySettings(100, 75));
 
+    /** Sells at those values. */
     private final SellUseCase sell = new SellUseCase(prices);
 
+    /** A stack with nothing special about it. */
     private static TradeStack plain(String id, int count) {
         return new TradeStack(id, count, 0, 0, false, List.of());
     }
 
+    /** A box with these inside. */
     private static TradeStack box(int count, TradeStack... inside) {
         return new TradeStack("a:box", count, 0, 0, false, List.of(inside));
     }
 
+    /** Sells, with or without the confirmation. */
     private SellResult sold(TradeStack stack, boolean confirmed) {
         return sell.execute(new SellParams(stack, confirmed, account));
     }
 
+    /** Cases for {@code execute()}. */
     @Nested
     @DisplayName("Method execute() behaves correctly")
     class Execute {
+        /** An ordinary stack is paid and learned without a question. */
         @Test
         void executeSellsAPlainStackAtOnceAndTeachesIt() {
             SellResult result = sold(plain("a:gem", 3), false);
@@ -107,6 +132,7 @@ class SellUseCaseTest {
             assertEquals(Set.of("a:gem"), learned);
         }
 
+        /** Fractions of a stack are rounded up once. */
         @Test
         void executeRoundsTheWholeStackUpOnce() {
             sold(plain("a:dust", 5), false);
@@ -114,6 +140,7 @@ class SellUseCaseTest {
             assertEquals(4, balance);
         }
 
+        /** A locked item is neither taken nor learned. */
         @Test
         void executeOfALockedItemChangesNothing() {
             locked.add("a:gem");
@@ -125,6 +152,7 @@ class SellUseCaseTest {
             assertTrue(learned.isEmpty());
         }
 
+        /** A lock inside refuses the sale before any question. */
         @Test
         void executeRefusesALockedContentBeforeAskingToConfirm() {
             locked.add("a:gem");
@@ -134,6 +162,7 @@ class SellUseCaseTest {
             assertEquals(Failure.of(Enums.FailureReason.ITEM_LOCKED), result.failure());
         }
 
+        /** A lock put on the single item also protects it. */
         @Test
         void executeOfAnItemLockedByItselfChangesNothing() {
             TradeStack gem = new TradeStack("a:gem", 1, 0, 0, false, List.of(), false, true);
@@ -145,6 +174,7 @@ class SellUseCaseTest {
             assertTrue(learned.isEmpty());
         }
 
+        /** A container with things in it is refused even after a yes. */
         @Test
         void executeOfAnItemHoldingThingsChangesNothingEvenWhenConfirmed() {
             TradeStack bag =
@@ -158,6 +188,7 @@ class SellUseCaseTest {
             assertTrue(learned.isEmpty());
         }
 
+        /** What cannot be checked sells only after a yes. */
         @Test
         void executeOfAnUncheckableItemSellsOnlyWhenConfirmed() {
             TradeStack bag =
@@ -179,6 +210,7 @@ class SellUseCaseTest {
             assertTrue(sold(bag, true).failure().isEmpty());
         }
 
+        /** An item without a value is refused. */
         @Test
         void executeOfAnItemWithoutValueChangesNothing() {
             SellResult result = sold(plain("a:rock", 1), true);
@@ -188,6 +220,7 @@ class SellUseCaseTest {
             assertTrue(learned.isEmpty());
         }
 
+        /** A worn item waits for a yes. */
         @Test
         void executeWaitsForConfirmationOfAWornItem() {
             TradeStack worn = new TradeStack("a:pick", 1, 50, 100, false, List.of());
@@ -202,6 +235,7 @@ class SellUseCaseTest {
             assertEquals(113, balance);
         }
 
+        /** Enchanted items and containers wait for a yes. */
         @Test
         void executeWaitsForConfirmationOfAnAlteredItemAndAContainer() {
             TradeStack enchanted = new TradeStack("a:pick", 1, 100, 100, true, List.of());
@@ -214,6 +248,7 @@ class SellUseCaseTest {
                     sold(box(1, plain("a:gem", 1)), false).failure());
         }
 
+        /** The whole tree of contents is paid and learned. */
         @Test
         void executePaysAndTeachesEverythingInside() {
             SellResult result = sold(box(2, plain("a:gem", 4), box(1, plain("a:dust", 1))), true);
@@ -222,6 +257,7 @@ class SellUseCaseTest {
             assertEquals(Set.of("a:box", "a:gem", "a:dust"), learned);
         }
 
+        /** One unpriced thing inside stops the sale and is named. */
         @Test
         void executeWithAnUnpricedContentChangesNothingAndNamesIt() {
             SellResult result = sold(box(1, plain("a:gem", 1), plain("a:rock", 1)), true);
@@ -232,6 +268,7 @@ class SellUseCaseTest {
             assertTrue(learned.isEmpty());
         }
 
+        /** Seven levels of boxes still sell. */
         @Test
         void executeSellsContentsAtTheDeepestAllowedLevel() {
             TradeStack stack = plain("a:gem", 1);
@@ -240,6 +277,7 @@ class SellUseCaseTest {
             assertTrue(sold(stack, true).failure().isEmpty());
         }
 
+        /** Wear lowers the price of every item in the stack. */
         @Test
         void executePaysEachOfAWornStack() {
             sold(new TradeStack("a:pick", 2, 50, 100, false, List.of()), true);
@@ -247,6 +285,7 @@ class SellUseCaseTest {
             assertEquals(225, balance);
         }
 
+        /** A balance never wraps past the largest amount. */
         @Test
         void executeOfAHugeStackStaysAtTheLargestAmount() {
             balance = Long.MAX_VALUE - 1;
@@ -256,6 +295,7 @@ class SellUseCaseTest {
             assertEquals(Long.MAX_VALUE, balance);
         }
 
+        /** Eight levels of boxes are refused. */
         @Test
         void executeRefusesContentsNestedTooDeep() {
             TradeStack stack = plain("a:gem", 1);

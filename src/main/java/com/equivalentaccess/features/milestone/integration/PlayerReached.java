@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** The reached milestones in a player's saved data. */
 final class PlayerReached implements ReachedMilestones {
+    /** Whose milestones these are. */
     private final ServerPlayer player;
 
     /** The record of this player. */

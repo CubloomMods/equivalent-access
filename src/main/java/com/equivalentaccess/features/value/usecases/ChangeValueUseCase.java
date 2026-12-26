@@ -6,6 +6,7 @@ import java.util.Optional;
 
 /** Sets, resets or removes the value of an item. */
 public final class ChangeValueUseCase {
+    /** Writes the pack's changes. */
     private final OverrideEditor editor;
 
     /** Changes what {@code editor} keeps. */

@@ -69,6 +69,7 @@ public record RequirementModel(Requirement entity) {
         return entity;
     }
 
+    /** Reads one requirement of the kind its settings name. */
     private static Requirement parse(String entryId, JsonObject r, Map<String, String> facts) {
         if (r.has("stat")) {
             return new StatRequirement(r.get("stat").getAsString(), r.get("min").getAsLong());
@@ -112,6 +113,7 @@ public record RequirementModel(Requirement entity) {
         return String.join(" ", Arrays.copyOfRange(words, 0, end));
     }
 
+    /** The fact id, refused when the file does not declare it. */
     private static String declared(String entryId, Map<String, String> facts, String id) {
         if (!facts.containsKey(id)) {
             throw new IllegalArgumentException(
@@ -120,6 +122,7 @@ public record RequirementModel(Requirement entity) {
         return id;
     }
 
+    /** A text setting, or the fallback. */
     private static String text(JsonObject o, String key, String fallback) {
         return o.has(key) ? o.get(key).getAsString() : fallback;
     }

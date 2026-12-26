@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link JournalView}. */
 class JournalViewTest {
+    /** Met creatures at different stages of their seals. */
     private static final List<JournalRow> KNOWN =
             List.of(
                     new JournalRow("minecraft:zombie", new Progress(14, 0), 10, true),
@@ -18,6 +19,7 @@ class JournalViewTest {
                     new JournalRow("minecraft:ender_dragon", new Progress(1, 0), 10, false),
                     new JournalRow("minecraft:cow", new Progress(0, 2), 10, true));
 
+    /** The ids listed for a search and filter. */
     private static List<String> ids(String query, Enums.JournalFilter filter) {
         return JournalView.rows(
                         KNOWN, row -> row.id().substring(row.id().indexOf(':') + 1), query, filter)

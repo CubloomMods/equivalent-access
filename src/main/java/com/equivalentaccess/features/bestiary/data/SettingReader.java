@@ -10,14 +10,21 @@ import java.util.function.Predicate;
 
 /** Reads one object of settings, noting wrong values and unknown names. */
 final class SettingReader {
+    /** The object being read. */
     private final JsonObject root;
+
+    /** Every setting asked for, so that the rest can be called unknown. */
     private final List<String> known = new ArrayList<>();
+
+    /** What was wrong so far. */
     final List<String> problems = new ArrayList<>();
 
+    /** Reads this object. */
     SettingReader(JsonObject root) {
         this.root = root;
     }
 
+    /** One setting read by the function; empty when missing or wrong. */
     <T> Optional<T> value(String key, Function<JsonElement, T> read) {
         known.add(key);
         if (!root.has(key)) return Optional.empty();
@@ -29,6 +36,7 @@ final class SettingReader {
         }
     }
 
+    /** A true or false setting. */
     Optional<Boolean> flag(String key) {
         return value(
                 key,
@@ -40,6 +48,7 @@ final class SettingReader {
                 });
     }
 
+    /** A number that passes the test. */
     Optional<Double> number(String key, Predicate<Double> fits) {
         return value(
                 key,
@@ -50,6 +59,7 @@ final class SettingReader {
                 });
     }
 
+    /** Notes every name nothing asked for, except those starting with an underscore. */
     void reportUnknown() {
         for (String key : root.keySet()) {
             if (!known.contains(key) && !key.startsWith("_"))

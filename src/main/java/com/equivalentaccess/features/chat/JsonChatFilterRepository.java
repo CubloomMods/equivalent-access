@@ -7,6 +7,7 @@ import java.util.function.LongSupplier;
 
 /** The filter of {@code chat_filters.json}. */
 public final class JsonChatFilterRepository implements ChatFilterRepository {
+    /** The filter file, read again when it changes. */
     private final ReloadingConfig<ChatFilterModel, ChatFilter> config;
 
     /** Reads {@code source}, looking at it no more often than {@code clock} allows. */

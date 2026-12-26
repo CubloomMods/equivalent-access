@@ -5,7 +5,10 @@ import java.util.regex.Pattern;
 
 /** The chat lines a pack does not want to see. */
 public final class ChatFilter {
+    /** A line matching any of these is hidden. */
     private final List<Pattern> hide;
+
+    /** The patterns that are not valid expressions. */
     private final List<String> rejected;
 
     /**

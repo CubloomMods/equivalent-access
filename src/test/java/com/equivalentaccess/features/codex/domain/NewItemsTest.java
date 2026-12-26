@@ -8,12 +8,16 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+/** Tests of {@link NewItems}. */
 class NewItemsTest {
+    /** What is new since the first catalogue. */
     private final NewItems items = new NewItems();
 
+    /** Cases for {@code receive()}. */
     @Nested
     @DisplayName("Method receive() behaves correctly")
     class Receive {
+        /** Nothing is new the first time a catalogue arrives. */
         @Test
         void receiveOfTheFirstCatalogMarksNothing() {
             items.receive(List.of("a:a"));
@@ -21,6 +25,7 @@ class NewItemsTest {
             assertFalse(items.isNew("a:a"));
         }
 
+        /** An item that appears later is marked. */
         @Test
         void receiveOfALaterItemMarksIt() {
             items.receive(List.of());
@@ -31,9 +36,11 @@ class NewItemsTest {
         }
     }
 
+    /** Cases for {@code seen()}. */
     @Nested
     @DisplayName("Method seen() behaves correctly")
     class Seen {
+        /** Once looked at, an item is not marked again. */
         @Test
         void seenEndsTheMarkForGood() {
             items.receive(List.of());
@@ -45,9 +52,11 @@ class NewItemsTest {
         }
     }
 
+    /** Cases for {@code reset()}. */
     @Nested
     @DisplayName("Method reset() behaves correctly")
     class Reset {
+        /** After a reset, the next catalogue counts as the first. */
         @Test
         void resetStartsAgainWithNothingNew() {
             items.receive(List.of());

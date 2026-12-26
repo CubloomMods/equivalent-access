@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 /** Tests of {@link Progress}. */
 class ProgressTest {
 
+    /** A player with nothing set yet. */
     private static FakeFactSource facts() {
         return new FakeFactSource();
     }

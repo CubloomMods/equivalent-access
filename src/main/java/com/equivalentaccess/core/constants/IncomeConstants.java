@@ -46,5 +46,6 @@ public final class IncomeConstants {
     /** Pixels from the top of the window to the first row. */
     public static final int FIRST_ROW_Y = 54;
 
+    /** Holds constants only: never made. */
     private IncomeConstants() {}
 }

@@ -9,6 +9,7 @@ import java.util.function.LongSupplier;
 
 /** The shops of {@code config/equivalent_access/shops/}. */
 public final class JsonShopRepository implements ShopRepository {
+    /** The shop files, read again when they change. */
     private final ReloadingConfig<List<ShopModel>, List<Shop>> config;
 
     /** Reads {@code source}, looking at it no more often than {@code clock} allows. */

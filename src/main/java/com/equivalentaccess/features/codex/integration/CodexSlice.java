@@ -57,9 +57,11 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 /** The Codex: its menu, the messages of trading, and on a client its key and window. */
 public final class CodexSlice implements FeatureSlice {
+    /** Where the Codex menu type is registered. */
     private static final DeferredRegister<MenuType<?>> MENUS =
             DeferredRegister.create(Registries.MENU, ModConstants.MOD_ID);
 
+    /** Where the Codex's item data types are registered. */
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(
                     Registries.DATA_COMPONENT_TYPE, ModConstants.MOD_ID);
@@ -75,6 +77,7 @@ public final class CodexSlice implements FeatureSlice {
                             b.persistent(Unit.CODEC)
                                     .networkSynchronized(StreamCodec.unit(Unit.INSTANCE)));
 
+    /** The type of the Codex menu. */
     static final Supplier<MenuType<CodexMenu>> MENU =
             MENUS.register(
                     "codex",
@@ -87,12 +90,15 @@ public final class CodexSlice implements FeatureSlice {
                                             player -> true,
                                             data.readVarInt())));
 
+    /** Where the table block is registered. */
     private static final DeferredRegister.Blocks BLOCKS =
             DeferredRegister.createBlocks(ModConstants.MOD_ID);
 
+    /** Where the table and tablet items are registered. */
     private static final DeferredRegister.Items ITEMS =
             DeferredRegister.createItems(ModConstants.MOD_ID);
 
+    /** The Codex Table. */
     private final DeferredBlock<CodexTableBlock> table =
             BLOCKS.register(
                     "codex_table",
@@ -106,8 +112,10 @@ public final class CodexSlice implements FeatureSlice {
                                             .noOcclusion(),
                                     this::openAtTable));
 
+    /** The table as an item. */
     private final DeferredItem<BlockItem> tableItem = ITEMS.registerSimpleBlockItem(table);
 
+    /** The Codex Tablet. */
     private final DeferredItem<CodexTabletItem> tablet =
             ITEMS.register(
                     "codex_tablet",
@@ -115,6 +123,7 @@ public final class CodexSlice implements FeatureSlice {
                             new CodexTabletItem(
                                     new Item.Properties().stacksTo(1), this::openWithTablet));
 
+    /** Which ways of opening the pack allows. */
     private final AccessRepository access =
             new JsonAccessRepository(
                     new JsonFileSource<>(
@@ -122,11 +131,23 @@ public final class CodexSlice implements FeatureSlice {
                             CodexConstants.SAMPLE_ACCESS,
                             AccessModel::fromJson),
                     System::currentTimeMillis);
+
+    /** Sells, buys and marks for a player. */
     private final CodexTrading trading;
+
+    /** Sends item values to clients. */
     private final ValueSync values;
+
+    /** What this client is told about the Codex. */
     private final ClientCodex client = new ClientCodex();
+
+    /** Sounds and notices shared with other tabs. */
     private final ClientFeedback feedback;
+
+    /** What this client is told about its account. */
     private final ClientAccount account;
+
+    /** The colours of the window. */
     private final CodexThemes themes;
 
     /** A Codex that trades at {@code prices} with the players' {@code accounts}. */
@@ -169,6 +190,7 @@ public final class CodexSlice implements FeatureSlice {
         CodexWindow.register(modBus, tabs, themes, MENU, account, client, feedback);
     }
 
+    /** Registers what the client and server say to each other. */
     private void registerMessages(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar("1");
         registrar.playToServer(
@@ -292,6 +314,7 @@ public final class CodexSlice implements FeatureSlice {
                 .forEach(drop -> drop.set(LOCKED.get(), Unit.INSTANCE));
     }
 
+    /** Puts the table and tablet in the creative tabs. */
     private void showInCreative(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey().equals(CreativeModeTabs.FUNCTIONAL_BLOCKS)) event.accept(tableItem);
         if (event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)) event.accept(tablet);

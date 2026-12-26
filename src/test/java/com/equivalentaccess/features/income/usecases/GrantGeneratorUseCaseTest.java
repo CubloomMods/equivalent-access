@@ -13,7 +13,10 @@ import org.junit.jupiter.api.Test;
 /** Tests of {@link GrantGeneratorUseCase}. */
 class GrantGeneratorUseCaseTest {
 
+    /** What the player owns. */
     private final FakeEstate estate = new FakeEstate();
+
+    /** One generator to grant. */
     private final GeneratorRepository generators =
             () -> List.of(new Generator("g", "G", "i", 100, 60, 2));
 

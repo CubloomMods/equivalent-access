@@ -9,6 +9,7 @@ import java.util.List;
  * while shift is held.
  */
 public final class PriceHint {
+    /** Holds functions only: never made. */
     private PriceHint() {}
 
     /**

@@ -10,11 +10,16 @@ import net.minecraft.network.chat.Component;
 
 /** The band across a page that says how a purchase went, for a moment. */
 final class Answer {
+    /** The start of every text key of the page. */
     private static final String KEY = "screen.equivalent_access.bestiary.";
 
+    /** What is shown; empty when there is nothing to say. */
     private Optional<Component> words = Optional.empty();
+
+    /** Client ticks before the words go away. */
     private int left;
 
+    /** Shows how a purchase went, for a few seconds. */
     void show(PurchasePayload answer) {
         words =
                 Optional.of(
@@ -27,14 +32,17 @@ final class Answer {
         left = BestiaryConstants.ANSWER_TICKS;
     }
 
+    /** Counts down, and clears when the time is up. */
     void tick() {
         if (left > 0 && --left == 0) clear();
     }
 
+    /** Removes the words at once. */
     void clear() {
         words = Optional.empty();
     }
 
+    /** Draws the strip over the page, when there is something to say. */
     void render(CodexHost host, GuiGraphics g) {
         words.ifPresent(text -> {
             int y = host.top() + 150;

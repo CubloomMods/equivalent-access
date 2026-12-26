@@ -12,19 +12,23 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link DropLines}. */
 class DropLinesTest {
+    /** What each sellable item pays. */
     private static final Map<String, Long> PRICES =
             Map.of("m:often", 4L, "m:rare", 100L, "m:sword", 9L);
 
+    /** An item's sale value, if it has one. */
     private static Optional<Long> sells(String item) {
         return Optional.ofNullable(PRICES.get(item));
     }
 
+    /** A creature with a common, a rare and a certain drop. */
     private static final SigilOffer OFFER =
             new SigilOffer(
                     1,
                     Map.of("m:often", 0.5, "m:rare", 0.05),
                     Map.of("m:often", 1.5, "m:rare", 0.05));
 
+    /** A drop the player has not had, under this setting. */
     private static DropLine unseen(Enums.UnseenDrops mode) {
         return DropLines.of(OFFER, List.of("m:often"), mode, DropLinesTest::sells).get(1);
     }

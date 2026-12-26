@@ -8,8 +8,13 @@ import java.util.Set;
 
 /** Facts, lists and statistics a test sets by hand. */
 public final class FakeFacts implements FactSource {
+    /** Numbers by fact id. */
     public final Map<String, Double> numbers = new HashMap<>();
+
+    /** Text lists by fact id. */
     public final Map<String, Set<String>> lists = new HashMap<>();
+
+    /** Statistics by name. */
     public final Map<String, Long> stats = new HashMap<>();
 
     /** Test double: the number kept for the fact, if any. */

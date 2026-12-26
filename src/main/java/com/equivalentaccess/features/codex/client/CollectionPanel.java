@@ -27,14 +27,28 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** The collection: every learned item, searchable, bought with a click. */
 final class CollectionPanel implements CodexPanel {
+    /** The window the panel is in. */
     private final CodexScreen screen;
+
+    /** The catalogue and marks the server sent. */
     private final ClientCodex codex;
+
+    /** What is typed in the search box. */
     private String query = "";
+
+    /** The row of items at the top. */
     private int firstRow;
+
+    /** The catalogue revision the shown list was made from. */
     private int seen = -1;
+
+    /** The entries that match, in order. */
     private List<CatalogEntry> shown = List.of();
+
+    /** Whether the scrollbar's thumb is held. */
     private boolean dragging;
 
+    /** The collection tab of this window. */
     CollectionPanel(CodexScreen screen, ClientCodex codex) {
         this.screen = screen;
         this.codex = codex;
@@ -70,6 +84,7 @@ final class CollectionPanel implements CodexPanel {
         if (seen != codex.revision()) filter();
     }
 
+    /** Searches and sorts the catalogue again. */
     private void filter() {
         seen = codex.revision();
         shown =
@@ -85,6 +100,7 @@ final class CollectionPanel implements CodexPanel {
         scroll(0);
     }
 
+    /** An item's translated name, or its id when unknown. */
     private static String name(String itemId) {
         return Icons.of(itemId).map(s -> s.getHoverName().getString()).orElse(itemId);
     }
@@ -115,11 +131,13 @@ final class CollectionPanel implements CodexPanel {
         return true;
     }
 
+    /** Lets go of the scrollbar. */
     @Override
     public void mouseReleased() {
         dragging = false;
     }
 
+    /** Scrolls with the held thumb. */
     @Override
     public void mouseDragged(double mx, double my) {
         if (!dragging) return;
@@ -132,6 +150,7 @@ final class CollectionPanel implements CodexPanel {
         scroll(row - firstRow);
     }
 
+    /** Whether the point is on a scrollbar that can move. */
     private boolean onScrollbar(double mx, double my) {
         double x = mx - screen.left() - CodexConstants.SCROLL_X;
         double y = my - screen.top() - CodexConstants.GRID_Y;
@@ -142,18 +161,22 @@ final class CollectionPanel implements CodexPanel {
                 && y < trackHeight();
     }
 
+    /** The height the scrollbar runs over. */
     private static int trackHeight() {
         return CodexConstants.GRID_ROWS * CodexConstants.CELL;
     }
 
+    /** Rows the matching entries fill. */
     private int totalRows() {
         return (shown.size() + CodexConstants.GRID_COLUMNS - 1) / CodexConstants.GRID_COLUMNS;
     }
 
+    /** The last row the grid can start at. */
     private int lastRow() {
         return Math.max(0, totalRows() - CodexConstants.GRID_ROWS);
     }
 
+    /** The thumb's height for this many rows. */
     private int thumbHeight() {
         return Scrollbar.thumbHeight(
                 trackHeight(),
@@ -169,6 +192,7 @@ final class CollectionPanel implements CodexPanel {
         return true;
     }
 
+    /** Moves the grid by some rows, within its ends. */
     private void scroll(int rows) {
         firstRow =
                 CatalogView.clampRow(
@@ -178,6 +202,7 @@ final class CollectionPanel implements CodexPanel {
                         CodexConstants.GRID_ROWS);
     }
 
+    /** The entry under the point, if any. */
     private OptionalInt entryAt(double mx, double my) {
         return CatalogView.entryAt(
                 (int) Math.floor(mx - screen.left() - CodexConstants.GRID_X),
@@ -287,6 +312,7 @@ final class CollectionPanel implements CodexPanel {
         g.pose().popPose();
     }
 
+    /** Draws the cells, items and their marks. */
     private void grid(CodexHost host, GuiGraphics g, int mx, int my) {
         int x0 = host.left() + CodexConstants.GRID_X;
         int y0 = host.top() + CodexConstants.GRID_Y;
@@ -330,6 +356,7 @@ final class CollectionPanel implements CodexPanel {
         g.pose().popPose();
     }
 
+    /** Draws the scrollbar when there is something to scroll. */
     private void scrollbar(CodexHost host, GuiGraphics g) {
         if (lastRow() == 0) return;
         int x = host.left() + CodexConstants.SCROLL_X;
@@ -345,6 +372,7 @@ final class CollectionPanel implements CodexPanel {
                 thumb);
     }
 
+    /** Shows an entry's name and price. */
     private void price(CodexHost host, GuiGraphics g, CatalogEntry entry, int mx, int my) {
         List<Component> lines = new ArrayList<>();
         lines.add(Component.literal(name(entry.itemId())));

@@ -25,11 +25,17 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
  * to the clients itself, and the progress is the team's, as for any task.
  */
 final class QuestProgressBridge {
+    /** How many bars were set up, to log the first. */
     private final java.util.concurrent.atomic.AtomicInteger setUp =
             new java.util.concurrent.atomic.AtomicInteger();
 
+    /** The pack's milestones. */
     private final MilestoneRepository milestones;
+
+    /** Works out a player's progress. */
     private final QuestProgressUseCase progress;
+
+    /** The players' statistics. */
     private final PlayerStats stats;
 
     /** Shows the progress of {@code milestones} on FTB Quests tasks. */
@@ -74,6 +80,7 @@ final class QuestProgressBridge {
         }
     }
 
+    /** Sets the length and check of a task some milestone names. */
     private void onTask(ClassLoader loader, Object event) {
         try {
             if (ServerLifecycleHooks.getCurrentServer() == null)

@@ -6,6 +6,7 @@ import java.util.Map;
 
 /** The {@code facts} object of shop and milestone files: names for places in saved data. */
 public final class FactsModel {
+    /** Holds functions only: never made. */
     private FactsModel() {}
 
     /** The names a file declares, in file order; none when it has no {@code facts}. */

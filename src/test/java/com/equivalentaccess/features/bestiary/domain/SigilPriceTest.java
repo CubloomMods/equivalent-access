@@ -12,9 +12,11 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link SigilPrice}. */
 class SigilPriceTest {
+    /** The copper each sellable item pays. */
     private static final Map<String, Double> VALUES =
             Map.of("m:rod", 100.0, "minecraft:nether_star", 1000.0);
 
+    /** The sigil price of a creature dropping these counts. */
     private static long price(String id, boolean boss, String own, Map<String, Double> counts) {
         CreatureOverride override =
                 OverrideModel.fromJson(JsonParser.parseString(own).getAsJsonObject()).override();

@@ -9,9 +9,16 @@ import java.util.Set;
 
 /** Facts and statistics a test sets by hand, counting how often data is read. */
 final class FakeFactSource implements FactSource {
+    /** Numbers by fact id. */
     final Map<String, Double> numbers = new HashMap<>();
+
+    /** Text lists by fact id. */
     final Map<String, Set<String>> lists = new HashMap<>();
+
+    /** Statistics by name. */
     final Map<String, Long> stats = new HashMap<>();
+
+    /** How often saved data was asked for. */
     int dataReads;
 
     /** Test double: the number kept for the fact, if any. */
