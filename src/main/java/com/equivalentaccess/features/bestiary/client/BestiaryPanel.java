@@ -13,6 +13,7 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import net.minecraft.client.gui.GuiGraphics;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.lwjgl.glfw.GLFW;
 
 /** The Bestiary tab: a parchment journal, open at its contents or at one creature. */
 final class BestiaryPanel implements CodexPanel {
@@ -72,6 +73,10 @@ final class BestiaryPanel implements CodexPanel {
     /** A filter or a line on the contents page; the index and arrows on a creature's page. */
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
+        if (button == 1 && open.isPresent()) {
+            openAt(Optional.empty()); // a right click goes back to the contents
+            return true;
+        }
         if (button != 0 || host.isEmpty()) return false;
         CodexHost current = host.get();
         if (open.isPresent()) {
@@ -79,6 +84,7 @@ final class BestiaryPanel implements CodexPanel {
             double y = my - current.top();
             return purchase(x, y) || turn(current, x, y);
         }
+        if (contents.grabScrollbar(current, mx, my)) return true;
         Optional<String> clicked = contents.clickRow(current, mx, my);
         clicked.ifPresent(id -> openAt(Optional.of(id)));
         return clicked.isPresent() || contents.clickFilter(current, mx, my);
@@ -102,13 +108,39 @@ final class BestiaryPanel implements CodexPanel {
         int right = 166;
         int width = current.font().width("<  >");
         if (x < right - width - 2 || x >= right + 2) return false;
+        step(x < right - width / 2.0 ? -1 : 1);
+        return true;
+    }
+
+    /** Opens the creature before or after the open one, among those the contents list. */
+    private void step(int by) {
         List<JournalRow> rows = contents.rows();
+        if (rows.isEmpty()) return;
         int at = 0;
         while (at < rows.size() && !rows.get(at).id().equals(open.orElse(""))) at++;
-        if (rows.isEmpty()) return true;
-        int step = x < right - width / 2.0 ? -1 : 1;
-        openAt(Optional.of(rows.get(Math.floorMod(at + step, rows.size())).id()));
+        openAt(Optional.of(rows.get(Math.floorMod(at + by, rows.size())).id()));
+    }
+
+    /** The left and right arrows turn a creature's page. */
+    @Override
+    public boolean keyPressed(int key) {
+        if (open.isEmpty() || key != GLFW.GLFW_KEY_LEFT && key != GLFW.GLFW_KEY_RIGHT) {
+            return false;
+        }
+        step(key == GLFW.GLFW_KEY_LEFT ? -1 : 1);
         return true;
+    }
+
+    /** The scrollbar of the contents follows a drag. */
+    @Override
+    public void mouseDragged(double mx, double my) {
+        host.ifPresent(current -> contents.drag(current, my));
+    }
+
+    /** Letting go drops the scrollbar. */
+    @Override
+    public void mouseReleased() {
+        contents.release();
     }
 
     private void openAt(Optional<String> entityId) {

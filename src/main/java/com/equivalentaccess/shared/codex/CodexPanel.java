@@ -26,6 +26,14 @@ public interface CodexPanel {
     /** The mouse moving with a button held, after this panel took the click. */
     default void mouseDragged(double mouseX, double mouseY) {}
 
+    /**
+     * A key pressed while this tab is shown and no text box has the keyboard. Return true if
+     * handled.
+     */
+    default boolean keyPressed(int key) {
+        return false;
+    }
+
     /** A mouse button was let go. */
     default void mouseReleased() {}
 

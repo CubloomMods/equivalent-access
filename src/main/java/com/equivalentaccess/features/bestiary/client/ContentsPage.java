@@ -28,12 +28,14 @@ final class ContentsPage {
     private static final int ROW_HEIGHT = 13;
     private static final int HEAD = 11;
     private static final int NAME = 15;
+    private static final int TRACK = BestiaryConstants.ROWS * ROW_HEIGHT;
 
     private final JournalBook book;
     private final HeadIcons heads = new HeadIcons();
     private String query = "";
     private Enums.JournalFilter filter = Enums.JournalFilter.ALL;
     private int firstRow;
+    private boolean dragging;
     private Optional<SearchBox> search = Optional.empty();
 
     ContentsPage(JournalBook book) {
@@ -158,7 +160,7 @@ final class ContentsPage {
     }
 
     private void scrollbar(CodexHost host, GuiGraphics g, int lines) {
-        int track = BestiaryConstants.ROWS * ROW_HEIGHT;
+        int track = TRACK;
         int thumb = Scrollbar.thumbHeight(track, lines, BestiaryConstants.ROWS, 8);
         int top = Scrollbar.thumbTop(track, thumb, firstRow, lastRow(lines));
         int x = host.left() + RIGHT + 1;
@@ -209,6 +211,29 @@ final class ContentsPage {
             x += width + 3;
         }
         return false;
+    }
+
+    /** Takes hold of the scrollbar, when there is one and the point is on it. */
+    boolean grabScrollbar(CodexHost host, double mx, double my) {
+        double x = mx - host.left() - RIGHT - 1;
+        double y = my - host.top() - ROW_TOP;
+        dragging = lines() > BestiaryConstants.ROWS && x >= -1 && x < 5 && y >= 0 && y < TRACK;
+        drag(host, my);
+        return dragging;
+    }
+
+    void drag(CodexHost host, double my) {
+        if (!dragging) return;
+        int thumb = Scrollbar.thumbHeight(TRACK, lines(), BestiaryConstants.ROWS, 8);
+        firstRow = Scrollbar.rowAt(my - host.top() - ROW_TOP, TRACK, thumb, lastRow(lines()));
+    }
+
+    void release() {
+        dragging = false;
+    }
+
+    private int lines() {
+        return rows().size() + dashes();
     }
 
     void scroll(int rows) {
