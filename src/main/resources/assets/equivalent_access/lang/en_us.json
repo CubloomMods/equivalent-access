@@ -151,6 +151,8 @@
   "screen.equivalent_access.estate.full_in": "full in %s",
   "screen.equivalent_access.estate.notice_one": "%s is full",
   "screen.equivalent_access.estate.notice_many": "%s holdings are full",
+  "screen.equivalent_access.estate.share": "%s   %s",
+  "screen.equivalent_access.estate.others": "Others   %s",
   "screen.equivalent_access.estate.tier": "Tier %s",
   "screen.equivalent_access.estate.next_tier": "Tier %s at %s",
   "screen.equivalent_access.estate.tier_held": "Tier %s, %s held",

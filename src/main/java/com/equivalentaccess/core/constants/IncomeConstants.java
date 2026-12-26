@@ -96,5 +96,8 @@ public final class IncomeConstants {
     /** The sound of a holding filling up, in {@code sounds.json}. */
     public static final String FULL_SOUND = "estate.full";
 
+    /** The most holdings the hover over "Collect all" names. */
+    public static final int MOST_SHARES = 8;
+
     private IncomeConstants() {}
 }

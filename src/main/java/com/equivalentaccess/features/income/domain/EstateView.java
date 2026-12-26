@@ -2,6 +2,9 @@ package com.equivalentaccess.features.income.domain;
 
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.constants.IncomeConstants;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.OptionalLong;
 
 /** The sums the Estate page shows next to what the server told it. */
@@ -17,6 +20,27 @@ public final class EstateView {
         if (copper <= 0) return OptionalLong.of(0);
         if (perMinute <= 0) return OptionalLong.empty();
         return OptionalLong.of(divideUp(copper, perMinute));
+    }
+
+    /**
+     * The holdings with something waiting, largest first. Past {@code most} of them the rest come
+     * as one last share without a name.
+     */
+    public static List<Share> shares(List<Share> waiting, int most) {
+        List<Share> sorted =
+                waiting.stream()
+                        .filter(s -> s.copper() > 0)
+                        .sorted(Comparator.comparingLong(Share::copper).reversed())
+                        .toList();
+        if (sorted.size() <= most) return sorted;
+        List<Share> shown = new ArrayList<>(sorted.subList(0, most));
+        long rest =
+                sorted.stream()
+                        .skip(most)
+                        .mapToLong(Share::copper)
+                        .reduce(0, (a, b) -> Math.min(a + b, IncomeConstants.MOST_COPPER));
+        shown.add(new Share("", rest));
+        return shown;
     }
 
     /** What clicking a holding does: only an owned one has a page, and the first is bought. */

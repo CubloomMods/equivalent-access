@@ -43,6 +43,9 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - Packs set tiers for owning many of a holding: more yield, storage and cheaper growth.
 - Ink scenes that grow and move with a holding, replaceable by resource packs.
 - A count on the Estate tab says how many holdings are full.
+- A notice says when a holding fills.
+- The first of a holding is bought from the index, and purchases and collecting are animated.
+- Hovering "Collect all" shows what each holding adds.
 
 ### Removed
 

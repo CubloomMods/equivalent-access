@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.equivalentaccess.core.constants.Enums;
+import java.util.List;
 import java.util.OptionalLong;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -39,6 +40,35 @@ class EstateViewTest {
         @Test
         void minutesForTheLargestAmountStaysPositive() {
             assertEquals(OptionalLong.of(Long.MAX_VALUE), EstateView.minutesFor(Long.MAX_VALUE, 1));
+        }
+    }
+
+    /** Cases for {@code shares()}. */
+    @Nested
+    @DisplayName("Method shares() behaves correctly")
+    class SharesCalls {
+        /** Empty holdings are not listed, and the fullest come first. */
+        @Test
+        void sharesListsWhatWaitsLargestFirst() {
+            assertEquals(
+                    List.of(new Share("b", 9), new Share("a", 2)),
+                    EstateView.shares(
+                            List.of(new Share("a", 2), new Share("e", 0), new Share("b", 9)), 5));
+        }
+
+        /** A long list is cut, and nothing of the total is lost. */
+        @Test
+        void sharesAddsUpWhatDoesNotFit() {
+            assertEquals(
+                    List.of(new Share("c", 3), new Share("", 3)),
+                    EstateView.shares(
+                            List.of(new Share("a", 1), new Share("b", 2), new Share("c", 3)), 1));
+        }
+
+        /** Nothing waiting lists nothing. */
+        @Test
+        void sharesOfNothingIsEmpty() {
+            assertEquals(List.of(), EstateView.shares(List.of(new Share("a", 0)), 5));
         }
     }
 

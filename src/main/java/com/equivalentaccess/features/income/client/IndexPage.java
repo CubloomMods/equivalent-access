@@ -5,6 +5,7 @@ import static com.equivalentaccess.features.income.client.EstateDraw.RIGHT;
 
 import com.equivalentaccess.core.constants.IncomeConstants;
 import com.equivalentaccess.features.income.domain.EstateView;
+import com.equivalentaccess.features.income.domain.Share;
 import com.equivalentaccess.features.income.integration.EstateRow;
 import com.equivalentaccess.features.income.integration.EstateStatePayload;
 import java.util.List;
@@ -96,6 +97,7 @@ final class IndexPage {
 
     /** Tells what an unowned holding under the mouse would yield, and what buying it takes. */
     void hover(EstateDraw draw, List<EstateRow> rows, long balance, int mouseX, int mouseY) {
+        if (totals(draw, rows, mouseX, mouseY)) return;
         Optional<EstateRow> row =
                 draw.pointed(mouseX, mouseY)
                         .flatMap(at -> rowAt(at.x(), at.y(), rows))
@@ -112,5 +114,29 @@ final class IndexPage {
                                         "need", EstateDraw.coins(holding.cost() - balance))),
                 mouseX,
                 mouseY);
+    }
+
+    /** Lists what each holding adds while the mouse is over the button that collects them all. */
+    private static boolean totals(EstateDraw draw, List<EstateRow> rows, int mouseX, int mouseY) {
+        boolean over =
+                draw.pointed(mouseX, mouseY).filter(p -> onCollectAll(p.x(), p.y())).isPresent();
+        if (!over) return false;
+        List<Component> lines =
+                EstateView.shares(
+                                rows.stream().map(r -> new Share(r.name(), r.stored())).toList(),
+                                IncomeConstants.MOST_SHARES)
+                        .stream()
+                        .map(IndexPage::line)
+                        .toList();
+        if (!lines.isEmpty()) draw.tooltip(lines, mouseX, mouseY);
+        return true;
+    }
+
+    /** One line of that list. */
+    private static Component line(Share share) {
+        Component coins = EstateDraw.coins(share.copper());
+        return share.name().isEmpty()
+                ? EstateDraw.words("others", coins)
+                : EstateDraw.words("share", share.name(), coins);
     }
 }
