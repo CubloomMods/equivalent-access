@@ -99,5 +99,8 @@ public final class IncomeConstants {
     /** The most holdings the hover over "Collect all" names. */
     public static final int MOST_SHARES = 8;
 
+    /** The fewest ticks between two answers to a client asking how its estate stands. */
+    public static final int REQUEST_TICKS = 10;
+
     private IncomeConstants() {}
 }

@@ -12,6 +12,7 @@ import com.equivalentaccess.features.income.data.StoredIncomeCodec;
 import com.equivalentaccess.features.income.domain.Holding;
 import com.equivalentaccess.features.income.domain.HoldingStores;
 import com.equivalentaccess.features.income.domain.IncomeRate;
+import com.equivalentaccess.features.income.domain.RequestThrottle;
 import com.equivalentaccess.features.income.domain.StoredIncome;
 import com.equivalentaccess.features.income.usecases.BuyHoldingUseCase;
 import com.equivalentaccess.features.income.usecases.CollectIncomeUseCase;
@@ -131,6 +132,9 @@ public final class IncomeSlice implements FeatureSlice {
     /** What each holding holds. */
     private final HoldingStores stores = new HoldingStores(holdings);
 
+    /** Keeps a client's requests from being answered too often. */
+    private final RequestThrottle requests = new RequestThrottle(IncomeConstants.REQUEST_TICKS);
+
     /** Says when a holding fills. */
     private final FullNotices notices = new FullNotices(holdings, stores);
 
@@ -208,7 +212,10 @@ public final class IncomeSlice implements FeatureSlice {
         NeoForge.EVENT_BUS.addListener(PlayerContainerEvent.Open.class, this::onCodexOpened);
         NeoForge.EVENT_BUS.addListener(
                 PlayerEvent.PlayerLoggedOutEvent.class,
-                e -> notices.forget(e.getEntity().getUUID()));
+                e -> {
+                    notices.forget(e.getEntity().getUUID());
+                    requests.forget(e.getEntity().getUUID());
+                });
     }
 
     /** Adds what only a physical client has. */
@@ -256,8 +263,13 @@ public final class IncomeSlice implements FeatureSlice {
                         GameThread.run(
                                 ctx,
                                 () -> {
-                                    if (ctx.player() instanceof ServerPlayer sp)
+                                    // answering walks prices, so only an open Codex, not often
+                                    if (ctx.player() instanceof ServerPlayer sp
+                                            && CodexSession.isOpenFor(sp)
+                                            && requests.allows(
+                                                    sp.getUUID(), sp.server.getTickCount())) {
                                         service.sendState(sp);
+                                    }
                                 }));
         registrar.playToServer(
                 EstateBuyPayload.TYPE,

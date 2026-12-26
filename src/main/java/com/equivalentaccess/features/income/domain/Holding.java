@@ -111,16 +111,22 @@ public record Holding(
         return total;
     }
 
-    /** How many more {@code copper} pays for, up to {@code limit}. */
-    public int affordable(int owned, long copper, int limit) {
-        // no more than the most copper, so that costOf() never charges less than the prices
-        long left = Math.min(copper, IncomeConstants.MOST_COPPER);
+    /**
+     * How many more {@code copper} pays for, up to {@code limit}, and their price together. Each
+     * price is worked out once, as this runs for every holding a player is shown.
+     */
+    public Quote quote(int owned, long copper, int limit) {
+        // no more than the most copper, so that the total never wraps around
+        long most = Math.min(copper, IncomeConstants.MOST_COPPER);
+        long total = 0;
         int count = 0;
-        while (count < limit && costOfNext(owned + count) <= left) {
-            left -= costOfNext(owned + count);
+        while (count < limit) {
+            long next = costOfNext(owned + count);
+            if (next > most - total) break;
+            total += next;
             count++;
         }
-        return count;
+        return new Quote(count, total);
     }
 
     /**

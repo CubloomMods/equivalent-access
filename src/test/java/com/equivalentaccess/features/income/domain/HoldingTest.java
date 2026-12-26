@@ -33,7 +33,7 @@ class HoldingTest {
         }
     }
 
-    /** Cases for {@code costOf()} and {@code affordable()}. */
+    /** Cases for {@code costOf()} and {@code quote()}. */
     @Nested
     @DisplayName("Method costOf() behaves correctly")
     class CostOfCalls {
@@ -44,12 +44,13 @@ class HoldingTest {
             assertEquals(0, holding.costOf(0, 0));
         }
 
-        /** The count and the sum must agree. */
+        /** The count and the sum must agree with buying one by one. */
         @Test
-        void affordableCountsWhatCostOfCharges() {
-            assertEquals(3, holding.affordable(0, 475, 10));
-            assertEquals(2, holding.affordable(0, 474, 10));
-            assertEquals(1, holding.affordable(0, 475, 1));
+        void quoteCountsAndAddsUpWhatTheCopperBuys() {
+            assertEquals(new Quote(3, 475), holding.quote(0, 475, 10));
+            assertEquals(new Quote(2, 250), holding.quote(0, 474, 10));
+            assertEquals(new Quote(1, 100), holding.quote(0, 475, 1));
+            assertEquals(new Quote(0, 0), holding.quote(0, 99, 10));
         }
     }
 

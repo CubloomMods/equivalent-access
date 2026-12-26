@@ -33,8 +33,11 @@ public final class BuyHoldingUseCase {
                     case ONE -> 1;
                     case TEN -> IncomeConstants.TEN;
                     case ALL ->
-                            holding.affordable(
-                                    owned, params.balance(), IncomeConstants.MOST_PER_PURCHASE);
+                            holding.quote(
+                                            owned,
+                                            params.balance(),
+                                            IncomeConstants.MOST_PER_PURCHASE)
+                                    .count();
                 };
         if (count == 0 || !params.wallet().tryCharge(holding.costOf(owned, count))) {
             return Failure.of(Enums.FailureReason.CANNOT_AFFORD);

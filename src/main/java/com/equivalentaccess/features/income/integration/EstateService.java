@@ -10,6 +10,7 @@ import com.equivalentaccess.features.income.domain.HoldingRepository;
 import com.equivalentaccess.features.income.domain.HoldingStores;
 import com.equivalentaccess.features.income.domain.HoldingTier;
 import com.equivalentaccess.features.income.domain.IncomeRate;
+import com.equivalentaccess.features.income.domain.Quote;
 import com.equivalentaccess.features.income.usecases.BuyHoldingParams;
 import com.equivalentaccess.features.income.usecases.BuyHoldingUseCase;
 import com.equivalentaccess.features.income.usecases.CollectIncomeParams;
@@ -78,7 +79,7 @@ final class EstateService {
     private EstateRow row(Estate estate, Holding g, long balance, long now) {
         int owned = estate.owned(g.id());
         long income = g.incomeOf(owned);
-        int all = g.affordable(owned, balance, IncomeConstants.MOST_PER_PURCHASE);
+        Quote all = g.quote(owned, balance, IncomeConstants.MOST_PER_PURCHASE);
         Optional<HoldingTier> tier = g.nextTier(owned);
         return new EstateRow(
                 g.id(),
@@ -87,8 +88,8 @@ final class EstateService {
                 owned,
                 g.costOfNext(owned),
                 g.costOf(owned, IncomeConstants.TEN),
-                all,
-                g.costOf(owned, all),
+                all.count(),
+                all.copper(),
                 income,
                 g.incomeOf(owned + 1) - income,
                 stores.at(estate, g, now).copper(),
