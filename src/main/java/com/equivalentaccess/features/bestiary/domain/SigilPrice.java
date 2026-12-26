@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.stream.Stream;
 
 /**
  * What one sigil costs: what its creature's drops sell for without Looting, less the margin, so
@@ -51,14 +52,27 @@ public final class SigilPrice {
     }
 
     /**
+     * What one kill gives before the settings take any away: the loot, with one more of each drop
+     * added by code and of the trophy, which every kill gives.
+     */
+    public static DropSurvey dropped(CreatureSettings settings, DropSurvey survey) {
+        Map<String, Double> counts = new HashMap<>(survey.counts());
+        Map<String, Double> shares = new HashMap<>(survey.shares());
+        Stream.concat(settings.codeDrops().stream(), settings.trophy().stream())
+                .forEach(item -> {
+                    counts.merge(item, 1.0, Double::sum);
+                    shares.put(item, 1.0);
+                });
+        return new DropSurvey(counts, shares);
+    }
+
+    /**
      * How many of each item one summoned kill gives on average: the loot, the drops added by code
      * and the trophy, each less what the settings take away.
      */
     public static Map<String, Double> expected(CreatureSettings settings, DropSurvey survey) {
         if (settings.loot() == Enums.LootMode.NONE) return Map.of();
-        Map<String, Double> counts = new HashMap<>(survey.counts());
-        settings.codeDrops().forEach(item -> counts.merge(item, 1.0, Double::sum));
-        settings.trophy().ifPresent(item -> counts.merge(item, 1.0, Double::sum));
+        Map<String, Double> counts = new HashMap<>(dropped(settings, survey).counts());
         counts.replaceAll((item, count) -> count * settings.keep().getOrDefault(item, 1.0));
         return counts;
     }

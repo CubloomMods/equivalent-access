@@ -26,6 +26,49 @@ class SigilPriceTest {
                 BestiaryRules.DEFAULT);
     }
 
+    /** Cases for {@code dropped()}. */
+    @Nested
+    @DisplayName("Method dropped() behaves correctly")
+    class Dropped {
+        /** What one kill gives of this loot, for a creature with these settings. */
+        private static DropSurvey dropped(String own, Map<String, Double> loot) {
+            CreatureOverride override =
+                    OverrideModel.fromJson(JsonParser.parseString(own).getAsJsonObject())
+                            .override();
+            return SigilPrice.dropped(
+                    BestiaryRules.DEFAULT.resolve("m:x", false, override),
+                    new DropSurvey(loot, Map.of("m:rod", 0.25)));
+        }
+
+        /** An item the loot gives and code adds too counts both, on every kill. */
+        @Test
+        void droppedAddsOneToWhatTheLootAlreadyGives() {
+            String own = "{\"codeDrops\": [\"m:rod\"]}";
+
+            DropSurvey result = dropped(own, Map.of("m:rod", 0.5));
+
+            assertEquals(Map.of("m:rod", 1.5), result.counts());
+            assertEquals(Map.of("m:rod", 1.0), result.shares());
+        }
+
+        /** A trophy the loot does not give counts one, beside the loot as it was. */
+        @Test
+        void droppedAddsATrophyToTheLoot() {
+            DropSurvey result = dropped("{\"trophy\": \"m:horn\"}", Map.of("m:rod", 0.5));
+
+            assertEquals(Map.of("m:rod", 0.5, "m:horn", 1.0), result.counts());
+            assertEquals(Map.of("m:rod", 0.25, "m:horn", 1.0), result.shares());
+        }
+
+        /** Keep chances and loot settings take nothing from what the page shows. */
+        @Test
+        void droppedLeavesTheSettingsToThePrice() {
+            String own = "{\"loot\": \"none\", \"keep\": {\"m:rod\": 0}}";
+
+            assertEquals(Map.of("m:rod", 0.5), dropped(own, Map.of("m:rod", 0.5)).counts());
+        }
+    }
+
     /** Cases for {@code of()}. */
     @Nested
     @DisplayName("Method of() behaves correctly")

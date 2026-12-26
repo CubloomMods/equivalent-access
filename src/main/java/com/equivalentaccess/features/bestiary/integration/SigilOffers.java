@@ -8,7 +8,6 @@ import com.equivalentaccess.features.bestiary.domain.SigilOffer;
 import com.equivalentaccess.features.bestiary.domain.SigilPrice;
 import com.equivalentaccess.features.value.domain.PriceList;
 import com.equivalentaccess.shared.money.Copper;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -76,12 +75,7 @@ final class SigilOffers {
         if (survey.isEmpty()) {
             return new SigilOffer(settings.price().orElse(0L), Map.of(), Map.of());
         }
-        Map<String, Double> shares = new HashMap<>(survey.get().shares());
-        Map<String, Double> counts = new HashMap<>(survey.get().counts());
-        settings.codeDrops().forEach(item -> shares.put(item, 1.0));
-        settings.codeDrops().forEach(item -> counts.put(item, 1.0));
-        settings.trophy().ifPresent(item -> shares.put(item, 1.0));
-        settings.trophy().ifPresent(item -> counts.put(item, 1.0));
+        DropSurvey dropped = SigilPrice.dropped(settings, survey.get());
         long price =
                 settings.sigil()
                         ? SigilPrice.of(
@@ -91,7 +85,7 @@ final class SigilOffers {
                                 this::saleValue,
                                 repository.rules())
                         : 0;
-        return new SigilOffer(price, shares, counts);
+        return new SigilOffer(price, dropped.shares(), dropped.counts());
     }
 
     /** What selling one of an item pays in whole copper; empty for an item without value. */
