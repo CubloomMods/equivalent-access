@@ -1,65 +1,43 @@
 package com.equivalentaccess.features.bestiary.client;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import com.equivalentaccess.features.bestiary.domain.PortraitFit;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
-import net.minecraft.world.entity.LivingEntity;
+import java.util.function.Consumer;
+import net.minecraft.client.renderer.MultiBufferSource;
 
 /**
  * How far a model really reaches, found by drawing it once into a buffer that only notes where each
  * point lands. A creature's collision box says little about wings, tails or a mod's large models.
  */
 final class ModelExtents implements VertexConsumer {
+    private static final float SLIVER = 0.4f;
+
     private float minX = Float.MAX_VALUE;
     private float maxX = -Float.MAX_VALUE;
     private float minY = Float.MAX_VALUE;
     private float maxY = -Float.MAX_VALUE;
 
-    /** The extents of the creature as it stands; its collision box when nothing was drawn. */
-    static ModelExtents of(LivingEntity entity) {
+    /** The extents of whatever {@code drawing} draws; empty extents when it draws nothing. */
+    static ModelExtents measure(Consumer<MultiBufferSource> drawing) {
         ModelExtents found = new ModelExtents();
-        EntityRenderDispatcher dispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
-        dispatcher.setRenderShadow(false);
-        try {
-            dispatcher.render(
-                    entity,
-                    0,
-                    0,
-                    0,
-                    0,
-                    1,
-                    new PoseStack(),
-                    type -> found,
-                    LightTexture.FULL_BRIGHT);
-        } finally {
-            dispatcher.setRenderShadow(true);
-        }
-        if (found.minX > found.maxX) {
-            float half = entity.getBbWidth() / 2;
-            found.minX = -half;
-            found.maxX = half;
-            found.minY = 0;
-            found.maxY = entity.getBbHeight();
-        }
+        drawing.accept(type -> found);
         return found;
     }
 
-    float minX() {
-        return minX;
+    boolean isEmpty() {
+        return minX > maxX;
     }
 
-    float maxX() {
-        return maxX;
+    /** How to fill a frame with what was measured. */
+    PortraitFit fit(int width, int height, double factor) {
+        return PortraitFit.of(minX, maxX, minY, maxY, width, height, factor);
     }
 
-    float minY() {
-        return minY;
-    }
-
-    float maxY() {
-        return maxY;
+    /** Whether it is far longer one way than the other, as a pair of eye stalks is. */
+    boolean isSliver() {
+        float across = maxX - minX;
+        float up = maxY - minY;
+        return Math.min(across, up) < Math.max(across, up) * SLIVER;
     }
 
     @Override

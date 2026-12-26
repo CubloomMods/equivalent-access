@@ -55,14 +55,14 @@ final class CreaturePage {
                 theme.wax(),
                 false);
         // centred between the way back and the arrows, which are of unequal widths
-        String name = host.font().plainSubstrByWidth(CreatureNames.of(row.id()), NAME_WIDTH);
-        g.drawString(
-                host.font(),
-                name,
-                ox + NAME_CENTRE - host.font().width(name) / 2,
-                oy + 15,
-                theme.ink(),
-                false);
+        String name = CreatureNames.of(row.id());
+        // a long name is drawn smaller rather than cut short
+        float shrink = Math.min(1f, NAME_WIDTH / (float) host.font().width(name));
+        g.pose().pushPose();
+        g.pose().translate(ox + NAME_CENTRE, oy + 19, 0);
+        g.pose().scale(shrink, shrink, 1);
+        g.drawString(host.font(), name, -host.font().width(name) / 2, -4, theme.ink(), false);
+        g.pose().popPose();
         JournalText.right(host, g, "<  >", 15, theme.ink());
         g.fill(ox + LEFT, oy + 26, ox + RIGHT, oy + 27, theme.inkMuted());
         portrait.draw(

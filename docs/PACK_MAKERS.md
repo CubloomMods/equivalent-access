@@ -116,6 +116,8 @@ The mod writes every creature's current settings to `bestiary/reference.json` wh
 
 Ship the same `bestiary.json` to players: their game reads `enabled` to decide whether the tab exists.
 
+A resource pack replaces a head on the contents page with `assets/equivalent_access/textures/gui/sprites/heads/<mod>/<creature>.png`.
+
 A resource pack describes a creature with a language key, shown over its picture: `bestiary.equivalent_access.minecraft.blaze`. It replaces the sprites `codex/paper`, `codex/seal` and `codex/seal_empty`, and the colours `ink`, `inkMuted`, `wax` and `paperRow` in `codex_theme.json`.
 
 ```json

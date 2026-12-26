@@ -27,6 +27,11 @@ public final class BoundedCache<K, V> {
                 };
     }
 
+    /** Remembers a value in place of whatever was there. */
+    public void put(K key, V value) {
+        values.put(key, value);
+    }
+
     /** The remembered value, computed with {@code compute} when there is none. */
     public V get(K key, Function<K, V> compute) {
         return values.computeIfAbsent(key, compute);

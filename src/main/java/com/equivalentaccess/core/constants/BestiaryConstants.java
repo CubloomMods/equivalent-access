@@ -99,5 +99,8 @@ public final class BestiaryConstants {
     /** The least ticks between two answered requests of one player. */
     public static final int REQUEST_TICKS = 10;
 
+    /** How many creatures' heads are kept ready. */
+    public static final int HEADS_KEPT = 128;
+
     private BestiaryConstants() {}
 }

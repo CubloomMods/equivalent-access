@@ -16,7 +16,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - Favourite items, search by mod and price tooltips on every item.
 - Locks against selling: one single item when it does not stack, otherwise every one of its kind.
 - Commands to set, reset or remove an item's value.
-- A Bestiary page listing the creatures you have met, with search and filters.
+- A Bestiary page listing the creatures you have met, with heads, search and filters.
 - A page per creature with its picture, health, attack, kills and drops seen.
 - Resource packs can describe creatures and restyle the Bestiary.
 - Sigils of unlocked creatures can be bought, priced from what the creature drops.

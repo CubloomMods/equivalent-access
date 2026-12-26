@@ -26,8 +26,11 @@ final class ContentsPage {
     private static final int FILTER_TOP = 46;
     private static final int ROW_TOP = 62;
     private static final int ROW_HEIGHT = 13;
+    private static final int HEAD = 11;
+    private static final int NAME = 15;
 
     private final JournalBook book;
+    private final HeadIcons heads = new HeadIcons();
     private String query = "";
     private Enums.JournalFilter filter = Enums.JournalFilter.ALL;
     private int firstRow;
@@ -107,8 +110,9 @@ final class ContentsPage {
             if (index < rows.size()) {
                 drawRow(host, g, rows.get(index), y, index == rowAt(host, mx, my));
             } else {
+                g.drawString(host.font(), "?", ox + LEFT + 4, y + 2, theme.inkMuted(), false);
                 g.drawString(
-                        host.font(), "- - - - -", ox + LEFT + 4, y + 2, theme.inkMuted(), false);
+                        host.font(), "- - - - -", ox + LEFT + NAME, y + 2, theme.inkMuted(), false);
             }
         }
         if (lines > BestiaryConstants.ROWS) scrollbar(host, g, lines);
@@ -137,9 +141,10 @@ final class ContentsPage {
                         : row.progress().defeated() + "/" + row.needed();
         int valueX = ox + RIGHT - 14 - host.font().width(value);
         String name =
-                host.font().plainSubstrByWidth(CreatureNames.of(row.id()), valueX - ox - LEFT - 12);
-        g.drawString(host.font(), name, ox + LEFT + 4, y + 2, theme.ink(), false);
-        for (int dot = ox + LEFT + 8 + host.font().width(name); dot < valueX - 4; dot += 4) {
+                host.font().plainSubstrByWidth(CreatureNames.of(row.id()), valueX - ox - LEFT - 23);
+        heads.draw(g, row.id(), ox + LEFT + 1, y + 1, HEAD);
+        g.drawString(host.font(), name, ox + LEFT + NAME, y + 2, theme.ink(), false);
+        for (int dot = ox + LEFT + NAME + 4 + host.font().width(name); dot < valueX - 4; dot += 4) {
             g.fill(dot, y + 8, dot + 1, y + 9, theme.inkMuted());
         }
         g.drawString(
