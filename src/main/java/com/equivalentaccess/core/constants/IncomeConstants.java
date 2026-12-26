@@ -20,16 +20,15 @@ public final class IncomeConstants {
     /** The icon of a holding that names none. */
     public static final String DEFAULT_ICON = "minecraft:gold_ingot";
 
-    /** How much more each further holding costs when the file does not say. */
     /** No price or income goes past this, so that sums of them cannot wrap around. */
     public static final long MOST_COPPER = Long.MAX_VALUE / 4;
 
+    /** How much more each further holding costs when the file does not say. */
     public static final double DEFAULT_COST_GROWTH = 1.15;
 
     /** Passive income is paid once a second. */
     public static final int TICKS_PER_PAYOUT = 20;
 
-    /** Game ticks in a minute. */
     /** How long a holding fills before it stops, unless the pack says otherwise. */
     public static final int DEFAULT_CAP_MINUTES = 120;
 
@@ -48,6 +47,7 @@ public final class IncomeConstants {
     /** The most holdings that hover may name, so that it fits a screen. */
     public static final int LARGEST_LISTED = 20;
 
+    /** Game ticks in a minute. */
     public static final long TICKS_PER_MINUTE = 20L * 60L;
 
     /** The tab id of the Estate. */
@@ -101,6 +101,15 @@ public final class IncomeConstants {
 
     /** The sound of signing a Holding Deed, in {@code sounds.json}. */
     public static final String DEED_SOUND = "estate.deed";
+
+    /** The left edge of what the Estate writes on its paper, from the window's own. */
+    public static final int PAGE_LEFT = 14;
+
+    /** The right edge of it. */
+    public static final int PAGE_RIGHT = 166;
+
+    /** The middle of the window. */
+    public static final int PAGE_MIDDLE = 90;
 
     private IncomeConstants() {}
 }

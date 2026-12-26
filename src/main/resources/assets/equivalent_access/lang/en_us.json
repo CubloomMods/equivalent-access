@@ -139,7 +139,6 @@
   "screen.equivalent_access.estate.title": "Estate",
   "screen.equivalent_access.estate.index": "< Index",
   "screen.equivalent_access.estate.rate": "+%s a minute",
-  "screen.equivalent_access.estate.plus": "+%s",
   "screen.equivalent_access.estate.held": "Held %s",
   "screen.equivalent_access.estate.waiting_for_you": "Waiting",
   "screen.equivalent_access.estate.waiting": "Waiting",

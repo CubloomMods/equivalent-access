@@ -1,8 +1,8 @@
 package com.equivalentaccess.features.income.client;
 
-import static com.equivalentaccess.features.income.client.EstateDraw.LEFT;
-import static com.equivalentaccess.features.income.client.EstateDraw.MIDDLE;
-import static com.equivalentaccess.features.income.client.EstateDraw.RIGHT;
+import static com.equivalentaccess.core.constants.IncomeConstants.PAGE_LEFT;
+import static com.equivalentaccess.core.constants.IncomeConstants.PAGE_MIDDLE;
+import static com.equivalentaccess.core.constants.IncomeConstants.PAGE_RIGHT;
 
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.constants.IncomeConstants;
@@ -17,22 +17,22 @@ import net.minecraft.network.chat.Component;
 final class HoldingPage {
     /** Draws the whole page. */
     static void render(EstateDraw draw, EstateRow row, long balance, float reveal, int bulk) {
-        draw.text(EstateDraw.words("index"), LEFT, 11, draw.wax());
-        draw.centred(Component.literal(row.name()), MIDDLE + 8, 11, draw.ink());
-        draw.right(Component.literal("<  >"), RIGHT, 11, draw.ink());
+        draw.text(EstateDraw.words("index"), PAGE_LEFT, 11, draw.wax());
+        draw.centred(Component.literal(row.name()), PAGE_MIDDLE + 8, 11, draw.ink());
+        draw.right(Component.literal("<  >"), PAGE_RIGHT, 11, draw.ink());
         draw.rule(22);
-        draw.scene(row, LEFT, 27, reveal);
+        draw.scene(row, PAGE_LEFT, 27, reveal);
         draw.text(
                 row.tier() > 0
                         ? EstateDraw.words("tier_held", EstateView.roman(row.tier()), row.owned())
                         : EstateDraw.words("held", row.owned()),
-                LEFT,
+                PAGE_LEFT,
                 27,
                 draw.muted());
         if (row.capMinutes() > 0) {
             draw.right(
                     EstateDraw.words("holds", EstateDraw.waitText(row.capMinutes())),
-                    RIGHT,
+                    PAGE_RIGHT,
                     27,
                     draw.muted());
         }
@@ -45,44 +45,51 @@ final class HoldingPage {
 
     /** What the owned ones yield, what the next one is worth and the next tier. */
     private static void figures(EstateDraw draw, EstateRow row) {
-        draw.text(EstateDraw.words("yields_now"), LEFT, 85, draw.muted());
-        draw.right(EstateDraw.words("rate", EstateDraw.coins(row.income())), RIGHT, 85, draw.ink());
+        draw.text(EstateDraw.words("yields_now"), PAGE_LEFT, 85, draw.muted());
+        draw.right(
+                EstateDraw.words("rate", EstateDraw.coins(row.income())),
+                PAGE_RIGHT,
+                85,
+                draw.ink());
         line(draw, 95, "payback", EstateView.minutesFor(row.cost(), row.gain()));
         if (row.nextAt() == 0) return;
         draw.text(
                 EstateDraw.words("next_tier", EstateView.roman(row.tier() + 1), row.nextAt()),
-                LEFT,
+                PAGE_LEFT,
                 105,
                 draw.wax());
         draw.right(
-                EstateDraw.words("progress", row.owned(), row.nextAt()), RIGHT, 105, draw.muted());
+                EstateDraw.words("progress", row.owned(), row.nextAt()),
+                PAGE_RIGHT,
+                105,
+                draw.muted());
         draw.bar(113, row.owned(), row.nextAt());
     }
 
     /** A named wait, left out when it never ends. */
     private static void line(EstateDraw draw, int y, String key, OptionalLong minutes) {
         if (minutes.isEmpty()) return;
-        draw.text(EstateDraw.words(key), LEFT, y, draw.muted());
-        draw.right(EstateDraw.waitText(minutes.getAsLong()), RIGHT, y, draw.ink());
+        draw.text(EstateDraw.words(key), PAGE_LEFT, y, draw.muted());
+        draw.right(EstateDraw.waitText(minutes.getAsLong()), PAGE_RIGHT, y, draw.ink());
     }
 
     /** What waits here, how full that is and the button that collects it. */
     private static void store(EstateDraw draw, EstateRow row) {
         draw.rule(116);
         boolean full = EstateView.full(row.stored(), row.capacity());
-        draw.text(EstateDraw.words("waiting"), LEFT, 120, full ? draw.wax() : draw.muted());
-        draw.right(EstateDraw.coins(row.stored()), RIGHT, 120, full ? draw.wax() : draw.ink());
+        draw.text(EstateDraw.words("waiting"), PAGE_LEFT, 120, full ? draw.wax() : draw.muted());
+        draw.right(EstateDraw.coins(row.stored()), PAGE_RIGHT, 120, full ? draw.wax() : draw.ink());
         draw.bar(131, row.stored(), row.capacity());
-        draw.button(EstateDraw.words("collect"), LEFT, 136, 68, row.stored() > 0);
+        draw.button(EstateDraw.words("collect"), PAGE_LEFT, 136, 68, row.stored() > 0);
         if (full) {
-            draw.right(EstateDraw.words("full_now"), RIGHT, 141, draw.wax());
+            draw.right(EstateDraw.words("full_now"), PAGE_RIGHT, 141, draw.wax());
             return;
         }
         OptionalLong left = EstateView.minutesFor(row.capacity() - row.stored(), row.income());
         if (row.capacity() > 0 && left.isPresent()) {
             draw.right(
                     EstateDraw.words("full_in", EstateDraw.waitText(left.getAsLong())),
-                    RIGHT,
+                    PAGE_RIGHT,
                     141,
                     draw.muted());
         }
@@ -134,9 +141,9 @@ final class HoldingPage {
                     };
             int y = sealY(amount);
             int colour = ready ? draw.ink() : draw.faint();
-            draw.seal(LEFT, y, ready);
-            draw.text(label, LEFT + 14, y + 1, colour);
-            draw.right(EstateDraw.coins(price), RIGHT, y + 1, colour);
+            draw.seal(PAGE_LEFT, y, ready);
+            draw.text(label, PAGE_LEFT + 14, y + 1, colour);
+            draw.right(EstateDraw.coins(price), PAGE_RIGHT, y + 1, colour);
         }
     }
 

@@ -56,6 +56,7 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 | `capMinutes` | Optional. Overrides the file's `capMinutes` for this holding; `0` pays straight to the balance. |
 | `scene` | Optional. The picture of its page; without one it shows a workshop with the icon on its sign. |
 
+- A `name` of about 16 letters fits the page header; the index cuts a longer one.
 - A holding stores coins until its owner collects them, one holding at a time or all together.
 - The Estate tab shows how many holdings are full, and a notice says when one fills.
 - The first of a holding is bought by clicking it on the index, and only owned holdings have a page.

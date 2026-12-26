@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.income.client;
 
-import static com.equivalentaccess.features.income.client.EstateDraw.LEFT;
-import static com.equivalentaccess.features.income.client.EstateDraw.RIGHT;
+import static com.equivalentaccess.core.constants.IncomeConstants.PAGE_LEFT;
+import static com.equivalentaccess.core.constants.IncomeConstants.PAGE_RIGHT;
 
 import com.equivalentaccess.core.constants.IncomeConstants;
 import com.equivalentaccess.features.income.domain.EstateView;
@@ -24,12 +24,12 @@ final class IndexPage {
 
     /** Draws the income, the holdings and the button that collects everything. */
     void render(EstateDraw draw, EstateStatePayload state, long balance) {
-        draw.text(EstateDraw.words("title"), LEFT, 11, draw.ink());
-        draw.right(EstateDraw.coins(balance), RIGHT, 11, draw.ink());
+        draw.text(EstateDraw.words("title"), PAGE_LEFT, 11, draw.ink());
+        draw.right(EstateDraw.coins(balance), PAGE_RIGHT, 11, draw.ink());
         draw.rule(22);
         draw.text(
                 EstateDraw.words("rate", EstateDraw.coins(state.ratePerMinute())),
-                LEFT,
+                PAGE_LEFT,
                 27,
                 draw.muted());
         List<EstateRow> rows = state.rows();
@@ -43,24 +43,24 @@ final class IndexPage {
         scrollbar(draw, rows.size());
         draw.rule(162);
         if (!collects(state)) return;
-        draw.text(EstateDraw.words("waiting_for_you"), LEFT, 169, draw.muted());
-        draw.right(EstateDraw.coins(state.waiting()), RIGHT, 169, draw.ink());
+        draw.text(EstateDraw.words("waiting_for_you"), PAGE_LEFT, 169, draw.muted());
+        draw.right(EstateDraw.coins(state.waiting()), PAGE_RIGHT, 169, draw.ink());
         draw.button(EstateDraw.words("collect_all"), 30, 182, 120, state.waiting() > 0);
     }
 
     /** One holding's line. */
     private static void row(EstateDraw draw, EstateRow row, int y) {
         boolean owned = row.owned() > 0;
-        draw.icon(row.icon(), LEFT, y, 1, owned);
+        draw.icon(row.icon(), PAGE_LEFT, y, 1, owned);
         Component count =
                 owned ? Component.literal("x" + row.owned()) : EstateDraw.coins(row.cost());
         boolean full = EstateView.full(row.stored(), row.capacity());
-        draw.right(count, RIGHT, y + 4, owned ? draw.ink() : draw.faint());
-        if (full) draw.right(EstateDraw.words("full"), RIGHT - 34, y + 4, draw.wax());
-        int room = RIGHT - (LEFT + 20) - draw.width(count) - (full ? 34 : 4);
+        draw.right(count, PAGE_RIGHT, y + 4, owned ? draw.ink() : draw.faint());
+        if (full) draw.right(EstateDraw.words("full"), PAGE_RIGHT - 34, y + 4, draw.wax());
+        int room = PAGE_RIGHT - (PAGE_LEFT + 20) - draw.width(count) - (full ? 34 : 4);
         draw.text(
                 Component.literal(draw.cut(row.name(), room)),
-                LEFT + 20,
+                PAGE_LEFT + 20,
                 y + 4,
                 owned ? draw.ink() : draw.faint());
     }
@@ -72,7 +72,7 @@ final class IndexPage {
         int height = IncomeConstants.ROWS_PER_PAGE * IncomeConstants.ROW_HEIGHT;
         int thumb = Math.max(8, height * IncomeConstants.ROWS_PER_PAGE / rows);
         int y = IncomeConstants.FIRST_ROW_Y + (height - thumb) * first / hidden;
-        draw.fill(RIGHT + 2, y, 2, thumb, draw.muted());
+        draw.fill(PAGE_RIGHT + 2, y, 2, thumb, draw.muted());
     }
 
     /** Whether anything in this estate is collected rather than paid straight out. */
@@ -92,7 +92,8 @@ final class IndexPage {
 
     /** The holding whose line is at this point. */
     Optional<EstateRow> rowAt(double x, double y, List<EstateRow> rows) {
-        if (x < LEFT || x >= RIGHT || y < IncomeConstants.FIRST_ROW_Y) return Optional.empty();
+        if (x < PAGE_LEFT || x >= PAGE_RIGHT || y < IncomeConstants.FIRST_ROW_Y)
+            return Optional.empty();
         int line = (int) (y - IncomeConstants.FIRST_ROW_Y) / IncomeConstants.ROW_HEIGHT;
         if (line >= IncomeConstants.ROWS_PER_PAGE || first + line >= rows.size()) {
             return Optional.empty();

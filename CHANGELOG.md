@@ -60,7 +60,11 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - The server refuses a shop or Estate purchase unless the Codex is open.
 - `emc_voucher_*` items are now `coin_voucher_*`, with the `coins` component.
 - Summoned creatures drop what they picked up or were given, but not ordinary spawn gear.
-- Config fields: `baseEmcPerMinute` is `baseCoinsPerMinute`, a milestone's `emc` is `coins`, and the locator's `emcCost` is `cost`.
+- Config fields: `baseEmcPerMinute` is `baseIncome` in `estate.json`, and a milestone's `emc` is `coins`.
+- The locator's `emcCost` is `cost`.
+- The `generators` statistic is now `holdings`.
+- The Generator Deed is now `holding_deed`, with the `holding` component.
+- `intervalTicks` and `intervalSeconds` are gone; income is paid once a second.
 - The `emc` statistic is now `coins`.
 - Config changes are picked up within a second.
 - A wrong holding or a repeated shop entry is skipped and logged, and the rest still load.

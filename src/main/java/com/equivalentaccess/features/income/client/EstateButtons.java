@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.income.client;
 
-import static com.equivalentaccess.features.income.client.EstateDraw.LEFT;
-import static com.equivalentaccess.features.income.client.EstateDraw.RIGHT;
+import static com.equivalentaccess.core.constants.IncomeConstants.PAGE_LEFT;
+import static com.equivalentaccess.core.constants.IncomeConstants.PAGE_RIGHT;
 
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.constants.IncomeConstants;
@@ -48,25 +48,25 @@ final class EstateButtons {
             lines.add(
                     add(
                             host,
-                            LEFT,
+                            PAGE_LEFT,
                             IncomeConstants.FIRST_ROW_Y + i * IncomeConstants.ROW_HEIGHT - 2,
-                            RIGHT - LEFT,
+                            PAGE_RIGHT - PAGE_LEFT,
                             IncomeConstants.ROW_HEIGHT,
                             () -> panel.line(line)));
         }
         collectAll = add(host, 30, 182, 120, 17, panel::collectAll);
-        back = add(host, LEFT - 1, 9, 42, 12, panel::back);
+        back = add(host, PAGE_LEFT - 1, 9, 42, 12, panel::back);
         int arrows = host.font().width("<  >");
-        previous = add(host, RIGHT - arrows - 2, 9, arrows / 2 + 2, 12, () -> panel.step(-1));
-        next = add(host, RIGHT - arrows / 2, 9, arrows / 2 + 2, 12, () -> panel.step(1));
-        collect = add(host, LEFT, 136, 68, 17, panel::collectOpen);
+        previous = add(host, PAGE_RIGHT - arrows - 2, 9, arrows / 2 + 2, 12, () -> panel.step(-1));
+        next = add(host, PAGE_RIGHT - arrows / 2, 9, arrows / 2 + 2, 12, () -> panel.step(1));
+        collect = add(host, PAGE_LEFT, 136, 68, 17, panel::collectOpen);
         for (Enums.BuyAmount amount : Enums.BuyAmount.values()) {
             seals.add(
                     add(
                             host,
-                            LEFT,
+                            PAGE_LEFT,
                             HoldingPage.sealY(amount) - 3,
-                            RIGHT - LEFT,
+                            PAGE_RIGHT - PAGE_LEFT,
                             15,
                             () -> panel.buy(amount)));
         }

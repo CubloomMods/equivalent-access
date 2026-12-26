@@ -1,5 +1,8 @@
 package com.equivalentaccess.features.income.client;
 
+import static com.equivalentaccess.core.constants.IncomeConstants.PAGE_LEFT;
+import static com.equivalentaccess.core.constants.IncomeConstants.PAGE_RIGHT;
+
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.constants.IncomeConstants;
 import com.equivalentaccess.features.income.domain.EstateView;
@@ -20,15 +23,6 @@ import net.minecraft.network.chat.Component;
 
 /** The strokes the Estate pages are drawn with; positions are inside the window. */
 final class EstateDraw {
-    /** The left edge of what is written on the paper. */
-    static final int LEFT = 14;
-
-    /** The right edge of it. */
-    static final int RIGHT = 166;
-
-    /** The middle of the window. */
-    static final int MIDDLE = 90;
-
     /** The window drawn on. */
     private final CodexHost host;
 
@@ -134,7 +128,7 @@ final class EstateDraw {
 
     /** A rule across the page. */
     void rule(int y) {
-        fill(LEFT, y, RIGHT - LEFT, 1, host.theme().paperRow());
+        fill(PAGE_LEFT, y, PAGE_RIGHT - PAGE_LEFT, 1, host.theme().paperRow());
     }
 
     /** A filled rectangle. */
@@ -146,11 +140,11 @@ final class EstateDraw {
 
     /** A thin bar filled by {@code done} of {@code whole}. */
     void bar(int y, long done, long whole) {
-        int width = RIGHT - LEFT;
+        int width = PAGE_RIGHT - PAGE_LEFT;
         int filled = whole <= 0 ? 0 : (int) Math.min(width, width * ((double) done / whole));
-        fill(LEFT, y + 1, width, 1, host.theme().paperRow());
-        fill(LEFT, y, filled, 3, wax());
-        fill(RIGHT, y - 1, 1, 5, ink());
+        fill(PAGE_LEFT, y + 1, width, 1, host.theme().paperRow());
+        fill(PAGE_LEFT, y, filled, 3, wax());
+        fill(PAGE_RIGHT, y - 1, 1, 5, ink());
     }
 
     /** A wax seal, or only its ring when it cannot be pressed. */
@@ -165,7 +159,7 @@ final class EstateDraw {
 
     /** The seal of a line coming down large, then scattering its ink. */
     void stamp(int y, float progress) {
-        float centre = LEFT + 4.5f;
+        float centre = PAGE_LEFT + 4.5f;
         float middle = y + 4.5f;
         g.pose().pushPose();
         g.pose().translate(0, 0, 200);
@@ -198,7 +192,8 @@ final class EstateDraw {
             float own = (progress - i * apart) / 0.5f;
             if (own <= 0 || own >= 1) continue;
             int spread = i % 7 - 3;
-            double x = from.fromX() + spread * 7 * (1 - own) + (RIGHT - 16 - from.fromX()) * own;
+            double x =
+                    from.fromX() + spread * 7 * (1 - own) + (PAGE_RIGHT - 16 - from.fromX()) * own;
             double arc = Math.sin(own * Math.PI) * (30 - Math.abs(spread) * 4);
             double y = from.fromY() + (10 - from.fromY()) * own - arc;
             g.blit(
@@ -239,7 +234,7 @@ final class EstateDraw {
     boolean over(int mouseX, int mouseY, int top, int bottom) {
         int x = mouseX - host.left();
         int y = mouseY - host.top();
-        return x >= LEFT && x < RIGHT && y >= top && y < bottom;
+        return x >= PAGE_LEFT && x < PAGE_RIGHT && y >= top && y < bottom;
     }
 
     /** Where the mouse is inside the window. */

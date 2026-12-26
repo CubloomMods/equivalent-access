@@ -75,7 +75,7 @@ final class EstatePanel implements CodexPanel {
         draw.paper();
         offer();
         if (state.isEmpty()) {
-            draw.text(EstateDraw.words("loading"), EstateDraw.LEFT, 30, draw.muted());
+            draw.text(EstateDraw.words("loading"), IncomeConstants.PAGE_LEFT, 30, draw.muted());
             return;
         }
         Optional<HitButton> focused = keyboardFocus(current);
