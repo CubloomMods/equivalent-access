@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.equivalentaccess.core.constants.IncomeConstants;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -23,8 +24,9 @@ class IncomeRateTest {
                                             1,
                                             60,
                                             1,
-                                            List.of(new GeneratorBonus(2, 2)))),
-                    () -> new IncomeSettings(30, 20));
+                                            List.of(new GeneratorBonus(2, 2)),
+                                            Optional.empty())),
+                    () -> new IncomeSettings(30, 20, 0));
 
     /** An estate with nothing but what is added to it. */
     private static Estate estateOwningNothing() {
@@ -64,6 +66,16 @@ class IncomeRateTest {
             /** Not needed here. */
             @Override
             public void setCarry(long copperTicks) {}
+
+            /** Nothing stored. */
+            @Override
+            public Optional<StoredIncome> stored(String generatorId) {
+                return Optional.empty();
+            }
+
+            /** Not needed here. */
+            @Override
+            public void store(String generatorId, StoredIncome stored) {}
         };
     }
 
@@ -111,6 +123,16 @@ class IncomeRateTest {
                         /** Not needed here. */
                         @Override
                         public void setCarry(long copperTicks) {}
+
+                        /** Nothing stored. */
+                        @Override
+                        public Optional<StoredIncome> stored(String generatorId) {
+                            return Optional.empty();
+                        }
+
+                        /** Not needed here. */
+                        @Override
+                        public void store(String generatorId, StoredIncome stored) {}
                     };
 
             assertEquals(270, rate.perMinute(estate));
@@ -120,7 +142,7 @@ class IncomeRateTest {
         @Test
         void perMinuteStaysBelowOverflow() {
             IncomeRate huge =
-                    new IncomeRate(List::of, () -> new IncomeSettings(Long.MAX_VALUE, 20));
+                    new IncomeRate(List::of, () -> new IncomeSettings(Long.MAX_VALUE, 20, 0));
 
             assertEquals(IncomeConstants.MOST_COPPER, huge.perMinute(estateOwningNothing()));
         }

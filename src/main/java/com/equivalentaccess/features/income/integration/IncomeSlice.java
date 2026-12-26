@@ -10,11 +10,15 @@ import com.equivalentaccess.features.income.data.GeneratorsModel;
 import com.equivalentaccess.features.income.data.IncomeSettingsModel;
 import com.equivalentaccess.features.income.data.JsonGeneratorRepository;
 import com.equivalentaccess.features.income.data.JsonIncomeSettingsRepository;
+import com.equivalentaccess.features.income.data.StoredIncomeCodec;
 import com.equivalentaccess.features.income.domain.Generator;
 import com.equivalentaccess.features.income.domain.GeneratorRepository;
+import com.equivalentaccess.features.income.domain.Holdings;
 import com.equivalentaccess.features.income.domain.IncomeRate;
 import com.equivalentaccess.features.income.domain.IncomeSettingsRepository;
+import com.equivalentaccess.features.income.domain.StoredIncome;
 import com.equivalentaccess.features.income.usecases.BuyGeneratorUseCase;
+import com.equivalentaccess.features.income.usecases.CollectIncomeUseCase;
 import com.equivalentaccess.features.income.usecases.GrantGeneratorUseCase;
 import com.equivalentaccess.features.income.usecases.PayIncomeParams;
 import com.equivalentaccess.features.income.usecases.PayIncomeUseCase;
@@ -79,6 +83,17 @@ public final class IncomeSlice implements FeatureSlice {
                                     .copyOnDeath()
                                     .build());
 
+    /** What each generator holds until it is collected. */
+    static final Supplier<AttachmentType<Map<String, StoredIncome>>> STORED =
+            ATTACHMENTS.register(
+                    "income_stored",
+                    () ->
+                            AttachmentType.<Map<String, StoredIncome>>builder(
+                                            () -> new HashMap<String, StoredIncome>())
+                                    .serialize(StoredIncomeCodec.INSTANCE)
+                                    .copyOnDeath()
+                                    .build());
+
     /** Copper the estate has ever paid. */
     static final Supplier<AttachmentType<Long>> EARNED =
             ATTACHMENTS.register(
@@ -123,8 +138,11 @@ public final class IncomeSlice implements FeatureSlice {
     /** What an estate earns. */
     private final IncomeRate rate = new IncomeRate(generators, settings);
 
+    /** What each generator holds. */
+    private final Holdings holdings = new Holdings(settings);
+
     /** Pays what is due. */
-    private final PayIncomeUseCase pay = new PayIncomeUseCase(settings, rate);
+    private final PayIncomeUseCase pay = new PayIncomeUseCase(settings, rate, generators, holdings);
 
     /** The players' money. */
     private final Accounts accounts;
@@ -142,8 +160,14 @@ public final class IncomeSlice implements FeatureSlice {
     public IncomeSlice(Accounts accounts) {
         this.accounts = accounts;
         this.ledger =
-                new LedgerService(generators, rate, new BuyGeneratorUseCase(generators), accounts);
-        GrantGeneratorUseCase grant = new GrantGeneratorUseCase(generators);
+                new LedgerService(
+                        generators,
+                        rate,
+                        new BuyGeneratorUseCase(generators, holdings),
+                        holdings,
+                        new CollectIncomeUseCase(generators, holdings),
+                        accounts);
+        GrantGeneratorUseCase grant = new GrantGeneratorUseCase(generators, holdings);
         this.deed =
                 items.register(
                         "generator_deed",
@@ -199,8 +223,15 @@ public final class IncomeSlice implements FeatureSlice {
         int tick = server.getTickCount();
         if (!settings.get().isDue(tick)) return;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            pay.execute(new PayIncomeParams(tick, new PlayerEstate(player), accounts.of(player)));
+            pay.execute(
+                    new PayIncomeParams(
+                            tick, new PlayerEstate(player), accounts.of(player), gameTime(player)));
         }
+    }
+
+    /** The world's age, which stops with the server: what stores fill by. */
+    static long gameTime(ServerPlayer player) {
+        return player.server.overworld().getGameTime();
     }
 
     /** Registers what the client and server say to each other. */
@@ -226,6 +257,18 @@ public final class IncomeSlice implements FeatureSlice {
                                     if (ctx.player() instanceof ServerPlayer sp
                                             && CodexSession.isOpenFor(sp)) {
                                         ledger.buy(sp, p.generatorId());
+                                    }
+                                }));
+        registrar.playToServer(
+                LedgerCollectPayload.TYPE,
+                LedgerCollectPayload.CODEC,
+                (p, ctx) ->
+                        GameThread.run(
+                                ctx,
+                                () -> {
+                                    if (ctx.player() instanceof ServerPlayer sp
+                                            && CodexSession.isOpenFor(sp)) {
+                                        ledger.collect(sp, p.generatorId());
                                     }
                                 }));
         registrar.playToClient(

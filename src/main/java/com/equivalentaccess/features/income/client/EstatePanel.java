@@ -2,6 +2,7 @@ package com.equivalentaccess.features.income.client;
 
 import com.equivalentaccess.core.constants.IncomeConstants;
 import com.equivalentaccess.features.income.integration.LedgerBuyPayload;
+import com.equivalentaccess.features.income.integration.LedgerCollectPayload;
 import com.equivalentaccess.features.income.integration.LedgerRequestPayload;
 import com.equivalentaccess.features.income.integration.LedgerRow;
 import com.equivalentaccess.features.income.integration.LedgerStatePayload;
@@ -42,7 +43,9 @@ final class EstatePanel implements CodexPanel {
      * Stores a fresh state. True if rows, owned counts or prices changed and it must be rebuilt.
      */
     boolean update(LedgerStatePayload fresh) {
-        boolean structural = state.map(s -> !s.rows().equals(fresh.rows())).orElse(true);
+        boolean structural =
+                state.map(s -> !s.rows().equals(fresh.rows()) || s.waiting() != fresh.waiting())
+                        .orElse(true);
         state = Optional.of(fresh);
         return structural;
     }
@@ -106,6 +109,24 @@ final class EstatePanel implements CodexPanel {
                                         .build())
                         .active =
                 page < pageCount() - 1;
+        long waiting = state.get().waiting();
+        host.add(
+                                Button.builder(
+                                                Component.translatable(
+                                                        "screen.equivalent_access.ledger.collect",
+                                                        CoinLabels.component(waiting)),
+                                                b ->
+                                                        PacketDistributor.sendToServer(
+                                                                new LedgerCollectPayload(
+                                                                        Optional.empty())))
+                                        .bounds(
+                                                host.left() + host.width() - 99,
+                                                host.top() + 17,
+                                                90,
+                                                18)
+                                        .build())
+                        .active =
+                waiting > 0;
     }
 
     /** Draws the totals and the rows of the current page. */

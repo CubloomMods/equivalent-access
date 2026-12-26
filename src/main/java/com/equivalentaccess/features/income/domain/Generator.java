@@ -16,6 +16,7 @@ import java.util.Optional;
  * @param incomePerMinute Copper per minute each one pays
  * @param costGrowth how much more each further one costs
  * @param bonuses rewards for owning many, lowest count first
+ * @param capMinutes how many minutes of income it holds, when it differs from the pack's default
  */
 public record Generator(
         String id,
@@ -24,13 +25,14 @@ public record Generator(
         long baseCost,
         long incomePerMinute,
         double costGrowth,
-        List<GeneratorBonus> bonuses) {
+        List<GeneratorBonus> bonuses,
+        Optional<Integer> capMinutes) {
     /** Copies the bonuses and puts them in the order they are reached. */
     public Generator {
         bonuses = bonuses.stream().sorted(Comparator.comparingInt(GeneratorBonus::at)).toList();
     }
 
-    /** A generator without bonuses. */
+    /** A generator without bonuses or a cap of its own. */
     public Generator(
             String id,
             String name,
@@ -38,7 +40,7 @@ public record Generator(
             long baseCost,
             long incomePerMinute,
             double costGrowth) {
-        this(id, name, icon, baseCost, incomePerMinute, costGrowth, List.of());
+        this(id, name, icon, baseCost, incomePerMinute, costGrowth, List.of(), Optional.empty());
     }
 
     /** Copper per minute that {@code owned} of them pay together, capped well below overflow. */

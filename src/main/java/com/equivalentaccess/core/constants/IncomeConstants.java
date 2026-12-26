@@ -15,6 +15,7 @@ public final class IncomeConstants {
             """
             {
               "baseCoinsPerMinute": 0,
+              "capMinutes": 120,
               "intervalTicks": 20
             }
             """;
@@ -32,6 +33,9 @@ public final class IncomeConstants {
     public static final int DEFAULT_INTERVAL_TICKS = 20;
 
     /** Game ticks in a minute. */
+    /** How long a generator fills before it stops, unless the pack says otherwise. */
+    public static final int DEFAULT_CAP_MINUTES = 120;
+
     public static final long TICKS_PER_MINUTE = 20L * 60L;
 
     /** The tab id of the Estate. */

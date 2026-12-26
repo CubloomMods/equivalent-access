@@ -4,9 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.equivalentaccess.features.income.domain.Generator;
 import com.equivalentaccess.features.income.domain.GeneratorRepository;
+import com.equivalentaccess.features.income.domain.Holdings;
 import com.equivalentaccess.features.income.domain.IncomeRate;
 import com.equivalentaccess.features.income.domain.IncomeSettings;
 import com.equivalentaccess.features.income.domain.IncomeSettingsRepository;
+import com.equivalentaccess.features.income.domain.StoredIncome;
 import com.equivalentaccess.shared.economy.Wallet;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -45,15 +47,19 @@ class PayIncomeUseCaseTest {
             () -> List.of(new Generator("g", "G", "i", 100, 60, 2));
 
     /** A payment every thirty seconds. */
-    private final IncomeSettingsRepository settings = () -> new IncomeSettings(30, 20);
+    private final IncomeSettingsRepository settings = () -> new IncomeSettings(30, 20, 0);
 
     /** Pays by those settings. */
     private final PayIncomeUseCase pay =
-            new PayIncomeUseCase(settings, new IncomeRate(generators, settings));
+            new PayIncomeUseCase(
+                    settings,
+                    new IncomeRate(generators, settings),
+                    generators,
+                    new Holdings(settings));
 
     /** Runs the payment for one server tick. */
     private void tick(int serverTick) {
-        pay.execute(new PayIncomeParams(serverTick, estate, wallet));
+        pay.execute(new PayIncomeParams(serverTick, estate, wallet, serverTick));
     }
 
     /** Cases for {@code execute()}. */
@@ -101,10 +107,38 @@ class PayIncomeUseCaseTest {
                         }
                     };
 
-            pay.execute(new PayIncomeParams(20, estate, closed));
+            pay.execute(new PayIncomeParams(20, estate, closed, 20));
 
             assertEquals(0, estate.earned());
             assertEquals(600, estate.carry());
+        }
+
+        /** A capped generator's income waits to be collected. */
+        @Test
+        void executePaysOnlyTheBaseAndStartsACappedGeneratorsClock() {
+            IncomeSettingsRepository capped = () -> new IncomeSettings(30, 20, 5);
+            estate.add("g");
+
+            new PayIncomeUseCase(
+                            capped,
+                            new IncomeRate(generators, capped),
+                            generators,
+                            new Holdings(capped))
+                    .execute(new PayIncomeParams(20, estate, wallet, 700));
+
+            assertEquals(600, estate.carry());
+            assertEquals(new StoredIncome(0, 700), estate.stores.get("g"));
+        }
+
+        /** A cap set later must not pay the uncapped time again. */
+        @Test
+        void executeKeepsAnUncappedGeneratorsClockCurrent() {
+            estate.add("g");
+            estate.store("g", new StoredIncome(0, 5));
+
+            tick(40);
+
+            assertEquals(new StoredIncome(0, 40), estate.stores.get("g"));
         }
 
         /** Payouts follow the configured interval. */

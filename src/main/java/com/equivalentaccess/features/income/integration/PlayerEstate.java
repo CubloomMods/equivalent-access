@@ -1,8 +1,10 @@
 package com.equivalentaccess.features.income.integration;
 
 import com.equivalentaccess.features.income.domain.Estate;
+import com.equivalentaccess.features.income.domain.StoredIncome;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import net.minecraft.server.level.ServerPlayer;
 
 /** The estate in a player's saved data. */
@@ -59,5 +61,19 @@ final class PlayerEstate implements Estate {
     @Override
     public void setCarry(long copperTicks) {
         player.setData(IncomeSlice.CARRY.get(), copperTicks);
+    }
+
+    /** The saved store, if any. */
+    @Override
+    public Optional<StoredIncome> stored(String generatorId) {
+        return Optional.ofNullable(player.getData(IncomeSlice.STORED.get()).get(generatorId));
+    }
+
+    /** Saves a copy of the map with this store. */
+    @Override
+    public void store(String generatorId, StoredIncome stored) {
+        Map<String, StoredIncome> all = new HashMap<>(player.getData(IncomeSlice.STORED.get()));
+        all.put(generatorId, stored);
+        player.setData(IncomeSlice.STORED.get(), all);
     }
 }

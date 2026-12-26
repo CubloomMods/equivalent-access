@@ -8,6 +8,7 @@ import com.equivalentaccess.features.income.domain.GeneratorBonus;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -92,6 +93,20 @@ class GeneratorsModelTest {
 
             assertEquals(List.of(new GeneratorBonus(1, 2)), found.get(0).bonuses());
             assertEquals(List.of(), found.get(1).bonuses());
+        }
+
+        /** A generator may hold more or less than the pack's default. */
+        @Test
+        void fromJsonReadsItsOwnCapAndSkipsANegativeOne() {
+            List<Generator> found =
+                    parse(
+                            "{\"generators\":[{\"id\":\"a\",\"name\":\"A\",\"baseCost\":1,"
+                                    + "\"incomePerMinute\":1,\"capMinutes\":0},"
+                                    + "{\"id\":\"b\",\"name\":\"B\",\"baseCost\":1,"
+                                    + "\"incomePerMinute\":1,\"capMinutes\":-1}]}");
+
+            assertEquals(1, found.size());
+            assertEquals(Optional.of(0), found.get(0).capMinutes());
         }
 
         /** An empty file defines no generators. */

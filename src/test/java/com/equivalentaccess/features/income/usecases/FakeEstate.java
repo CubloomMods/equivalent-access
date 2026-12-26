@@ -1,8 +1,10 @@
 package com.equivalentaccess.features.income.usecases;
 
 import com.equivalentaccess.features.income.domain.Estate;
+import com.equivalentaccess.features.income.domain.StoredIncome;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 /** An estate kept in memory. */
 final class FakeEstate implements Estate {
@@ -55,5 +57,20 @@ final class FakeEstate implements Estate {
     @Override
     public void setCarry(long copperTicks) {
         carry = copperTicks;
+    }
+
+    /** What each generator holds. */
+    final Map<String, StoredIncome> stores = new HashMap<>();
+
+    /** Test double: the store kept in memory. */
+    @Override
+    public Optional<StoredIncome> stored(String generatorId) {
+        return Optional.ofNullable(stores.get(generatorId));
+    }
+
+    /** Test double: keeps the store. */
+    @Override
+    public void store(String generatorId, StoredIncome stored) {
+        stores.put(generatorId, stored);
     }
 }

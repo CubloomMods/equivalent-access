@@ -8,6 +8,7 @@ import com.google.gson.JsonObject;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 /** One generator as {@code generators.json} holds it. */
@@ -18,7 +19,8 @@ record GeneratorModel(
         long baseCost,
         long incomePerMinute,
         double costGrowth,
-        List<GeneratorBonus> bonuses) {
+        List<GeneratorBonus> bonuses,
+        Optional<Integer> capMinutes) {
     /** Reads one element of the file; a missing required field throws. */
     static GeneratorModel fromJson(JsonObject o) {
         GeneratorModel model =
@@ -31,12 +33,18 @@ record GeneratorModel(
                         o.has("costGrowth")
                                 ? o.get("costGrowth").getAsDouble()
                                 : IncomeConstants.DEFAULT_COST_GROWTH,
-                        bonusesOf(o));
-        if (model.baseCost < 0 || model.incomePerMinute < 0 || model.costGrowth <= 0) {
+                        bonusesOf(o),
+                        o.has("capMinutes")
+                                ? Optional.of(o.get("capMinutes").getAsInt())
+                                : Optional.empty());
+        if (model.baseCost < 0
+                || model.incomePerMinute < 0
+                || model.costGrowth <= 0
+                || model.capMinutes.orElse(0) < 0) {
             throw new IllegalArgumentException(
                     "'"
                             + model.id
-                            + "' needs a cost and income of at least 0 and a growth above 0");
+                            + "' needs a cost, income and cap of at least 0 and a growth above 0");
         }
         return model;
     }
@@ -61,6 +69,7 @@ record GeneratorModel(
 
     /** The domain value of what was read. */
     Generator toEntity() {
-        return new Generator(id, name, icon, baseCost, incomePerMinute, costGrowth, bonuses);
+        return new Generator(
+                id, name, icon, baseCost, incomePerMinute, costGrowth, bonuses, capMinutes);
     }
 }

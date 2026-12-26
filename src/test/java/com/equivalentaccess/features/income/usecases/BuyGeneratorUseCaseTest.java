@@ -6,6 +6,9 @@ import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.errors.Failure;
 import com.equivalentaccess.features.income.domain.Generator;
 import com.equivalentaccess.features.income.domain.GeneratorRepository;
+import com.equivalentaccess.features.income.domain.Holdings;
+import com.equivalentaccess.features.income.domain.IncomeSettings;
+import com.equivalentaccess.features.income.domain.StoredIncome;
 import com.equivalentaccess.shared.economy.Wallet;
 import java.util.List;
 import java.util.Optional;
@@ -40,14 +43,17 @@ class BuyGeneratorUseCaseTest {
     /** What the buyer owns. */
     private final FakeEstate estate = new FakeEstate();
 
+    /** Stores capped at an hour. */
+    private final Holdings holdings = new Holdings(() -> new IncomeSettings(0, 20, 60));
+
     /** One generator that doubles in price. */
     private final GeneratorRepository generators =
             () -> List.of(new Generator("g", "G", "i", 100, 60, 2));
 
     /** Buys and says why it was refused. */
     private Optional<Enums.FailureReason> buy(String id) {
-        return new BuyGeneratorUseCase(generators)
-                .execute(new BuyGeneratorParams(id, estate, wallet))
+        return new BuyGeneratorUseCase(generators, holdings)
+                .execute(new BuyGeneratorParams(id, estate, wallet, 1_200))
                 .map(Failure::reason);
     }
 
@@ -63,6 +69,17 @@ class BuyGeneratorUseCaseTest {
             assertEquals(Optional.empty(), buy("g"));
             assertEquals(800, balance);
             assertEquals(2, estate.owned("g"));
+        }
+
+        /** What the old number earned is kept at the old rate. */
+        @Test
+        void executeSettlesTheStoreBeforeTheNumberChanges() {
+            estate.add("g");
+            estate.store("g", new StoredIncome(0, 0));
+
+            buy("g");
+
+            assertEquals(60, estate.stores.get("g").copper());
         }
 
         /** No generator without payment. */

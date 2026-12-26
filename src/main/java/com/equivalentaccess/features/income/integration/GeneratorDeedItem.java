@@ -49,7 +49,11 @@ public final class GeneratorDeedItem extends Item {
         if (!(player instanceof ServerPlayer sp)) return InteractionResultHolder.fail(stack);
 
         Optional<Generator> granted =
-                grant.execute(new GrantGeneratorParams(generatorOf(stack), new PlayerEstate(sp)));
+                grant.execute(
+                        new GrantGeneratorParams(
+                                generatorOf(stack),
+                                new PlayerEstate(sp),
+                                IncomeSlice.gameTime(sp)));
         if (granted.isEmpty()) {
             sp.displayClientMessage(
                     Component.translatable(

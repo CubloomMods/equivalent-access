@@ -4,6 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.equivalentaccess.features.income.domain.Generator;
 import com.equivalentaccess.features.income.domain.GeneratorRepository;
+import com.equivalentaccess.features.income.domain.Holdings;
+import com.equivalentaccess.features.income.domain.IncomeSettings;
+import com.equivalentaccess.features.income.domain.StoredIncome;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
@@ -16,6 +19,9 @@ class GrantGeneratorUseCaseTest {
     /** What the player owns. */
     private final FakeEstate estate = new FakeEstate();
 
+    /** Stores capped at an hour. */
+    private final Holdings holdings = new Holdings(() -> new IncomeSettings(0, 20, 60));
+
     /** One generator to grant. */
     private final GeneratorRepository generators =
             () -> List.of(new Generator("g", "G", "i", 100, 60, 2));
@@ -27,9 +33,19 @@ class GrantGeneratorUseCaseTest {
         /** Deeds are quest rewards. */
         @Test
         void executeAddsAKnownGeneratorForFree() {
-            new GrantGeneratorUseCase(generators).execute(new GrantGeneratorParams("g", estate));
+            new GrantGeneratorUseCase(generators, holdings)
+                    .execute(new GrantGeneratorParams("g", estate, 1_200));
 
             assertEquals(1, estate.owned("g"));
+        }
+
+        /** A deed must not back-date the new one's income. */
+        @Test
+        void executeSettlesTheStoreBeforeTheNumberChanges() {
+            new GrantGeneratorUseCase(generators, holdings)
+                    .execute(new GrantGeneratorParams("g", estate, 1_200));
+
+            assertEquals(new StoredIncome(0, 1_200), estate.stores.get("g"));
         }
 
         /** The deed must be kept. */
@@ -37,8 +53,8 @@ class GrantGeneratorUseCaseTest {
         void executeAddsNothingForAnUnknownGenerator() {
             assertEquals(
                     Optional.empty(),
-                    new GrantGeneratorUseCase(generators)
-                            .execute(new GrantGeneratorParams("x", estate)));
+                    new GrantGeneratorUseCase(generators, holdings)
+                            .execute(new GrantGeneratorParams("x", estate, 1_200)));
             assertEquals(0, estate.totalOwned());
         }
     }

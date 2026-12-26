@@ -42,7 +42,8 @@ class GeneratorTest {
                     1,
                     5,
                     1,
-                    List.of(new GeneratorBonus(25, 3), new GeneratorBonus(10, 2)));
+                    List.of(new GeneratorBonus(25, 3), new GeneratorBonus(10, 2)),
+                    Optional.empty());
 
     /** Cases for {@code incomeOf()}. */
     @Nested
@@ -75,7 +76,8 @@ class GeneratorTest {
                             1,
                             Long.MAX_VALUE,
                             1,
-                            List.of(new GeneratorBonus(1, Integer.MAX_VALUE)));
+                            List.of(new GeneratorBonus(1, Integer.MAX_VALUE)),
+                            Optional.empty());
 
             assertEquals(IncomeConstants.MOST_COPPER, huge.incomeOf(1_000));
         }

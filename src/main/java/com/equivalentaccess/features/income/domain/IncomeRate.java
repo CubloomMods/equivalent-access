@@ -24,4 +24,15 @@ public final class IncomeRate {
         }
         return rate;
     }
+
+    /** Copper per minute paid straight out: the base and the generators that have no cap. */
+    public long directPerMinute(Estate estate) {
+        IncomeSettings current = settings.get();
+        long rate = Math.min(current.baseCoinsPerMinute(), IncomeConstants.MOST_COPPER);
+        for (Generator g : generators.all()) {
+            if (g.capMinutes().orElse(current.capMinutes()) != 0) continue;
+            rate = Math.min(rate + g.incomeOf(estate.owned(g.id())), IncomeConstants.MOST_COPPER);
+        }
+        return rate;
+    }
 }
