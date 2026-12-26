@@ -2,7 +2,13 @@ package com.equivalentaccess.features.income.data;
 
 import com.equivalentaccess.core.constants.IncomeConstants;
 import com.equivalentaccess.features.income.domain.Generator;
+import com.equivalentaccess.features.income.domain.GeneratorBonus;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 /** One generator as {@code generators.json} holds it. */
 record GeneratorModel(
@@ -11,7 +17,8 @@ record GeneratorModel(
         String icon,
         long baseCost,
         long incomePerMinute,
-        double costGrowth) {
+        double costGrowth,
+        List<GeneratorBonus> bonuses) {
     /** Reads one element of the file; a missing required field throws. */
     static GeneratorModel fromJson(JsonObject o) {
         GeneratorModel model =
@@ -23,7 +30,8 @@ record GeneratorModel(
                         o.get("incomePerMinute").getAsLong(),
                         o.has("costGrowth")
                                 ? o.get("costGrowth").getAsDouble()
-                                : IncomeConstants.DEFAULT_COST_GROWTH);
+                                : IncomeConstants.DEFAULT_COST_GROWTH,
+                        bonusesOf(o));
         if (model.baseCost < 0 || model.incomePerMinute < 0 || model.costGrowth <= 0) {
             throw new IllegalArgumentException(
                     "'"
@@ -33,8 +41,26 @@ record GeneratorModel(
         return model;
     }
 
+    /** The optional {@code bonuses} list; a bad entry throws. */
+    private static List<GeneratorBonus> bonusesOf(JsonObject generator) {
+        List<GeneratorBonus> bonuses = new ArrayList<>();
+        if (!generator.has("bonuses")) return bonuses;
+        Set<Integer> counts = new HashSet<>();
+        for (JsonElement element : generator.getAsJsonArray("bonuses")) {
+            JsonObject o = element.getAsJsonObject();
+            GeneratorBonus bonus =
+                    new GeneratorBonus(o.get("at").getAsInt(), o.get("times").getAsInt());
+            if (bonus.at() < 1 || bonus.times() < 2 || !counts.add(bonus.at())) {
+                throw new IllegalArgumentException(
+                        "a bonus needs its own 'at' of at least 1 and 'times' of at least 2");
+            }
+            bonuses.add(bonus);
+        }
+        return bonuses;
+    }
+
     /** The domain value of what was read. */
     Generator toEntity() {
-        return new Generator(id, name, icon, baseCost, incomePerMinute, costGrowth);
+        return new Generator(id, name, icon, baseCost, incomePerMinute, costGrowth, bonuses);
     }
 }

@@ -1,5 +1,7 @@
 package com.equivalentaccess.features.income.domain;
 
+import com.equivalentaccess.core.constants.IncomeConstants;
+
 /** What an estate pays per minute: the pack's base income plus every generator owned. */
 public final class IncomeRate {
     /** The generators that exist. */
@@ -16,9 +18,9 @@ public final class IncomeRate {
 
     /** Copper per minute. */
     public long perMinute(Estate estate) {
-        long rate = settings.get().baseCoinsPerMinute();
+        long rate = Math.min(settings.get().baseCoinsPerMinute(), IncomeConstants.MOST_COPPER);
         for (Generator g : generators.all()) {
-            rate += g.incomePerMinute() * estate.owned(g.id());
+            rate = Math.min(rate + g.incomeOf(estate.owned(g.id())), IncomeConstants.MOST_COPPER);
         }
         return rate;
     }

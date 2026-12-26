@@ -2,6 +2,7 @@ package com.equivalentaccess.features.income.domain;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.equivalentaccess.core.constants.IncomeConstants;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -13,14 +14,64 @@ class IncomeRateTest {
     /** The income of one generator under test settings. */
     private final IncomeRate rate =
             new IncomeRate(
-                    () -> List.of(new Generator("g", "G", "i", 1, 60, 1)),
+                    () ->
+                            List.of(
+                                    new Generator(
+                                            "g",
+                                            "G",
+                                            "i",
+                                            1,
+                                            60,
+                                            1,
+                                            List.of(new GeneratorBonus(2, 2)))),
                     () -> new IncomeSettings(30, 20));
+
+    /** An estate with nothing but what is added to it. */
+    private static Estate estateOwningNothing() {
+        return new Estate() {
+            /** None owned. */
+            @Override
+            public int owned(String generatorId) {
+                return 0;
+            }
+
+            /** None owned. */
+            @Override
+            public int totalOwned() {
+                return 0;
+            }
+
+            /** Not needed here. */
+            @Override
+            public void add(String generatorId) {}
+
+            /** Nothing earned. */
+            @Override
+            public long earned() {
+                return 0;
+            }
+
+            /** Not needed here. */
+            @Override
+            public void addEarned(long copper) {}
+
+            /** No fraction. */
+            @Override
+            public long carry() {
+                return 0;
+            }
+
+            /** Not needed here. */
+            @Override
+            public void setCarry(long copperTicks) {}
+        };
+    }
 
     /** Cases for {@code perMinute()}. */
     @Nested
     @DisplayName("Method perMinute() behaves correctly")
     class PerMinuteCalls {
-        /** The base income is paid on top of the generators. */
+        /** The base income is paid on top of the generators, bonuses included. */
         @Test
         void perMinuteAddsEveryOwnedGeneratorToTheBase() {
             Estate estate =
@@ -62,7 +113,16 @@ class IncomeRateTest {
                         public void setCarry(long copperTicks) {}
                     };
 
-            assertEquals(150, rate.perMinute(estate));
+            assertEquals(270, rate.perMinute(estate));
+        }
+
+        /** A pack with a huge base income must not wrap around. */
+        @Test
+        void perMinuteStaysBelowOverflow() {
+            IncomeRate huge =
+                    new IncomeRate(List::of, () -> new IncomeSettings(Long.MAX_VALUE, 20));
+
+            assertEquals(IncomeConstants.MOST_COPPER, huge.perMinute(estateOwningNothing()));
         }
     }
 }

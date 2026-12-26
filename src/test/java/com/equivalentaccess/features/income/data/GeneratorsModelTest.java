@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.equivalentaccess.features.income.domain.Generator;
+import com.equivalentaccess.features.income.domain.GeneratorBonus;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.util.List;
@@ -41,6 +42,56 @@ class GeneratorsModelTest {
                             "{\"generators\":[{\"id\":\"a\",\"name\":\"A\",\"baseCost\":5,"
                                     + "\"incomePerMinute\":2,\"icon\":\"minecraft:dirt\","
                                     + "\"costGrowth\":2}]}"));
+        }
+
+        /** Bonuses are kept in the order they are reached. */
+        @Test
+        void fromJsonReadsTheBonuses() {
+            assertEquals(
+                    List.of(new GeneratorBonus(10, 2), new GeneratorBonus(25, 3)),
+                    parse(
+                                    "{\"generators\":[{\"id\":\"a\",\"name\":\"A\",\"baseCost\":5,"
+                                            + "\"incomePerMinute\":2,\"bonuses\":[{\"at\":25,\"times\":3},"
+                                            + "{\"at\":10,\"times\":2}]}]}")
+                            .get(0)
+                            .bonuses());
+        }
+
+        /** A bonus that could not work drops its generator, with a warning. */
+        @Test
+        void fromJsonSkipsAGeneratorWithABadBonus() {
+            for (String bonuses :
+                    List.of(
+                            "[{\"at\":0,\"times\":2}]",
+                            "[{\"at\":5,\"times\":1}]",
+                            "[{\"at\":5}]",
+                            "[{\"at\":5,\"times\":2},{\"at\":5,\"times\":3}]",
+                            "[7]",
+                            "[{\"times\":2}]",
+                            "{}")) {
+                assertTrue(
+                        parse(
+                                        "{\"generators\":[{\"id\":\"a\",\"name\":\"A\",\"baseCost\":5,"
+                                                + "\"incomePerMinute\":2,\"bonuses\":"
+                                                + bonuses
+                                                + "}]}")
+                                .isEmpty(),
+                        bonuses);
+            }
+        }
+
+        /** The smallest bonus that does anything, and a list with none, are both fine. */
+        @Test
+        void fromJsonAcceptsTheSmallestBonusAndAnEmptyList() {
+            List<Generator> found =
+                    parse(
+                            "{\"generators\":[{\"id\":\"a\",\"name\":\"A\",\"baseCost\":1,"
+                                    + "\"incomePerMinute\":1,\"bonuses\":[{\"at\":1,\"times\":2}]},"
+                                    + "{\"id\":\"b\",\"name\":\"B\",\"baseCost\":1,"
+                                    + "\"incomePerMinute\":1,\"bonuses\":[]}]}");
+
+            assertEquals(List.of(new GeneratorBonus(1, 2)), found.get(0).bonuses());
+            assertEquals(List.of(), found.get(1).bonuses());
         }
 
         /** An empty file defines no generators. */

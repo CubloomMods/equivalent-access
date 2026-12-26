@@ -23,6 +23,9 @@ public final class IncomeConstants {
     public static final String DEFAULT_ICON = "minecraft:gold_ingot";
 
     /** How much more each further generator costs when the file does not say. */
+    /** No price or income goes past this, so that sums of them cannot wrap around. */
+    public static final long MOST_COPPER = Long.MAX_VALUE / 4;
+
     public static final double DEFAULT_COST_GROWTH = 1.15;
 
     /** Game ticks between payouts when the file does not say. */

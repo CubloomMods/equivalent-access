@@ -2,6 +2,9 @@ package com.equivalentaccess.features.income.domain;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.equivalentaccess.core.constants.IncomeConstants;
+import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -26,7 +29,74 @@ class GeneratorTest {
         /** A huge count must not wrap around to a negative price. */
         @Test
         void costOfNextStaysBelowOverflow() {
-            assertEquals(1L << 61, generator.costOfNext(10_000));
+            assertEquals(IncomeConstants.MOST_COPPER, generator.costOfNext(10_000));
+        }
+    }
+
+    /** Doubles from 10 owned and trebles again from 25, listed out of order. */
+    private final Generator bonused =
+            new Generator(
+                    "g",
+                    "G",
+                    "i",
+                    1,
+                    5,
+                    1,
+                    List.of(new GeneratorBonus(25, 3), new GeneratorBonus(10, 2)));
+
+    /** Cases for {@code incomeOf()}. */
+    @Nested
+    @DisplayName("Method incomeOf() behaves correctly")
+    class IncomeOfCalls {
+        /** A bonus counts from its own number, not before. */
+        @Test
+        void incomeOfMultipliesFromEachBonusOn() {
+            assertEquals(45, bonused.incomeOf(9));
+            assertEquals(100, bonused.incomeOf(10));
+            assertEquals(240, bonused.incomeOf(24));
+            assertEquals(750, bonused.incomeOf(25));
+        }
+
+        /** Nothing owned pays nothing. */
+        @Test
+        void incomeOfNoneOwnedIsZero() {
+            assertEquals(0, bonused.incomeOf(0));
+            assertEquals(0, bonused.incomeOf(-1));
+        }
+
+        /** A pack with huge numbers must not wrap the income around. */
+        @Test
+        void incomeOfStaysBelowOverflow() {
+            Generator huge =
+                    new Generator(
+                            "g",
+                            "G",
+                            "i",
+                            1,
+                            Long.MAX_VALUE,
+                            1,
+                            List.of(new GeneratorBonus(1, Integer.MAX_VALUE)));
+
+            assertEquals(IncomeConstants.MOST_COPPER, huge.incomeOf(1_000));
+        }
+    }
+
+    /** Cases for {@code nextBonus()}. */
+    @Nested
+    @DisplayName("Method nextBonus() behaves correctly")
+    class NextBonusCalls {
+        /** A bonus just reached is no longer the next one. */
+        @Test
+        void nextBonusReturnsTheLowestCountNotReached() {
+            assertEquals(Optional.of(new GeneratorBonus(10, 2)), bonused.nextBonus(9));
+            assertEquals(Optional.of(new GeneratorBonus(25, 3)), bonused.nextBonus(10));
+        }
+
+        /** After the last bonus, and without any, there is none. */
+        @Test
+        void nextBonusIsEmptyWhenNoneIsLeft() {
+            assertEquals(Optional.empty(), bonused.nextBonus(25));
+            assertEquals(Optional.empty(), generator.nextBonus(0));
         }
     }
 }

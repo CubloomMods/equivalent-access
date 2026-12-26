@@ -1,5 +1,10 @@
 package com.equivalentaccess.features.income.domain;
 
+import com.equivalentaccess.core.constants.IncomeConstants;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+
 /**
  * A virtual generator, bought with copper. Each one owned adds income, and the next one costs
  * {@code baseCost * costGrowth^owned}.
@@ -10,6 +15,7 @@ package com.equivalentaccess.features.income.domain;
  * @param baseCost Copper for the first one
  * @param incomePerMinute Copper per minute each one pays
  * @param costGrowth how much more each further one costs
+ * @param bonuses rewards for owning many, lowest count first
  */
 public record Generator(
         String id,
@@ -17,10 +23,48 @@ public record Generator(
         String icon,
         long baseCost,
         long incomePerMinute,
-        double costGrowth) {
+        double costGrowth,
+        List<GeneratorBonus> bonuses) {
+    /** Copies the bonuses and puts them in the order they are reached. */
+    public Generator {
+        bonuses = bonuses.stream().sorted(Comparator.comparingInt(GeneratorBonus::at)).toList();
+    }
+
+    /** A generator without bonuses. */
+    public Generator(
+            String id,
+            String name,
+            String icon,
+            long baseCost,
+            long incomePerMinute,
+            double costGrowth) {
+        this(id, name, icon, baseCost, incomePerMinute, costGrowth, List.of());
+    }
+
+    /** Copper per minute that {@code owned} of them pay together, capped well below overflow. */
+    public long incomeOf(int owned) {
+        long most = IncomeConstants.MOST_COPPER;
+        long income = owned <= 0 ? 0 : times(Math.min(incomePerMinute, most), owned);
+        for (GeneratorBonus bonus : bonuses) {
+            if (owned >= bonus.at()) income = times(income, bonus.times());
+        }
+        return income;
+    }
+
+    /** The first bonus {@code owned} of them have not reached yet. */
+    public Optional<GeneratorBonus> nextBonus(int owned) {
+        return bonuses.stream().filter(b -> b.at() > owned).findFirst();
+    }
+
+    /** A product of two numbers of at least 0 that stops at the most copper. */
+    private static long times(long copper, int factor) {
+        long most = IncomeConstants.MOST_COPPER;
+        return factor != 0 && copper > most / factor ? most : copper * factor;
+    }
+
     /** The price of one more when {@code owned} are already owned, capped well below overflow. */
     public long costOfNext(int owned) {
         double cost = Math.ceil(baseCost * Math.pow(costGrowth, owned));
-        return (long) Math.min(cost, (double) (Long.MAX_VALUE / 4));
+        return Math.min((long) cost, IncomeConstants.MOST_COPPER);
     }
 }
