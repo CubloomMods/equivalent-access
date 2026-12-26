@@ -175,6 +175,20 @@ final class ContentsPage {
         return index < rows().size() ? index : -1;
     }
 
+    /** The creature whose line was clicked. */
+    Optional<String> clickRow(CodexHost host, double mx, double my) {
+        int index = rowAt(host, mx, my);
+        return index < 0 ? Optional.empty() : Optional.of(rows().get(index).id());
+    }
+
+    /** Shows or hides the search box, which belongs to this page only. */
+    void show(boolean visible) {
+        search.ifPresent(box -> {
+            box.visible = visible;
+            if (!visible) box.setFocused(false);
+        });
+    }
+
     /** Picks a filter; returns whether the click was on one. */
     boolean clickFilter(CodexHost host, double mx, double my) {
         double y = my - host.top() - FILTER_TOP;

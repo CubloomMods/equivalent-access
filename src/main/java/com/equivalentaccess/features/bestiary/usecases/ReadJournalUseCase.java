@@ -18,7 +18,14 @@ public final class ReadJournalUseCase {
             if (!settings.shown()) continue;
             Progress progress = params.kills().of(id);
             if (progress.revealed()) {
-                known.add(new JournalRow(id, progress, settings.kills(), settings.sigil()));
+                known.add(
+                        new JournalRow(
+                                id,
+                                progress,
+                                settings.kills(),
+                                settings.sigil(),
+                                params.kills().drops(id),
+                                settings.portraitScale().orElse(1.0)));
             } else {
                 unknown++;
             }

@@ -1,12 +1,32 @@
 package com.equivalentaccess.features.bestiary.domain;
 
+import java.util.List;
+
 /**
  * One creature the player knows, as the contents page lists it.
  *
  * @param needed kills that unlock the sigil
  * @param sigil whether it has a sigil at all
+ * @param drops the items the player has seen it drop, by id
+ * @param portraitScale how large to draw it, 1 being fitted to the frame
  */
-public record JournalRow(String id, Progress progress, int needed, boolean sigil) {
+public record JournalRow(
+        String id,
+        Progress progress,
+        int needed,
+        boolean sigil,
+        List<String> drops,
+        double portraitScale) {
+    /** Keeps its own copy of the drops. */
+    public JournalRow {
+        drops = List.copyOf(drops);
+    }
+
+    /** A row with no drops seen, drawn as fitted. */
+    public JournalRow(String id, Progress progress, int needed, boolean sigil) {
+        this(id, progress, needed, sigil, List.of(), 1);
+    }
+
     /** Whether the sigil is unlocked. */
     public boolean sealed() {
         return sigil && progress.defeated() >= needed;

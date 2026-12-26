@@ -2,7 +2,9 @@ package com.equivalentaccess.features.bestiary.integration;
 
 import com.equivalentaccess.core.constants.ModConstants;
 import com.equivalentaccess.shared.platform.CountCodec;
+import com.mojang.serialization.Codec;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -19,6 +21,23 @@ final class BestiaryData {
 
     /** Kills of summoned creatures, by creature id. */
     static final Supplier<AttachmentType<Map<String, Integer>>> SIGIL_KILLS = counts("sigil_kills");
+
+    /** The items each creature has dropped for the player, by creature id. */
+    static final Supplier<AttachmentType<Map<String, List<String>>>> DROPS =
+            ATTACHMENTS.register(
+                    "drops_seen",
+                    () ->
+                            AttachmentType.<Map<String, List<String>>>builder(
+                                            () -> new HashMap<String, List<String>>())
+                                    .serialize(
+                                            Codec.unboundedMap(Codec.STRING, Codec.STRING.listOf())
+                                                    .xmap(
+                                                            m ->
+                                                                    (Map<String, List<String>>)
+                                                                            new HashMap<>(m),
+                                                            m -> m))
+                                    .copyOnDeath()
+                                    .build());
 
     private static Supplier<AttachmentType<Map<String, Integer>>> counts(String name) {
         return ATTACHMENTS.register(

@@ -78,5 +78,8 @@ public final class BestiaryConstants {
     /** Client ticks between two requests for the page's state. */
     public static final int REFRESH_TICKS = 20;
 
+    /** How many different drops of one creature a player's book remembers. */
+    public static final int DROPS_REMEMBERED = 32;
+
     private BestiaryConstants() {}
 }

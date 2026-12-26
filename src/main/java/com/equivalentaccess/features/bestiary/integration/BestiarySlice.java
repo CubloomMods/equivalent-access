@@ -30,6 +30,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -53,6 +54,8 @@ public final class BestiarySlice implements FeatureSlice {
         BestiaryData.ATTACHMENTS.register(modBus);
         NeoForge.EVENT_BUS.addListener(
                 EventPriority.LOWEST, LivingDeathEvent.class, KillCounter::onDeath);
+        NeoForge.EVENT_BUS.addListener(
+                EventPriority.LOWEST, LivingDropsEvent.class, KillCounter::onDrops);
         modBus.addListener(RegisterPayloadHandlersEvent.class, this::registerMessages);
         NeoForge.EVENT_BUS.addListener(ServerStartedEvent.class, e -> writeReference());
         NeoForge.EVENT_BUS.addListener(

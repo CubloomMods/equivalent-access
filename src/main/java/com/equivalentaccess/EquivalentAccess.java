@@ -60,8 +60,8 @@ public final class EquivalentAccess {
                 knowledge,
                 income,
                 new MilestoneSlice(stats, knowledge),
-                bestiary,
                 new SummonSlice(bestiary.summonRules()),
+                bestiary,
                 new LocatorSlice(accounts),
                 new ShopSlice(stats, accounts),
                 new ChatSlice());

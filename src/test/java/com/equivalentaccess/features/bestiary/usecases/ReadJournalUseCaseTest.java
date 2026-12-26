@@ -30,6 +30,18 @@ class ReadJournalUseCaseTest {
                 public void record(String entityId, boolean summoned) {
                     throw new AssertionError("reading must not count");
                 }
+
+                /** One drop seen. */
+                @Override
+                public List<String> drops(String entityId) {
+                    return List.of("m:fur");
+                }
+
+                /** Reading remembers nothing. */
+                @Override
+                public void found(String entityId, List<String> itemIds) {
+                    throw new AssertionError("reading must not remember");
+                }
             };
 
     /** Cases for {@code execute()}. */
@@ -59,7 +71,9 @@ class ReadJournalUseCaseTest {
                                             kills));
 
             assertEquals(
-                    List.of(new JournalRow("m:met", new Progress(2, 1), 10, true)),
+                    List.of(
+                            new JournalRow(
+                                    "m:met", new Progress(2, 1), 10, true, List.of("m:fur"), 1)),
                     journal.known());
             assertEquals(1, journal.unknown());
         }

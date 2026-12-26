@@ -17,6 +17,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - Locks against selling: one single item when it does not stack, otherwise every one of its kind.
 - Commands to set, reset or remove an item's value.
 - A Bestiary page listing the creatures you have met, with search and filters.
+- A page per creature with its picture, health, attack, kills and drops seen.
 - Kills of every creature are counted per player, summoned ones apart.
 - `bestiary.json` and one file per creature configure sigils and their drops.
 - `sells_as` in `values.json` makes an item trade as another one.
