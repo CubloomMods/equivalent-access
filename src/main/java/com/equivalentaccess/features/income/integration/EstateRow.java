@@ -18,8 +18,12 @@ import net.minecraft.network.codec.StreamCodec;
  * @param gain what one more would add to that
  * @param stored what waits to be collected
  * @param capacity the most it holds; 0 when it pays straight out
- * @param bonusAt the number owned that reaches the next tier; 0 when none is left
- * @param bonusPercent what that tier adds to the yield
+ * @param tier the tier reached, counting from 1; 0 when the holding has no tiers
+ * @param nextAt the number owned that reaches the next tier; 0 when none is left
+ * @param nextPercent what that tier adds to the yield
+ * @param capMinutes how many minutes of income it stores; 0 when it pays straight out
+ * @param nextCapMinutes the same from the next tier on
+ * @param nextPace how prices rise from the next tier on: -1 slower, 0 the same, 1 faster
  * @param scene the picture of its page
  * @param stage how far that picture has grown, 1 to 4
  */
@@ -36,8 +40,12 @@ public record EstateRow(
         long gain,
         long stored,
         long capacity,
-        int bonusAt,
-        int bonusPercent,
+        int tier,
+        int nextAt,
+        int nextPercent,
+        int capMinutes,
+        int nextCapMinutes,
+        int nextPace,
         String scene,
         int stage) {
     /** How it travels: the fields in order. */
@@ -58,8 +66,12 @@ public record EstateRow(
         buf.writeVarLong(row.gain);
         buf.writeVarLong(row.stored);
         buf.writeVarLong(row.capacity);
-        buf.writeVarInt(row.bonusAt);
-        buf.writeVarInt(row.bonusPercent);
+        buf.writeVarInt(row.tier);
+        buf.writeVarInt(row.nextAt);
+        buf.writeVarInt(row.nextPercent);
+        buf.writeVarInt(row.capMinutes);
+        buf.writeVarInt(row.nextCapMinutes);
+        buf.writeInt(row.nextPace);
         buf.writeUtf(row.scene);
         buf.writeVarInt(row.stage);
     }
@@ -81,6 +93,10 @@ public record EstateRow(
                 buf.readVarLong(),
                 buf.readVarInt(),
                 buf.readVarInt(),
+                buf.readVarInt(),
+                buf.readVarInt(),
+                buf.readVarInt(),
+                buf.readInt(),
                 buf.readUtf(),
                 buf.readVarInt());
     }

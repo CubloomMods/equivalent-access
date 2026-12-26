@@ -19,6 +19,13 @@ public final class EstateView {
         return OptionalLong.of(divideUp(copper, perMinute));
     }
 
+    /** A tier's number as a book writes it; numbers past 39 stay as digits. */
+    public static String roman(int number) {
+        if (number < 1 || number > 39) return Integer.toString(number);
+        String[] ones = {"", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"};
+        return "X".repeat(number / 10) + ones[number % 10];
+    }
+
     /** Whether a holding that stores income has no room left. */
     public static boolean full(long stored, long capacity) {
         return capacity > 0 && stored >= capacity;

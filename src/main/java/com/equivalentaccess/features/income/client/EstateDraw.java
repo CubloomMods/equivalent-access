@@ -9,6 +9,7 @@ import com.equivalentaccess.shared.codex.Icons;
 import com.equivalentaccess.shared.platform.CoinLabels;
 import com.equivalentaccess.shared.platform.ModIds;
 import com.mojang.blaze3d.systems.RenderSystem;
+import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -137,6 +138,18 @@ final class EstateDraw {
                 width,
                 17);
         centred(label, x + width / 2, y + 5, ready ? host.theme().tabText() : muted());
+    }
+
+    /** Whether the mouse is over the written part of the page between two heights. */
+    boolean over(int mouseX, int mouseY, int top, int bottom) {
+        int x = mouseX - host.left();
+        int y = mouseY - host.top();
+        return x >= LEFT && x < RIGHT && y >= top && y < bottom;
+    }
+
+    /** A box of lines beside the mouse. */
+    void tooltip(List<Component> lines, int mouseX, int mouseY) {
+        g.renderComponentTooltip(host.font(), lines, mouseX, mouseY);
     }
 
     /** A holding's scene, faint when not yet owned, with its item on the workshop's sign. */

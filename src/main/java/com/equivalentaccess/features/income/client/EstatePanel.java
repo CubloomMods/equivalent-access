@@ -71,7 +71,10 @@ final class EstatePanel implements CodexPanel {
         }
         openRow()
                 .ifPresentOrElse(
-                        row -> HoldingPage.render(draw, row, state.get(), current.balance()),
+                        row -> {
+                            HoldingPage.render(draw, row, state.get(), current.balance());
+                            HoldingPage.hover(draw, row, mx, my);
+                        },
                         () -> index.render(draw, state.get(), current.balance()));
     }
 

@@ -42,6 +42,27 @@ class EstateViewTest {
         }
     }
 
+    /** Cases for {@code roman()}. */
+    @Nested
+    @DisplayName("Method roman() behaves correctly")
+    class RomanCalls {
+        /** Tens and ones are written together. */
+        @Test
+        void romanWritesSmallNumbers() {
+            assertEquals("I", EstateView.roman(1));
+            assertEquals("IV", EstateView.roman(4));
+            assertEquals("XIX", EstateView.roman(19));
+            assertEquals("XXXIX", EstateView.roman(39));
+        }
+
+        /** What would need other letters stays readable. */
+        @Test
+        void romanKeepsOtherNumbersAsDigits() {
+            assertEquals("0", EstateView.roman(0));
+            assertEquals("40", EstateView.roman(40));
+        }
+    }
+
     /** Cases for {@code full()}. */
     @Nested
     @DisplayName("Method full() behaves correctly")

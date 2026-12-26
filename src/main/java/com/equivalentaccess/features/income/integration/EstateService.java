@@ -99,8 +99,12 @@ final class EstateService {
                 g.incomeOf(owned + 1) - income,
                 stores.at(estate, g, now).copper(),
                 capacity(income, stores.capMinutes(g, owned)),
+                g.tiers().isEmpty() ? 0 : g.tiersReached(owned) + 1,
                 tier.map(HoldingTier::at).orElse(0),
                 tier.map(HoldingTier::percent).orElse(0),
+                stores.capMinutes(g, owned),
+                tier.map(t -> stores.capMinutes(g, t.at())).orElse(0),
+                tier.map(t -> Double.compare(g.growthAt(t.at()), g.growthAt(owned))).orElse(0),
                 g.scene().orElse(IncomeConstants.DEFAULT_SCENE),
                 g.sceneStage(owned));
     }
