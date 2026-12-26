@@ -5,6 +5,7 @@ import com.equivalentaccess.features.bestiary.integration.BestiaryStatePayload;
 import com.equivalentaccess.features.bestiary.integration.FavouritePayload;
 import com.equivalentaccess.features.bestiary.integration.MilestonePayload;
 import com.equivalentaccess.features.bestiary.integration.PurchasePayload;
+import com.equivalentaccess.features.bestiary.integration.RowPayload;
 import com.equivalentaccess.features.bestiary.integration.UnlockedPayload;
 import com.equivalentaccess.shared.codex.ClientFeedback;
 import com.equivalentaccess.shared.codex.CodexHost;
@@ -84,6 +85,14 @@ public final class BestiaryClient {
         if (Minecraft.getInstance().screen instanceof CodexHost host
                 && host.panel(BestiaryConstants.TAB) instanceof BestiaryPanel panel) {
             panel.pinned(favourite);
+        }
+    }
+
+    /** Brings one line of the open window up to date. */
+    public void handle(RowPayload changed) {
+        if (Minecraft.getInstance().screen instanceof CodexHost host
+                && host.panel(BestiaryConstants.TAB) instanceof BestiaryPanel panel) {
+            panel.update(changed);
         }
     }
 

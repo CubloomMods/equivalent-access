@@ -36,6 +36,8 @@ final class ContentsPage {
     private String query = "";
     private Enums.JournalFilter filter = Enums.JournalFilter.ALL;
     private int firstRow;
+    private String sortedFor = "";
+    private List<JournalRow> sorted = List.of();
     private boolean dragging;
     private Optional<SearchBox> search = Optional.empty();
 
@@ -63,9 +65,19 @@ final class ContentsPage {
         search = Optional.of(box);
     }
 
-    /** The known creatures the search and filter leave. */
+    /**
+     * The known creatures the search and filter leave. Kept until the book, the search or the
+     * filter changes: sorting hundreds of names every frame costs frames.
+     */
     List<JournalRow> rows() {
-        return JournalView.rows(book.known(), row -> CreatureNames.of(row.id()), query, filter);
+        String wanted = book.revision() + "/" + filter + "/" + query;
+        if (!wanted.equals(sortedFor)) {
+            sorted =
+                    JournalView.rows(
+                            book.known(), row -> CreatureNames.of(row.id()), query, filter);
+            sortedFor = wanted;
+        }
+        return sorted;
     }
 
     /** The dashes below them: only on the unfiltered, unsearched page. */

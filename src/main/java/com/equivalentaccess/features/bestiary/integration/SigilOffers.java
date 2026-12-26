@@ -1,5 +1,6 @@
 package com.equivalentaccess.features.bestiary.integration;
 
+import com.equivalentaccess.core.constants.BestiaryConstants;
 import com.equivalentaccess.features.bestiary.domain.BestiaryRepository;
 import com.equivalentaccess.features.bestiary.domain.CreatureSettings;
 import com.equivalentaccess.features.bestiary.domain.DropSurvey;
@@ -53,6 +54,19 @@ final class SigilOffers {
         if (server == null) return Optional.empty();
         ServerLevel level = server.overworld();
         return surveys.of(level, entityId);
+    }
+
+    /** Whether the creature's drops are known already, so that asking costs nothing. */
+    boolean learned(String entityId) {
+        return surveys.has(entityId);
+    }
+
+    /** What can be said of a creature before its drops are learned. */
+    SigilOffer pending(String entityId) {
+        CreatureSettings settings = settings(entityId);
+        long price =
+                settings.sigil() ? settings.price().orElse(BestiaryConstants.PRICE_PENDING) : 0;
+        return new SigilOffer(price, Map.of(), Map.of());
     }
 
     /** The price and drop chances; no price without a sigil or without knowing the drops. */

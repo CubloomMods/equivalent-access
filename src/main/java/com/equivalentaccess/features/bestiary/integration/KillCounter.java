@@ -11,6 +11,7 @@ import com.equivalentaccess.features.bestiary.usecases.ClaimMilestonesParams;
 import com.equivalentaccess.features.bestiary.usecases.ClaimMilestonesUseCase;
 import com.equivalentaccess.features.summon.integration.SummonMark;
 import java.util.List;
+import java.util.function.BiConsumer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,9 +29,15 @@ final class KillCounter {
     private final BestiaryRepository repository;
     private final SigilOffers offers;
     private final Accounts accounts;
+    private final BiConsumer<ServerPlayer, String> changed;
     private final ClaimMilestonesUseCase claim = new ClaimMilestonesUseCase();
 
-    KillCounter(BestiaryRepository repository, SigilOffers offers, Accounts accounts) {
+    KillCounter(
+            BestiaryRepository repository,
+            SigilOffers offers,
+            Accounts accounts,
+            BiConsumer<ServerPlayer, String> changed) {
+        this.changed = changed;
         this.accounts = accounts;
         this.repository = repository;
         this.offers = offers;
@@ -50,8 +57,9 @@ final class KillCounter {
                         .map(Object::toString)
                         .toList();
         if (items.isEmpty()) return;
-        new PlayerKillBook(player)
-                .found(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString(), items);
+        String id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
+        new PlayerKillBook(player).found(id, items);
+        changed.accept(player, id);
     }
 
     /** Runs after anything that might still cancel the death. */
@@ -67,6 +75,7 @@ final class KillCounter {
             Progress progress = book.of(id);
             tell(player, id, progress, summoned);
             reward(player, id, progress, summoned);
+            changed.accept(player, id);
         }
     }
 

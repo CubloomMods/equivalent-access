@@ -84,8 +84,14 @@ public final class BestiaryConstants {
     /** Lines of the contents page shown at once. */
     public static final int ROWS = 10;
 
-    /** Client ticks between two requests for the page's state. */
-    public static final int REFRESH_TICKS = 20;
+    /** Client ticks before an unanswered request for the journal is sent again. */
+    public static final int RETRY_TICKS = 20;
+
+    /** Server ticks between two looks at whether rules or values changed under open journals. */
+    public static final int CHANGE_CHECK_TICKS = 20;
+
+    /** The price of a sigil whose creature's drops are not learned yet. */
+    public static final long PRICE_PENDING = -1;
 
     /** How many different drops of one creature a player's book remembers. */
     public static final int DROPS_REMEMBERED = 32;

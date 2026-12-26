@@ -206,6 +206,10 @@ final class CreaturePage {
                         ? Component.translatable(KEY + "unlocked")
                         : name(standing.title());
         g.drawString(host.font(), rank, x, y, theme.ink(), false);
+        if (row.price() == BestiaryConstants.PRICE_PENDING) {
+            Component soon = Component.translatable(KEY + "pricing");
+            g.drawString(host.font(), soon, x, y + 11, theme.inkMuted(), false);
+        }
         if (row.price() <= 0) return;
         Component price =
                 CoinLabels.component(Milestones.cost(row.price(), 1, standing.discount()));

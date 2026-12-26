@@ -1,12 +1,14 @@
 package com.equivalentaccess.features.bestiary.client;
 
 import com.equivalentaccess.core.constants.BestiaryConstants;
+import com.equivalentaccess.features.bestiary.domain.Journal;
 import com.equivalentaccess.features.bestiary.domain.JournalRow;
 import com.equivalentaccess.features.bestiary.integration.BestiaryBuyPayload;
 import com.equivalentaccess.features.bestiary.integration.BestiaryRequestPayload;
 import com.equivalentaccess.features.bestiary.integration.BestiaryStatePayload;
 import com.equivalentaccess.features.bestiary.integration.FavouritePayload;
 import com.equivalentaccess.features.bestiary.integration.PurchasePayload;
+import com.equivalentaccess.features.bestiary.integration.RowPayload;
 import com.equivalentaccess.features.bestiary.integration.ToggleCreatureFavouritePayload;
 import com.equivalentaccess.shared.codex.CodexHost;
 import com.equivalentaccess.shared.codex.CodexPanel;
@@ -28,9 +30,15 @@ final class BestiaryPanel implements CodexPanel {
     private Optional<CodexHost> host = Optional.empty();
     private Optional<String> open = Optional.empty();
     private int ticks;
+    private boolean waiting;
 
     void update(BestiaryStatePayload state) {
-        book.update(state.known(), state.unknown());
+        book.update(new Journal(state.known(), state.unknown()));
+        waiting = false;
+    }
+
+    void update(RowPayload changed) {
+        book.update(changed.row());
     }
 
     void pinned(FavouritePayload favourite) {
@@ -41,17 +49,25 @@ final class BestiaryPanel implements CodexPanel {
         answer.show(purchase);
     }
 
-    /** Asks for the state as soon as the tab is shown. */
+    /**
+     * Asks for the whole journal as soon as the tab is shown; after that the server sends only what
+     * changes.
+     */
     @Override
     public void onShow() {
+        waiting = true;
+        ask();
+    }
+
+    private static void ask() {
         PacketDistributor.sendToServer(new BestiaryRequestPayload());
     }
 
-    /** Keeps the page up to date. */
+    /** Asks again while no answer came: the server ignores requests that follow too closely. */
     @Override
     public void tick() {
         answer.tick();
-        if (++ticks % BestiaryConstants.REFRESH_TICKS == 0) onShow();
+        if (waiting && ++ticks % BestiaryConstants.RETRY_TICKS == 0) ask();
     }
 
     /** Adds the widgets of the open page. */

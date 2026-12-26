@@ -31,6 +31,11 @@ final class LootSurveys {
         surveys.clear();
     }
 
+    /** Whether the creature was looked at already. */
+    boolean has(String entityId) {
+        return surveys.containsKey(entityId);
+    }
+
     /** What the creature drops; empty when another mod's error keeps it from being learned. */
     Optional<DropSurvey> of(ServerLevel level, String entityId) {
         return surveys.computeIfAbsent(entityId, id -> survey(level, id));

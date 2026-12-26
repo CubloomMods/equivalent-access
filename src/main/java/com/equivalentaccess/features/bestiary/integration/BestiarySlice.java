@@ -10,8 +10,6 @@ import com.equivalentaccess.features.bestiary.domain.BestiaryRepository;
 import com.equivalentaccess.features.bestiary.domain.CreatureSettings;
 import com.equivalentaccess.features.bestiary.usecases.BuySigilParams;
 import com.equivalentaccess.features.bestiary.usecases.BuySigilUseCase;
-import com.equivalentaccess.features.bestiary.usecases.ReadJournalParams;
-import com.equivalentaccess.features.bestiary.usecases.ReadJournalUseCase;
 import com.equivalentaccess.features.summon.domain.LootRule;
 import com.equivalentaccess.features.summon.domain.SummonRules;
 import com.equivalentaccess.features.summon.integration.Sigils;
@@ -47,12 +45,12 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 public final class BestiarySlice implements FeatureSlice {
     private final BestiaryRepository repository =
             new JsonBestiaryRepository(ModPaths.config(""), () -> System.nanoTime() / 1_000_000);
-    private final ReadJournalUseCase read = new ReadJournalUseCase();
     private final BuySigilUseCase buy = new BuySigilUseCase();
     private final Accounts accounts;
     private final ClientFeedback feedback;
     private final SigilOffers offers;
     private final ReferenceWriter reference;
+    private final JournalFeed feed;
     // the tick each player was last answered, one entry a player
     private final Map<UUID, Integer> answered = new HashMap<>();
     private Optional<BestiaryClient> client = Optional.empty();
@@ -63,6 +61,7 @@ public final class BestiarySlice implements FeatureSlice {
         this.accounts = accounts;
         this.offers = new SigilOffers(repository, prices);
         this.reference = new ReferenceWriter(offers);
+        this.feed = new JournalFeed(repository, offers, prices, reference);
     }
 
     /** Returns "bestiary". */
@@ -85,7 +84,7 @@ public final class BestiarySlice implements FeatureSlice {
                 });
         TrophyDrop trophy = new TrophyDrop(id -> offers.settings(id).trophy());
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, LivingDropsEvent.class, trophy::onDrops);
-        KillCounter kills = new KillCounter(repository, offers, accounts);
+        KillCounter kills = new KillCounter(repository, offers, accounts, feed::line);
         NeoForge.EVENT_BUS.addListener(
                 EventPriority.LOWEST, LivingDeathEvent.class, kills::onDeath);
         NeoForge.EVENT_BUS.addListener(
@@ -95,11 +94,12 @@ public final class BestiarySlice implements FeatureSlice {
         NeoForge.EVENT_BUS.addListener(
                 RegisterCommandsEvent.class, e -> command.register(e.getDispatcher()));
         NeoForge.EVENT_BUS.addListener(ServerStartedEvent.class, e -> reference.restart());
-        NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, e -> reference.tick());
+        NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, e -> feed.tick(e.getServer()));
         NeoForge.EVENT_BUS.addListener(
                 ServerStoppedEvent.class,
                 e -> {
                     reference.cancel();
+                    feed.stop();
                     offers.reload();
                     answered.clear();
                 });
@@ -134,7 +134,7 @@ public final class BestiarySlice implements FeatureSlice {
                                     if (ctx.player() instanceof ServerPlayer player
                                             && CodexSession.isOpenFor(player)
                                             && mayAsk(player)) {
-                                        sendState(player);
+                                        feed.whole(player);
                                     }
                                 }));
         registrar.playToServer(
@@ -161,6 +161,10 @@ public final class BestiarySlice implements FeatureSlice {
                                         pin(player, p.entityId());
                                     }
                                 }));
+        registrar.playToClient(
+                RowPayload.TYPE,
+                RowPayload.CODEC,
+                (p, ctx) -> GameThread.run(ctx, () -> client.ifPresent(c -> c.handle(p))));
         registrar.playToClient(
                 FavouritePayload.TYPE,
                 FavouritePayload.CODEC,
@@ -190,21 +194,6 @@ public final class BestiarySlice implements FeatureSlice {
         if (last != null && now - last < BestiaryConstants.REQUEST_TICKS) return false;
         answered.put(player.getUUID(), now);
         return true;
-    }
-
-    private void sendState(ServerPlayer player) {
-        if (!repository.rules().enabled()) return;
-        PacketDistributor.sendToPlayer(
-                player,
-                BestiaryStatePayload.of(
-                        read.execute(
-                                new ReadJournalParams(
-                                        CreatureCatalog.ids(),
-                                        offers::settings,
-                                        new PlayerKillBook(player),
-                                        offers::offer,
-                                        repository.rules().unseenDrops(),
-                                        offers::sells))));
     }
 
     /** What sigils may do, by these settings. */
@@ -255,6 +244,5 @@ public final class BestiarySlice implements FeatureSlice {
                 new PurchasePayload(
                         failure.isEmpty() ? count : 0,
                         failure.map(f -> f.reason().name()).orElse("")));
-        if (failure.isEmpty()) sendState(player);
     }
 }

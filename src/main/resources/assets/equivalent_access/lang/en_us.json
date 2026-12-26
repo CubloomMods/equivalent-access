@@ -92,6 +92,7 @@
   "screen.equivalent_access.bestiary.rarity.uncommon": "Uncommon",
   "screen.equivalent_access.bestiary.rarity.rare": "Rare",
   "screen.equivalent_access.bestiary.held": "You have %s",
+  "screen.equivalent_access.bestiary.pricing": "Pricing...",
   "screen.equivalent_access.bestiary.buy": "Buy %s",
   "toast.equivalent_access.unlocked": "Sigil unlocked",
   "toast.equivalent_access.discount": ": %s%% off",
