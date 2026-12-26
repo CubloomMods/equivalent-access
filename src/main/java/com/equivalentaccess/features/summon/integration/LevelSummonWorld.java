@@ -38,6 +38,18 @@ final class LevelSummonWorld implements SummonWorld {
                 && type(entityId).map(t -> !t.getCategory().isFriendly()).orElse(false);
     }
 
+    /** True when the creature's box at the spot touches no block. */
+    @Override
+    public boolean hasRoom(String entityId) {
+        return type(entityId)
+                .map(t ->
+                        player.serverLevel()
+                                .noCollision(
+                                        t.getSpawnAABB(
+                                                spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5)))
+                .orElse(false);
+    }
+
     /** Marks what it spawned; an error from the creature counts as refused. */
     @Override
     public boolean spawn(String entityId) {

@@ -116,7 +116,8 @@ public record OverrideModel(CreatureOverride override, List<String> problems) {
 
         private void reportUnknown() {
             for (String key : root.keySet()) {
-                if (!known.contains(key)) problems.add("unknown setting '" + key + "'");
+                if (!known.contains(key) && !key.startsWith("_"))
+                    problems.add("unknown setting '" + key + "'");
             }
         }
     }

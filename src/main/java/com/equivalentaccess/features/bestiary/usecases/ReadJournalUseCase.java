@@ -1,9 +1,11 @@
 package com.equivalentaccess.features.bestiary.usecases;
 
 import com.equivalentaccess.features.bestiary.domain.CreatureSettings;
+import com.equivalentaccess.features.bestiary.domain.DropLines;
 import com.equivalentaccess.features.bestiary.domain.Journal;
 import com.equivalentaccess.features.bestiary.domain.JournalRow;
 import com.equivalentaccess.features.bestiary.domain.Progress;
+import com.equivalentaccess.features.bestiary.domain.SigilOffer;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,13 +20,15 @@ public final class ReadJournalUseCase {
             if (!settings.shown()) continue;
             Progress progress = params.kills().of(id);
             if (progress.revealed()) {
+                SigilOffer offer = params.offers().apply(id);
                 known.add(
                         new JournalRow(
                                 id,
                                 progress,
                                 settings.kills(),
                                 settings.sigil(),
-                                params.kills().drops(id),
+                                offer.price(),
+                                DropLines.of(offer.shares(), params.kills().drops(id)),
                                 settings.portraitScale().orElse(1.0)));
             } else {
                 unknown++;

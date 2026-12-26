@@ -2,6 +2,7 @@ package com.equivalentaccess.features.bestiary.client;
 
 import com.equivalentaccess.core.constants.BestiaryConstants;
 import com.equivalentaccess.features.bestiary.domain.JournalRow;
+import com.equivalentaccess.features.bestiary.integration.BestiaryBuyPayload;
 import com.equivalentaccess.features.bestiary.integration.BestiaryRequestPayload;
 import com.equivalentaccess.features.bestiary.integration.BestiaryStatePayload;
 import com.equivalentaccess.shared.codex.CodexHost;
@@ -9,6 +10,7 @@ import com.equivalentaccess.shared.codex.CodexPanel;
 import com.equivalentaccess.shared.platform.ModIds;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import net.minecraft.client.gui.GuiGraphics;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -72,10 +74,23 @@ final class BestiaryPanel implements CodexPanel {
     public boolean mouseClicked(double mx, double my, int button) {
         if (button != 0 || host.isEmpty()) return false;
         CodexHost current = host.get();
-        if (open.isPresent()) return turn(current, mx - current.left(), my - current.top());
+        if (open.isPresent()) {
+            double x = mx - current.left();
+            double y = my - current.top();
+            return purchase(x, y) || turn(current, x, y);
+        }
         Optional<String> clicked = contents.clickRow(current, mx, my);
         clicked.ifPresent(id -> openAt(Optional.of(id)));
         return clicked.isPresent() || contents.clickFilter(current, mx, my);
+    }
+
+    private boolean purchase(double x, double y) {
+        Optional<JournalRow> row = openRow();
+        if (row.isEmpty()) return false;
+        OptionalInt count = CreaturePage.buyAt(row.get(), x, y);
+        count.ifPresent(many ->
+                PacketDistributor.sendToServer(new BestiaryBuyPayload(row.get().id(), many)));
+        return count.isPresent();
     }
 
     private boolean turn(CodexHost current, double x, double y) {

@@ -51,7 +51,7 @@ public final class EquivalentAccess {
         PlayerStats stats =
                 new PlayerStats(
                         income.statistics(), p -> BigInteger.valueOf(accounts.of(p).balance()));
-        BestiarySlice bestiary = new BestiarySlice();
+        BestiarySlice bestiary = new BestiarySlice(accounts, values.prices());
         return List.of(
                 values,
                 account,

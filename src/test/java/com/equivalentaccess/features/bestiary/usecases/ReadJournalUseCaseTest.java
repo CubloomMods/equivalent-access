@@ -2,15 +2,20 @@ package com.equivalentaccess.features.bestiary.usecases;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.bestiary.data.OverrideModel;
 import com.equivalentaccess.features.bestiary.domain.BestiaryRules;
 import com.equivalentaccess.features.bestiary.domain.CreatureOverride;
+import com.equivalentaccess.features.bestiary.domain.DropLine;
 import com.equivalentaccess.features.bestiary.domain.Journal;
 import com.equivalentaccess.features.bestiary.domain.JournalRow;
 import com.equivalentaccess.features.bestiary.domain.KillBook;
 import com.equivalentaccess.features.bestiary.domain.Progress;
+import com.equivalentaccess.features.bestiary.domain.SigilOffer;
 import com.google.gson.JsonParser;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -68,12 +73,21 @@ class ReadJournalUseCaseTest {
                                                             id.equals("m:hidden")
                                                                     ? hidden
                                                                     : CreatureOverride.NOTHING),
-                                            kills));
+                                            kills,
+                                            id -> new SigilOffer(36, Map.of("m:fur", 1.0))));
 
             assertEquals(
                     List.of(
                             new JournalRow(
-                                    "m:met", new Progress(2, 1), 10, true, List.of("m:fur"), 1)),
+                                    "m:met",
+                                    new Progress(2, 1),
+                                    10,
+                                    true,
+                                    36,
+                                    List.of(
+                                            new DropLine(
+                                                    Optional.of("m:fur"), Enums.DropRarity.COMMON)),
+                                    1)),
                     journal.known());
             assertEquals(1, journal.unknown());
         }

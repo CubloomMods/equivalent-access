@@ -7,7 +7,8 @@ import java.util.List;
  *
  * @param needed kills that unlock the sigil
  * @param sigil whether it has a sigil at all
- * @param drops the items the player has seen it drop, by id
+ * @param price copper for one sigil, 0 when none is sold
+ * @param drops the drop slots of its page
  * @param portraitScale how large to draw it, 1 being fitted to the frame
  */
 public record JournalRow(
@@ -15,7 +16,8 @@ public record JournalRow(
         Progress progress,
         int needed,
         boolean sigil,
-        List<String> drops,
+        long price,
+        List<DropLine> drops,
         double portraitScale) {
     /** Keeps its own copy of the drops. */
     public JournalRow {
@@ -24,7 +26,7 @@ public record JournalRow(
 
     /** A row with no drops seen, drawn as fitted. */
     public JournalRow(String id, Progress progress, int needed, boolean sigil) {
-        this(id, progress, needed, sigil, List.of(), 1);
+        this(id, progress, needed, sigil, 0, List.of(), 1);
     }
 
     /** Whether the sigil is unlocked. */

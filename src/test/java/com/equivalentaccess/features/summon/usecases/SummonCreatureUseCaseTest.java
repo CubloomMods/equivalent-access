@@ -21,6 +21,7 @@ class SummonCreatureUseCaseTest {
     private boolean known = true;
     private boolean peaceful;
     private boolean spawns = true;
+    private boolean room = true;
     private final List<String> spawned = new ArrayList<>();
 
     private final SummonWorld world =
@@ -35,6 +36,12 @@ class SummonCreatureUseCaseTest {
                 @Override
                 public boolean tooPeacefulFor(String entityId) {
                     return peaceful;
+                }
+
+                /** As the test sets it. */
+                @Override
+                public boolean hasRoom(String entityId) {
+                    return room;
                 }
 
                 /** Records the creature when the test lets it appear. */
@@ -57,7 +64,7 @@ class SummonCreatureUseCaseTest {
                     /** Not asked for when summoning. */
                     @Override
                     public LootRule loot(String entityId) {
-                        return new LootRule(Enums.LootMode.FULL, Map.of());
+                        return new LootRule(Enums.LootMode.FULL, Map.of(), Optional.empty());
                     }
                 };
         return new SummonCreatureUseCase(rules)
@@ -96,6 +103,15 @@ class SummonCreatureUseCaseTest {
             peaceful = true;
 
             assertEquals(Optional.of(Enums.FailureReason.PEACEFUL), summon("m:a"));
+            assertTrue(spawned.isEmpty());
+        }
+
+        /** A large creature must not appear inside the walls. */
+        @Test
+        void executeRefusesASpotWithoutRoom() {
+            room = false;
+
+            assertEquals(Optional.of(Enums.FailureReason.NO_ROOM), summon("m:a"));
             assertTrue(spawned.isEmpty());
         }
 

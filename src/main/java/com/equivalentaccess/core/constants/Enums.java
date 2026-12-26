@@ -108,6 +108,16 @@ public final class Enums {
         CLOSE
     }
 
+    /** How often a creature leaves one of its drops. */
+    public enum DropRarity {
+        /** At least every other kill. */
+        COMMON,
+        /** At least one kill in ten. */
+        UNCOMMON,
+        /** Less often than that. */
+        RARE
+    }
+
     /** A way into the Codex, each of which a pack can turn off. */
     public enum CodexWay {
         /** The placed table. */

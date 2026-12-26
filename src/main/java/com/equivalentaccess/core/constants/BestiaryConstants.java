@@ -81,5 +81,23 @@ public final class BestiaryConstants {
     /** How many different drops of one creature a player's book remembers. */
     public static final int DROPS_REMEMBERED = 32;
 
+    /** How often a creature's loot is rolled to learn what it drops. */
+    public static final int SURVEY_ROLLS = 2_000;
+
+    /** Rolls of a summoned creature's own loot, for drops its kind's survey did not see. */
+    public static final int OWN_ROLLS = 64;
+
+    /** The share of kills from which a drop counts as common. */
+    public static final double COMMON_SHARE = 0.5;
+
+    /** The share of kills from which a drop counts as uncommon. */
+    public static final double UNCOMMON_SHARE = 0.1;
+
+    /** How many sigils the second button buys. */
+    public static final int MANY = 16;
+
+    /** The namespace of the game's own creatures. */
+    public static final String VANILLA = "minecraft";
+
     private BestiaryConstants() {}
 }

@@ -115,6 +115,10 @@ The mod writes every creature's current settings to `bestiary/reference.json` wh
 { "price": 500, "keep": { "minecraft:blaze_rod": 0.5 } }
 ```
 
+A sigil's price is what the creature's drops sell for without Looting, less `profitPercent`. It follows your item values until you set `price`.
+
+A summoned creature drops only what its price counted, so gear it carries stays behind.
+
 ## A shop file
 ```json
 { "id": "library", "title": "Library", "icon": "mod:item", "order": 20,

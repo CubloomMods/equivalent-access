@@ -34,7 +34,8 @@ class ReferenceFileTest {
                             "minecraft:warden", false, CreatureOverride.NOTHING);
             Path file = folder.resolve("bestiary/reference.json");
 
-            ReferenceFile.write(file, Map.of("minecraft:warden", warden));
+            ReferenceFile.write(
+                    file, Map.of("minecraft:warden", warden), Map.of("minecraft:warden", 480L));
 
             JsonObject entry =
                     JsonParser.parseString(Files.readString(file))

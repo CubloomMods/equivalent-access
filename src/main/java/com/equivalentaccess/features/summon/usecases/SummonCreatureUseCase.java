@@ -24,6 +24,7 @@ public final class SummonCreatureUseCase {
         }
         if (!world.knows(id)) return Failure.of(Enums.FailureReason.NOT_FOUND);
         if (world.tooPeacefulFor(id)) return Failure.of(Enums.FailureReason.PEACEFUL);
+        if (!world.hasRoom(id)) return Failure.of(Enums.FailureReason.NO_ROOM);
         if (!world.spawn(id)) return Failure.of(Enums.FailureReason.REFUSED);
         return Optional.empty();
     }

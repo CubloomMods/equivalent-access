@@ -26,14 +26,22 @@ public final class ReferenceFile {
      *
      * @throws IOException when the file cannot be written
      */
-    public static void write(Path file, Map<String, CreatureSettings> creatures)
+    public static void write(
+            Path file, Map<String, CreatureSettings> creatures, Map<String, Long> prices)
             throws IOException {
         JsonObject root = new JsonObject();
         root.addProperty(
                 "_note",
                 "Written by the mod; editing it does nothing. Copy what you want to change into"
                         + " bestiary/<mod>/<creature>.json.");
-        new TreeMap<>(creatures).forEach((id, settings) -> root.add(id, toJson(settings)));
+        new TreeMap<>(creatures)
+                .forEach((id, settings) -> {
+                    JsonObject entry = toJson(settings);
+                    Long price = prices.get(id);
+                    // A note, not a setting: copying the entry must not fix the price.
+                    if (price != null && price > 0) entry.addProperty("_priceNow", price);
+                    root.add(id, entry);
+                });
         Path parent = file.getParent();
         if (parent != null) Files.createDirectories(parent);
         Files.writeString(file, GSON.toJson(root), StandardCharsets.UTF_8);

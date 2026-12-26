@@ -1,16 +1,25 @@
 package com.equivalentaccess.features.bestiary.client;
 
+import com.equivalentaccess.core.constants.BestiaryConstants;
+import com.equivalentaccess.features.bestiary.domain.DropLine;
 import com.equivalentaccess.features.bestiary.domain.JournalRow;
+import com.equivalentaccess.features.summon.integration.Sigils;
 import com.equivalentaccess.shared.codex.CodexHost;
 import com.equivalentaccess.shared.codex.CodexTheme;
 import com.equivalentaccess.shared.codex.Icons;
+import com.equivalentaccess.shared.money.Pricing;
 import com.equivalentaccess.shared.platform.CoinLabels;
 import com.equivalentaccess.shared.platform.ModIds;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
+import java.util.OptionalInt;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -27,6 +36,7 @@ final class CreaturePage {
     private static final int TALLY_SHOWN = 20;
     private static final int SLOT = 20;
     private static final int PER_ROW = 4;
+    private static final int BUTTON_LEFT = 122;
 
     private final Portrait portrait = new Portrait();
 
@@ -64,7 +74,7 @@ final class CreaturePage {
                 oy + 62,
                 theme.inkMuted(),
                 false);
-        Optional<ItemStack> hovered = drops(host, g, row.drops(), mx, my);
+        Optional<List<Component>> hovered = drops(host, g, row.drops(), mx, my);
         line(host, g, "from_sigils", Integer.toString(row.progress().fromSigils()), 116);
         g.drawString(
                 host.font(),
@@ -84,7 +94,7 @@ final class CreaturePage {
         tally(host, g, row.progress().defeated());
         g.fill(ox + LEFT, oy + 167, ox + RIGHT, oy + 168, theme.inkMuted());
         seal(host, g, row);
-        hovered.ifPresent(stack -> g.renderTooltip(host.font(), stack, mx, my));
+        hovered.ifPresent(lines -> g.renderComponentTooltip(host.font(), lines, mx, my));
     }
 
     private static void line(CodexHost host, GuiGraphics g, String key, String value, int y) {
@@ -98,16 +108,33 @@ final class CreaturePage {
         JournalText.right(host, g, value, y, host.theme().ink());
     }
 
-    private static Optional<ItemStack> drops(
-            CodexHost host, GuiGraphics g, List<String> drops, int mx, int my) {
-        Optional<ItemStack> hovered = Optional.empty();
+    /** The slots, and the words for the one under the mouse. */
+    private static Optional<List<Component>> drops(
+            CodexHost host, GuiGraphics g, List<DropLine> drops, int mx, int my) {
+        Optional<List<Component>> hovered = Optional.empty();
         for (int i = 0; i < Math.min(drops.size(), PER_ROW * 2); i++) {
+            DropLine line = drops.get(i);
             int x = host.left() + COLUMN + i % PER_ROW * SLOT;
             int y = host.top() + 73 + i / PER_ROW * SLOT;
             g.blitSprite(ModIds.id("codex/slot"), x, y, 18, 18);
-            Optional<ItemStack> stack = Icons.of(drops.get(i));
-            stack.ifPresent(item -> g.renderItem(item, x + 1, y + 1));
-            if (mx >= x && mx < x + 18 && my >= y && my < y + 18) hovered = stack;
+            Optional<ItemStack> stack = line.item().flatMap(Icons::of);
+            if (stack.isPresent()) {
+                g.renderItem(stack.get(), x + 1, y + 1);
+            } else {
+                g.drawString(host.font(), "?", x + 6, y + 5, host.theme().muted(), false);
+            }
+            if (mx >= x && mx < x + 18 && my >= y && my < y + 18) {
+                Component name =
+                        stack.map(ItemStack::getHoverName)
+                                .orElseGet(() -> Component.translatable(KEY + "unseen"));
+                String rarity = line.rarity().name().toLowerCase(Locale.ROOT);
+                hovered =
+                        Optional.of(
+                                List.of(
+                                        name,
+                                        Component.translatable(KEY + "rarity." + rarity)
+                                                .withStyle(ChatFormatting.GRAY)));
+            }
         }
         return hovered;
     }
@@ -149,12 +176,69 @@ final class CreaturePage {
             return;
         }
         Seals.draw(g, row, host.left() + 17, host.top() + 173, 28);
-        Component line =
-                row.sealed()
-                        ? Component.translatable(KEY + "unlocked")
-                        : Component.translatable(
-                                KEY + "to_go", row.needed() - row.progress().defeated());
-        g.drawString(host.font(), line, x, y, theme.ink(), false);
+        if (!row.sealed()) {
+            Component toGo =
+                    Component.translatable(KEY + "to_go", row.needed() - row.progress().defeated());
+            g.drawString(host.font(), toGo, x, y + 6, theme.ink(), false);
+            return;
+        }
+        g.drawString(
+                host.font(), Component.translatable(KEY + "unlocked"), x, y, theme.ink(), false);
+        if (row.price() <= 0) return;
+        g.drawString(host.font(), CoinLabels.component(row.price()), x, y + 11, theme.ink(), false);
+        g.drawString(
+                host.font(),
+                Component.translatable(KEY + "held", held(row.id())),
+                x,
+                y + 22,
+                theme.inkMuted(),
+                false);
+        for (int count : new int[] {1, BestiaryConstants.MANY}) {
+            int top = host.top() + buttonTop(count);
+            boolean affordable = host.balance() >= Pricing.total(row.price(), count);
+            int left = host.left() + BUTTON_LEFT;
+            g.fill(
+                    left,
+                    top,
+                    host.left() + RIGHT,
+                    top + 14,
+                    affordable ? theme.wax() : theme.paperRow());
+            Component label = Component.translatable(KEY + "buy", count);
+            g.drawString(
+                    host.font(),
+                    label,
+                    left + (RIGHT - BUTTON_LEFT - host.font().width(label)) / 2,
+                    top + 3,
+                    affordable ? theme.paperRow() : theme.inkMuted(),
+                    false);
+        }
+    }
+
+    private static int buttonTop(int count) {
+        return count == 1 ? 171 : 188;
+    }
+
+    /** How many sigils the button under the point buys, on a page that sells them. */
+    static OptionalInt buyAt(JournalRow row, double x, double y) {
+        if (!row.sealed() || row.price() <= 0 || x < BUTTON_LEFT || x >= RIGHT) {
+            return OptionalInt.empty();
+        }
+        for (int count : new int[] {1, BestiaryConstants.MANY}) {
+            if (y >= buttonTop(count) && y < buttonTop(count) + 14) return OptionalInt.of(count);
+        }
+        return OptionalInt.empty();
+    }
+
+    private static int held(String entityId) {
+        var player = Minecraft.getInstance().player;
+        ResourceLocation target = ResourceLocation.tryParse(entityId);
+        if (player == null || target == null) return 0;
+        ItemStack sigil = Sigils.of(target, 1);
+        int held = 0;
+        for (ItemStack stack : player.getInventory().items) {
+            if (ItemStack.isSameItemSameComponents(stack, sigil)) held += stack.getCount();
+        }
+        return held;
     }
 
     /** A value every creature of the kind starts with, or a dash when it has none. */

@@ -1,7 +1,10 @@
 package com.equivalentaccess.features.bestiary.integration;
 
+import com.equivalentaccess.core.constants.Enums;
+import com.equivalentaccess.features.bestiary.domain.DropLine;
 import com.equivalentaccess.features.bestiary.domain.JournalRow;
 import com.equivalentaccess.features.bestiary.domain.Progress;
+import java.util.Optional;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 
@@ -18,7 +21,13 @@ final class BestiaryRow {
         buffer.writeVarInt(row.progress().fromSigils());
         buffer.writeVarInt(row.needed());
         buffer.writeBoolean(row.sigil());
-        buffer.writeCollection(row.drops(), (out, id) -> out.writeUtf(id));
+        buffer.writeVarLong(row.price());
+        buffer.writeCollection(
+                row.drops(),
+                (out, line) -> {
+                    out.writeUtf(line.item().orElse(""));
+                    out.writeEnum(line.rarity());
+                });
         buffer.writeDouble(row.portraitScale());
     }
 
@@ -28,7 +37,11 @@ final class BestiaryRow {
                 new Progress(buffer.readVarInt(), buffer.readVarInt()),
                 buffer.readVarInt(),
                 buffer.readBoolean(),
-                buffer.readList(in -> in.readUtf()),
+                buffer.readVarLong(),
+                buffer.readList(in ->
+                        new DropLine(
+                                Optional.of(in.readUtf()).filter(id -> !id.isEmpty()),
+                                in.readEnum(Enums.DropRarity.class))),
                 buffer.readDouble());
     }
 }
