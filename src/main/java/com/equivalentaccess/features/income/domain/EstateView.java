@@ -19,6 +19,11 @@ public final class EstateView {
         return OptionalLong.of(divideUp(copper, perMinute));
     }
 
+    /** Whether a holding that stores income has no room left. */
+    public static boolean full(long stored, long capacity) {
+        return capacity > 0 && stored >= capacity;
+    }
+
     /** The same wait in the largest unit that keeps the number short. */
     public static Span span(long minutes) {
         if (minutes <= IncomeConstants.LONGEST_IN_MINUTES) {

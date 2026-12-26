@@ -1,6 +1,7 @@
 package com.equivalentaccess.features.income.client;
 
 import com.equivalentaccess.core.constants.IncomeConstants;
+import com.equivalentaccess.features.income.domain.EstateView;
 import com.equivalentaccess.features.income.integration.EstateStatePayload;
 import com.equivalentaccess.shared.codex.CodexHost;
 import com.equivalentaccess.shared.codex.HubTab;
@@ -12,6 +13,9 @@ public final class EstateClient {
     /** Whether the pack has any holding, as the server last said. */
     private boolean offered;
 
+    /** How many holdings are full, as the server last said. */
+    private int full;
+
     /** Adds the Estate tab, which shows once the server has named a holding. */
     public void register(HubTabs tabs) {
         tabs.register(
@@ -21,13 +25,19 @@ public final class EstateClient {
                         "equivalent_access:holding_deed",
                         IncomeConstants.ESTATE_TAB_ORDER,
                         host -> new EstatePanel(),
-                        () -> offered));
+                        () -> offered,
+                        () -> full));
     }
 
     /** Takes a state from the server: whether to offer the tab, and what its panel shows. */
     public void handle(EstateStatePayload state) {
         boolean offeredBefore = offered;
         offered = !state.rows().isEmpty();
+        full =
+                (int)
+                        state.rows().stream()
+                                .filter(r -> EstateView.full(r.stored(), r.capacity()))
+                                .count();
         if (Minecraft.getInstance().screen instanceof CodexHost host
                 && host.panel(IncomeConstants.ESTATE_TAB) instanceof EstatePanel panel) {
             panel.update(state);

@@ -4,6 +4,7 @@ import static com.equivalentaccess.features.income.client.EstateDraw.LEFT;
 import static com.equivalentaccess.features.income.client.EstateDraw.RIGHT;
 
 import com.equivalentaccess.core.constants.IncomeConstants;
+import com.equivalentaccess.features.income.domain.EstateView;
 import com.equivalentaccess.features.income.integration.EstateRow;
 import com.equivalentaccess.features.income.integration.EstateStatePayload;
 import java.util.List;
@@ -47,7 +48,7 @@ final class IndexPage {
         draw.icon(row.icon(), LEFT, y, 1, owned);
         Component count =
                 owned ? Component.literal("x" + row.owned()) : EstateDraw.coins(row.cost());
-        boolean full = row.capacity() > 0 && row.stored() >= row.capacity();
+        boolean full = EstateView.full(row.stored(), row.capacity());
         draw.right(count, RIGHT, y + 4, owned ? draw.ink() : draw.faint());
         if (full) draw.right(EstateDraw.words("full"), RIGHT - 34, y + 4, draw.wax());
         draw.text(

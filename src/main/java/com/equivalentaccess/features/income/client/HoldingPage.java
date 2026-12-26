@@ -67,7 +67,7 @@ final class HoldingPage {
     /** What waits here, how full that is and the button that collects it. */
     private static void store(EstateDraw draw, EstateRow row) {
         draw.rule(116);
-        boolean full = row.capacity() > 0 && row.stored() >= row.capacity();
+        boolean full = EstateView.full(row.stored(), row.capacity());
         draw.text(EstateDraw.words("waiting"), LEFT, 120, full ? draw.wax() : draw.muted());
         draw.right(
                 EstateDraw.words(

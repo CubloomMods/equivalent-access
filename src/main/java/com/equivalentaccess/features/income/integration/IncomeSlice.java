@@ -215,6 +215,8 @@ public final class IncomeSlice implements FeatureSlice {
             pay.execute(
                     new PayIncomeParams(
                             tick, new PlayerEstate(player), accounts.of(player), gameTime(player)));
+            // keeps the tab's count of full holdings right on every tab
+            if (CodexSession.isOpenFor(player)) service.sendState(player);
         }
     }
 

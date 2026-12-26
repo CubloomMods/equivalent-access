@@ -76,6 +76,7 @@ public final class TabBarWidget extends AbstractWidget {
             g.blitSprite(ModIds.id(sprite), x, getY(), tabWidth - 2, CodexConstants.TAB_HEIGHT);
             int iconX = iconOnly ? x + (tabWidth - 18) / 2 : x + 4;
             Icons.of(tab.iconItem()).ifPresent(icon -> g.renderItem(icon, iconX, getY() + 2));
+            badge(g, tab.badge().getAsInt(), x + tabWidth - 3);
             if (!iconOnly)
                 g.drawString(
                         mc.font,
@@ -88,6 +89,29 @@ public final class TabBarWidget extends AbstractWidget {
                         false);
         }
         if (iconOnly) hovered.ifPresent(h -> g.renderTooltip(mc.font, h, mx, my));
+    }
+
+    /** A wax mark with a count in the tab's top right corner, above its icon. */
+    private void badge(GuiGraphics g, int count, int right) {
+        if (count <= 0) return;
+        Minecraft mc = Minecraft.getInstance();
+        String text = count > 9 ? "9+" : Integer.toString(count);
+        int width = Math.max(9, mc.font.width(text) + 3);
+        int left = right - width;
+        int top = getY() - 2;
+        int wax = themes.current().wax();
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 200);
+        g.fill(left + 1, top, right - 1, top + 11, wax);
+        g.fill(left, top + 1, right, top + 10, wax);
+        g.drawString(
+                mc.font,
+                text,
+                left + (width - mc.font.width(text) + 1) / 2,
+                top + 2,
+                themes.current().paperRow(),
+                false);
+        g.pose().popPose();
     }
 
     /** A left click selects the tab under the mouse. */

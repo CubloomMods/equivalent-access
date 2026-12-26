@@ -1,6 +1,8 @@
 package com.equivalentaccess.features.income.domain;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.equivalentaccess.core.constants.Enums;
 import java.util.OptionalLong;
@@ -37,6 +39,25 @@ class EstateViewTest {
         @Test
         void minutesForTheLargestAmountStaysPositive() {
             assertEquals(OptionalLong.of(Long.MAX_VALUE), EstateView.minutesFor(Long.MAX_VALUE, 1));
+        }
+    }
+
+    /** Cases for {@code full()}. */
+    @Nested
+    @DisplayName("Method full() behaves correctly")
+    class FullCalls {
+        /** At the cap or past it, after a pack lowered it, there is no room. */
+        @Test
+        void fullIsTrueFromTheCapUp() {
+            assertFalse(EstateView.full(9, 10));
+            assertTrue(EstateView.full(10, 10));
+            assertTrue(EstateView.full(11, 10));
+        }
+
+        /** A holding paid straight out is never full. */
+        @Test
+        void fullIsFalseWithoutACap() {
+            assertFalse(EstateView.full(5, 0));
         }
     }
 
