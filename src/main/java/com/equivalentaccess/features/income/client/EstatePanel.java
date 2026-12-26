@@ -1,5 +1,6 @@
 package com.equivalentaccess.features.income.client;
 
+import com.equivalentaccess.core.constants.CodexConstants;
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.constants.IncomeConstants;
 import com.equivalentaccess.features.income.domain.EstateView;
@@ -150,9 +151,12 @@ final class EstatePanel implements CodexPanel {
         if (host.isEmpty() || at >= rows().size()) return;
         EstateRow row = rows().get(at);
         switch (EstateView.click(row.owned(), row.cost(), host.get().balance())) {
-            case OPEN -> show(row.id());
+            case OPEN -> {
+                play(CodexConstants.PAGE_SOUND);
+                show(row.id());
+            }
             case BUY -> buy(row, Enums.BuyAmount.ONE);
-            case NOTHING -> {}
+            case NOTHING -> play(CodexConstants.REFUSED_SOUND);
         }
     }
 
@@ -165,6 +169,7 @@ final class EstatePanel implements CodexPanel {
 
     /** Returns to the index, with the keyboard on the line that was open. */
     void back() {
+        play(CodexConstants.PAGE_SOUND);
         int line = 0;
         for (int i = 0; i < rows().size(); i++) {
             if (rows().get(i).id().equals(open.orElse(""))) line = i - index.first();
@@ -200,10 +205,13 @@ final class EstatePanel implements CodexPanel {
 
     /** Buys more of the open holding, when the balance covers it. */
     void buy(Enums.BuyAmount amount) {
-        openRow()
-                .filter(r -> host.isPresent())
-                .filter(r -> HoldingPage.affordable(r, amount, host.get().balance()))
-                .ifPresent(r -> buy(r, amount));
+        Optional<EstateRow> row = openRow();
+        if (host.isEmpty() || row.isEmpty()) return;
+        if (!HoldingPage.affordable(row.get(), amount, host.get().balance())) {
+            play(CodexConstants.REFUSED_SOUND);
+            return;
+        }
+        buy(row.get(), amount);
     }
 
     /** Asks for a purchase, unless one of this holding is still unanswered. */
@@ -219,6 +227,7 @@ final class EstatePanel implements CodexPanel {
         for (int i = 0; i < owned.size(); i++) {
             if (owned.get(i).id().equals(open.orElse(""))) {
                 open = Optional.of(owned.get(Math.floorMod(i + by, owned.size())).id());
+                play(CodexConstants.PAGE_SOUND);
                 offer();
                 return;
             }
@@ -251,6 +260,11 @@ final class EstatePanel implements CodexPanel {
         index.scroll(by, rows().size());
         offer();
         return index.first() != before;
+    }
+
+    /** Plays a sound through the window. */
+    private void play(String sound) {
+        host.ifPresent(current -> current.play(sound));
     }
 
     /** The wheel moves the index. */

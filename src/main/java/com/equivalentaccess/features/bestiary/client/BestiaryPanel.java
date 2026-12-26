@@ -1,6 +1,7 @@
 package com.equivalentaccess.features.bestiary.client;
 
 import com.equivalentaccess.core.constants.BestiaryConstants;
+import com.equivalentaccess.core.constants.CodexConstants;
 import com.equivalentaccess.features.bestiary.domain.Journal;
 import com.equivalentaccess.features.bestiary.domain.JournalRow;
 import com.equivalentaccess.features.bestiary.integration.BestiaryBuyPayload;
@@ -151,11 +152,15 @@ final class BestiaryPanel implements CodexPanel {
                 openAt(Optional.of(id));
             }
         });
-        return clicked.isPresent() || contents.clickFilter(current, mx, my);
+        if (clicked.isPresent()) return true;
+        boolean filtered = contents.clickFilter(current, mx, my);
+        if (filtered) current.play(CodexConstants.PAGE_SOUND);
+        return filtered;
     }
 
     /** Asks the server to pin or unpin a creature. */
-    private static void pin(String entityId) {
+    private void pin(String entityId) {
+        host.ifPresent(current -> current.play(CodexConstants.CLICK_SOUND));
         PacketDistributor.sendToServer(new ToggleCreatureFavouritePayload(entityId));
     }
 
@@ -216,6 +221,9 @@ final class BestiaryPanel implements CodexPanel {
 
     /** Opens a creature's page, or the contents, and tells the server which is looked at. */
     private void openAt(Optional<String> entityId) {
+        if (!entityId.equals(open)) {
+            host.ifPresent(current -> current.play(CodexConstants.PAGE_SOUND));
+        }
         entityId.ifPresent(id -> PacketDistributor.sendToServer(new OpenCreaturePayload(id)));
         page.drops().reset();
         answer.clear();

@@ -112,5 +112,14 @@ public final class CodexConstants {
     public static final int NO_KEPT_SLOT = -1;
 
     /** Holds constants only: never made. */
+    /** The sound of turning a page or changing what a list shows, in {@code sounds.json}. */
+    public static final String PAGE_SOUND = "page";
+
+    /** The sound of marking, locking or answering, in {@code sounds.json}. */
+    public static final String CLICK_SOUND = "click";
+
+    /** The sound of a click that cannot be carried out, in {@code sounds.json}. */
+    public static final String REFUSED_SOUND = "refused";
+
     private CodexConstants() {}
 }

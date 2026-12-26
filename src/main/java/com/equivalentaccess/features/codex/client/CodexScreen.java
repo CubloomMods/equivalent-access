@@ -158,6 +158,12 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
         return currentTab.equals(tabId);
     }
 
+    /** Plays a sound of the mod. */
+    @Override
+    public void play(String sound) {
+        sounds.play(sound);
+    }
+
     /** Gives a widget the keyboard. */
     @Override
     public void focus(GuiEventListener widget) {
@@ -247,6 +253,7 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
                     && slot.hasItem()
                     && isHovering(slot.x, slot.y, 16, 16, mx, my)) {
                 PacketDistributor.sendToServer(new ToggleLockPayload(menu.containerId, slot.index));
+                play(CodexConstants.CLICK_SOUND);
                 return true;
             }
         }
@@ -318,7 +325,12 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
         Optional<ConfirmSalePayload> asked = codex.question(menu.containerId);
         if (asked.isPresent()) {
             swallowRelease = true;
-            if (button == 0) question.answerAt(mx, my).ifPresent(sell -> answer(asked.get(), sell));
+            if (button == 0)
+                question.answerAt(mx, my)
+                        .ifPresent(sell -> {
+                            play(CodexConstants.CLICK_SOUND);
+                            answer(asked.get(), sell);
+                        });
             return true;
         }
         // a click outside the search box hands the keyboard back to the container

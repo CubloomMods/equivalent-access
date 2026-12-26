@@ -1,5 +1,6 @@
 package com.equivalentaccess.features.shop.client;
 
+import com.equivalentaccess.core.constants.CodexConstants;
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.constants.ShopConstants;
 import com.equivalentaccess.features.shop.integration.ShopBuyPayload;
@@ -127,6 +128,7 @@ final class ShopPanel implements CodexPanel {
                     && my < y + ShopConstants.CATEGORY_HEIGHT) {
                 category = Optional.of(categories.get(i).id());
                 page = 0;
+                host.get().play(CodexConstants.PAGE_SOUND);
                 host.get().rebuild();
                 return true;
             }

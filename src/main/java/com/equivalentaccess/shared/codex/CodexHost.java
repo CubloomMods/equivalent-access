@@ -38,6 +38,9 @@ public interface CodexHost {
     /** Adds a widget that is drawn and clicked while this panel is shown. */
     <T extends GuiEventListener & Renderable & NarratableEntry> T add(T widget);
 
+    /** Plays one of the mod's sounds by its name in {@code sounds.json}, as the player set them. */
+    void play(String sound);
+
     /** Gives a widget the keyboard, so that Tab moves on from it. */
     void focus(GuiEventListener widget);
 

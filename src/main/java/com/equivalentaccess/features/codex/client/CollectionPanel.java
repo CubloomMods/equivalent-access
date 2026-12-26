@@ -117,6 +117,7 @@ final class CollectionPanel implements CodexPanel {
         }
         OptionalInt index = entryAt(mx, my);
         if (index.isEmpty()) return false;
+        screen.play(CodexConstants.CLICK_SOUND);
         if (Screen.hasAltDown()) {
             PacketDistributor.sendToServer(
                     new ToggleFavouritePayload(
