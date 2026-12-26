@@ -7,7 +7,6 @@ import static com.equivalentaccess.features.income.client.EstateDraw.RIGHT;
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.income.domain.EstateView;
 import com.equivalentaccess.features.income.integration.EstateRow;
-import com.equivalentaccess.features.income.integration.EstateStatePayload;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -17,17 +16,17 @@ import net.minecraft.network.chat.Component;
 /** One holding's page: its picture, its figures, what waits in it and the seals that buy it. */
 final class HoldingPage {
     /** Draws the whole page. */
-    static void render(EstateDraw draw, EstateRow row, EstateStatePayload state, long balance) {
+    static void render(EstateDraw draw, EstateRow row, long balance, float reveal) {
         draw.text(EstateDraw.words("index"), LEFT, 11, draw.wax());
         draw.centred(Component.literal(row.name()), MIDDLE + 8, 11, draw.ink());
         draw.right(Component.literal("<  >"), RIGHT, 11, draw.ink());
         draw.rule(22);
-        draw.scene(row, LEFT, 27);
-        if (row.owned() > 0 && row.tier() > 0) {
+        draw.scene(row, LEFT, 27, reveal);
+        if (row.tier() > 0) {
             draw.text(
                     EstateDraw.words("tier", EstateView.roman(row.tier())), LEFT, 27, draw.muted());
         }
-        if (row.owned() > 0 && row.capMinutes() > 0) {
+        if (row.capMinutes() > 0) {
             draw.right(
                     EstateDraw.words("holds", EstateDraw.waitText(row.capMinutes())),
                     RIGHT,
@@ -35,12 +34,8 @@ final class HoldingPage {
                     draw.muted());
         }
         draw.rule(81);
-        if (row.owned() > 0) {
-            figures(draw, row);
-            if (row.capacity() > 0 || row.stored() > 0) store(draw, row);
-        } else {
-            offer(draw, row, state, balance);
-        }
+        figures(draw, row);
+        if (row.capacity() > 0 || row.stored() > 0) store(draw, row);
         draw.rule(156);
         seals(draw, row, balance);
     }
@@ -59,19 +54,6 @@ final class HoldingPage {
         draw.right(
                 EstateDraw.words("progress", row.owned(), row.nextAt()), RIGHT, 105, draw.muted());
         draw.bar(113, row.owned(), row.nextAt());
-    }
-
-    /** What a holding not yet owned would bring. */
-    private static void offer(
-            EstateDraw draw, EstateRow row, EstateStatePayload state, long balance) {
-        draw.centred(EstateDraw.words("not_yet"), MIDDLE, 27, draw.muted());
-        draw.text(EstateDraw.words("each"), LEFT, 85, draw.muted());
-        draw.right(EstateDraw.words("plus", EstateDraw.coins(row.gain())), RIGHT, 85, draw.ink());
-        line(draw, 95, "pays_back", EstateView.minutesFor(row.cost(), row.gain()));
-        long missing = row.cost() - balance - state.waiting();
-        if (row.cost() > balance) {
-            line(draw, 105, "can_buy", EstateView.minutesFor(missing, state.ratePerMinute()));
-        }
     }
 
     /** A named wait, left out when it never ends. */
@@ -110,7 +92,7 @@ final class HoldingPage {
 
     /** Lists what the next tier changes while the mouse is over its line. */
     static void hover(EstateDraw draw, EstateRow row, int mouseX, int mouseY) {
-        if (row.owned() == 0 || row.nextAt() == 0 || !draw.over(mouseX, mouseY, 103, 117)) return;
+        if (row.nextAt() == 0 || !draw.over(mouseX, mouseY, 103, 117)) return;
         List<Component> lines = new ArrayList<>();
         lines.add(EstateDraw.words("tier", EstateView.roman(row.tier() + 1)));
         if (row.nextPercent() > 0) {

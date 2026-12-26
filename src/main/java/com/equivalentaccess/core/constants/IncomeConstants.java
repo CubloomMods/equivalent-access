@@ -75,5 +75,8 @@ public final class IncomeConstants {
     /** A scene picture's height. */
     public static final int SCENE_HEIGHT = 52;
 
+    /** Ticks a newly bought holding's scene takes to ink itself in. */
+    public static final int REVEAL_TICKS = 24;
+
     private IncomeConstants() {}
 }

@@ -2,6 +2,8 @@ package com.equivalentaccess.features.income.client;
 
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.constants.IncomeConstants;
+import com.equivalentaccess.features.income.domain.EstateView;
+import com.equivalentaccess.features.income.domain.Motion;
 import com.equivalentaccess.features.income.integration.EstateBuyPayload;
 import com.equivalentaccess.features.income.integration.EstateCollectPayload;
 import com.equivalentaccess.features.income.integration.EstateRequestPayload;
@@ -29,12 +31,25 @@ final class EstatePanel implements CodexPanel {
     /** The contents page. */
     private final IndexPage index = new IndexPage();
 
-    /** Client ticks counted between refreshes. */
+    /** Client ticks counted between refreshes, and for animations. */
     private int ticks;
+
+    /** A holding whose first one was asked for and not yet told. */
+    private Optional<String> buying = Optional.empty();
+
+    /** The tick a first purchase was told, for its scene to ink in; long ago otherwise. */
+    private int revealedAt = -IncomeConstants.REVEAL_TICKS;
 
     /** Stores a fresh state. */
     void update(EstateStatePayload fresh) {
         state = Optional.of(fresh);
+        // a first purchase turns to the holding's page once the server confirms it
+        buying.filter(id -> fresh.rows().stream().anyMatch(r -> r.id().equals(id) && r.owned() > 0))
+                .ifPresent(id -> {
+                    open = Optional.of(id);
+                    buying = Optional.empty();
+                    revealedAt = ticks;
+                });
     }
 
     /** Asks for the state twice a second, so income, stores and prices stay live. */
@@ -46,6 +61,7 @@ final class EstatePanel implements CodexPanel {
     /** Asks for the state as soon as the tab is shown. */
     @Override
     public void onShow() {
+        buying = Optional.empty();
         ask();
     }
 
@@ -72,10 +88,16 @@ final class EstatePanel implements CodexPanel {
         openRow()
                 .ifPresentOrElse(
                         row -> {
-                            HoldingPage.render(draw, row, state.get(), current.balance());
+                            float reveal =
+                                    Motion.progress(
+                                            revealedAt, ticks + pt, IncomeConstants.REVEAL_TICKS);
+                            HoldingPage.render(draw, row, current.balance(), reveal);
                             HoldingPage.hover(draw, row, mx, my);
                         },
-                        () -> index.render(draw, state.get(), current.balance()));
+                        () -> {
+                            index.render(draw, state.get(), current.balance());
+                            index.hover(draw, rows(), current.balance(), mx, my);
+                        });
     }
 
     /** The holding of the open page, if the server still names it. */
@@ -108,8 +130,20 @@ final class EstatePanel implements CodexPanel {
             return true;
         }
         Optional<EstateRow> clicked = index.rowAt(x, y, rows());
-        clicked.ifPresent(r -> open = Optional.of(r.id()));
+        clicked.ifPresent(r -> onRow(r, current.balance()));
         return clicked.isPresent();
+    }
+
+    /** Opens an owned holding, or buys the first of one the balance covers. */
+    private void onRow(EstateRow row, long balance) {
+        switch (EstateView.click(row.owned(), row.cost(), balance)) {
+            case OPEN -> open = Optional.of(row.id());
+            case BUY -> {
+                buying = Optional.of(row.id());
+                PacketDistributor.sendToServer(new EstateBuyPayload(row.id(), Enums.BuyAmount.ONE));
+            }
+            case NOTHING -> {}
+        }
     }
 
     /** A click on a holding's page. */
@@ -134,12 +168,12 @@ final class EstatePanel implements CodexPanel {
         return amount.isPresent();
     }
 
-    /** Turns to the holding before or after the open one, round the list. */
+    /** Turns to the owned holding before or after the open one, round the list. */
     private void step(int by) {
-        List<EstateRow> rows = rows();
-        for (int i = 0; i < rows.size(); i++) {
-            if (rows.get(i).id().equals(open.orElse(""))) {
-                open = Optional.of(rows.get(Math.floorMod(i + by, rows.size())).id());
+        List<EstateRow> owned = rows().stream().filter(r -> r.owned() > 0).toList();
+        for (int i = 0; i < owned.size(); i++) {
+            if (owned.get(i).id().equals(open.orElse(""))) {
+                open = Optional.of(owned.get(Math.floorMod(i + by, owned.size())).id());
                 return;
             }
         }

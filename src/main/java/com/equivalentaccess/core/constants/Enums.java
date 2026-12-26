@@ -12,6 +12,16 @@ public final class Enums {
         ALL
     }
 
+    /** What clicking a holding on the index does. */
+    public enum RowClick {
+        /** Turns to its page. */
+        OPEN,
+        /** Buys the first one. */
+        BUY,
+        /** Nothing: not owned and too dear. */
+        NOTHING
+    }
+
     /** The unit a wait is told in. */
     public enum SpanUnit {
         /** Under an hour and a half. */

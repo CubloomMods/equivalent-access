@@ -42,6 +42,29 @@ class EstateViewTest {
         }
     }
 
+    /** Cases for {@code click()}. */
+    @Nested
+    @DisplayName("Method click() behaves correctly")
+    class ClickCalls {
+        /** An owned holding opens, however poor its owner. */
+        @Test
+        void clickOpensAnOwnedHolding() {
+            assertEquals(Enums.RowClick.OPEN, EstateView.click(1, 100, 0));
+        }
+
+        /** The first one is bought when the balance covers it. */
+        @Test
+        void clickBuysTheFirstWhenAffordable() {
+            assertEquals(Enums.RowClick.BUY, EstateView.click(0, 100, 100));
+        }
+
+        /** A holding not owned has no page to open. */
+        @Test
+        void clickDoesNothingWhenTheFirstIsTooDear() {
+            assertEquals(Enums.RowClick.NOTHING, EstateView.click(0, 100, 99));
+        }
+    }
+
     /** Cases for {@code roman()}. */
     @Nested
     @DisplayName("Method roman() behaves correctly")

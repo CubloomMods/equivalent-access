@@ -19,6 +19,12 @@ public final class EstateView {
         return OptionalLong.of(divideUp(copper, perMinute));
     }
 
+    /** What clicking a holding does: only an owned one has a page, and the first is bought. */
+    public static Enums.RowClick click(int owned, long cost, long balance) {
+        if (owned > 0) return Enums.RowClick.OPEN;
+        return balance >= cost ? Enums.RowClick.BUY : Enums.RowClick.NOTHING;
+    }
+
     /** A tier's number as a book writes it; numbers past 39 stay as digits. */
     public static String roman(int number) {
         if (number < 1 || number > 39) return Integer.toString(number);

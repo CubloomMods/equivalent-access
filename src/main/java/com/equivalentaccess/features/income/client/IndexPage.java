@@ -51,16 +51,12 @@ final class IndexPage {
         boolean full = EstateView.full(row.stored(), row.capacity());
         draw.right(count, RIGHT, y + 4, owned ? draw.ink() : draw.faint());
         if (full) draw.right(EstateDraw.words("full"), RIGHT - 34, y + 4, draw.wax());
+        int room = RIGHT - (LEFT + 20) - draw.width(count) - (full ? 34 : 4);
         draw.text(
-                Component.literal(shortened(row.name())),
+                Component.literal(draw.cut(row.name(), room)),
                 LEFT + 20,
                 y + 4,
                 owned ? draw.ink() : draw.faint());
-    }
-
-    /** A pack's long name, cut so it stays clear of the figures. */
-    private static String shortened(String name) {
-        return name.length() > 16 ? name.substring(0, 15) + "." : name;
     }
 
     /** A mark beside the rows when there are more than fit. */
@@ -96,5 +92,25 @@ final class IndexPage {
             return Optional.empty();
         }
         return Optional.of(rows.get(first + line));
+    }
+
+    /** Tells what an unowned holding under the mouse would yield, and what buying it takes. */
+    void hover(EstateDraw draw, List<EstateRow> rows, long balance, int mouseX, int mouseY) {
+        Optional<EstateRow> row =
+                draw.pointed(mouseX, mouseY)
+                        .flatMap(at -> rowAt(at.x(), at.y(), rows))
+                        .filter(r -> r.owned() == 0);
+        if (row.isEmpty()) return;
+        EstateRow holding = row.get();
+        draw.tooltip(
+                List.of(
+                        Component.literal(holding.name()),
+                        EstateDraw.words("yields", EstateDraw.coins(holding.gain())),
+                        balance >= holding.cost()
+                                ? EstateDraw.words("click_buy", EstateDraw.coins(holding.cost()))
+                                : EstateDraw.words(
+                                        "need", EstateDraw.coins(holding.cost() - balance))),
+                mouseX,
+                mouseY);
     }
 }

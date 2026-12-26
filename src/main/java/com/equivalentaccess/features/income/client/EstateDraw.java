@@ -11,6 +11,7 @@ import com.equivalentaccess.shared.platform.ModIds;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
@@ -98,6 +99,17 @@ final class EstateDraw {
         text(text, x - host.font().width(text) / 2, y, colour);
     }
 
+    /** How wide a line of writing is. */
+    int width(Component text) {
+        return host.font().width(text);
+    }
+
+    /** A pack's long name, cut to the room it has. */
+    String cut(String name, int room) {
+        if (host.font().width(name) <= room) return name;
+        return host.font().plainSubstrByWidth(name, room - host.font().width(".")) + ".";
+    }
+
     /** A rule across the page. */
     void rule(int y) {
         fill(LEFT, y, RIGHT - LEFT, 1, host.theme().paperRow());
@@ -147,31 +159,47 @@ final class EstateDraw {
         return x >= LEFT && x < RIGHT && y >= top && y < bottom;
     }
 
+    /** Where the mouse is inside the window. */
+    Optional<Point> pointed(int mouseX, int mouseY) {
+        return Optional.of(new Point(mouseX - host.left(), mouseY - host.top()));
+    }
+
     /** A box of lines beside the mouse. */
     void tooltip(List<Component> lines, int mouseX, int mouseY) {
         g.renderComponentTooltip(host.font(), lines, mouseX, mouseY);
     }
 
-    /** A holding's scene, faint when not yet owned, with its item on the workshop's sign. */
-    void scene(EstateRow row, int x, int y) {
+    /** A holding's scene, inked in from the left as far as {@code reveal}, of 0 to 1. */
+    void scene(EstateRow row, int x, int y, float reveal) {
         Picture picture = SceneArt.of(row);
-        boolean owned = row.owned() > 0;
-        // without blending the faint colour would be ignored
-        RenderSystem.enableBlend();
-        g.setColor(1, 1, 1, owned ? 1 : 0.4f);
+        int inked = Math.round(IncomeConstants.SCENE_WIDTH * reveal);
+        if (inked < IncomeConstants.SCENE_WIDTH) {
+            // without blending the faint colour would be ignored
+            RenderSystem.enableBlend();
+            g.setColor(1, 1, 1, 0.4f);
+            picture(picture, x, y, IncomeConstants.SCENE_WIDTH);
+            g.setColor(1, 1, 1, 1);
+            RenderSystem.disableBlend();
+        }
+        picture(picture, x, y, inked);
+        if (inked > 0 && inked < IncomeConstants.SCENE_WIDTH) {
+            fill(x + inked, y, 1, IncomeConstants.SCENE_HEIGHT, wax());
+        }
+        if (picture.hasSign()) icon(row.icon(), x + 101, y + 18, 1, true);
+    }
+
+    /** The left part of a scene picture, {@code width} wide. */
+    private void picture(Picture picture, int x, int y, int width) {
         g.blit(
                 picture.texture(),
                 host.left() + x,
                 host.top() + y,
                 0,
                 0,
-                IncomeConstants.SCENE_WIDTH,
+                width,
                 IncomeConstants.SCENE_HEIGHT,
                 IncomeConstants.SCENE_WIDTH,
                 IncomeConstants.SCENE_HEIGHT);
-        g.setColor(1, 1, 1, 1);
-        RenderSystem.disableBlend();
-        if (picture.hasSign()) icon(row.icon(), x + 101, y + 18, 1, owned);
     }
 
     /** An item's picture, washed out when it is not yet the player's. */
