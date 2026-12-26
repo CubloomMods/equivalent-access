@@ -136,8 +136,8 @@ final class EstateEffects {
 
     /** Drops what was asked and never told. */
     void forget() {
+        // a purchase still unanswered keeps blocking a repeat, until its wait is over
         asked = Optional.empty();
-        pending.clear();
         collecting = Optional.empty();
     }
 
