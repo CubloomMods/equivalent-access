@@ -46,6 +46,14 @@ class OverrideModelTest {
             assertEquals(Optional.of("m:c"), o.trophy());
         }
 
+        /** A fraction is not quietly cut off. */
+        @Test
+        void fromJsonRefusesAFractionWhereAWholeNumberBelongs() {
+            var read = parse("{\"price\": 2.5, \"kills\": 1.5, \"profitPercent\": 0.5}");
+
+            assertEquals(3, read.problems().size());
+        }
+
         /** One mistake costs only that setting, and is reported. */
         @Test
         void fromJsonReportsWrongAndUnknownSettingsAndKeepsTheRest() {

@@ -25,6 +25,30 @@ class JsonBestiaryRepositoryTest {
         return new JsonBestiaryRepository(folder, () -> now);
     }
 
+    /** Cases for {@code rules()}. */
+    @Nested
+    @DisplayName("Method rules() behaves correctly")
+    class Rules {
+        /** A first start writes the file, and a broken edit changes nothing. */
+        @Test
+        void rulesWritesTheSampleAndKeepsTheLastGoodRead() throws IOException {
+            JsonBestiaryRepository repository = repository();
+            assertEquals(10, repository.rules().killsToUnlock());
+            Path file = folder.resolve("bestiary.json");
+            assertTrue(Files.exists(file));
+
+            Files.writeString(file, "{\"killsToUnlock\": 4}");
+            file.toFile().setLastModified(file.toFile().lastModified() + 5000);
+            now += 2000;
+            assertEquals(4, repository.rules().killsToUnlock());
+
+            Files.writeString(file, "{");
+            file.toFile().setLastModified(file.toFile().lastModified() + 10000);
+            now += 2000;
+            assertEquals(4, repository.rules().killsToUnlock());
+        }
+    }
+
     /** Cases for {@code override()}. */
     @Nested
     @DisplayName("Method override() behaves correctly")

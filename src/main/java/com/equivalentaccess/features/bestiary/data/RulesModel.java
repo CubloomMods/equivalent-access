@@ -85,8 +85,8 @@ public record RulesModel(BestiaryRules rules, List<String> problems) {
                 root,
                 key,
                 e -> {
-                    long v = e.getAsLong();
-                    if (v < least) throw new IllegalArgumentException(key);
+                    long v = e.getAsBigDecimal().longValueExact();
+                    if (v < least || v > Integer.MAX_VALUE) throw new IllegalArgumentException(key);
                     return v;
                 },
                 otherwise,

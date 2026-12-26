@@ -28,8 +28,10 @@ public record OverrideModel(CreatureOverride override, List<String> problems) {
         Reader in = new Reader(root);
         Optional<Boolean> shown = in.flag("shown");
         Optional<Boolean> sigil = in.flag("sigil");
-        Optional<Long> price = in.number("price", v -> v >= 1).map(Double::longValue);
-        Optional<Integer> kills = in.number("kills", v -> v >= 1).map(Double::intValue);
+        Optional<Long> price = in.number("price", v -> v >= 1 && whole(v)).map(Double::longValue);
+        Optional<Integer> kills =
+                in.number("kills", v -> v >= 1 && v <= Integer.MAX_VALUE && whole(v))
+                        .map(Double::intValue);
         Optional<Boolean> boss = in.flag("boss");
         Optional<Enums.LootMode> loot =
                 in.value(
@@ -37,7 +39,8 @@ public record OverrideModel(CreatureOverride override, List<String> problems) {
                         e -> Enums.LootMode.valueOf(e.getAsString().toUpperCase(Locale.ROOT)));
         Optional<Double> scale = in.number("portraitScale", v -> v > 0 && v <= 10);
         Optional<Integer> profit =
-                in.number("profitPercent", v -> v > -100 && v <= 10_000).map(Double::intValue);
+                in.number("profitPercent", v -> v > -100 && v <= 10_000 && whole(v))
+                        .map(Double::intValue);
         Map<String, Double> keep = in.value("keep", OverrideModel::chances).orElse(Map.of());
         Optional<List<String>> codeDrops = in.value("codeDrops", OverrideModel::ids);
         Optional<String> trophy = in.value("trophy", JsonElement::getAsString);
@@ -47,6 +50,10 @@ public record OverrideModel(CreatureOverride override, List<String> problems) {
                         shown, sigil, price, kills, boss, loot, scale, profit, keep, codeDrops,
                         trophy),
                 in.problems);
+    }
+
+    private static boolean whole(double value) {
+        return value == Math.rint(value);
     }
 
     private static Map<String, Double> chances(JsonElement element) {

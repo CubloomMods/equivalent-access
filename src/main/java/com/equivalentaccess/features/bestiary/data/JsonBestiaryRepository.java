@@ -50,7 +50,10 @@ public final class JsonBestiaryRepository implements BestiaryRepository {
     @Override
     public CreatureOverride override(String entityId) {
         Path file = file(entityId);
-        if (!file.startsWith(folder.resolve(BestiaryConstants.CREATURE_FOLDER))) {
+        Path mod =
+                folder.resolve(BestiaryConstants.CREATURE_FOLDER)
+                        .resolve(entityId.substring(0, Math.max(0, entityId.indexOf(':'))));
+        if (!file.startsWith(mod)) {
             return CreatureOverride.NOTHING;
         }
         return creatures

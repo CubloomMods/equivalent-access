@@ -85,6 +85,23 @@ class BestiaryRulesTest {
             assertEquals(4, rules.resolve("o:y", false, CreatureOverride.NOTHING).kills());
         }
 
+        /** Loot and margin follow the same order of layers. */
+        @Test
+        void resolveLayersLootAndMargin() {
+            BestiaryRules rules =
+                    rules(
+                            "{\"loot\": \"none\", \"profitPercent\": 5,"
+                                    + " \"mods\": {\"m\": {\"loot\": \"full\"}}}");
+
+            CreatureSettings own = rules.resolve("m:x", false, own("{\"profitPercent\": 50}"));
+            CreatureSettings other = rules.resolve("o:x", false, CreatureOverride.NOTHING);
+
+            assertEquals(Enums.LootMode.FULL, own.loot());
+            assertEquals(50, own.profitPercent());
+            assertEquals(Enums.LootMode.NONE, other.loot());
+            assertEquals(5, other.profitPercent());
+        }
+
         /** Turning sigils off leaves the ones a mod or creature asks for. */
         @Test
         void resolveLetsACreatureKeepItsSigilWhenSigilsAreOff() {
