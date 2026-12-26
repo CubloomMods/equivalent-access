@@ -1,6 +1,7 @@
 package com.equivalentaccess.features.income.client;
 
 import com.equivalentaccess.core.constants.Enums;
+import com.equivalentaccess.core.constants.IncomeConstants;
 import com.equivalentaccess.features.income.domain.EstateView;
 import com.equivalentaccess.features.income.integration.EstateBuyPayload;
 import com.equivalentaccess.features.income.integration.EstateCollectPayload;
@@ -32,6 +33,9 @@ final class EstatePanel implements CodexPanel {
     /** The animations. */
     private final EstateEffects effects;
 
+    /** The buttons over the pages, once the window is set up. */
+    private Optional<EstateButtons> buttons = Optional.empty();
+
     /** A panel whose animations play through {@code effects}. */
     EstatePanel(EstateEffects effects) {
         this.effects = effects;
@@ -41,7 +45,7 @@ final class EstatePanel implements CodexPanel {
     void update(EstateStatePayload fresh) {
         state = Optional.of(fresh);
         // a first purchase turns to the holding's page once the server confirms it
-        effects.confirm(fresh).ifPresent(id -> open = Optional.of(id));
+        effects.confirm(fresh).ifPresent(this::show);
     }
 
     /** Asks for the state as soon as the tab is shown. */
@@ -56,21 +60,28 @@ final class EstatePanel implements CodexPanel {
         PacketDistributor.sendToServer(new EstateRequestPayload());
     }
 
-    /** The pages have no widgets; only the window is remembered. */
+    /** Adds the buttons over what the pages draw. */
     @Override
     public void init(CodexHost opened) {
         host = Optional.of(opened);
+        buttons = Optional.of(new EstateButtons(opened, this));
+        offer();
     }
 
-    /** Draws the open page, or the index. */
+    /** Draws the open page, or the index, then marks where the keyboard is. */
     @Override
     public void render(CodexHost current, GuiGraphics g, int mx, int my, float pt) {
         EstateDraw draw = new EstateDraw(current, g);
         draw.paper();
+        offer();
         if (state.isEmpty()) {
             draw.text(EstateDraw.words("loading"), EstateDraw.LEFT, 30, draw.muted());
             return;
         }
+        Optional<HitButton> focused = keyboardFocus(current);
+        // what the mouse would show on hovering, the keyboard shows where it is
+        int px = focused.map(b -> b.getX() + b.getWidth() / 2).orElse(mx);
+        int py = focused.map(b -> b.getY() + b.getHeight() / 2).orElse(my);
         openRow()
                 .ifPresentOrElse(
                         row -> {
@@ -82,9 +93,30 @@ final class EstatePanel implements CodexPanel {
                         () -> {
                             index.render(
                                     draw, state.get(), effects.shownBalance(current.balance()));
-                            index.hover(draw, rows(), current.balance(), mx, my);
+                            index.hover(draw, rows(), current.balance(), px, py);
                         });
         effects.burst(draw);
+        focused.ifPresent(draw::ring);
+    }
+
+    /** The button the keyboard is on; none while the mouse is in use. */
+    private Optional<HitButton> keyboardFocus(CodexHost current) {
+        if (!current.minecraft().getLastInputType().isKeyboard()) return Optional.empty();
+        return buttons.flatMap(EstateButtons::focused);
+    }
+
+    /** Shows the buttons that belong to what is on the page. */
+    private void offer() {
+        if (buttons.isEmpty() || host.isEmpty()) return;
+        long balance = host.get().balance();
+        if (state.isEmpty()) {
+            buttons.get().none();
+            return;
+        }
+        openRow()
+                .ifPresentOrElse(
+                        row -> buttons.get().holding(row, balance),
+                        () -> buttons.get().index(state.get(), index.first(), balance));
     }
 
     /** The holding of the open page, if the server still names it. */
@@ -97,97 +129,121 @@ final class EstatePanel implements CodexPanel {
         return state.map(EstateStatePayload::rows).orElse(List.of());
     }
 
-    /** Opens a holding, turns a page, buys or collects; a right click goes back. */
+    /** A right click goes back; everything else is a button. */
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
-        if (button == 1 && open.isPresent()) {
-            open = Optional.empty();
-            return true;
-        }
-        if (button != 0 || host.isEmpty() || state.isEmpty()) return false;
-        CodexHost current = host.get();
-        double x = mx - current.left();
-        double y = my - current.top();
-        Optional<EstateRow> row = openRow();
-        if (row.isPresent()) return onHolding(current, row.get(), x, y);
-        if (IndexPage.collects(state.get())
-                && state.get().waiting() > 0
-                && IndexPage.onCollectAll(x, y)) {
-            effects.collecting(
-                    new Collection(
-                            Optional.empty(), state.get().waiting(), current.balance(), 90, 186));
-            PacketDistributor.sendToServer(new EstateCollectPayload(Optional.empty()));
-            return true;
-        }
-        Optional<EstateRow> clicked = index.rowAt(x, y, rows());
-        clicked.ifPresent(r -> onRow(r, current.balance()));
-        return clicked.isPresent();
+        if (button != 1 || open.isEmpty()) return false;
+        back();
+        return true;
     }
 
-    /** Opens an owned holding, or buys the first of one the balance covers. */
-    private void onRow(EstateRow row, long balance) {
-        switch (EstateView.click(row.owned(), row.cost(), balance)) {
-            case OPEN -> open = Optional.of(row.id());
-            case BUY -> {
-                if (effects.awaiting(row.id())) return;
-                effects.asked(row, Enums.BuyAmount.ONE);
-                PacketDistributor.sendToServer(new EstateBuyPayload(row.id(), Enums.BuyAmount.ONE));
-            }
+    /** Opens the owned holding on a line, or buys the first of one the balance covers. */
+    void line(int line) {
+        int at = index.first() + line;
+        if (host.isEmpty() || at >= rows().size()) return;
+        EstateRow row = rows().get(at);
+        switch (EstateView.click(row.owned(), row.cost(), host.get().balance())) {
+            case OPEN -> show(row.id());
+            case BUY -> buy(row, Enums.BuyAmount.ONE);
             case NOTHING -> {}
         }
     }
 
-    /** A click on a holding's page. */
-    private boolean onHolding(CodexHost current, EstateRow row, double x, double y) {
-        if (y >= 9 && y < 21) {
-            if (x >= EstateDraw.LEFT && x < EstateDraw.LEFT + 40) {
-                open = Optional.empty();
-                return true;
-            }
-            int width = current.font().width("<  >");
-            if (x >= EstateDraw.RIGHT - width - 2 && x < EstateDraw.RIGHT + 2) {
-                step(x < EstateDraw.RIGHT - width / 2.0 ? -1 : 1);
-                return true;
-            }
+    /** Turns to a holding's page, with the keyboard on the way back. */
+    private void show(String holdingId) {
+        open = Optional.of(holdingId);
+        offer();
+        buttons.ifPresent(b -> host.ifPresent(current -> current.focus(b.back())));
+    }
+
+    /** Returns to the index, with the keyboard on the line that was open. */
+    void back() {
+        int line = 0;
+        for (int i = 0; i < rows().size(); i++) {
+            if (rows().get(i).id().equals(open.orElse(""))) line = i - index.first();
         }
-        if (HoldingPage.onCollect(row, x, y)) {
-            effects.collecting(
-                    new Collection(
-                            Optional.of(row.id()), row.stored(), current.balance(), 48, 140));
-            PacketDistributor.sendToServer(new EstateCollectPayload(Optional.of(row.id())));
-            return true;
-        }
-        Optional<Enums.BuyAmount> amount = HoldingPage.buyAt(row, x, y, current.balance());
-        amount.ifPresent(a -> {
-            if (effects.awaiting(row.id())) return;
-            effects.asked(row, a);
-            PacketDistributor.sendToServer(new EstateBuyPayload(row.id(), a));
-        });
-        return amount.isPresent();
+        int at = Math.max(0, Math.min(line, IncomeConstants.ROWS_PER_PAGE - 1));
+        open = Optional.empty();
+        offer();
+        buttons.ifPresent(b -> host.ifPresent(current -> current.focus(b.line(at))));
+    }
+
+    /** Collects from every holding, when something waits. */
+    void collectAll() {
+        if (host.isEmpty() || state.isEmpty() || state.get().waiting() == 0) return;
+        effects.collecting(
+                new Collection(
+                        Optional.empty(), state.get().waiting(), host.get().balance(), 90, 186));
+        PacketDistributor.sendToServer(new EstateCollectPayload(Optional.empty()));
+    }
+
+    /** Collects from the open holding, when something waits there. */
+    void collectOpen() {
+        Optional<EstateRow> row = openRow().filter(r -> r.stored() > 0);
+        if (host.isEmpty() || row.isEmpty()) return;
+        effects.collecting(
+                new Collection(
+                        Optional.of(row.get().id()),
+                        row.get().stored(),
+                        host.get().balance(),
+                        48,
+                        140));
+        PacketDistributor.sendToServer(new EstateCollectPayload(Optional.of(row.get().id())));
+    }
+
+    /** Buys more of the open holding, when the balance covers it. */
+    void buy(Enums.BuyAmount amount) {
+        openRow()
+                .filter(r -> host.isPresent())
+                .filter(r -> HoldingPage.affordable(r, amount, host.get().balance()))
+                .ifPresent(r -> buy(r, amount));
+    }
+
+    /** Asks for a purchase, unless one of this holding is still unanswered. */
+    private void buy(EstateRow row, Enums.BuyAmount amount) {
+        if (effects.awaiting(row.id())) return;
+        effects.asked(row, amount);
+        PacketDistributor.sendToServer(new EstateBuyPayload(row.id(), amount));
     }
 
     /** Turns to the owned holding before or after the open one, round the list. */
-    private void step(int by) {
+    void step(int by) {
         List<EstateRow> owned = rows().stream().filter(r -> r.owned() > 0).toList();
         for (int i = 0; i < owned.size(); i++) {
             if (owned.get(i).id().equals(open.orElse(""))) {
                 open = Optional.of(owned.get(Math.floorMod(i + by, owned.size())).id());
+                offer();
                 return;
             }
         }
     }
 
-    /** The arrows turn the pages and backspace returns to the index. */
+    /**
+     * On a holding the arrows turn the pages and backspace returns; on the index, up and down past
+     * the first or last line move the list.
+     */
     @Override
     public boolean keyPressed(int key) {
-        if (openRow().isEmpty()) return false;
+        if (openRow().isEmpty()) return scrollPast(key);
         if (key == GLFW.GLFW_KEY_BACKSPACE) {
-            open = Optional.empty();
+            back();
             return true;
         }
         if (key != GLFW.GLFW_KEY_LEFT && key != GLFW.GLFW_KEY_RIGHT) return false;
         step(key == GLFW.GLFW_KEY_LEFT ? -1 : 1);
         return true;
+    }
+
+    /** Moves the list when the keyboard would leave it at the top or bottom. */
+    private boolean scrollPast(int key) {
+        int by = key == GLFW.GLFW_KEY_DOWN ? 1 : key == GLFW.GLFW_KEY_UP ? -1 : 0;
+        if (by == 0 || buttons.isEmpty()) return false;
+        int edge = by > 0 ? IncomeConstants.ROWS_PER_PAGE - 1 : 0;
+        if (!buttons.get().line(edge).isFocused()) return false;
+        int before = index.first();
+        index.scroll(by, rows().size());
+        offer();
+        return index.first() != before;
     }
 
     /** The wheel moves the index. */

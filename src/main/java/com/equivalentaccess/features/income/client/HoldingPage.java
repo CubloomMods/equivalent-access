@@ -9,7 +9,6 @@ import com.equivalentaccess.features.income.domain.EstateView;
 import com.equivalentaccess.features.income.integration.EstateRow;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.OptionalLong;
 import net.minecraft.network.chat.Component;
 
@@ -146,28 +145,11 @@ final class HoldingPage {
     }
 
     /** Whether the balance covers that amount. */
-    private static boolean affordable(EstateRow row, Enums.BuyAmount amount, long balance) {
+    static boolean affordable(EstateRow row, Enums.BuyAmount amount, long balance) {
         return switch (amount) {
             case ONE -> balance >= row.cost();
             case TEN -> balance >= row.tenCost();
             case ALL -> row.allCount() > 0;
         };
-    }
-
-    /** The amount whose line is at this point, when it can be bought. */
-    static Optional<Enums.BuyAmount> buyAt(EstateRow row, double x, double y, long balance) {
-        if (x < LEFT || x >= RIGHT) return Optional.empty();
-        for (Enums.BuyAmount amount : Enums.BuyAmount.values()) {
-            int top = sealY(amount) - 3;
-            if (y >= top && y < top + 15 && affordable(row, amount, balance)) {
-                return Optional.of(amount);
-            }
-        }
-        return Optional.empty();
-    }
-
-    /** Whether a click is on the button that collects this holding. */
-    static boolean onCollect(EstateRow row, double x, double y) {
-        return row.stored() > 0 && x >= LEFT && x < LEFT + 68 && y >= 136 && y < 153;
     }
 }

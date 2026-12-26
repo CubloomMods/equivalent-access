@@ -118,6 +118,14 @@ final class EstateDraw {
         right(text, x, y, wax());
     }
 
+    /** A line round the button the keyboard is on. */
+    void ring(HitButton button) {
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 200);
+        g.renderOutline(button.getX(), button.getY(), button.getWidth(), button.getHeight(), wax());
+        g.pose().popPose();
+    }
+
     /** A rule across the page. */
     void rule(int y) {
         fill(LEFT, y, RIGHT - LEFT, 1, host.theme().paperRow());

@@ -17,6 +17,11 @@ final class IndexPage {
     /** The first holding shown. */
     private int first;
 
+    /** The holding in the first line. */
+    int first() {
+        return first;
+    }
+
     /** Draws the income, the holdings and the button that collects everything. */
     void render(EstateDraw draw, EstateStatePayload state, long balance) {
         draw.text(EstateDraw.words("title"), LEFT, 11, draw.ink());

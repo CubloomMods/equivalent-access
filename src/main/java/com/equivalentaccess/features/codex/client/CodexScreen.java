@@ -158,6 +158,12 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
         return currentTab.equals(tabId);
     }
 
+    /** Gives a widget the keyboard. */
+    @Override
+    public void focus(GuiEventListener widget) {
+        setFocused(widget);
+    }
+
     /** Makes the widgets again. */
     @Override
     public void rebuild() {

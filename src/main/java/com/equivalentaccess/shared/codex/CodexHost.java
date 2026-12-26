@@ -38,6 +38,9 @@ public interface CodexHost {
     /** Adds a widget that is drawn and clicked while this panel is shown. */
     <T extends GuiEventListener & Renderable & NarratableEntry> T add(T widget);
 
+    /** Gives a widget the keyboard, so that Tab moves on from it. */
+    void focus(GuiEventListener widget);
+
     /**
      * The panel of another tab (created on first use), so slices can push data to each other's
      * panels.

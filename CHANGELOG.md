@@ -46,6 +46,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - A notice says when a holding fills.
 - The first of a holding is bought from the index, and purchases and collecting are animated.
 - Hovering "Collect all" shows what each holding adds.
+- The Estate works with Tab, Enter and the narrator.
 
 ### Removed
 
