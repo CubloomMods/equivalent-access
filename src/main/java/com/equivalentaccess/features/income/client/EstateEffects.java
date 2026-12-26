@@ -25,6 +25,15 @@ final class EstateEffects {
     /** What it added to the yield a minute. */
     private long gained;
 
+    /** What waited and the balance when collecting was asked for. */
+    private Optional<Collection> collecting = Optional.empty();
+
+    /** The last collection the server confirmed. */
+    private Optional<Collection> collected = Optional.empty();
+
+    /** The tick it was confirmed. */
+    private int collectedAt;
+
     /** Sounds play through {@code feedback}, as the player set them. */
     EstateEffects(ClientFeedback feedback) {
         this.feedback = feedback;
@@ -35,11 +44,17 @@ final class EstateEffects {
         asked = Optional.of(new Purchase(row.id(), amount, row.owned(), row.income()));
     }
 
+    /** Remembers a collection until the server tells its result. */
+    void collecting(long waiting, long balance, int fromX, int fromY) {
+        collecting = Optional.of(new Collection(waiting, balance, fromX, fromY));
+    }
+
     /**
      * Starts what a fresh state confirms. Returns the holding whose first one it was, so that its
      * page can be opened.
      */
     Optional<String> confirm(EstateStatePayload state, int now) {
+        confirmCollection(state, now);
         if (asked.isEmpty()) return Optional.empty();
         Purchase wanted = asked.get();
         Optional<EstateRow> row =
@@ -55,9 +70,37 @@ final class EstateEffects {
         return wanted.owned() == 0 ? Optional.of(wanted.id()) : Optional.empty();
     }
 
+    /** Starts the coins once less waits than when collecting was asked for. */
+    private void confirmCollection(EstateStatePayload state, int now) {
+        if (collecting.isEmpty() || state.waiting() >= collecting.get().waiting()) return;
+        collected = collecting;
+        collecting = Optional.empty();
+        collectedAt = now;
+        feedback.play(IncomeConstants.COLLECT_SOUND);
+    }
+
+    /** The balance to show: counting up while coins are still flying. */
+    long shownBalance(long balance, float now) {
+        return collected
+                .map(c ->
+                        Motion.between(
+                                c.balance(),
+                                balance,
+                                Motion.progress(collectedAt, now, IncomeConstants.BURST_TICKS)))
+                .orElse(balance);
+    }
+
+    /** Draws the coins on their way to the balance. */
+    void burst(EstateDraw draw, float now) {
+        if (collected.isEmpty()) return;
+        float progress = Motion.progress(collectedAt, now, IncomeConstants.BURST_TICKS);
+        if (progress < 1) draw.coins(collected.get(), progress);
+    }
+
     /** Drops what was asked and never told. */
     void forget() {
         asked = Optional.empty();
+        collecting = Optional.empty();
     }
 
     /** How far a holding's first scene has inked in; 1 when there is nothing to show. */

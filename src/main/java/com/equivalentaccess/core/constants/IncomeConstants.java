@@ -84,5 +84,14 @@ public final class IncomeConstants {
     /** The sound of a seal coming down, in {@code sounds.json}. */
     public static final String STAMP_SOUND = "estate.stamp";
 
+    /** Ticks collected coins take to fly to the balance while it counts up. */
+    public static final int BURST_TICKS = 24;
+
+    /** The sound of collecting, in {@code sounds.json}. */
+    public static final String COLLECT_SOUND = "coins";
+
+    /** How many coins fly. */
+    public static final int BURST_COINS = 8;
+
     private IncomeConstants() {}
 }

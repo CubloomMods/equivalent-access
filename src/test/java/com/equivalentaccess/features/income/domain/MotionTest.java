@@ -8,6 +8,25 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link Motion}. */
 class MotionTest {
+    /** Cases for {@code between()}. */
+    @Nested
+    @DisplayName("Method between() behaves correctly")
+    class BetweenCalls {
+        /** A counting number stays between its ends. */
+        @Test
+        void betweenCountsFromOneToTheOther() {
+            assertEquals(100, Motion.between(100, 200, 0));
+            assertEquals(150, Motion.between(100, 200, 0.5f));
+            assertEquals(100, Motion.between(100, 200, -1));
+        }
+
+        /** The end is exact, however large. */
+        @Test
+        void betweenEndsExactly() {
+            assertEquals(Long.MAX_VALUE - 3, Motion.between(1, Long.MAX_VALUE - 3, 1));
+        }
+    }
+
     /** Cases for {@code progress()}. */
     @Nested
     @DisplayName("Method progress() behaves correctly")

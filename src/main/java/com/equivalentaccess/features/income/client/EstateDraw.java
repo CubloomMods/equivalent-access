@@ -165,6 +165,30 @@ final class EstateDraw {
         g.pose().popPose();
     }
 
+    /** Gold coins arcing from the button to the balance, one after another. */
+    void coins(Collection from, float progress) {
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 200);
+        for (int i = 0; i < IncomeConstants.BURST_COINS; i++) {
+            float own = (progress - i * 0.05f) / (1 - IncomeConstants.BURST_COINS * 0.05f);
+            if (own <= 0 || own >= 1) continue;
+            double x = from.fromX() + (i - 4) * 6 * (1 - own) + (RIGHT - 16 - from.fromX()) * own;
+            double arc = Math.sin(own * Math.PI) * (30 - i * 2);
+            double y = from.fromY() + (10 - from.fromY()) * own - arc;
+            g.blit(
+                    ModIds.id("textures/font/coins.png"),
+                    host.left() + (int) x,
+                    host.top() + (int) y,
+                    0,
+                    0,
+                    8,
+                    8,
+                    24,
+                    8);
+        }
+        g.pose().popPose();
+    }
+
     /** A button with its words, pale when it cannot be pressed. */
     void button(Component label, int x, int y, int width, boolean ready) {
         g.blitSprite(
