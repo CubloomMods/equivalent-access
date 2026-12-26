@@ -54,16 +54,18 @@ item or message  ->  use case  ->  domain interfaces  <-  game adapters and repo
 
 ## Mixins
 
-The mod has one, `LivingEntityMixin` in `summon`, listed in `equivalent_access.mixins.json`. It tells what a summoned creature carried from what its death makes.
+Both are in `summon` and listed in `equivalent_access.mixins.json`. `LivingEntityMixin` tells what a creature carried from what its death makes.
 
 | Hook on `LivingEntity` | Notes |
 | --- | --- |
 | around `dropAllDeathLoot` | the gear and inventory held as the creature dies |
 | around its call of `dropEquipment` | the saddles, chests and inventories dropped there |
 
+`MobDropChanceAccessor` reads a mob's gear drop chance, to tell given gear from gear it appeared with.
+
 - No NeoForge event can do this: one fires before the drops and one after, and saddles and chests are made in between.
-- It reads only, and acts only on creatures a sigil summoned.
-- A NeoForge update that changes either method stops the game at startup, so check both when updating `neo_version`.
+- They only read, and act only on summoned creatures and on kills a player is credited for.
+- A NeoForge update that changes a hooked method stops the game at startup, so check both when updating `neo_version`.
 - Another mod that stores carried items its own way and drops them elsewhere is not covered: they count as loot.
 
 ## Across features
@@ -79,7 +81,7 @@ The mod has one, `LivingEntityMixin` in `summon`, listed in `equivalent_access.m
 | `income`, `locator`, `shop`, `voucher`, `knowledge` | `account` | `Accounts` |
 | `trade` | `value`, `account` | `PriceList` and `Account` |
 | `knowledge` | `value` | `PriceList` |
-| `bestiary` | `summon` | `SummonRules`: which sigils work and what they drop, and `SummonMark` |
+| `bestiary` | `summon` | `SummonRules`: which sigils work and what they drop, `SummonMark` and `CarriedItems` |
 | `bestiary` | `value`, `account` | `PriceList` and `Accounts`, for sigils and milestone coins |
 | `bestiary` | `codex` | `CatalogView` and `Scrollbar` for its list, and `ClientFeedback` for sounds |
 

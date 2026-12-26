@@ -9,6 +9,7 @@ import com.equivalentaccess.features.bestiary.domain.Milestone;
 import com.equivalentaccess.features.bestiary.domain.Progress;
 import com.equivalentaccess.features.bestiary.usecases.ClaimMilestonesParams;
 import com.equivalentaccess.features.bestiary.usecases.ClaimMilestonesUseCase;
+import com.equivalentaccess.features.summon.integration.CarriedItems;
 import com.equivalentaccess.features.summon.integration.SummonMark;
 import java.util.List;
 import java.util.function.BiConsumer;
@@ -43,7 +44,10 @@ final class KillCounter {
         this.offers = offers;
     }
 
-    /** Remembers what a creature dropped for the player the game credits. */
+    /**
+     * Remembers what a creature dropped for the player the game credits. What someone had given it,
+     * or it had picked up, is not its drop.
+     */
     void onDrops(LivingDropsEvent event) {
         LivingEntity entity = event.getEntity();
         if (!(entity.getKillCredit() instanceof ServerPlayer player)
@@ -51,8 +55,10 @@ final class KillCounter {
                 || entity instanceof ServerPlayer) {
             return;
         }
+        CarriedItems carried = CarriedItems.noted(entity);
         List<String> items =
                 event.getDrops().stream()
+                        .filter(drop -> !carried.given(drop.getItem()))
                         .map(drop -> BuiltInRegistries.ITEM.getKey(drop.getItem().getItem()))
                         .map(Object::toString)
                         .toList();

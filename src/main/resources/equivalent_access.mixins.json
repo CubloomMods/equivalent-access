@@ -3,6 +3,6 @@
     "minVersion": "0.8",
     "package": "com.equivalentaccess.features.summon.integration.mixin",
     "compatibilityLevel": "JAVA_21",
-    "mixins": ["LivingEntityMixin"],
+    "mixins": ["LivingEntityMixin", "MobDropChanceAccessor"],
     "injectors": { "defaultRequire": 1 }
 }
