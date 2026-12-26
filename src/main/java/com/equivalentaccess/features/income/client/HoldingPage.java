@@ -32,14 +32,17 @@ final class HoldingPage {
         seals(draw, row, balance);
     }
 
-    /** What the owned ones yield, what the next one is worth and the next bonus. */
+    /** What the owned ones yield, what the next one is worth and the next tier. */
     private static void figures(EstateDraw draw, EstateRow row) {
         draw.text(EstateDraw.words("held", row.owned()), LEFT, 85, draw.ink());
         draw.right(EstateDraw.words("rate", EstateDraw.coins(row.income())), RIGHT, 85, draw.ink());
         line(draw, 95, "payback", EstateView.minutesFor(row.cost(), row.gain()));
         if (row.bonusAt() == 0) return;
         draw.text(
-                EstateDraw.words("bonus", row.bonusAt(), row.bonusTimes()), LEFT, 105, draw.wax());
+                EstateDraw.words("bonus", row.bonusAt(), row.bonusPercent()),
+                LEFT,
+                105,
+                draw.wax());
         draw.right(
                 EstateDraw.words("progress", row.owned(), row.bonusAt()), RIGHT, 105, draw.muted());
     }

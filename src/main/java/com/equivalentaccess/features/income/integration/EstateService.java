@@ -6,9 +6,9 @@ import com.equivalentaccess.features.account.Account;
 import com.equivalentaccess.features.account.Accounts;
 import com.equivalentaccess.features.income.domain.Estate;
 import com.equivalentaccess.features.income.domain.Holding;
-import com.equivalentaccess.features.income.domain.HoldingBonus;
 import com.equivalentaccess.features.income.domain.HoldingRepository;
 import com.equivalentaccess.features.income.domain.HoldingStores;
+import com.equivalentaccess.features.income.domain.HoldingTier;
 import com.equivalentaccess.features.income.domain.IncomeRate;
 import com.equivalentaccess.features.income.usecases.BuyHoldingParams;
 import com.equivalentaccess.features.income.usecases.BuyHoldingUseCase;
@@ -85,7 +85,7 @@ final class EstateService {
         int owned = estate.owned(g.id());
         long income = g.incomeOf(owned);
         int all = g.affordable(owned, balance, IncomeConstants.MOST_PER_PURCHASE);
-        Optional<HoldingBonus> bonus = g.nextBonus(owned);
+        Optional<HoldingTier> tier = g.nextTier(owned);
         return new EstateRow(
                 g.id(),
                 g.name(),
@@ -98,9 +98,9 @@ final class EstateService {
                 income,
                 g.incomeOf(owned + 1) - income,
                 stores.at(estate, g, now).copper(),
-                capacity(income, stores.capMinutes(g)),
-                bonus.map(HoldingBonus::at).orElse(0),
-                bonus.map(HoldingBonus::times).orElse(0),
+                capacity(income, stores.capMinutes(g, owned)),
+                tier.map(HoldingTier::at).orElse(0),
+                tier.map(HoldingTier::percent).orElse(0),
                 g.scene().orElse(IncomeConstants.DEFAULT_SCENE),
                 g.sceneStage(owned));
     }

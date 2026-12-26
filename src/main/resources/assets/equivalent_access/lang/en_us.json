@@ -149,7 +149,7 @@
   "screen.equivalent_access.estate.full": "full",
   "screen.equivalent_access.estate.full_now": "Full",
   "screen.equivalent_access.estate.full_in": "full in %s",
-  "screen.equivalent_access.estate.bonus": "At %s held: x%s",
+  "screen.equivalent_access.estate.bonus": "At %s held: +%s%%",
   "screen.equivalent_access.estate.progress": "%s of %s",
   "screen.equivalent_access.estate.payback": "Next pays back in",
   "screen.equivalent_access.estate.each": "Each yields a minute",

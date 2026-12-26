@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.equivalentaccess.features.income.domain.Holding;
-import com.equivalentaccess.features.income.domain.HoldingBonus;
+import com.equivalentaccess.features.income.domain.HoldingTier;
 import com.equivalentaccess.features.income.domain.IncomeSettings;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -28,6 +28,14 @@ class EstateModelTest {
         return EstateModel.fromJson(JsonParser.parseString(json).getAsJsonObject())
                 .toEntity()
                 .settings();
+    }
+
+    /** An estate file with one holding that has these tiers. */
+    private static String holding(String tiers) {
+        return "{\"holdings\":[{\"id\":\"a\",\"name\":\"A\",\"baseCost\":5,"
+                + "\"incomePerMinute\":2,\"tiers\":"
+                + tiers
+                + "}]}";
     }
 
     /** Cases for {@code fromJson()}. */
@@ -55,54 +63,37 @@ class EstateModelTest {
                                     + "\"costGrowth\":2}]}"));
         }
 
-        /** Bonuses are kept in the order they are reached. */
+        /** Tiers are kept in the order they are reached, with only what they change. */
         @Test
-        void fromJsonReadsTheBonuses() {
+        void fromJsonReadsTheTiers() {
             assertEquals(
-                    List.of(new HoldingBonus(10, 2), new HoldingBonus(25, 3)),
-                    parse(
-                                    "{\"holdings\":[{\"id\":\"a\",\"name\":\"A\",\"baseCost\":5,"
-                                            + "\"incomePerMinute\":2,\"bonuses\":[{\"at\":25,\"times\":3},"
-                                            + "{\"at\":10,\"times\":2}]}]}")
-                            .get(0)
-                            .bonuses());
-        }
-
-        /** A bonus that could not work drops its holding, with a warning. */
-        @Test
-        void fromJsonSkipsAHoldingWithABadBonus() {
-            for (String bonuses :
                     List.of(
-                            "[{\"at\":0,\"times\":2}]",
-                            "[{\"at\":5,\"times\":1}]",
-                            "[{\"at\":5}]",
-                            "[{\"at\":5,\"times\":2},{\"at\":5,\"times\":3}]",
-                            "[7]",
-                            "[{\"times\":2}]",
-                            "{}")) {
-                assertTrue(
-                        parse(
-                                        "{\"holdings\":[{\"id\":\"a\",\"name\":\"A\",\"baseCost\":5,"
-                                                + "\"incomePerMinute\":2,\"bonuses\":"
-                                                + bonuses
-                                                + "}]}")
-                                .isEmpty(),
-                        bonuses);
-            }
+                            new HoldingTier(10, 25, Optional.of(20), Optional.empty()),
+                            new HoldingTier(25, 0, Optional.empty(), Optional.of(1.1))),
+                    parse(
+                                    holding(
+                                            "[{\"at\":25,\"costGrowth\":1.1},"
+                                                    + "{\"at\":10,\"percent\":25,\"capMinutes\":20}]"))
+                            .get(0)
+                            .tiers());
         }
 
-        /** The smallest bonus that does anything, and a list with none, are both fine. */
+        /** A tier that could not work drops its holding, with a warning. */
         @Test
-        void fromJsonAcceptsTheSmallestBonusAndAnEmptyList() {
-            List<Holding> found =
-                    parse(
-                            "{\"holdings\":[{\"id\":\"a\",\"name\":\"A\",\"baseCost\":1,"
-                                    + "\"incomePerMinute\":1,\"bonuses\":[{\"at\":1,\"times\":2}]},"
-                                    + "{\"id\":\"b\",\"name\":\"B\",\"baseCost\":1,"
-                                    + "\"incomePerMinute\":1,\"bonuses\":[]}]}");
-
-            assertEquals(List.of(new HoldingBonus(1, 2)), found.get(0).bonuses());
-            assertEquals(List.of(), found.get(1).bonuses());
+        void fromJsonSkipsAHoldingWithABadTier() {
+            for (String tiers :
+                    List.of(
+                            "[{\"at\":0,\"percent\":2}]",
+                            "[{\"at\":5}]",
+                            "[{\"percent\":2}]",
+                            "[{\"at\":5,\"percent\":-1}]",
+                            "[{\"at\":5,\"capMinutes\":0}]",
+                            "[{\"at\":5,\"costGrowth\":0}]",
+                            "[{\"at\":5,\"percent\":2},{\"at\":5,\"percent\":3}]",
+                            "[7]",
+                            "{}")) {
+                assertTrue(parse(holding(tiers)).isEmpty(), tiers);
+            }
         }
 
         /** A holding may hold more or less than the pack's default. */

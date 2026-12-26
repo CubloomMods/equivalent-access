@@ -18,8 +18,8 @@ import net.minecraft.network.codec.StreamCodec;
  * @param gain what one more would add to that
  * @param stored what waits to be collected
  * @param capacity the most it holds; 0 when it pays straight out
- * @param bonusAt the number owned that earns the next bonus; 0 when none is left
- * @param bonusTimes what that bonus multiplies by
+ * @param bonusAt the number owned that reaches the next tier; 0 when none is left
+ * @param bonusPercent what that tier adds to the yield
  * @param scene the picture of its page
  * @param stage how far that picture has grown, 1 to 4
  */
@@ -37,7 +37,7 @@ public record EstateRow(
         long stored,
         long capacity,
         int bonusAt,
-        int bonusTimes,
+        int bonusPercent,
         String scene,
         int stage) {
     /** How it travels: the fields in order. */
@@ -59,7 +59,7 @@ public record EstateRow(
         buf.writeVarLong(row.stored);
         buf.writeVarLong(row.capacity);
         buf.writeVarInt(row.bonusAt);
-        buf.writeVarInt(row.bonusTimes);
+        buf.writeVarInt(row.bonusPercent);
         buf.writeUtf(row.scene);
         buf.writeVarInt(row.stage);
     }

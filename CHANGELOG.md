@@ -40,7 +40,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - An Estate journal: a page per holding with what it yields and when it pays back.
 - Holdings store coins up to a set number of minutes, until collected one or all.
 - Buy one, ten or all affordable holdings at once.
-- Packs set bonuses for owning many of a holding.
+- Packs set tiers for owning many of a holding: more yield, storage and cheaper growth.
 - Ink scenes that grow with a holding, replaceable by resource packs.
 - A count on the Estate tab says how many holdings are full.
 

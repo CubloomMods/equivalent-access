@@ -24,7 +24,12 @@ class IncomeRateTest {
                                             1,
                                             60,
                                             1,
-                                            List.of(new HoldingBonus(2, 2)),
+                                            List.of(
+                                                    new HoldingTier(
+                                                            2,
+                                                            100,
+                                                            Optional.empty(),
+                                                            Optional.empty())),
                                             Optional.empty(),
                                             Optional.empty())),
                     () -> new IncomeSettings(30, 0));

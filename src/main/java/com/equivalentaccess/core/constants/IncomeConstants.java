@@ -66,7 +66,7 @@ public final class IncomeConstants {
     /** The scene of a holding that names none, or one no resource pack has. */
     public static final String DEFAULT_SCENE = "equivalent_access:workshop";
 
-    /** The numbers owned at which a scene grows, for a holding without bonuses. */
+    /** The numbers owned at which a scene grows, for a holding without tiers. */
     public static final List<Integer> SCENE_STEPS = List.of(10, 25, 50);
 
     /** A scene picture's width. */

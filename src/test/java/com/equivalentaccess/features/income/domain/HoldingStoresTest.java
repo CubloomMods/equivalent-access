@@ -20,7 +20,7 @@ class HoldingStoresTest {
         /** A holding's own cap wins, also when it removes it. */
         @Test
         void capMinutesPrefersTheHoldingsOwn() {
-            assertEquals(120, stores.capMinutes(new Holding("g", "G", "i", 1, 1, 1)));
+            assertEquals(120, stores.capMinutes(new Holding("g", "G", "i", 1, 1, 1), 0));
             assertEquals(
                     0,
                     stores.capMinutes(
@@ -33,7 +33,8 @@ class HoldingStoresTest {
                                     1,
                                     List.of(),
                                     Optional.of(0),
-                                    Optional.empty())));
+                                    Optional.empty()),
+                            0));
         }
     }
 }

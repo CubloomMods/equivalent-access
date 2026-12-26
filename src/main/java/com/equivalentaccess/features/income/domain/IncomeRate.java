@@ -30,7 +30,7 @@ public final class IncomeRate {
         IncomeSettings current = settings.get();
         long rate = Math.min(current.baseIncome(), IncomeConstants.MOST_COPPER);
         for (Holding g : holdings.all()) {
-            if (g.capMinutes().orElse(current.capMinutes()) != 0) continue;
+            if (g.capMinutesAt(estate.owned(g.id()), current.capMinutes()) != 0) continue;
             rate = Math.min(rate + g.incomeOf(estate.owned(g.id())), IncomeConstants.MOST_COPPER);
         }
         return rate;

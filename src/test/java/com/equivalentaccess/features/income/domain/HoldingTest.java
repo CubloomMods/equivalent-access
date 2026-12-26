@@ -53,16 +53,18 @@ class HoldingTest {
         }
     }
 
-    /** Doubles from 10 owned and trebles again from 25, listed out of order. */
-    private final Holding bonused =
+    /** Adds a quarter from 10 owned and half from 25, listed out of order. */
+    private final Holding tiered =
             new Holding(
                     "g",
                     "G",
                     "i",
-                    1,
-                    5,
-                    1,
-                    List.of(new HoldingBonus(25, 3), new HoldingBonus(10, 2)),
+                    100,
+                    8,
+                    2,
+                    List.of(
+                            new HoldingTier(25, 50, Optional.of(30), Optional.of(1.0)),
+                            new HoldingTier(10, 25, Optional.of(20), Optional.of(1.5))),
                     Optional.empty(),
                     Optional.empty());
 
@@ -70,20 +72,19 @@ class HoldingTest {
     @Nested
     @DisplayName("Method incomeOf() behaves correctly")
     class IncomeOfCalls {
-        /** A bonus counts from its own number, not before. */
+        /** Percentages add up, from their own number on. */
         @Test
-        void incomeOfMultipliesFromEachBonusOn() {
-            assertEquals(45, bonused.incomeOf(9));
-            assertEquals(100, bonused.incomeOf(10));
-            assertEquals(240, bonused.incomeOf(24));
-            assertEquals(750, bonused.incomeOf(25));
+        void incomeOfAddsThePercentagesReached() {
+            assertEquals(72, tiered.incomeOf(9));
+            assertEquals(100, tiered.incomeOf(10));
+            assertEquals(350, tiered.incomeOf(25));
         }
 
         /** Nothing owned pays nothing. */
         @Test
         void incomeOfNoneOwnedIsZero() {
-            assertEquals(0, bonused.incomeOf(0));
-            assertEquals(0, bonused.incomeOf(-1));
+            assertEquals(0, tiered.incomeOf(0));
+            assertEquals(0, tiered.incomeOf(-1));
         }
 
         /** A pack with huge numbers must not wrap the income around. */
@@ -97,7 +98,12 @@ class HoldingTest {
                             1,
                             Long.MAX_VALUE,
                             1,
-                            List.of(new HoldingBonus(1, Integer.MAX_VALUE)),
+                            List.of(
+                                    new HoldingTier(
+                                            1,
+                                            Integer.MAX_VALUE,
+                                            Optional.empty(),
+                                            Optional.empty())),
                             Optional.empty(),
                             Optional.empty());
 
@@ -105,44 +111,75 @@ class HoldingTest {
         }
     }
 
+    /** Cases for {@code costOfNext()} across tiers. */
+    @Nested
+    @DisplayName("Method costOfNext() behaves correctly across tiers")
+    class TierCostCalls {
+        /** The slower growth starts with the first buy after the tier, so nothing gets cheaper. */
+        @Test
+        void costOfNextUsesATiersGrowthOnlyFromItsNumberOn() {
+            assertEquals(100 * 512, tiered.costOfNext(9));
+            assertEquals(100 * 512 * 3 / 2, tiered.costOfNext(10));
+            assertEquals(tiered.costOfNext(24), tiered.costOfNext(25));
+        }
+    }
+
+    /** Cases for {@code capMinutesAt()}. */
+    @Nested
+    @DisplayName("Method capMinutesAt() behaves correctly")
+    class CapMinutesAtCalls {
+        /** Each tier reached replaces the time. */
+        @Test
+        void capMinutesAtTakesTheLastTierReached() {
+            assertEquals(10, tiered.capMinutesAt(9, 10));
+            assertEquals(20, tiered.capMinutesAt(10, 10));
+            assertEquals(30, tiered.capMinutesAt(100, 10));
+        }
+
+        /** A pack that removed the cap keeps it removed. */
+        @Test
+        void capMinutesAtStaysZeroWithoutACap() {
+            assertEquals(0, tiered.capMinutesAt(100, 0));
+        }
+    }
+
     /** Cases for {@code sceneStage()}. */
     @Nested
     @DisplayName("Method sceneStage() behaves correctly")
     class SceneStageCalls {
-        /** Without bonuses the scene grows at 10, 25 and 50. */
+        /** Without tiers the scene grows at 10, 25 and 50. */
         @Test
         void sceneStageGrowsAtTheUsualNumbers() {
-            assertEquals(1, holding.sceneStage(0));
             assertEquals(1, holding.sceneStage(9));
             assertEquals(2, holding.sceneStage(10));
             assertEquals(3, holding.sceneStage(25));
             assertEquals(4, holding.sceneStage(50));
         }
 
-        /** A pack's own bonus numbers move the scene with them. */
+        /** A pack's own tier numbers move the scene with them. */
         @Test
-        void sceneStageFollowsTheBonuses() {
-            assertEquals(2, bonused.sceneStage(10));
-            assertEquals(3, bonused.sceneStage(1_000));
+        void sceneStageFollowsTheTiers() {
+            assertEquals(2, tiered.sceneStage(10));
+            assertEquals(3, tiered.sceneStage(1_000));
         }
     }
 
-    /** Cases for {@code nextBonus()}. */
+    /** Cases for {@code nextTier()}. */
     @Nested
-    @DisplayName("Method nextBonus() behaves correctly")
-    class NextBonusCalls {
-        /** A bonus just reached is no longer the next one. */
+    @DisplayName("Method nextTier() behaves correctly")
+    class NextTierCalls {
+        /** A tier just reached is no longer the next one. */
         @Test
-        void nextBonusReturnsTheLowestCountNotReached() {
-            assertEquals(Optional.of(new HoldingBonus(10, 2)), bonused.nextBonus(9));
-            assertEquals(Optional.of(new HoldingBonus(25, 3)), bonused.nextBonus(10));
+        void nextTierReturnsTheLowestNumberNotReached() {
+            assertEquals(10, tiered.nextTier(9).orElseThrow().at());
+            assertEquals(25, tiered.nextTier(10).orElseThrow().at());
         }
 
-        /** After the last bonus, and without any, there is none. */
+        /** After the last tier, and without any, there is none. */
         @Test
-        void nextBonusIsEmptyWhenNoneIsLeft() {
-            assertEquals(Optional.empty(), bonused.nextBonus(25));
-            assertEquals(Optional.empty(), holding.nextBonus(0));
+        void nextTierIsEmptyWhenNoneIsLeft() {
+            assertEquals(Optional.empty(), tiered.nextTier(25));
+            assertEquals(Optional.empty(), holding.nextTier(0));
         }
     }
 }

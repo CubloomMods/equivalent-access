@@ -11,15 +11,18 @@ public final class HoldingStores {
     }
 
     /** How many minutes of income this holding holds; 0 for no cap. */
-    public int capMinutes(Holding holding) {
-        return holding.capMinutes().orElse(settings.get().capMinutes());
+    public int capMinutes(Holding holding, int owned) {
+        return holding.capMinutesAt(owned, settings.get().capMinutes());
     }
 
     /** What is stored at {@code now}, without saving it. */
     public StoredIncome at(Estate estate, Holding holding, long now) {
         return estate.stored(holding.id())
                 .orElseGet(() -> new StoredIncome(0, now))
-                .grownTo(now, holding.incomeOf(estate.owned(holding.id())), capMinutes(holding));
+                .grownTo(
+                        now,
+                        holding.incomeOf(estate.owned(holding.id())),
+                        capMinutes(holding, estate.owned(holding.id())));
     }
 
     /** Saves what is stored at {@code now}; call it before the number owned changes. */

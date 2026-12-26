@@ -37,7 +37,8 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
     { "id": "mine", "name": "Iron Mine", "icon": "minecraft:iron_pickaxe",
       "baseCost": 12000, "incomePerMinute": 900, "costGrowth": 1.15,
       "capMinutes": 240, "scene": "equivalent_access:mine",
-      "bonuses": [ { "at": 10, "times": 2 }, { "at": 25, "times": 2 } ] } ] }
+      "tiers": [ { "at": 10, "percent": 25, "capMinutes": 300, "costGrowth": 1.10 },
+                 { "at": 25, "percent": 25, "capMinutes": 360 } ] } ] }
 ```
 
 | Field | Meaning |
@@ -45,7 +46,10 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 | `capMinutes` (the file) | How many minutes of its income a holding stores. Default 120, `0` for no cap. |
 | `baseCost`, `costGrowth` | The next one costs `baseCost * costGrowth^owned`. |
 | `incomePerMinute` | Copper each one yields a minute. |
-| `bonuses` | Optional. From `at` owned, the holding yields `times` as much; bonuses multiply each other. |
+| `tiers` | Optional. What changes from `at` owned: see below. |
+| `tiers[].percent` | Added to the yield. Percentages of the tiers reached add up. |
+| `tiers[].capMinutes` | The new storage time. It does nothing on a holding whose cap is `0`. |
+| `tiers[].costGrowth` | The new growth, for later buys only, so a price never drops. |
 | `capMinutes` | Optional. Overrides the file's `capMinutes` for this holding; `0` pays straight to the balance. |
 | `scene` | Optional. The picture of its page; without one it shows a workshop with the icon on its sign. |
 
@@ -55,7 +59,7 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 - Buying is never refused by the cap: more holdings raise it.
 - `baseIncome` is copper a minute for everyone, paid straight to the balance.
 - A scene `mod:name` is four 152x52 pictures, `assets/mod/textures/gui/estate/name_1.png` to `name_4.png`.
-- It grows to the next picture at each bonus, or at 10, 25 and 50 owned without bonuses.
+- It grows to the next picture at each tier, or at 10, 25 and 50 owned without tiers.
 - The mod brings `equivalent_access:workshop` and `equivalent_access:mine`.
 
 ## Values

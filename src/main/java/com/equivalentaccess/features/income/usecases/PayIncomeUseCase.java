@@ -47,7 +47,8 @@ public final class PayIncomeUseCase {
     private void stamp(Estate estate, long now) {
         for (Holding g : holdings.all()) {
             if (estate.owned(g.id()) == 0) continue;
-            if (stores.capMinutes(g) == 0 || estate.stored(g.id()).isEmpty()) {
+            if (stores.capMinutes(g, estate.owned(g.id())) == 0
+                    || estate.stored(g.id()).isEmpty()) {
                 stores.settle(estate, g, now);
             }
         }
