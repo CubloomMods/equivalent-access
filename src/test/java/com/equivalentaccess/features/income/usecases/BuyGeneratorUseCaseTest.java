@@ -3,6 +3,7 @@ package com.equivalentaccess.features.income.usecases;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.equivalentaccess.core.constants.Enums;
+import com.equivalentaccess.core.constants.IncomeConstants;
 import com.equivalentaccess.core.errors.Failure;
 import com.equivalentaccess.features.income.domain.Generator;
 import com.equivalentaccess.features.income.domain.GeneratorRepository;
@@ -53,7 +54,16 @@ class BuyGeneratorUseCaseTest {
     /** Buys and says why it was refused. */
     private Optional<Enums.FailureReason> buy(String id) {
         return new BuyGeneratorUseCase(generators, holdings)
-                .execute(new BuyGeneratorParams(id, estate, wallet, 1_200))
+                .execute(
+                        new BuyGeneratorParams(
+                                id, Enums.BuyAmount.ONE, estate, wallet, balance, 1_200))
+                .map(Failure::reason);
+    }
+
+    /** Buys that many and says why it was refused. */
+    private Optional<Enums.FailureReason> buy(Enums.BuyAmount amount) {
+        return new BuyGeneratorUseCase(generators, holdings)
+                .execute(new BuyGeneratorParams("g", amount, estate, wallet, balance, 1_200))
                 .map(Failure::reason);
     }
 
@@ -80,6 +90,65 @@ class BuyGeneratorUseCaseTest {
             buy("g");
 
             assertEquals(60, estate.stores.get("g").copper());
+        }
+
+        /** 100, 200, 400 and so on: ten cost exactly what ten single buys would. */
+        @Test
+        void executeBuysTenForTheSumOfTheirPrices() {
+            balance = 102_300;
+
+            assertEquals(Optional.empty(), buy(Enums.BuyAmount.TEN));
+            assertEquals(0, balance);
+            assertEquals(10, estate.owned("g"));
+        }
+
+        /** Ten is all or nothing. */
+        @Test
+        void executeBuysNoneOfTenWhenOneOfThemIsOutOfReach() {
+            balance = 102_299;
+
+            assertEquals(Optional.of(Enums.FailureReason.CANNOT_AFFORD), buy(Enums.BuyAmount.TEN));
+            assertEquals(102_299, balance);
+            assertEquals(0, estate.owned("g"));
+        }
+
+        /** All stops at the last one the balance reaches. */
+        @Test
+        void executeBuysAllTheBalanceReaches() {
+            buy(Enums.BuyAmount.ALL);
+
+            assertEquals(3, estate.owned("g"));
+            assertEquals(300, balance);
+        }
+
+        /** Prices start from what is already owned. */
+        @Test
+        void executeBuysAllFromTheCurrentPrice() {
+            estate.add("g");
+
+            buy(Enums.BuyAmount.ALL);
+
+            assertEquals(3, estate.owned("g"));
+            assertEquals(400, balance);
+        }
+
+        /** All with too little for one is a refusal. */
+        @Test
+        void executeRefusesAllWhenNotOneIsAffordable() {
+            balance = 99;
+
+            assertEquals(Optional.of(Enums.FailureReason.CANNOT_AFFORD), buy(Enums.BuyAmount.ALL));
+        }
+
+        /** A free generator must not loop for ever. */
+        @Test
+        void executeStopsAllAtTheMostPerPurchase() {
+            new BuyGeneratorUseCase(() -> List.of(new Generator("g", "G", "i", 0, 1, 1)), holdings)
+                    .execute(
+                            new BuyGeneratorParams(
+                                    "g", Enums.BuyAmount.ALL, estate, wallet, 0, 1_200));
+
+            assertEquals(IncomeConstants.MOST_PER_PURCHASE, estate.owned("g"));
         }
 
         /** No generator without payment. */

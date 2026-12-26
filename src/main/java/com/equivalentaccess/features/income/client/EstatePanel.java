@@ -1,5 +1,6 @@
 package com.equivalentaccess.features.income.client;
 
+import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.constants.IncomeConstants;
 import com.equivalentaccess.features.income.integration.LedgerBuyPayload;
 import com.equivalentaccess.features.income.integration.LedgerCollectPayload;
@@ -85,7 +86,8 @@ final class EstatePanel implements CodexPanel {
                                             CoinLabels.component(row.cost()),
                                             b ->
                                                     PacketDistributor.sendToServer(
-                                                            new LedgerBuyPayload(row.id())))
+                                                            new LedgerBuyPayload(
+                                                                    row.id(), Enums.BuyAmount.ONE)))
                                     .bounds(
                                             host.left() + host.width() - 73,
                                             host.top() + rowY(i) + 2,

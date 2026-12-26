@@ -36,6 +36,12 @@ public final class IncomeConstants {
     /** How long a generator fills before it stops, unless the pack says otherwise. */
     public static final int DEFAULT_CAP_MINUTES = 120;
 
+    /** How many "ten" buys. */
+    public static final int TEN = 10;
+
+    /** The most one purchase buys, which also bounds buying free generators. */
+    public static final int MOST_PER_PURCHASE = 1_000;
+
     public static final long TICKS_PER_MINUTE = 20L * 60L;
 
     /** The tab id of the Estate. */

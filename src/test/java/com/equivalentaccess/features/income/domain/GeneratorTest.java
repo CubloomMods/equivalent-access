@@ -33,6 +33,26 @@ class GeneratorTest {
         }
     }
 
+    /** Cases for {@code costOf()} and {@code affordable()}. */
+    @Nested
+    @DisplayName("Method costOf() behaves correctly")
+    class CostOfCalls {
+        /** Each one is rounded up on its own, as when bought one by one. */
+        @Test
+        void costOfAddsEveryPriceUp() {
+            assertEquals(100 + 150 + 225, generator.costOf(0, 3));
+            assertEquals(0, generator.costOf(0, 0));
+        }
+
+        /** The count and the sum must agree. */
+        @Test
+        void affordableCountsWhatCostOfCharges() {
+            assertEquals(3, generator.affordable(0, 475, 10));
+            assertEquals(2, generator.affordable(0, 474, 10));
+            assertEquals(1, generator.affordable(0, 475, 1));
+        }
+    }
+
     /** Doubles from 10 owned and trebles again from 25, listed out of order. */
     private final Generator bonused =
             new Generator(

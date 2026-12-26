@@ -1,6 +1,8 @@
 package com.equivalentaccess.features.income.integration;
 
+import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.constants.IncomeConstants;
+import com.equivalentaccess.features.account.Account;
 import com.equivalentaccess.features.account.Accounts;
 import com.equivalentaccess.features.income.domain.Estate;
 import com.equivalentaccess.features.income.domain.Generator;
@@ -81,13 +83,16 @@ final class LedgerService {
     }
 
     /** Buys one generator, tells the player and sends the new state. */
-    void buy(ServerPlayer player, String generatorId) {
+    void buy(ServerPlayer player, String generatorId, Enums.BuyAmount amount) {
+        Account account = accounts.of(player);
         boolean bought =
                 buy.execute(
                                 new BuyGeneratorParams(
                                         generatorId,
+                                        amount,
                                         new PlayerEstate(player),
-                                        accounts.of(player),
+                                        account,
+                                        account.balance(),
                                         IncomeSlice.gameTime(player)))
                         .isEmpty();
         String key = bought ? "generator_bought" : "generator_cannot_buy";

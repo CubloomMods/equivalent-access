@@ -2,6 +2,16 @@ package com.equivalentaccess.core.constants;
 
 /** The enums of the mod. */
 public final class Enums {
+    /** How many generators one purchase asks for. */
+    public enum BuyAmount {
+        /** The next one. */
+        ONE,
+        /** Ten together, or none. */
+        TEN,
+        /** As many as the balance reaches. */
+        ALL
+    }
+
     /** Why an operation the player asked for did not happen. */
     public enum FailureReason {
         /** What was asked for does not exist. */

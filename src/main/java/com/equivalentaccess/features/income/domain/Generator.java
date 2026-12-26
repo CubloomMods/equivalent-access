@@ -58,6 +58,27 @@ public record Generator(
         return bonuses.stream().filter(b -> b.at() > owned).findFirst();
     }
 
+    /** The price of the next {@code count} together, which is each one's price added up. */
+    public long costOf(int owned, int count) {
+        long total = 0;
+        for (int i = 0; i < count; i++) {
+            total = Math.min(total + costOfNext(owned + i), IncomeConstants.MOST_COPPER);
+        }
+        return total;
+    }
+
+    /** How many more {@code copper} pays for, up to {@code limit}. */
+    public int affordable(int owned, long copper, int limit) {
+        // no more than the most copper, so that costOf() never charges less than the prices
+        long left = Math.min(copper, IncomeConstants.MOST_COPPER);
+        int count = 0;
+        while (count < limit && costOfNext(owned + count) <= left) {
+            left -= costOfNext(owned + count);
+            count++;
+        }
+        return count;
+    }
+
     /** A product of two numbers of at least 0 that stops at the most copper. */
     private static long times(long copper, int factor) {
         long most = IncomeConstants.MOST_COPPER;

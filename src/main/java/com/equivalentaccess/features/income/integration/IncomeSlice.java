@@ -256,7 +256,7 @@ public final class IncomeSlice implements FeatureSlice {
                                 () -> {
                                     if (ctx.player() instanceof ServerPlayer sp
                                             && CodexSession.isOpenFor(sp)) {
-                                        ledger.buy(sp, p.generatorId());
+                                        ledger.buy(sp, p.generatorId(), p.amount());
                                     }
                                 }));
         registrar.playToServer(
