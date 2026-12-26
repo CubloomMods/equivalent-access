@@ -110,6 +110,12 @@ final class EstateDraw {
         return host.font().plainSubstrByWidth(name, room - host.font().width(".")) + ".";
     }
 
+    /** A line in wax on its own strip of paper, ending at {@code x}, to be read over a picture. */
+    void note(Component text, int x, int y) {
+        fill(x - width(text) - 2, y - 1, width(text) + 3, 10, host.theme().paperRow());
+        right(text, x, y, wax());
+    }
+
     /** A rule across the page. */
     void rule(int y) {
         fill(LEFT, y, RIGHT - LEFT, 1, host.theme().paperRow());

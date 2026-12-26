@@ -168,7 +168,10 @@ final class EstatePanel implements CodexPanel {
             return true;
         }
         Optional<Enums.BuyAmount> amount = HoldingPage.buyAt(row, x, y, current.balance());
-        amount.ifPresent(a -> PacketDistributor.sendToServer(new EstateBuyPayload(row.id(), a)));
+        amount.ifPresent(a -> {
+            effects.asked(row, a);
+            PacketDistributor.sendToServer(new EstateBuyPayload(row.id(), a));
+        });
         return amount.isPresent();
     }
 

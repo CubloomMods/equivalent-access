@@ -118,10 +118,6 @@ final class EstateEffects {
         float progress = Motion.progress(boughtAt, now, IncomeConstants.STAMP_TICKS);
         if (progress >= 1) return;
         draw.stamp(HoldingPage.sealY(purchase.amount()), progress);
-        draw.right(
-                EstateDraw.words("rate", EstateDraw.coins(gained)),
-                EstateDraw.RIGHT,
-                69,
-                draw.wax());
+        draw.note(EstateDraw.words("rate", EstateDraw.coins(gained)), EstateDraw.RIGHT, 69);
     }
 }
