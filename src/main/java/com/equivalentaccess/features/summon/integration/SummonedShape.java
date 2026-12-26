@@ -26,8 +26,9 @@ public final class SummonedShape {
     }
 
     /**
-     * Keeps the gear a creature appears with from ever dropping. What it picks up later, or a
-     * player puts on it, still drops.
+     * Keeps the gear a creature appears with from ever dropping, but for what a fox holds and a
+     * strider's saddle, which the game drops whatever the chance and which are a bonus. What it
+     * picks up later, or a player puts on it, still drops.
      */
     static void keepGear(Entity entity) {
         if (!(entity instanceof Mob mob)) return;

@@ -21,20 +21,23 @@ final class SummonedLoot {
         this.rules = rules;
     }
 
-    /** Cancels or thins the drops of a summoned creature. */
+    /** Cancels or thins what the death of a summoned creature made; carried items stay. */
     void onDrops(LivingDropsEvent event) {
         LivingEntity entity = event.getEntity();
         if (!SummonMark.isOn(entity)) return;
         LootRule rule = rules.loot(idOf(entity));
-        if (rule.mode() == Enums.LootMode.NONE) {
-            event.setCanceled(true);
-            return;
-        }
+        CarriedItems carried = CarriedItems.noted(entity);
         event.getDrops()
-                .removeIf(drop -> {
-                    String itemId = idOf(drop.getItem().getItem());
-                    return entity.getRandom().nextDouble() >= rule.keepChance(itemId);
-                });
+                .removeIf(drop ->
+                        !rule.keeps(
+                                carried.take(drop.getItem()),
+                                idOf(drop.getItem().getItem()),
+                                entity.getRandom().nextDouble()));
+        // nothing was carried: cancel, so that no later listener adds to a summon that drops
+        // nothing
+        if (rule.mode() == Enums.LootMode.NONE && event.getDrops().isEmpty()) {
+            event.setCanceled(true);
+        }
     }
 
     private static String idOf(Item item) {

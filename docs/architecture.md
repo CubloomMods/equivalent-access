@@ -52,6 +52,20 @@ item or message  ->  use case  ->  domain interfaces  <-  game adapters and repo
 - A feature's `*Slice` creates its repositories and use cases and passes them on.
 - To add a feature, add a folder with a `FeatureSlice` and list it in `EquivalentAccess`.
 
+## Mixins
+
+The mod has one, `LivingEntityMixin` in `summon`, listed in `equivalent_access.mixins.json`. It tells what a summoned creature carried from what its death makes.
+
+| Hook on `LivingEntity` | Notes |
+| --- | --- |
+| around `dropAllDeathLoot` | the gear and inventory held as the creature dies |
+| around its call of `dropEquipment` | the saddles, chests and inventories dropped there |
+
+- No NeoForge event can do this: one fires before the drops and one after, and saddles and chests are made in between.
+- It reads only, and acts only on creatures a sigil summoned.
+- A NeoForge update that changes either method stops the game at startup, so check both when updating `neo_version`.
+- Another mod that stores carried items its own way and drops them elsewhere is not covered: they count as loot.
+
 ## Across features
 
 | From | To | Through |

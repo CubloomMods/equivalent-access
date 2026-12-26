@@ -62,6 +62,9 @@ public final class EquivalentAccess {
                 knowledge,
                 income,
                 new MilestoneSlice(stats, knowledge),
+                // before the Bestiary: both thin and read drops at the lowest priority, so their
+                // order
+                // here keeps it from noting a drop that a summoned creature did not leave
                 new SummonSlice(bestiary.summonRules()),
                 bestiary,
                 new LocatorSlice(accounts),

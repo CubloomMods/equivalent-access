@@ -95,7 +95,7 @@ A creature's file wins over `mods` in `bestiary.json`, and that wins over the re
 | `profitPercent` | `25` | What farming earns over the sigil price without Looting |
 | `emptyPrice` | `20` | Price when nothing it drops can be sold, in copper |
 | `moddedBossMinimum` | `10000` | Least price of an unpriced modded boss, in copper |
-| `loot` | `"full"` | `"none"` makes summoned creatures drop nothing |
+| `loot` | `"full"` | `"none"` stops summoned creatures leaving loot; what they were given or picked up still drops |
 | `notices` | `true` | Whether players are told when a sigil unlocks |
 | `unseenDrops` | `"chance"` | Unseen drops: `"secret"` rarity only, `"chance"` adds the chance, `"shown"` names the item |
 | `mods` | `{}` | The settings below, for every creature of one mod |
@@ -141,7 +141,7 @@ A resource pack changes the seals `codex/seal_1` to `seal_3`, may add more, and 
 
 A sigil's price is what the creature's drops sell for without Looting, less `profitPercent`. It follows your item values until you set `price`.
 
-Gear a summoned creature appears with never drops. What it picks up or a player gives it still does.
+Gear a summoned creature appears with never drops, except what a fox holds and a strider's saddle, which are a bonus. What it picks up or a player gives it always drops; `loot` and `keep` apply only to what its death makes.
 
 A summoned slime is the smallest size and a magma cube the next one, to match the price.
 
