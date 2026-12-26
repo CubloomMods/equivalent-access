@@ -2,6 +2,7 @@ package com.equivalentaccess.features.bestiary.client;
 
 import com.equivalentaccess.core.constants.BestiaryConstants;
 import com.equivalentaccess.features.bestiary.integration.BestiaryStatePayload;
+import com.equivalentaccess.features.bestiary.integration.FavouritePayload;
 import com.equivalentaccess.features.bestiary.integration.MilestonePayload;
 import com.equivalentaccess.features.bestiary.integration.PurchasePayload;
 import com.equivalentaccess.features.bestiary.integration.UnlockedPayload;
@@ -76,6 +77,14 @@ public final class BestiaryClient {
                         "minecraft:skeleton_skull",
                         BestiaryConstants.TAB_ORDER,
                         host -> new BestiaryPanel()));
+    }
+
+    /** Shows a pin on the open window at once. */
+    public void handle(FavouritePayload favourite) {
+        if (Minecraft.getInstance().screen instanceof CodexHost host
+                && host.panel(BestiaryConstants.TAB) instanceof BestiaryPanel panel) {
+            panel.pinned(favourite);
+        }
     }
 
     /** Gives a state from the server to the panel of the open Codex window, if any. */

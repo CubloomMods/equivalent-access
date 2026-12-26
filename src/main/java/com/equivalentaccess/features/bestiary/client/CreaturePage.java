@@ -3,6 +3,7 @@ package com.equivalentaccess.features.bestiary.client;
 import com.equivalentaccess.core.constants.BestiaryConstants;
 import com.equivalentaccess.features.bestiary.domain.JournalRow;
 import com.equivalentaccess.features.bestiary.domain.Milestones;
+import com.equivalentaccess.features.bestiary.domain.RoundArea;
 import com.equivalentaccess.features.bestiary.domain.Standing;
 import com.equivalentaccess.features.summon.integration.Sigils;
 import com.equivalentaccess.shared.codex.CodexHost;
@@ -38,6 +39,9 @@ final class CreaturePage {
     private static final int PRICE_WIDTH = 68;
     private static final int STAR = 9;
     private static final int STAR_TOP = 30;
+    // much wider than the star, and kept below the line under the page's title
+    private static final RoundArea STAR_AREA =
+            new RoundArea(LEFT + STAR / 2.0, STAR_TOP + STAR / 2.0, 12, 27);
 
     private final Portrait portrait = new Portrait();
     private final DropGrid grid = new DropGrid();
@@ -261,7 +265,7 @@ final class CreaturePage {
 
     /** Whether the point is on the star that pins the creature. */
     static boolean onStar(double x, double y) {
-        return x >= LEFT - 1 && x < LEFT + STAR + 1 && y >= STAR_TOP - 1 && y < STAR_TOP + STAR + 1;
+        return STAR_AREA.contains(x, y);
     }
 
     /** How many sigils the button under the point buys, on a page that sells them. */

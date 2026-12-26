@@ -162,6 +162,10 @@ public final class BestiarySlice implements FeatureSlice {
                                     }
                                 }));
         registrar.playToClient(
+                FavouritePayload.TYPE,
+                FavouritePayload.CODEC,
+                (p, ctx) -> GameThread.run(ctx, () -> client.ifPresent(c -> c.handle(p))));
+        registrar.playToClient(
                 MilestonePayload.TYPE,
                 MilestonePayload.CODEC,
                 (p, ctx) -> GameThread.run(ctx, () -> client.ifPresent(c -> c.handle(p))));
@@ -226,7 +230,8 @@ public final class BestiarySlice implements FeatureSlice {
         PlayerKillBook book = new PlayerKillBook(player);
         if (!CreatureCatalog.has(entityId) || !book.of(entityId).revealed()) return;
         book.toggleFavourite(entityId);
-        if (mayAsk(player)) sendState(player); // else the next refresh shows it
+        PacketDistributor.sendToPlayer(
+                player, new FavouritePayload(entityId, book.favourite(entityId)));
     }
 
     private void buySigils(ServerPlayer player, String entityId, int count) {

@@ -5,6 +5,7 @@ import com.equivalentaccess.features.bestiary.domain.JournalRow;
 import com.equivalentaccess.features.bestiary.integration.BestiaryBuyPayload;
 import com.equivalentaccess.features.bestiary.integration.BestiaryRequestPayload;
 import com.equivalentaccess.features.bestiary.integration.BestiaryStatePayload;
+import com.equivalentaccess.features.bestiary.integration.FavouritePayload;
 import com.equivalentaccess.features.bestiary.integration.PurchasePayload;
 import com.equivalentaccess.features.bestiary.integration.ToggleCreatureFavouritePayload;
 import com.equivalentaccess.shared.codex.CodexHost;
@@ -30,6 +31,10 @@ final class BestiaryPanel implements CodexPanel {
 
     void update(BestiaryStatePayload state) {
         book.update(state.known(), state.unknown());
+    }
+
+    void pinned(FavouritePayload favourite) {
+        book.pin(favourite.entityId(), favourite.pinned());
     }
 
     void answer(PurchasePayload purchase) {

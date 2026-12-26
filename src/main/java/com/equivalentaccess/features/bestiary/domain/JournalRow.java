@@ -33,6 +33,12 @@ public record JournalRow(
         this(id, progress, needed, sigil, 0, List.of(), 1, false, Standing.NONE);
     }
 
+    /** The same row, pinned or not. */
+    public JournalRow pinned(boolean now) {
+        return new JournalRow(
+                id, progress, needed, sigil, price, drops, portraitScale, now, standing);
+    }
+
     /** Whether the sigil is unlocked. */
     public boolean sealed() {
         return sigil && progress.defeated() >= needed;

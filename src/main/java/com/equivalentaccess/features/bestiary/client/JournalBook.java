@@ -16,6 +16,13 @@ final class JournalBook {
         return unknown;
     }
 
+    void pin(String entityId, boolean pinned) {
+        known =
+                known.stream()
+                        .map(row -> row.id().equals(entityId) ? row.pinned(pinned) : row)
+                        .toList();
+    }
+
     void update(List<JournalRow> rows, int others) {
         known = List.copyOf(rows);
         unknown = others;
