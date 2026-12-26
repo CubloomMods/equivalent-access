@@ -127,9 +127,9 @@ A resource pack describes a creature with a language key, shown over its picture
 | Setting of a milestone | Meaning |
 | --- | --- |
 | `kills` | Kills that reach it; summoned creatures do not count |
-| `name` | What the page calls it, or a language key |
+| `name` | Required: what the page calls it, or a language key |
 | `discount` | Percent off that creature's sigils, 0 to 99; the highest reached applies |
-| `coins` | Copper paid once; a named milestone is remembered by name, so renaming it pays again |
+| `coins` | Copper paid once; a milestone is remembered by name, so renaming it pays again |
 | `commands` | Run once by the server; `{player}` and `{creature}` are filled in |
 | `sound` | Sound event of its notice |
 

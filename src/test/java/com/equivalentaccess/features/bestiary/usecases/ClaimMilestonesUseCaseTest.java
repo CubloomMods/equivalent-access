@@ -63,8 +63,8 @@ class ClaimMilestonesUseCaseTest {
                         false,
                         OverrideModel.fromJson(
                                         JsonParser.parseString(
-                                                        "{\"milestones\": [{\"kills\": 4, \"coins\": 30},"
-                                                                + " {\"kills\": 2, \"coins\": 10,"
+                                                        "{\"milestones\": [{\"kills\": 4, \"name\": \"Far\", \"coins\": 30},"
+                                                                + " {\"kills\": 2, \"name\": \"Near\", \"coins\": 10,"
                                                                 + " \"commands\": [\"a {player}\","
                                                                 + " \"b %creature%\"]}]}")
                                                 .getAsJsonObject())
@@ -96,6 +96,7 @@ class ClaimMilestonesUseCaseTest {
             assertEquals(List.of(2), claim(2, false));
             assertEquals(List.of(), claim(3, false));
 
+            assertEquals(Set.of("m:x#Near"), had);
             assertEquals(10, paid);
             assertEquals(List.of("a Alex", "b m:x"), ran);
         }

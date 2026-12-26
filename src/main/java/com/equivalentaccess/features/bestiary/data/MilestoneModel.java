@@ -33,6 +33,11 @@ final class MilestoneModel {
                         problems.add(where + ": unknown setting '" + key + "'");
                     }
                 }
+                // the page and the notice call it by its name, and its reward is remembered by it
+                if (!entry.has("name") || entry.get("name").getAsString().isBlank()) {
+                    problems.add(where + " needs a name: " + element);
+                    continue;
+                }
                 Milestone read = entry(entry);
                 if (milestones.stream().anyMatch(other -> same(other, read))) {
                     problems.add(where + " repeats another's kills or name: " + element);
@@ -51,8 +56,7 @@ final class MilestoneModel {
     }
 
     private static boolean same(Milestone one, Milestone other) {
-        return one.kills() == other.kills()
-                || (!one.name().isEmpty() && one.name().equals(other.name()));
+        return one.kills() == other.kills() || one.name().equals(other.name());
     }
 
     private static Milestone entry(JsonObject entry) {
@@ -69,7 +73,7 @@ final class MilestoneModel {
         }
         return new Milestone(
                 kills,
-                entry.has("name") ? entry.get("name").getAsString() : "",
+                entry.get("name").getAsString(),
                 discount,
                 coins,
                 commands,
