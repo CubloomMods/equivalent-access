@@ -273,6 +273,7 @@ The Estate reads these from `codex_theme.json` too:
 | `fadedScene` | A tint over a scene before it inks in; its alpha says how much shows | `#66FFFFFF` |
 | `inkTicks` | Ticks a first scene takes to ink in; `0` for none | 24 |
 | `stampTicks` | Ticks the seal takes to come down; `0` for none | 14 |
+| `stampSize` | How large the seal starts, in percent of its size, from 100 to 600 | 160 |
 | `coinTicks` | Ticks collected coins fly; `0` for none | 24 |
 | `coinsOfAKind` | The most coins of one metal that fly, up to 20 | 5 |
 

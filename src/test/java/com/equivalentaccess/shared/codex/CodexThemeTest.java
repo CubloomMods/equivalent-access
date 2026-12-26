@@ -51,6 +51,8 @@ class CodexThemeTest {
             assertEquals(0, theme.coinTicks());
             assertEquals(20, theme.coinsOfAKind());
             assertEquals(CodexTheme.DEFAULT.stampTicks(), theme.stampTicks());
+            assertEquals(100, read("{\"stampSize\":10}").stampSize());
+            assertEquals(600, read("{\"stampSize\":9000}").stampSize());
         }
     }
 }

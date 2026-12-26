@@ -28,7 +28,8 @@ public record CodexTheme(
         int inkTicks,
         int stampTicks,
         int coinTicks,
-        int coinsOfAKind) {
+        int coinsOfAKind,
+        int stampSize) {
     /** The alpha of a colour written without one. */
     private static final int OPAQUE = 0xFF000000;
 
@@ -58,7 +59,8 @@ public record CodexTheme(
                     24,
                     14,
                     24,
-                    5);
+                    5,
+                    160);
 
     /** Reads {@code codex_theme.json}: colours written as #RRGGBB or #AARRGGBB. */
     public static CodexTheme fromJson(JsonObject root) {
@@ -86,7 +88,8 @@ public record CodexTheme(
                 number(root, "inkTicks", DEFAULT.inkTicks, 200),
                 number(root, "stampTicks", DEFAULT.stampTicks, 200),
                 number(root, "coinTicks", DEFAULT.coinTicks, 200),
-                number(root, "coinsOfAKind", DEFAULT.coinsOfAKind, 20));
+                number(root, "coinsOfAKind", DEFAULT.coinsOfAKind, 20),
+                Math.max(100, number(root, "stampSize", DEFAULT.stampSize, 600)));
     }
 
     /** A count setting from 0 to {@code most}, or the fallback when absent or wrong. */

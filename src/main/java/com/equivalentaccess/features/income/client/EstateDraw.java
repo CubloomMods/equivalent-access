@@ -164,7 +164,8 @@ final class EstateDraw {
         g.pose().pushPose();
         g.pose().translate(0, 0, 200);
         if (progress < 0.5f) {
-            float scale = 1 + 4 * (1 - progress * 2);
+            float largest = host.theme().stampSize() / 100f;
+            float scale = 1 + (largest - 1) * (1 - progress * 2);
             g.pose().translate(host.left() + centre, host.top() + middle, 0);
             g.pose().scale(scale, scale, 1);
             g.pose().translate(-4.5f, -4.5f, 0);
@@ -222,7 +223,7 @@ final class EstateDraw {
     /** A button with its words, pale when it cannot be pressed. */
     void button(Component label, int x, int y, int width, boolean ready) {
         g.blitSprite(
-                ModIds.id(ready ? "codex/tab" : "codex/tab_selected"),
+                ModIds.id(ready ? "codex/button" : "codex/button_off"),
                 host.left() + x,
                 host.top() + y,
                 width,
