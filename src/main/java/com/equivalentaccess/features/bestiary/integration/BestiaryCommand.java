@@ -62,7 +62,7 @@ final class BestiaryCommand {
                                     String creature =
                                             ResourceLocationArgument.getId(c, "creature")
                                                     .toString();
-                                    if (!CreatureCatalog.ids().contains(creature)) {
+                                    if (!CreatureCatalog.has(creature)) {
                                         c.getSource()
                                                 .sendFailure(
                                                         Component.literal(
@@ -118,7 +118,7 @@ final class BestiaryCommand {
                 check.execute(
                         new CheckBestiaryParams(
                                 repository.reports(),
-                                CreatureCatalog.ids()::contains,
+                                CreatureCatalog::has,
                                 item -> Icons.of(item).isPresent()));
         if (problems.isEmpty()) {
             say(source, "Bestiary: no problems found.");

@@ -84,9 +84,6 @@ public final class BestiaryConstants {
     /** How often a creature's loot is rolled to learn what it drops. */
     public static final int SURVEY_ROLLS = 2_000;
 
-    /** Rolls of a summoned creature's own loot, for drops its kind's survey did not see. */
-    public static final int OWN_ROLLS = 64;
-
     /** The share of kills from which a drop counts as common. */
     public static final double COMMON_SHARE = 0.5;
 
@@ -98,6 +95,9 @@ public final class BestiaryConstants {
 
     /** The namespace of the game's own creatures. */
     public static final String VANILLA = "minecraft";
+
+    /** The least ticks between two answered requests of one player. */
+    public static final int REQUEST_TICKS = 10;
 
     private BestiaryConstants() {}
 }

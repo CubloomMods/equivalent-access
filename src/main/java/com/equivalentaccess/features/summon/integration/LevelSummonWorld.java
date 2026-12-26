@@ -65,7 +65,16 @@ final class LevelSummonWorld implements SummonWorld {
                                             MobSpawnType.MOB_SUMMONED,
                                             true,
                                             onTop));
-            spawned.ifPresent(SummonMark::put);
+            spawned.ifPresent(entity -> {
+                SummonedShape.size(entity);
+                // a jockey's rider and mount were summoned with it
+                entity.getRootVehicle()
+                        .getSelfAndPassengers()
+                        .forEach(each -> {
+                            SummonMark.put(each);
+                            SummonedShape.keepGear(each);
+                        });
+            });
             return spawned.isPresent();
         } catch (RuntimeException ex) {
             // Another mod's creature: its error fails the summon, not the server.

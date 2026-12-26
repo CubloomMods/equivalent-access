@@ -124,7 +124,9 @@ A resource pack describes a creature with a language key, shown over its picture
 
 A sigil's price is what the creature's drops sell for without Looting, less `profitPercent`. It follows your item values until you set `price`.
 
-A summoned creature drops only what its price counted, so gear it carries stays behind.
+Gear a summoned creature appears with never drops. What it picks up or a player gives it still does.
+
+A summoned slime is the smallest size and a magma cube the next one, to match the price.
 
 A boss is what the game tags `c:bosses`, plus the warden and the elder guardian. Their trophies are `equivalent_access:wardens_heart` and `equivalent_access:elder_guardian_eye`, valued in `values.json` like any item.
 

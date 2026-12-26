@@ -64,7 +64,7 @@ class SummonCreatureUseCaseTest {
                     /** Not asked for when summoning. */
                     @Override
                     public LootRule loot(String entityId) {
-                        return new LootRule(Enums.LootMode.FULL, Map.of(), Optional.empty());
+                        return new LootRule(Enums.LootMode.FULL, Map.of());
                     }
                 };
         return new SummonCreatureUseCase(rules)

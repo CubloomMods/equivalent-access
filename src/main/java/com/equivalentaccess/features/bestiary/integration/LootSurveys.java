@@ -4,6 +4,7 @@ import com.equivalentaccess.core.constants.BestiaryConstants;
 import com.equivalentaccess.core.constants.ModConstants;
 import com.equivalentaccess.features.bestiary.domain.DropSurvey;
 import com.equivalentaccess.features.summon.integration.LootRolls;
+import com.equivalentaccess.features.summon.integration.SummonedShape;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -42,6 +43,7 @@ final class LootSurveys {
                 return Optional.empty();
             }
             BlockPos spawn = level.getSharedSpawnPos();
+            SummonedShape.size(entity);
             entity.moveTo(spawn.getX(), spawn.getY(), spawn.getZ(), 0, 0);
             LootRolls rolls = new LootRolls(level, entity);
             RandomSource random = RandomSource.create(entityId.hashCode());

@@ -1,13 +1,9 @@
 package com.equivalentaccess.features.summon.integration;
 
-import com.equivalentaccess.core.constants.BestiaryConstants;
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.summon.domain.LootRule;
 import com.equivalentaccess.features.summon.domain.SummonRules;
-import java.util.HashSet;
-import java.util.Set;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
@@ -34,24 +30,11 @@ final class SummonedLoot {
             event.setCanceled(true);
             return;
         }
-        Set<String> own = ownLoot(entity, rule);
         event.getDrops()
                 .removeIf(drop -> {
                     String itemId = idOf(drop.getItem().getItem());
-                    return !rule.counts(itemId, own)
-                            || entity.getRandom().nextDouble() >= rule.keepChance(itemId);
+                    return entity.getRandom().nextDouble() >= rule.keepChance(itemId);
                 });
-    }
-
-    /** What the creature's own loot can give, when only counted drops may appear. */
-    private static Set<String> ownLoot(LivingEntity entity, LootRule rule) {
-        Set<String> items = new HashSet<>();
-        if (rule.priced().isEmpty() || !(entity.level() instanceof ServerLevel level)) return items;
-        LootRolls rolls = new LootRolls(level, entity);
-        for (int i = 0; i < BestiaryConstants.OWN_ROLLS; i++) {
-            rolls.roll(entity.getRandom()).forEach(stack -> items.add(idOf(stack.getItem())));
-        }
-        return items;
     }
 
     private static String idOf(Item item) {

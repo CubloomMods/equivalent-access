@@ -1,0 +1,36 @@
+package com.equivalentaccess.features.summon.integration;
+
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.MagmaCube;
+import net.minecraft.world.entity.monster.Slime;
+
+/**
+ * What a summoned creature is like, so that it drops what its price counted. The price is learned
+ * from the same shape.
+ */
+public final class SummonedShape {
+    private SummonedShape() {}
+
+    /**
+     * Gives a slime the size whose kill the price counts: the smallest, which alone drops slime,
+     * and for a magma cube the next one, which alone drops cream.
+     */
+    public static void size(Entity entity) {
+        if (entity instanceof MagmaCube cube) {
+            cube.setSize(2, true);
+        } else if (entity instanceof Slime slime) {
+            slime.setSize(1, true);
+        }
+    }
+
+    /**
+     * Keeps the gear a creature appears with from ever dropping. What it picks up later, or a
+     * player puts on it, still drops.
+     */
+    static void keepGear(Entity entity) {
+        if (!(entity instanceof Mob mob)) return;
+        for (EquipmentSlot slot : EquipmentSlot.values()) mob.setDropChance(slot, 0);
+    }
+}

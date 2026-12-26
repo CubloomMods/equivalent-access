@@ -2,15 +2,12 @@ package com.equivalentaccess.features.bestiary.integration;
 
 import com.equivalentaccess.app.FeatureSlice;
 import com.equivalentaccess.core.constants.BestiaryConstants;
-import com.equivalentaccess.core.constants.ModConstants;
 import com.equivalentaccess.core.errors.Failure;
 import com.equivalentaccess.features.account.Accounts;
 import com.equivalentaccess.features.bestiary.client.BestiaryClient;
 import com.equivalentaccess.features.bestiary.data.JsonBestiaryRepository;
-import com.equivalentaccess.features.bestiary.data.ReferenceFile;
 import com.equivalentaccess.features.bestiary.domain.BestiaryRepository;
 import com.equivalentaccess.features.bestiary.domain.CreatureSettings;
-import com.equivalentaccess.features.bestiary.domain.SigilPrice;
 import com.equivalentaccess.features.bestiary.usecases.BuySigilParams;
 import com.equivalentaccess.features.bestiary.usecases.BuySigilUseCase;
 import com.equivalentaccess.features.bestiary.usecases.ReadJournalParams;
@@ -23,12 +20,10 @@ import com.equivalentaccess.shared.codex.CodexSession;
 import com.equivalentaccess.shared.codex.HubTabs;
 import com.equivalentaccess.shared.platform.GameThread;
 import com.equivalentaccess.shared.platform.ModPaths;
-import java.io.IOException;
-import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
+import java.util.UUID;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -42,6 +37,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -54,12 +50,16 @@ public final class BestiarySlice implements FeatureSlice {
     private final BuySigilUseCase buy = new BuySigilUseCase();
     private final Accounts accounts;
     private final SigilOffers offers;
+    private final ReferenceWriter reference;
+    // the tick each player was last answered, one entry a player
+    private final Map<UUID, Integer> answered = new HashMap<>();
     private Optional<BestiaryClient> client = Optional.empty();
 
     /** Prices from {@code prices}, paid from {@code accounts}. */
     public BestiarySlice(Accounts accounts, PriceList prices) {
         this.accounts = accounts;
         this.offers = new SigilOffers(repository, prices);
+        this.reference = new ReferenceWriter(offers);
     }
 
     /** Returns "bestiary". */
@@ -90,14 +90,21 @@ public final class BestiarySlice implements FeatureSlice {
         BestiaryCommand command = new BestiaryCommand(repository, offers);
         NeoForge.EVENT_BUS.addListener(
                 RegisterCommandsEvent.class, e -> command.register(e.getDispatcher()));
-        NeoForge.EVENT_BUS.addListener(ServerStartedEvent.class, e -> writeReference());
-        NeoForge.EVENT_BUS.addListener(ServerStoppedEvent.class, e -> offers.reload());
+        NeoForge.EVENT_BUS.addListener(ServerStartedEvent.class, e -> reference.restart());
+        NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, e -> reference.tick());
+        NeoForge.EVENT_BUS.addListener(
+                ServerStoppedEvent.class,
+                e -> {
+                    reference.cancel();
+                    offers.reload();
+                    answered.clear();
+                });
         NeoForge.EVENT_BUS.addListener(
                 OnDatapackSyncEvent.class,
                 e -> {
                     if (e.getPlayer() == null) {
                         offers.reload();
-                        writeReference();
+                        reference.restart();
                     }
                 });
     }
@@ -121,7 +128,8 @@ public final class BestiarySlice implements FeatureSlice {
                                 ctx,
                                 () -> {
                                     if (ctx.player() instanceof ServerPlayer player
-                                            && CodexSession.isOpenFor(player)) {
+                                            && CodexSession.isOpenFor(player)
+                                            && mayAsk(player)) {
                                         sendState(player);
                                     }
                                 }));
@@ -143,6 +151,15 @@ public final class BestiarySlice implements FeatureSlice {
                 (p, ctx) -> GameThread.run(ctx, () -> client.ifPresent(c -> c.handle(p))));
     }
 
+    /** Each answer looks at every creature, so a player is answered only so often. */
+    private boolean mayAsk(ServerPlayer player) {
+        int now = player.server.getTickCount();
+        Integer last = answered.get(player.getUUID());
+        if (last != null && now - last < BestiaryConstants.REQUEST_TICKS) return false;
+        answered.put(player.getUUID(), now);
+        return true;
+    }
+
     private void sendState(ServerPlayer player) {
         if (!repository.rules().enabled()) return;
         PacketDistributor.sendToPlayer(
@@ -156,24 +173,6 @@ public final class BestiarySlice implements FeatureSlice {
                                         offers::offer))));
     }
 
-    /** Writes what every creature's settings currently are. */
-    private void writeReference() {
-        Map<String, CreatureSettings> creatures = new HashMap<>();
-        Map<String, Long> prices = new HashMap<>();
-        for (String id : CreatureCatalog.ids()) {
-            creatures.put(id, offers.settings(id));
-            prices.put(id, offers.offer(id).price());
-        }
-        Path file =
-                ModPaths.config(BestiaryConstants.CREATURE_FOLDER)
-                        .resolve(BestiaryConstants.REFERENCE_FILE);
-        try {
-            ReferenceFile.write(file, creatures, prices);
-        } catch (IOException ex) {
-            ModConstants.LOG.error("Could not write {}", file, ex);
-        }
-    }
-
     /** What sigils may do, by these settings. */
     public SummonRules summonRules() {
         return new SummonRules() {
@@ -183,23 +182,18 @@ public final class BestiarySlice implements FeatureSlice {
                 return offers.settings(entityId).sigil();
             }
 
-            /** The creature's loot settings, and the drops its price counted. */
+            /** The creature's loot settings. */
             @Override
             public LootRule loot(String entityId) {
                 CreatureSettings settings = offers.settings(entityId);
-                Optional<Set<String>> priced =
-                        offers.survey(entityId)
-                                .map(survey -> SigilPrice.expected(settings, survey).keySet());
-                return new LootRule(settings.loot(), settings.keep(), priced);
+                return new LootRule(settings.loot(), settings.keep());
             }
         };
     }
 
     private void buySigils(ServerPlayer player, String entityId, int count) {
         ResourceLocation target = ResourceLocation.tryParse(entityId);
-        if (!repository.rules().enabled()
-                || target == null
-                || !CreatureCatalog.ids().contains(entityId)) {
+        if (!repository.rules().enabled() || target == null || !CreatureCatalog.has(entityId)) {
             return;
         }
         Optional<Failure> failure =

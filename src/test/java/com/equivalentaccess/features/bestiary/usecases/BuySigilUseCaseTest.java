@@ -4,11 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.errors.Failure;
+import com.equivalentaccess.features.bestiary.data.OverrideModel;
 import com.equivalentaccess.features.bestiary.domain.BestiaryRules;
 import com.equivalentaccess.features.bestiary.domain.CreatureOverride;
 import com.equivalentaccess.features.bestiary.domain.CreatureSettings;
 import com.equivalentaccess.features.bestiary.domain.Progress;
 import com.equivalentaccess.shared.economy.Wallet;
+import com.google.gson.JsonParser;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -63,6 +65,34 @@ class BuySigilUseCaseTest {
             assertEquals(Optional.empty(), buy("m:x", 10, 6, 16));
             assertEquals(4, balance);
             assertEquals(List.of(16), handed);
+        }
+
+        /** A creature the pack hides is not sold, even once unlocked. */
+        @Test
+        void executeRefusesAHiddenCreature() {
+            CreatureSettings hidden =
+                    BestiaryRules.DEFAULT.resolve(
+                            "m:x",
+                            false,
+                            OverrideModel.fromJson(
+                                            JsonParser.parseString("{\"shown\": false}")
+                                                    .getAsJsonObject())
+                                    .override());
+
+            var failure =
+                    new BuySigilUseCase()
+                            .execute(
+                                    new BuySigilParams(
+                                            hidden,
+                                            new Progress(10, 0),
+                                            1,
+                                            1,
+                                            wallet,
+                                            handed::add));
+
+            assertEquals(
+                    Optional.of(Enums.FailureReason.NOT_ALLOWED), failure.map(Failure::reason));
+            assertEquals(100, balance);
         }
 
         /** Locked, poor, off and made-up counts change nothing. */
