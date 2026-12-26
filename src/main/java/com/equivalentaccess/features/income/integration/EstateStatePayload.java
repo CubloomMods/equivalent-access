@@ -8,29 +8,29 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /** Server to client: everything the Estate tab shows. */
-public record LedgerStatePayload(
-        List<LedgerRow> rows, long ratePerMinute, long earned, long waiting)
+public record EstateStatePayload(
+        List<EstateRow> rows, long ratePerMinute, long earned, long waiting)
         implements CustomPacketPayload {
     /** Keeps its own copies of what it is given. */
-    public LedgerStatePayload {
+    public EstateStatePayload {
         rows = List.copyOf(rows);
     }
 
     /** The message's registry name. */
-    public static final Type<LedgerStatePayload> TYPE = new Type<>(ModIds.id("ledger_state"));
+    public static final Type<EstateStatePayload> TYPE = new Type<>(ModIds.id("estate_state"));
 
     /** How it goes over the network. */
-    public static final StreamCodec<RegistryFriendlyByteBuf, LedgerStatePayload> CODEC =
+    public static final StreamCodec<RegistryFriendlyByteBuf, EstateStatePayload> CODEC =
             StreamCodec.composite(
-                    LedgerRow.CODEC.apply(ByteBufCodecs.list()),
-                    LedgerStatePayload::rows,
+                    EstateRow.CODEC.apply(ByteBufCodecs.list()),
+                    EstateStatePayload::rows,
                     ByteBufCodecs.VAR_LONG,
-                    LedgerStatePayload::ratePerMinute,
+                    EstateStatePayload::ratePerMinute,
                     ByteBufCodecs.VAR_LONG,
-                    LedgerStatePayload::earned,
+                    EstateStatePayload::earned,
                     ByteBufCodecs.VAR_LONG,
-                    LedgerStatePayload::waiting,
-                    LedgerStatePayload::new);
+                    EstateStatePayload::waiting,
+                    EstateStatePayload::new);
 
     /** Which message this is. */
     @Override

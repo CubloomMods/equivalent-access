@@ -8,23 +8,23 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-/** Tests of {@link Holdings}. */
-class HoldingsTest {
+/** Tests of {@link HoldingStores}. */
+class HoldingStoresTest {
     /** A default cap of two hours. */
-    private final Holdings holdings = new Holdings(() -> new IncomeSettings(0, 20, 120));
+    private final HoldingStores stores = new HoldingStores(() -> new IncomeSettings(0, 120));
 
     /** Cases for {@code capMinutes()}. */
     @Nested
     @DisplayName("Method capMinutes() behaves correctly")
     class CapMinutesCalls {
-        /** A generator's own cap wins, also when it removes it. */
+        /** A holding's own cap wins, also when it removes it. */
         @Test
-        void capMinutesPrefersTheGeneratorsOwn() {
-            assertEquals(120, holdings.capMinutes(new Generator("g", "G", "i", 1, 1, 1)));
+        void capMinutesPrefersTheHoldingsOwn() {
+            assertEquals(120, stores.capMinutes(new Holding("g", "G", "i", 1, 1, 1)));
             assertEquals(
                     0,
-                    holdings.capMinutes(
-                            new Generator(
+                    stores.capMinutes(
+                            new Holding(
                                     "g",
                                     "G",
                                     "i",

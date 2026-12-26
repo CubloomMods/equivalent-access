@@ -4,8 +4,8 @@ import static com.equivalentaccess.features.income.client.EstateDraw.LEFT;
 import static com.equivalentaccess.features.income.client.EstateDraw.RIGHT;
 
 import com.equivalentaccess.core.constants.IncomeConstants;
-import com.equivalentaccess.features.income.integration.LedgerRow;
-import com.equivalentaccess.features.income.integration.LedgerStatePayload;
+import com.equivalentaccess.features.income.integration.EstateRow;
+import com.equivalentaccess.features.income.integration.EstateStatePayload;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.network.chat.Component;
@@ -16,7 +16,7 @@ final class IndexPage {
     private int first;
 
     /** Draws the income, the holdings and the button that collects everything. */
-    void render(EstateDraw draw, LedgerStatePayload state, long balance) {
+    void render(EstateDraw draw, EstateStatePayload state, long balance) {
         draw.text(EstateDraw.words("title"), LEFT, 11, draw.ink());
         draw.right(EstateDraw.coins(balance), RIGHT, 11, draw.ink());
         draw.rule(22);
@@ -25,7 +25,7 @@ final class IndexPage {
                 LEFT,
                 27,
                 draw.muted());
-        List<LedgerRow> rows = state.rows();
+        List<EstateRow> rows = state.rows();
         scroll(0, rows.size());
         for (int i = 0; i < IncomeConstants.ROWS_PER_PAGE && first + i < rows.size(); i++) {
             row(
@@ -42,7 +42,7 @@ final class IndexPage {
     }
 
     /** One holding's line. */
-    private static void row(EstateDraw draw, LedgerRow row, int y) {
+    private static void row(EstateDraw draw, EstateRow row, int y) {
         boolean owned = row.owned() > 0;
         draw.icon(row.icon(), LEFT, y, 1, owned);
         Component count =
@@ -73,7 +73,7 @@ final class IndexPage {
     }
 
     /** Whether anything in this estate is collected rather than paid straight out. */
-    static boolean collects(LedgerStatePayload state) {
+    static boolean collects(EstateStatePayload state) {
         return state.waiting() > 0 || state.rows().stream().anyMatch(r -> r.capacity() > 0);
     }
 
@@ -88,7 +88,7 @@ final class IndexPage {
     }
 
     /** The holding whose line is at this point. */
-    Optional<LedgerRow> rowAt(double x, double y, List<LedgerRow> rows) {
+    Optional<EstateRow> rowAt(double x, double y, List<EstateRow> rows) {
         if (x < LEFT || x >= RIGHT || y < IncomeConstants.FIRST_ROW_Y) return Optional.empty();
         int line = (int) (y - IncomeConstants.FIRST_ROW_Y) / IncomeConstants.ROW_HEIGHT;
         if (line >= IncomeConstants.ROWS_PER_PAGE || first + line >= rows.size()) {

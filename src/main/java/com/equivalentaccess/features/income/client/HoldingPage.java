@@ -6,8 +6,8 @@ import static com.equivalentaccess.features.income.client.EstateDraw.RIGHT;
 
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.income.domain.EstateView;
-import com.equivalentaccess.features.income.integration.LedgerRow;
-import com.equivalentaccess.features.income.integration.LedgerStatePayload;
+import com.equivalentaccess.features.income.integration.EstateRow;
+import com.equivalentaccess.features.income.integration.EstateStatePayload;
 import java.util.Optional;
 import java.util.OptionalLong;
 import net.minecraft.network.chat.Component;
@@ -15,7 +15,7 @@ import net.minecraft.network.chat.Component;
 /** One holding's page: its picture, its figures, what waits in it and the seals that buy it. */
 final class HoldingPage {
     /** Draws the whole page. */
-    static void render(EstateDraw draw, LedgerRow row, LedgerStatePayload state, long balance) {
+    static void render(EstateDraw draw, EstateRow row, EstateStatePayload state, long balance) {
         draw.text(EstateDraw.words("index"), LEFT, 11, draw.wax());
         draw.centred(Component.literal(row.name()), MIDDLE + 8, 11, draw.ink());
         draw.right(Component.literal("<  >"), RIGHT, 11, draw.ink());
@@ -33,7 +33,7 @@ final class HoldingPage {
     }
 
     /** What the owned ones yield, what the next one is worth and the next bonus. */
-    private static void figures(EstateDraw draw, LedgerRow row) {
+    private static void figures(EstateDraw draw, EstateRow row) {
         draw.text(EstateDraw.words("held", row.owned()), LEFT, 85, draw.ink());
         draw.right(EstateDraw.words("rate", EstateDraw.coins(row.income())), RIGHT, 85, draw.ink());
         line(draw, 95, "payback", EstateView.minutesFor(row.cost(), row.gain()));
@@ -46,7 +46,7 @@ final class HoldingPage {
 
     /** What a holding not yet owned would bring. */
     private static void offer(
-            EstateDraw draw, LedgerRow row, LedgerStatePayload state, long balance) {
+            EstateDraw draw, EstateRow row, EstateStatePayload state, long balance) {
         draw.centred(EstateDraw.words("not_yet"), MIDDLE, 27, draw.muted());
         draw.text(EstateDraw.words("each"), LEFT, 85, draw.muted());
         draw.right(EstateDraw.words("plus", EstateDraw.coins(row.gain())), RIGHT, 85, draw.ink());
@@ -65,7 +65,7 @@ final class HoldingPage {
     }
 
     /** What waits here, how full that is and the button that collects it. */
-    private static void store(EstateDraw draw, LedgerRow row) {
+    private static void store(EstateDraw draw, EstateRow row) {
         draw.rule(116);
         boolean full = row.capacity() > 0 && row.stored() >= row.capacity();
         draw.text(EstateDraw.words("waiting"), LEFT, 120, full ? draw.wax() : draw.muted());
@@ -92,7 +92,7 @@ final class HoldingPage {
     }
 
     /** The three seals, a line each: one, ten and all the balance reaches. */
-    private static void seals(EstateDraw draw, LedgerRow row, long balance) {
+    private static void seals(EstateDraw draw, EstateRow row, long balance) {
         for (Enums.BuyAmount amount : Enums.BuyAmount.values()) {
             boolean ready = affordable(row, amount, balance);
             Component label =
@@ -128,7 +128,7 @@ final class HoldingPage {
     }
 
     /** Whether the balance covers that amount. */
-    private static boolean affordable(LedgerRow row, Enums.BuyAmount amount, long balance) {
+    private static boolean affordable(EstateRow row, Enums.BuyAmount amount, long balance) {
         return switch (amount) {
             case ONE -> balance >= row.cost();
             case TEN -> balance >= row.tenCost();
@@ -137,7 +137,7 @@ final class HoldingPage {
     }
 
     /** The amount whose line is at this point, when it can be bought. */
-    static Optional<Enums.BuyAmount> buyAt(LedgerRow row, double x, double y, long balance) {
+    static Optional<Enums.BuyAmount> buyAt(EstateRow row, double x, double y, long balance) {
         if (x < LEFT || x >= RIGHT) return Optional.empty();
         for (Enums.BuyAmount amount : Enums.BuyAmount.values()) {
             int top = sealY(amount) - 3;
@@ -149,7 +149,7 @@ final class HoldingPage {
     }
 
     /** Whether a click is on the button that collects this holding. */
-    static boolean onCollect(LedgerRow row, double x, double y) {
+    static boolean onCollect(EstateRow row, double x, double y) {
         return row.stored() > 0 && x >= LEFT && x < LEFT + 68 && y >= 136 && y < 153;
     }
 }

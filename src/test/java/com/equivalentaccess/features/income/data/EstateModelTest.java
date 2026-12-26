@@ -3,8 +3,9 @@ package com.equivalentaccess.features.income.data;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.equivalentaccess.features.income.domain.Generator;
-import com.equivalentaccess.features.income.domain.GeneratorBonus;
+import com.equivalentaccess.features.income.domain.Holding;
+import com.equivalentaccess.features.income.domain.HoldingBonus;
+import com.equivalentaccess.features.income.domain.IncomeSettings;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.util.List;
@@ -13,11 +14,20 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-/** Tests of {@link GeneratorsModel}. */
-class GeneratorsModelTest {
-    /** Reads the text as a generators file. */
-    private static List<Generator> parse(String json) {
-        return GeneratorsModel.fromJson(JsonParser.parseString(json).getAsJsonObject()).toEntity();
+/** Tests of {@link EstateModel}. */
+class EstateModelTest {
+    /** Reads the holdings of the text as an estate file. */
+    private static List<Holding> parse(String json) {
+        return EstateModel.fromJson(JsonParser.parseString(json).getAsJsonObject())
+                .toEntity()
+                .holdings();
+    }
+
+    /** Reads the settings of the text as an estate file. */
+    private static IncomeSettings settings(String json) {
+        return EstateModel.fromJson(JsonParser.parseString(json).getAsJsonObject())
+                .toEntity()
+                .settings();
     }
 
     /** Cases for {@code fromJson()}. */
@@ -28,9 +38,9 @@ class GeneratorsModelTest {
         @Test
         void fromJsonFillsInTheIconAndGrowth() {
             assertEquals(
-                    List.of(new Generator("a", "A", "minecraft:gold_ingot", 5, 2, 1.15)),
+                    List.of(new Holding("a", "A", "minecraft:gold_ingot", 5, 2, 1.15)),
                     parse(
-                            "{\"generators\":[{\"id\":\"a\",\"name\":\"A\",\"baseCost\":5,"
+                            "{\"holdings\":[{\"id\":\"a\",\"name\":\"A\",\"baseCost\":5,"
                                     + "\"incomePerMinute\":2}]}"));
         }
 
@@ -38,9 +48,9 @@ class GeneratorsModelTest {
         @Test
         void fromJsonKeepsAnExplicitIconAndGrowth() {
             assertEquals(
-                    List.of(new Generator("a", "A", "minecraft:dirt", 5, 2, 2.0)),
+                    List.of(new Holding("a", "A", "minecraft:dirt", 5, 2, 2.0)),
                     parse(
-                            "{\"generators\":[{\"id\":\"a\",\"name\":\"A\",\"baseCost\":5,"
+                            "{\"holdings\":[{\"id\":\"a\",\"name\":\"A\",\"baseCost\":5,"
                                     + "\"incomePerMinute\":2,\"icon\":\"minecraft:dirt\","
                                     + "\"costGrowth\":2}]}"));
         }
@@ -49,18 +59,18 @@ class GeneratorsModelTest {
         @Test
         void fromJsonReadsTheBonuses() {
             assertEquals(
-                    List.of(new GeneratorBonus(10, 2), new GeneratorBonus(25, 3)),
+                    List.of(new HoldingBonus(10, 2), new HoldingBonus(25, 3)),
                     parse(
-                                    "{\"generators\":[{\"id\":\"a\",\"name\":\"A\",\"baseCost\":5,"
+                                    "{\"holdings\":[{\"id\":\"a\",\"name\":\"A\",\"baseCost\":5,"
                                             + "\"incomePerMinute\":2,\"bonuses\":[{\"at\":25,\"times\":3},"
                                             + "{\"at\":10,\"times\":2}]}]}")
                             .get(0)
                             .bonuses());
         }
 
-        /** A bonus that could not work drops its generator, with a warning. */
+        /** A bonus that could not work drops its holding, with a warning. */
         @Test
-        void fromJsonSkipsAGeneratorWithABadBonus() {
+        void fromJsonSkipsAHoldingWithABadBonus() {
             for (String bonuses :
                     List.of(
                             "[{\"at\":0,\"times\":2}]",
@@ -72,7 +82,7 @@ class GeneratorsModelTest {
                             "{}")) {
                 assertTrue(
                         parse(
-                                        "{\"generators\":[{\"id\":\"a\",\"name\":\"A\",\"baseCost\":5,"
+                                        "{\"holdings\":[{\"id\":\"a\",\"name\":\"A\",\"baseCost\":5,"
                                                 + "\"incomePerMinute\":2,\"bonuses\":"
                                                 + bonuses
                                                 + "}]}")
@@ -84,23 +94,23 @@ class GeneratorsModelTest {
         /** The smallest bonus that does anything, and a list with none, are both fine. */
         @Test
         void fromJsonAcceptsTheSmallestBonusAndAnEmptyList() {
-            List<Generator> found =
+            List<Holding> found =
                     parse(
-                            "{\"generators\":[{\"id\":\"a\",\"name\":\"A\",\"baseCost\":1,"
+                            "{\"holdings\":[{\"id\":\"a\",\"name\":\"A\",\"baseCost\":1,"
                                     + "\"incomePerMinute\":1,\"bonuses\":[{\"at\":1,\"times\":2}]},"
                                     + "{\"id\":\"b\",\"name\":\"B\",\"baseCost\":1,"
                                     + "\"incomePerMinute\":1,\"bonuses\":[]}]}");
 
-            assertEquals(List.of(new GeneratorBonus(1, 2)), found.get(0).bonuses());
+            assertEquals(List.of(new HoldingBonus(1, 2)), found.get(0).bonuses());
             assertEquals(List.of(), found.get(1).bonuses());
         }
 
-        /** A generator may hold more or less than the pack's default. */
+        /** A holding may hold more or less than the pack's default. */
         @Test
         void fromJsonReadsItsOwnCapAndSkipsANegativeOne() {
-            List<Generator> found =
+            List<Holding> found =
                     parse(
-                            "{\"generators\":[{\"id\":\"a\",\"name\":\"A\",\"baseCost\":1,"
+                            "{\"holdings\":[{\"id\":\"a\",\"name\":\"A\",\"baseCost\":1,"
                                     + "\"incomePerMinute\":1,\"capMinutes\":0},"
                                     + "{\"id\":\"b\",\"name\":\"B\",\"baseCost\":1,"
                                     + "\"incomePerMinute\":1,\"capMinutes\":-1}]}");
@@ -112,9 +122,9 @@ class GeneratorsModelTest {
         /** A holding may name its own scene, and most name none. */
         @Test
         void fromJsonReadsTheScene() {
-            List<Generator> found =
+            List<Holding> found =
                     parse(
-                            "{\"generators\":[{\"id\":\"a\",\"name\":\"A\",\"baseCost\":1,"
+                            "{\"holdings\":[{\"id\":\"a\",\"name\":\"A\",\"baseCost\":1,"
                                     + "\"incomePerMinute\":1,\"scene\":\"equivalent_access:mine\"},"
                                     + "{\"id\":\"b\",\"name\":\"B\",\"baseCost\":1,"
                                     + "\"incomePerMinute\":1}]}");
@@ -123,23 +133,38 @@ class GeneratorsModelTest {
             assertEquals(Optional.empty(), found.get(1).scene());
         }
 
-        /** An empty file defines no generators. */
+        /** Packs opt in to base income, and holdings fill for two hours. */
+        @Test
+        void fromJsonDefaultsToNoBaseIncomeAndTwoHours() {
+            assertEquals(new IncomeSettings(0, 120), settings("{}"));
+        }
+
+        /** A pack sets both, and a cap of 0 or less removes it. */
+        @Test
+        void fromJsonReadsTheSettingsAndClampsThemAtZero() {
+            assertEquals(
+                    new IncomeSettings(7, 30), settings("{\"baseIncome\":7,\"capMinutes\":30}"));
+            assertEquals(
+                    new IncomeSettings(0, 0), settings("{\"baseIncome\":-4,\"capMinutes\":-5}"));
+        }
+
+        /** An empty file defines no holdings. */
         @Test
         void fromJsonReadsAMissingListAsEmpty() {
-            assertTrue(GeneratorsModel.fromJson(new JsonObject()).toEntity().isEmpty());
+            assertTrue(EstateModel.fromJson(new JsonObject()).toEntity().holdings().isEmpty());
         }
 
         /** One bad record must not take the others with it. */
         @Test
-        void fromJsonSkipsOnlyTheGeneratorThatIsWrong() {
-            List<Generator> found =
+        void fromJsonSkipsOnlyTheHoldingThatIsWrong() {
+            List<Holding> found =
                     parse(
-                            "{\"generators\":[{\"id\":\"a\",\"name\":\"A\"},"
+                            "{\"holdings\":[{\"id\":\"a\",\"name\":\"A\"},"
                                     + "{\"id\":\"b\",\"name\":\"B\",\"baseCost\":-1,\"incomePerMinute\":1},"
                                     + "{\"id\":\"c\",\"name\":\"C\",\"baseCost\":1,\"incomePerMinute\":1},"
                                     + "{\"id\":\"c\",\"name\":\"D\",\"baseCost\":1,\"incomePerMinute\":1}]}");
 
-            assertEquals(List.of("c"), found.stream().map(Generator::id).toList());
+            assertEquals(List.of("c"), found.stream().map(Holding::id).toList());
         }
     }
 }

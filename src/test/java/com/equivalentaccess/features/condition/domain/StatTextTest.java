@@ -17,7 +17,7 @@ class StatTextTest {
         @Test
         void briefNamesTheUnitOfEachStatistic() {
             assertEquals("{coins:1000}/min", StatText.brief("income", 1_000));
-            assertEquals("3 generators", StatText.brief("generators", 3));
+            assertEquals("3 holdings", StatText.brief("holdings", 3));
             assertEquals("{coins:5} earned", StatText.brief("earned", 5));
             assertEquals("{coins:7}", StatText.brief("coins", 7));
         }
@@ -39,7 +39,7 @@ class StatTextTest {
             assertEquals("an income of {coins:1000}/min", StatText.full("income", 1_000));
             assertEquals("{coins:5} earned in total", StatText.full("earned", 5));
             assertEquals("{coins:7} in your account", StatText.full("coins", 7));
-            assertEquals("3 generators", StatText.full("generators", 3));
+            assertEquals("3 holdings", StatText.full("holdings", 3));
         }
     }
 }

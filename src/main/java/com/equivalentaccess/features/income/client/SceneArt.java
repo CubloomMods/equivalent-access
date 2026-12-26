@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.income.client;
 
 import com.equivalentaccess.core.constants.IncomeConstants;
-import com.equivalentaccess.features.income.integration.LedgerRow;
+import com.equivalentaccess.features.income.integration.EstateRow;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
@@ -12,7 +12,7 @@ final class SceneArt {
     private SceneArt() {}
 
     /** The picture to draw for a row, and whether it is the workshop, whose sign is blank. */
-    static Picture of(LedgerRow row) {
+    static Picture of(EstateRow row) {
         return texture(row.scene(), row.stage())
                 .filter(found -> !row.scene().equals(IncomeConstants.DEFAULT_SCENE))
                 .map(found -> new Picture(found, false))

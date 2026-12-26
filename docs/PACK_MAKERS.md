@@ -21,7 +21,7 @@ Press the Codex key (default apostrophe), or right-click a Codex Table or a Code
   - Search by name, or by mod with `@modid`.
   - Alt-click a learned item to make it a favourite.
   - Alt-click an inventory item to lock it against selling. An item that does not stack (tools, armour, shulker boxes) is locked on its own, and the lock travels with it; a stacking item (diamonds) locks every one of its kind. A box holding a locked item cannot be sold.
-- **Estate**: the pack's holdings, shown only when `generators.json` has one. See [Estate](#estate).
+- **Estate**: the pack's holdings, shown only when `estate.json` has a holding. See [Estate](#estate).
 - One tab per shop file.
 
 ## Money
@@ -29,10 +29,11 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 
 ## Estate
 
-`generators.json` lists the holdings:
+`estate.json` holds the whole Estate:
 
 ```json
-{ "generators": [
+{ "baseIncome": 0, "capMinutes": 120,
+  "holdings": [
     { "id": "mine", "name": "Iron Mine", "icon": "minecraft:iron_pickaxe",
       "baseCost": 12000, "incomePerMinute": 900, "costGrowth": 1.15,
       "capMinutes": 240, "scene": "equivalent_access:mine",
@@ -41,16 +42,17 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 
 | Field | Meaning |
 |---|---|
+| `capMinutes` (the file) | How many minutes of its income a holding stores. Default 120, `0` for no cap. |
 | `baseCost`, `costGrowth` | The next one costs `baseCost * costGrowth^owned`. |
 | `incomePerMinute` | Copper each one yields a minute. |
 | `bonuses` | Optional. From `at` owned, the holding yields `times` as much; bonuses multiply each other. |
-| `capMinutes` | Optional. Overrides `income.json` for this holding; `0` pays straight to the balance. |
+| `capMinutes` | Optional. Overrides the file's `capMinutes` for this holding; `0` pays straight to the balance. |
 | `scene` | Optional. The picture of its page; without one it shows a workshop with the icon on its sign. |
 
 - A holding stores coins until its owner collects them, one holding at a time or all together.
 - It fills while the server runs, also while its owner is offline, and stops at its cap.
 - Buying is never refused by the cap: more holdings raise it.
-- The base income of `income.json` is paid straight to the balance.
+- `baseIncome` is copper a minute for everyone, paid straight to the balance.
 - A scene `mod:name` is four 152x52 pictures, `assets/mod/textures/gui/estate/name_1.png` to `name_4.png`.
 - It grows to the next picture at each bonus, or at 10, 25 and 50 owned without bonuses.
 - The mod brings `equivalent_access:workshop` and `equivalent_access:mine`.
@@ -81,9 +83,8 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 | `values.json` | Only your changes: `{"values": {"minecraft:diamond": 800, "minecraft:elytra": 0, "#minecraft:logs": 6}}`. A number is the price in copper, `0` means it cannot be traded, `#` names an item tag, and an item beats its tag. `{"sells_as": "minecraft:book"}` makes an item trade as another one. |
 | `access.json` | `table`, `tablet` and `key`, each `true` (default) or `false`: the ways into the Codex. The server refuses one that is off, and an open Codex closes when its way is turned off. Shop and Estate purchases need an open Codex. |
 | `economy.json` | `buyPercent` (default 100, at least 1) and `sellPercent` (default 75, at least 0). Selling above buying is allowed and logged as a warning, since players can then earn by trading back and forth. |
-| `income.json` | `baseCoinsPerMinute` for everyone, `intervalTicks` between payouts (10 = twice a second; the rate is per minute, the fraction is carried so nothing is lost). Base is 0 by default. `capMinutes` (default 120, `0` for none): how many minutes of its income a holding stores until collected. |
-| `generators.json` | The holdings of the Estate, see [Estate](#estate). |
-| `milestones.json` | `{"facts": {...}, "milestones": [...]}`. A milestone is `{id, stat, coins (threshold), requires, knowledge (set id, optional), commands, message}`: `stat` is `coins`, `income`, `generators` or `earned` (checked every 2 seconds); `requires` is a list of the same conditions shops use (see Requirements below) that may read the player's saved data through the file's `facts` (checked every 5 seconds). All conditions must hold. Runs once per player; `%player%` is replaced in commands. `task` (optional) is the code of an FTB Quests custom task that this milestone completes and whose bar shows its progress. A path that does not exist (yet) reads as missing data. |
+| `estate.json` | The Estate: base income, the cap and the holdings, see [Estate](#estate). |
+| `milestones.json` | `{"facts": {...}, "milestones": [...]}`. A milestone is `{id, stat, coins (threshold), requires, knowledge (set id, optional), commands, message}`: `stat` is `coins`, `income`, `holdings` or `earned` (checked every 2 seconds); `requires` is a list of the same conditions shops use (see Requirements below) that may read the player's saved data through the file's `facts` (checked every 5 seconds). All conditions must hold. Runs once per player; `%player%` is replaced in commands. `task` (optional) is the code of an FTB Quests custom task that this milestone completes and whose bar shows its progress. A path that does not exist (yet) reads as missing data. |
 | `knowledge_sets.json` | Named lists of items a Knowledge Scroll or milestone teaches (`#tag` entries allowed; items without a value are skipped). |
 | `shops/<name>.json` | A shop tab: categories and entries, see below. |
 | `chat_filters.json` | `{"hide": ["^Learned spell: "]}`: regular expressions; any system chat line that matches is hidden on the client (messages above the hotbar are never touched). Use it for noisy lines another mod prints, e.g. a raw id after a command your shop ran. Default: nothing hidden. Invalid expressions are skipped and logged. |
@@ -103,7 +104,7 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 
 ## Items (give with `/give` or as quest rewards)
 - `equivalent_access:coin_voucher_<bronze|silver|gold|platinum|diamond>[equivalent_access:coins=5000]`
-- `equivalent_access:generator_deed[equivalent_access:generator="workshop"]`
+- `equivalent_access:holding_deed[equivalent_access:holding="workshop"]`
 - `equivalent_access:knowledge_scroll[equivalent_access:set="starter"]`
 - `equivalent_access:summon_sigil[equivalent_access:summon="mod:entity"]` (any creature with a sigil; right-click a block to summon it there, one sigil per summon, stacks to 64)
 - `equivalent_access:surveyor_compass[equivalent_access:locate="minecraft:ancient_city"]` (or `"#ns:tag"`)
@@ -212,7 +213,7 @@ A shop may declare **facts**: names for places in the player's saved data (the s
   { "known": "spells", "count": 2, "of": ["mod:a", "mod:b", "mod:c"], "label": "Elementary Water spells", "short": "Know 2 Elem." },
   { "lacks": "spells", "value": "mod:water_ball", "label": "Already learned" } ]
 ```
-- `stat`: one of Equivalent Access's own statistics (coins, income, generators, earned).
+- `stat`: one of Equivalent Access's own statistics (coins, income, holdings, earned).
 - `fact` + `min`: a number at the fact's path. Missing data counts as 0.
 - `known` + `count` + `of`: at least `count` of the listed values are in a list at the fact's path (never more than the list has).
 - `fact` + `below`: a number that must stay under the bound (missing data counts as 0). Together with `min` it makes a window, e.g. "at least 10 and under 40"; `label` is the reason shown outside it.

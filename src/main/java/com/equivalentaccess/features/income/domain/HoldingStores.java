@@ -1,0 +1,29 @@
+package com.equivalentaccess.features.income.domain;
+
+/** What a player's holdings hold, under the pack's caps. */
+public final class HoldingStores {
+    /** Where the pack's default cap comes from. */
+    private final IncomeSettingsRepository settings;
+
+    /** Reads the default cap from the settings each time, so a reload applies. */
+    public HoldingStores(IncomeSettingsRepository settings) {
+        this.settings = settings;
+    }
+
+    /** How many minutes of income this holding holds; 0 for no cap. */
+    public int capMinutes(Holding holding) {
+        return holding.capMinutes().orElse(settings.get().capMinutes());
+    }
+
+    /** What is stored at {@code now}, without saving it. */
+    public StoredIncome at(Estate estate, Holding holding, long now) {
+        return estate.stored(holding.id())
+                .orElseGet(() -> new StoredIncome(0, now))
+                .grownTo(now, holding.incomeOf(estate.owned(holding.id())), capMinutes(holding));
+    }
+
+    /** Saves what is stored at {@code now}; call it before the number owned changes. */
+    public void settle(Estate estate, Holding holding, long now) {
+        estate.store(holding.id(), at(estate, holding, now));
+    }
+}

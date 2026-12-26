@@ -3,7 +3,7 @@ package com.equivalentaccess.features.income.domain;
 import com.equivalentaccess.core.constants.IncomeConstants;
 
 /**
- * The income one kind of generator holds for its owner until it is collected.
+ * The income one kind of holding holds for its owner until it is collected.
  *
  * @param copperTicks what is stored, in copper times the ticks of a minute, so no fraction is lost
  * @param settledAt the game time up to which it is counted

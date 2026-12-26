@@ -4,9 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.errors.Failure;
-import com.equivalentaccess.features.income.domain.Generator;
-import com.equivalentaccess.features.income.domain.GeneratorRepository;
-import com.equivalentaccess.features.income.domain.Holdings;
+import com.equivalentaccess.features.income.domain.Holding;
+import com.equivalentaccess.features.income.domain.HoldingRepository;
+import com.equivalentaccess.features.income.domain.HoldingStores;
 import com.equivalentaccess.features.income.domain.IncomeSettings;
 import com.equivalentaccess.features.income.domain.StoredIncome;
 import com.equivalentaccess.shared.economy.Wallet;
@@ -45,16 +45,16 @@ class CollectIncomeUseCaseTest {
     /** What the owner has. */
     private final FakeEstate estate = new FakeEstate();
 
-    /** Two generators paying 60 and 90 a minute. */
-    private final GeneratorRepository generators =
+    /** Two holdings paying 60 and 90 a minute. */
+    private final HoldingRepository holdings =
             () ->
                     List.of(
-                            new Generator("a", "A", "i", 1, 60, 1),
-                            new Generator("b", "B", "i", 1, 90, 1));
+                            new Holding("a", "A", "i", 1, 60, 1),
+                            new Holding("b", "B", "i", 1, 90, 1));
 
     /** Collects under a cap of ten minutes. */
     private final CollectIncomeUseCase collect =
-            new CollectIncomeUseCase(generators, new Holdings(() -> new IncomeSettings(0, 20, 10)));
+            new CollectIncomeUseCase(holdings, new HoldingStores(() -> new IncomeSettings(0, 10)));
 
     /** Owns one of each, counted from time 0. */
     @BeforeEach
@@ -75,7 +75,7 @@ class CollectIncomeUseCaseTest {
     @Nested
     @DisplayName("Method execute() behaves correctly")
     class Execute {
-        /** One button takes from every generator. */
+        /** One button takes from every holding. */
         @Test
         void executeCollectsEveryStore() {
             assertEquals(Optional.empty(), collect(Optional.empty()));
@@ -101,9 +101,9 @@ class CollectIncomeUseCaseTest {
             assertEquals(150, balance);
         }
 
-        /** A client can ask for a generator the pack removed. */
+        /** A client can ask for a holding the pack removed. */
         @Test
-        void executeReportsAnUnknownGenerator() {
+        void executeReportsAnUnknownHolding() {
             assertEquals(Optional.of(Enums.FailureReason.NOT_FOUND), collect(Optional.of("x")));
             assertEquals(0, balance);
         }

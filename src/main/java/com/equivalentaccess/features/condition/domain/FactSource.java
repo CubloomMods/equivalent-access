@@ -21,7 +21,7 @@ public interface FactSource {
      */
     Set<String> values(String factId);
 
-    /** One of Equivalent Access's own statistics: coins, income, generators, earned. */
+    /** One of Equivalent Access's own statistics: coins, income, holdings, earned. */
     BigInteger stat(String stat);
 
     /** Wording of a statistic value for a sentence. */

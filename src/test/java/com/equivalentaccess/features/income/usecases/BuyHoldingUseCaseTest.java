@@ -5,9 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.constants.IncomeConstants;
 import com.equivalentaccess.core.errors.Failure;
-import com.equivalentaccess.features.income.domain.Generator;
-import com.equivalentaccess.features.income.domain.GeneratorRepository;
-import com.equivalentaccess.features.income.domain.Holdings;
+import com.equivalentaccess.features.income.domain.Holding;
+import com.equivalentaccess.features.income.domain.HoldingRepository;
+import com.equivalentaccess.features.income.domain.HoldingStores;
 import com.equivalentaccess.features.income.domain.IncomeSettings;
 import com.equivalentaccess.features.income.domain.StoredIncome;
 import com.equivalentaccess.shared.economy.Wallet;
@@ -17,8 +17,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-/** Tests of {@link BuyGeneratorUseCase}. */
-class BuyGeneratorUseCaseTest {
+/** Tests of {@link BuyHoldingUseCase}. */
+class BuyHoldingUseCaseTest {
     /** The buyer's copper. */
     private long balance = 1_000;
 
@@ -45,25 +45,25 @@ class BuyGeneratorUseCaseTest {
     private final FakeEstate estate = new FakeEstate();
 
     /** Stores capped at an hour. */
-    private final Holdings holdings = new Holdings(() -> new IncomeSettings(0, 20, 60));
+    private final HoldingStores stores = new HoldingStores(() -> new IncomeSettings(0, 60));
 
-    /** One generator that doubles in price. */
-    private final GeneratorRepository generators =
-            () -> List.of(new Generator("g", "G", "i", 100, 60, 2));
+    /** One holding that doubles in price. */
+    private final HoldingRepository holdings =
+            () -> List.of(new Holding("g", "G", "i", 100, 60, 2));
 
     /** Buys and says why it was refused. */
     private Optional<Enums.FailureReason> buy(String id) {
-        return new BuyGeneratorUseCase(generators, holdings)
+        return new BuyHoldingUseCase(holdings, stores)
                 .execute(
-                        new BuyGeneratorParams(
+                        new BuyHoldingParams(
                                 id, Enums.BuyAmount.ONE, estate, wallet, balance, 1_200))
                 .map(Failure::reason);
     }
 
     /** Buys that many and says why it was refused. */
     private Optional<Enums.FailureReason> buy(Enums.BuyAmount amount) {
-        return new BuyGeneratorUseCase(generators, holdings)
-                .execute(new BuyGeneratorParams("g", amount, estate, wallet, balance, 1_200))
+        return new BuyHoldingUseCase(holdings, stores)
+                .execute(new BuyHoldingParams("g", amount, estate, wallet, balance, 1_200))
                 .map(Failure::reason);
     }
 
@@ -71,9 +71,9 @@ class BuyGeneratorUseCaseTest {
     @Nested
     @DisplayName("Method execute() behaves correctly")
     class Execute {
-        /** Each owned generator raises the next price. */
+        /** Each owned holding raises the next price. */
         @Test
-        void executeChargesTheGrownPriceAndAddsTheGenerator() {
+        void executeChargesTheGrownPriceAndAddsTheHolding() {
             estate.add("g");
 
             assertEquals(Optional.empty(), buy("g"));
@@ -140,18 +140,18 @@ class BuyGeneratorUseCaseTest {
             assertEquals(Optional.of(Enums.FailureReason.CANNOT_AFFORD), buy(Enums.BuyAmount.ALL));
         }
 
-        /** A free generator must not loop for ever. */
+        /** A free holding must not loop for ever. */
         @Test
         void executeStopsAllAtTheMostPerPurchase() {
-            new BuyGeneratorUseCase(() -> List.of(new Generator("g", "G", "i", 0, 1, 1)), holdings)
+            new BuyHoldingUseCase(() -> List.of(new Holding("g", "G", "i", 0, 1, 1)), stores)
                     .execute(
-                            new BuyGeneratorParams(
+                            new BuyHoldingParams(
                                     "g", Enums.BuyAmount.ALL, estate, wallet, 0, 1_200));
 
             assertEquals(IncomeConstants.MOST_PER_PURCHASE, estate.owned("g"));
         }
 
-        /** No generator without payment. */
+        /** No holding without payment. */
         @Test
         void executeChangesNothingWhenThePlayerCannotAffordIt() {
             balance = 99;
@@ -160,9 +160,9 @@ class BuyGeneratorUseCaseTest {
             assertEquals(0, estate.owned("g"));
         }
 
-        /** A client can ask for a generator the pack removed. */
+        /** A client can ask for a holding the pack removed. */
         @Test
-        void executeReportsAnUnknownGenerator() {
+        void executeReportsAnUnknownHolding() {
             assertEquals(Optional.of(Enums.FailureReason.NOT_FOUND), buy("x"));
             assertEquals(1_000, balance);
         }

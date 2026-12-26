@@ -2,11 +2,11 @@ package com.equivalentaccess.features.income.client;
 
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.constants.IncomeConstants;
-import com.equivalentaccess.features.income.integration.LedgerBuyPayload;
-import com.equivalentaccess.features.income.integration.LedgerCollectPayload;
-import com.equivalentaccess.features.income.integration.LedgerRequestPayload;
-import com.equivalentaccess.features.income.integration.LedgerRow;
-import com.equivalentaccess.features.income.integration.LedgerStatePayload;
+import com.equivalentaccess.features.income.integration.EstateBuyPayload;
+import com.equivalentaccess.features.income.integration.EstateCollectPayload;
+import com.equivalentaccess.features.income.integration.EstateRequestPayload;
+import com.equivalentaccess.features.income.integration.EstateRow;
+import com.equivalentaccess.features.income.integration.EstateStatePayload;
 import com.equivalentaccess.shared.codex.CodexHost;
 import com.equivalentaccess.shared.codex.CodexPanel;
 import java.util.List;
@@ -18,7 +18,7 @@ import org.lwjgl.glfw.GLFW;
 /** The Estate tab: an index of holdings and a page for each, like a journal. */
 final class EstatePanel implements CodexPanel {
     /** The estate as the server last sent it. */
-    private Optional<LedgerStatePayload> state = Optional.empty();
+    private Optional<EstateStatePayload> state = Optional.empty();
 
     /** The window the panel is in. */
     private Optional<CodexHost> host = Optional.empty();
@@ -33,7 +33,7 @@ final class EstatePanel implements CodexPanel {
     private int ticks;
 
     /** Stores a fresh state. */
-    void update(LedgerStatePayload fresh) {
+    void update(EstateStatePayload fresh) {
         state = Optional.of(fresh);
     }
 
@@ -51,7 +51,7 @@ final class EstatePanel implements CodexPanel {
 
     /** Asks the server how the estate stands. */
     private static void ask() {
-        PacketDistributor.sendToServer(new LedgerRequestPayload());
+        PacketDistributor.sendToServer(new EstateRequestPayload());
     }
 
     /** The pages have no widgets; only the window is remembered. */
@@ -76,13 +76,13 @@ final class EstatePanel implements CodexPanel {
     }
 
     /** The holding of the open page, if the server still names it. */
-    private Optional<LedgerRow> openRow() {
+    private Optional<EstateRow> openRow() {
         return open.flatMap(id -> rows().stream().filter(r -> r.id().equals(id)).findFirst());
     }
 
     /** Every holding; none before the server answers. */
-    private List<LedgerRow> rows() {
-        return state.map(LedgerStatePayload::rows).orElse(List.of());
+    private List<EstateRow> rows() {
+        return state.map(EstateStatePayload::rows).orElse(List.of());
     }
 
     /** Opens a holding, turns a page, buys or collects; a right click goes back. */
@@ -96,21 +96,21 @@ final class EstatePanel implements CodexPanel {
         CodexHost current = host.get();
         double x = mx - current.left();
         double y = my - current.top();
-        Optional<LedgerRow> row = openRow();
+        Optional<EstateRow> row = openRow();
         if (row.isPresent()) return onHolding(current, row.get(), x, y);
         if (IndexPage.collects(state.get())
                 && state.get().waiting() > 0
                 && IndexPage.onCollectAll(x, y)) {
-            PacketDistributor.sendToServer(new LedgerCollectPayload(Optional.empty()));
+            PacketDistributor.sendToServer(new EstateCollectPayload(Optional.empty()));
             return true;
         }
-        Optional<LedgerRow> clicked = index.rowAt(x, y, rows());
+        Optional<EstateRow> clicked = index.rowAt(x, y, rows());
         clicked.ifPresent(r -> open = Optional.of(r.id()));
         return clicked.isPresent();
     }
 
     /** A click on a holding's page. */
-    private boolean onHolding(CodexHost current, LedgerRow row, double x, double y) {
+    private boolean onHolding(CodexHost current, EstateRow row, double x, double y) {
         if (y >= 9 && y < 21) {
             if (x >= EstateDraw.LEFT && x < EstateDraw.LEFT + 40) {
                 open = Optional.empty();
@@ -123,17 +123,17 @@ final class EstatePanel implements CodexPanel {
             }
         }
         if (HoldingPage.onCollect(row, x, y)) {
-            PacketDistributor.sendToServer(new LedgerCollectPayload(Optional.of(row.id())));
+            PacketDistributor.sendToServer(new EstateCollectPayload(Optional.of(row.id())));
             return true;
         }
         Optional<Enums.BuyAmount> amount = HoldingPage.buyAt(row, x, y, current.balance());
-        amount.ifPresent(a -> PacketDistributor.sendToServer(new LedgerBuyPayload(row.id(), a)));
+        amount.ifPresent(a -> PacketDistributor.sendToServer(new EstateBuyPayload(row.id(), a)));
         return amount.isPresent();
     }
 
     /** Turns to the holding before or after the open one, round the list. */
     private void step(int by) {
-        List<LedgerRow> rows = rows();
+        List<EstateRow> rows = rows();
         for (int i = 0; i < rows.size(); i++) {
             if (rows.get(i).id().equals(open.orElse(""))) {
                 open = Optional.of(rows.get(Math.floorMod(i + by, rows.size())).id());

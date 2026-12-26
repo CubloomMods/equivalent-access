@@ -2,7 +2,7 @@ package com.equivalentaccess.core.constants;
 
 /** The enums of the mod. */
 public final class Enums {
-    /** How many generators one purchase asks for. */
+    /** How many holdings one purchase asks for. */
     public enum BuyAmount {
         /** The next one. */
         ONE,

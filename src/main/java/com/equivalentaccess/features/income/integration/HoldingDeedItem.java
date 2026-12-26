@@ -1,9 +1,9 @@
 package com.equivalentaccess.features.income.integration;
 
-import com.equivalentaccess.features.income.domain.Generator;
-import com.equivalentaccess.features.income.domain.GeneratorRepository;
-import com.equivalentaccess.features.income.usecases.GrantGeneratorParams;
-import com.equivalentaccess.features.income.usecases.GrantGeneratorUseCase;
+import com.equivalentaccess.features.income.domain.Holding;
+import com.equivalentaccess.features.income.domain.HoldingRepository;
+import com.equivalentaccess.features.income.usecases.GrantHoldingParams;
+import com.equivalentaccess.features.income.usecases.GrantHoldingUseCase;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
@@ -19,28 +19,27 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
-/** Right-click to receive one free generator, named by the item's component. */
-public final class GeneratorDeedItem extends Item {
-    /** The generators that exist. */
-    private final GeneratorRepository generators;
+/** Right-click to receive one free holding, named by the item's component. */
+public final class HoldingDeedItem extends Item {
+    /** The holdings that exist. */
+    private final HoldingRepository holdings;
 
     /** Grants what a deed names. */
-    private final GrantGeneratorUseCase grant;
+    private final GrantHoldingUseCase grant;
 
-    /** A deed that names generators from {@code generators} and grants through {@code grant}. */
-    GeneratorDeedItem(
-            Properties properties, GeneratorRepository generators, GrantGeneratorUseCase grant) {
+    /** A deed that names holdings from {@code holdings} and grants through {@code grant}. */
+    HoldingDeedItem(Properties properties, HoldingRepository holdings, GrantHoldingUseCase grant) {
         super(properties);
-        this.generators = generators;
+        this.holdings = holdings;
         this.grant = grant;
     }
 
-    /** The generator id on the stack, empty when it has none. */
-    static String generatorOf(ItemStack stack) {
-        return stack.getOrDefault(IncomeSlice.DEED_GENERATOR.get(), "");
+    /** The holding id on the stack, empty when it has none. */
+    static String holdingOf(ItemStack stack) {
+        return stack.getOrDefault(IncomeSlice.DEED_HOLDING.get(), "");
     }
 
-    /** Grants the generator and uses up the deed; an unknown id keeps it. */
+    /** Grants the holding and uses up the deed; an unknown id keeps it. */
     @Override
     public InteractionResultHolder<ItemStack> use(
             Level level, Player player, InteractionHand hand) {
@@ -48,16 +47,14 @@ public final class GeneratorDeedItem extends Item {
         if (level.isClientSide()) return InteractionResultHolder.sidedSuccess(stack, true);
         if (!(player instanceof ServerPlayer sp)) return InteractionResultHolder.fail(stack);
 
-        Optional<Generator> granted =
+        Optional<Holding> granted =
                 grant.execute(
-                        new GrantGeneratorParams(
-                                generatorOf(stack),
-                                new PlayerEstate(sp),
-                                IncomeSlice.gameTime(sp)));
+                        new GrantHoldingParams(
+                                holdingOf(stack), new PlayerEstate(sp), IncomeSlice.gameTime(sp)));
         if (granted.isEmpty()) {
             sp.displayClientMessage(
                     Component.translatable(
-                                    "message.equivalent_access.deed_unknown", generatorOf(stack))
+                                    "message.equivalent_access.deed_unknown", holdingOf(stack))
                             .withStyle(ChatFormatting.RED),
                     true);
             return InteractionResultHolder.fail(stack);
@@ -81,9 +78,9 @@ public final class GeneratorDeedItem extends Item {
     /** The item name, told from what the stack holds. */
     @Override
     public Component getName(ItemStack stack) {
-        String id = generatorOf(stack);
-        String shown = generators.find(id).map(Generator::name).orElse(id);
-        return Component.translatable("item.equivalent_access.generator_deed.named", shown);
+        String id = holdingOf(stack);
+        String shown = holdings.find(id).map(Holding::name).orElse(id);
+        return Component.translatable("item.equivalent_access.holding_deed.named", shown);
     }
 
     /** Says in the tooltip what using the item does. */

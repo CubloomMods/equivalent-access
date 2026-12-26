@@ -1,8 +1,8 @@
 package com.equivalentaccess.features.income.data;
 
 import com.equivalentaccess.core.constants.IncomeConstants;
-import com.equivalentaccess.features.income.domain.Generator;
-import com.equivalentaccess.features.income.domain.GeneratorBonus;
+import com.equivalentaccess.features.income.domain.Holding;
+import com.equivalentaccess.features.income.domain.HoldingBonus;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.ArrayList;
@@ -11,21 +11,21 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-/** One generator as {@code generators.json} holds it. */
-record GeneratorModel(
+/** One holding as {@code estate.json} holds it. */
+record HoldingModel(
         String id,
         String name,
         String icon,
         long baseCost,
         long incomePerMinute,
         double costGrowth,
-        List<GeneratorBonus> bonuses,
+        List<HoldingBonus> bonuses,
         Optional<Integer> capMinutes,
         Optional<String> scene) {
     /** Reads one element of the file; a missing required field throws. */
-    static GeneratorModel fromJson(JsonObject o) {
-        GeneratorModel model =
-                new GeneratorModel(
+    static HoldingModel fromJson(JsonObject o) {
+        HoldingModel model =
+                new HoldingModel(
                         o.get("id").getAsString(),
                         o.get("name").getAsString(),
                         o.has("icon") ? o.get("icon").getAsString() : IncomeConstants.DEFAULT_ICON,
@@ -54,14 +54,14 @@ record GeneratorModel(
     }
 
     /** The optional {@code bonuses} list; a bad entry throws. */
-    private static List<GeneratorBonus> bonusesOf(JsonObject generator) {
-        List<GeneratorBonus> bonuses = new ArrayList<>();
-        if (!generator.has("bonuses")) return bonuses;
+    private static List<HoldingBonus> bonusesOf(JsonObject holding) {
+        List<HoldingBonus> bonuses = new ArrayList<>();
+        if (!holding.has("bonuses")) return bonuses;
         Set<Integer> counts = new HashSet<>();
-        for (JsonElement element : generator.getAsJsonArray("bonuses")) {
+        for (JsonElement element : holding.getAsJsonArray("bonuses")) {
             JsonObject o = element.getAsJsonObject();
-            GeneratorBonus bonus =
-                    new GeneratorBonus(o.get("at").getAsInt(), o.get("times").getAsInt());
+            HoldingBonus bonus =
+                    new HoldingBonus(o.get("at").getAsInt(), o.get("times").getAsInt());
             if (bonus.at() < 1 || bonus.times() < 2 || !counts.add(bonus.at())) {
                 throw new IllegalArgumentException(
                         "a bonus needs its own 'at' of at least 1 and 'times' of at least 2");
@@ -72,8 +72,8 @@ record GeneratorModel(
     }
 
     /** The domain value of what was read. */
-    Generator toEntity() {
-        return new Generator(
+    Holding toEntity() {
+        return new Holding(
                 id, name, icon, baseCost, incomePerMinute, costGrowth, bonuses, capMinutes, scene);
     }
 }

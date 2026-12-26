@@ -6,9 +6,9 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.HashMap;
 import java.util.Map;
 
-/** How what each generator holds is saved with the player. */
+/** How what each holding holds is saved with the player. */
 public final class StoredIncomeCodec {
-    /** One generator's store. */
+    /** One holding's store. */
     private static final Codec<StoredIncome> ONE =
             RecordCodecBuilder.create(i ->
                     i.group(
@@ -20,7 +20,7 @@ public final class StoredIncomeCodec {
                                             .forGetter(StoredIncome::settledAt))
                             .apply(i, StoredIncome::new));
 
-    /** Every store by generator id, read into a map that can be copied from. */
+    /** Every store by holding id, read into a map that can be copied from. */
     public static final Codec<Map<String, StoredIncome>> INSTANCE =
             Codec.unboundedMap(Codec.STRING, ONE)
                     .xmap(m -> (Map<String, StoredIncome>) new HashMap<>(m), m -> m);

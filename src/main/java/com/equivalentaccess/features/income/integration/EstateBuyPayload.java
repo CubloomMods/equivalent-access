@@ -8,20 +8,20 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 
-/** Client to server: "buy one of this generator". */
-public record LedgerBuyPayload(String generatorId, Enums.BuyAmount amount)
+/** Client to server: "buy one of this holding". */
+public record EstateBuyPayload(String holdingId, Enums.BuyAmount amount)
         implements CustomPacketPayload {
     /** The message's registry name. */
-    public static final Type<LedgerBuyPayload> TYPE = new Type<>(ModIds.id("ledger_buy"));
+    public static final Type<EstateBuyPayload> TYPE = new Type<>(ModIds.id("estate_buy"));
 
     /** How it goes over the network. */
-    public static final StreamCodec<RegistryFriendlyByteBuf, LedgerBuyPayload> CODEC =
+    public static final StreamCodec<RegistryFriendlyByteBuf, EstateBuyPayload> CODEC =
             StreamCodec.composite(
                     ByteBufCodecs.STRING_UTF8,
-                    LedgerBuyPayload::generatorId,
+                    EstateBuyPayload::holdingId,
                     NeoForgeStreamCodecs.enumCodec(Enums.BuyAmount.class),
-                    LedgerBuyPayload::amount,
-                    LedgerBuyPayload::new);
+                    EstateBuyPayload::amount,
+                    EstateBuyPayload::new);
 
     /** Which message this is. */
     @Override

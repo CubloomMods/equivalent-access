@@ -6,8 +6,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * A virtual generator, bought with copper. Each one owned adds income, and the next one costs
- * {@code baseCost * costGrowth^owned}.
+ * A virtual holding, bought with copper. Each one owned adds income, and the next one costs {@code
+ * baseCost * costGrowth^owned}.
  *
  * @param id the name the pack and saved data use
  * @param name what the player reads
@@ -19,23 +19,23 @@ import java.util.Optional;
  * @param capMinutes how many minutes of income it holds, when it differs from the pack's default
  * @param scene the picture of its page, when the pack names one
  */
-public record Generator(
+public record Holding(
         String id,
         String name,
         String icon,
         long baseCost,
         long incomePerMinute,
         double costGrowth,
-        List<GeneratorBonus> bonuses,
+        List<HoldingBonus> bonuses,
         Optional<Integer> capMinutes,
         Optional<String> scene) {
     /** Copies the bonuses and puts them in the order they are reached. */
-    public Generator {
-        bonuses = bonuses.stream().sorted(Comparator.comparingInt(GeneratorBonus::at)).toList();
+    public Holding {
+        bonuses = bonuses.stream().sorted(Comparator.comparingInt(HoldingBonus::at)).toList();
     }
 
-    /** A generator without bonuses or a cap of its own. */
-    public Generator(
+    /** A holding without bonuses or a cap of its own. */
+    public Holding(
             String id,
             String name,
             String icon,
@@ -58,14 +58,14 @@ public record Generator(
     public long incomeOf(int owned) {
         long most = IncomeConstants.MOST_COPPER;
         long income = owned <= 0 ? 0 : times(Math.min(incomePerMinute, most), owned);
-        for (GeneratorBonus bonus : bonuses) {
+        for (HoldingBonus bonus : bonuses) {
             if (owned >= bonus.at()) income = times(income, bonus.times());
         }
         return income;
     }
 
     /** The first bonus {@code owned} of them have not reached yet. */
-    public Optional<GeneratorBonus> nextBonus(int owned) {
+    public Optional<HoldingBonus> nextBonus(int owned) {
         return bonuses.stream().filter(b -> b.at() > owned).findFirst();
     }
 
@@ -98,7 +98,7 @@ public record Generator(
         List<Integer> steps =
                 bonuses.isEmpty()
                         ? IncomeConstants.SCENE_STEPS
-                        : bonuses.stream().map(GeneratorBonus::at).toList();
+                        : bonuses.stream().map(HoldingBonus::at).toList();
         long reached = steps.stream().filter(at -> owned >= at).count();
         return (int) Math.min(reached, IncomeConstants.SCENE_STEPS.size()) + 1;
     }

@@ -3,7 +3,7 @@ package com.equivalentaccess.features.income.client;
 import com.equivalentaccess.core.constants.IncomeConstants;
 import com.equivalentaccess.features.income.domain.EstateView;
 import com.equivalentaccess.features.income.domain.Span;
-import com.equivalentaccess.features.income.integration.LedgerRow;
+import com.equivalentaccess.features.income.integration.EstateRow;
 import com.equivalentaccess.shared.codex.CodexHost;
 import com.equivalentaccess.shared.codex.Icons;
 import com.equivalentaccess.shared.platform.CoinLabels;
@@ -140,7 +140,7 @@ final class EstateDraw {
     }
 
     /** A holding's scene, faint when not yet owned, with its item on the workshop's sign. */
-    void scene(LedgerRow row, int x, int y) {
+    void scene(EstateRow row, int x, int y) {
         Picture picture = SceneArt.of(row);
         boolean owned = row.owned() > 0;
         // without blending the faint colour would be ignored

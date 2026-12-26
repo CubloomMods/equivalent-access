@@ -58,10 +58,10 @@ class ProgressTest {
         @Test
         void ofCountsStatistics() {
             var f = facts();
-            f.stats.put("generators", 3L);
+            f.stats.put("holdings", 3L);
             assertEquals(
                     new Progress(3, 10),
-                    Progress.of(List.of(new StatRequirement("generators", 10)), f));
+                    Progress.of(List.of(new StatRequirement("holdings", 10)), f));
             f.stats.put("coins", 5_000_000_000L);
             assertEquals(
                     new Progress(2_500, 2_500),

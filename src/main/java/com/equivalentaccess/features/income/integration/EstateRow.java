@@ -6,7 +6,7 @@ import net.minecraft.network.codec.StreamCodec;
 /**
  * One holding as the server tells it to its owner. Money is in copper.
  *
- * @param id the generator
+ * @param id the holding
  * @param name what the player reads
  * @param icon an item id
  * @param owned how many the player has
@@ -23,7 +23,7 @@ import net.minecraft.network.codec.StreamCodec;
  * @param scene the picture of its page
  * @param stage how far that picture has grown, 1 to 4
  */
-public record LedgerRow(
+public record EstateRow(
         String id,
         String name,
         String icon,
@@ -41,11 +41,11 @@ public record LedgerRow(
         String scene,
         int stage) {
     /** How it travels: the fields in order. */
-    public static final StreamCodec<RegistryFriendlyByteBuf, LedgerRow> CODEC =
-            StreamCodec.of(LedgerRow::write, LedgerRow::read);
+    public static final StreamCodec<RegistryFriendlyByteBuf, EstateRow> CODEC =
+            StreamCodec.of(EstateRow::write, EstateRow::read);
 
     /** Puts a row on the wire. */
-    private static void write(RegistryFriendlyByteBuf buf, LedgerRow row) {
+    private static void write(RegistryFriendlyByteBuf buf, EstateRow row) {
         buf.writeUtf(row.id);
         buf.writeUtf(row.name);
         buf.writeUtf(row.icon);
@@ -65,8 +65,8 @@ public record LedgerRow(
     }
 
     /** Takes a row off the wire, in the order it was written. */
-    private static LedgerRow read(RegistryFriendlyByteBuf buf) {
-        return new LedgerRow(
+    private static EstateRow read(RegistryFriendlyByteBuf buf) {
+        return new EstateRow(
                 buf.readUtf(),
                 buf.readUtf(),
                 buf.readUtf(),

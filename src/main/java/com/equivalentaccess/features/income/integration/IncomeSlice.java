@@ -5,21 +5,17 @@ import com.equivalentaccess.core.constants.IncomeConstants;
 import com.equivalentaccess.core.constants.ModConstants;
 import com.equivalentaccess.features.account.Accounts;
 import com.equivalentaccess.features.condition.domain.StatSource;
-import com.equivalentaccess.features.income.client.LedgerClient;
-import com.equivalentaccess.features.income.data.GeneratorsModel;
-import com.equivalentaccess.features.income.data.IncomeSettingsModel;
-import com.equivalentaccess.features.income.data.JsonGeneratorRepository;
-import com.equivalentaccess.features.income.data.JsonIncomeSettingsRepository;
+import com.equivalentaccess.features.income.client.EstateClient;
+import com.equivalentaccess.features.income.data.EstateModel;
+import com.equivalentaccess.features.income.data.JsonEstateRepository;
 import com.equivalentaccess.features.income.data.StoredIncomeCodec;
-import com.equivalentaccess.features.income.domain.Generator;
-import com.equivalentaccess.features.income.domain.GeneratorRepository;
-import com.equivalentaccess.features.income.domain.Holdings;
+import com.equivalentaccess.features.income.domain.Holding;
+import com.equivalentaccess.features.income.domain.HoldingStores;
 import com.equivalentaccess.features.income.domain.IncomeRate;
-import com.equivalentaccess.features.income.domain.IncomeSettingsRepository;
 import com.equivalentaccess.features.income.domain.StoredIncome;
-import com.equivalentaccess.features.income.usecases.BuyGeneratorUseCase;
+import com.equivalentaccess.features.income.usecases.BuyHoldingUseCase;
 import com.equivalentaccess.features.income.usecases.CollectIncomeUseCase;
-import com.equivalentaccess.features.income.usecases.GrantGeneratorUseCase;
+import com.equivalentaccess.features.income.usecases.GrantHoldingUseCase;
 import com.equivalentaccess.features.income.usecases.PayIncomeParams;
 import com.equivalentaccess.features.income.usecases.PayIncomeUseCase;
 import com.equivalentaccess.shared.codex.CodexSession;
@@ -54,8 +50,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /**
- * The estate: a passive base income ({@code income.json}) plus virtual generators bought with coins
- * ({@code generators.json}). Nothing exists in the world. Deeds give a generator for free.
+ * The estate: a passive base income plus virtual holdings bought with coins, both set in {@code
+ * estate.json}. Nothing exists in the world. Deeds give a holding for free.
  */
 public final class IncomeSlice implements FeatureSlice {
     /** Where the deed's item data types are registered. */
@@ -67,16 +63,16 @@ public final class IncomeSlice implements FeatureSlice {
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, ModConstants.MOD_ID);
 
-    /** Which generator a deed gives. */
-    static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> DEED_GENERATOR =
+    /** Which holding a deed gives. */
+    static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> DEED_HOLDING =
             COMPONENTS.registerComponentType(
-                    "generator",
+                    "holding",
                     b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
 
-    /** Generators owned, by id. */
+    /** Holdings owned, by id. */
     static final Supplier<AttachmentType<Map<String, Integer>>> OWNED =
             ATTACHMENTS.register(
-                    "generators_owned",
+                    "holdings_owned",
                     () ->
                             AttachmentType.<Map<String, Integer>>builder(
                                             () -> new HashMap<String, Integer>())
@@ -84,7 +80,7 @@ public final class IncomeSlice implements FeatureSlice {
                                     .copyOnDeath()
                                     .build());
 
-    /** What each generator holds until it is collected. */
+    /** What each holding holds until it is collected. */
     static final Supplier<AttachmentType<Map<String, StoredIncome>>> STORED =
             ATTACHMENTS.register(
                     "income_stored",
@@ -118,70 +114,61 @@ public final class IncomeSlice implements FeatureSlice {
     /** Where the deed item is registered. */
     private final DeferredRegister.Items items = DeferredRegister.createItems(ModConstants.MOD_ID);
 
-    /** The pack's generators. */
-    private final GeneratorRepository generators =
-            new JsonGeneratorRepository(
+    /** The pack's estate file: its holdings and settings. */
+    private final JsonEstateRepository holdings =
+            new JsonEstateRepository(
                     new JsonFileSource<>(
-                            ModPaths.config("generators.json"),
-                            IncomeConstants.GENERATORS_SAMPLE,
-                            GeneratorsModel::fromJson),
-                    () -> System.nanoTime() / 1_000_000);
-
-    /** The pack's income settings. */
-    private final IncomeSettingsRepository settings =
-            new JsonIncomeSettingsRepository(
-                    new JsonFileSource<>(
-                            ModPaths.config("income.json"),
-                            IncomeConstants.INCOME_SAMPLE,
-                            IncomeSettingsModel::fromJson),
+                            ModPaths.config("estate.json"),
+                            IncomeConstants.ESTATE_SAMPLE,
+                            EstateModel::fromJson),
                     () -> System.nanoTime() / 1_000_000);
 
     /** What an estate earns. */
-    private final IncomeRate rate = new IncomeRate(generators, settings);
+    private final IncomeRate rate = new IncomeRate(holdings, holdings);
 
-    /** What each generator holds. */
-    private final Holdings holdings = new Holdings(settings);
+    /** What each holding holds. */
+    private final HoldingStores stores = new HoldingStores(holdings);
 
     /** Pays what is due. */
-    private final PayIncomeUseCase pay = new PayIncomeUseCase(settings, rate, generators, holdings);
+    private final PayIncomeUseCase pay = new PayIncomeUseCase(rate, holdings, stores);
 
     /** The players' money. */
     private final Accounts accounts;
 
-    /** Lists and sells generators. */
-    private final LedgerService ledger;
+    /** Lists and sells holdings. */
+    private final EstateService service;
 
-    /** The Generator Deed. */
-    private final DeferredHolder<Item, GeneratorDeedItem> deed;
+    /** The Holding Deed. */
+    private final DeferredHolder<Item, HoldingDeedItem> deed;
 
     /** The Estate tab, only on a client. */
-    private Optional<LedgerClient> client = Optional.empty();
+    private Optional<EstateClient> client = Optional.empty();
 
     /** Income paid into and charged from {@code accounts}. */
     public IncomeSlice(Accounts accounts) {
         this.accounts = accounts;
-        this.ledger =
-                new LedgerService(
-                        generators,
-                        rate,
-                        new BuyGeneratorUseCase(generators, holdings),
+        this.service =
+                new EstateService(
                         holdings,
-                        new CollectIncomeUseCase(generators, holdings),
+                        rate,
+                        new BuyHoldingUseCase(holdings, stores),
+                        stores,
+                        new CollectIncomeUseCase(holdings, stores),
                         accounts);
-        GrantGeneratorUseCase grant = new GrantGeneratorUseCase(generators, holdings);
+        GrantHoldingUseCase grant = new GrantHoldingUseCase(holdings, stores);
         this.deed =
                 items.register(
-                        "generator_deed",
+                        "holding_deed",
                         () ->
-                                new GeneratorDeedItem(
-                                        new Item.Properties().stacksTo(16), generators, grant));
+                                new HoldingDeedItem(
+                                        new Item.Properties().stacksTo(16), holdings, grant));
     }
 
-    /** The statistics this feature offers to requirements: income, generators and earned. */
+    /** The statistics this feature offers to requirements: income, holdings and earned. */
     public Map<String, StatSource<ServerPlayer>> statistics() {
         return Map.of(
                 "income", p -> BigInteger.valueOf(rate.perMinute(new PlayerEstate(p))),
-                "generators", p -> BigInteger.valueOf(new PlayerEstate(p).totalOwned()),
+                "holdings", p -> BigInteger.valueOf(new PlayerEstate(p).totalOwned()),
                 "earned", p -> BigInteger.valueOf(new PlayerEstate(p).earned()));
     }
 
@@ -202,9 +189,9 @@ public final class IncomeSlice implements FeatureSlice {
                 BuildCreativeModeTabContentsEvent.class,
                 event -> {
                     if (!event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)) return;
-                    for (Generator g : generators.all()) {
+                    for (Holding g : holdings.all()) {
                         ItemStack stack = new ItemStack(deed.get());
-                        stack.set(DEED_GENERATOR.get(), g.id());
+                        stack.set(DEED_HOLDING.get(), g.id());
                         event.accept(stack);
                     }
                 });
@@ -215,15 +202,15 @@ public final class IncomeSlice implements FeatureSlice {
     /** Adds what only a physical client has. */
     @Override
     public void registerClient(IEventBus modBus, HubTabs tabs) {
-        LedgerClient ledgerClient = new LedgerClient();
-        ledgerClient.register(tabs);
-        client = Optional.of(ledgerClient);
+        EstateClient estateClient = new EstateClient();
+        estateClient.register(tabs);
+        client = Optional.of(estateClient);
     }
 
     /** Pays everyone when a payment is due. */
     private void onTick(MinecraftServer server) {
         int tick = server.getTickCount();
-        if (!settings.get().isDue(tick)) return;
+        if (tick % IncomeConstants.TICKS_PER_PAYOUT != 0) return;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             pay.execute(
                     new PayIncomeParams(
@@ -235,7 +222,7 @@ public final class IncomeSlice implements FeatureSlice {
     private void onCodexOpened(PlayerContainerEvent.Open event) {
         if (event.getContainer() instanceof CodexSession
                 && event.getEntity() instanceof ServerPlayer sp) {
-            ledger.sendState(sp);
+            service.sendState(sp);
         }
     }
 
@@ -248,42 +235,42 @@ public final class IncomeSlice implements FeatureSlice {
     private void registerMessages(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar("1");
         registrar.playToServer(
-                LedgerRequestPayload.TYPE,
-                LedgerRequestPayload.CODEC,
+                EstateRequestPayload.TYPE,
+                EstateRequestPayload.CODEC,
                 (p, ctx) ->
                         GameThread.run(
                                 ctx,
                                 () -> {
                                     if (ctx.player() instanceof ServerPlayer sp)
-                                        ledger.sendState(sp);
+                                        service.sendState(sp);
                                 }));
         registrar.playToServer(
-                LedgerBuyPayload.TYPE,
-                LedgerBuyPayload.CODEC,
+                EstateBuyPayload.TYPE,
+                EstateBuyPayload.CODEC,
                 (p, ctx) ->
                         GameThread.run(
                                 ctx,
                                 () -> {
                                     if (ctx.player() instanceof ServerPlayer sp
                                             && CodexSession.isOpenFor(sp)) {
-                                        ledger.buy(sp, p.generatorId(), p.amount());
+                                        service.buy(sp, p.holdingId(), p.amount());
                                     }
                                 }));
         registrar.playToServer(
-                LedgerCollectPayload.TYPE,
-                LedgerCollectPayload.CODEC,
+                EstateCollectPayload.TYPE,
+                EstateCollectPayload.CODEC,
                 (p, ctx) ->
                         GameThread.run(
                                 ctx,
                                 () -> {
                                     if (ctx.player() instanceof ServerPlayer sp
                                             && CodexSession.isOpenFor(sp)) {
-                                        ledger.collect(sp, p.generatorId());
+                                        service.collect(sp, p.holdingId());
                                     }
                                 }));
         registrar.playToClient(
-                LedgerStatePayload.TYPE,
-                LedgerStatePayload.CODEC,
+                EstateStatePayload.TYPE,
+                EstateStatePayload.CODEC,
                 (p, ctx) -> GameThread.run(ctx, () -> client.ifPresent(c -> c.handle(p))));
     }
 }
