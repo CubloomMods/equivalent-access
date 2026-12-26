@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.bestiary.integration;
 
-import com.equivalentaccess.features.summon.integration.mixin.LootDropAccessor;
-import com.equivalentaccess.shared.codex.Icons;
+import com.equivalentaccess.features.bestiary.sigil.integration.mixin.LootDropAccessor;
+import com.equivalentaccess.features.codex.integration.Icons;
 import java.util.Optional;
 import java.util.function.Function;
 import net.minecraft.core.registries.BuiltInRegistries;

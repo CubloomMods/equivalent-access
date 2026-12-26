@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.codex.integration;
 
-import com.equivalentaccess.features.trade.domain.TradeStack;
+import com.equivalentaccess.features.codex.trade.domain.TradeStack;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;

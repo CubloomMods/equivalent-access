@@ -1,6 +1,5 @@
 package com.equivalentaccess.app;
 
-import com.equivalentaccess.shared.codex.HubTabs;
 import net.neoforged.bus.api.IEventBus;
 
 /**
@@ -15,5 +14,5 @@ public interface FeatureSlice {
     void registerCommon(IEventBus modBus);
 
     /** Registers client-only parts. Called only on the physical client, after registerCommon. */
-    default void registerClient(IEventBus modBus, HubTabs tabs) {}
+    default void registerClient(IEventBus modBus) {}
 }

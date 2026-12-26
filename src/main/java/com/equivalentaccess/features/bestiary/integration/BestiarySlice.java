@@ -1,22 +1,22 @@
 package com.equivalentaccess.features.bestiary.integration;
 
-import com.equivalentaccess.app.FeatureSlice;
+import com.equivalentaccess.app.TabSlice;
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.errors.Failure;
-import com.equivalentaccess.features.account.Accounts;
 import com.equivalentaccess.features.bestiary.client.BestiaryClient;
 import com.equivalentaccess.features.bestiary.data.JsonBestiaryRepository;
 import com.equivalentaccess.features.bestiary.domain.BestiaryRepository;
 import com.equivalentaccess.features.bestiary.domain.CreatureSettings;
+import com.equivalentaccess.features.bestiary.sigil.domain.LootRule;
+import com.equivalentaccess.features.bestiary.sigil.domain.SummonRules;
+import com.equivalentaccess.features.bestiary.sigil.integration.Sigils;
 import com.equivalentaccess.features.bestiary.usecases.BuySigilParams;
 import com.equivalentaccess.features.bestiary.usecases.BuySigilUseCase;
-import com.equivalentaccess.features.summon.domain.LootRule;
-import com.equivalentaccess.features.summon.domain.SummonRules;
-import com.equivalentaccess.features.summon.integration.Sigils;
-import com.equivalentaccess.features.value.domain.PriceList;
-import com.equivalentaccess.shared.codex.ClientFeedback;
-import com.equivalentaccess.shared.codex.CodexSession;
-import com.equivalentaccess.shared.codex.HubTabs;
+import com.equivalentaccess.features.codex.domain.ClientFeedback;
+import com.equivalentaccess.features.codex.domain.HubTabs;
+import com.equivalentaccess.features.codex.integration.CodexSession;
+import com.equivalentaccess.features.economy.account.Accounts;
+import com.equivalentaccess.features.economy.value.domain.PriceList;
 import com.equivalentaccess.shared.platform.GameThread;
 import com.equivalentaccess.shared.platform.ModPaths;
 import java.util.HashMap;
@@ -42,7 +42,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 /** The Bestiary: what the pack says about each creature. */
-public final class BestiarySlice implements FeatureSlice {
+public final class BestiarySlice implements TabSlice {
     /** The pack's rules and creature files. */
     private final BestiaryRepository repository =
             new JsonBestiaryRepository(ModPaths.config(""), () -> System.nanoTime() / 1_000_000);
@@ -132,7 +132,7 @@ public final class BestiarySlice implements FeatureSlice {
 
     /** Adds the Bestiary tab, unless the pack turns the page off. */
     @Override
-    public void registerClient(IEventBus modBus, HubTabs tabs) {
+    public void registerTabs(IEventBus modBus, HubTabs tabs) {
         if (!repository.rules().enabled()) return;
         BestiaryClient bestiary = new BestiaryClient(feedback);
         bestiary.register(tabs);

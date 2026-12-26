@@ -1,20 +1,17 @@
 package com.equivalentaccess.features.codex.client;
 
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.features.account.ClientAccount;
+import com.equivalentaccess.features.codex.domain.CodexTheme;
+import com.equivalentaccess.features.codex.domain.HubTab;
+import com.equivalentaccess.features.codex.domain.HubTabs;
 import com.equivalentaccess.features.codex.integration.ClientCodex;
 import com.equivalentaccess.features.codex.integration.CodexMenu;
 import com.equivalentaccess.features.codex.integration.CodexSlice;
+import com.equivalentaccess.features.codex.integration.CodexThemes;
 import com.equivalentaccess.features.codex.integration.ConfirmAnswerPayload;
 import com.equivalentaccess.features.codex.integration.ConfirmSalePayload;
 import com.equivalentaccess.features.codex.integration.ToggleLockPayload;
-import com.equivalentaccess.shared.codex.CodexHost;
-import com.equivalentaccess.shared.codex.CodexPanel;
-import com.equivalentaccess.shared.codex.CodexTheme;
-import com.equivalentaccess.shared.codex.CodexThemes;
-import com.equivalentaccess.shared.codex.HubTab;
-import com.equivalentaccess.shared.codex.HubTabs;
-import com.equivalentaccess.shared.codex.TabBarWidget;
+import com.equivalentaccess.features.economy.account.ClientAccount;
 import com.equivalentaccess.shared.platform.ModIds;
 import java.util.LinkedHashMap;
 import java.util.Map;

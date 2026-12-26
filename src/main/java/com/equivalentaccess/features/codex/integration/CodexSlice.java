@@ -1,20 +1,19 @@
 package com.equivalentaccess.features.codex.integration;
 
-import com.equivalentaccess.app.FeatureSlice;
+import com.equivalentaccess.app.TabSlice;
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums.CodexWay;
-import com.equivalentaccess.features.account.Accounts;
-import com.equivalentaccess.features.account.ClientAccount;
 import com.equivalentaccess.features.codex.client.CodexWindow;
 import com.equivalentaccess.features.codex.data.AccessModel;
 import com.equivalentaccess.features.codex.data.JsonAccessRepository;
 import com.equivalentaccess.features.codex.domain.AccessRepository;
-import com.equivalentaccess.features.trade.usecases.BuyUseCase;
-import com.equivalentaccess.features.trade.usecases.SellUseCase;
-import com.equivalentaccess.features.value.domain.PriceList;
-import com.equivalentaccess.shared.codex.ClientFeedback;
-import com.equivalentaccess.shared.codex.CodexThemes;
-import com.equivalentaccess.shared.codex.HubTabs;
+import com.equivalentaccess.features.codex.domain.ClientFeedback;
+import com.equivalentaccess.features.codex.domain.HubTabs;
+import com.equivalentaccess.features.codex.trade.usecases.BuyUseCase;
+import com.equivalentaccess.features.codex.trade.usecases.SellUseCase;
+import com.equivalentaccess.features.economy.account.Accounts;
+import com.equivalentaccess.features.economy.account.ClientAccount;
+import com.equivalentaccess.features.economy.value.domain.PriceList;
 import com.equivalentaccess.shared.config.JsonFileSource;
 import com.equivalentaccess.shared.platform.GameThread;
 import com.equivalentaccess.shared.platform.ModPaths;
@@ -55,7 +54,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /** The Codex: its menu, the messages of trading, and on a client its key and window. */
-public final class CodexSlice implements FeatureSlice {
+public final class CodexSlice implements TabSlice {
     /** Where the Codex menu type is registered. */
     private static final DeferredRegister<MenuType<?>> MENUS =
             DeferredRegister.create(Registries.MENU, Constants.Mod.MOD_ID);
@@ -185,7 +184,7 @@ public final class CodexSlice implements FeatureSlice {
 
     /** Adds the key, the window and the theme. */
     @Override
-    public void registerClient(IEventBus modBus, HubTabs tabs) {
+    public void registerTabs(IEventBus modBus, HubTabs tabs) {
         CodexWindow.register(modBus, tabs, themes, MENU, account, client, feedback);
     }
 

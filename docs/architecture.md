@@ -7,28 +7,34 @@ How the parts of the mod fit together.
 ```text
 com/equivalentaccess/
   EquivalentAccess   builds the shared services and composes the features
-  app/               FeatureSlice, the contract every feature registers through
+  app/               FeatureSlice and TabSlice, the contracts features register through
   core/              constants, enums and failures
-  shared/            config reading, a bounded cache, Codex tabs and theme, wallet contract, coin and name formatting
-  features/          one folder per capability
+  shared/            config reading, a bounded cache, platform helpers, text formatting and the chat filter
+  features/          one folder per product area
 ```
 
-| Feature | Owns |
+## Features
+
+| Feature | What it is | Uses |
+| --- | --- | --- |
+| `economy` | What things are worth, balances, coins and requirements (base) | |
+| `codex` | The Codex window, selling, buying and shops (base) | `economy` |
+| `estate` | Holdings and passive income | `economy`, `codex` |
+| `bestiary` | Creatures and their Summoning Sigils | `economy`, `codex` |
+| `surveyor` | The Surveyor's Compass | `economy` |
+| `milestones` | Once-per-player rewards and FTB Quests progress | `economy` |
+
+| Part | Holds |
 | --- | --- |
-| `account` | Each player's balance, learned items, favourites and locked item kinds |
-| `bestiary` | Creature settings, kill counts and the Bestiary tab |
-| `chat` | The client-side chat filter |
-| `codex` | The Codex menu, the ways into it, window, collection page, key and the lock on a single item |
-| `condition` | Requirements on statistics and saved player data |
-| `income` | Holdings, passive income, deeds and the Estate tab |
-| `knowledge` | Knowledge sets, scrolls and the learn command |
-| `locator` | The Surveyor's Compass |
-| `milestone` | Once-per-player rewards and FTB Quests progress |
-| `shop` | Shop files, purchases and the shop tabs |
-| `summon` | Summoning Sigils and their drops |
-| `trade` | The rules of selling and buying |
-| `value` | Item values, shipped, changed by the pack and derived from recipes, and the buy and sell percentages |
-| `voucher` | Coin vouchers |
+| `economy/value` | Item values, shipped, changed by the pack and derived from recipes, and the buy and sell percentages |
+| `economy/account` | Each player's balance, learned items, favourites and locked item kinds |
+| `economy/money` | Coin amounts and how they are written |
+| `economy/voucher` | Coin vouchers |
+| `economy/knowledge` | Knowledge sets, scrolls and the learn command |
+| `economy/condition` | Requirements on statistics and saved player data |
+| `codex/trade` | The rules of selling and buying |
+| `codex/shop` | Shop files, purchases and the shop tabs |
+| `bestiary/sigil` | Summoning Sigils and their drops |
 
 ## Inside a feature
 
@@ -48,13 +54,14 @@ item or message  ->  use case  ->  domain interfaces  <-  game adapters and repo
 
 ## Composition
 
-- `EquivalentAccess` creates the value and account features, the player statistics and then each other feature.
-- A feature's `*Slice` creates its repositories and use cases and passes them on.
-- To add a feature, add a folder with a `FeatureSlice` and list it in `EquivalentAccess`.
+- `EquivalentAccess` creates the value and account parts, the player statistics and then each other slice.
+- A `*Slice` creates its repositories and use cases and passes them on.
+- A slice with a tab in the Codex is a `TabSlice`.
+- To add a feature, the owner adds its row above; then add a folder with a slice and list it in `EquivalentAccess`.
 
 ## Mixins
 
-They are in `summon` and listed in `equivalent_access.mixins.json`. `LivingEntityMixin` tells what a creature carried from what its death makes.
+They are in `bestiary/sigil` and listed in `equivalent_access.mixins.json`. `LivingEntityMixin` tells what a creature carried from what its death makes.
 
 | Hook on `LivingEntity` | Notes |
 | --- | --- |
@@ -73,17 +80,12 @@ They are in `summon` and listed in `equivalent_access.mixins.json`. `LivingEntit
 
 | From | To | Through |
 | --- | --- | --- |
-| `income` | `condition` | `StatSource`: income, holdings and earned |
-| `shop`, `milestone` | `condition` | `PlayerStats` and `PlayerFacts` |
-| `milestone` | `knowledge` | `KnowledgeTeacher` |
-| `shop`, `milestone` | `condition` | `RequirementModel` and `FactsModel`, to read conditions from their files |
-| features with a tab | `codex` | `HubTabs` and `CodexHost` in `shared/codex` |
-| `codex` | `trade`, `value`, `account` | `SellUseCase`, `BuyUseCase`, `PriceList`, `Accounts` |
-| `income`, `locator`, `shop`, `voucher`, `knowledge` | `account` | `Accounts` |
-| `trade` | `value`, `account` | `PriceList` and `Account` |
-| `knowledge` | `value` | `PriceList` |
-| `bestiary` | `summon` | `SummonRules`: which sigils work and what they drop, `SummonMark` and `CarriedItems` |
-| `bestiary` | `value`, `account` | `PriceList` and `Accounts`, for sigils and milestone coins |
+| `estate` | `economy` | `StatSource`: income, holdings and earned; `Accounts` |
+| `codex` | `economy` | `PriceList`, `Accounts`, and requirements for shops |
+| `milestones` | `economy` | `PlayerStats`, `PlayerFacts` and `KnowledgeTeacher` |
+| `surveyor` | `economy` | `Accounts` |
+| `bestiary` | `economy` | `PriceList` and `Accounts`, for sigils and milestone coins |
+| `estate`, `bestiary` | `codex` | `HubTabs` and `CodexHost`, for their tabs |
 | `bestiary` | `codex` | `CatalogView` and `Scrollbar` for its list, and `ClientFeedback` for sounds |
 
 ## Config files

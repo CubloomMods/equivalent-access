@@ -6,7 +6,7 @@ import com.equivalentaccess.features.bestiary.domain.BestiaryRepository;
 import com.equivalentaccess.features.bestiary.domain.CreatureSettings;
 import com.equivalentaccess.features.bestiary.usecases.CheckBestiaryParams;
 import com.equivalentaccess.features.bestiary.usecases.CheckBestiaryUseCase;
-import com.equivalentaccess.shared.codex.Icons;
+import com.equivalentaccess.features.codex.integration.Icons;
 import com.google.gson.Gson;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.ArgumentType;

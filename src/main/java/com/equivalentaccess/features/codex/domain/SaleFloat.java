@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.codex.domain;
 
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.shared.money.Pricing;
+import com.equivalentaccess.features.economy.money.domain.Pricing;
 
 /** The amount shown after a sale. Sales made while it still shows add up into one amount. */
 public final class SaleFloat {

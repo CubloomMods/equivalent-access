@@ -1,24 +1,25 @@
 package com.equivalentaccess;
 
 import com.equivalentaccess.app.FeatureSlice;
+import com.equivalentaccess.app.TabSlice;
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.features.account.AccountSlice;
-import com.equivalentaccess.features.account.Accounts;
 import com.equivalentaccess.features.bestiary.integration.BestiarySlice;
-import com.equivalentaccess.features.chat.ChatSlice;
+import com.equivalentaccess.features.bestiary.sigil.integration.SummonSlice;
+import com.equivalentaccess.features.codex.domain.ClientFeedback;
+import com.equivalentaccess.features.codex.domain.HubTabs;
 import com.equivalentaccess.features.codex.integration.CodexSlice;
-import com.equivalentaccess.features.condition.integration.PlayerStats;
-import com.equivalentaccess.features.income.integration.IncomeSlice;
-import com.equivalentaccess.features.knowledge.integration.KnowledgeSlice;
-import com.equivalentaccess.features.locator.integration.LocatorSlice;
-import com.equivalentaccess.features.milestone.integration.MilestoneSlice;
-import com.equivalentaccess.features.shop.integration.ShopSlice;
-import com.equivalentaccess.features.summon.integration.SummonSlice;
-import com.equivalentaccess.features.value.integration.ValueSlice;
-import com.equivalentaccess.features.voucher.VoucherSlice;
-import com.equivalentaccess.shared.codex.ClientFeedback;
-import com.equivalentaccess.shared.codex.CodexThemes;
-import com.equivalentaccess.shared.codex.HubTabs;
+import com.equivalentaccess.features.codex.integration.CodexThemes;
+import com.equivalentaccess.features.codex.shop.integration.ShopSlice;
+import com.equivalentaccess.features.economy.account.AccountSlice;
+import com.equivalentaccess.features.economy.account.Accounts;
+import com.equivalentaccess.features.economy.condition.integration.PlayerStats;
+import com.equivalentaccess.features.economy.knowledge.integration.KnowledgeSlice;
+import com.equivalentaccess.features.economy.value.integration.ValueSlice;
+import com.equivalentaccess.features.economy.voucher.VoucherSlice;
+import com.equivalentaccess.features.estate.integration.IncomeSlice;
+import com.equivalentaccess.features.milestones.integration.MilestoneSlice;
+import com.equivalentaccess.features.surveyor.integration.LocatorSlice;
+import com.equivalentaccess.shared.chat.ChatSlice;
 import java.math.BigInteger;
 import java.util.List;
 import net.neoforged.bus.api.IEventBus;
@@ -38,7 +39,10 @@ public final class EquivalentAccess {
         for (FeatureSlice slice : slices) {
             Constants.Mod.LOG.debug("Registering slice '{}'", slice.name());
             slice.registerCommon(modBus);
-            if (client) slice.registerClient(modBus, tabs);
+            if (client) {
+                slice.registerClient(modBus);
+                if (slice instanceof TabSlice tabbed) tabbed.registerTabs(modBus, tabs);
+            }
         }
     }
 

@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.codex.client;
 
 import com.equivalentaccess.features.codex.domain.PriceTag;
-import com.equivalentaccess.shared.platform.CoinLabels;
+import com.equivalentaccess.features.economy.money.integration.CoinLabels;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.ChatFormatting;

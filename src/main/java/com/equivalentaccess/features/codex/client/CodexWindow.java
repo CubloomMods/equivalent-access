@@ -1,13 +1,13 @@
 package com.equivalentaccess.features.codex.client;
 
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.features.account.ClientAccount;
+import com.equivalentaccess.features.codex.domain.ClientFeedback;
+import com.equivalentaccess.features.codex.domain.HubTab;
+import com.equivalentaccess.features.codex.domain.HubTabs;
 import com.equivalentaccess.features.codex.integration.ClientCodex;
 import com.equivalentaccess.features.codex.integration.CodexMenu;
-import com.equivalentaccess.shared.codex.ClientFeedback;
-import com.equivalentaccess.shared.codex.CodexThemes;
-import com.equivalentaccess.shared.codex.HubTab;
-import com.equivalentaccess.shared.codex.HubTabs;
+import com.equivalentaccess.features.codex.integration.CodexThemes;
+import com.equivalentaccess.features.economy.account.ClientAccount;
 import java.util.function.Supplier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;

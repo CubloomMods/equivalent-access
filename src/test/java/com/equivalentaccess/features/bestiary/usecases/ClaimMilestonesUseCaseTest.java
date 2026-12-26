@@ -9,7 +9,7 @@ import com.equivalentaccess.features.bestiary.domain.CreatureOverride;
 import com.equivalentaccess.features.bestiary.domain.CreatureSettings;
 import com.equivalentaccess.features.bestiary.domain.Milestone;
 import com.equivalentaccess.features.bestiary.domain.Progress;
-import com.equivalentaccess.shared.economy.Wallet;
+import com.equivalentaccess.features.economy.account.domain.Wallet;
 import com.google.gson.JsonParser;
 import java.util.ArrayList;
 import java.util.HashSet;

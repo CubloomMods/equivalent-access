@@ -1,9 +1,9 @@
 package com.equivalentaccess.features.codex.integration;
 
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.features.value.domain.EconomySettings;
-import com.equivalentaccess.features.value.domain.PriceList;
-import com.equivalentaccess.shared.money.Copper;
+import com.equivalentaccess.features.economy.money.domain.Copper;
+import com.equivalentaccess.features.economy.value.domain.EconomySettings;
+import com.equivalentaccess.features.economy.value.domain.PriceList;
 import java.util.Map;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.common.NeoForge;

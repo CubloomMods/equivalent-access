@@ -2,7 +2,7 @@ package com.equivalentaccess.features.codex.integration;
 
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
-import com.equivalentaccess.features.trade.domain.HeldContents;
+import com.equivalentaccess.features.codex.trade.domain.HeldContents;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;

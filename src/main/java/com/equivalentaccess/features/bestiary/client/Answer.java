@@ -2,7 +2,7 @@ package com.equivalentaccess.features.bestiary.client;
 
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.bestiary.integration.PurchasePayload;
-import com.equivalentaccess.shared.codex.CodexHost;
+import com.equivalentaccess.features.codex.client.CodexHost;
 import java.util.Locale;
 import java.util.Optional;
 import net.minecraft.client.gui.GuiGraphics;

@@ -1,7 +1,6 @@
 package com.equivalentaccess.features.codex.integration;
 
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.shared.codex.CodexSession;
 import java.util.Optional;
 import java.util.function.Predicate;
 import net.minecraft.server.level.ServerPlayer;

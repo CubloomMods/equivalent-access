@@ -14,7 +14,7 @@ Rules that only Equivalent Access has. The shared rules are in `ai/standards/`.
 **EA-003 — The server owns the economy (MUST).**
 - The mod owns item values, balances and learned items.
 - The server decides every sale, purchase and price. A client only asks, and shows what it was told.
-- Balances and learned items are changed only through the `account` feature.
+- Balances and learned items are changed only through the `account` part of `economy`.
 
 **EA-004 — Tests run without Minecraft (MUST).**
 - The game libraries are not on the test classpath.

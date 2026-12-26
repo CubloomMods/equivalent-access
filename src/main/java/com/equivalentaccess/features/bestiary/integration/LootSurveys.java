@@ -2,8 +2,8 @@ package com.equivalentaccess.features.bestiary.integration;
 
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.bestiary.domain.DropSurvey;
-import com.equivalentaccess.features.summon.integration.LootRolls;
-import com.equivalentaccess.features.summon.integration.SummonedShape;
+import com.equivalentaccess.features.bestiary.sigil.integration.LootRolls;
+import com.equivalentaccess.features.bestiary.sigil.integration.SummonedShape;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;

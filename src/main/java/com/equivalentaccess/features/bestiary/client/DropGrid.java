@@ -1,9 +1,9 @@
 package com.equivalentaccess.features.bestiary.client;
 
 import com.equivalentaccess.features.bestiary.domain.DropLine;
-import com.equivalentaccess.shared.codex.CodexHost;
-import com.equivalentaccess.shared.codex.Icons;
-import com.equivalentaccess.shared.platform.CoinLabels;
+import com.equivalentaccess.features.codex.client.CodexHost;
+import com.equivalentaccess.features.codex.integration.Icons;
+import com.equivalentaccess.features.economy.money.integration.CoinLabels;
 import com.equivalentaccess.shared.platform.ModIds;
 import java.util.ArrayList;
 import java.util.List;
