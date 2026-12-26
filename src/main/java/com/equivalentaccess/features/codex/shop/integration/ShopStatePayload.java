@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.codex.shop.integration;
 
-import com.equivalentaccess.shared.platform.ModIds;
+import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.List;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -21,7 +21,7 @@ public record ShopStatePayload(
     }
 
     /** The message's registry name. */
-    public static final Type<ShopStatePayload> TYPE = new Type<>(ModIds.id("shop_state"));
+    public static final Type<ShopStatePayload> TYPE = new Type<>(ModIdFormatter.id("shop_state"));
 
     /** How it goes over the network. */
     public static final StreamCodec<RegistryFriendlyByteBuf, ShopStatePayload> CODEC =

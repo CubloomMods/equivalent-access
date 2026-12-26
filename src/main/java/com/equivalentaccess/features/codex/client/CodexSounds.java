@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.codex.client;
 
 import com.equivalentaccess.features.codex.domain.SoundLevel;
-import com.equivalentaccess.shared.platform.ModIds;
+import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.resources.ResourceLocation;
@@ -34,7 +34,7 @@ final class CodexSounds {
     void play(String name) {
         float level = SoundLevel.of(settings.sounds(), settings.soundVolume());
         ResourceLocation id =
-                name.contains(":") ? ResourceLocation.tryParse(name) : ModIds.id(name);
+                name.contains(":") ? ResourceLocation.tryParse(name) : ModIdFormatter.id(name);
         if (level <= 0 || id == null) return;
         Minecraft.getInstance()
                 .getSoundManager()

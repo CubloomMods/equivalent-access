@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.estate.integration;
 
 import com.equivalentaccess.core.constants.Enums;
-import com.equivalentaccess.shared.platform.ModIds;
+import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -12,7 +12,7 @@ import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 public record EstateBuyPayload(String holdingId, Enums.BuyAmount amount)
         implements CustomPacketPayload {
     /** The message's registry name. */
-    public static final Type<EstateBuyPayload> TYPE = new Type<>(ModIds.id("estate_buy"));
+    public static final Type<EstateBuyPayload> TYPE = new Type<>(ModIdFormatter.id("estate_buy"));
 
     /** How it goes over the network. */
     public static final StreamCodec<RegistryFriendlyByteBuf, EstateBuyPayload> CODEC =

@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.bestiary.integration;
 
-import com.equivalentaccess.shared.platform.ModIds;
+import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -10,7 +10,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 public record ToggleCreatureFavouritePayload(String entityId) implements CustomPacketPayload {
     /** The message's registry name. */
     public static final Type<ToggleCreatureFavouritePayload> TYPE =
-            new Type<>(ModIds.id("bestiary_favourite"));
+            new Type<>(ModIdFormatter.id("bestiary_favourite"));
 
     /** How it goes over the network. */
     public static final StreamCodec<RegistryFriendlyByteBuf, ToggleCreatureFavouritePayload> CODEC =

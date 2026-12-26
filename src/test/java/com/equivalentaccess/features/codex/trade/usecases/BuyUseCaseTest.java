@@ -6,11 +6,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.errors.Failure;
 import com.equivalentaccess.features.codex.trade.domain.TradeStack;
-import com.equivalentaccess.features.economy.account.Account;
-import com.equivalentaccess.features.economy.account.AccountData;
-import com.equivalentaccess.features.economy.money.domain.Copper;
-import com.equivalentaccess.features.economy.value.domain.EconomySettings;
-import com.equivalentaccess.features.economy.value.domain.PriceList;
+import com.equivalentaccess.features.economy.account.domain.entities.AccountEntity;
+import com.equivalentaccess.features.economy.account.domain.repositories.AccountRepository;
+import com.equivalentaccess.features.economy.money.domain.entities.CopperEntity;
+import com.equivalentaccess.features.economy.value.domain.entities.EconomySettingsEntity;
+import com.equivalentaccess.features.economy.value.domain.services.PriceListService;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -33,9 +33,9 @@ class BuyUseCaseTest {
     /** The buyer's locks. */
     private Set<String> locked = new HashSet<>();
 
-    private final Account account =
-            new Account(
-                    new AccountData() {
+    private final AccountEntity account =
+            new AccountEntity(
+                    new AccountRepository() {
                         /** The test's copper. */
                         @Override
                         public long balance() {
@@ -86,23 +86,23 @@ class BuyUseCaseTest {
                     });
 
     /** Prices for a few test items. */
-    private final PriceList prices =
-            new PriceList(
+    private final PriceListService prices =
+            new PriceListService(
                     () ->
                             Map.of(
                                     "a:gem",
-                                    Copper.of(100),
+                                    CopperEntity.of(100),
                                     "a:pick",
-                                    Copper.of(300),
+                                    CopperEntity.of(300),
                                     "a:box",
-                                    Copper.of(40),
+                                    CopperEntity.of(40),
                                     "a:dust",
-                                    Copper.of(1),
+                                    CopperEntity.of(1),
                                     "a:slab",
-                                    Copper.of(1, 2),
+                                    CopperEntity.of(1, 2),
                                     "a:third",
-                                    Copper.of(1, 3)),
-                    () -> new EconomySettings(100, 75));
+                                    CopperEntity.of(1, 3)),
+                    () -> new EconomySettingsEntity(100, 75));
 
     /** Buys at those prices. */
     private final BuyUseCase buy = new BuyUseCase(prices);

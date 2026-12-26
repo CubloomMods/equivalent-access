@@ -1,9 +1,9 @@
 package com.equivalentaccess.features.milestones.domain;
 
-import com.equivalentaccess.features.economy.condition.domain.FactSource;
-import com.equivalentaccess.features.economy.condition.domain.Requirement;
-import com.equivalentaccess.features.economy.condition.domain.Requirements;
-import com.equivalentaccess.features.economy.condition.domain.StatRequirement;
+import com.equivalentaccess.features.economy.condition.domain.calculators.RequirementsCalculator;
+import com.equivalentaccess.features.economy.condition.domain.entities.RequirementEntity;
+import com.equivalentaccess.features.economy.condition.domain.entities.StatRequirementEntity;
+import com.equivalentaccess.features.economy.condition.domain.gateways.FactGateway;
 import java.util.List;
 import java.util.Optional;
 
@@ -18,7 +18,7 @@ import java.util.Optional;
  */
 public record Milestone(
         String id,
-        List<Requirement> requires,
+        List<RequirementEntity> requires,
         Optional<String> knowledgeSet,
         List<String> commands,
         Optional<String> message,
@@ -31,16 +31,16 @@ public record Milestone(
 
     /** True when a condition reads the player's saved data, not only a statistic. */
     public boolean readsPlayerData() {
-        return requires.stream().anyMatch(r -> !(r instanceof StatRequirement));
+        return requires.stream().anyMatch(r -> !(r instanceof StatRequirementEntity));
     }
 
     /** How far the player is towards the first condition. */
-    public Progress progress(FactSource facts) {
+    public Progress progress(FactGateway facts) {
         return Progress.of(requires, facts);
     }
 
     /** True when every condition holds. */
-    public boolean reachedBy(FactSource facts) {
-        return Requirements.firstUnmet(requires, facts).isEmpty();
+    public boolean reachedBy(FactGateway facts) {
+        return RequirementsCalculator.firstUnmet(requires, facts).isEmpty();
     }
 }

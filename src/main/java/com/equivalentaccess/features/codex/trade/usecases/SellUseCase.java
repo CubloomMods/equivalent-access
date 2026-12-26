@@ -5,7 +5,7 @@ import com.equivalentaccess.core.errors.Failure;
 import com.equivalentaccess.features.codex.trade.domain.Appraiser;
 import com.equivalentaccess.features.codex.trade.domain.SaleQuote;
 import com.equivalentaccess.features.codex.trade.domain.TradeStack;
-import com.equivalentaccess.features.economy.value.domain.PriceList;
+import com.equivalentaccess.features.economy.value.domain.services.PriceListService;
 import java.util.Optional;
 
 /**
@@ -15,13 +15,13 @@ import java.util.Optional;
  */
 public final class SellUseCase {
     /** What items are worth. */
-    private final PriceList prices;
+    private final PriceListService prices;
 
     /** Values an offered stack with what is inside it. */
     private final Appraiser appraiser;
 
     /** Pays the prices of {@code prices}. */
-    public SellUseCase(PriceList prices) {
+    public SellUseCase(PriceListService prices) {
         this.prices = prices;
         this.appraiser = new Appraiser(prices);
     }

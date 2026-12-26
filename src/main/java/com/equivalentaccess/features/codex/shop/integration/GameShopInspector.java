@@ -2,8 +2,8 @@ package com.equivalentaccess.features.codex.shop.integration;
 
 import com.equivalentaccess.features.codex.shop.data.ItemStacks;
 import com.equivalentaccess.features.codex.shop.domain.ShopInspector;
-import com.equivalentaccess.features.economy.condition.integration.PlayerFacts;
-import com.equivalentaccess.shared.text.Placeholders;
+import com.equivalentaccess.features.economy.condition.game.gateways.PlayerFactGateway;
+import com.equivalentaccess.shared.text.formatters.PlaceholderFormatter;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.commands.CommandSourceStack;
@@ -35,13 +35,13 @@ final class GameShopInspector implements ShopInspector {
                 source.getServer()
                         .getCommands()
                         .getDispatcher()
-                        .parse(Placeholders.fill(command, "Dev"), source.withPermission(4));
+                        .parse(PlaceholderFormatter.fill(command, "Dev"), source.withPermission(4));
         return !parsed.getReader().canRead() && parsed.getExceptions().isEmpty();
     }
 
     /** Facts whose data path does not parse. */
     @Override
     public List<String> invalidFacts(Map<String, String> facts) {
-        return PlayerFacts.invalidPaths(facts);
+        return PlayerFactGateway.invalidPaths(facts);
     }
 }

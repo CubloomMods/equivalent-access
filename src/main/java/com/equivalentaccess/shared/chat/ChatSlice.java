@@ -2,8 +2,12 @@ package com.equivalentaccess.shared.chat;
 
 import com.equivalentaccess.app.FeatureSlice;
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.shared.config.JsonFileSource;
-import com.equivalentaccess.shared.platform.ModPaths;
+import com.equivalentaccess.shared.chat.client.handlers.ChatClientHandler;
+import com.equivalentaccess.shared.chat.data.models.ChatFilterModel;
+import com.equivalentaccess.shared.chat.data.repositories.JsonChatFilterRepository;
+import com.equivalentaccess.shared.chat.domain.repositories.ChatFilterRepository;
+import com.equivalentaccess.shared.config.datasources.JsonFileDataSource;
+import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
 import net.neoforged.bus.api.IEventBus;
 
 /** A client-side filter that hides chat lines the pack does not want. */
@@ -23,11 +27,11 @@ public final class ChatSlice implements FeatureSlice {
     public void registerClient(IEventBus modBus) {
         ChatFilterRepository filters =
                 new JsonChatFilterRepository(
-                        new JsonFileSource<>(
-                                ModPaths.config("chat_filters.json"),
+                        new JsonFileDataSource<>(
+                                ModPathCalculator.config("chat_filters.json"),
                                 Constants.Chat.SAMPLE,
                                 ChatFilterModel::fromJson),
                         () -> System.nanoTime() / 1_000_000);
-        new ChatClient(filters).register();
+        new ChatClientHandler(filters).register();
     }
 }

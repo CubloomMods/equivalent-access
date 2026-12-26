@@ -1,8 +1,8 @@
 package com.equivalentaccess.features.bestiary.data;
 
-import com.equivalentaccess.shared.config.ConfigException;
-import com.equivalentaccess.shared.config.ConfigSource;
-import com.equivalentaccess.shared.config.JsonFileSource;
+import com.equivalentaccess.shared.config.datasources.ConfigDataSource;
+import com.equivalentaccess.shared.config.datasources.JsonFileDataSource;
+import com.equivalentaccess.shared.config.exceptions.ConfigException;
 import com.google.gson.JsonObject;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -10,7 +10,7 @@ import java.nio.file.Path;
 import java.util.OptionalLong;
 
 /** One creature's file. A missing file says nothing, and is not written. */
-final class CreatureFileSource implements ConfigSource<OverrideModel> {
+final class CreatureFileSource implements ConfigDataSource<OverrideModel> {
     /** The stamp of a file that is not there. */
     private static final long MISSING = 0;
 
@@ -49,6 +49,6 @@ final class CreatureFileSource implements ConfigSource<OverrideModel> {
     @Override
     public OverrideModel read() throws ConfigException {
         if (!Files.exists(file)) return OverrideModel.fromJson(new JsonObject());
-        return new JsonFileSource<>(file, "", OverrideModel::fromJson).read();
+        return new JsonFileDataSource<>(file, "", OverrideModel::fromJson).read();
     }
 }

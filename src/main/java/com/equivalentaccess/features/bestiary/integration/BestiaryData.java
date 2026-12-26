@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.bestiary.integration;
 
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.shared.platform.CountCodec;
+import com.equivalentaccess.shared.platform.codecs.CountCodec;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;

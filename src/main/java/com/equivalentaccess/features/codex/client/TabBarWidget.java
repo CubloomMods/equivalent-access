@@ -6,7 +6,7 @@ import com.equivalentaccess.features.codex.domain.HubTabs;
 import com.equivalentaccess.features.codex.domain.TabLayout;
 import com.equivalentaccess.features.codex.integration.CodexThemes;
 import com.equivalentaccess.features.codex.integration.Icons;
-import com.equivalentaccess.shared.platform.ModIds;
+import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -78,7 +78,8 @@ public final class TabBarWidget extends AbstractWidget {
                         Optional.of(
                                 Component.translatableWithFallback(tab.titleKey(), tab.titleKey()));
             String sprite = selected || hover ? "codex/tab_selected" : "codex/tab";
-            g.blitSprite(ModIds.id(sprite), x, getY(), tabWidth - 2, Constants.Codex.TAB_HEIGHT);
+            g.blitSprite(
+                    ModIdFormatter.id(sprite), x, getY(), tabWidth - 2, Constants.Codex.TAB_HEIGHT);
             int iconX = iconOnly ? x + (tabWidth - 18) / 2 : x + 4;
             Icons.of(tab.iconItem()).ifPresent(icon -> g.renderItem(icon, iconX, getY() + 2));
             badge(g, tab.badge().getAsInt(), x + tabWidth - 3);

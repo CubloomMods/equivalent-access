@@ -10,7 +10,7 @@ import com.equivalentaccess.features.bestiary.domain.BestiaryRules;
 import com.equivalentaccess.features.bestiary.domain.CreatureOverride;
 import com.equivalentaccess.features.bestiary.domain.CreatureSettings;
 import com.equivalentaccess.features.bestiary.domain.Progress;
-import com.equivalentaccess.features.economy.account.domain.Wallet;
+import com.equivalentaccess.features.economy.account.domain.gateways.WalletGateway;
 import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -32,8 +32,8 @@ class BuySigilUseCaseTest {
     private final List<Integer> handed = new ArrayList<>();
 
     /** A wallet over the balance. */
-    private final Wallet wallet =
-            new Wallet() {
+    private final WalletGateway wallet =
+            new WalletGateway() {
                 /** Takes it when it is there. */
                 @Override
                 public boolean tryCharge(long copper) {

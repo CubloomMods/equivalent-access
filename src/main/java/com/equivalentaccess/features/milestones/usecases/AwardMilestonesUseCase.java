@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.milestones.usecases;
 
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.features.economy.condition.domain.FactSource;
+import com.equivalentaccess.features.economy.condition.domain.gateways.FactGateway;
 import com.equivalentaccess.features.milestones.domain.Milestone;
 import com.equivalentaccess.features.milestones.domain.MilestoneRepository;
 import com.equivalentaccess.features.milestones.domain.MilestoneRewards;
@@ -25,7 +25,7 @@ public final class AwardMilestonesUseCase {
         List<Milestone> pending =
                 set.pending(params.reached().ids(), params.statistics(), params.savedData());
         if (pending.isEmpty()) return List.of();
-        FactSource facts = params.facts().apply(set.facts());
+        FactGateway facts = params.facts().apply(set.facts());
         List<String> granted = new ArrayList<>();
         for (Milestone m : pending) {
             if (!m.reachedBy(facts)) continue;

@@ -3,7 +3,7 @@ package com.equivalentaccess.features.estate.usecases;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.equivalentaccess.features.economy.account.domain.Wallet;
+import com.equivalentaccess.features.economy.account.domain.gateways.WalletGateway;
 import com.equivalentaccess.features.estate.domain.Holding;
 import com.equivalentaccess.features.estate.domain.HoldingRepository;
 import com.equivalentaccess.features.estate.domain.HoldingStores;
@@ -22,8 +22,8 @@ class PayIncomeUseCaseTest {
     private long balance = 1_000;
 
     /** A wallet over the balance. */
-    private final Wallet wallet =
-            new Wallet() {
+    private final WalletGateway wallet =
+            new WalletGateway() {
                 /** Takes from the balance when it is enough. */
                 @Override
                 public boolean tryCharge(long copper) {
@@ -90,8 +90,8 @@ class PayIncomeUseCaseTest {
         @Test
         void executeCountsNothingAsEarnedWhenTheAccountRefuses() {
             estate.add("g");
-            Wallet closed =
-                    new Wallet() {
+            WalletGateway closed =
+                    new WalletGateway() {
                         /** Takes from the balance when it is enough. */
                         @Override
                         public boolean tryCharge(long copper) {

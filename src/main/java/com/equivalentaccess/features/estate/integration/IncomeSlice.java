@@ -5,8 +5,8 @@ import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.codex.domain.ClientFeedback;
 import com.equivalentaccess.features.codex.domain.HubTabs;
 import com.equivalentaccess.features.codex.integration.CodexSession;
-import com.equivalentaccess.features.economy.account.Accounts;
-import com.equivalentaccess.features.economy.condition.domain.StatSource;
+import com.equivalentaccess.features.economy.account.game.services.AccountsService;
+import com.equivalentaccess.features.economy.condition.domain.gateways.StatGateway;
 import com.equivalentaccess.features.estate.client.EstateClient;
 import com.equivalentaccess.features.estate.data.EstateModel;
 import com.equivalentaccess.features.estate.data.JsonEstateRepository;
@@ -21,10 +21,10 @@ import com.equivalentaccess.features.estate.usecases.CollectIncomeUseCase;
 import com.equivalentaccess.features.estate.usecases.GrantHoldingUseCase;
 import com.equivalentaccess.features.estate.usecases.PayIncomeParams;
 import com.equivalentaccess.features.estate.usecases.PayIncomeUseCase;
-import com.equivalentaccess.shared.config.JsonFileSource;
-import com.equivalentaccess.shared.platform.CountCodec;
-import com.equivalentaccess.shared.platform.GameThread;
-import com.equivalentaccess.shared.platform.ModPaths;
+import com.equivalentaccess.shared.config.datasources.JsonFileDataSource;
+import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
+import com.equivalentaccess.shared.platform.codecs.CountCodec;
+import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
 import com.mojang.serialization.Codec;
 import java.math.BigInteger;
 import java.util.HashMap;
@@ -119,8 +119,8 @@ public final class IncomeSlice implements TabSlice {
     /** The pack's estate file: its holdings and settings. */
     private final JsonEstateRepository holdings =
             new JsonEstateRepository(
-                    new JsonFileSource<>(
-                            ModPaths.config("estate.json"),
+                    new JsonFileDataSource<>(
+                            ModPathCalculator.config("estate.json"),
                             Constants.Income.ESTATE_SAMPLE,
                             EstateModel::fromJson),
                     () -> System.nanoTime() / 1_000_000);
@@ -147,7 +147,7 @@ public final class IncomeSlice implements TabSlice {
     private final ClientFeedback feedback;
 
     /** The players' money. */
-    private final Accounts accounts;
+    private final AccountsService accounts;
 
     /** Lists and sells holdings. */
     private final EstateService service;
@@ -159,7 +159,7 @@ public final class IncomeSlice implements TabSlice {
     private Optional<EstateClient> client = Optional.empty();
 
     /** Income paid into and charged from {@code accounts}. */
-    public IncomeSlice(Accounts accounts, ClientFeedback feedback) {
+    public IncomeSlice(AccountsService accounts, ClientFeedback feedback) {
         this.accounts = accounts;
         this.feedback = feedback;
         this.service =
@@ -181,7 +181,7 @@ public final class IncomeSlice implements TabSlice {
     }
 
     /** The statistics this feature offers to requirements: income, holdings and earned. */
-    public Map<String, StatSource<ServerPlayer>> statistics() {
+    public Map<String, StatGateway<ServerPlayer>> statistics() {
         return Map.of(
                 "income", p -> BigInteger.valueOf(rate.perMinute(new PlayerEstate(p))),
                 "holdings", p -> BigInteger.valueOf(new PlayerEstate(p).totalOwned()),
@@ -264,7 +264,7 @@ public final class IncomeSlice implements TabSlice {
                 EstateRequestPayload.TYPE,
                 EstateRequestPayload.CODEC,
                 (p, ctx) ->
-                        GameThread.run(
+                        GameThreadHandler.run(
                                 ctx,
                                 () -> {
                                     // answering walks prices, so only an open Codex, not often
@@ -279,7 +279,7 @@ public final class IncomeSlice implements TabSlice {
                 EstateBuyPayload.TYPE,
                 EstateBuyPayload.CODEC,
                 (p, ctx) ->
-                        GameThread.run(
+                        GameThreadHandler.run(
                                 ctx,
                                 () -> {
                                     if (ctx.player() instanceof ServerPlayer sp
@@ -293,7 +293,7 @@ public final class IncomeSlice implements TabSlice {
                 EstateCollectPayload.TYPE,
                 EstateCollectPayload.CODEC,
                 (p, ctx) ->
-                        GameThread.run(
+                        GameThreadHandler.run(
                                 ctx,
                                 () -> {
                                     if (ctx.player() instanceof ServerPlayer sp
@@ -306,10 +306,10 @@ public final class IncomeSlice implements TabSlice {
         registrar.playToClient(
                 EstateStatePayload.TYPE,
                 EstateStatePayload.CODEC,
-                (p, ctx) -> GameThread.run(ctx, () -> client.ifPresent(c -> c.handle(p))));
+                (p, ctx) -> GameThreadHandler.run(ctx, () -> client.ifPresent(c -> c.handle(p))));
         registrar.playToClient(
                 EstateFullPayload.TYPE,
                 EstateFullPayload.CODEC,
-                (p, ctx) -> GameThread.run(ctx, () -> client.ifPresent(c -> c.handle(p))));
+                (p, ctx) -> GameThreadHandler.run(ctx, () -> client.ifPresent(c -> c.handle(p))));
     }
 }

@@ -3,7 +3,7 @@ package com.equivalentaccess.features.codex.shop.integration;
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.errors.CommandFailedException;
 import com.equivalentaccess.features.codex.shop.domain.CommandRunner;
-import com.equivalentaccess.shared.text.Placeholders;
+import com.equivalentaccess.shared.text.formatters.PlaceholderFormatter;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerPlayer;
@@ -22,7 +22,7 @@ final class ServerCommands implements CommandRunner {
     @Override
     public void run(String command) throws CommandFailedException {
         CommandSourceStack source = player.createCommandSourceStack().withPermission(4);
-        String filled = Placeholders.fill(command, player.getGameProfile().getName());
+        String filled = PlaceholderFormatter.fill(command, player.getGameProfile().getName());
         try {
             int result = player.server.getCommands().getDispatcher().execute(filled, source);
             if (result <= 0) {

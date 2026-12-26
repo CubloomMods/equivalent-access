@@ -11,12 +11,12 @@ import com.equivalentaccess.features.codex.domain.ClientFeedback;
 import com.equivalentaccess.features.codex.domain.HubTabs;
 import com.equivalentaccess.features.codex.trade.usecases.BuyUseCase;
 import com.equivalentaccess.features.codex.trade.usecases.SellUseCase;
-import com.equivalentaccess.features.economy.account.Accounts;
-import com.equivalentaccess.features.economy.account.ClientAccount;
-import com.equivalentaccess.features.economy.value.domain.PriceList;
-import com.equivalentaccess.shared.config.JsonFileSource;
-import com.equivalentaccess.shared.platform.GameThread;
-import com.equivalentaccess.shared.platform.ModPaths;
+import com.equivalentaccess.features.economy.account.domain.states.ClientAccountState;
+import com.equivalentaccess.features.economy.account.game.services.AccountsService;
+import com.equivalentaccess.features.economy.value.domain.services.PriceListService;
+import com.equivalentaccess.shared.config.datasources.JsonFileDataSource;
+import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
+import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
@@ -124,8 +124,8 @@ public final class CodexSlice implements TabSlice {
     /** Which ways of opening the pack allows. */
     private final AccessRepository access =
             new JsonAccessRepository(
-                    new JsonFileSource<>(
-                            ModPaths.config(Constants.Codex.ACCESS_FILE),
+                    new JsonFileDataSource<>(
+                            ModPathCalculator.config(Constants.Codex.ACCESS_FILE),
                             Constants.Codex.SAMPLE_ACCESS,
                             AccessModel::fromJson),
                     System::currentTimeMillis);
@@ -143,16 +143,16 @@ public final class CodexSlice implements TabSlice {
     private final ClientFeedback feedback;
 
     /** What this client is told about its account. */
-    private final ClientAccount account;
+    private final ClientAccountState account;
 
     /** The colours of the window. */
     private final CodexThemes themes;
 
     /** A Codex that trades at {@code prices} with the players' {@code accounts}. */
     public CodexSlice(
-            Accounts accounts,
-            PriceList prices,
-            ClientAccount account,
+            AccountsService accounts,
+            PriceListService prices,
+            ClientAccountState account,
             CodexThemes themes,
             ClientFeedback feedback) {
         this.feedback = feedback;
@@ -195,7 +195,7 @@ public final class CodexSlice implements TabSlice {
                 OpenCodexPayload.TYPE,
                 OpenCodexPayload.CODEC,
                 (p, ctx) ->
-                        GameThread.run(
+                        GameThreadHandler.run(
                                 ctx,
                                 () ->
                                         open(
@@ -207,7 +207,7 @@ public final class CodexSlice implements TabSlice {
                 BuyPayload.TYPE,
                 BuyPayload.CODEC,
                 (p, ctx) ->
-                        GameThread.run(
+                        GameThreadHandler.run(
                                 ctx,
                                 () ->
                                         inMenu(
@@ -223,7 +223,7 @@ public final class CodexSlice implements TabSlice {
                 ConfirmAnswerPayload.TYPE,
                 ConfirmAnswerPayload.CODEC,
                 (p, ctx) ->
-                        GameThread.run(
+                        GameThreadHandler.run(
                                 ctx,
                                 () ->
                                         inMenu(
@@ -239,7 +239,7 @@ public final class CodexSlice implements TabSlice {
                 ToggleFavouritePayload.TYPE,
                 ToggleFavouritePayload.CODEC,
                 (p, ctx) ->
-                        GameThread.run(
+                        GameThreadHandler.run(
                                 ctx,
                                 () ->
                                         inMenu(
@@ -252,7 +252,7 @@ public final class CodexSlice implements TabSlice {
                 ToggleLockPayload.TYPE,
                 ToggleLockPayload.CODEC,
                 (p, ctx) ->
-                        GameThread.run(
+                        GameThreadHandler.run(
                                 ctx,
                                 () ->
                                         inMenu(
@@ -264,27 +264,27 @@ public final class CodexSlice implements TabSlice {
         registrar.playToClient(
                 MarksPayload.TYPE,
                 MarksPayload.CODEC,
-                (p, ctx) -> GameThread.run(ctx, () -> client.setMarks(p)));
+                (p, ctx) -> GameThreadHandler.run(ctx, () -> client.setMarks(p)));
         registrar.playToClient(
                 ValuesPayload.TYPE,
                 ValuesPayload.CODEC,
-                (p, ctx) -> GameThread.run(ctx, () -> client.setValues(p)));
+                (p, ctx) -> GameThreadHandler.run(ctx, () -> client.setValues(p)));
         registrar.playToClient(
                 CatalogPayload.TYPE,
                 CatalogPayload.CODEC,
-                (p, ctx) -> GameThread.run(ctx, () -> client.setCatalog(p.entries())));
+                (p, ctx) -> GameThreadHandler.run(ctx, () -> client.setCatalog(p.entries())));
         registrar.playToClient(
                 SoldPayload.TYPE,
                 SoldPayload.CODEC,
-                (p, ctx) -> GameThread.run(ctx, () -> client.sale().add(p.total())));
+                (p, ctx) -> GameThreadHandler.run(ctx, () -> client.sale().add(p.total())));
         registrar.playToClient(
                 NoticePayload.TYPE,
                 NoticePayload.CODEC,
-                (p, ctx) -> GameThread.run(ctx, () -> client.notify(p.message())));
+                (p, ctx) -> GameThreadHandler.run(ctx, () -> client.notify(p.message())));
         registrar.playToClient(
                 ConfirmSalePayload.TYPE,
                 ConfirmSalePayload.CODEC,
-                (p, ctx) -> GameThread.run(ctx, () -> client.ask(p)));
+                (p, ctx) -> GameThreadHandler.run(ctx, () -> client.ask(p)));
     }
 
     /** Runs {@code work} only while the player has that very Codex menu open. */

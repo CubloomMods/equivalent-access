@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.estate.integration;
 
-import com.equivalentaccess.shared.platform.ModIds;
+import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.List;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -15,7 +15,7 @@ public record EstateFullPayload(List<String> names) implements CustomPacketPaylo
     }
 
     /** The message id. */
-    public static final Type<EstateFullPayload> TYPE = new Type<>(ModIds.id("estate_full"));
+    public static final Type<EstateFullPayload> TYPE = new Type<>(ModIdFormatter.id("estate_full"));
 
     /** How it travels. */
     public static final StreamCodec<RegistryFriendlyByteBuf, EstateFullPayload> CODEC =

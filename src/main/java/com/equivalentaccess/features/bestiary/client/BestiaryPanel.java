@@ -13,7 +13,7 @@ import com.equivalentaccess.features.bestiary.integration.RowPayload;
 import com.equivalentaccess.features.bestiary.integration.ToggleCreatureFavouritePayload;
 import com.equivalentaccess.features.codex.client.CodexHost;
 import com.equivalentaccess.features.codex.client.CodexPanel;
-import com.equivalentaccess.shared.platform.ModIds;
+import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -103,7 +103,7 @@ final class BestiaryPanel implements CodexPanel {
     @Override
     public void render(CodexHost current, GuiGraphics g, int mx, int my, float pt) {
         g.blitSprite(
-                ModIds.id("codex/paper"),
+                ModIdFormatter.id("codex/paper"),
                 current.left() + 8,
                 current.top() + 8,
                 current.width() - 16,

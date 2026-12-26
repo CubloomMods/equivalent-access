@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.estate.client;
 
-import com.equivalentaccess.features.economy.money.domain.CoinAmount;
-import com.equivalentaccess.features.economy.money.domain.Coins;
+import com.equivalentaccess.features.economy.money.domain.entities.CoinAmountEntity;
+import com.equivalentaccess.features.economy.money.domain.formatters.CoinsFormatter;
 import java.util.Locale;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -19,7 +19,7 @@ final class Spoken {
     /** A sum of copper such as "12 gold 5 copper". */
     static Component coins(long copper) {
         MutableComponent text = Component.empty();
-        for (CoinAmount part : Coins.parts(copper)) {
+        for (CoinAmountEntity part : CoinsFormatter.parts(copper)) {
             if (!text.getSiblings().isEmpty()) text.append(" ");
             text.append(words(part.coin().name().toLowerCase(Locale.ROOT), part.number()));
         }

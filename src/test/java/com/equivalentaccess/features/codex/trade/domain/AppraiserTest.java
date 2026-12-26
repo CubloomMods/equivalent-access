@@ -2,10 +2,10 @@ package com.equivalentaccess.features.codex.trade.domain;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.equivalentaccess.features.economy.money.domain.Copper;
-import com.equivalentaccess.features.economy.value.domain.EconomySettings;
-import com.equivalentaccess.features.economy.value.domain.FixedValues;
-import com.equivalentaccess.features.economy.value.domain.PriceList;
+import com.equivalentaccess.features.economy.money.domain.entities.CopperEntity;
+import com.equivalentaccess.features.economy.value.domain.entities.EconomySettingsEntity;
+import com.equivalentaccess.features.economy.value.domain.entities.FixedValuesEntity;
+import com.equivalentaccess.features.economy.value.domain.services.PriceListService;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -18,9 +18,14 @@ class AppraiserTest {
     /** Values for a box and a gem, and none for a rock. */
     private final Appraiser appraiser =
             new Appraiser(
-                    new PriceList(
-                            () -> Map.of("a:gem", Copper.of(100), "a:box", Copper.of(40)),
-                            () -> new EconomySettings(100, 75)));
+                    new PriceListService(
+                            () ->
+                                    Map.of(
+                                            "a:gem",
+                                            CopperEntity.of(100),
+                                            "a:box",
+                                            CopperEntity.of(40)),
+                            () -> new EconomySettingsEntity(100, 75)));
 
     /** A stack with things inside. */
     private static TradeStack stack(String id, int count, TradeStack... inside) {
@@ -53,9 +58,9 @@ class AppraiserTest {
         void appraiseOfAStackRoundsItsTotalOnce() {
             Appraiser halves =
                     new Appraiser(
-                            new PriceList(
-                                    () -> Map.of("a:slab", Copper.of(1, 2)),
-                                    () -> new EconomySettings(100, 75)));
+                            new PriceListService(
+                                    () -> Map.of("a:slab", CopperEntity.of(1, 2)),
+                                    () -> new EconomySettingsEntity(100, 75)));
 
             assertEquals(24, halves.appraise(stack("a:slab", 64)).total());
             assertEquals(1, halves.appraise(stack("a:slab", 1)).total());
@@ -66,9 +71,14 @@ class AppraiserTest {
         void appraiseAddsFractionalContentsBeforeRounding() {
             Appraiser thirds =
                     new Appraiser(
-                            new PriceList(
-                                    () -> Map.of("a:box", Copper.of(1), "a:bit", Copper.of(1, 3)),
-                                    () -> new EconomySettings(100, 100)));
+                            new PriceListService(
+                                    () ->
+                                            Map.of(
+                                                    "a:box",
+                                                    CopperEntity.of(1),
+                                                    "a:bit",
+                                                    CopperEntity.of(1, 3)),
+                                    () -> new EconomySettingsEntity(100, 100)));
             TradeStack bit = stack("a:bit", 1);
 
             assertEquals(2, thirds.appraise(stack("a:box", 1, bit, bit, bit)).total());
@@ -79,11 +89,11 @@ class AppraiserTest {
         void appraiseOfAVariantPaysItsOwnValueAndTeachesItsBase() {
             Appraiser books =
                     new Appraiser(
-                            new PriceList(
-                                    new FixedValues(
-                                            Map.of("a:fancy", Copper.of(20)),
+                            new PriceListService(
+                                    new FixedValuesEntity(
+                                            Map.of("a:fancy", CopperEntity.of(20)),
                                             Map.of("a:fancy", "a:book")),
-                                    () -> new EconomySettings(100, 100)));
+                                    () -> new EconomySettingsEntity(100, 100)));
 
             SaleQuote quote = books.appraise(stack("a:fancy", 1));
 

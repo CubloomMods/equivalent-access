@@ -7,9 +7,9 @@ import com.equivalentaccess.core.errors.Failure;
 import com.equivalentaccess.features.codex.shop.domain.Shop;
 import com.equivalentaccess.features.codex.shop.domain.ShopEntry;
 import com.equivalentaccess.features.codex.shop.domain.ShopRepository;
-import com.equivalentaccess.features.economy.account.domain.Wallet;
-import com.equivalentaccess.features.economy.condition.domain.FactSource;
-import com.equivalentaccess.features.economy.condition.domain.Requirements;
+import com.equivalentaccess.features.economy.account.domain.gateways.WalletGateway;
+import com.equivalentaccess.features.economy.condition.domain.calculators.RequirementsCalculator;
+import com.equivalentaccess.features.economy.condition.domain.gateways.FactGateway;
 import java.util.Optional;
 
 /**
@@ -39,9 +39,9 @@ public final class BuyShopEntryUseCase {
     /** Checks, charges and delivers one entry. */
     private static Optional<Failure> buy(BuyShopEntryParams params, Shop shop, ShopEntry entry) {
         if (!params.goods().exists(entry)) return Failure.of(Enums.FailureReason.BROKEN);
-        FactSource facts = params.facts().apply(shop);
+        FactGateway facts = params.facts().apply(shop);
         long price = entry.price().of(facts);
-        if (!Requirements.firstUnmet(entry.requires(), facts).isEmpty()) {
+        if (!RequirementsCalculator.firstUnmet(entry.requires(), facts).isEmpty()) {
             return Failure.of(Enums.FailureReason.LOCKED);
         }
         int bought = params.records().bought(shop.id(), entry.id());
@@ -70,7 +70,7 @@ public final class BuyShopEntryUseCase {
 
     // A wallet can refuse a refund, and the player is then told that the coins did not come back.
     /** Gives the price back after a failed delivery; false when that failed too. */
-    private static boolean refund(Wallet wallet, long price, Shop shop, ShopEntry entry) {
+    private static boolean refund(WalletGateway wallet, long price, Shop shop, ShopEntry entry) {
         if (wallet.add(price)) {
             Constants.Mod.LOG.info(
                     "Shop '{}' entry '{}': {} coins refunded", shop.id(), entry.id(), price);
@@ -98,8 +98,9 @@ public final class BuyShopEntryUseCase {
                     "Shop '{}' entry '{}': {}", shop.id(), entry.id(), ex.getMessage());
             return Failure.of(Enums.FailureReason.COMMAND_FAILED);
         }
-        FactSource after = params.freshFacts().apply(shop);
-        if (Requirements.firstUnmet(entry.verify(), after).isEmpty()) return Optional.empty();
+        FactGateway after = params.freshFacts().apply(shop);
+        if (RequirementsCalculator.firstUnmet(entry.verify(), after).isEmpty())
+            return Optional.empty();
         Constants.Mod.LOG.warn(
                 "Shop '{}' entry '{}': the commands ran but the player's data does not show the result",
                 shop.id(),

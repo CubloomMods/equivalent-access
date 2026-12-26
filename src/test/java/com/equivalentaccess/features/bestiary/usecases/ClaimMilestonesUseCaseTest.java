@@ -9,7 +9,7 @@ import com.equivalentaccess.features.bestiary.domain.CreatureOverride;
 import com.equivalentaccess.features.bestiary.domain.CreatureSettings;
 import com.equivalentaccess.features.bestiary.domain.Milestone;
 import com.equivalentaccess.features.bestiary.domain.Progress;
-import com.equivalentaccess.features.economy.account.domain.Wallet;
+import com.equivalentaccess.features.economy.account.domain.gateways.WalletGateway;
 import com.google.gson.JsonParser;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -47,8 +47,8 @@ class ClaimMilestonesUseCaseTest {
             };
 
     /** A wallet that only counts payments. */
-    private final Wallet wallet =
-            new Wallet() {
+    private final WalletGateway wallet =
+            new WalletGateway() {
                 /** Rewards never charge. */
                 @Override
                 public boolean tryCharge(long copper) {

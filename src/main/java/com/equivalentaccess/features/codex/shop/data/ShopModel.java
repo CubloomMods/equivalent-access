@@ -2,7 +2,7 @@ package com.equivalentaccess.features.codex.shop.data;
 
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.codex.shop.domain.Shop;
-import com.equivalentaccess.features.economy.condition.data.FactsModel;
+import com.equivalentaccess.features.economy.condition.data.models.FactsModel;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.ArrayList;

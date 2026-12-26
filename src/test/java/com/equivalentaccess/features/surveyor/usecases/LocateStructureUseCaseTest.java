@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.errors.Failure;
-import com.equivalentaccess.features.economy.account.domain.Wallet;
+import com.equivalentaccess.features.economy.account.domain.gateways.WalletGateway;
 import com.equivalentaccess.features.surveyor.domain.Bearing;
 import com.equivalentaccess.features.surveyor.domain.LocatorSettings;
 import com.equivalentaccess.features.surveyor.domain.StructureSearch;
@@ -20,8 +20,8 @@ class LocateStructureUseCaseTest {
     private long balance = 1_000;
 
     /** A wallet over the balance. */
-    private final Wallet wallet =
-            new Wallet() {
+    private final WalletGateway wallet =
+            new WalletGateway() {
                 /** Takes from the balance when it is enough. */
                 @Override
                 public boolean tryCharge(long copper) {

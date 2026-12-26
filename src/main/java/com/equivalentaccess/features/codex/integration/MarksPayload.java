@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.codex.integration;
 
-import com.equivalentaccess.shared.platform.ModIds;
+import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.List;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -17,7 +17,7 @@ public record MarksPayload(List<String> favourites, List<String> locked)
     }
 
     /** The message's registry name. */
-    public static final Type<MarksPayload> TYPE = new Type<>(ModIds.id("marks"));
+    public static final Type<MarksPayload> TYPE = new Type<>(ModIdFormatter.id("marks"));
 
     /** How it goes over the network. */
     public static final StreamCodec<RegistryFriendlyByteBuf, MarksPayload> CODEC =

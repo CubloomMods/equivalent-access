@@ -10,7 +10,7 @@ import com.equivalentaccess.features.bestiary.sigil.integration.CarriedItems;
 import com.equivalentaccess.features.bestiary.sigil.integration.SummonMark;
 import com.equivalentaccess.features.bestiary.usecases.ClaimMilestonesParams;
 import com.equivalentaccess.features.bestiary.usecases.ClaimMilestonesUseCase;
-import com.equivalentaccess.features.economy.account.Accounts;
+import com.equivalentaccess.features.economy.account.game.services.AccountsService;
 import java.util.List;
 import java.util.function.BiConsumer;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -34,7 +34,7 @@ final class KillCounter {
     private final SigilOffers offers;
 
     /** Where milestone coins are paid. */
-    private final Accounts accounts;
+    private final AccountsService accounts;
 
     /** Told the player and creature whose line changed. */
     private final BiConsumer<ServerPlayer, String> changed;
@@ -46,7 +46,7 @@ final class KillCounter {
     KillCounter(
             BestiaryRepository repository,
             SigilOffers offers,
-            Accounts accounts,
+            AccountsService accounts,
             BiConsumer<ServerPlayer, String> changed) {
         this.changed = changed;
         this.accounts = accounts;

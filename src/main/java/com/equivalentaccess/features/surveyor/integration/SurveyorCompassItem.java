@@ -3,14 +3,14 @@ package com.equivalentaccess.features.surveyor.integration;
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.errors.Failure;
-import com.equivalentaccess.features.economy.account.Accounts;
-import com.equivalentaccess.features.economy.money.integration.CoinLabels;
+import com.equivalentaccess.features.economy.account.game.services.AccountsService;
+import com.equivalentaccess.features.economy.money.game.formatters.CoinLabelsFormatter;
 import com.equivalentaccess.features.surveyor.domain.Bearing;
 import com.equivalentaccess.features.surveyor.domain.StructureSpot;
 import com.equivalentaccess.features.surveyor.usecases.LocateStructureParams;
 import com.equivalentaccess.features.surveyor.usecases.LocateStructureResult;
 import com.equivalentaccess.features.surveyor.usecases.LocateStructureUseCase;
-import com.equivalentaccess.shared.text.Names;
+import com.equivalentaccess.shared.text.formatters.NameFormatter;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -29,10 +29,11 @@ public final class SurveyorCompassItem extends Item {
     private final LocateStructureUseCase locate;
 
     /** The players' money. */
-    private final Accounts accounts;
+    private final AccountsService accounts;
 
     /** A compass that searches through {@code locate}. */
-    SurveyorCompassItem(Properties properties, LocateStructureUseCase locate, Accounts accounts) {
+    SurveyorCompassItem(
+            Properties properties, LocateStructureUseCase locate, AccountsService accounts) {
         super(properties);
         this.locate = locate;
         this.accounts = accounts;
@@ -77,7 +78,7 @@ public final class SurveyorCompassItem extends Item {
                                 + "."
                                 + shown.substring(colon + 1)
                         : shown;
-        String pretty = Names.capitalized(shown.substring(colon + 1));
+        String pretty = NameFormatter.capitalized(shown.substring(colon + 1));
         return Component.translatable(
                 "item.equivalent_access.surveyor_compass.named",
                 Component.translatableWithFallback(key, pretty));
@@ -100,7 +101,7 @@ public final class SurveyorCompassItem extends Item {
             StructureSpot spot = result.spot().get();
             return Component.translatable(
                     "message.equivalent_access.locate_found",
-                    Names.lastSegment(target),
+                    NameFormatter.lastSegment(target),
                     bearing.distance(),
                     Component.translatable("direction.equivalent_access." + bearing.direction()),
                     spot.x(),
@@ -114,7 +115,7 @@ public final class SurveyorCompassItem extends Item {
             case CANNOT_AFFORD ->
                     Component.translatable(
                             "message.equivalent_access.locate_cost",
-                            CoinLabels.component(result.cost()));
+                            CoinLabelsFormatter.component(result.cost()));
             default -> Component.translatable("message.equivalent_access.locate_none");
         };
     }

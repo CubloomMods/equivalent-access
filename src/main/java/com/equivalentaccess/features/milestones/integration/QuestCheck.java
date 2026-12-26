@@ -1,8 +1,8 @@
 package com.equivalentaccess.features.milestones.integration;
 
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.features.economy.condition.integration.PlayerFacts;
-import com.equivalentaccess.features.economy.condition.integration.PlayerStats;
+import com.equivalentaccess.features.economy.condition.game.gateways.PlayerFactGateway;
+import com.equivalentaccess.features.economy.condition.game.services.PlayerStatsService;
 import com.equivalentaccess.features.milestones.domain.Progress;
 import com.equivalentaccess.features.milestones.usecases.QuestProgressParams;
 import com.equivalentaccess.features.milestones.usecases.QuestProgressUseCase;
@@ -17,13 +17,13 @@ final class QuestCheck implements InvocationHandler {
     private final QuestProgressUseCase progress;
 
     /** The players' statistics. */
-    private final PlayerStats stats;
+    private final PlayerStatsService stats;
 
     /** The code of the quest task. */
     private final String code;
 
     /** Follows the milestones of one task code. */
-    QuestCheck(QuestProgressUseCase progress, PlayerStats stats, String code) {
+    QuestCheck(QuestProgressUseCase progress, PlayerStatsService stats, String code) {
         this.progress = progress;
         this.stats = stats;
         this.code = code;
@@ -48,7 +48,7 @@ final class QuestCheck implements InvocationHandler {
         Optional<Progress> found =
                 progress.execute(
                         new QuestProgressParams(
-                                code, facts -> new PlayerFacts(player, facts, stats)));
+                                code, facts -> new PlayerFactGateway(player, facts, stats)));
         if (found.isEmpty()) return null;
         long value = found.get().value();
         long have = (Long) data.getClass().getMethod("getProgress").invoke(data);

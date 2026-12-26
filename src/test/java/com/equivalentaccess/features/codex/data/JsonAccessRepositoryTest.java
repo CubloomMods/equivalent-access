@@ -3,8 +3,8 @@ package com.equivalentaccess.features.codex.data;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.equivalentaccess.features.codex.domain.AccessSettings;
-import com.equivalentaccess.shared.config.ConfigException;
-import com.equivalentaccess.shared.config.ConfigSource;
+import com.equivalentaccess.shared.config.datasources.ConfigDataSource;
+import com.equivalentaccess.shared.config.exceptions.ConfigException;
 import com.google.gson.JsonParser;
 import java.util.OptionalLong;
 import java.util.concurrent.atomic.AtomicLong;
@@ -28,8 +28,8 @@ class JsonAccessRepositoryTest {
     private final JsonAccessRepository repository = new JsonAccessRepository(source(), time::get);
 
     /** The pretend file as a config source. */
-    private ConfigSource<AccessModel> source() {
-        return new ConfigSource<AccessModel>() {
+    private ConfigDataSource<AccessModel> source() {
+        return new ConfigDataSource<AccessModel>() {
             /** A name for the log. */
             @Override
             public String name() {

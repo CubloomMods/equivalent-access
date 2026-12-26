@@ -2,7 +2,10 @@ package com.equivalentaccess.features.economy.account;
 
 import com.equivalentaccess.app.FeatureSlice;
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.shared.platform.GameThread;
+import com.equivalentaccess.features.economy.account.domain.states.ClientAccountState;
+import com.equivalentaccess.features.economy.account.game.payloads.BalancePayload;
+import com.equivalentaccess.features.economy.account.game.services.AccountsService;
+import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -28,7 +31,7 @@ public final class AccountSlice implements FeatureSlice {
             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, Constants.Mod.MOD_ID);
 
     /** A player's copper. */
-    static final Supplier<AttachmentType<Long>> BALANCE =
+    public static final Supplier<AttachmentType<Long>> BALANCE =
             ATTACHMENTS.register(
                     "balance",
                     () ->
@@ -38,13 +41,14 @@ public final class AccountSlice implements FeatureSlice {
                                     .build());
 
     /** The ids of the items a player has sold at least once. */
-    static final Supplier<AttachmentType<Set<String>>> LEARNED = itemIds("learned_items");
+    public static final Supplier<AttachmentType<Set<String>>> LEARNED = itemIds("learned_items");
 
     /** The ids of the items a player pinned. */
-    static final Supplier<AttachmentType<Set<String>>> FAVOURITES = itemIds("favourite_items");
+    public static final Supplier<AttachmentType<Set<String>>> FAVOURITES =
+            itemIds("favourite_items");
 
     /** The ids of the item kinds a player locked against selling. */
-    static final Supplier<AttachmentType<Set<String>>> LOCKED = itemIds("locked_items");
+    public static final Supplier<AttachmentType<Set<String>>> LOCKED = itemIds("locked_items");
 
     /** A saved set of item ids that stays with the player after death. */
     private static Supplier<AttachmentType<Set<String>>> itemIds(String name) {
@@ -64,18 +68,18 @@ public final class AccountSlice implements FeatureSlice {
     }
 
     /** Every player's account, handed to the features that charge or pay. */
-    private final Accounts accounts = new Accounts();
+    private final AccountsService accounts = new AccountsService();
 
     /** What this client was last told about its own account. */
-    private final ClientAccount client = new ClientAccount();
+    private final ClientAccountState client = new ClientAccountState();
 
     /** The accounts on the server. */
-    public Accounts accounts() {
+    public AccountsService accounts() {
         return accounts;
     }
 
     /** What this client knows of its own account. */
-    public ClientAccount client() {
+    public ClientAccountState client() {
         return client;
     }
 
@@ -96,7 +100,9 @@ public final class AccountSlice implements FeatureSlice {
                     registrar.playToClient(
                             BalancePayload.TYPE,
                             BalancePayload.CODEC,
-                            (p, ctx) -> GameThread.run(ctx, () -> client.setBalance(p.balance())));
+                            (p, ctx) ->
+                                    GameThreadHandler.run(
+                                            ctx, () -> client.setBalance(p.balance())));
                 });
         NeoForge.EVENT_BUS.addListener(
                 PlayerEvent.PlayerLoggedInEvent.class,

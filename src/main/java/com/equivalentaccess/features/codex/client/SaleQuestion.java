@@ -3,8 +3,8 @@ package com.equivalentaccess.features.codex.client;
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.codex.integration.ConfirmSalePayload;
 import com.equivalentaccess.features.codex.integration.Icons;
-import com.equivalentaccess.features.economy.money.integration.CoinLabels;
-import com.equivalentaccess.shared.platform.ModIds;
+import com.equivalentaccess.features.economy.money.game.formatters.CoinLabelsFormatter;
+import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -38,7 +38,7 @@ final class SaleQuestion {
         buttonsTop = top + height - BUTTON_HEIGHT - 8;
         g.pose().pushPose();
         g.pose().translate(0, 0, 400);
-        g.blitSprite(ModIds.id("codex/panel"), left, top, WIDTH, height);
+        g.blitSprite(ModIdFormatter.id("codex/panel"), left, top, WIDTH, height);
         for (int i = 0; i < lines.size(); i++) {
             g.drawCenteredString(
                     host.font(),
@@ -79,7 +79,7 @@ final class SaleQuestion {
                         && my >= buttonsTop
                         && my < buttonsTop + BUTTON_HEIGHT;
         g.blitSprite(
-                ModIds.id(hover ? "codex/tab_selected" : "codex/tab"),
+                ModIdFormatter.id(hover ? "codex/tab_selected" : "codex/tab"),
                 x,
                 buttonsTop,
                 BUTTON_WIDTH,
@@ -117,7 +117,8 @@ final class SaleQuestion {
         }
         lines.add(
                 Component.translatable(
-                        "screen.equivalent_access.you_get", CoinLabels.component(sale.total())));
+                        "screen.equivalent_access.you_get",
+                        CoinLabelsFormatter.component(sale.total())));
         return lines;
     }
 

@@ -1,8 +1,8 @@
 package com.equivalentaccess.features.milestones.data;
 
-import com.equivalentaccess.features.economy.condition.data.RequirementModel;
-import com.equivalentaccess.features.economy.condition.domain.Requirement;
-import com.equivalentaccess.features.economy.condition.domain.StatRequirement;
+import com.equivalentaccess.features.economy.condition.data.models.RequirementModel;
+import com.equivalentaccess.features.economy.condition.domain.entities.RequirementEntity;
+import com.equivalentaccess.features.economy.condition.domain.entities.StatRequirementEntity;
 import com.equivalentaccess.features.milestones.domain.Milestone;
 import com.google.gson.JsonObject;
 import java.util.ArrayList;
@@ -14,7 +14,7 @@ import java.util.Optional;
 /** One element of {@code milestones}. */
 record MilestoneModel(
         String id,
-        List<Requirement> requires,
+        List<RequirementEntity> requires,
         Optional<String> knowledge,
         List<String> commands,
         Optional<String> message,
@@ -32,10 +32,10 @@ record MilestoneModel(
             throw new IllegalArgumentException(
                     "milestone '" + id + "' names a \"stat\" without the \"coins\" threshold");
         }
-        List<Requirement> requires = new ArrayList<>();
+        List<RequirementEntity> requires = new ArrayList<>();
         if (o.has("coins")) {
             String stat = o.has("stat") ? o.get("stat").getAsString() : "coins";
-            requires.add(new StatRequirement(stat, o.get("coins").getAsLong()));
+            requires.add(new StatRequirementEntity(stat, o.get("coins").getAsLong()));
         }
         RequirementModel.fromEntry(id, o, facts).forEach(r -> requires.add(r.toEntity()));
         if (requires.isEmpty()) {

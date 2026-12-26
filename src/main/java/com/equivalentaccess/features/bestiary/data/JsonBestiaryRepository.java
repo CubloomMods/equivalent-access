@@ -5,9 +5,9 @@ import com.equivalentaccess.features.bestiary.domain.BestiaryRepository;
 import com.equivalentaccess.features.bestiary.domain.BestiaryRules;
 import com.equivalentaccess.features.bestiary.domain.ConfigReport;
 import com.equivalentaccess.features.bestiary.domain.CreatureOverride;
-import com.equivalentaccess.shared.config.ConfigException;
-import com.equivalentaccess.shared.config.JsonFileSource;
-import com.equivalentaccess.shared.config.ReloadingConfig;
+import com.equivalentaccess.shared.config.caches.ReloadingConfigCache;
+import com.equivalentaccess.shared.config.datasources.JsonFileDataSource;
+import com.equivalentaccess.shared.config.exceptions.ConfigException;
 import com.google.gson.JsonObject;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -32,11 +32,11 @@ public final class JsonBestiaryRepository implements BestiaryRepository {
     private final LongSupplier clock;
 
     /** The shared rules, read again when the file changes. */
-    private final ReloadingConfig<RulesModel, BestiaryRules> rules;
+    private final ReloadingConfigCache<RulesModel, BestiaryRules> rules;
 
     // One entry per creature asked about, so no more than the game has creatures.
     /** One reader per creature asked about. */
-    private final Map<String, ReloadingConfig<OverrideModel, CreatureOverride>> creatures =
+    private final Map<String, ReloadingConfigCache<OverrideModel, CreatureOverride>> creatures =
             new HashMap<>();
 
     /** Reads below {@code folder}, looking no more often than {@code clock} allows. */
@@ -44,8 +44,8 @@ public final class JsonBestiaryRepository implements BestiaryRepository {
         this.folder = folder;
         this.clock = clock;
         this.rules =
-                new ReloadingConfig<>(
-                        new JsonFileSource<>(
+                new ReloadingConfigCache<>(
+                        new JsonFileDataSource<>(
                                 folder.resolve(Constants.Bestiary.RULES_FILE),
                                 Constants.Bestiary.SAMPLE_RULES,
                                 RulesModel::fromJson),
@@ -88,7 +88,7 @@ public final class JsonBestiaryRepository implements BestiaryRepository {
     /** What is wrong with the shared rules file. */
     private ConfigReport sharedReport(Path file) {
         try {
-            RulesModel model = new JsonFileSource<>(file, "", RulesModel::fromJson).read();
+            RulesModel model = new JsonFileDataSource<>(file, "", RulesModel::fromJson).read();
             List<String> items = new ArrayList<>();
             model.rules().mods().values().forEach(o -> items.addAll(itemsOf(o)));
             return new ConfigReport(
@@ -165,7 +165,7 @@ public final class JsonBestiaryRepository implements BestiaryRepository {
                 .computeIfAbsent(
                         entityId,
                         id ->
-                                new ReloadingConfig<>(
+                                new ReloadingConfigCache<>(
                                         new CreatureFileSource(file),
                                         model -> {
                                             log(file.toString(), model.problems());

@@ -2,8 +2,8 @@ package com.equivalentaccess.features.codex.trade.usecases;
 
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.errors.Failure;
-import com.equivalentaccess.features.economy.money.domain.Copper;
-import com.equivalentaccess.features.economy.value.domain.PriceList;
+import com.equivalentaccess.features.economy.money.domain.entities.CopperEntity;
+import com.equivalentaccess.features.economy.value.domain.services.PriceListService;
 import java.util.Optional;
 
 /**
@@ -12,10 +12,10 @@ import java.util.Optional;
  */
 public final class BuyUseCase {
     /** What items cost. */
-    private final PriceList prices;
+    private final PriceListService prices;
 
     /** Charges the prices of {@code prices}. */
-    public BuyUseCase(PriceList prices) {
+    public BuyUseCase(PriceListService prices) {
         this.prices = prices;
     }
 
@@ -24,7 +24,7 @@ public final class BuyUseCase {
         if (!params.account().knows(params.itemId())) return none(Enums.FailureReason.NOT_LEARNED);
         if (!prices.hasValue(params.itemId())) return none(Enums.FailureReason.NOT_TRADABLE);
         if (params.wanted() <= 0 || params.room() <= 0) return none(Enums.FailureReason.NO_ROOM);
-        Copper unit = prices.buyValue(params.itemId());
+        CopperEntity unit = prices.buyValue(params.itemId());
         long affordable = unit.countIn(params.account().balance());
         int count = (int) Math.min(Math.min(params.wanted(), params.room()), affordable);
         if (count <= 0 || !params.account().tryCharge(unit.times(count).roundedUp())) {

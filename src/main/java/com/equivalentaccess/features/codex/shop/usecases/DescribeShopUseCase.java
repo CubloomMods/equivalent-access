@@ -3,8 +3,8 @@ package com.equivalentaccess.features.codex.shop.usecases;
 import com.equivalentaccess.features.codex.shop.domain.Shop;
 import com.equivalentaccess.features.codex.shop.domain.ShopEntry;
 import com.equivalentaccess.features.codex.shop.domain.ShopRepository;
-import com.equivalentaccess.features.economy.condition.domain.FactSource;
-import com.equivalentaccess.features.economy.condition.domain.Requirements;
+import com.equivalentaccess.features.economy.condition.domain.calculators.RequirementsCalculator;
+import com.equivalentaccess.features.economy.condition.domain.gateways.FactGateway;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -26,20 +26,20 @@ public final class DescribeShopUseCase {
 
     /** One shop as this player sees it, locks included. */
     private static ShopView describe(DescribeShopParams params, Shop shop) {
-        FactSource facts = params.facts().apply(shop);
+        FactGateway facts = params.facts().apply(shop);
         List<ShopRow> rows = new ArrayList<>();
         for (ShopEntry entry : shop.entries()) {
             if (!params.goods().exists(entry)) continue;
             int bought = params.records().bought(shop.id(), entry.id());
             boolean owned =
                     (entry.limit() > 0 && bought >= entry.limit())
-                            || Requirements.isOwned(entry.requires(), facts);
+                            || RequirementsCalculator.isOwned(entry.requires(), facts);
             rows.add(
                     new ShopRow(
                             entry,
                             entry.price().of(facts),
-                            Requirements.firstUnmet(entry.requires(), facts),
-                            Requirements.firstUnmetBrief(entry.requires(), facts),
+                            RequirementsCalculator.firstUnmet(entry.requires(), facts),
+                            RequirementsCalculator.firstUnmetBrief(entry.requires(), facts),
                             bought,
                             owned));
         }

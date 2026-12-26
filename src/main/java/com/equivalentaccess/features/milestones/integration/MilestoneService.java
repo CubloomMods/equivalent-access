@@ -1,9 +1,9 @@
 package com.equivalentaccess.features.milestones.integration;
 
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.features.economy.condition.integration.PlayerFacts;
-import com.equivalentaccess.features.economy.condition.integration.PlayerStats;
-import com.equivalentaccess.features.economy.knowledge.integration.KnowledgeTeacher;
+import com.equivalentaccess.features.economy.condition.game.gateways.PlayerFactGateway;
+import com.equivalentaccess.features.economy.condition.game.services.PlayerStatsService;
+import com.equivalentaccess.features.economy.knowledge.game.services.KnowledgeTeacherService;
 import com.equivalentaccess.features.milestones.domain.MilestoneRepository;
 import com.equivalentaccess.features.milestones.usecases.AwardMilestonesParams;
 import com.equivalentaccess.features.milestones.usecases.AwardMilestonesUseCase;
@@ -22,17 +22,17 @@ final class MilestoneService {
     private final AwardMilestonesUseCase award;
 
     /** The players' statistics. */
-    private final PlayerStats stats;
+    private final PlayerStatsService stats;
 
     /** Teaches the sets milestones grant. */
-    private final KnowledgeTeacher knowledge;
+    private final KnowledgeTeacherService knowledge;
 
     /** Awards through {@code award} on the server tick. */
     MilestoneService(
             MilestoneRepository milestones,
             AwardMilestonesUseCase award,
-            PlayerStats stats,
-            KnowledgeTeacher knowledge) {
+            PlayerStatsService stats,
+            KnowledgeTeacherService knowledge) {
         this.milestones = milestones;
         this.award = award;
         this.stats = stats;
@@ -51,7 +51,7 @@ final class MilestoneService {
             try {
                 award.execute(
                         new AwardMilestonesParams(
-                                facts -> new PlayerFacts(player, facts, stats),
+                                facts -> new PlayerFactGateway(player, facts, stats),
                                 new PlayerReached(player),
                                 new PlayerRewards(player, knowledge),
                                 statistics,

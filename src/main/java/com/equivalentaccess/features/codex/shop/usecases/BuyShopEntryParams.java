@@ -4,8 +4,8 @@ import com.equivalentaccess.features.codex.shop.domain.CommandRunner;
 import com.equivalentaccess.features.codex.shop.domain.Goods;
 import com.equivalentaccess.features.codex.shop.domain.PurchaseRecords;
 import com.equivalentaccess.features.codex.shop.domain.Shop;
-import com.equivalentaccess.features.economy.account.domain.Wallet;
-import com.equivalentaccess.features.economy.condition.domain.FactSource;
+import com.equivalentaccess.features.economy.account.domain.gateways.WalletGateway;
+import com.equivalentaccess.features.economy.condition.domain.gateways.FactGateway;
 import java.util.function.Function;
 
 /**
@@ -15,9 +15,9 @@ import java.util.function.Function;
 public record BuyShopEntryParams(
         String shopId,
         String entryId,
-        Function<Shop, FactSource> facts,
-        Function<Shop, FactSource> freshFacts,
-        Wallet wallet,
+        Function<Shop, FactGateway> facts,
+        Function<Shop, FactGateway> freshFacts,
+        WalletGateway wallet,
         PurchaseRecords records,
         Goods goods,
         CommandRunner commands) {}

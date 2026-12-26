@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.codex.trade.usecases;
 
-import com.equivalentaccess.features.economy.account.Account;
+import com.equivalentaccess.features.economy.account.domain.entities.AccountEntity;
 
 /**
  * One purchase.
@@ -10,4 +10,4 @@ import com.equivalentaccess.features.economy.account.Account;
  * @param room how many there is space for
  * @param account who pays
  */
-public record BuyParams(String itemId, int wanted, int room, Account account) {}
+public record BuyParams(String itemId, int wanted, int room, AccountEntity account) {}

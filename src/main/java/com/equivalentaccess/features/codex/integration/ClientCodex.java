@@ -3,10 +3,10 @@ package com.equivalentaccess.features.codex.integration;
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.codex.domain.NewItems;
 import com.equivalentaccess.features.codex.domain.SaleFloat;
-import com.equivalentaccess.features.economy.money.domain.Copper;
-import com.equivalentaccess.features.economy.value.domain.EconomySettings;
-import com.equivalentaccess.features.economy.value.domain.FixedValues;
-import com.equivalentaccess.features.economy.value.domain.PriceList;
+import com.equivalentaccess.features.economy.money.domain.entities.CopperEntity;
+import com.equivalentaccess.features.economy.value.domain.entities.EconomySettingsEntity;
+import com.equivalentaccess.features.economy.value.domain.entities.FixedValuesEntity;
+import com.equivalentaccess.features.economy.value.domain.services.PriceListService;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -35,7 +35,7 @@ public final class ClientCodex {
     private Set<String> locked = Set.of();
 
     /** Item values, once the server sent them. */
-    private Optional<PriceList> prices = Optional.empty();
+    private Optional<PriceListService> prices = Optional.empty();
 
     /** Items the player has not looked at yet. */
     private final NewItems fresh = new NewItems();
@@ -95,18 +95,19 @@ public final class ClientCodex {
     }
 
     /** The server's prices, once it has sent them. */
-    public Optional<PriceList> prices() {
+    public Optional<PriceListService> prices() {
         return prices;
     }
 
     /** Takes the values and percentages the server sent. */
     void setValues(ValuesPayload payload) {
-        Map<String, Copper> values =
+        Map<String, CopperEntity> values =
                 payload.values().stream()
                         .collect(Collectors.toMap(ValueLine::itemId, ValueLine::value));
-        EconomySettings settings = new EconomySettings(payload.buyPercent(), payload.sellPercent());
-        FixedValues sent = new FixedValues(values, payload.sellsAs());
-        prices = Optional.of(new PriceList(sent, () -> settings));
+        EconomySettingsEntity settings =
+                new EconomySettingsEntity(payload.buyPercent(), payload.sellPercent());
+        FixedValuesEntity sent = new FixedValuesEntity(values, payload.sellsAs());
+        prices = Optional.of(new PriceListService(sent, () -> settings));
     }
 
     /** The item a sale of this one teaches and locks. */

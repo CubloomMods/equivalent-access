@@ -2,7 +2,7 @@ package com.equivalentaccess.features.codex.integration;
 
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.codex.domain.CodexTheme;
-import com.equivalentaccess.shared.platform.ModIds;
+import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import com.google.gson.JsonParser;
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -24,7 +24,7 @@ public final class CodexThemes implements ResourceManagerReloadListener {
     public void onResourceManagerReload(ResourceManager resources) {
         current = CodexTheme.DEFAULT;
         resources
-                .getResource(ModIds.id("codex_theme.json"))
+                .getResource(ModIdFormatter.id("codex_theme.json"))
                 .ifPresent(resource -> {
                     try (BufferedReader reader = resource.openAsReader()) {
                         current =

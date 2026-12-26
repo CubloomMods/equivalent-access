@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.milestones.integration;
 
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.features.economy.condition.integration.PlayerStats;
+import com.equivalentaccess.features.economy.condition.game.services.PlayerStatsService;
 import com.equivalentaccess.features.milestones.domain.Milestone;
 import com.equivalentaccess.features.milestones.domain.MilestoneRepository;
 import com.equivalentaccess.features.milestones.domain.Progress;
@@ -35,11 +35,13 @@ final class QuestProgressBridge {
     private final QuestProgressUseCase progress;
 
     /** The players' statistics. */
-    private final PlayerStats stats;
+    private final PlayerStatsService stats;
 
     /** Shows the progress of {@code milestones} on FTB Quests tasks. */
     QuestProgressBridge(
-            MilestoneRepository milestones, QuestProgressUseCase progress, PlayerStats stats) {
+            MilestoneRepository milestones,
+            QuestProgressUseCase progress,
+            PlayerStatsService stats) {
         this.milestones = milestones;
         this.progress = progress;
         this.stats = stats;

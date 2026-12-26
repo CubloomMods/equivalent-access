@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.codex.shop.data;
 
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.shared.cache.BoundedCache;
+import com.equivalentaccess.shared.caches.BoundedCache;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;

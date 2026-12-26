@@ -11,10 +11,10 @@ import com.equivalentaccess.features.codex.integration.CodexSlice;
 import com.equivalentaccess.features.codex.integration.CodexThemes;
 import com.equivalentaccess.features.codex.shop.integration.ShopSlice;
 import com.equivalentaccess.features.economy.account.AccountSlice;
-import com.equivalentaccess.features.economy.account.Accounts;
-import com.equivalentaccess.features.economy.condition.integration.PlayerStats;
-import com.equivalentaccess.features.economy.knowledge.integration.KnowledgeSlice;
-import com.equivalentaccess.features.economy.value.integration.ValueSlice;
+import com.equivalentaccess.features.economy.account.game.services.AccountsService;
+import com.equivalentaccess.features.economy.condition.game.services.PlayerStatsService;
+import com.equivalentaccess.features.economy.knowledge.KnowledgeSlice;
+import com.equivalentaccess.features.economy.value.ValueSlice;
 import com.equivalentaccess.features.economy.voucher.VoucherSlice;
 import com.equivalentaccess.features.estate.integration.IncomeSlice;
 import com.equivalentaccess.features.milestones.integration.MilestoneSlice;
@@ -54,11 +54,11 @@ public final class EquivalentAccess {
         ClientFeedback feedback = new ClientFeedback();
         ValueSlice values = new ValueSlice();
         AccountSlice account = new AccountSlice();
-        Accounts accounts = account.accounts();
+        AccountsService accounts = account.accounts();
         IncomeSlice income = new IncomeSlice(accounts, feedback);
         KnowledgeSlice knowledge = new KnowledgeSlice(accounts, values.prices());
-        PlayerStats stats =
-                new PlayerStats(
+        PlayerStatsService stats =
+                new PlayerStatsService(
                         income.statistics(), p -> BigInteger.valueOf(accounts.of(p).balance()));
         BestiarySlice bestiary = new BestiarySlice(accounts, values.prices(), feedback);
         return List.of(

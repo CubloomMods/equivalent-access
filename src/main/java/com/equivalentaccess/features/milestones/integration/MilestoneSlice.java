@@ -2,15 +2,15 @@ package com.equivalentaccess.features.milestones.integration;
 
 import com.equivalentaccess.app.FeatureSlice;
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.features.economy.condition.integration.PlayerStats;
-import com.equivalentaccess.features.economy.knowledge.integration.KnowledgeTeacher;
+import com.equivalentaccess.features.economy.condition.game.services.PlayerStatsService;
+import com.equivalentaccess.features.economy.knowledge.game.services.KnowledgeTeacherService;
 import com.equivalentaccess.features.milestones.data.JsonMilestoneRepository;
 import com.equivalentaccess.features.milestones.data.MilestoneSetModel;
 import com.equivalentaccess.features.milestones.domain.MilestoneRepository;
 import com.equivalentaccess.features.milestones.usecases.AwardMilestonesUseCase;
 import com.equivalentaccess.features.milestones.usecases.QuestProgressUseCase;
-import com.equivalentaccess.shared.config.JsonFileSource;
-import com.equivalentaccess.shared.platform.ModPaths;
+import com.equivalentaccess.shared.config.datasources.JsonFileDataSource;
+import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -51,8 +51,8 @@ public final class MilestoneSlice implements FeatureSlice {
     /** The pack's milestones. */
     private final MilestoneRepository milestones =
             new JsonMilestoneRepository(
-                    new JsonFileSource<>(
-                            ModPaths.config("milestones.json"),
+                    new JsonFileDataSource<>(
+                            ModPathCalculator.config("milestones.json"),
                             Constants.Milestone.SAMPLE,
                             MilestoneSetModel::fromJson),
                     () -> System.nanoTime() / 1_000_000);
@@ -64,7 +64,7 @@ public final class MilestoneSlice implements FeatureSlice {
     private final QuestProgressBridge quests;
 
     /** Milestones that read {@code stats} and teach through {@code knowledge}. */
-    public MilestoneSlice(PlayerStats stats, KnowledgeTeacher knowledge) {
+    public MilestoneSlice(PlayerStatsService stats, KnowledgeTeacherService knowledge) {
         this.service =
                 new MilestoneService(
                         milestones, new AwardMilestonesUseCase(milestones), stats, knowledge);

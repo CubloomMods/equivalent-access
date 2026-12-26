@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.codex.shop.data;
 
 import com.equivalentaccess.features.codex.shop.domain.ShopEntry;
-import com.equivalentaccess.features.economy.condition.data.RequirementModel;
+import com.equivalentaccess.features.economy.condition.data.models.RequirementModel;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;

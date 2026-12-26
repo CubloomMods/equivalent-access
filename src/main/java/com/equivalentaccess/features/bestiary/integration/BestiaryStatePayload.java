@@ -2,7 +2,7 @@ package com.equivalentaccess.features.bestiary.integration;
 
 import com.equivalentaccess.features.bestiary.domain.Journal;
 import com.equivalentaccess.features.bestiary.domain.JournalRow;
-import com.equivalentaccess.shared.platform.ModIds;
+import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.List;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -18,7 +18,8 @@ public record BestiaryStatePayload(List<JournalRow> known, int unknown)
     }
 
     /** The message's registry name. */
-    public static final Type<BestiaryStatePayload> TYPE = new Type<>(ModIds.id("bestiary_state"));
+    public static final Type<BestiaryStatePayload> TYPE =
+            new Type<>(ModIdFormatter.id("bestiary_state"));
 
     /** How it goes over the network. */
     public static final StreamCodec<RegistryFriendlyByteBuf, BestiaryStatePayload> CODEC =

@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.codex.domain;
 
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.features.economy.money.domain.Pricing;
+import com.equivalentaccess.features.economy.money.domain.calculators.PricingCalculator;
 
 /** The amount shown after a sale. Sales made while it still shows add up into one amount. */
 public final class SaleFloat {
@@ -18,7 +18,7 @@ public final class SaleFloat {
     public void add(long copper) {
         sales++;
         if (copper <= 0) return;
-        amount = ticksLeft > 0 ? Pricing.sum(amount, copper) : copper;
+        amount = ticksLeft > 0 ? PricingCalculator.sum(amount, copper) : copper;
         ticksLeft = Constants.Codex.FLOAT_TICKS;
     }
 

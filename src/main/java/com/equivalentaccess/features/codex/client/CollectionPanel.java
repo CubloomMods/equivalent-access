@@ -10,8 +10,8 @@ import com.equivalentaccess.features.codex.integration.CatalogEntry;
 import com.equivalentaccess.features.codex.integration.ClientCodex;
 import com.equivalentaccess.features.codex.integration.Icons;
 import com.equivalentaccess.features.codex.integration.ToggleFavouritePayload;
-import com.equivalentaccess.features.economy.money.integration.CoinLabels;
-import com.equivalentaccess.shared.platform.ModIds;
+import com.equivalentaccess.features.economy.money.game.formatters.CoinLabelsFormatter;
+import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalInt;
@@ -231,7 +231,7 @@ final class CollectionPanel implements CodexPanel {
                     theme.title());
             help = helpMark(host, g, mx, my);
         }
-        Component balance = CoinLabels.component(host.balance());
+        Component balance = CoinLabelsFormatter.component(host.balance());
         g.drawString(
                 host.font(), balance, right - host.font().width(balance), oy + 6, theme.balance());
         grid(host, g, mx, my);
@@ -257,7 +257,7 @@ final class CollectionPanel implements CodexPanel {
     /** What the last sales paid, where the title otherwise is. */
     private void soldAmount(CodexHost host, GuiGraphics g, int x, int y) {
         Component amount =
-                Component.literal("+").append(CoinLabels.component(codex.sale().amount()));
+                Component.literal("+").append(CoinLabelsFormatter.component(codex.sale().amount()));
         g.drawString(host.font(), amount, x, y, host.theme().good());
     }
 
@@ -315,7 +315,7 @@ final class CollectionPanel implements CodexPanel {
         int x0 = host.left() + Constants.Codex.GRID_X;
         int y0 = host.top() + Constants.Codex.GRID_Y;
         g.blitSprite(
-                ModIds.id("codex/paper"),
+                ModIdFormatter.id("codex/paper"),
                 x0,
                 y0,
                 Constants.Codex.GRID_COLUMNS * Constants.Codex.CELL,
@@ -325,7 +325,12 @@ final class CollectionPanel implements CodexPanel {
         for (int i = 0; i < Constants.Codex.GRID_ROWS * Constants.Codex.GRID_COLUMNS; i++) {
             int x = x0 + i % Constants.Codex.GRID_COLUMNS * Constants.Codex.CELL;
             int y = y0 + i / Constants.Codex.GRID_COLUMNS * Constants.Codex.CELL;
-            g.blitSprite(ModIds.id("codex/cell"), x, y, Constants.Codex.CELL, Constants.Codex.CELL);
+            g.blitSprite(
+                    ModIdFormatter.id("codex/cell"),
+                    x,
+                    y,
+                    Constants.Codex.CELL,
+                    Constants.Codex.CELL);
             if (first + i >= shown.size()) continue;
             CatalogEntry entry = shown.get(first + i);
             Icons.of(entry.itemId()).ifPresent(stack -> g.renderItem(stack, x + 1, y + 1));
@@ -345,11 +350,11 @@ final class CollectionPanel implements CodexPanel {
             g.fill(x + 1, y + 1, x + 17, y + 17, host.theme().tooDear());
         }
         if (codex.isFavourite(entry.itemId())) {
-            g.blitSprite(ModIds.id("codex/star"), x + 10, y + 1, 7, 7);
+            g.blitSprite(ModIdFormatter.id("codex/star"), x + 10, y + 1, 7, 7);
         }
         if (codex.newItems().isNew(entry.itemId())) {
-            g.blitSprite(ModIds.id("codex/sparkle"), x + 12, y + 1, 5, 5);
-            g.blitSprite(ModIds.id("codex/sparkle"), x + 1, y + 11, 5, 5);
+            g.blitSprite(ModIdFormatter.id("codex/sparkle"), x + 12, y + 1, 5, 5);
+            g.blitSprite(ModIdFormatter.id("codex/sparkle"), x + 1, y + 11, 5, 5);
         }
         g.pose().popPose();
     }
@@ -361,9 +366,13 @@ final class CollectionPanel implements CodexPanel {
         int y = host.top() + Constants.Codex.GRID_Y;
         int thumb = thumbHeight();
         g.blitSprite(
-                ModIds.id("codex/scroll_track"), x, y, Constants.Codex.SCROLL_WIDTH, trackHeight());
+                ModIdFormatter.id("codex/scroll_track"),
+                x,
+                y,
+                Constants.Codex.SCROLL_WIDTH,
+                trackHeight());
         g.blitSprite(
-                ModIds.id("codex/scroll_thumb"),
+                ModIdFormatter.id("codex/scroll_thumb"),
                 x,
                 y + Scrollbar.thumbTop(trackHeight(), thumb, firstRow, lastRow()),
                 Constants.Codex.SCROLL_WIDTH,

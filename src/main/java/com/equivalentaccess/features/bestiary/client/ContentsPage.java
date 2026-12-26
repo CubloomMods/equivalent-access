@@ -7,8 +7,8 @@ import com.equivalentaccess.features.bestiary.domain.JournalView;
 import com.equivalentaccess.features.codex.client.CodexHost;
 import com.equivalentaccess.features.codex.client.SearchBox;
 import com.equivalentaccess.features.codex.domain.Scrollbar;
-import com.equivalentaccess.features.economy.money.integration.CoinLabels;
-import com.equivalentaccess.shared.platform.ModIds;
+import com.equivalentaccess.features.economy.money.game.formatters.CoinLabelsFormatter;
+import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -176,7 +176,7 @@ final class ContentsPage {
                 Component.translatable(
                         KEY + "found", book.known().size(), book.known().size() + book.unknown());
         g.drawString(host.font(), found, ox + LEFT + 2, oy + 197, theme.inkMuted(), false);
-        Component balance = CoinLabels.component(host.balance());
+        Component balance = CoinLabelsFormatter.component(host.balance());
         g.drawString(
                 host.font(),
                 balance,
@@ -202,7 +202,7 @@ final class ContentsPage {
         g.drawString(host.font(), name, ox + LEFT + NAME, y + 2, theme.ink(), false);
         int after = ox + LEFT + NAME + host.font().width(name);
         if (row.favourite()) {
-            g.blitSprite(ModIds.id("codex/star"), after + 2, y + 3, 7, 7);
+            g.blitSprite(ModIdFormatter.id("codex/star"), after + 2, y + 3, 7, 7);
             after += 9;
         }
         for (int dot = after + 4; dot < valueX - 4; dot += 4) {

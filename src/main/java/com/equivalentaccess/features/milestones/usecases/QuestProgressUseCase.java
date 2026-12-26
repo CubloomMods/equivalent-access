@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.milestones.usecases;
 
-import com.equivalentaccess.features.economy.condition.domain.FactSource;
+import com.equivalentaccess.features.economy.condition.domain.gateways.FactGateway;
 import com.equivalentaccess.features.milestones.domain.Milestone;
 import com.equivalentaccess.features.milestones.domain.MilestoneRepository;
 import com.equivalentaccess.features.milestones.domain.MilestoneSet;
@@ -23,7 +23,7 @@ public final class QuestProgressUseCase {
         MilestoneSet set = milestones.current();
         List<Milestone> named = set.forTask(params.taskCode());
         if (named.isEmpty()) return Optional.empty();
-        FactSource facts = params.facts().apply(set.facts());
+        FactGateway facts = params.facts().apply(set.facts());
         return Optional.of(Progress.best(named.stream().map(m -> m.progress(facts)).toList()));
     }
 }

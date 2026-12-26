@@ -10,9 +10,9 @@ import com.equivalentaccess.features.codex.trade.usecases.BuyUseCase;
 import com.equivalentaccess.features.codex.trade.usecases.SellParams;
 import com.equivalentaccess.features.codex.trade.usecases.SellResult;
 import com.equivalentaccess.features.codex.trade.usecases.SellUseCase;
-import com.equivalentaccess.features.economy.account.Account;
-import com.equivalentaccess.features.economy.account.Accounts;
-import com.equivalentaccess.features.economy.value.domain.PriceList;
+import com.equivalentaccess.features.economy.account.domain.entities.AccountEntity;
+import com.equivalentaccess.features.economy.account.game.services.AccountsService;
+import com.equivalentaccess.features.economy.value.domain.services.PriceListService;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -32,10 +32,10 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /** The server side of the Codex: sells, buys and tells the client what it can buy. */
 final class CodexTrading {
     /** The players' money and learned items. */
-    private final Accounts accounts;
+    private final AccountsService accounts;
 
     /** What items are worth. */
-    private final PriceList prices;
+    private final PriceListService prices;
 
     /** Decides a sale. */
     private final SellUseCase sell;
@@ -44,7 +44,8 @@ final class CodexTrading {
     private final BuyUseCase buy;
 
     /** Trades over these accounts and prices. */
-    CodexTrading(Accounts accounts, PriceList prices, SellUseCase sell, BuyUseCase buy) {
+    CodexTrading(
+            AccountsService accounts, PriceListService prices, SellUseCase sell, BuyUseCase buy) {
         this.accounts = accounts;
         this.prices = prices;
         this.sell = sell;
@@ -61,7 +62,7 @@ final class CodexTrading {
                         stack.copyWithCount(count),
                         player.registryAccess(),
                         item -> BrandNew.of(item, player));
-        Account account = accounts.of(player);
+        AccountEntity account = accounts.of(player);
         boolean taught = account.knows(prices.soldAs(offered.itemId()));
         SellResult result = sell.execute(new SellParams(offered, confirmed, account));
         if (result.failure().isEmpty()) {
@@ -168,7 +169,7 @@ final class CodexTrading {
 
     /** Tells the client the player's favourites and locks. */
     void sendMarks(ServerPlayer player) {
-        Account account = accounts.of(player);
+        AccountEntity account = accounts.of(player);
         PacketDistributor.sendToPlayer(
                 player,
                 new MarksPayload(List.copyOf(account.favourites()), List.copyOf(account.locked())));

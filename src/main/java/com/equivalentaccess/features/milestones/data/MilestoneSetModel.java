@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.milestones.data;
 
-import com.equivalentaccess.features.economy.condition.data.FactsModel;
+import com.equivalentaccess.features.economy.condition.data.models.FactsModel;
 import com.equivalentaccess.features.milestones.domain.MilestoneSet;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;

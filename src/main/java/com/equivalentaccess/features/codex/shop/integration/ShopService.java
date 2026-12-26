@@ -10,9 +10,9 @@ import com.equivalentaccess.features.codex.shop.usecases.DescribeShopParams;
 import com.equivalentaccess.features.codex.shop.usecases.DescribeShopUseCase;
 import com.equivalentaccess.features.codex.shop.usecases.ShopRow;
 import com.equivalentaccess.features.codex.shop.usecases.ShopView;
-import com.equivalentaccess.features.economy.account.Accounts;
-import com.equivalentaccess.features.economy.condition.integration.PlayerFacts;
-import com.equivalentaccess.features.economy.condition.integration.PlayerStats;
+import com.equivalentaccess.features.economy.account.game.services.AccountsService;
+import com.equivalentaccess.features.economy.condition.game.gateways.PlayerFactGateway;
+import com.equivalentaccess.features.economy.condition.game.services.PlayerStatsService;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.network.chat.Component;
@@ -29,10 +29,10 @@ final class ShopService {
     private final BuyShopEntryUseCase buy;
 
     /** The players' statistics. */
-    private final PlayerStats stats;
+    private final PlayerStatsService stats;
 
     /** The players' money. */
-    private final Accounts accounts;
+    private final AccountsService accounts;
 
     /** Parses the stacks entries name. */
     private final ItemStacks stacks;
@@ -41,8 +41,8 @@ final class ShopService {
     ShopService(
             DescribeShopUseCase describe,
             BuyShopEntryUseCase buy,
-            PlayerStats stats,
-            Accounts accounts,
+            PlayerStatsService stats,
+            AccountsService accounts,
             ItemStacks stacks) {
         this.describe = describe;
         this.buy = buy;
@@ -83,8 +83,8 @@ final class ShopService {
     }
 
     /** What the shop's conditions may read of a player. */
-    private PlayerFacts facts(ServerPlayer player, Shop shop) {
-        return new PlayerFacts(player, shop.facts(), stats);
+    private PlayerFactGateway facts(ServerPlayer player, Shop shop) {
+        return new PlayerFactGateway(player, shop.facts(), stats);
     }
 
     /** What the player is told of a purchase. */

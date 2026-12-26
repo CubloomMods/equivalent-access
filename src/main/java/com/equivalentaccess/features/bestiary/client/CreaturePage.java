@@ -8,8 +8,8 @@ import com.equivalentaccess.features.bestiary.domain.Standing;
 import com.equivalentaccess.features.bestiary.sigil.integration.Sigils;
 import com.equivalentaccess.features.codex.client.CodexHost;
 import com.equivalentaccess.features.codex.domain.CodexTheme;
-import com.equivalentaccess.features.economy.money.integration.CoinLabels;
-import com.equivalentaccess.shared.platform.ModIds;
+import com.equivalentaccess.features.economy.money.game.formatters.CoinLabelsFormatter;
+import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -111,7 +111,7 @@ final class CreaturePage {
                 98,
                 theme.ink());
         g.blitSprite(
-                ModIds.id(row.favourite() ? "codex/star" : "codex/star_empty"),
+                ModIdFormatter.id(row.favourite() ? "codex/star" : "codex/star_empty"),
                 ox + LEFT,
                 oy + STAR_TOP,
                 STAR,
@@ -134,7 +134,7 @@ final class CreaturePage {
                 oy + 138,
                 theme.ink(),
                 false);
-        Component balance = CoinLabels.component(host.balance());
+        Component balance = CoinLabelsFormatter.component(host.balance());
         g.drawString(
                 host.font(),
                 balance,
@@ -242,7 +242,7 @@ final class CreaturePage {
         }
         if (row.price() <= 0) return;
         Component price =
-                CoinLabels.component(Milestones.cost(row.price(), 1, standing.discount()));
+                CoinLabelsFormatter.component(Milestones.cost(row.price(), 1, standing.discount()));
         Component off =
                 standing.discount() > 0
                         ? Component.literal(" -" + standing.discount() + "%")
@@ -295,7 +295,7 @@ final class CreaturePage {
         OptionalInt count = buyAt(row, mx - host.left(), my - host.top());
         if (count.isEmpty()) return;
         long cost = Milestones.cost(row.price(), count.getAsInt(), row.standing().discount());
-        g.renderTooltip(host.font(), CoinLabels.component(cost), mx, my);
+        g.renderTooltip(host.font(), CoinLabelsFormatter.component(cost), mx, my);
     }
 
     /** Whether the point is on the star that pins the creature. */

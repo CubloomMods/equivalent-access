@@ -6,7 +6,7 @@ import com.equivalentaccess.features.codex.integration.ItemTradeStacks;
 import com.equivalentaccess.features.codex.trade.domain.Appraiser;
 import com.equivalentaccess.features.codex.trade.domain.SaleQuote;
 import com.equivalentaccess.features.codex.trade.domain.TradeStack;
-import com.equivalentaccess.features.economy.value.domain.PriceList;
+import com.equivalentaccess.features.economy.value.domain.services.PriceListService;
 import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.ChatFormatting;
@@ -25,7 +25,7 @@ final class SaleHint {
      * Codex; elsewhere such an item gets no line.
      */
     static List<Component> lines(
-            PriceList prices,
+            PriceListService prices,
             Predicate<String> locked,
             ItemStack stack,
             HolderLookup.Provider registries,

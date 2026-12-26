@@ -15,10 +15,10 @@ import com.equivalentaccess.features.bestiary.usecases.BuySigilUseCase;
 import com.equivalentaccess.features.codex.domain.ClientFeedback;
 import com.equivalentaccess.features.codex.domain.HubTabs;
 import com.equivalentaccess.features.codex.integration.CodexSession;
-import com.equivalentaccess.features.economy.account.Accounts;
-import com.equivalentaccess.features.economy.value.domain.PriceList;
-import com.equivalentaccess.shared.platform.GameThread;
-import com.equivalentaccess.shared.platform.ModPaths;
+import com.equivalentaccess.features.economy.account.game.services.AccountsService;
+import com.equivalentaccess.features.economy.value.domain.services.PriceListService;
+import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
+import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -45,13 +45,14 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 public final class BestiarySlice implements TabSlice {
     /** The pack's rules and creature files. */
     private final BestiaryRepository repository =
-            new JsonBestiaryRepository(ModPaths.config(""), () -> System.nanoTime() / 1_000_000);
+            new JsonBestiaryRepository(
+                    ModPathCalculator.config(""), () -> System.nanoTime() / 1_000_000);
 
     /** Checks and charges a purchase. */
     private final BuySigilUseCase buy = new BuySigilUseCase();
 
     /** The players' money. */
-    private final Accounts accounts;
+    private final AccountsService accounts;
 
     /** Sounds and notices on the client. */
     private final ClientFeedback feedback;
@@ -73,7 +74,8 @@ public final class BestiarySlice implements TabSlice {
     private Optional<BestiaryClient> client = Optional.empty();
 
     /** Prices from {@code prices}, paid from {@code accounts}, heard through {@code feedback}. */
-    public BestiarySlice(Accounts accounts, PriceList prices, ClientFeedback feedback) {
+    public BestiarySlice(
+            AccountsService accounts, PriceListService prices, ClientFeedback feedback) {
         this.feedback = feedback;
         this.accounts = accounts;
         this.offers = new SigilOffers(repository, prices);
@@ -146,7 +148,7 @@ public final class BestiarySlice implements TabSlice {
                 BestiaryRequestPayload.TYPE,
                 BestiaryRequestPayload.CODEC,
                 (p, ctx) ->
-                        GameThread.run(
+                        GameThreadHandler.run(
                                 ctx,
                                 () -> {
                                     if (ctx.player() instanceof ServerPlayer player
@@ -159,7 +161,7 @@ public final class BestiarySlice implements TabSlice {
                 BestiaryBuyPayload.TYPE,
                 BestiaryBuyPayload.CODEC,
                 (p, ctx) ->
-                        GameThread.run(
+                        GameThreadHandler.run(
                                 ctx,
                                 () -> {
                                     if (ctx.player() instanceof ServerPlayer player
@@ -171,7 +173,7 @@ public final class BestiarySlice implements TabSlice {
                 OpenCreaturePayload.TYPE,
                 OpenCreaturePayload.CODEC,
                 (p, ctx) ->
-                        GameThread.run(
+                        GameThreadHandler.run(
                                 ctx,
                                 () -> {
                                     if (ctx.player() instanceof ServerPlayer player
@@ -183,7 +185,7 @@ public final class BestiarySlice implements TabSlice {
                 ToggleCreatureFavouritePayload.TYPE,
                 ToggleCreatureFavouritePayload.CODEC,
                 (p, ctx) ->
-                        GameThread.run(
+                        GameThreadHandler.run(
                                 ctx,
                                 () -> {
                                     if (ctx.player() instanceof ServerPlayer player
@@ -194,27 +196,27 @@ public final class BestiarySlice implements TabSlice {
         registrar.playToClient(
                 RowPayload.TYPE,
                 RowPayload.CODEC,
-                (p, ctx) -> GameThread.run(ctx, () -> client.ifPresent(c -> c.handle(p))));
+                (p, ctx) -> GameThreadHandler.run(ctx, () -> client.ifPresent(c -> c.handle(p))));
         registrar.playToClient(
                 FavouritePayload.TYPE,
                 FavouritePayload.CODEC,
-                (p, ctx) -> GameThread.run(ctx, () -> client.ifPresent(c -> c.handle(p))));
+                (p, ctx) -> GameThreadHandler.run(ctx, () -> client.ifPresent(c -> c.handle(p))));
         registrar.playToClient(
                 MilestonePayload.TYPE,
                 MilestonePayload.CODEC,
-                (p, ctx) -> GameThread.run(ctx, () -> client.ifPresent(c -> c.handle(p))));
+                (p, ctx) -> GameThreadHandler.run(ctx, () -> client.ifPresent(c -> c.handle(p))));
         registrar.playToClient(
                 UnlockedPayload.TYPE,
                 UnlockedPayload.CODEC,
-                (p, ctx) -> GameThread.run(ctx, () -> client.ifPresent(c -> c.handle(p))));
+                (p, ctx) -> GameThreadHandler.run(ctx, () -> client.ifPresent(c -> c.handle(p))));
         registrar.playToClient(
                 PurchasePayload.TYPE,
                 PurchasePayload.CODEC,
-                (p, ctx) -> GameThread.run(ctx, () -> client.ifPresent(c -> c.handle(p))));
+                (p, ctx) -> GameThreadHandler.run(ctx, () -> client.ifPresent(c -> c.handle(p))));
         registrar.playToClient(
                 BestiaryStatePayload.TYPE,
                 BestiaryStatePayload.CODEC,
-                (p, ctx) -> GameThread.run(ctx, () -> client.ifPresent(c -> c.handle(p))));
+                (p, ctx) -> GameThreadHandler.run(ctx, () -> client.ifPresent(c -> c.handle(p))));
     }
 
     /** Each answer looks at every creature, so a player is answered only so often. */

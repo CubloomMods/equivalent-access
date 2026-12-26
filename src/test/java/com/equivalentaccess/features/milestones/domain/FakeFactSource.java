@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.milestones.domain;
 
-import com.equivalentaccess.features.economy.condition.domain.FactSource;
+import com.equivalentaccess.features.economy.condition.domain.gateways.FactGateway;
 import java.math.BigInteger;
 import java.util.HashMap;
 import java.util.Map;
@@ -8,7 +8,7 @@ import java.util.OptionalDouble;
 import java.util.Set;
 
 /** Facts and statistics a test sets by hand, counting how often data is read. */
-final class FakeFactSource implements FactSource {
+final class FakeFactSource implements FactGateway {
     /** Numbers by fact id. */
     final Map<String, Double> numbers = new HashMap<>();
 

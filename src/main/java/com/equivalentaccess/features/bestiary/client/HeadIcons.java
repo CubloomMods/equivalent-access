@@ -1,8 +1,8 @@
 package com.equivalentaccess.features.bestiary.client;
 
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.shared.cache.BoundedCache;
-import com.equivalentaccess.shared.platform.ModIds;
+import com.equivalentaccess.shared.caches.BoundedCache;
+import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.lang.reflect.Method;
@@ -55,9 +55,9 @@ final class HeadIcons {
     /** Draws the pack's sprite; false when it has none. */
     private static boolean sprite(GuiGraphics g, String entityId, int x, int y, int size) {
         String name = "heads/" + entityId.replace(':', '/');
-        ResourceLocation file = ModIds.id("textures/gui/sprites/" + name + ".png");
+        ResourceLocation file = ModIdFormatter.id("textures/gui/sprites/" + name + ".png");
         if (Minecraft.getInstance().getResourceManager().getResource(file).isEmpty()) return false;
-        g.blitSprite(ModIds.id(name), x, y, size, size);
+        g.blitSprite(ModIdFormatter.id(name), x, y, size, size);
         return true;
     }
 

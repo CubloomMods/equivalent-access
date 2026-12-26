@@ -2,11 +2,11 @@ package com.equivalentaccess.features.milestones.domain;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.equivalentaccess.features.economy.condition.domain.BelowRequirement;
-import com.equivalentaccess.features.economy.condition.domain.KnownRequirement;
-import com.equivalentaccess.features.economy.condition.domain.MinimumRequirement;
-import com.equivalentaccess.features.economy.condition.domain.Requirement;
-import com.equivalentaccess.features.economy.condition.domain.StatRequirement;
+import com.equivalentaccess.features.economy.condition.domain.entities.BelowRequirementEntity;
+import com.equivalentaccess.features.economy.condition.domain.entities.KnownRequirementEntity;
+import com.equivalentaccess.features.economy.condition.domain.entities.MinimumRequirementEntity;
+import com.equivalentaccess.features.economy.condition.domain.entities.RequirementEntity;
+import com.equivalentaccess.features.economy.condition.domain.entities.StatRequirementEntity;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -30,8 +30,8 @@ class ProgressTest {
             var f = facts();
             f.numbers.put("touki", 12.7);
             var requires =
-                    List.<Requirement>of(
-                            new MinimumRequirement("touki", 50, "Conditioning", "Cond"));
+                    List.<RequirementEntity>of(
+                            new MinimumRequirementEntity("touki", 50, "Conditioning", "Cond"));
             assertEquals(new Progress(12, 50), Progress.of(requires, f));
             assertEquals(50, Progress.maxOf(requires));
         }
@@ -43,7 +43,7 @@ class ProgressTest {
             f.numbers.put("touki", 999.0);
             assertEquals(
                     new Progress(50, 50),
-                    Progress.of(List.of(new MinimumRequirement("touki", 50, "x", "x")), f));
+                    Progress.of(List.of(new MinimumRequirementEntity("touki", 50, "x", "x")), f));
         }
 
         /** Missing data is zero. */
@@ -51,7 +51,8 @@ class ProgressTest {
         void ofCountsMissingDataAsZero() {
             assertEquals(
                     new Progress(0, 50),
-                    Progress.of(List.of(new MinimumRequirement("touki", 50, "x", "x")), facts()));
+                    Progress.of(
+                            List.of(new MinimumRequirementEntity("touki", 50, "x", "x")), facts()));
         }
 
         /** A statistic counts too. */
@@ -61,11 +62,11 @@ class ProgressTest {
             f.stats.put("holdings", 3L);
             assertEquals(
                     new Progress(3, 10),
-                    Progress.of(List.of(new StatRequirement("holdings", 10)), f));
+                    Progress.of(List.of(new StatRequirementEntity("holdings", 10)), f));
             f.stats.put("coins", 5_000_000_000L);
             assertEquals(
                     new Progress(2_500, 2_500),
-                    Progress.of(List.of(new StatRequirement("coins", 2_500)), f));
+                    Progress.of(List.of(new StatRequirementEntity("coins", 2_500)), f));
         }
 
         /** A list fact counts the entries that are present. */
@@ -74,7 +75,8 @@ class ProgressTest {
             var f = facts();
             f.lists.put("spells", java.util.Set.of("a", "b", "z"));
             var known =
-                    new KnownRequirement("spells", 3, List.of("a", "b", "c"), "spells", "Know 3");
+                    new KnownRequirementEntity(
+                            "spells", 3, List.of("a", "b", "c"), "spells", "Know 3");
             assertEquals(new Progress(2, 3), Progress.of(List.of(known), f));
         }
 
@@ -82,7 +84,9 @@ class ProgressTest {
         @Test
         void ofIsZeroOrOneForConditionsThatAreNotCounts() {
             var f = facts();
-            var below = List.<Requirement>of(new BelowRequirement("x", 5, "too much", "much"));
+            var below =
+                    List.<RequirementEntity>of(
+                            new BelowRequirementEntity("x", 5, "too much", "much"));
             assertEquals(new Progress(1, 1), Progress.of(below, f));
             f.numbers.put("x", 9.0);
             assertEquals(new Progress(0, 1), Progress.of(below, f));
@@ -102,7 +106,8 @@ class ProgressTest {
         /** A fractional threshold rounds the bar up. */
         @Test
         void maxOfRoundsAFractionalThresholdUp() {
-            assertEquals(26, Progress.maxOf(List.of(new MinimumRequirement("x", 25.5, "x", "x"))));
+            assertEquals(
+                    26, Progress.maxOf(List.of(new MinimumRequirementEntity("x", 25.5, "x", "x"))));
         }
     }
 

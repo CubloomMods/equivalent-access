@@ -11,7 +11,7 @@ import com.equivalentaccess.features.codex.client.CodexHost;
 import com.equivalentaccess.features.codex.domain.ClientFeedback;
 import com.equivalentaccess.features.codex.domain.HubTab;
 import com.equivalentaccess.features.codex.domain.HubTabs;
-import com.equivalentaccess.features.economy.money.integration.CoinLabels;
+import com.equivalentaccess.features.economy.money.game.formatters.CoinLabelsFormatter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.network.chat.Component;
@@ -45,7 +45,7 @@ public final class BestiaryClient {
                     Component.translatable("toast.equivalent_access.discount", reached.discount()));
         }
         if (reached.coins() > 0) {
-            words.append(" +").append(CoinLabels.component(reached.coins()));
+            words.append(" +").append(CoinLabelsFormatter.component(reached.coins()));
         }
         notice(Component.translatableWithFallback(reached.name(), reached.name()), words);
         feedback.play(

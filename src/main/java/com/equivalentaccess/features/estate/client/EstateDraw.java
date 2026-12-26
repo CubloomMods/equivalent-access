@@ -8,12 +8,12 @@ import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.codex.client.CodexHost;
 import com.equivalentaccess.features.codex.domain.CodexTheme;
 import com.equivalentaccess.features.codex.integration.Icons;
-import com.equivalentaccess.features.economy.money.domain.Coins;
-import com.equivalentaccess.features.economy.money.integration.CoinLabels;
+import com.equivalentaccess.features.economy.money.domain.formatters.CoinsFormatter;
+import com.equivalentaccess.features.economy.money.game.formatters.CoinLabelsFormatter;
 import com.equivalentaccess.features.estate.domain.EstateView;
 import com.equivalentaccess.features.estate.domain.Span;
 import com.equivalentaccess.features.estate.integration.EstateRow;
-import com.equivalentaccess.shared.platform.ModIds;
+import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.List;
 import java.util.Locale;
@@ -42,7 +42,7 @@ final class EstateDraw {
 
     /** A sum of copper with its coins. */
     static Component coins(long copper) {
-        return CoinLabels.component(copper);
+        return CoinLabelsFormatter.component(copper);
     }
 
     /** A wait such as "12 min". */
@@ -79,7 +79,7 @@ final class EstateDraw {
     /** The parchment behind the page. */
     void paper() {
         g.blitSprite(
-                ModIds.id("codex/paper"),
+                ModIdFormatter.id("codex/paper"),
                 host.left() + 8,
                 host.top() + 8,
                 host.width() - 16,
@@ -150,7 +150,7 @@ final class EstateDraw {
     /** A wax seal, or only its ring when it cannot be pressed. */
     void seal(int x, int y, boolean ready) {
         g.blitSprite(
-                ModIds.id(ready ? "codex/seal" : "codex/seal_empty"),
+                ModIdFormatter.id(ready ? "codex/seal" : "codex/seal_empty"),
                 host.left() + x,
                 host.top() + y,
                 9,
@@ -169,7 +169,7 @@ final class EstateDraw {
             g.pose().translate(host.left() + centre, host.top() + middle, 0);
             g.pose().scale(scale, scale, 1);
             g.pose().translate(-4.5f, -4.5f, 0);
-            g.blitSprite(ModIds.id("codex/seal"), 0, 0, 9, 9);
+            g.blitSprite(ModIdFormatter.id("codex/seal"), 0, 0, 9, 9);
         } else {
             double reach = 6 + 14 * (progress - 0.5) * 2;
             for (int i = 0; i < 8; i++) {
@@ -184,7 +184,7 @@ final class EstateDraw {
 
     /** The collected coins arcing from the button to the balance, one after another. */
     void coins(Collection from, float progress) {
-        List<Enums.Coin> pieces = Coins.pieces(from.amount(), host.theme().coinsOfAKind());
+        List<Enums.Coin> pieces = CoinsFormatter.pieces(from.amount(), host.theme().coinsOfAKind());
         g.pose().pushPose();
         g.pose().translate(0, 0, 200);
         // the last coin leaves half way through, so that each has as long to fly
@@ -198,7 +198,7 @@ final class EstateDraw {
             double arc = Math.sin(own * Math.PI) * (30 - Math.abs(spread) * 4);
             double y = from.fromY() + (10 - from.fromY()) * own - arc;
             g.blit(
-                    ModIds.id("textures/font/coins.png"),
+                    ModIdFormatter.id("textures/font/coins.png"),
                     host.left() + (int) x,
                     host.top() + (int) y,
                     metal(pieces.get(i)),
@@ -223,7 +223,7 @@ final class EstateDraw {
     /** A button with its words, pale when it cannot be pressed. */
     void button(Component label, int x, int y, int width, boolean ready) {
         g.blitSprite(
-                ModIds.id(ready ? "codex/button" : "codex/button_off"),
+                ModIdFormatter.id(ready ? "codex/button" : "codex/button_off"),
                 host.left() + x,
                 host.top() + y,
                 width,

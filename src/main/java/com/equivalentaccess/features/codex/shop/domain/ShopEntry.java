@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.codex.shop.domain;
 
-import com.equivalentaccess.features.economy.condition.domain.Requirement;
+import com.equivalentaccess.features.economy.condition.domain.entities.RequirementEntity;
 import java.util.List;
 import java.util.Optional;
 
@@ -20,11 +20,11 @@ public record ShopEntry(
         Optional<String> note,
         Price price,
         String stackJson,
-        List<Requirement> requires,
+        List<RequirementEntity> requires,
         int limit,
         List<String> commands,
         List<String> details,
-        List<Requirement> verify) {
+        List<RequirementEntity> verify) {
     /** Keeps its own copies of the lists. */
     public ShopEntry {
         requires = List.copyOf(requires);

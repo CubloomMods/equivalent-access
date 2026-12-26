@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.codex.shop.integration;
 
-import com.equivalentaccess.shared.platform.ModIds;
+import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -9,7 +9,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 /** Client to server: "buy this entry". */
 public record ShopBuyPayload(String shopId, String entryId) implements CustomPacketPayload {
     /** The message's registry name. */
-    public static final Type<ShopBuyPayload> TYPE = new Type<>(ModIds.id("shop_buy"));
+    public static final Type<ShopBuyPayload> TYPE = new Type<>(ModIdFormatter.id("shop_buy"));
 
     /** How it goes over the network. */
     public static final StreamCodec<RegistryFriendlyByteBuf, ShopBuyPayload> CODEC =

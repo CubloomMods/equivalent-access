@@ -5,7 +5,7 @@ import com.equivalentaccess.features.estate.domain.Holding;
 import com.equivalentaccess.features.estate.domain.HoldingRepository;
 import com.equivalentaccess.features.estate.usecases.GrantHoldingParams;
 import com.equivalentaccess.features.estate.usecases.GrantHoldingUseCase;
-import com.equivalentaccess.shared.platform.ModIds;
+import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
@@ -70,7 +70,7 @@ public final class HoldingDeedItem extends Item {
         level.playSound(
                 null,
                 sp.blockPosition(),
-                SoundEvent.createVariableRangeEvent(ModIds.id(Constants.Income.DEED_SOUND)),
+                SoundEvent.createVariableRangeEvent(ModIdFormatter.id(Constants.Income.DEED_SOUND)),
                 SoundSource.PLAYERS,
                 1f,
                 1f);

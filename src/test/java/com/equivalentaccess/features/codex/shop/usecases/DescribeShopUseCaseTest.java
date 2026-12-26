@@ -9,9 +9,9 @@ import com.equivalentaccess.features.codex.shop.domain.PurchaseRecords;
 import com.equivalentaccess.features.codex.shop.domain.Shop;
 import com.equivalentaccess.features.codex.shop.domain.ShopEntry;
 import com.equivalentaccess.features.codex.shop.domain.ShopRepository;
-import com.equivalentaccess.features.economy.condition.domain.NoFacts;
-import com.equivalentaccess.features.economy.condition.domain.Requirement;
-import com.equivalentaccess.features.economy.condition.domain.StatRequirement;
+import com.equivalentaccess.features.economy.condition.domain.entities.NoFacts;
+import com.equivalentaccess.features.economy.condition.domain.entities.RequirementEntity;
+import com.equivalentaccess.features.economy.condition.domain.entities.StatRequirementEntity;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -27,8 +27,8 @@ class DescribeShopUseCaseTest {
             long price,
             int limit,
             List<String> commands,
-            List<Requirement> requires,
-            List<Requirement> verify) {
+            List<RequirementEntity> requires,
+            List<RequirementEntity> verify) {
         return new ShopEntry(
                 id,
                 Optional.of("c"),
@@ -96,7 +96,7 @@ class DescribeShopUseCaseTest {
                             5,
                             1,
                             List.of(),
-                            List.of(new StatRequirement("coins", 11)),
+                            List.of(new StatRequirementEntity("coins", 11)),
                             List.of());
 
             ShopRow row = describe("s", entry).orElseThrow().rows().get(0);

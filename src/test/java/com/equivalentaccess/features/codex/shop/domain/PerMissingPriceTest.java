@@ -2,7 +2,7 @@ package com.equivalentaccess.features.codex.shop.domain;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.equivalentaccess.features.economy.condition.domain.FactSource;
+import com.equivalentaccess.features.economy.condition.domain.gateways.FactGateway;
 import java.math.BigInteger;
 import java.util.OptionalDouble;
 import java.util.Set;
@@ -16,8 +16,8 @@ class PerMissingPriceTest {
     private static final Price KNOWLEDGE = new PerMissingPrice("water", 40, 60);
 
     /** Facts that hold one number, or none. */
-    private static FactSource with(Double value) {
-        return new FactSource() {
+    private static FactGateway with(Double value) {
+        return new FactGateway() {
             /** The value the test gives. */
             @Override
             public OptionalDouble number(String id) {

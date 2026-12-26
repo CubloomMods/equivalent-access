@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.features.economy.condition.domain.StatRequirement;
+import com.equivalentaccess.features.economy.condition.domain.entities.StatRequirementEntity;
 import com.equivalentaccess.features.milestones.domain.Milestone;
 import com.equivalentaccess.features.milestones.domain.MilestoneSet;
 import com.google.gson.JsonObject;
@@ -37,7 +37,7 @@ class MilestoneSetModelTest {
                     set("{\"milestones\":[{\"id\":\"a\",\"stat\":\"income\",\"coins\":100,\"commands\":[\"say hi\"],\"message\":\"hello\",\"knowledge\":\"k\"}]}")
                             .milestones()
                             .get(0);
-            assertEquals(List.of(new StatRequirement("income", 100)), m.requires());
+            assertEquals(List.of(new StatRequirementEntity("income", 100)), m.requires());
             assertEquals(List.of("say hi"), m.commands());
             assertEquals(java.util.Optional.of("hello"), m.message());
             assertEquals(java.util.Optional.of("k"), m.knowledgeSet());
@@ -48,7 +48,7 @@ class MilestoneSetModelTest {
         @Test
         void fromJsonDefaultsTheStatisticToCoins() {
             Milestone m = set("{\"milestones\":[{\"id\":\"a\",\"coins\":5}]}").milestones().get(0);
-            assertEquals(new StatRequirement("coins", 5), m.requires().get(0));
+            assertEquals(new StatRequirementEntity("coins", 5), m.requires().get(0));
         }
 
         /** A milestone without any condition is refused. */

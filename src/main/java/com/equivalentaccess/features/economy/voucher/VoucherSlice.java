@@ -2,7 +2,8 @@ package com.equivalentaccess.features.economy.voucher;
 
 import com.equivalentaccess.app.FeatureSlice;
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.features.economy.account.Accounts;
+import com.equivalentaccess.features.economy.account.game.services.AccountsService;
+import com.equivalentaccess.features.economy.voucher.game.items.CoinVoucherItem;
 import com.mojang.serialization.Codec;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -43,7 +44,7 @@ public final class VoucherSlice implements FeatureSlice {
             new LinkedHashMap<>();
 
     /** Vouchers that are banked in {@code accounts}. */
-    public VoucherSlice(Accounts accounts) {
+    public VoucherSlice(AccountsService accounts) {
         for (Map.Entry<String, Long> entry : Constants.Voucher.TIERS) {
             String tier = entry.getKey();
             long amount = entry.getValue();

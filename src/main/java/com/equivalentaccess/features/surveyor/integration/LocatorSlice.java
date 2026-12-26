@@ -2,13 +2,13 @@ package com.equivalentaccess.features.surveyor.integration;
 
 import com.equivalentaccess.app.FeatureSlice;
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.features.economy.account.Accounts;
+import com.equivalentaccess.features.economy.account.game.services.AccountsService;
 import com.equivalentaccess.features.surveyor.data.JsonLocatorSettingsRepository;
 import com.equivalentaccess.features.surveyor.data.LocatorSettingsModel;
 import com.equivalentaccess.features.surveyor.domain.LocatorSettingsRepository;
 import com.equivalentaccess.features.surveyor.usecases.LocateStructureUseCase;
-import com.equivalentaccess.shared.config.JsonFileSource;
-import com.equivalentaccess.shared.platform.ModPaths;
+import com.equivalentaccess.shared.config.datasources.JsonFileDataSource;
+import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -41,14 +41,14 @@ public final class LocatorSlice implements FeatureSlice {
     /** The compass's cost and reach. */
     private final LocatorSettingsRepository settings =
             new JsonLocatorSettingsRepository(
-                    new JsonFileSource<>(
-                            ModPaths.config("locator.json"),
+                    new JsonFileDataSource<>(
+                            ModPathCalculator.config("locator.json"),
                             Constants.Locator.SAMPLE,
                             LocatorSettingsModel::fromJson),
                     () -> System.nanoTime() / 1_000_000);
 
     /** A compass whose searches are paid from {@code accounts}. */
-    public LocatorSlice(Accounts accounts) {
+    public LocatorSlice(AccountsService accounts) {
         LocateStructureUseCase locate = new LocateStructureUseCase(settings);
         items.register(
                 "surveyor_compass",

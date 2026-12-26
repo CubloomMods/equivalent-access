@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.bestiary.client;
 
 import com.equivalentaccess.features.bestiary.domain.JournalRow;
-import com.equivalentaccess.shared.platform.ModIds;
+import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 
@@ -18,14 +18,14 @@ final class Seals {
     static void draw(GuiGraphics g, JournalRow row, int x, int y, int size) {
         if (!row.sigil()) return;
         if (row.sealed() && row.standing().tier() > 0) {
-            g.blitSprite(ModIds.id(tier(row.standing().tier())), x, y, size, size);
+            g.blitSprite(ModIdFormatter.id(tier(row.standing().tier())), x, y, size, size);
             return;
         }
-        g.blitSprite(ModIds.id("codex/seal_empty"), x, y, size, size);
+        g.blitSprite(ModIdFormatter.id("codex/seal_empty"), x, y, size, size);
         int filled = (int) Math.floor(size * row.share());
         if (filled <= 0) return;
         g.enableScissor(x, y + size - filled, x + size, y + size);
-        g.blitSprite(ModIds.id("codex/seal"), x, y, size, size);
+        g.blitSprite(ModIdFormatter.id("codex/seal"), x, y, size, size);
         g.disableScissor();
     }
 
@@ -35,7 +35,7 @@ final class Seals {
             String sprite = "codex/seal_" + tier;
             if (Minecraft.getInstance()
                     .getResourceManager()
-                    .getResource(ModIds.id("textures/gui/sprites/" + sprite + ".png"))
+                    .getResource(ModIdFormatter.id("textures/gui/sprites/" + sprite + ".png"))
                     .isPresent()) {
                 return sprite;
             }

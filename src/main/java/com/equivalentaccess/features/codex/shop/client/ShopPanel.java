@@ -10,10 +10,10 @@ import com.equivalentaccess.features.codex.shop.integration.ShopCategoryPayload;
 import com.equivalentaccess.features.codex.shop.integration.ShopEntryPayload;
 import com.equivalentaccess.features.codex.shop.integration.ShopRequestPayload;
 import com.equivalentaccess.features.codex.shop.integration.ShopStatePayload;
-import com.equivalentaccess.features.economy.money.domain.CoinText;
-import com.equivalentaccess.features.economy.money.domain.Coins;
-import com.equivalentaccess.features.economy.money.integration.CoinLabels;
-import com.equivalentaccess.shared.platform.ModIds;
+import com.equivalentaccess.features.economy.money.domain.formatters.CoinTextFormatter;
+import com.equivalentaccess.features.economy.money.domain.formatters.CoinsFormatter;
+import com.equivalentaccess.features.economy.money.game.formatters.CoinLabelsFormatter;
+import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -162,7 +162,7 @@ final class ShopPanel implements CodexPanel {
                 oy + 6,
                 host.theme().title(),
                 false);
-        Component balance = CoinLabels.component(host.balance());
+        Component balance = CoinLabelsFormatter.component(host.balance());
         g.drawString(
                 host.font(),
                 balance,
@@ -297,7 +297,7 @@ final class ShopPanel implements CodexPanel {
         if (e.lock().isPresent() && !e.owned()) {
             button.setTooltip(Tooltip.create(Component.literal(coins(e.lock().get()))));
         } else if (!e.owned() && !soldOut(e)) {
-            button.setTooltip(Tooltip.create(CoinLabels.component(e.price())));
+            button.setTooltip(Tooltip.create(CoinLabelsFormatter.component(e.price())));
         }
         button.active = canBuy(e, host.balance());
         return button;
@@ -312,7 +312,7 @@ final class ShopPanel implements CodexPanel {
     private static void padlock(CodexHost host, GuiGraphics g, int rowTop) {
         int x = host.left() + host.width() - Constants.Shop.MARGIN;
         g.blitSprite(
-                ModIds.id("codex/lock"),
+                ModIdFormatter.id("codex/lock"),
                 x - Constants.Shop.LOCKED_BUTTON_WIDTH + 7,
                 rowTop + 9,
                 6,
@@ -340,12 +340,12 @@ final class ShopPanel implements CodexPanel {
                 e.teaches(),
                 e.lockBrief().map(ShopPanel::coins),
                 e.note().map(ShopPanel::coins),
-                Coins.split(e.price(), CoinLabels.formats()));
+                CoinsFormatter.split(e.price(), CoinLabelsFormatter.formats()));
     }
 
     /** Writes the coin amounts the server left as marks. */
     private static String coins(String text) {
-        return CoinText.expand(text, CoinLabels.formats());
+        return CoinTextFormatter.expand(text, CoinLabelsFormatter.formats());
     }
 
     /** Whether its purchase limit is reached. */

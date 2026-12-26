@@ -2,7 +2,7 @@ package com.equivalentaccess.features.bestiary.usecases;
 
 import com.equivalentaccess.features.bestiary.domain.CreatureSettings;
 import com.equivalentaccess.features.bestiary.domain.Progress;
-import com.equivalentaccess.features.economy.account.domain.Wallet;
+import com.equivalentaccess.features.economy.account.domain.gateways.WalletGateway;
 import java.util.function.IntConsumer;
 
 /**
@@ -16,5 +16,5 @@ public record BuySigilParams(
         Progress progress,
         long price,
         int count,
-        Wallet wallet,
+        WalletGateway wallet,
         IntConsumer hand) {}

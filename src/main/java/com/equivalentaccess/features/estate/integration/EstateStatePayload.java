@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.estate.integration;
 
-import com.equivalentaccess.shared.platform.ModIds;
+import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.List;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -25,7 +25,8 @@ public record EstateStatePayload(
     }
 
     /** The message id. */
-    public static final Type<EstateStatePayload> TYPE = new Type<>(ModIds.id("estate_state"));
+    public static final Type<EstateStatePayload> TYPE =
+            new Type<>(ModIdFormatter.id("estate_state"));
 
     /** How it travels. */
     public static final StreamCodec<RegistryFriendlyByteBuf, EstateStatePayload> CODEC =

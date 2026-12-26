@@ -1,9 +1,9 @@
 package com.equivalentaccess.features.milestones.integration;
 
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.features.economy.knowledge.integration.KnowledgeTeacher;
+import com.equivalentaccess.features.economy.knowledge.game.services.KnowledgeTeacherService;
 import com.equivalentaccess.features.milestones.domain.MilestoneRewards;
-import com.equivalentaccess.shared.text.Placeholders;
+import com.equivalentaccess.shared.text.formatters.PlaceholderFormatter;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,10 +14,10 @@ final class PlayerRewards implements MilestoneRewards {
     private final ServerPlayer player;
 
     /** Teaches a knowledge set. */
-    private final KnowledgeTeacher knowledge;
+    private final KnowledgeTeacherService knowledge;
 
     /** Rewards for this player, teaching through {@code knowledge}. */
-    PlayerRewards(ServerPlayer player, KnowledgeTeacher knowledge) {
+    PlayerRewards(ServerPlayer player, KnowledgeTeacherService knowledge) {
         this.player = player;
         this.knowledge = knowledge;
     }
@@ -32,7 +32,7 @@ final class PlayerRewards implements MilestoneRewards {
     @Override
     public void run(String command) {
         var source = player.createCommandSourceStack().withPermission(4).withSuppressedOutput();
-        String filled = Placeholders.fill(command, player.getGameProfile().getName());
+        String filled = PlaceholderFormatter.fill(command, player.getGameProfile().getName());
         try {
             player.server.getCommands().performPrefixedCommand(source, filled);
         } catch (RuntimeException ex) {

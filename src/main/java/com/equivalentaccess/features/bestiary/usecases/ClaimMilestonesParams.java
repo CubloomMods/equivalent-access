@@ -3,7 +3,7 @@ package com.equivalentaccess.features.bestiary.usecases;
 import com.equivalentaccess.features.bestiary.domain.ClaimedMilestones;
 import com.equivalentaccess.features.bestiary.domain.CreatureSettings;
 import com.equivalentaccess.features.bestiary.domain.Progress;
-import com.equivalentaccess.features.economy.account.domain.Wallet;
+import com.equivalentaccess.features.economy.account.domain.gateways.WalletGateway;
 import java.util.function.Consumer;
 
 /**
@@ -19,5 +19,5 @@ public record ClaimMilestonesParams(
         Progress progress,
         boolean summoned,
         ClaimedMilestones claimed,
-        Wallet wallet,
+        WalletGateway wallet,
         Consumer<String> command) {}

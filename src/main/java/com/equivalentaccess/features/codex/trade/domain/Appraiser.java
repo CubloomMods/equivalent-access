@@ -1,8 +1,8 @@
 package com.equivalentaccess.features.codex.trade.domain;
 
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.features.economy.money.domain.Copper;
-import com.equivalentaccess.features.economy.value.domain.PriceList;
+import com.equivalentaccess.features.economy.money.domain.entities.CopperEntity;
+import com.equivalentaccess.features.economy.value.domain.services.PriceListService;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
@@ -12,10 +12,10 @@ import java.util.Set;
  */
 public final class Appraiser {
     /** What items are worth. */
-    private final PriceList prices;
+    private final PriceListService prices;
 
     /** Appraises at the prices of {@code prices}. */
-    public Appraiser(PriceList prices) {
+    public Appraiser(PriceListService prices) {
         this.prices = prices;
     }
 
@@ -29,13 +29,15 @@ public final class Appraiser {
     }
 
     /** What the stack and its contents pay; what cannot be priced is collected instead. */
-    private Copper add(TradeStack stack, int depth, Set<String> learns, Set<String> untradable) {
+    private CopperEntity add(
+            TradeStack stack, int depth, Set<String> learns, Set<String> untradable) {
         if (depth > Constants.Trade.DEEPEST_CONTENTS || !prices.hasValue(stack.itemId())) {
             untradable.add(stack.itemId());
-            return Copper.ZERO;
+            return CopperEntity.ZERO;
         }
         learns.add(prices.soldAs(stack.itemId()));
-        Copper one = prices.sellValue(stack.itemId(), stack.remaining(), stack.maxDurability());
+        CopperEntity one =
+                prices.sellValue(stack.itemId(), stack.remaining(), stack.maxDurability());
         for (TradeStack inside : stack.contents()) {
             one = one.plus(add(inside, depth + 1, learns, untradable));
         }

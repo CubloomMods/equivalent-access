@@ -3,8 +3,8 @@ package com.equivalentaccess.features.milestones.usecases;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.equivalentaccess.features.economy.condition.domain.NoFacts;
-import com.equivalentaccess.features.economy.condition.domain.StatRequirement;
+import com.equivalentaccess.features.economy.condition.domain.entities.NoFacts;
+import com.equivalentaccess.features.economy.condition.domain.entities.StatRequirementEntity;
 import com.equivalentaccess.features.milestones.domain.Milestone;
 import com.equivalentaccess.features.milestones.domain.MilestoneRewards;
 import com.equivalentaccess.features.milestones.domain.MilestoneSet;
@@ -71,7 +71,7 @@ class AwardMilestonesUseCaseTest {
     private static Milestone milestone(String id, long copper) {
         return new Milestone(
                 id,
-                List.of(new StatRequirement("coins", copper)),
+                List.of(new StatRequirementEntity("coins", copper)),
                 Optional.of("k"),
                 List.of("c"),
                 Optional.of("m"),

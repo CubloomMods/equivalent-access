@@ -7,7 +7,7 @@ import com.equivalentaccess.features.codex.shop.domain.Shop;
 import com.equivalentaccess.features.codex.shop.domain.ShopEntry;
 import com.equivalentaccess.features.codex.shop.domain.ShopInspector;
 import com.equivalentaccess.features.codex.shop.domain.ShopRepository;
-import com.equivalentaccess.features.economy.condition.domain.Requirement;
+import com.equivalentaccess.features.economy.condition.domain.entities.RequirementEntity;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -23,8 +23,8 @@ class CheckShopUseCaseTest {
             long price,
             int limit,
             List<String> commands,
-            List<Requirement> requires,
-            List<Requirement> verify) {
+            List<RequirementEntity> requires,
+            List<RequirementEntity> verify) {
         return new ShopEntry(
                 id,
                 Optional.of("c"),

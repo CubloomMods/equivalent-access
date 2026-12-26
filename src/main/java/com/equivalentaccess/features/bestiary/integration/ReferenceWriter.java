@@ -3,7 +3,7 @@ package com.equivalentaccess.features.bestiary.integration;
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.bestiary.data.ReferenceFile;
 import com.equivalentaccess.features.bestiary.domain.CreatureSettings;
-import com.equivalentaccess.shared.platform.ModPaths;
+import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
@@ -63,7 +63,7 @@ final class ReferenceWriter {
     /** Writes what was gathered; a failure is logged. */
     private void write() {
         Path file =
-                ModPaths.config(Constants.Bestiary.CREATURE_FOLDER)
+                ModPathCalculator.config(Constants.Bestiary.CREATURE_FOLDER)
                         .resolve(Constants.Bestiary.REFERENCE_FILE);
         try {
             ReferenceFile.write(file, creatures, prices);

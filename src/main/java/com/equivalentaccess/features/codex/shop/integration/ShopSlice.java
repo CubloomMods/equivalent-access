@@ -12,12 +12,12 @@ import com.equivalentaccess.features.codex.shop.domain.ShopRepository;
 import com.equivalentaccess.features.codex.shop.usecases.BuyShopEntryUseCase;
 import com.equivalentaccess.features.codex.shop.usecases.CheckShopUseCase;
 import com.equivalentaccess.features.codex.shop.usecases.DescribeShopUseCase;
-import com.equivalentaccess.features.economy.account.Accounts;
-import com.equivalentaccess.features.economy.condition.integration.PlayerStats;
-import com.equivalentaccess.shared.config.JsonDirectorySource;
-import com.equivalentaccess.shared.platform.CountCodec;
-import com.equivalentaccess.shared.platform.GameThread;
-import com.equivalentaccess.shared.platform.ModPaths;
+import com.equivalentaccess.features.economy.account.game.services.AccountsService;
+import com.equivalentaccess.features.economy.condition.game.services.PlayerStatsService;
+import com.equivalentaccess.shared.config.datasources.JsonDirectoryDataSource;
+import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
+import com.equivalentaccess.shared.platform.codecs.CountCodec;
+import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -54,7 +54,8 @@ public final class ShopSlice implements TabSlice {
     /** The pack's shops. */
     private final ShopRepository shops =
             new JsonShopRepository(
-                    new JsonDirectorySource<>(ModPaths.config("shops"), ShopModel::fromJson),
+                    new JsonDirectoryDataSource<>(
+                            ModPathCalculator.config("shops"), ShopModel::fromJson),
                     () -> System.nanoTime() / 1_000_000);
 
     /** Parses the stacks entries name. */
@@ -67,7 +68,7 @@ public final class ShopSlice implements TabSlice {
     private Optional<ShopClient> client = Optional.empty();
 
     /** Shops whose conditions use {@code stats} and whose prices are paid from {@code accounts}. */
-    public ShopSlice(PlayerStats stats, Accounts accounts) {
+    public ShopSlice(PlayerStatsService stats, AccountsService accounts) {
         this.service =
                 new ShopService(
                         new DescribeShopUseCase(shops),
@@ -95,7 +96,7 @@ public final class ShopSlice implements TabSlice {
                             ShopRequestPayload.TYPE,
                             ShopRequestPayload.CODEC,
                             (p, ctx) ->
-                                    GameThread.run(
+                                    GameThreadHandler.run(
                                             ctx,
                                             () -> {
                                                 if (ctx.player() instanceof ServerPlayer sp) {
@@ -106,7 +107,7 @@ public final class ShopSlice implements TabSlice {
                             ShopBuyPayload.TYPE,
                             ShopBuyPayload.CODEC,
                             (p, ctx) ->
-                                    GameThread.run(
+                                    GameThreadHandler.run(
                                             ctx,
                                             () -> {
                                                 if (ctx.player() instanceof ServerPlayer sp
@@ -118,7 +119,8 @@ public final class ShopSlice implements TabSlice {
                             ShopStatePayload.TYPE,
                             ShopStatePayload.CODEC,
                             (p, ctx) ->
-                                    GameThread.run(ctx, () -> client.ifPresent(c -> c.handle(p))));
+                                    GameThreadHandler.run(
+                                            ctx, () -> client.ifPresent(c -> c.handle(p))));
                 });
         ShopCommand command = new ShopCommand(shops, new CheckShopUseCase(shops), stacks);
         NeoForge.EVENT_BUS.addListener(

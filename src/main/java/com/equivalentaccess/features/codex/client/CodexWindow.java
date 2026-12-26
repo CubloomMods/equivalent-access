@@ -7,7 +7,7 @@ import com.equivalentaccess.features.codex.domain.HubTabs;
 import com.equivalentaccess.features.codex.integration.ClientCodex;
 import com.equivalentaccess.features.codex.integration.CodexMenu;
 import com.equivalentaccess.features.codex.integration.CodexThemes;
-import com.equivalentaccess.features.economy.account.ClientAccount;
+import com.equivalentaccess.features.economy.account.domain.states.ClientAccountState;
 import java.util.function.Supplier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -36,7 +36,7 @@ public final class CodexWindow {
             HubTabs tabs,
             CodexThemes themes,
             Supplier<MenuType<CodexMenu>> menu,
-            ClientAccount account,
+            ClientAccountState account,
             ClientCodex codex,
             ClientFeedback feedback) {
         CodexSettings settings = new CodexSettings();

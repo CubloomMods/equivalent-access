@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.codex.client;
 
 import com.equivalentaccess.features.codex.domain.PriceTag;
-import com.equivalentaccess.features.economy.money.integration.CoinLabels;
+import com.equivalentaccess.features.economy.money.game.formatters.CoinLabelsFormatter;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.ChatFormatting;
@@ -19,7 +19,7 @@ final class PriceLines {
                         Component.translatable(
                                         "screen.equivalent_access.price_"
                                                 + tag.line().name().toLowerCase(Locale.ROOT),
-                                        CoinLabels.component(tag.copper()))
+                                        CoinLabelsFormatter.component(tag.copper()))
                                 .withStyle(ChatFormatting.GRAY))
                 .toList();
     }

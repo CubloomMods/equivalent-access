@@ -9,7 +9,7 @@ import com.equivalentaccess.features.bestiary.domain.SurveyQueue;
 import com.equivalentaccess.features.bestiary.usecases.ReadJournalParams;
 import com.equivalentaccess.features.bestiary.usecases.ReadJournalUseCase;
 import com.equivalentaccess.features.codex.integration.CodexSession;
-import com.equivalentaccess.features.economy.value.domain.PriceList;
+import com.equivalentaccess.features.economy.value.domain.services.PriceListService;
 import java.util.List;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,7 +28,7 @@ final class JournalFeed {
     private final SigilOffers offers;
 
     /** Item values, watched for changes. */
-    private final PriceList prices;
+    private final PriceListService prices;
 
     /** Writes the reference file when nothing else waits. */
     private final ReferenceWriter reference;
@@ -56,7 +56,7 @@ final class JournalFeed {
     JournalFeed(
             BestiaryRepository repository,
             SigilOffers offers,
-            PriceList prices,
+            PriceListService prices,
             ReferenceWriter reference) {
         this.repository = repository;
         this.offers = offers;

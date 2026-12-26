@@ -3,8 +3,8 @@ package com.equivalentaccess.features.bestiary.client;
 import com.equivalentaccess.features.bestiary.domain.DropLine;
 import com.equivalentaccess.features.codex.client.CodexHost;
 import com.equivalentaccess.features.codex.integration.Icons;
-import com.equivalentaccess.features.economy.money.integration.CoinLabels;
-import com.equivalentaccess.shared.platform.ModIds;
+import com.equivalentaccess.features.economy.money.game.formatters.CoinLabelsFormatter;
+import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -60,7 +60,7 @@ final class DropGrid {
             DropLine line = drops.get(index);
             int x = host.left() + X + i % PER_ROW * SLOT;
             int y = host.top() + Y + i / PER_ROW * SLOT;
-            g.blitSprite(ModIds.id("codex/slot"), x, y, 18, 18);
+            g.blitSprite(ModIdFormatter.id("codex/slot"), x, y, 18, 18);
             Optional<ItemStack> stack = line.item().flatMap(Icons::of);
             if (stack.isPresent()) {
                 g.renderItem(stack.get(), x + 1, y + 1);
@@ -108,7 +108,8 @@ final class DropGrid {
                         words.add(
                                 grey(
                                         Component.translatable(
-                                                KEY + "sells", CoinLabels.component(value)))));
+                                                KEY + "sells",
+                                                CoinLabelsFormatter.component(value)))));
         return words;
     }
 

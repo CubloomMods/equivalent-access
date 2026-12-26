@@ -1,9 +1,9 @@
 package com.equivalentaccess.features.codex.integration;
 
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.features.economy.money.domain.Copper;
-import com.equivalentaccess.features.economy.value.domain.EconomySettings;
-import com.equivalentaccess.features.economy.value.domain.PriceList;
+import com.equivalentaccess.features.economy.money.domain.entities.CopperEntity;
+import com.equivalentaccess.features.economy.value.domain.entities.EconomySettingsEntity;
+import com.equivalentaccess.features.economy.value.domain.services.PriceListService;
 import java.util.Map;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.common.NeoForge;
@@ -17,19 +17,19 @@ import net.neoforged.neoforge.network.PacketDistributor;
  */
 final class ValueSync {
     /** The values to send. */
-    private final PriceList prices;
+    private final PriceListService prices;
 
     /** The values last sent, to send only on a change. */
-    private Map<String, Copper> sent = Map.of();
+    private Map<String, CopperEntity> sent = Map.of();
 
     /** The stand-in items last sent. */
     private Map<String, String> sentSellsAs = Map.of();
 
     /** The percentages last sent. */
-    private EconomySettings sentSettings = new EconomySettings(1, 0);
+    private EconomySettingsEntity sentSettings = new EconomySettingsEntity(1, 0);
 
     /** Sends these prices. */
-    ValueSync(PriceList prices) {
+    ValueSync(PriceListService prices) {
         this.prices = prices;
     }
 
@@ -48,8 +48,8 @@ final class ValueSync {
                     if (event.getServer().getTickCount() % Constants.Codex.VALUE_CHECK_TICKS != 0) {
                         return;
                     }
-                    Map<String, Copper> values = prices.values();
-                    EconomySettings settings = prices.settings();
+                    Map<String, CopperEntity> values = prices.values();
+                    EconomySettingsEntity settings = prices.settings();
                     Map<String, String> sellsAs = prices.sellsAs();
                     if (values.equals(sent)
                             && sellsAs.equals(sentSellsAs)
@@ -65,7 +65,7 @@ final class ValueSync {
 
     /** Everything a client needs to show prices. */
     private ValuesPayload payload() {
-        EconomySettings settings = prices.settings();
+        EconomySettingsEntity settings = prices.settings();
         return new ValuesPayload(
                 prices.values().entrySet().stream()
                         .map(e -> new ValueLine(e.getKey(), e.getValue()))

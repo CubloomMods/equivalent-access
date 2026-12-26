@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.errors.Failure;
-import com.equivalentaccess.features.economy.account.domain.Wallet;
+import com.equivalentaccess.features.economy.account.domain.gateways.WalletGateway;
 import com.equivalentaccess.features.estate.domain.Holding;
 import com.equivalentaccess.features.estate.domain.HoldingRepository;
 import com.equivalentaccess.features.estate.domain.HoldingStores;
@@ -26,8 +26,8 @@ class CollectIncomeUseCaseTest {
     private boolean open = true;
 
     /** A wallet over the balance. */
-    private final Wallet wallet =
-            new Wallet() {
+    private final WalletGateway wallet =
+            new WalletGateway() {
                 /** Nothing is charged here. */
                 @Override
                 public boolean tryCharge(long copper) {

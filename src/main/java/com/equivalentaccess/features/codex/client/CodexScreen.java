@@ -11,8 +11,8 @@ import com.equivalentaccess.features.codex.integration.CodexThemes;
 import com.equivalentaccess.features.codex.integration.ConfirmAnswerPayload;
 import com.equivalentaccess.features.codex.integration.ConfirmSalePayload;
 import com.equivalentaccess.features.codex.integration.ToggleLockPayload;
-import com.equivalentaccess.features.economy.account.ClientAccount;
-import com.equivalentaccess.shared.platform.ModIds;
+import com.equivalentaccess.features.economy.account.domain.states.ClientAccountState;
+import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -50,7 +50,7 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
     private final CodexThemes themes;
 
     /** What this client knows of its account. */
-    private final ClientAccount account;
+    private final ClientAccountState account;
 
     /** What this client knows of the Codex. */
     private final ClientCodex codex;
@@ -71,7 +71,7 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
     CodexScreen(
             HubTabs tabs,
             CodexThemes themes,
-            ClientAccount account,
+            ClientAccountState account,
             ClientCodex codex,
             CodexSounds sounds,
             CodexMenu menu,
@@ -267,7 +267,12 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
             if (!stack.isEmpty()
                     && (stack.has(CodexSlice.LOCKED.get())
                             || codex.isLocked(codex.soldAs(itemId(stack))))) {
-                g.blitSprite(ModIds.id("codex/lock"), leftPos + slot.x + 10, topPos + slot.y, 6, 8);
+                g.blitSprite(
+                        ModIdFormatter.id("codex/lock"),
+                        leftPos + slot.x + 10,
+                        topPos + slot.y,
+                        6,
+                        8);
             }
         }
         g.pose().popPose();
@@ -286,7 +291,7 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
     @Override
     protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
         g.blitSprite(
-                ModIds.id("codex/panel"),
+                ModIdFormatter.id("codex/panel"),
                 leftPos,
                 topPos,
                 Constants.Codex.WIDTH,
@@ -299,7 +304,7 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
                 topPos + 18,
                 theme().line());
         g.blitSprite(
-                ModIds.id("codex/search"),
+                ModIdFormatter.id("codex/search"),
                 leftPos + Constants.Codex.GRID_X,
                 topPos + Constants.Codex.SEARCH_Y,
                 Constants.Codex.SEARCH_WIDTH,
@@ -307,7 +312,8 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
         for (Slot slot : menu.slots) {
             String sprite =
                     slot.index == Constants.Codex.SELL_SLOT ? "codex/sell_slot" : "codex/slot";
-            g.blitSprite(ModIds.id(sprite), leftPos + slot.x - 1, topPos + slot.y - 1, 18, 18);
+            g.blitSprite(
+                    ModIdFormatter.id(sprite), leftPos + slot.x - 1, topPos + slot.y - 1, 18, 18);
         }
     }
 

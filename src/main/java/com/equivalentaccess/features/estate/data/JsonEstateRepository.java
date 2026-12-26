@@ -5,8 +5,8 @@ import com.equivalentaccess.features.estate.domain.Holding;
 import com.equivalentaccess.features.estate.domain.HoldingRepository;
 import com.equivalentaccess.features.estate.domain.IncomeSettings;
 import com.equivalentaccess.features.estate.domain.IncomeSettingsRepository;
-import com.equivalentaccess.shared.config.ConfigSource;
-import com.equivalentaccess.shared.config.ReloadingConfig;
+import com.equivalentaccess.shared.config.caches.ReloadingConfigCache;
+import com.equivalentaccess.shared.config.datasources.ConfigDataSource;
 import com.google.gson.JsonObject;
 import java.util.List;
 import java.util.function.LongSupplier;
@@ -14,12 +14,12 @@ import java.util.function.LongSupplier;
 /** The holdings and settings of {@code estate.json}. */
 public final class JsonEstateRepository implements HoldingRepository, IncomeSettingsRepository {
     /** The estate file, read again when it changes. */
-    private final ReloadingConfig<EstateModel, EstateConfig> config;
+    private final ReloadingConfigCache<EstateModel, EstateConfig> config;
 
     /** Reads {@code source}, looking at it no more often than {@code clock} allows. */
-    public JsonEstateRepository(ConfigSource<EstateModel> source, LongSupplier clock) {
+    public JsonEstateRepository(ConfigDataSource<EstateModel> source, LongSupplier clock) {
         this.config =
-                new ReloadingConfig<>(
+                new ReloadingConfigCache<>(
                         source,
                         EstateModel::toEntity,
                         EstateModel.fromJson(new JsonObject()).toEntity(),

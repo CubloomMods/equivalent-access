@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.bestiary.integration;
 
-import com.equivalentaccess.shared.platform.ModIds;
+import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -9,7 +9,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 public record BestiaryRequestPayload() implements CustomPacketPayload {
     /** The message's registry name. */
     public static final Type<BestiaryRequestPayload> TYPE =
-            new Type<>(ModIds.id("bestiary_request"));
+            new Type<>(ModIdFormatter.id("bestiary_request"));
 
     /** How it goes over the network. */
     public static final StreamCodec<RegistryFriendlyByteBuf, BestiaryRequestPayload> CODEC =

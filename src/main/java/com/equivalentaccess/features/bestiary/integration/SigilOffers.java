@@ -6,8 +6,8 @@ import com.equivalentaccess.features.bestiary.domain.CreatureSettings;
 import com.equivalentaccess.features.bestiary.domain.DropSurvey;
 import com.equivalentaccess.features.bestiary.domain.SigilOffer;
 import com.equivalentaccess.features.bestiary.domain.SigilPrice;
-import com.equivalentaccess.features.economy.money.domain.Copper;
-import com.equivalentaccess.features.economy.value.domain.PriceList;
+import com.equivalentaccess.features.economy.money.domain.entities.CopperEntity;
+import com.equivalentaccess.features.economy.value.domain.services.PriceListService;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -23,13 +23,13 @@ final class SigilOffers {
     private final BestiaryRepository repository;
 
     /** What items sell for. */
-    private final PriceList prices;
+    private final PriceListService prices;
 
     /** What each creature drops, learned once. */
     private final LootSurveys surveys = new LootSurveys();
 
     /** Offers from these rules and prices. */
-    SigilOffers(BestiaryRepository repository, PriceList prices) {
+    SigilOffers(BestiaryRepository repository, PriceListService prices) {
         this.repository = repository;
         this.prices = prices;
     }
@@ -103,7 +103,7 @@ final class SigilOffers {
     /** What selling one item pays in copper, fractions included; empty without a value. */
     private Optional<Double> saleValue(String item) {
         if (!prices.hasValue(item)) return Optional.empty();
-        Copper value = prices.sellValue(item, 0, 0);
+        CopperEntity value = prices.sellValue(item, 0, 0);
         return Optional.of(value.numerator().doubleValue() / value.denominator().doubleValue());
     }
 }

@@ -2,8 +2,8 @@ package com.equivalentaccess.features.estate.integration;
 
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
-import com.equivalentaccess.features.economy.account.Account;
-import com.equivalentaccess.features.economy.account.Accounts;
+import com.equivalentaccess.features.economy.account.domain.entities.AccountEntity;
+import com.equivalentaccess.features.economy.account.game.services.AccountsService;
 import com.equivalentaccess.features.estate.domain.Estate;
 import com.equivalentaccess.features.estate.domain.Holding;
 import com.equivalentaccess.features.estate.domain.HoldingRepository;
@@ -44,7 +44,7 @@ final class EstateService {
     private final CollectIncomeUseCase collect;
 
     /** The players' money. */
-    private final Accounts accounts;
+    private final AccountsService accounts;
 
     /** Reads holdings and rates, buys through {@code buy}. */
     EstateService(
@@ -54,7 +54,7 @@ final class EstateService {
             IncomeSettingsRepository settings,
             HoldingStores stores,
             CollectIncomeUseCase collect,
-            Accounts accounts) {
+            AccountsService accounts) {
         this.holdings = holdings;
         this.rate = rate;
         this.buy = buy;
@@ -117,7 +117,7 @@ final class EstateService {
 
     /** Buys one holding, tells the player and sends the new state. */
     void buy(ServerPlayer player, String holdingId, Enums.BuyAmount amount) {
-        Account account = accounts.of(player);
+        AccountEntity account = accounts.of(player);
         boolean bought =
                 buy.execute(
                                 new BuyHoldingParams(
