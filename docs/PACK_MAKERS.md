@@ -5,7 +5,12 @@ Every config file, item and command a pack maker uses.
 Equivalent Access needs only NeoForge 21.1 for Minecraft 1.21.1. Everything below is plain JSON under `config/equivalent_access/`, hot-reloaded while the game runs, and every file is created with a sample if missing.
 
 ## The Codex (one key, tabs)
-Press the Codex key (default apostrophe).
+Press the Codex key (default apostrophe), or right-click a Codex Table or a Codex Tablet.
+
+- The table is crafted from 2 iron ingots, 1 book and 5 planks.
+- A datapack recipe at `equivalent_access:codex_table` replaces that one.
+- The tablet is crafted from 4 gold ingots, 1 ender pearl and 1 table, replaced by a recipe at `equivalent_access:codex_tablet`.
+- Their values come from their recipes, like any crafted item.
 
 - **Collection**: every item you have learned, favourites first and then the most expensive.
   - Click buys one onto the cursor, and shift-click buys a full stack. Items you cannot afford are greyed.
@@ -37,6 +42,7 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 - A loaded crossbow pays for the arrows it used; the two extra arrows of multishot pay nothing.
 - A modded item that has things inside is not sold. It is asked through NeoForge's item capability and the items named in its data, with nothing made for a particular mod.
 - A modded item that carries a storage id, and reports nothing inside or cannot say, is sold only after a warning that anything inside is destroyed.
+- The tablet in use cannot be moved, dropped or sold while its Codex is open.
 - A locked item, or a container holding one, is not sold. A locked shulker box keeps its lock when placed and broken.
 - A filled container pays for itself and its contents and teaches both. It cannot be sold while anything inside has no value.
 - Filled, damaged, enchanted and renamed items are sold only after a confirmation. Buying back gives a plain new item. What a mod writes on an item merely for having it does not count as a change.
@@ -45,6 +51,7 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 | File | What it does |
 |---|---|
 | `values.json` | Only your changes: `{"values": {"minecraft:diamond": 800, "minecraft:elytra": 0, "#minecraft:logs": 6}}`. A number is the price in copper, `0` means it cannot be traded, `#` names an item tag, and an item beats its tag. `{"sells_as": "minecraft:book"}` makes an item trade as another one. |
+| `access.json` | `table`, `tablet` and `key`, each `true` (default) or `false`: the ways into the Codex. The server refuses one that is off, and an open Codex closes when its way is turned off. Shop and Estate purchases need an open Codex. |
 | `economy.json` | `buyPercent` (default 100, at least 1) and `sellPercent` (default 75, at least 0). Selling above buying is allowed and logged as a warning, since players can then earn by trading back and forth. |
 | `income.json` | `baseCoinsPerMinute` for everyone, `intervalTicks` between payouts (10 = twice a second; the rate is per minute, the fraction is carried so nothing is lost). Base is 0 by default. |
 | `generators.json` | The Estate: `{id, name, icon, baseCost, incomePerMinute, costGrowth}`. The next one costs `baseCost * costGrowth^owned`. |

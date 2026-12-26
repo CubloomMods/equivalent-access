@@ -1,7 +1,9 @@
 package com.equivalentaccess.features.codex.integration;
 
 import com.equivalentaccess.core.constants.CodexConstants;
+import com.equivalentaccess.shared.codex.CodexSession;
 import java.util.Optional;
+import java.util.function.Predicate;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -16,16 +18,29 @@ import net.minecraft.world.item.ItemStack;
  * anything: putting something there, or shift-clicking it in the inventory, offers it for sale
  * where it is.
  */
-public final class CodexMenu extends AbstractContainerMenu {
+public final class CodexMenu extends AbstractContainerMenu implements CodexSession {
     private final Optional<CodexTrading> trading;
+    private final Predicate<Player> stillOpen;
+    private final int kept;
     private Optional<PendingSale> pending = Optional.empty();
     private boolean slotsShown = true;
     private int questions;
 
-    /** {@code trading} is there on the server and empty on the client. */
-    CodexMenu(int containerId, Inventory inventory, Optional<CodexTrading> trading) {
+    /**
+     * {@code trading} is there on the server and empty on the client. {@code stillOpen} says
+     * whether the way the player came in still holds. {@code kept} is the inventory slot of the
+     * tablet in use, which may not be moved, or {@link CodexConstants#NO_KEPT_SLOT}.
+     */
+    CodexMenu(
+            int containerId,
+            Inventory inventory,
+            Optional<CodexTrading> trading,
+            Predicate<Player> stillOpen,
+            int kept) {
         super(CodexSlice.MENU.get(), containerId);
         this.trading = trading;
+        this.stillOpen = stillOpen;
+        this.kept = kept;
         for (int i = 0; i < CodexConstants.INVENTORY_SLOTS; i++) {
             // the main inventory first, then the hotbar, as vanilla lays them out
             int index = i < 27 ? i + 9 : i - 27;
@@ -51,11 +66,21 @@ public final class CodexMenu extends AbstractContainerMenu {
                 });
     }
 
-    private Slot shown(Inventory inventory, int index, int x, int y) {
-        return new Slot(inventory, index, x, y) {
+    private Slot shown(Inventory inventory, int inventorySlot, int x, int y) {
+        return new Slot(inventory, inventorySlot, x, y) {
             @Override
             public boolean isActive() {
                 return slotsShown;
+            }
+
+            @Override
+            public boolean mayPickup(Player player) {
+                return inventorySlot != kept && super.mayPickup(player);
+            }
+
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return inventorySlot != kept && super.mayPlace(stack);
             }
         };
     }
@@ -81,6 +106,8 @@ public final class CodexMenu extends AbstractContainerMenu {
     /** A click on the sell slot sells the cursor: all of it, or one with the right button. */
     @Override
     public void clicked(int slotId, int button, ClickType type, Player player) {
+        // a number key or the swap key moves a slot that was not the one clicked
+        if (type == ClickType.SWAP && button == kept) return;
         if (slotId != CodexConstants.SELL_SLOT) {
             super.clicked(slotId, button, type, player);
             return;
@@ -104,6 +131,6 @@ public final class CodexMenu extends AbstractContainerMenu {
     /** Open as long as the player could open it. */
     @Override
     public boolean stillValid(Player player) {
-        return player.isAlive() && !player.isSpectator();
+        return player.isAlive() && !player.isSpectator() && stillOpen.test(player);
     }
 }

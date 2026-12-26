@@ -12,6 +12,7 @@ import com.equivalentaccess.features.shop.domain.ShopRepository;
 import com.equivalentaccess.features.shop.usecases.BuyShopEntryUseCase;
 import com.equivalentaccess.features.shop.usecases.CheckShopUseCase;
 import com.equivalentaccess.features.shop.usecases.DescribeShopUseCase;
+import com.equivalentaccess.shared.codex.CodexSession;
 import com.equivalentaccess.shared.codex.HubTabs;
 import com.equivalentaccess.shared.config.JsonDirectorySource;
 import com.equivalentaccess.shared.platform.CountCodec;
@@ -100,7 +101,8 @@ public final class ShopSlice implements FeatureSlice {
                                     GameThread.run(
                                             ctx,
                                             () -> {
-                                                if (ctx.player() instanceof ServerPlayer sp) {
+                                                if (ctx.player() instanceof ServerPlayer sp
+                                                        && CodexSession.isOpenFor(sp)) {
                                                     service.buy(sp, p.shopId(), p.entryId());
                                                 }
                                             }));

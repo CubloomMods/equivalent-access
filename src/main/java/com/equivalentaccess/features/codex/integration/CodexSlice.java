@@ -1,37 +1,57 @@
 package com.equivalentaccess.features.codex.integration;
 
 import com.equivalentaccess.app.FeatureSlice;
+import com.equivalentaccess.core.constants.CodexConstants;
+import com.equivalentaccess.core.constants.Enums.CodexWay;
 import com.equivalentaccess.core.constants.ModConstants;
 import com.equivalentaccess.features.account.Accounts;
 import com.equivalentaccess.features.account.ClientAccount;
 import com.equivalentaccess.features.codex.client.CodexWindow;
+import com.equivalentaccess.features.codex.data.AccessModel;
+import com.equivalentaccess.features.codex.data.JsonAccessRepository;
+import com.equivalentaccess.features.codex.domain.AccessRepository;
 import com.equivalentaccess.features.trade.usecases.BuyUseCase;
 import com.equivalentaccess.features.trade.usecases.SellUseCase;
 import com.equivalentaccess.features.value.domain.PriceList;
 import com.equivalentaccess.shared.codex.CodexThemes;
 import com.equivalentaccess.shared.codex.HubTabs;
+import com.equivalentaccess.shared.config.JsonFileSource;
 import com.equivalentaccess.shared.platform.GameThread;
+import com.equivalentaccess.shared.platform.ModPaths;
 import java.util.Optional;
 import java.util.function.BiConsumer;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Unit;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /** The Codex: its menu, the messages of trading, and on a client its key and window. */
@@ -59,8 +79,48 @@ public final class CodexSlice implements FeatureSlice {
                     "codex",
                     () ->
                             IMenuTypeExtension.create((id, inventory, data) ->
-                                    new CodexMenu(id, inventory, Optional.empty())));
+                                    new CodexMenu(
+                                            id,
+                                            inventory,
+                                            Optional.empty(),
+                                            player -> true,
+                                            data.readVarInt())));
 
+    private static final DeferredRegister.Blocks BLOCKS =
+            DeferredRegister.createBlocks(ModConstants.MOD_ID);
+
+    private static final DeferredRegister.Items ITEMS =
+            DeferredRegister.createItems(ModConstants.MOD_ID);
+
+    private final DeferredBlock<CodexTableBlock> table =
+            BLOCKS.register(
+                    "codex_table",
+                    () ->
+                            new CodexTableBlock(
+                                    BlockBehaviour.Properties.of()
+                                            .mapColor(MapColor.WOOD)
+                                            .strength(2.5f)
+                                            .sound(SoundType.WOOD)
+                                            .ignitedByLava()
+                                            .noOcclusion(),
+                                    this::openAtTable));
+
+    private final DeferredItem<BlockItem> tableItem = ITEMS.registerSimpleBlockItem(table);
+
+    private final DeferredItem<CodexTabletItem> tablet =
+            ITEMS.register(
+                    "codex_tablet",
+                    () ->
+                            new CodexTabletItem(
+                                    new Item.Properties().stacksTo(1), this::openWithTablet));
+
+    private final AccessRepository access =
+            new JsonAccessRepository(
+                    new JsonFileSource<>(
+                            ModPaths.config(CodexConstants.ACCESS_FILE),
+                            CodexConstants.SAMPLE_ACCESS,
+                            AccessModel::fromJson),
+                    System::currentTimeMillis);
     private final CodexTrading trading;
     private final ValueSync values;
     private final ClientCodex client = new ClientCodex();
@@ -89,6 +149,9 @@ public final class CodexSlice implements FeatureSlice {
         MENUS.register(modBus);
         values.register();
         COMPONENTS.register(modBus);
+        BLOCKS.register(modBus);
+        ITEMS.register(modBus);
+        modBus.addListener(BuildCreativeModeTabContentsEvent.class, this::showInCreative);
         NeoForge.EVENT_BUS.addListener(BlockDropsEvent.class, CodexSlice::keepLock);
         modBus.addListener(RegisterPayloadHandlersEvent.class, this::registerMessages);
     }
@@ -104,7 +167,15 @@ public final class CodexSlice implements FeatureSlice {
         registrar.playToServer(
                 OpenCodexPayload.TYPE,
                 OpenCodexPayload.CODEC,
-                (p, ctx) -> GameThread.run(ctx, () -> open(ctx.player())));
+                (p, ctx) ->
+                        GameThread.run(
+                                ctx,
+                                () ->
+                                        open(
+                                                ctx.player(),
+                                                CodexWay.KEY,
+                                                holder -> true,
+                                                CodexConstants.NO_KEPT_SLOT)));
         registrar.playToServer(
                 BuyPayload.TYPE,
                 BuyPayload.CODEC,
@@ -214,12 +285,63 @@ public final class CodexSlice implements FeatureSlice {
                 .forEach(drop -> drop.set(LOCKED.get(), Unit.INSTANCE));
     }
 
-    private void open(Player player) {
+    private void showInCreative(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey().equals(CreativeModeTabs.FUNCTIONAL_BLOCKS)) event.accept(tableItem);
+        if (event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)) event.accept(tablet);
+    }
+
+    /** Opens by the table at {@code pos}, for as long as the player could still use that table. */
+    private void openAtTable(Player player, BlockPos pos) {
+        Level level = player.level();
+        open(
+                player,
+                CodexWay.TABLE,
+                holder ->
+                        holder.level() == level
+                                && level.getBlockState(pos).is(table.get())
+                                && holder.canInteractWithBlock(
+                                        pos, CodexConstants.TABLE_EXTRA_REACH),
+                CodexConstants.NO_KEPT_SLOT);
+    }
+
+    /**
+     * Opens by the tablet in {@code hand}, which stays in its slot for as long as the menu is up.
+     */
+    private void openWithTablet(Player player, InteractionHand hand) {
+        int slot =
+                hand == InteractionHand.MAIN_HAND
+                        ? player.getInventory().selected
+                        : Inventory.SLOT_OFFHAND;
+        open(
+                player,
+                CodexWay.TABLET,
+                holder -> holder.getInventory().getItem(slot).is(tablet.get()),
+                slot);
+    }
+
+    /**
+     * Opens the Codex if the pack leaves {@code way} on; {@code stillThere} says whether what the
+     * player opened it with is still in reach, and {@code kept} which inventory slot to hold still.
+     */
+    private void open(Player player, CodexWay way, Predicate<Player> stillThere, int kept) {
         if (!(player instanceof ServerPlayer sp) || !sp.isAlive() || sp.isSpectator()) return;
+        if (!access.get().allows(way)) {
+            sp.displayClientMessage(
+                    Component.translatable("message.equivalent_access.codex_off"), true);
+            return;
+        }
         sp.openMenu(
                 new SimpleMenuProvider(
-                        (id, inventory, p) -> new CodexMenu(id, inventory, Optional.of(trading)),
-                        Component.translatable("container.equivalent_access.codex")));
+                        (id, inventory, p) ->
+                                new CodexMenu(
+                                        id,
+                                        inventory,
+                                        Optional.of(trading),
+                                        holder ->
+                                                access.get().allows(way) && stillThere.test(holder),
+                                        kept),
+                        Component.translatable("container.equivalent_access.codex")),
+                data -> data.writeVarInt(kept));
         trading.sendMarks(sp);
         trading.sendCatalog(sp);
     }

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "equivalent_access:block/codex_table"
+    },
+    "facing=west": {
+      "model": "equivalent_access:block/codex_table",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "equivalent_access:block/codex_table",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "equivalent_access:block/codex_table",
+      "y": 270
+    }
+  }
+}

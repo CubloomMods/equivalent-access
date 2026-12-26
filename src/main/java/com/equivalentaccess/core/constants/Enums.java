@@ -90,5 +90,15 @@ public final class Enums {
         COPPER
     }
 
+    /** A way into the Codex, each of which a pack can turn off. */
+    public enum CodexWay {
+        /** The placed table. */
+        TABLE,
+        /** The carried tablet. */
+        TABLET,
+        /** The key. */
+        KEY
+    }
+
     private Enums() {}
 }

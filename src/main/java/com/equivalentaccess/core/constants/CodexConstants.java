@@ -92,5 +92,24 @@ public final class CodexConstants {
     /** How often the server looks whether prices changed, in ticks. */
     public static final int VALUE_CHECK_TICKS = 20;
 
+    /** The file that turns the ways into the Codex on and off. */
+    public static final String ACCESS_FILE = "access.json";
+
+    /** What a new pack finds in {@code access.json}: every way on. */
+    public static final String SAMPLE_ACCESS =
+            """
+            {
+                "table": true,
+                "tablet": true,
+                "key": true
+            }
+            """;
+
+    /** Blocks past normal reach that a player may step from the table before the Codex closes. */
+    public static final double TABLE_EXTRA_REACH = 4.0;
+
+    /** Stands for "no inventory slot is held in place". */
+    public static final int NO_KEPT_SLOT = -1;
+
     private CodexConstants() {}
 }
