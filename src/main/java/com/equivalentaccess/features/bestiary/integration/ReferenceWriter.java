@@ -11,6 +11,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 
 /**
  * Writes {@code reference.json}, one creature a tick: learning what each drops at once would stall
@@ -18,12 +19,17 @@ import java.util.Map;
  */
 final class ReferenceWriter {
     private final SigilOffers offers;
+
+    /** Whether prices are written, which means learning what every creature drops. */
+    private final BooleanSupplier priced;
+
     private final Deque<String> waiting = new ArrayDeque<>();
     private final Map<String, CreatureSettings> creatures = new HashMap<>();
     private final Map<String, Long> prices = new HashMap<>();
 
-    ReferenceWriter(SigilOffers offers) {
+    ReferenceWriter(SigilOffers offers, BooleanSupplier priced) {
         this.offers = offers;
+        this.priced = priced;
     }
 
     /** Starts over. */
@@ -44,7 +50,7 @@ final class ReferenceWriter {
         String id = waiting.poll();
         if (id == null) return;
         creatures.put(id, offers.settings(id));
-        prices.put(id, offers.offer(id).price());
+        if (priced.getAsBoolean()) prices.put(id, offers.offer(id).price());
         if (waiting.isEmpty()) write();
     }
 

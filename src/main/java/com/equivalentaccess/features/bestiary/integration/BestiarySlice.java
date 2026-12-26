@@ -60,7 +60,7 @@ public final class BestiarySlice implements FeatureSlice {
         this.feedback = feedback;
         this.accounts = accounts;
         this.offers = new SigilOffers(repository, prices);
-        this.reference = new ReferenceWriter(offers);
+        this.reference = new ReferenceWriter(offers, () -> repository.rules().enabled());
         this.feed = new JournalFeed(repository, offers, prices, reference);
     }
 

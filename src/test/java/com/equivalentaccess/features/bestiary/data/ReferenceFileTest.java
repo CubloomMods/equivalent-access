@@ -1,6 +1,7 @@
 package com.equivalentaccess.features.bestiary.data;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import com.equivalentaccess.features.bestiary.domain.BestiaryRules;
 import com.equivalentaccess.features.bestiary.domain.CreatureOverride;
@@ -46,6 +47,22 @@ class ReferenceFileTest {
             assertEquals(
                     warden,
                     BestiaryRules.DEFAULT.resolve("minecraft:warden", false, read.override()));
+        }
+
+        /** A creature whose price was not learned is written without one. */
+        @Test
+        void writeLeavesOutAPriceItWasNotGiven() throws IOException {
+            CreatureSettings cow =
+                    BestiaryRules.DEFAULT.resolve("minecraft:cow", false, CreatureOverride.NOTHING);
+            Path file = folder.resolve("reference.json");
+
+            ReferenceFile.write(file, Map.of("minecraft:cow", cow), Map.of());
+
+            JsonObject entry =
+                    JsonParser.parseString(Files.readString(file))
+                            .getAsJsonObject()
+                            .getAsJsonObject("minecraft:cow");
+            assertFalse(entry.has("_priceNow"));
         }
     }
 }

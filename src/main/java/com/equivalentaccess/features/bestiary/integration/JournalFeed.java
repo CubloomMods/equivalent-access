@@ -32,6 +32,9 @@ final class JournalFeed {
     private Object valuesSent = new Object();
     private Object percentagesSent = new Object();
 
+    /** Whether the Bestiary was on at the last look. */
+    private boolean enabled = true;
+
     JournalFeed(
             BestiaryRepository repository,
             SigilOffers offers,
@@ -77,6 +80,8 @@ final class JournalFeed {
 
     /** Learns one creature a tick, those a player waits for first, and watches for changes. */
     void tick(MinecraftServer server) {
+        // nobody is shown a price while the Bestiary is off
+        if (!repository.rules().enabled()) wanted.clear();
         wanted.next()
                 .ifPresentOrElse(
                         id -> {
@@ -95,6 +100,10 @@ final class JournalFeed {
         if (rules == rulesSent && values == valuesSent && percentages.equals(percentagesSent)) {
             return;
         }
+        boolean on = repository.rules().enabled();
+        // the file has prices only while on, so write it again
+        if (on != enabled) reference.restart();
+        enabled = on;
         rulesSent = rules;
         valuesSent = values;
         percentagesSent = percentages;
