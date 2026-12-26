@@ -141,6 +141,30 @@ final class EstateDraw {
                 9);
     }
 
+    /** The seal of a line coming down large, then scattering its ink. */
+    void stamp(int y, float progress) {
+        float centre = LEFT + 4.5f;
+        float middle = y + 4.5f;
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 200);
+        if (progress < 0.5f) {
+            float scale = 1 + 4 * (1 - progress * 2);
+            g.pose().translate(host.left() + centre, host.top() + middle, 0);
+            g.pose().scale(scale, scale, 1);
+            g.pose().translate(-4.5f, -4.5f, 0);
+            g.blitSprite(ModIds.id("codex/seal"), 0, 0, 9, 9);
+        } else {
+            double reach = 6 + 14 * (progress - 0.5) * 2;
+            for (int i = 0; i < 8; i++) {
+                double angle = Math.PI * i / 4;
+                int x = (int) Math.round(centre + Math.cos(angle) * reach);
+                int dot = (int) Math.round(middle + Math.sin(angle) * reach);
+                fill(x, dot, 2, 2, wax());
+            }
+        }
+        g.pose().popPose();
+    }
+
     /** A button with its words, pale when it cannot be pressed. */
     void button(Component label, int x, int y, int width, boolean ready) {
         g.blitSprite(

@@ -139,7 +139,7 @@ final class HoldingPage {
     }
 
     /** The top of an amount's line. */
-    private static int sealY(Enums.BuyAmount amount) {
+    static int sealY(Enums.BuyAmount amount) {
         return switch (amount) {
             case ONE -> 161;
             case TEN -> 176;

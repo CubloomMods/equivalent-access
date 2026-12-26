@@ -78,5 +78,11 @@ public final class IncomeConstants {
     /** Ticks a newly bought holding's scene takes to ink itself in. */
     public static final int REVEAL_TICKS = 24;
 
+    /** Ticks a bought holding's seal takes to press down and scatter. */
+    public static final int STAMP_TICKS = 14;
+
+    /** The sound of a seal coming down, in {@code sounds.json}. */
+    public static final String STAMP_SOUND = "estate.stamp";
+
     private IncomeConstants() {}
 }

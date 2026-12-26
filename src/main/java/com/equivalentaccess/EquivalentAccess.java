@@ -51,7 +51,7 @@ public final class EquivalentAccess {
         ValueSlice values = new ValueSlice();
         AccountSlice account = new AccountSlice();
         Accounts accounts = account.accounts();
-        IncomeSlice income = new IncomeSlice(accounts);
+        IncomeSlice income = new IncomeSlice(accounts, feedback);
         KnowledgeSlice knowledge = new KnowledgeSlice(accounts, values.prices());
         PlayerStats stats =
                 new PlayerStats(

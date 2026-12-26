@@ -18,6 +18,7 @@ import com.equivalentaccess.features.income.usecases.CollectIncomeUseCase;
 import com.equivalentaccess.features.income.usecases.GrantHoldingUseCase;
 import com.equivalentaccess.features.income.usecases.PayIncomeParams;
 import com.equivalentaccess.features.income.usecases.PayIncomeUseCase;
+import com.equivalentaccess.shared.codex.ClientFeedback;
 import com.equivalentaccess.shared.codex.CodexSession;
 import com.equivalentaccess.shared.codex.HubTabs;
 import com.equivalentaccess.shared.config.JsonFileSource;
@@ -132,6 +133,9 @@ public final class IncomeSlice implements FeatureSlice {
     /** Pays what is due. */
     private final PayIncomeUseCase pay = new PayIncomeUseCase(rate, holdings, stores);
 
+    /** The player's sounds, on a client. */
+    private final ClientFeedback feedback;
+
     /** The players' money. */
     private final Accounts accounts;
 
@@ -145,8 +149,9 @@ public final class IncomeSlice implements FeatureSlice {
     private Optional<EstateClient> client = Optional.empty();
 
     /** Income paid into and charged from {@code accounts}. */
-    public IncomeSlice(Accounts accounts) {
+    public IncomeSlice(Accounts accounts, ClientFeedback feedback) {
         this.accounts = accounts;
+        this.feedback = feedback;
         this.service =
                 new EstateService(
                         holdings,
@@ -202,7 +207,7 @@ public final class IncomeSlice implements FeatureSlice {
     /** Adds what only a physical client has. */
     @Override
     public void registerClient(IEventBus modBus, HubTabs tabs) {
-        EstateClient estateClient = new EstateClient();
+        EstateClient estateClient = new EstateClient(feedback);
         estateClient.register(tabs);
         client = Optional.of(estateClient);
     }

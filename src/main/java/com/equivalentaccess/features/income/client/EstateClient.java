@@ -3,6 +3,7 @@ package com.equivalentaccess.features.income.client;
 import com.equivalentaccess.core.constants.IncomeConstants;
 import com.equivalentaccess.features.income.domain.EstateView;
 import com.equivalentaccess.features.income.integration.EstateStatePayload;
+import com.equivalentaccess.shared.codex.ClientFeedback;
 import com.equivalentaccess.shared.codex.CodexHost;
 import com.equivalentaccess.shared.codex.HubTab;
 import com.equivalentaccess.shared.codex.HubTabs;
@@ -16,6 +17,14 @@ public final class EstateClient {
     /** How many holdings are full, as the server last said. */
     private int full;
 
+    /** The animations, kept while the window is closed. */
+    private final EstateEffects effects;
+
+    /** Animations sound through {@code feedback}. */
+    public EstateClient(ClientFeedback feedback) {
+        this.effects = new EstateEffects(feedback);
+    }
+
     /** Adds the Estate tab, which shows once the server has named a holding. */
     public void register(HubTabs tabs) {
         tabs.register(
@@ -24,7 +33,7 @@ public final class EstateClient {
                         "tab.equivalent_access.estate",
                         "equivalent_access:holding_deed",
                         IncomeConstants.ESTATE_TAB_ORDER,
-                        host -> new EstatePanel(),
+                        host -> new EstatePanel(effects),
                         () -> offered,
                         () -> full));
     }

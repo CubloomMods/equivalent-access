@@ -3,7 +3,6 @@ package com.equivalentaccess.features.income.client;
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.constants.IncomeConstants;
 import com.equivalentaccess.features.income.domain.EstateView;
-import com.equivalentaccess.features.income.domain.Motion;
 import com.equivalentaccess.features.income.integration.EstateBuyPayload;
 import com.equivalentaccess.features.income.integration.EstateCollectPayload;
 import com.equivalentaccess.features.income.integration.EstateRequestPayload;
@@ -34,22 +33,19 @@ final class EstatePanel implements CodexPanel {
     /** Client ticks counted between refreshes, and for animations. */
     private int ticks;
 
-    /** A holding whose first one was asked for and not yet told. */
-    private Optional<String> buying = Optional.empty();
+    /** The animations. */
+    private final EstateEffects effects;
 
-    /** The tick a first purchase was told, for its scene to ink in; long ago otherwise. */
-    private int revealedAt = -IncomeConstants.REVEAL_TICKS;
+    /** A panel whose animations play through {@code effects}. */
+    EstatePanel(EstateEffects effects) {
+        this.effects = effects;
+    }
 
     /** Stores a fresh state. */
     void update(EstateStatePayload fresh) {
         state = Optional.of(fresh);
         // a first purchase turns to the holding's page once the server confirms it
-        buying.filter(id -> fresh.rows().stream().anyMatch(r -> r.id().equals(id) && r.owned() > 0))
-                .ifPresent(id -> {
-                    open = Optional.of(id);
-                    buying = Optional.empty();
-                    revealedAt = ticks;
-                });
+        effects.confirm(fresh, ticks).ifPresent(id -> open = Optional.of(id));
     }
 
     /** Asks for the state twice a second, so income, stores and prices stay live. */
@@ -61,7 +57,7 @@ final class EstatePanel implements CodexPanel {
     /** Asks for the state as soon as the tab is shown. */
     @Override
     public void onShow() {
-        buying = Optional.empty();
+        effects.forget();
         ask();
     }
 
@@ -88,10 +84,12 @@ final class EstatePanel implements CodexPanel {
         openRow()
                 .ifPresentOrElse(
                         row -> {
-                            float reveal =
-                                    Motion.progress(
-                                            revealedAt, ticks + pt, IncomeConstants.REVEAL_TICKS);
-                            HoldingPage.render(draw, row, current.balance(), reveal);
+                            HoldingPage.render(
+                                    draw,
+                                    row,
+                                    current.balance(),
+                                    effects.reveal(row.id(), ticks + pt));
+                            effects.draw(draw, row.id(), ticks + pt);
                             HoldingPage.hover(draw, row, mx, my);
                         },
                         () -> {
@@ -139,7 +137,7 @@ final class EstatePanel implements CodexPanel {
         switch (EstateView.click(row.owned(), row.cost(), balance)) {
             case OPEN -> open = Optional.of(row.id());
             case BUY -> {
-                buying = Optional.of(row.id());
+                effects.asked(row, Enums.BuyAmount.ONE);
                 PacketDistributor.sendToServer(new EstateBuyPayload(row.id(), Enums.BuyAmount.ONE));
             }
             case NOTHING -> {}
