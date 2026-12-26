@@ -12,7 +12,7 @@ public final class Motion {
     }
 
     /** From 0 at {@code start} to 1 after {@code duration} ticks, and it stays there. */
-    public static float progress(long start, float now, int duration) {
+    public static float progress(float start, float now, int duration) {
         if (duration <= 0) return 1;
         return Math.max(0, Math.min(1, (now - start) / duration));
     }

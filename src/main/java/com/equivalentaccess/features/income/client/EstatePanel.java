@@ -29,9 +29,6 @@ final class EstatePanel implements CodexPanel {
     /** The contents page. */
     private final IndexPage index = new IndexPage();
 
-    /** Client ticks counted for the animations. */
-    private int ticks;
-
     /** The animations. */
     private final EstateEffects effects;
 
@@ -44,13 +41,7 @@ final class EstatePanel implements CodexPanel {
     void update(EstateStatePayload fresh) {
         state = Optional.of(fresh);
         // a first purchase turns to the holding's page once the server confirms it
-        effects.confirm(fresh, ticks).ifPresent(id -> open = Optional.of(id));
-    }
-
-    /** Counts ticks for the animations; the server refreshes the state once a second. */
-    @Override
-    public void tick() {
-        ticks++;
+        effects.confirm(fresh).ifPresent(id -> open = Optional.of(id));
     }
 
     /** Asks for the state as soon as the tab is shown. */
@@ -84,21 +75,16 @@ final class EstatePanel implements CodexPanel {
                 .ifPresentOrElse(
                         row -> {
                             HoldingPage.render(
-                                    draw,
-                                    row,
-                                    current.balance(),
-                                    effects.reveal(row.id(), ticks + pt));
-                            effects.draw(draw, row.id(), ticks + pt);
+                                    draw, row, current.balance(), effects.reveal(row.id()));
+                            effects.draw(draw, row.id());
                             HoldingPage.hover(draw, row, mx, my);
                         },
                         () -> {
                             index.render(
-                                    draw,
-                                    state.get(),
-                                    effects.shownBalance(current.balance(), ticks + pt));
+                                    draw, state.get(), effects.shownBalance(current.balance()));
                             index.hover(draw, rows(), current.balance(), mx, my);
                         });
-        effects.burst(draw, ticks + pt);
+        effects.burst(draw);
     }
 
     /** The holding of the open page, if the server still names it. */
@@ -129,8 +115,7 @@ final class EstatePanel implements CodexPanel {
                 && IndexPage.onCollectAll(x, y)) {
             effects.collecting(
                     new Collection(
-                            Optional.empty(), state.get().waiting(), current.balance(), 90, 186),
-                    ticks);
+                            Optional.empty(), state.get().waiting(), current.balance(), 90, 186));
             PacketDistributor.sendToServer(new EstateCollectPayload(Optional.empty()));
             return true;
         }
@@ -144,7 +129,7 @@ final class EstatePanel implements CodexPanel {
         switch (EstateView.click(row.owned(), row.cost(), balance)) {
             case OPEN -> open = Optional.of(row.id());
             case BUY -> {
-                effects.asked(row, Enums.BuyAmount.ONE, ticks);
+                effects.asked(row, Enums.BuyAmount.ONE);
                 PacketDistributor.sendToServer(new EstateBuyPayload(row.id(), Enums.BuyAmount.ONE));
             }
             case NOTHING -> {}
@@ -166,14 +151,14 @@ final class EstatePanel implements CodexPanel {
         }
         if (HoldingPage.onCollect(row, x, y)) {
             effects.collecting(
-                    new Collection(Optional.of(row.id()), row.stored(), current.balance(), 48, 140),
-                    ticks);
+                    new Collection(
+                            Optional.of(row.id()), row.stored(), current.balance(), 48, 140));
             PacketDistributor.sendToServer(new EstateCollectPayload(Optional.of(row.id())));
             return true;
         }
         Optional<Enums.BuyAmount> amount = HoldingPage.buyAt(row, x, y, current.balance());
         amount.ifPresent(a -> {
-            effects.asked(row, a, ticks);
+            effects.asked(row, a);
             PacketDistributor.sendToServer(new EstateBuyPayload(row.id(), a));
         });
         return amount.isPresent();

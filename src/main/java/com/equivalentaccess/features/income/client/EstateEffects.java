@@ -2,11 +2,13 @@ package com.equivalentaccess.features.income.client;
 
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.constants.IncomeConstants;
+import com.equivalentaccess.features.income.domain.AnimationClock;
 import com.equivalentaccess.features.income.domain.Motion;
 import com.equivalentaccess.features.income.integration.EstateRow;
 import com.equivalentaccess.features.income.integration.EstateStatePayload;
 import com.equivalentaccess.shared.codex.ClientFeedback;
 import java.util.Optional;
+import net.minecraft.Util;
 
 /** The animations of the Estate, each started once the server confirms what was asked. */
 final class EstateEffects {
@@ -17,16 +19,16 @@ final class EstateEffects {
     private Optional<Purchase> asked = Optional.empty();
 
     /** The tick it was asked for. */
-    private int askedAt;
+    private float askedAt;
 
     /** The tick collecting was asked for. */
-    private int collectingAt;
+    private float collectingAt;
 
     /** The last purchase the server confirmed. */
     private Optional<Purchase> bought = Optional.empty();
 
     /** The tick it was confirmed. */
-    private int boughtAt;
+    private float boughtAt;
 
     /** What it added to the yield a minute. */
     private long gained;
@@ -38,7 +40,10 @@ final class EstateEffects {
     private Optional<Collection> collected = Optional.empty();
 
     /** The tick it was confirmed. */
-    private int collectedAt;
+    private float collectedAt;
+
+    /** Times the animations, across windows. */
+    private final AnimationClock clock = new AnimationClock(Util::getMillis);
 
     /** Sounds play through {@code feedback}, as the player set them. */
     EstateEffects(ClientFeedback feedback) {
@@ -46,14 +51,14 @@ final class EstateEffects {
     }
 
     /** Remembers a purchase until the server tells its result. */
-    void asked(EstateRow row, Enums.BuyAmount amount, int now) {
-        askedAt = now;
+    void asked(EstateRow row, Enums.BuyAmount amount) {
+        askedAt = clock.ticks();
         asked = Optional.of(new Purchase(row.id(), amount, row.owned(), row.income()));
     }
 
     /** Remembers a collection until the server tells its result. */
-    void collecting(Collection asked, int now) {
-        collectingAt = now;
+    void collecting(Collection asked) {
+        collectingAt = clock.ticks();
         collecting = Optional.of(asked);
     }
 
@@ -61,7 +66,8 @@ final class EstateEffects {
      * Starts what a fresh state confirms. Returns the holding whose first one it was, so that its
      * page can be opened.
      */
-    Optional<String> confirm(EstateStatePayload state, int now) {
+    Optional<String> confirm(EstateStatePayload state) {
+        float now = clock.ticks();
         if (now - askedAt > IncomeConstants.ANSWER_TICKS) asked = Optional.empty();
         if (now - collectingAt > IncomeConstants.ANSWER_TICKS) collecting = Optional.empty();
         confirmCollection(state, now);
@@ -81,7 +87,7 @@ final class EstateEffects {
     }
 
     /** Starts the coins once less waits than when collecting was asked for. */
-    private void confirmCollection(EstateStatePayload state, int now) {
+    private void confirmCollection(EstateStatePayload state, float now) {
         if (collecting.isEmpty()) return;
         Collection wanted = collecting.get();
         // what is left of the collected one, as the others fill on meanwhile
@@ -101,7 +107,8 @@ final class EstateEffects {
     }
 
     /** The balance to show: counting up while coins are still flying. */
-    long shownBalance(long balance, float now) {
+    long shownBalance(long balance) {
+        float now = clock.ticks();
         return collected
                 .map(c ->
                         Motion.between(
@@ -112,7 +119,8 @@ final class EstateEffects {
     }
 
     /** Draws the coins on their way to the balance. */
-    void burst(EstateDraw draw, float now) {
+    void burst(EstateDraw draw) {
+        float now = clock.ticks();
         if (collected.isEmpty()) return;
         float progress = Motion.progress(collectedAt, now, IncomeConstants.BURST_TICKS);
         if (progress < 1) draw.coins(collected.get(), progress);
@@ -125,14 +133,16 @@ final class EstateEffects {
     }
 
     /** How far a holding's first scene has inked in; 1 when there is nothing to show. */
-    float reveal(String holdingId, float now) {
+    float reveal(String holdingId) {
+        float now = clock.ticks();
         return bought.filter(p -> p.id().equals(holdingId) && p.owned() == 0)
                 .map(p -> Motion.progress(boughtAt, now, IncomeConstants.REVEAL_TICKS))
                 .orElse(1f);
     }
 
     /** Draws the seal coming down on a holding that was just bought more of. */
-    void draw(EstateDraw draw, String holdingId, float now) {
+    void draw(EstateDraw draw, String holdingId) {
+        float now = clock.ticks();
         if (bought.isEmpty()) return;
         Purchase purchase = bought.get();
         if (!purchase.id().equals(holdingId) || purchase.owned() == 0) return;
