@@ -9,7 +9,10 @@ import net.minecraft.client.Minecraft;
 
 /** The Estate tab, and routing of the server's state to its panel. */
 public final class LedgerClient {
-    /** Adds the Estate tab. */
+    /** Whether the pack has any generator, as the server last said. */
+    private boolean offered;
+
+    /** Adds the Estate tab, which shows once the server has named a generator. */
     public void register(HubTabs tabs) {
         tabs.register(
                 new HubTab(
@@ -17,16 +20,18 @@ public final class LedgerClient {
                         "tab.equivalent_access.estate",
                         "equivalent_access:generator_deed",
                         IncomeConstants.ESTATE_TAB_ORDER,
-                        host -> new EstatePanel()));
+                        host -> new EstatePanel(),
+                        () -> offered));
     }
 
-    /** Gives a state from the server to the panel of the open Codex window, if any. */
+    /** Takes a state from the server: whether to offer the tab, and what its panel shows. */
     public void handle(LedgerStatePayload state) {
+        boolean offeredBefore = offered;
+        offered = !state.rows().isEmpty();
         if (Minecraft.getInstance().screen instanceof CodexHost host
-                && host.panel(IncomeConstants.ESTATE_TAB) instanceof EstatePanel panel
-                && panel.update(state)
-                && host.shows(IncomeConstants.ESTATE_TAB)) {
-            host.rebuild();
+                && host.panel(IncomeConstants.ESTATE_TAB) instanceof EstatePanel panel) {
+            boolean changed = panel.update(state) && host.shows(IncomeConstants.ESTATE_TAB);
+            if (changed || offered != offeredBefore) host.rebuild();
         }
     }
 }

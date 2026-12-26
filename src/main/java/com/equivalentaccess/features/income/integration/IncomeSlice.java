@@ -46,6 +46,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -208,6 +209,7 @@ public final class IncomeSlice implements FeatureSlice {
                     }
                 });
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, e -> onTick(e.getServer()));
+        NeoForge.EVENT_BUS.addListener(PlayerContainerEvent.Open.class, this::onCodexOpened);
     }
 
     /** Adds what only a physical client has. */
@@ -226,6 +228,14 @@ public final class IncomeSlice implements FeatureSlice {
             pay.execute(
                     new PayIncomeParams(
                             tick, new PlayerEstate(player), accounts.of(player), gameTime(player)));
+        }
+    }
+
+    /** Tells an opening Codex about the estate, so that it knows whether to offer the tab. */
+    private void onCodexOpened(PlayerContainerEvent.Open event) {
+        if (event.getContainer() instanceof CodexSession
+                && event.getEntity() instanceof ServerPlayer sp) {
+            ledger.sendState(sp);
         }
     }
 

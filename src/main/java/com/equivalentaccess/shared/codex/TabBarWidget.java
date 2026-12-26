@@ -41,12 +41,13 @@ public final class TabBarWidget extends AbstractWidget {
         super(
                 x,
                 y,
-                TabLayout.tabWidthFor(width, tabs.all().size()) * Math.max(1, tabs.all().size()),
+                TabLayout.tabWidthFor(width, tabs.shown().size())
+                        * Math.max(1, tabs.shown().size()),
                 CodexConstants.TAB_HEIGHT,
                 Component.empty());
         this.tabs = tabs;
         this.themes = themes;
-        this.tabWidth = TabLayout.tabWidthFor(width, tabs.all().size());
+        this.tabWidth = TabLayout.tabWidthFor(width, tabs.shown().size());
         this.current = current;
         this.onSelect = onSelect;
     }
@@ -55,7 +56,7 @@ public final class TabBarWidget extends AbstractWidget {
     @Override
     protected void renderWidget(GuiGraphics g, int mx, int my, float pt) {
         Minecraft mc = Minecraft.getInstance();
-        List<HubTab> shownTabs = tabs.all();
+        List<HubTab> shownTabs = tabs.shown();
         boolean iconOnly = tabWidth < CodexConstants.ICON_ONLY_BELOW;
         Optional<Component> hovered = Optional.empty();
         for (int i = 0; i < shownTabs.size(); i++) {
@@ -93,7 +94,7 @@ public final class TabBarWidget extends AbstractWidget {
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         if (button != 0 || my < getY() || my >= getY() + CodexConstants.TAB_HEIGHT) return false;
-        List<HubTab> shownTabs = tabs.all();
+        List<HubTab> shownTabs = tabs.shown();
         int index = (int) ((mx - getX()) / tabWidth);
         if (mx < getX() || index < 0 || index >= shownTabs.size()) return false;
         onSelect.accept(shownTabs.get(index));
