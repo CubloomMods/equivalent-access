@@ -54,7 +54,7 @@ item or message  ->  use case  ->  domain interfaces  <-  game adapters and repo
 
 ## Mixins
 
-Both are in `summon` and listed in `equivalent_access.mixins.json`. `LivingEntityMixin` tells what a creature carried from what its death makes.
+They are in `summon` and listed in `equivalent_access.mixins.json`. `LivingEntityMixin` tells what a creature carried from what its death makes.
 
 | Hook on `LivingEntity` | Notes |
 | --- | --- |
@@ -62,6 +62,7 @@ Both are in `summon` and listed in `equivalent_access.mixins.json`. `LivingEntit
 | around its call of `dropEquipment` | the saddles, chests and inventories dropped there |
 
 `MobDropChanceAccessor` reads a mob's gear drop chance, to tell given gear from gear it appeared with.
+`LootDropAccessor` asks whether a creature drops loot at all, so that the Bestiary's trophies follow the game.
 
 - No NeoForge event can do this: one fires before the drops and one after, and saddles and chests are made in between.
 - They only read, and act only on summoned creatures and on kills a player is credited for.

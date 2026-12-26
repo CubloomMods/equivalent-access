@@ -147,7 +147,7 @@ Gear a summoned creature appears with never drops, except what a fox holds and a
 
 A summoned slime is the smallest size and a magma cube the next one, to match the price.
 
-A boss is what the game tags `c:bosses`, plus the warden and the elder guardian. Their trophies are `equivalent_access:wardens_heart` and `equivalent_access:elder_guardian_eye`, valued in `values.json` like any item.
+A boss is what the game tags `c:bosses`, plus the warden and the elder guardian. Their trophies are `equivalent_access:wardens_heart` and `equivalent_access:elder_guardian_eye`, valued in `values.json` like any item. A trophy drops only where the creature would drop loot, so not with `doMobLoot` off.
 
 The ender dragon has no sigil.
 
