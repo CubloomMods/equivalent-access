@@ -1,0 +1,56 @@
+package com.equivalentaccess.features.income.domain;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import com.equivalentaccess.core.constants.Enums;
+import java.util.OptionalLong;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
+/** Tests of {@link EstateView}. */
+class EstateViewTest {
+    /** Cases for {@code minutesFor()}. */
+    @Nested
+    @DisplayName("Method minutesFor() behaves correctly")
+    class MinutesForCalls {
+        /** A started minute is a whole wait. */
+        @Test
+        void minutesForRoundsUp() {
+            assertEquals(OptionalLong.of(3), EstateView.minutesFor(201, 100));
+            assertEquals(OptionalLong.of(2), EstateView.minutesFor(200, 100));
+        }
+
+        /** What is already there needs no wait, even with no income. */
+        @Test
+        void minutesForNothingMissingIsZero() {
+            assertEquals(OptionalLong.of(0), EstateView.minutesFor(-5, 0));
+        }
+
+        /** Without income the wait never ends. */
+        @Test
+        void minutesForNoIncomeIsEmpty() {
+            assertEquals(OptionalLong.empty(), EstateView.minutesFor(1, 0));
+        }
+
+        /** Huge prices must not wrap around. */
+        @Test
+        void minutesForTheLargestAmountStaysPositive() {
+            assertEquals(OptionalLong.of(Long.MAX_VALUE), EstateView.minutesFor(Long.MAX_VALUE, 1));
+        }
+    }
+
+    /** Cases for {@code span()}. */
+    @Nested
+    @DisplayName("Method span() behaves correctly")
+    class SpanCalls {
+        /** Each unit takes over past its longest. */
+        @Test
+        void spanPicksTheUnit() {
+            assertEquals(new Span(90, Enums.SpanUnit.MINUTES), EstateView.span(90));
+            assertEquals(new Span(2, Enums.SpanUnit.HOURS), EstateView.span(91));
+            assertEquals(new Span(48, Enums.SpanUnit.HOURS), EstateView.span(48 * 60));
+            assertEquals(new Span(3, Enums.SpanUnit.DAYS), EstateView.span(48 * 60 + 1));
+        }
+    }
+}

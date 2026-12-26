@@ -30,8 +30,8 @@ public final class LedgerClient {
         offered = !state.rows().isEmpty();
         if (Minecraft.getInstance().screen instanceof CodexHost host
                 && host.panel(IncomeConstants.ESTATE_TAB) instanceof EstatePanel panel) {
-            boolean changed = panel.update(state) && host.shows(IncomeConstants.ESTATE_TAB);
-            if (changed || offered != offeredBefore) host.rebuild();
+            panel.update(state);
+            if (offered != offeredBefore) host.rebuild();
         }
     }
 }

@@ -1,0 +1,99 @@
+package com.equivalentaccess.features.income.client;
+
+import static com.equivalentaccess.features.income.client.EstateDraw.LEFT;
+import static com.equivalentaccess.features.income.client.EstateDraw.RIGHT;
+
+import com.equivalentaccess.core.constants.IncomeConstants;
+import com.equivalentaccess.features.income.integration.LedgerRow;
+import com.equivalentaccess.features.income.integration.LedgerStatePayload;
+import java.util.List;
+import java.util.Optional;
+import net.minecraft.network.chat.Component;
+
+/** The contents of the Estate: every holding, and what waits in them all. */
+final class IndexPage {
+    /** The first holding shown. */
+    private int first;
+
+    /** Draws the income, the holdings and the button that collects everything. */
+    void render(EstateDraw draw, LedgerStatePayload state, long balance) {
+        draw.text(EstateDraw.words("title"), LEFT, 11, draw.ink());
+        draw.right(EstateDraw.coins(balance), RIGHT, 11, draw.ink());
+        draw.rule(22);
+        draw.text(
+                EstateDraw.words("rate", EstateDraw.coins(state.ratePerMinute())),
+                LEFT,
+                27,
+                draw.muted());
+        List<LedgerRow> rows = state.rows();
+        scroll(0, rows.size());
+        for (int i = 0; i < IncomeConstants.ROWS_PER_PAGE && first + i < rows.size(); i++) {
+            row(
+                    draw,
+                    rows.get(first + i),
+                    IncomeConstants.FIRST_ROW_Y + i * IncomeConstants.ROW_HEIGHT);
+        }
+        scrollbar(draw, rows.size());
+        draw.rule(162);
+        if (!collects(state)) return;
+        draw.text(EstateDraw.words("waiting_for_you"), LEFT, 169, draw.muted());
+        draw.right(EstateDraw.coins(state.waiting()), RIGHT, 169, draw.ink());
+        draw.button(EstateDraw.words("collect_all"), 30, 182, 120, state.waiting() > 0);
+    }
+
+    /** One holding's line. */
+    private static void row(EstateDraw draw, LedgerRow row, int y) {
+        boolean owned = row.owned() > 0;
+        draw.icon(row.icon(), LEFT, y, 1, owned);
+        Component count =
+                owned ? Component.literal("x" + row.owned()) : EstateDraw.coins(row.cost());
+        boolean full = row.capacity() > 0 && row.stored() >= row.capacity();
+        draw.right(count, RIGHT, y + 4, owned ? draw.ink() : draw.faint());
+        if (full) draw.right(EstateDraw.words("full"), RIGHT - 34, y + 4, draw.wax());
+        draw.text(
+                Component.literal(shortened(row.name())),
+                LEFT + 20,
+                y + 4,
+                owned ? draw.ink() : draw.faint());
+    }
+
+    /** A pack's long name, cut so it stays clear of the figures. */
+    private static String shortened(String name) {
+        return name.length() > 16 ? name.substring(0, 15) + "." : name;
+    }
+
+    /** A mark beside the rows when there are more than fit. */
+    private void scrollbar(EstateDraw draw, int rows) {
+        int hidden = rows - IncomeConstants.ROWS_PER_PAGE;
+        if (hidden <= 0) return;
+        int height = IncomeConstants.ROWS_PER_PAGE * IncomeConstants.ROW_HEIGHT;
+        int thumb = Math.max(8, height * IncomeConstants.ROWS_PER_PAGE / rows);
+        int y = IncomeConstants.FIRST_ROW_Y + (height - thumb) * first / hidden;
+        draw.fill(RIGHT + 2, y, 2, thumb, draw.muted());
+    }
+
+    /** Whether anything in this estate is collected rather than paid straight out. */
+    static boolean collects(LedgerStatePayload state) {
+        return state.waiting() > 0 || state.rows().stream().anyMatch(r -> r.capacity() > 0);
+    }
+
+    /** Moves the list, staying within it. */
+    void scroll(int by, int rows) {
+        first = Math.max(0, Math.min(first + by, rows - IncomeConstants.ROWS_PER_PAGE));
+    }
+
+    /** Whether a click is on the button that collects everything. */
+    static boolean onCollectAll(double x, double y) {
+        return x >= 30 && x < 150 && y >= 182 && y < 199;
+    }
+
+    /** The holding whose line is at this point. */
+    Optional<LedgerRow> rowAt(double x, double y, List<LedgerRow> rows) {
+        if (x < LEFT || x >= RIGHT || y < IncomeConstants.FIRST_ROW_Y) return Optional.empty();
+        int line = (int) (y - IncomeConstants.FIRST_ROW_Y) / IncomeConstants.ROW_HEIGHT;
+        if (line >= IncomeConstants.ROWS_PER_PAGE || first + line >= rows.size()) {
+            return Optional.empty();
+        }
+        return Optional.of(rows.get(first + line));
+    }
+}

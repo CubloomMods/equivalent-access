@@ -12,6 +12,16 @@ public final class Enums {
         ALL
     }
 
+    /** The unit a wait is told in. */
+    public enum SpanUnit {
+        /** Under an hour and a half. */
+        MINUTES,
+        /** Under two days. */
+        HOURS,
+        /** Anything longer. */
+        DAYS
+    }
+
     /** Why an operation the player asked for did not happen. */
     public enum FailureReason {
         /** What was asked for does not exist. */

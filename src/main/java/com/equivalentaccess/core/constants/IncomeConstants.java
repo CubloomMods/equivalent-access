@@ -50,15 +50,24 @@ public final class IncomeConstants {
     /** Where the Estate tab goes in the tab row. */
     public static final int ESTATE_TAB_ORDER = 10;
 
-    /** Height of one generator row, in pixels. */
-    public static final int ROW_HEIGHT = 23;
+    /** The height of one holding on the index. */
+    public static final int ROW_HEIGHT = 20;
 
     /** Generator rows on one page. */
     public static final int ROWS_PER_PAGE = 6;
 
     /** Pixels from the top of the window to the first row. */
-    public static final int FIRST_ROW_Y = 54;
+    public static final int FIRST_ROW_Y = 39;
 
     /** Holds constants only: never made. */
+    /** Ticks between the Estate page asking the server for a fresh state. */
+    public static final int REFRESH_TICKS = 10;
+
+    /** The longest wait still told in minutes. */
+    public static final long LONGEST_IN_MINUTES = 90;
+
+    /** The longest wait still told in hours. */
+    public static final long LONGEST_IN_HOURS = 48;
+
     private IncomeConstants() {}
 }
