@@ -22,10 +22,13 @@ final class HoldingPage {
         draw.right(Component.literal("<  >"), RIGHT, 11, draw.ink());
         draw.rule(22);
         draw.scene(row, LEFT, 27, reveal);
-        if (row.tier() > 0) {
-            draw.text(
-                    EstateDraw.words("tier", EstateView.roman(row.tier())), LEFT, 27, draw.muted());
-        }
+        draw.text(
+                row.tier() > 0
+                        ? EstateDraw.words("tier_held", EstateView.roman(row.tier()), row.owned())
+                        : EstateDraw.words("held", row.owned()),
+                LEFT,
+                27,
+                draw.muted());
         if (row.capMinutes() > 0) {
             draw.right(
                     EstateDraw.words("holds", EstateDraw.waitText(row.capMinutes())),
@@ -42,7 +45,7 @@ final class HoldingPage {
 
     /** What the owned ones yield, what the next one is worth and the next tier. */
     private static void figures(EstateDraw draw, EstateRow row) {
-        draw.text(EstateDraw.words("held", row.owned()), LEFT, 85, draw.ink());
+        draw.text(EstateDraw.words("yields_now"), LEFT, 85, draw.muted());
         draw.right(EstateDraw.words("rate", EstateDraw.coins(row.income())), RIGHT, 85, draw.ink());
         line(draw, 95, "payback", EstateView.minutesFor(row.cost(), row.gain()));
         if (row.nextAt() == 0) return;

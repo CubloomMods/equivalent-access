@@ -151,6 +151,8 @@
   "screen.equivalent_access.estate.full_in": "full in %s",
   "screen.equivalent_access.estate.tier": "Tier %s",
   "screen.equivalent_access.estate.next_tier": "Tier %s at %s",
+  "screen.equivalent_access.estate.tier_held": "Tier %s, %s held",
+  "screen.equivalent_access.estate.yields_now": "Yields",
   "screen.equivalent_access.estate.holds": "holds %s",
   "screen.equivalent_access.estate.tier_yield": "Yields +%s%% more",
   "screen.equivalent_access.estate.tier_holds": "Holds %s, not %s",

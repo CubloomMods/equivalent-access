@@ -244,15 +244,15 @@ final class EstateDraw {
 
     /** The left part of a scene picture, {@code width} wide. */
     private void picture(Picture picture, int x, int y, int width) {
-        g.blit(
-                picture.texture(),
+        g.blitSprite(
+                picture.sprite(),
+                IncomeConstants.SCENE_WIDTH,
+                IncomeConstants.SCENE_HEIGHT,
+                0,
+                0,
                 host.left() + x,
                 host.top() + y,
-                0,
-                0,
                 width,
-                IncomeConstants.SCENE_HEIGHT,
-                IncomeConstants.SCENE_WIDTH,
                 IncomeConstants.SCENE_HEIGHT);
     }
 

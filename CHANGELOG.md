@@ -41,7 +41,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - Holdings store coins up to a set number of minutes, until collected one or all.
 - Buy one, ten or all affordable holdings at once.
 - Packs set tiers for owning many of a holding: more yield, storage and cheaper growth.
-- Ink scenes that grow with a holding, replaceable by resource packs.
+- Ink scenes that grow and move with a holding, replaceable by resource packs.
 - A count on the Estate tab says how many holdings are full.
 
 ### Removed

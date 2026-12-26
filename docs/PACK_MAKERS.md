@@ -58,9 +58,16 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 - It fills while the server runs, also while its owner is offline, and stops at its cap.
 - Buying is never refused by the cap: more holdings raise it.
 - `baseIncome` is copper a minute for everyone, paid straight to the balance.
-- A scene `mod:name` is four 152x52 pictures, `assets/mod/textures/gui/estate/name_1.png` to `name_4.png`.
+- A scene `mod:name` is four 152x52 sprites, `assets/mod/textures/gui/sprites/estate/name_1.png` to `name_4.png`.
+- To make one move, stack its frames top to bottom in the PNG and add `name_1.png.mcmeta` beside it, as below.
 - It grows to the next picture at each tier, or at 10, 25 and 50 owned without tiers.
 - The mod brings `equivalent_access:workshop` and `equivalent_access:mine`.
+
+```json
+{ "animation": { "width": 152, "height": 52, "frametime": 3 } }
+```
+
+`frametime` is how many ticks each frame stays, and a PNG without the `.mcmeta` file stays still.
 
 ## Values
 - The mod sets what is dug, gathered or looted.
@@ -248,7 +255,7 @@ A resource pack replaces any of these, with no change to the mod:
 | `equivalent_access/codex_theme.json` | Text and line colours, as `#RRGGBB` or `#AARRGGBB` |
 | `equivalent_access/textures/font/coins.png` | The gold, silver and copper coin icons, 8x8 each |
 | `equivalent_access/textures/item/*.png` | Item icons |
-| `equivalent_access/textures/gui/estate/*.png` | The Estate's scenes, see [Estate](#estate) |
+| `equivalent_access/textures/gui/sprites/estate/*.png` | The Estate's scenes, see [Estate](#estate) |
 | `equivalent_access/lang/*.json` | All wording, including how each coin is written (`coin.equivalent_access.*`) |
 | `equivalent_access/sounds.json` | The coin and page-turn sounds |
 
