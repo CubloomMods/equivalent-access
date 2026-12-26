@@ -67,7 +67,7 @@ item or message  ->  use case  ->  domain interfaces  <-  game adapters and repo
 | `knowledge` | `value` | `PriceList` |
 | `bestiary` | `summon` | `SummonRules`: which sigils work and what they drop, and `SummonMark` |
 | `bestiary` | `value`, `account` | `PriceList` and `Accounts` |
-| `bestiary` | `codex` | `CatalogView` and `Scrollbar` for its list |
+| `bestiary` | `codex` | `CatalogView` and `Scrollbar` for its list, and `ClientFeedback` for sounds |
 
 ## Config files
 

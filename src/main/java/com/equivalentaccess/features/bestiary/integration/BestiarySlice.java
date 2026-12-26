@@ -16,6 +16,7 @@ import com.equivalentaccess.features.summon.domain.LootRule;
 import com.equivalentaccess.features.summon.domain.SummonRules;
 import com.equivalentaccess.features.summon.integration.Sigils;
 import com.equivalentaccess.features.value.domain.PriceList;
+import com.equivalentaccess.shared.codex.ClientFeedback;
 import com.equivalentaccess.shared.codex.CodexSession;
 import com.equivalentaccess.shared.codex.HubTabs;
 import com.equivalentaccess.shared.platform.GameThread;
@@ -49,14 +50,16 @@ public final class BestiarySlice implements FeatureSlice {
     private final ReadJournalUseCase read = new ReadJournalUseCase();
     private final BuySigilUseCase buy = new BuySigilUseCase();
     private final Accounts accounts;
+    private final ClientFeedback feedback;
     private final SigilOffers offers;
     private final ReferenceWriter reference;
     // the tick each player was last answered, one entry a player
     private final Map<UUID, Integer> answered = new HashMap<>();
     private Optional<BestiaryClient> client = Optional.empty();
 
-    /** Prices from {@code prices}, paid from {@code accounts}. */
-    public BestiarySlice(Accounts accounts, PriceList prices) {
+    /** Prices from {@code prices}, paid from {@code accounts}, heard through {@code feedback}. */
+    public BestiarySlice(Accounts accounts, PriceList prices, ClientFeedback feedback) {
+        this.feedback = feedback;
         this.accounts = accounts;
         this.offers = new SigilOffers(repository, prices);
         this.reference = new ReferenceWriter(offers);
@@ -113,7 +116,7 @@ public final class BestiarySlice implements FeatureSlice {
     @Override
     public void registerClient(IEventBus modBus, HubTabs tabs) {
         if (!repository.rules().enabled()) return;
-        BestiaryClient bestiary = new BestiaryClient();
+        BestiaryClient bestiary = new BestiaryClient(feedback);
         bestiary.register(tabs);
         client = Optional.of(bestiary);
     }
@@ -157,6 +160,10 @@ public final class BestiarySlice implements FeatureSlice {
                                         pin(player, p.entityId());
                                     }
                                 }));
+        registrar.playToClient(
+                PurchasePayload.TYPE,
+                PurchasePayload.CODEC,
+                (p, ctx) -> GameThread.run(ctx, () -> client.ifPresent(c -> c.handle(p))));
         registrar.playToClient(
                 BestiaryStatePayload.TYPE,
                 BestiaryStatePayload.CODEC,
@@ -227,6 +234,11 @@ public final class BestiarySlice implements FeatureSlice {
                                 many ->
                                         ItemHandlerHelper.giveItemToPlayer(
                                                 player, Sigils.of(target, many))));
+        PacketDistributor.sendToPlayer(
+                player,
+                new PurchasePayload(
+                        failure.isEmpty() ? count : 0,
+                        failure.map(f -> f.reason().name()).orElse("")));
         if (failure.isEmpty()) sendState(player);
     }
 }

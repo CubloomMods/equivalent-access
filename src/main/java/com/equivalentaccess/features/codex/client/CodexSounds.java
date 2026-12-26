@@ -27,7 +27,7 @@ final class CodexSounds {
         play("page");
     }
 
-    private void play(String name) {
+    void play(String name) {
         float level = SoundLevel.of(settings.sounds(), settings.soundVolume());
         if (level <= 0) return;
         Minecraft.getInstance()

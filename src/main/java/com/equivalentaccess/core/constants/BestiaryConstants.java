@@ -102,5 +102,14 @@ public final class BestiaryConstants {
     /** How many creatures' heads are kept ready. */
     public static final int HEADS_KEPT = 128;
 
+    /** The sound of a purchase, by its name in {@code sounds.json}. */
+    public static final String BUY_SOUND = "bestiary.buy";
+
+    /** The sound of a refused purchase. */
+    public static final String REFUSED_SOUND = "bestiary.refused";
+
+    /** Client ticks the answer to a purchase stays on the page. */
+    public static final int ANSWER_TICKS = 60;
+
     private BestiaryConstants() {}
 }

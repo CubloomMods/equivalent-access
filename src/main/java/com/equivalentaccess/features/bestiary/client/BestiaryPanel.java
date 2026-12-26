@@ -5,6 +5,7 @@ import com.equivalentaccess.features.bestiary.domain.JournalRow;
 import com.equivalentaccess.features.bestiary.integration.BestiaryBuyPayload;
 import com.equivalentaccess.features.bestiary.integration.BestiaryRequestPayload;
 import com.equivalentaccess.features.bestiary.integration.BestiaryStatePayload;
+import com.equivalentaccess.features.bestiary.integration.PurchasePayload;
 import com.equivalentaccess.features.bestiary.integration.ToggleCreatureFavouritePayload;
 import com.equivalentaccess.shared.codex.CodexHost;
 import com.equivalentaccess.shared.codex.CodexPanel;
@@ -22,12 +23,17 @@ final class BestiaryPanel implements CodexPanel {
     private final JournalBook book = new JournalBook();
     private final ContentsPage contents = new ContentsPage(book);
     private final CreaturePage page = new CreaturePage();
+    private final Answer answer = new Answer();
     private Optional<CodexHost> host = Optional.empty();
     private Optional<String> open = Optional.empty();
     private int ticks;
 
     void update(BestiaryStatePayload state) {
         book.update(state.known(), state.unknown());
+    }
+
+    void answer(PurchasePayload purchase) {
+        answer.show(purchase);
     }
 
     /** Asks for the state as soon as the tab is shown. */
@@ -39,6 +45,7 @@ final class BestiaryPanel implements CodexPanel {
     /** Keeps the page up to date. */
     @Override
     public void tick() {
+        answer.tick();
         if (++ticks % BestiaryConstants.REFRESH_TICKS == 0) onShow();
     }
 
@@ -62,6 +69,7 @@ final class BestiaryPanel implements CodexPanel {
         Optional<JournalRow> row = openRow();
         if (row.isPresent()) {
             page.render(current, g, row.get(), mx, my);
+            answer.render(current, g);
         } else {
             contents.render(current, g, mx, my, pt);
         }
@@ -161,6 +169,7 @@ final class BestiaryPanel implements CodexPanel {
     }
 
     private void openAt(Optional<String> entityId) {
+        answer.clear();
         open = entityId;
         contents.show(open.isEmpty());
     }

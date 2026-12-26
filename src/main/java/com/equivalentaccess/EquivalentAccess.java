@@ -16,6 +16,7 @@ import com.equivalentaccess.features.shop.integration.ShopSlice;
 import com.equivalentaccess.features.summon.integration.SummonSlice;
 import com.equivalentaccess.features.value.integration.ValueSlice;
 import com.equivalentaccess.features.voucher.VoucherSlice;
+import com.equivalentaccess.shared.codex.ClientFeedback;
 import com.equivalentaccess.shared.codex.CodexThemes;
 import com.equivalentaccess.shared.codex.HubTabs;
 import java.math.BigInteger;
@@ -43,6 +44,7 @@ public final class EquivalentAccess {
 
     private static List<FeatureSlice> slices() {
         CodexThemes themes = new CodexThemes();
+        ClientFeedback feedback = new ClientFeedback();
         ValueSlice values = new ValueSlice();
         AccountSlice account = new AccountSlice();
         Accounts accounts = account.accounts();
@@ -51,11 +53,11 @@ public final class EquivalentAccess {
         PlayerStats stats =
                 new PlayerStats(
                         income.statistics(), p -> BigInteger.valueOf(accounts.of(p).balance()));
-        BestiarySlice bestiary = new BestiarySlice(accounts, values.prices());
+        BestiarySlice bestiary = new BestiarySlice(accounts, values.prices(), feedback);
         return List.of(
                 values,
                 account,
-                new CodexSlice(accounts, values.prices(), account.client(), themes),
+                new CodexSlice(accounts, values.prices(), account.client(), themes, feedback),
                 new VoucherSlice(accounts),
                 knowledge,
                 income,

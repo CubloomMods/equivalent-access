@@ -1,6 +1,7 @@
 package com.equivalentaccess.features.bestiary.usecases;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.errors.Failure;
@@ -11,8 +12,12 @@ import com.equivalentaccess.features.bestiary.domain.CreatureSettings;
 import com.equivalentaccess.features.bestiary.domain.Progress;
 import com.equivalentaccess.shared.economy.Wallet;
 import com.google.gson.JsonParser;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -65,6 +70,22 @@ class BuySigilUseCaseTest {
             assertEquals(Optional.empty(), buy("m:x", 10, 6, 16));
             assertEquals(4, balance);
             assertEquals(List.of(16), handed);
+        }
+
+        /** A refusal the page has no words for would show a raw key. */
+        @Test
+        void executeRefusesOnlyForReasonsThePageCanName() throws IOException {
+            String lang =
+                    Files.readString(
+                            Path.of("src/main/resources/assets/equivalent_access/lang/en_us.json"));
+
+            for (var refusal :
+                    List.of(buy("m:x", 9, 6, 1), buy("m:x", 10, 101, 1), buy("m:x", 10, 0, 1))) {
+                String reason = refusal.orElseThrow().name().toLowerCase(Locale.ROOT);
+                assertTrue(
+                        lang.contains("screen.equivalent_access.bestiary.refused." + reason),
+                        reason);
+            }
         }
 
         /** A creature the pack hides is not sold, even once unlocked. */

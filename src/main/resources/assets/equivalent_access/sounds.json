@@ -4,5 +4,11 @@
   },
   "page": {
     "sounds": [{ "name": "minecraft:item.book.page_turn", "type": "event" }]
+  },
+  "bestiary.buy": {
+    "sounds": [{ "name": "minecraft:entity.experience_orb.pickup", "type": "event" }]
+  },
+  "bestiary.refused": {
+    "sounds": [{ "name": "minecraft:block.note_block.bass", "type": "event" }]
   }
 }
