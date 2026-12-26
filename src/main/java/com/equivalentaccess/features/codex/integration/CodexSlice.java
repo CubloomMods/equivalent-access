@@ -29,8 +29,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Unit;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
@@ -78,7 +80,11 @@ public final class CodexSlice implements FeatureSlice {
                     () ->
                             IMenuTypeExtension.create((id, inventory, data) ->
                                     new CodexMenu(
-                                            id, inventory, Optional.empty(), player -> true)));
+                                            id,
+                                            inventory,
+                                            Optional.empty(),
+                                            player -> true,
+                                            data.readVarInt())));
 
     private static final DeferredRegister.Blocks BLOCKS =
             DeferredRegister.createBlocks(ModConstants.MOD_ID);
@@ -163,7 +169,13 @@ public final class CodexSlice implements FeatureSlice {
                 OpenCodexPayload.CODEC,
                 (p, ctx) ->
                         GameThread.run(
-                                ctx, () -> open(ctx.player(), CodexWay.KEY, holder -> true)));
+                                ctx,
+                                () ->
+                                        open(
+                                                ctx.player(),
+                                                CodexWay.KEY,
+                                                holder -> true,
+                                                CodexConstants.NO_KEPT_SLOT)));
         registrar.playToServer(
                 BuyPayload.TYPE,
                 BuyPayload.CODEC,
@@ -288,27 +300,30 @@ public final class CodexSlice implements FeatureSlice {
                         holder.level() == level
                                 && level.getBlockState(pos).is(table.get())
                                 && holder.canInteractWithBlock(
-                                        pos, CodexConstants.TABLE_EXTRA_REACH));
+                                        pos, CodexConstants.TABLE_EXTRA_REACH),
+                CodexConstants.NO_KEPT_SLOT);
     }
 
     /**
-     * Opens by the tablet, for as long as the player still has one: in the inventory, or on the
-     * cursor while moving it about.
+     * Opens by the tablet in {@code hand}, which stays in its slot for as long as the menu is up.
      */
-    private void openWithTablet(Player player) {
+    private void openWithTablet(Player player, InteractionHand hand) {
+        int slot =
+                hand == InteractionHand.MAIN_HAND
+                        ? player.getInventory().selected
+                        : Inventory.SLOT_OFFHAND;
         open(
                 player,
                 CodexWay.TABLET,
-                holder ->
-                        holder.getInventory().contains(stack -> stack.is(tablet.get()))
-                                || holder.containerMenu.getCarried().is(tablet.get()));
+                holder -> holder.getInventory().getItem(slot).is(tablet.get()),
+                slot);
     }
 
     /**
      * Opens the Codex if the pack leaves {@code way} on; {@code stillThere} says whether what the
-     * player opened it with is still in reach.
+     * player opened it with is still in reach, and {@code kept} which inventory slot to hold still.
      */
-    private void open(Player player, CodexWay way, Predicate<Player> stillThere) {
+    private void open(Player player, CodexWay way, Predicate<Player> stillThere, int kept) {
         if (!(player instanceof ServerPlayer sp) || !sp.isAlive() || sp.isSpectator()) return;
         if (!access.get().allows(way)) {
             sp.displayClientMessage(
@@ -323,9 +338,10 @@ public final class CodexSlice implements FeatureSlice {
                                         inventory,
                                         Optional.of(trading),
                                         holder ->
-                                                access.get().allows(way)
-                                                        && stillThere.test(holder)),
-                        Component.translatable("container.equivalent_access.codex")));
+                                                access.get().allows(way) && stillThere.test(holder),
+                                        kept),
+                        Component.translatable("container.equivalent_access.codex")),
+                data -> data.writeVarInt(kept));
         trading.sendMarks(sp);
         trading.sendCatalog(sp);
     }

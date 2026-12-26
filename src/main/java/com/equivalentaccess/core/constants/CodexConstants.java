@@ -108,5 +108,8 @@ public final class CodexConstants {
     /** Blocks past normal reach that a player may step from the table before the Codex closes. */
     public static final double TABLE_EXTRA_REACH = 4.0;
 
+    /** Stands for "no inventory slot is held in place". */
+    public static final int NO_KEPT_SLOT = -1;
+
     private CodexConstants() {}
 }
