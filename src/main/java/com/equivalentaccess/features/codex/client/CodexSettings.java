@@ -31,7 +31,8 @@ final class CodexSettings {
                 builder.comment("Show prices on items outside the Codex")
                         .define("priceTooltips", true);
         notices =
-                builder.comment("Show a notice when a sigil unlocks or a milestone is reached")
+                builder.comment(
+                                "Show a notice when a sigil unlocks, a milestone is reached or a holding fills")
                         .define("notices", true);
         spec = builder.build();
     }

@@ -22,6 +22,11 @@ public final class HubTabs {
         return List.copyOf(tabs);
     }
 
+    /** The tabs that have something to show right now, in order. */
+    public List<HubTab> shown() {
+        return tabs.stream().filter(t -> t.shown().getAsBoolean()).toList();
+    }
+
     /** The tab with this id. */
     public Optional<HubTab> find(String id) {
         return tabs.stream().filter(t -> t.id().equals(id)).findFirst();

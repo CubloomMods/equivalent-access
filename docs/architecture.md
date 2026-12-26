@@ -20,7 +20,7 @@ com/equivalentaccess/
 | `chat` | The client-side chat filter |
 | `codex` | The Codex menu, the ways into it, window, collection page, key and the lock on a single item |
 | `condition` | Requirements on statistics and saved player data |
-| `income` | Generators, passive income, deeds and the Estate tab |
+| `income` | Holdings, passive income, deeds and the Estate tab |
 | `knowledge` | Knowledge sets, scrolls and the learn command |
 | `locator` | The Surveyor's Compass |
 | `milestone` | Once-per-player rewards and FTB Quests progress |
@@ -73,7 +73,7 @@ They are in `summon` and listed in `equivalent_access.mixins.json`. `LivingEntit
 
 | From | To | Through |
 | --- | --- | --- |
-| `income` | `condition` | `StatSource`: income, generators and earned |
+| `income` | `condition` | `StatSource`: income, holdings and earned |
 | `shop`, `milestone` | `condition` | `PlayerStats` and `PlayerFacts` |
 | `milestone` | `knowledge` | `KnowledgeTeacher` |
 | `shop`, `milestone` | `condition` | `RequirementModel` and `FactsModel`, to read conditions from their files |
@@ -111,5 +111,6 @@ The client gets the item values when it joins and when they change, to show pric
 
 ## Notes worth knowing
 
-- Income is set per minute but paid every `intervalTicks`; a carry counter keeps the fraction.
+- Income is set per minute but paid once a second; a carry counter keeps the fraction.
+- A capped holding's income is not paid on ticks: it is worked out from the game time when read, and saved before the number owned changes.
 - FTB Quests parses ids typed in commands as signed 64-bit numbers, so pack tooling must generate ids below 2^63.

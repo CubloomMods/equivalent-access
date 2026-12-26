@@ -1,0 +1,144 @@
+package com.equivalentaccess.features.income.client;
+
+import com.equivalentaccess.core.constants.Enums;
+import com.equivalentaccess.core.constants.IncomeConstants;
+import com.equivalentaccess.features.income.domain.Motion;
+import com.equivalentaccess.features.income.integration.EstateRow;
+import com.equivalentaccess.features.income.integration.EstateStatePayload;
+import com.equivalentaccess.shared.codex.ClientFeedback;
+import java.util.Optional;
+
+/** The animations of the Estate, each started once the server confirms what was asked. */
+final class EstateEffects {
+    /** Where sounds are played. */
+    private final ClientFeedback feedback;
+
+    /** A purchase asked for and not yet told. */
+    private Optional<Purchase> asked = Optional.empty();
+
+    /** The tick it was asked for. */
+    private int askedAt;
+
+    /** The tick collecting was asked for. */
+    private int collectingAt;
+
+    /** The last purchase the server confirmed. */
+    private Optional<Purchase> bought = Optional.empty();
+
+    /** The tick it was confirmed. */
+    private int boughtAt;
+
+    /** What it added to the yield a minute. */
+    private long gained;
+
+    /** What waited and the balance when collecting was asked for. */
+    private Optional<Collection> collecting = Optional.empty();
+
+    /** The last collection the server confirmed. */
+    private Optional<Collection> collected = Optional.empty();
+
+    /** The tick it was confirmed. */
+    private int collectedAt;
+
+    /** Sounds play through {@code feedback}, as the player set them. */
+    EstateEffects(ClientFeedback feedback) {
+        this.feedback = feedback;
+    }
+
+    /** Remembers a purchase until the server tells its result. */
+    void asked(EstateRow row, Enums.BuyAmount amount, int now) {
+        askedAt = now;
+        asked = Optional.of(new Purchase(row.id(), amount, row.owned(), row.income()));
+    }
+
+    /** Remembers a collection until the server tells its result. */
+    void collecting(Collection asked, int now) {
+        collectingAt = now;
+        collecting = Optional.of(asked);
+    }
+
+    /**
+     * Starts what a fresh state confirms. Returns the holding whose first one it was, so that its
+     * page can be opened.
+     */
+    Optional<String> confirm(EstateStatePayload state, int now) {
+        if (now - askedAt > IncomeConstants.ANSWER_TICKS) asked = Optional.empty();
+        if (now - collectingAt > IncomeConstants.ANSWER_TICKS) collecting = Optional.empty();
+        confirmCollection(state, now);
+        if (asked.isEmpty()) return Optional.empty();
+        Purchase wanted = asked.get();
+        Optional<EstateRow> row =
+                state.rows().stream()
+                        .filter(r -> r.id().equals(wanted.id()) && r.owned() > wanted.owned())
+                        .findFirst();
+        if (row.isEmpty()) return Optional.empty();
+        asked = Optional.empty();
+        bought = Optional.of(wanted);
+        boughtAt = now;
+        gained = row.get().income() - wanted.income();
+        feedback.play(IncomeConstants.STAMP_SOUND);
+        return wanted.owned() == 0 ? Optional.of(wanted.id()) : Optional.empty();
+    }
+
+    /** Starts the coins once less waits than when collecting was asked for. */
+    private void confirmCollection(EstateStatePayload state, int now) {
+        if (collecting.isEmpty()) return;
+        Collection wanted = collecting.get();
+        // what is left of the collected one, as the others fill on meanwhile
+        long left =
+                wanted.holding()
+                        .map(id ->
+                                state.rows().stream()
+                                        .filter(r -> r.id().equals(id))
+                                        .mapToLong(EstateRow::stored)
+                                        .sum())
+                        .orElseGet(state::waiting);
+        if (left >= wanted.amount()) return;
+        collected = collecting;
+        collecting = Optional.empty();
+        collectedAt = now;
+        feedback.play(IncomeConstants.COLLECT_SOUND);
+    }
+
+    /** The balance to show: counting up while coins are still flying. */
+    long shownBalance(long balance, float now) {
+        return collected
+                .map(c ->
+                        Motion.between(
+                                c.balance(),
+                                balance,
+                                Motion.progress(collectedAt, now, IncomeConstants.BURST_TICKS)))
+                .orElse(balance);
+    }
+
+    /** Draws the coins on their way to the balance. */
+    void burst(EstateDraw draw, float now) {
+        if (collected.isEmpty()) return;
+        float progress = Motion.progress(collectedAt, now, IncomeConstants.BURST_TICKS);
+        if (progress < 1) draw.coins(collected.get(), progress);
+    }
+
+    /** Drops what was asked and never told. */
+    void forget() {
+        asked = Optional.empty();
+        collecting = Optional.empty();
+    }
+
+    /** How far a holding's first scene has inked in; 1 when there is nothing to show. */
+    float reveal(String holdingId, float now) {
+        return bought.filter(p -> p.id().equals(holdingId) && p.owned() == 0)
+                .map(p -> Motion.progress(boughtAt, now, IncomeConstants.REVEAL_TICKS))
+                .orElse(1f);
+    }
+
+    /** Draws the seal coming down on a holding that was just bought more of. */
+    void draw(EstateDraw draw, String holdingId, float now) {
+        if (bought.isEmpty()) return;
+        Purchase purchase = bought.get();
+        if (!purchase.id().equals(holdingId) || purchase.owned() == 0) return;
+        float progress = Motion.progress(boughtAt, now, IncomeConstants.STAMP_TICKS);
+        if (progress >= 1) return;
+        draw.stamp(HoldingPage.sealY(purchase.amount()), progress);
+        draw.note(EstateDraw.words("rate", EstateDraw.coins(gained)), EstateDraw.RIGHT, 69);
+    }
+}

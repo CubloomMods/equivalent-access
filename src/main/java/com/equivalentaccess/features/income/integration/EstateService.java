@@ -1,0 +1,140 @@
+package com.equivalentaccess.features.income.integration;
+
+import com.equivalentaccess.core.constants.Enums;
+import com.equivalentaccess.core.constants.IncomeConstants;
+import com.equivalentaccess.features.account.Account;
+import com.equivalentaccess.features.account.Accounts;
+import com.equivalentaccess.features.income.domain.Estate;
+import com.equivalentaccess.features.income.domain.Holding;
+import com.equivalentaccess.features.income.domain.HoldingRepository;
+import com.equivalentaccess.features.income.domain.HoldingStores;
+import com.equivalentaccess.features.income.domain.HoldingTier;
+import com.equivalentaccess.features.income.domain.IncomeRate;
+import com.equivalentaccess.features.income.usecases.BuyHoldingParams;
+import com.equivalentaccess.features.income.usecases.BuyHoldingUseCase;
+import com.equivalentaccess.features.income.usecases.CollectIncomeParams;
+import com.equivalentaccess.features.income.usecases.CollectIncomeUseCase;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/** Server side of the Estate tab: builds its state and handles purchases. */
+final class EstateService {
+    /** The holdings that exist. */
+    private final HoldingRepository holdings;
+
+    /** What an estate earns. */
+    private final IncomeRate rate;
+
+    /** Decides a purchase. */
+    private final BuyHoldingUseCase buy;
+
+    /** What each holding holds. */
+    private final HoldingStores stores;
+
+    /** The collecting operation. */
+    private final CollectIncomeUseCase collect;
+
+    /** The players' money. */
+    private final Accounts accounts;
+
+    /** Reads holdings and rates, buys through {@code buy}. */
+    EstateService(
+            HoldingRepository holdings,
+            IncomeRate rate,
+            BuyHoldingUseCase buy,
+            HoldingStores stores,
+            CollectIncomeUseCase collect,
+            Accounts accounts) {
+        this.holdings = holdings;
+        this.rate = rate;
+        this.buy = buy;
+        this.stores = stores;
+        this.collect = collect;
+        this.accounts = accounts;
+    }
+
+    /** Sends the player what the Estate tab shows. */
+    void sendState(ServerPlayer player) {
+        Estate estate = new PlayerEstate(player);
+        List<EstateRow> rows = new ArrayList<>();
+        long now = IncomeSlice.gameTime(player);
+        long balance = accounts.of(player).balance();
+        long waiting = 0;
+        for (Holding g : holdings.all()) {
+            EstateRow row = row(estate, g, balance, now);
+            waiting = Math.min(waiting + row.stored(), IncomeConstants.MOST_COPPER);
+            rows.add(row);
+        }
+        PacketDistributor.sendToPlayer(
+                player,
+                new EstateStatePayload(rows, rate.perMinute(estate), estate.earned(), waiting));
+    }
+
+    /** What the owner is told about one holding. */
+    private EstateRow row(Estate estate, Holding g, long balance, long now) {
+        int owned = estate.owned(g.id());
+        long income = g.incomeOf(owned);
+        int all = g.affordable(owned, balance, IncomeConstants.MOST_PER_PURCHASE);
+        Optional<HoldingTier> tier = g.nextTier(owned);
+        return new EstateRow(
+                g.id(),
+                g.name(),
+                g.icon(),
+                owned,
+                g.costOfNext(owned),
+                g.costOf(owned, IncomeConstants.TEN),
+                all,
+                g.costOf(owned, all),
+                income,
+                g.incomeOf(owned + 1) - income,
+                stores.at(estate, g, now).copper(),
+                stores.capacity(g, owned),
+                g.tiers().isEmpty() ? 0 : g.tiersReached(owned) + 1,
+                tier.map(HoldingTier::at).orElse(0),
+                tier.map(HoldingTier::percent).orElse(0),
+                stores.capMinutes(g, owned),
+                tier.map(t -> stores.capMinutes(g, t.at())).orElse(0),
+                tier.map(t -> Double.compare(g.growthAt(t.at()), g.growthAt(owned))).orElse(0),
+                g.scene().orElse(IncomeConstants.DEFAULT_SCENE),
+                g.sceneStage(owned));
+    }
+
+    /** Buys one holding, tells the player and sends the new state. */
+    void buy(ServerPlayer player, String holdingId, Enums.BuyAmount amount) {
+        Account account = accounts.of(player);
+        boolean bought =
+                buy.execute(
+                                new BuyHoldingParams(
+                                        holdingId,
+                                        amount,
+                                        new PlayerEstate(player),
+                                        account,
+                                        account.balance(),
+                                        IncomeSlice.gameTime(player)))
+                        .isEmpty();
+        String key = bought ? "holding_bought" : "holding_cannot_buy";
+        player.displayClientMessage(
+                Component.translatable("message.equivalent_access." + key), true);
+        sendState(player);
+    }
+
+    /** Collects one holding's store or all of them, says so and sends the new state. */
+    void collect(ServerPlayer player, Optional<String> holdingId) {
+        boolean collected =
+                collect.execute(
+                                new CollectIncomeParams(
+                                        holdingId,
+                                        new PlayerEstate(player),
+                                        accounts.of(player),
+                                        IncomeSlice.gameTime(player)))
+                        .isEmpty();
+        String key = collected ? "income_collected" : "income_not_collected";
+        player.displayClientMessage(
+                Component.translatable("message.equivalent_access." + key), true);
+        sendState(player);
+    }
+}

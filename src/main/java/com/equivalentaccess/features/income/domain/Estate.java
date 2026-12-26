@@ -1,15 +1,17 @@
 package com.equivalentaccess.features.income.domain;
 
+import java.util.Optional;
+
 /** What one player owns and has earned. */
 public interface Estate {
-    /** How many of this generator the player owns. */
-    int owned(String generatorId);
+    /** How many of this holding the player owns. */
+    int owned(String holdingId);
 
-    /** Generators owned in total. */
+    /** Holdings owned in total. */
     int totalOwned();
 
-    /** Adds one generator. */
-    void add(String generatorId);
+    /** Adds one holding. */
+    void add(String holdingId);
 
     /** copper the estate has ever paid. */
     long earned();
@@ -22,4 +24,10 @@ public interface Estate {
 
     /** Keeps a new fraction. */
     void setCarry(long copperTicks);
+
+    /** What this holding holds, if anything was counted yet. */
+    Optional<StoredIncome> stored(String holdingId);
+
+    /** Saves what this holding holds. */
+    void store(String holdingId, StoredIncome stored);
 }

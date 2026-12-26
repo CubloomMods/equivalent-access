@@ -1,12 +1,14 @@
 package com.equivalentaccess.features.income.usecases;
 
 import com.equivalentaccess.features.income.domain.Estate;
+import com.equivalentaccess.features.income.domain.StoredIncome;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 /** An estate kept in memory. */
 final class FakeEstate implements Estate {
-    /** Generators owned by id. */
+    /** Holdings owned by id. */
     final Map<String, Integer> owned = new HashMap<>();
 
     /** Everything earned so far. */
@@ -17,8 +19,8 @@ final class FakeEstate implements Estate {
 
     /** Test double: the count kept in memory. */
     @Override
-    public int owned(String generatorId) {
-        return owned.getOrDefault(generatorId, 0);
+    public int owned(String holdingId) {
+        return owned.getOrDefault(holdingId, 0);
     }
 
     /** Test double: the sum of the counts. */
@@ -29,8 +31,8 @@ final class FakeEstate implements Estate {
 
     /** Test double: counts one more. */
     @Override
-    public void add(String generatorId) {
-        owned.merge(generatorId, 1, Integer::sum);
+    public void add(String holdingId) {
+        owned.merge(holdingId, 1, Integer::sum);
     }
 
     /** Test double: the total kept in memory. */
@@ -55,5 +57,20 @@ final class FakeEstate implements Estate {
     @Override
     public void setCarry(long copperTicks) {
         carry = copperTicks;
+    }
+
+    /** What each holding holds. */
+    final Map<String, StoredIncome> stores = new HashMap<>();
+
+    /** Test double: the store kept in memory. */
+    @Override
+    public Optional<StoredIncome> stored(String holdingId) {
+        return Optional.ofNullable(stores.get(holdingId));
+    }
+
+    /** Test double: keeps the store. */
+    @Override
+    public void store(String holdingId, StoredIncome stored) {
+        stores.put(holdingId, stored);
     }
 }

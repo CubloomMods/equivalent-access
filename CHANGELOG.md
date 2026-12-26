@@ -37,6 +37,15 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - A confirmation before selling a filled, damaged, enchanted or renamed item.
 - Coin and page-turn sounds, with a client setting.
 - A fantasy library look that a resource pack can replace.
+- An Estate journal: a page per holding with what it yields and when it pays back.
+- Holdings store coins up to a set number of minutes, until collected one or all.
+- Buy one, ten or all affordable holdings at once.
+- Packs set tiers for owning many of a holding: more yield, storage and cheaper growth.
+- Ink scenes that grow and move with a holding, replaceable by resource packs.
+- A count on the Estate tab says how many holdings are full.
+- A notice says when a holding fills.
+- The first of a holding is bought from the index, and purchases and collecting are animated.
+- Hovering "Collect all" shows what each holding adds.
 
 ### Removed
 
@@ -45,14 +54,15 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 
 ### Changed
 
-- Shops, generators, vouchers, compasses, scrolls and milestones use coins and our learned items.
+- Generators are now holdings, set with their income in `estate.json`.
+- Shops, holdings, vouchers, compasses, scrolls and milestones use coins and our learned items.
 - The server refuses a shop or Estate purchase unless the Codex is open.
 - `emc_voucher_*` items are now `coin_voucher_*`, with the `coins` component.
 - Summoned creatures drop what they picked up or were given, but not ordinary spawn gear.
 - Config fields: `baseEmcPerMinute` is `baseCoinsPerMinute`, a milestone's `emc` is `coins`, and the locator's `emcCost` is `cost`.
 - The `emc` statistic is now `coins`.
 - Config changes are picked up within a second.
-- A wrong generator or a repeated shop entry is skipped and logged, and the rest still load.
+- A wrong holding or a repeated shop entry is skipped and logged, and the rest still load.
 
 ### Fixed
 

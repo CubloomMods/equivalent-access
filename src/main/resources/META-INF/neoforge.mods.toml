@@ -7,7 +7,7 @@ modId = "${mod_id}"
 version = "${mod_version}"
 displayName = "${mod_name}"
 authors = "Equivalent Access contributors"
-description = '''A small, pack-friendly economy. Sell items for coins in the Codex, learn them by selling one and buy them back. Shops, generators, milestones and reward items are set up with JSON.'''
+description = '''A small, pack-friendly economy. Sell items for coins in the Codex, learn them by selling one and buy them back. Shops, holdings, milestones and reward items are set up with JSON.'''
 
 [[dependencies.${mod_id}]]
 modId = "neoforge"

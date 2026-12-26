@@ -15,7 +15,7 @@ public final class StatText {
         if (killed.isPresent()) return KilledStat.brief(killed.get(), value);
         return switch (stat) {
             case "income" -> CoinText.mark(value) + "/min";
-            case "generators" -> Fmt.full(value) + " generators";
+            case "holdings" -> Fmt.full(value) + " holdings";
             case "earned" -> CoinText.mark(value) + " earned";
             default -> CoinText.mark(value);
         };
@@ -27,7 +27,7 @@ public final class StatText {
         if (killed.isPresent()) return KilledStat.describe(killed.get(), value);
         return switch (stat) {
             case "income" -> "an income of " + CoinText.mark(value) + "/min";
-            case "generators" -> Fmt.full(value) + " generators";
+            case "holdings" -> Fmt.full(value) + " holdings";
             case "earned" -> CoinText.mark(value) + " earned in total";
             default -> CoinText.mark(value) + " in your account";
         };

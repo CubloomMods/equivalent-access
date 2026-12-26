@@ -1,13 +1,15 @@
 package com.equivalentaccess.features.income.integration;
 
 import com.equivalentaccess.features.income.domain.Estate;
+import com.equivalentaccess.features.income.domain.StoredIncome;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import net.minecraft.server.level.ServerPlayer;
 
 /** The estate in a player's saved data. */
 final class PlayerEstate implements Estate {
-    /** Whose generators these are. */
+    /** Whose holdings these are. */
     private final ServerPlayer player;
 
     /** The estate of this player. */
@@ -17,11 +19,11 @@ final class PlayerEstate implements Estate {
 
     /** Count kept in the saved data; 0 when never bought. */
     @Override
-    public int owned(String generatorId) {
-        return player.getData(IncomeSlice.OWNED.get()).getOrDefault(generatorId, 0);
+    public int owned(String holdingId) {
+        return player.getData(IncomeSlice.OWNED.get()).getOrDefault(holdingId, 0);
     }
 
-    /** The sum over every generator kept, including ones the pack removed. */
+    /** The sum over every holding kept, including ones the pack removed. */
     @Override
     public int totalOwned() {
         return player.getData(IncomeSlice.OWNED.get()).values().stream()
@@ -31,9 +33,9 @@ final class PlayerEstate implements Estate {
 
     /** Stores a new map so the attachment is replaced. */
     @Override
-    public void add(String generatorId) {
+    public void add(String holdingId) {
         Map<String, Integer> owned = new HashMap<>(player.getData(IncomeSlice.OWNED.get()));
-        owned.merge(generatorId, 1, Integer::sum);
+        owned.merge(holdingId, 1, Integer::sum);
         player.setData(IncomeSlice.OWNED.get(), owned);
     }
 
@@ -59,5 +61,19 @@ final class PlayerEstate implements Estate {
     @Override
     public void setCarry(long copperTicks) {
         player.setData(IncomeSlice.CARRY.get(), copperTicks);
+    }
+
+    /** The saved store, if any. */
+    @Override
+    public Optional<StoredIncome> stored(String holdingId) {
+        return Optional.ofNullable(player.getData(IncomeSlice.STORED.get()).get(holdingId));
+    }
+
+    /** Saves a copy of the map with this store. */
+    @Override
+    public void store(String holdingId, StoredIncome stored) {
+        Map<String, StoredIncome> all = new HashMap<>(player.getData(IncomeSlice.STORED.get()));
+        all.put(holdingId, stored);
+        player.setData(IncomeSlice.STORED.get(), all);
     }
 }

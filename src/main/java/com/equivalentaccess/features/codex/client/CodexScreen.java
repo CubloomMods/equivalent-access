@@ -169,6 +169,10 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu> implem
     protected void init() {
         super.init();
         topPos += CodexConstants.TAB_HEIGHT / 2; // centre the window together with its tabs
+        // a tab can stop having anything to show while the window is open
+        if (tabs.shown().stream().noneMatch(t -> t.id().equals(currentTab))) {
+            currentTab = CodexConstants.COLLECTION_TAB;
+        }
         add(
                 new TabBarWidget(
                         tabs,

@@ -1,4 +1,10 @@
 {
+  "estate.full": {
+    "sounds": [{ "name": "minecraft:block.note_block.chime", "type": "event" }]
+  },
+  "estate.stamp": {
+    "sounds": [{ "name": "minecraft:block.wood.place", "type": "event" }]
+  },
   "coins": {
     "sounds": [{ "name": "minecraft:entity.experience_orb.pickup", "type": "event" }]
   },

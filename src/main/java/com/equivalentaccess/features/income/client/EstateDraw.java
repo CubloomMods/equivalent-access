@@ -1,0 +1,292 @@
+package com.equivalentaccess.features.income.client;
+
+import com.equivalentaccess.core.constants.Enums;
+import com.equivalentaccess.core.constants.IncomeConstants;
+import com.equivalentaccess.features.income.domain.EstateView;
+import com.equivalentaccess.features.income.domain.Span;
+import com.equivalentaccess.features.income.integration.EstateRow;
+import com.equivalentaccess.shared.codex.CodexHost;
+import com.equivalentaccess.shared.codex.Icons;
+import com.equivalentaccess.shared.money.Coins;
+import com.equivalentaccess.shared.platform.CoinLabels;
+import com.equivalentaccess.shared.platform.ModIds;
+import com.mojang.blaze3d.systems.RenderSystem;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
+
+/** The strokes the Estate pages are drawn with; positions are inside the window. */
+final class EstateDraw {
+    /** The left edge of what is written on the paper. */
+    static final int LEFT = 14;
+
+    /** The right edge of it. */
+    static final int RIGHT = 166;
+
+    /** The middle of the window. */
+    static final int MIDDLE = 90;
+
+    /** The window drawn on. */
+    private final CodexHost host;
+
+    /** What draws. */
+    private final GuiGraphics g;
+
+    /** Draws on the Codex window of {@code host}. */
+    EstateDraw(CodexHost host, GuiGraphics g) {
+        this.host = host;
+        this.g = g;
+    }
+
+    /** A translated line of the Estate page. */
+    static Component words(String key, Object... args) {
+        return Component.translatable("screen.equivalent_access.estate." + key, args);
+    }
+
+    /** A sum of copper with its coins. */
+    static Component coins(long copper) {
+        return CoinLabels.component(copper);
+    }
+
+    /** A wait such as "12 min". */
+    static Component waitText(long minutes) {
+        Span span = EstateView.span(minutes);
+        return words("span." + span.unit().name().toLowerCase(Locale.ROOT), span.amount());
+    }
+
+    /** The colour of what is not yet the player's. */
+    int faint() {
+        return (host.theme().inkMuted() & 0x00FFFFFF) | 0x99000000;
+    }
+
+    /** The dark writing colour. */
+    int ink() {
+        return host.theme().ink();
+    }
+
+    /** The lighter writing colour. */
+    int muted() {
+        return host.theme().inkMuted();
+    }
+
+    /** The colour of seals and of what needs a look. */
+    int wax() {
+        return host.theme().wax();
+    }
+
+    /** The parchment behind the page. */
+    void paper() {
+        g.blitSprite(
+                ModIds.id("codex/paper"),
+                host.left() + 8,
+                host.top() + 8,
+                host.width() - 16,
+                host.height() - 16);
+    }
+
+    /** A line of writing that starts at {@code x}. */
+    void text(Component text, int x, int y, int colour) {
+        g.drawString(host.font(), text, host.left() + x, host.top() + y, colour, false);
+    }
+
+    /** A line of writing that ends at {@code x}. */
+    void right(Component text, int x, int y, int colour) {
+        text(text, x - host.font().width(text), y, colour);
+    }
+
+    /** A line of writing centred on {@code x}. */
+    void centred(Component text, int x, int y, int colour) {
+        text(text, x - host.font().width(text) / 2, y, colour);
+    }
+
+    /** How wide a line of writing is. */
+    int width(Component text) {
+        return host.font().width(text);
+    }
+
+    /** A pack's long name, cut to the room it has. */
+    String cut(String name, int room) {
+        if (host.font().width(name) <= room) return name;
+        return host.font().plainSubstrByWidth(name, room - host.font().width(".")) + ".";
+    }
+
+    /** A line in wax on its own strip of paper, ending at {@code x}, to be read over a picture. */
+    void note(Component text, int x, int y) {
+        fill(x - width(text) - 2, y - 1, width(text) + 3, 10, host.theme().paperRow());
+        right(text, x, y, wax());
+    }
+
+    /** A rule across the page. */
+    void rule(int y) {
+        fill(LEFT, y, RIGHT - LEFT, 1, host.theme().paperRow());
+    }
+
+    /** A filled rectangle. */
+    void fill(int x, int y, int width, int height, int colour) {
+        int ox = host.left() + x;
+        int oy = host.top() + y;
+        g.fill(ox, oy, ox + width, oy + height, colour);
+    }
+
+    /** A thin bar filled by {@code done} of {@code whole}. */
+    void bar(int y, long done, long whole) {
+        int width = RIGHT - LEFT;
+        int filled = whole <= 0 ? 0 : (int) Math.min(width, width * ((double) done / whole));
+        fill(LEFT, y + 1, width, 1, host.theme().paperRow());
+        fill(LEFT, y, filled, 3, wax());
+        fill(RIGHT, y - 1, 1, 5, ink());
+    }
+
+    /** A wax seal, or only its ring when it cannot be pressed. */
+    void seal(int x, int y, boolean ready) {
+        g.blitSprite(
+                ModIds.id(ready ? "codex/seal" : "codex/seal_empty"),
+                host.left() + x,
+                host.top() + y,
+                9,
+                9);
+    }
+
+    /** The seal of a line coming down large, then scattering its ink. */
+    void stamp(int y, float progress) {
+        float centre = LEFT + 4.5f;
+        float middle = y + 4.5f;
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 200);
+        if (progress < 0.5f) {
+            float scale = 1 + 4 * (1 - progress * 2);
+            g.pose().translate(host.left() + centre, host.top() + middle, 0);
+            g.pose().scale(scale, scale, 1);
+            g.pose().translate(-4.5f, -4.5f, 0);
+            g.blitSprite(ModIds.id("codex/seal"), 0, 0, 9, 9);
+        } else {
+            double reach = 6 + 14 * (progress - 0.5) * 2;
+            for (int i = 0; i < 8; i++) {
+                double angle = Math.PI * i / 4;
+                int x = (int) Math.round(centre + Math.cos(angle) * reach);
+                int dot = (int) Math.round(middle + Math.sin(angle) * reach);
+                fill(x, dot, 2, 2, wax());
+            }
+        }
+        g.pose().popPose();
+    }
+
+    /** The collected coins arcing from the button to the balance, one after another. */
+    void coins(Collection from, float progress) {
+        List<Enums.Coin> pieces =
+                Coins.pieces(from.amount(), IncomeConstants.BURST_COINS_OF_A_KIND);
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 200);
+        // the last coin leaves half way through, so that each has as long to fly
+        float apart = 0.5f / Math.max(1, pieces.size());
+        for (int i = 0; i < pieces.size(); i++) {
+            float own = (progress - i * apart) / 0.5f;
+            if (own <= 0 || own >= 1) continue;
+            int spread = i % 7 - 3;
+            double x = from.fromX() + spread * 7 * (1 - own) + (RIGHT - 16 - from.fromX()) * own;
+            double arc = Math.sin(own * Math.PI) * (30 - Math.abs(spread) * 4);
+            double y = from.fromY() + (10 - from.fromY()) * own - arc;
+            g.blit(
+                    ModIds.id("textures/font/coins.png"),
+                    host.left() + (int) x,
+                    host.top() + (int) y,
+                    metal(pieces.get(i)),
+                    0,
+                    8,
+                    8,
+                    24,
+                    8);
+        }
+        g.pose().popPose();
+    }
+
+    /** Where a metal's coin starts in the coin picture. */
+    private static int metal(Enums.Coin coin) {
+        return switch (coin) {
+            case GOLD -> 0;
+            case SILVER -> 8;
+            case COPPER -> 16;
+        };
+    }
+
+    /** A button with its words, pale when it cannot be pressed. */
+    void button(Component label, int x, int y, int width, boolean ready) {
+        g.blitSprite(
+                ModIds.id(ready ? "codex/tab" : "codex/tab_selected"),
+                host.left() + x,
+                host.top() + y,
+                width,
+                17);
+        centred(label, x + width / 2, y + 5, ready ? host.theme().tabText() : muted());
+    }
+
+    /** Whether the mouse is over the written part of the page between two heights. */
+    boolean over(int mouseX, int mouseY, int top, int bottom) {
+        int x = mouseX - host.left();
+        int y = mouseY - host.top();
+        return x >= LEFT && x < RIGHT && y >= top && y < bottom;
+    }
+
+    /** Where the mouse is inside the window. */
+    Optional<Point> pointed(int mouseX, int mouseY) {
+        return Optional.of(new Point(mouseX - host.left(), mouseY - host.top()));
+    }
+
+    /** A box of lines beside the mouse. */
+    void tooltip(List<Component> lines, int mouseX, int mouseY) {
+        g.renderComponentTooltip(host.font(), lines, mouseX, mouseY);
+    }
+
+    /** A holding's scene, inked in from the left as far as {@code reveal}, of 0 to 1. */
+    void scene(EstateRow row, int x, int y, float reveal) {
+        Picture picture = SceneArt.of(row);
+        int inked = Math.round(IncomeConstants.SCENE_WIDTH * reveal);
+        if (inked < IncomeConstants.SCENE_WIDTH) {
+            // without blending the faint colour would be ignored
+            RenderSystem.enableBlend();
+            g.setColor(1, 1, 1, 0.4f);
+            picture(picture, x, y, IncomeConstants.SCENE_WIDTH);
+            g.setColor(1, 1, 1, 1);
+            RenderSystem.disableBlend();
+        }
+        picture(picture, x, y, inked);
+        if (inked > 0 && inked < IncomeConstants.SCENE_WIDTH) {
+            fill(x + inked, y, 1, IncomeConstants.SCENE_HEIGHT, wax());
+        }
+        if (picture.hasSign()) icon(row.icon(), x + 101, y + 18, 1, true);
+    }
+
+    /** The left part of a scene picture, {@code width} wide. */
+    private void picture(Picture picture, int x, int y, int width) {
+        g.blitSprite(
+                picture.sprite(),
+                IncomeConstants.SCENE_WIDTH,
+                IncomeConstants.SCENE_HEIGHT,
+                0,
+                0,
+                host.left() + x,
+                host.top() + y,
+                width,
+                IncomeConstants.SCENE_HEIGHT);
+    }
+
+    /** An item's picture, washed out when it is not yet the player's. */
+    void icon(String itemId, int x, int y, float scale, boolean owned) {
+        Icons.of(itemId)
+                .ifPresent(stack -> {
+                    g.pose().pushPose();
+                    g.pose().translate(host.left() + x, host.top() + y, 0);
+                    g.pose().scale(scale, scale, 1);
+                    g.renderItem(stack, 0, 0);
+                    g.pose().popPose();
+                });
+        if (owned) return;
+        int size = Math.round(16 * scale);
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 200);
+        fill(x, y, size, size, 0xA0E9D9B0);
+        g.pose().popPose();
+    }
+}
