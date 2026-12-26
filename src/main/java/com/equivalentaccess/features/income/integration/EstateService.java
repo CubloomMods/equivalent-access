@@ -10,6 +10,7 @@ import com.equivalentaccess.features.income.domain.HoldingRepository;
 import com.equivalentaccess.features.income.domain.HoldingStores;
 import com.equivalentaccess.features.income.domain.HoldingTier;
 import com.equivalentaccess.features.income.domain.IncomeRate;
+import com.equivalentaccess.features.income.domain.IncomeSettingsRepository;
 import com.equivalentaccess.features.income.domain.Quote;
 import com.equivalentaccess.features.income.usecases.BuyHoldingParams;
 import com.equivalentaccess.features.income.usecases.BuyHoldingUseCase;
@@ -33,6 +34,9 @@ final class EstateService {
     /** Decides a purchase. */
     private final BuyHoldingUseCase buy;
 
+    /** How buying and the hover work. */
+    private final IncomeSettingsRepository settings;
+
     /** What each holding holds. */
     private final HoldingStores stores;
 
@@ -47,12 +51,14 @@ final class EstateService {
             HoldingRepository holdings,
             IncomeRate rate,
             BuyHoldingUseCase buy,
+            IncomeSettingsRepository settings,
             HoldingStores stores,
             CollectIncomeUseCase collect,
             Accounts accounts) {
         this.holdings = holdings;
         this.rate = rate;
         this.buy = buy;
+        this.settings = settings;
         this.stores = stores;
         this.collect = collect;
         this.accounts = accounts;
@@ -72,14 +78,19 @@ final class EstateService {
         }
         PacketDistributor.sendToPlayer(
                 player,
-                new EstateStatePayload(rows, rate.perMinute(estate), estate.earned(), waiting));
+                new EstateStatePayload(
+                        rows,
+                        rate.perMinute(estate),
+                        waiting,
+                        settings.get().bulk(),
+                        settings.get().listed()));
     }
 
     /** What the owner is told about one holding. */
     private EstateRow row(Estate estate, Holding g, long balance, long now) {
         int owned = estate.owned(g.id());
         long income = g.incomeOf(owned);
-        Quote all = g.quote(owned, balance, IncomeConstants.MOST_PER_PURCHASE);
+        Quote all = g.quote(owned, balance, settings.get().mostPerPurchase());
         Optional<HoldingTier> tier = g.nextTier(owned);
         return new EstateRow(
                 g.id(),
@@ -87,7 +98,7 @@ final class EstateService {
                 g.icon(),
                 owned,
                 g.costOfNext(owned),
-                g.costOf(owned, IncomeConstants.TEN),
+                g.costOf(owned, settings.get().bulk()),
                 all.count(),
                 all.copper(),
                 income,

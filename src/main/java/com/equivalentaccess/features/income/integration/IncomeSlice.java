@@ -164,7 +164,8 @@ public final class IncomeSlice implements FeatureSlice {
                 new EstateService(
                         holdings,
                         rate,
-                        new BuyHoldingUseCase(holdings, stores),
+                        new BuyHoldingUseCase(holdings, stores, holdings),
+                        holdings,
                         stores,
                         new CollectIncomeUseCase(holdings, stores),
                         accounts);

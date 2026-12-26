@@ -101,8 +101,14 @@ final class IndexPage {
     }
 
     /** Tells what an unowned holding under the mouse would yield, and what buying it takes. */
-    void hover(EstateDraw draw, List<EstateRow> rows, long balance, int mouseX, int mouseY) {
-        if (totals(draw, rows, mouseX, mouseY)) return;
+    void hover(
+            EstateDraw draw,
+            List<EstateRow> rows,
+            long balance,
+            int listed,
+            int mouseX,
+            int mouseY) {
+        if (totals(draw, rows, listed, mouseX, mouseY)) return;
         Optional<EstateRow> row =
                 draw.pointed(mouseX, mouseY)
                         .flatMap(at -> rowAt(at.x(), at.y(), rows))
@@ -122,14 +128,15 @@ final class IndexPage {
     }
 
     /** Lists what each holding adds while the mouse is over the button that collects them all. */
-    private static boolean totals(EstateDraw draw, List<EstateRow> rows, int mouseX, int mouseY) {
+    private static boolean totals(
+            EstateDraw draw, List<EstateRow> rows, int listed, int mouseX, int mouseY) {
         boolean over =
                 draw.pointed(mouseX, mouseY).filter(p -> onCollectAll(p.x(), p.y())).isPresent();
         if (!over) return false;
         List<Component> lines =
                 EstateView.shares(
                                 rows.stream().map(r -> new Share(r.name(), r.stored())).toList(),
-                                IncomeConstants.MOST_SHARES)
+                                listed)
                         .stream()
                         .map(IndexPage::line)
                         .toList();

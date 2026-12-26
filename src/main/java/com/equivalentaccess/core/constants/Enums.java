@@ -6,8 +6,8 @@ public final class Enums {
     public enum BuyAmount {
         /** The next one. */
         ONE,
-        /** Ten together, or none. */
-        TEN,
+        /** The pack's bulk amount together, or none. */
+        BULK,
         /** As many as the balance reaches. */
         ALL
     }

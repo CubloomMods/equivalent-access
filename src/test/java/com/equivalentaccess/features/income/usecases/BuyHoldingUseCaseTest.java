@@ -9,6 +9,7 @@ import com.equivalentaccess.features.income.domain.Holding;
 import com.equivalentaccess.features.income.domain.HoldingRepository;
 import com.equivalentaccess.features.income.domain.HoldingStores;
 import com.equivalentaccess.features.income.domain.IncomeSettings;
+import com.equivalentaccess.features.income.domain.IncomeSettingsRepository;
 import com.equivalentaccess.features.income.domain.StoredIncome;
 import com.equivalentaccess.shared.economy.Wallet;
 import java.util.List;
@@ -44,6 +45,9 @@ class BuyHoldingUseCaseTest {
     /** What the buyer owns. */
     private final FakeEstate estate = new FakeEstate();
 
+    /** The usual buying numbers, with an hour of storage. */
+    private final IncomeSettingsRepository settings = () -> new IncomeSettings(0, 60);
+
     /** Stores capped at an hour. */
     private final HoldingStores stores = new HoldingStores(() -> new IncomeSettings(0, 60));
 
@@ -53,7 +57,7 @@ class BuyHoldingUseCaseTest {
 
     /** Buys and says why it was refused. */
     private Optional<Enums.FailureReason> buy(String id) {
-        return new BuyHoldingUseCase(holdings, stores)
+        return new BuyHoldingUseCase(holdings, stores, settings)
                 .execute(
                         new BuyHoldingParams(
                                 id, Enums.BuyAmount.ONE, estate, wallet, balance, 1_200))
@@ -62,7 +66,7 @@ class BuyHoldingUseCaseTest {
 
     /** Buys that many and says why it was refused. */
     private Optional<Enums.FailureReason> buy(Enums.BuyAmount amount) {
-        return new BuyHoldingUseCase(holdings, stores)
+        return new BuyHoldingUseCase(holdings, stores, settings)
                 .execute(new BuyHoldingParams("g", amount, estate, wallet, balance, 1_200))
                 .map(Failure::reason);
     }
@@ -97,7 +101,7 @@ class BuyHoldingUseCaseTest {
         void executeBuysTenForTheSumOfTheirPrices() {
             balance = 102_300;
 
-            assertEquals(Optional.empty(), buy(Enums.BuyAmount.TEN));
+            assertEquals(Optional.empty(), buy(Enums.BuyAmount.BULK));
             assertEquals(0, balance);
             assertEquals(10, estate.owned("g"));
         }
@@ -107,7 +111,7 @@ class BuyHoldingUseCaseTest {
         void executeBuysNoneOfTenWhenOneOfThemIsOutOfReach() {
             balance = 102_299;
 
-            assertEquals(Optional.of(Enums.FailureReason.CANNOT_AFFORD), buy(Enums.BuyAmount.TEN));
+            assertEquals(Optional.of(Enums.FailureReason.CANNOT_AFFORD), buy(Enums.BuyAmount.BULK));
             assertEquals(102_299, balance);
             assertEquals(0, estate.owned("g"));
         }
@@ -143,12 +147,13 @@ class BuyHoldingUseCaseTest {
         /** A free holding must not loop for ever. */
         @Test
         void executeStopsAllAtTheMostPerPurchase() {
-            new BuyHoldingUseCase(() -> List.of(new Holding("g", "G", "i", 0, 1, 1)), stores)
+            new BuyHoldingUseCase(
+                            () -> List.of(new Holding("g", "G", "i", 0, 1, 1)), stores, settings)
                     .execute(
                             new BuyHoldingParams(
                                     "g", Enums.BuyAmount.ALL, estate, wallet, 0, 1_200));
 
-            assertEquals(IncomeConstants.MOST_PER_PURCHASE, estate.owned("g"));
+            assertEquals(IncomeConstants.DEFAULT_MOST_PER_PURCHASE, estate.owned("g"));
         }
 
         /** No holding without payment. */

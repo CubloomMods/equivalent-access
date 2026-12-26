@@ -10,6 +10,9 @@ public final class IncomeConstants {
             {
               "baseIncome": 0,
               "capMinutes": 120,
+              "bulkAmount": 10,
+              "mostPerPurchase": 1000,
+              "listedInHover": 8,
               "holdings": []
             }
             """;
@@ -30,11 +33,20 @@ public final class IncomeConstants {
     /** How long a holding fills before it stops, unless the pack says otherwise. */
     public static final int DEFAULT_CAP_MINUTES = 120;
 
-    /** How many "ten" buys. */
-    public static final int TEN = 10;
+    /** How many the middle seal buys, unless the pack says otherwise. */
+    public static final int DEFAULT_BULK = 10;
 
-    /** The most one purchase buys, which also bounds buying free holdings. */
-    public static final int MOST_PER_PURCHASE = 1_000;
+    /** The most one purchase buys, unless the pack says otherwise. */
+    public static final int DEFAULT_MOST_PER_PURCHASE = 1_000;
+
+    /** The most a pack may let one purchase buy, as every price is worked out. */
+    public static final int LARGEST_PURCHASE = 10_000;
+
+    /** The holdings named in the hover over "Collect all", unless the pack says otherwise. */
+    public static final int DEFAULT_LISTED = 8;
+
+    /** The most holdings that hover may name, so that it fits a screen. */
+    public static final int LARGEST_LISTED = 20;
 
     public static final long TICKS_PER_MINUTE = 20L * 60L;
 
@@ -83,9 +95,6 @@ public final class IncomeConstants {
 
     /** The sound of a holding filling up, in {@code sounds.json}. */
     public static final String FULL_SOUND = "estate.full";
-
-    /** The most holdings the hover over "Collect all" names. */
-    public static final int MOST_SHARES = 8;
 
     /** The fewest ticks between two answers to a client asking how its estate stands. */
     public static final int REQUEST_TICKS = 10;

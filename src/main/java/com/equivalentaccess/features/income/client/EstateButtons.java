@@ -98,7 +98,7 @@ final class EstateButtons {
     }
 
     /** Shows the buttons of a holding's page. */
-    void holding(EstateRow row, long balance) {
+    void holding(EstateRow row, long balance, int bulk) {
         lines.forEach(b -> b.offer(false, Component.empty()));
         collectAll.offer(false, Component.empty());
         back.offer(true, Spoken.words("back", row.name(), row.owned(), Spoken.coins(row.income())));
@@ -108,7 +108,7 @@ final class EstateButtons {
                 row.capacity() > 0 || row.stored() > 0,
                 Spoken.words("collect", Spoken.coins(row.stored())));
         for (Enums.BuyAmount amount : Enums.BuyAmount.values()) {
-            seals.get(sealIndex(amount)).offer(true, spokenSeal(row, amount, balance));
+            seals.get(sealIndex(amount)).offer(true, spokenSeal(row, amount, balance, bulk));
         }
     }
 
@@ -121,7 +121,7 @@ final class EstateButtons {
     private static int sealIndex(Enums.BuyAmount amount) {
         return switch (amount) {
             case ONE -> 0;
-            case TEN -> 1;
+            case BULK -> 1;
             case ALL -> 2;
         };
     }
@@ -138,11 +138,12 @@ final class EstateButtons {
     }
 
     /** A seal as the narrator reads it. */
-    private static Component spokenSeal(EstateRow row, Enums.BuyAmount amount, long balance) {
+    private static Component spokenSeal(
+            EstateRow row, Enums.BuyAmount amount, long balance, int bulk) {
         Component spoken =
                 switch (amount) {
                     case ONE -> Spoken.words("one", Spoken.coins(row.cost()));
-                    case TEN -> Spoken.words("ten", Spoken.coins(row.tenCost()));
+                    case BULK -> Spoken.words("bulk", bulk, Spoken.coins(row.tenCost()));
                     case ALL -> Spoken.words("all", row.allCount(), Spoken.coins(row.allCost()));
                 };
         return HoldingPage.affordable(row, amount, balance)

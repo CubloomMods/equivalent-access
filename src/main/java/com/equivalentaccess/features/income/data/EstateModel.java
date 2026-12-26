@@ -13,7 +13,13 @@ import java.util.List;
 import java.util.Set;
 
 /** The whole of {@code estate.json}. */
-public record EstateModel(long baseIncome, int capMinutes, List<HoldingModel> holdings) {
+public record EstateModel(
+        long baseIncome,
+        int capMinutes,
+        int bulk,
+        int mostPerPurchase,
+        int listed,
+        List<HoldingModel> holdings) {
     /** Keeps its own copies of what it is given. */
     public EstateModel {
         holdings = List.copyOf(holdings);
@@ -41,13 +47,37 @@ public record EstateModel(long baseIncome, int capMinutes, List<HoldingModel> ho
                 ModConstants.LOG.warn("estate.json: skipped a holding: {}", ex.getMessage());
             }
         }
-        return new EstateModel(Math.max(0, base), Math.max(0, cap), out);
+        int most =
+                within(
+                        root,
+                        "mostPerPurchase",
+                        IncomeConstants.DEFAULT_MOST_PER_PURCHASE,
+                        1,
+                        IncomeConstants.LARGEST_PURCHASE);
+        return new EstateModel(
+                Math.max(0, base),
+                Math.max(0, cap),
+                within(root, "bulkAmount", IncomeConstants.DEFAULT_BULK, 1, most),
+                most,
+                within(
+                        root,
+                        "listedInHover",
+                        IncomeConstants.DEFAULT_LISTED,
+                        0,
+                        IncomeConstants.LARGEST_LISTED),
+                out);
+    }
+
+    /** A whole number of the file, brought between two bounds. */
+    private static int within(JsonObject root, String key, int otherwise, int least, int most) {
+        int value = root.has(key) ? root.get(key).getAsInt() : otherwise;
+        return Math.max(least, Math.min(most, value));
     }
 
     /** The config the file defines. */
     public EstateConfig toEntity() {
         return new EstateConfig(
-                new IncomeSettings(baseIncome, capMinutes),
+                new IncomeSettings(baseIncome, capMinutes, bulk, mostPerPurchase, listed),
                 holdings.stream().map(HoldingModel::toEntity).toList());
     }
 }

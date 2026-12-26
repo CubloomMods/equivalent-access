@@ -89,7 +89,8 @@ final class EstatePanel implements CodexPanel {
                                     draw,
                                     row,
                                     current.balance(),
-                                    effects.reveal(row.id(), current.theme()));
+                                    effects.reveal(row.id(), current.theme()),
+                                    state.get().bulk());
                             effects.draw(draw, row.id());
                             HoldingPage.hover(draw, row, mx, my);
                         },
@@ -98,7 +99,8 @@ final class EstatePanel implements CodexPanel {
                                     draw,
                                     state.get(),
                                     effects.shownBalance(current.balance(), current.theme()));
-                            index.hover(draw, rows(), current.balance(), px, py);
+                            index.hover(
+                                    draw, rows(), current.balance(), state.get().listed(), px, py);
                         });
         effects.burst(draw);
         focused.ifPresent(draw::ring);
@@ -120,7 +122,7 @@ final class EstatePanel implements CodexPanel {
         }
         openRow()
                 .ifPresentOrElse(
-                        row -> buttons.get().holding(row, balance),
+                        row -> buttons.get().holding(row, balance, state.get().bulk()),
                         () -> buttons.get().index(state.get(), index.first(), balance));
     }
 

@@ -139,6 +139,20 @@ class EstateModelTest {
                     new IncomeSettings(0, 0), settings("{\"baseIncome\":-4,\"capMinutes\":-5}"));
         }
 
+        /** The buying and hover numbers are the pack's, within bounds. */
+        @Test
+        void fromJsonReadsAndBoundsTheBuyingNumbers() {
+            assertEquals(
+                    new IncomeSettings(0, 120, 25, 500, 3),
+                    settings("{\"bulkAmount\":25,\"mostPerPurchase\":500,\"listedInHover\":3}"));
+            assertEquals(
+                    new IncomeSettings(0, 120, 1, 1, 0),
+                    settings("{\"bulkAmount\":50,\"mostPerPurchase\":-2,\"listedInHover\":-1}"));
+            assertEquals(
+                    new IncomeSettings(0, 120, 10, 10_000, 20),
+                    settings("{\"mostPerPurchase\":999999,\"listedInHover\":99}"));
+        }
+
         /** An empty file defines no holdings. */
         @Test
         void fromJsonReadsAMissingListAsEmpty() {

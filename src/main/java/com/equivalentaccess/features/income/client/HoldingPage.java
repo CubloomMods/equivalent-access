@@ -5,6 +5,7 @@ import static com.equivalentaccess.features.income.client.EstateDraw.MIDDLE;
 import static com.equivalentaccess.features.income.client.EstateDraw.RIGHT;
 
 import com.equivalentaccess.core.constants.Enums;
+import com.equivalentaccess.core.constants.IncomeConstants;
 import com.equivalentaccess.features.income.domain.EstateView;
 import com.equivalentaccess.features.income.integration.EstateRow;
 import java.util.ArrayList;
@@ -15,7 +16,7 @@ import net.minecraft.network.chat.Component;
 /** One holding's page: its picture, its figures, what waits in it and the seals that buy it. */
 final class HoldingPage {
     /** Draws the whole page. */
-    static void render(EstateDraw draw, EstateRow row, long balance, float reveal) {
+    static void render(EstateDraw draw, EstateRow row, long balance, float reveal, int bulk) {
         draw.text(EstateDraw.words("index"), LEFT, 11, draw.wax());
         draw.centred(Component.literal(row.name()), MIDDLE + 8, 11, draw.ink());
         draw.right(Component.literal("<  >"), RIGHT, 11, draw.ink());
@@ -39,7 +40,7 @@ final class HoldingPage {
         figures(draw, row);
         if (row.capacity() > 0 || row.stored() > 0) store(draw, row);
         draw.rule(156);
-        seals(draw, row, balance);
+        seals(draw, row, balance, bulk);
     }
 
     /** What the owned ones yield, what the next one is worth and the next tier. */
@@ -109,13 +110,17 @@ final class HoldingPage {
     }
 
     /** The three seals, a line each: one, ten and all the balance reaches. */
-    private static void seals(EstateDraw draw, EstateRow row, long balance) {
+    private static void seals(EstateDraw draw, EstateRow row, long balance, int bulk) {
         for (Enums.BuyAmount amount : Enums.BuyAmount.values()) {
             boolean ready = affordable(row, amount, balance);
             Component label =
                     switch (amount) {
                         case ONE -> EstateDraw.words("one");
-                        case TEN -> EstateDraw.words("ten");
+                        // the usual ten is written as a word
+                        case BULK ->
+                                bulk == IncomeConstants.DEFAULT_BULK
+                                        ? EstateDraw.words("ten")
+                                        : EstateDraw.words("bulk", bulk);
                         case ALL ->
                                 row.allCount() == 0
                                         ? EstateDraw.words("all_none")
@@ -124,7 +129,7 @@ final class HoldingPage {
             long price =
                     switch (amount) {
                         case ONE -> row.cost();
-                        case TEN -> row.tenCost();
+                        case BULK -> row.tenCost();
                         case ALL -> row.allCount() == 0 ? row.cost() : row.allCost();
                     };
             int y = sealY(amount);
@@ -139,7 +144,7 @@ final class HoldingPage {
     static int sealY(Enums.BuyAmount amount) {
         return switch (amount) {
             case ONE -> 161;
-            case TEN -> 176;
+            case BULK -> 176;
             case ALL -> 191;
         };
     }
@@ -148,7 +153,7 @@ final class HoldingPage {
     static boolean affordable(EstateRow row, Enums.BuyAmount amount, long balance) {
         return switch (amount) {
             case ONE -> balance >= row.cost();
-            case TEN -> balance >= row.tenCost();
+            case BULK -> balance >= row.tenCost();
             case ALL -> row.allCount() > 0;
         };
     }

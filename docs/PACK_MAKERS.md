@@ -44,6 +44,9 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 | Field | Meaning |
 |---|---|
 | `capMinutes` (the file) | How many minutes of its income a holding stores. Default 120, `0` for no cap. |
+| `bulkAmount` | How many the middle seal buys, at most `mostPerPurchase`. Default 10. |
+| `mostPerPurchase` | The most one purchase buys, up to 10000. Default 1000. |
+| `listedInHover` | Holdings named when hovering "Collect all", up to 20. Default 8. |
 | `baseCost`, `costGrowth` | The next one costs `baseCost * costGrowth^owned`. |
 | `incomePerMinute` | Copper each one yields a minute. |
 | `tiers` | Optional. What changes from `at` owned: see below. |
