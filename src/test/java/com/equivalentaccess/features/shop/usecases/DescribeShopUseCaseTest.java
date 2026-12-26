@@ -3,7 +3,7 @@ package com.equivalentaccess.features.shop.usecases;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.equivalentaccess.features.condition.domain.FactSource;
+import com.equivalentaccess.features.condition.domain.NoFacts;
 import com.equivalentaccess.features.condition.domain.Requirement;
 import com.equivalentaccess.features.condition.domain.StatRequirement;
 import com.equivalentaccess.features.shop.domain.FixedPrice;
@@ -12,11 +12,9 @@ import com.equivalentaccess.features.shop.domain.PurchaseRecords;
 import com.equivalentaccess.features.shop.domain.Shop;
 import com.equivalentaccess.features.shop.domain.ShopEntry;
 import com.equivalentaccess.features.shop.domain.ShopRepository;
-import java.math.BigInteger;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -47,38 +45,6 @@ class DescribeShopUseCaseTest {
     private static ShopRepository shops(ShopEntry... entries) {
         Shop shop = new Shop("s", "S", "i", 1, Map.of(), List.of(), List.of(entries));
         return () -> List.of(shop);
-    }
-
-    private static final class NoFacts implements FactSource {
-        /** Test double: the number kept for the fact, if any. */
-        @Override
-        public java.util.OptionalDouble number(String factId) {
-            return java.util.OptionalDouble.empty();
-        }
-
-        /** Test double: the strings kept for the fact. */
-        @Override
-        public Set<String> values(String factId) {
-            return Set.of();
-        }
-
-        /** Test double: the statistic kept, 0 when not set. */
-        @Override
-        public BigInteger stat(String stat) {
-            return BigInteger.TEN;
-        }
-
-        /** Test double wording of a statistic. */
-        @Override
-        public String describeStat(String stat, long value) {
-            return value + " " + stat;
-        }
-
-        /** Test double wording of a statistic. */
-        @Override
-        public String describeStatBrief(String stat, long value) {
-            return value + stat;
-        }
     }
 
     private final PurchaseRecords boughtOnce =

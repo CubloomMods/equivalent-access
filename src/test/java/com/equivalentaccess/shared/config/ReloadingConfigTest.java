@@ -2,7 +2,6 @@ package com.equivalentaccess.shared.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.util.OptionalLong;
 import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -10,32 +9,6 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link ReloadingConfig}. */
 class ReloadingConfigTest {
-    private static final class FakeSource implements ConfigSource<String> {
-        private long stamp = 1;
-        private String content = "first";
-        private boolean broken;
-        private int looks;
-
-        /** Test double name. */
-        @Override
-        public String name() {
-            return "fake";
-        }
-
-        /** Test double: counts each look. */
-        @Override
-        public OptionalLong stamp() {
-            looks++;
-            return stamp < 0 ? OptionalLong.empty() : OptionalLong.of(stamp);
-        }
-
-        /** Test double: the content, or a failure when broken. */
-        @Override
-        public String read() throws ConfigException {
-            if (broken) throw new ConfigException("broken", new IllegalStateException());
-            return content;
-        }
-    }
 
     private final FakeSource source = new FakeSource();
     private final AtomicLong clock = new AtomicLong();

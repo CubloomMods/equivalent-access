@@ -2,19 +2,14 @@ package com.equivalentaccess.features.milestone.integration;
 
 import com.equivalentaccess.core.constants.MilestoneConstants;
 import com.equivalentaccess.core.constants.ModConstants;
-import com.equivalentaccess.features.condition.integration.PlayerFacts;
 import com.equivalentaccess.features.condition.integration.PlayerStats;
 import com.equivalentaccess.features.milestone.domain.Milestone;
 import com.equivalentaccess.features.milestone.domain.MilestoneRepository;
 import com.equivalentaccess.features.milestone.domain.Progress;
-import com.equivalentaccess.features.milestone.usecases.QuestProgressParams;
 import com.equivalentaccess.features.milestone.usecases.QuestProgressUseCase;
-import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.List;
-import java.util.Optional;
-import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
@@ -98,7 +93,10 @@ final class QuestProgressBridge {
                     Class.forName(
                             "dev.ftb.mods.ftbquests.quest.task.CustomTask$Check", true, loader);
             Object check =
-                    Proxy.newProxyInstance(loader, new Class<?>[] {checkClass}, new Check(code));
+                    Proxy.newProxyInstance(
+                            loader,
+                            new Class<?>[] {checkClass},
+                            new QuestCheck(progress, stats, code));
             taskClass.getMethod("setCheck", checkClass).invoke(task, check);
             if (setUp.incrementAndGet() == 1)
                 ModConstants.LOG.info(
@@ -110,46 +108,6 @@ final class QuestProgressBridge {
         } catch (ReflectiveOperationException | RuntimeException | LinkageError ex) {
             ModConstants.LOG.warn(
                     "Quest progress: could not set up a custom task ({})", ex.toString());
-        }
-    }
-
-    /**
-     * The check FTB Quests runs for one task every MilestoneConstants.QUEST_CHECK_TICKS for a
-     * player who has not finished it.
-     */
-    private final class Check implements InvocationHandler {
-        private final String code;
-
-        /** Follows the milestones of one task code. */
-        Check(String code) {
-            this.code = code;
-        }
-
-        /** Writes the player progress when it moved forward. */
-        @Override
-        public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
-            try {
-                return check(method, args);
-            } catch (ReflectiveOperationException | RuntimeException | LinkageError ex) {
-                ModConstants.LOG.warn("Quest progress: could not check a task", ex);
-                return null; // FTB Quests expects nothing back
-            }
-        }
-
-        private Object check(Method method, Object[] args) throws ReflectiveOperationException {
-            if (!method.getName().equals("check")) return null;
-            Object data = args[0];
-            ServerPlayer player = (ServerPlayer) args[1];
-            Optional<Progress> found =
-                    progress.execute(
-                            new QuestProgressParams(
-                                    code, facts -> new PlayerFacts(player, facts, stats)));
-            if (found.isEmpty()) return null;
-            long value = found.get().value();
-            long have = (Long) data.getClass().getMethod("getProgress").invoke(data);
-            if (value > have)
-                data.getClass().getMethod("setProgress", long.class).invoke(data, value);
-            return null;
         }
     }
 }

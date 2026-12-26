@@ -2,7 +2,6 @@ package com.equivalentaccess.features.bestiary.client;
 
 import com.equivalentaccess.core.constants.BestiaryConstants;
 import com.equivalentaccess.core.constants.ModConstants;
-import com.equivalentaccess.features.bestiary.domain.PortraitFit;
 import com.equivalentaccess.shared.cache.BoundedCache;
 import com.equivalentaccess.shared.platform.ModIds;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -33,25 +32,19 @@ final class HeadIcons {
     private static final float FACING = 180;
     private static final float FROM_ABOVE = 50;
 
-    /** How one head is drawn; empty when the creature cannot be drawn at all. */
-    private record Icon(
-            Optional<BiConsumer<PoseStack, MultiBufferSource>> drawing, Optional<PortraitFit> fit) {
-        private static final Icon NONE = new Icon(Optional.empty(), Optional.empty());
-    }
-
-    private final BoundedCache<String, Icon> icons =
+    private final BoundedCache<String, HeadIcon> icons =
             new BoundedCache<>(BestiaryConstants.HEADS_KEPT);
 
     void draw(GuiGraphics g, String entityId, int x, int y, int size) {
         if (sprite(g, entityId, x, y, size)) return;
-        Icon icon = icons.get(entityId, id -> load(id, size));
+        HeadIcon icon = icons.get(entityId, id -> load(id, size));
         if (icon.drawing().isEmpty() || icon.fit().isEmpty()) return;
         try {
             CreatureDrawing.draw(g, icon.drawing().get(), icon.fit().get(), x, y, size, size);
         } catch (RuntimeException ex) {
             // Another mod's model: its error costs the picture, not the game.
             ModConstants.LOG.error("Could not draw the head of {}", entityId, ex);
-            icons.put(entityId, Icon.NONE);
+            icons.put(entityId, HeadIcon.NONE);
         }
     }
 
@@ -63,23 +56,23 @@ final class HeadIcons {
         return true;
     }
 
-    private static Icon load(String entityId, int size) {
+    private static HeadIcon load(String entityId, int size) {
         try {
             Optional<LivingEntity> made = CreatureDrawing.make(entityId, FACING);
-            if (made.isEmpty()) return Icon.NONE;
+            if (made.isEmpty()) return HeadIcon.NONE;
             List<BiConsumer<PoseStack, MultiBufferSource>> ways = drawings(made.get());
             for (int i = 0; i < ways.size(); i++) {
                 Optional<ModelExtents> found = CreatureDrawing.measure(ways.get(i));
                 // a head that is only a sliver says less than the whole creature does
                 boolean last = i == ways.size() - 1;
                 if (found.isEmpty() || (!last && found.get().isSliver())) continue;
-                return new Icon(
+                return new HeadIcon(
                         Optional.of(ways.get(i)), Optional.of(found.get().fit(size, size, 1)));
             }
         } catch (RuntimeException ex) {
             ModConstants.LOG.error("Could not make a head of {}", entityId, ex);
         }
-        return Icon.NONE;
+        return HeadIcon.NONE;
     }
 
     /** The ways to draw the creature's head, the best first; the whole creature comes last. */

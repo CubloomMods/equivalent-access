@@ -3,13 +3,12 @@ package com.equivalentaccess.features.milestone.usecases;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.equivalentaccess.features.condition.domain.FactSource;
+import com.equivalentaccess.features.condition.domain.NoFacts;
 import com.equivalentaccess.features.condition.domain.StatRequirement;
 import com.equivalentaccess.features.milestone.domain.Milestone;
 import com.equivalentaccess.features.milestone.domain.MilestoneRewards;
 import com.equivalentaccess.features.milestone.domain.MilestoneSet;
 import com.equivalentaccess.features.milestone.domain.ReachedMilestones;
-import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -22,37 +21,6 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link AwardMilestonesUseCase}. */
 class AwardMilestonesUseCaseTest {
-    private static final class NoFacts implements FactSource {
-        /** Test double: the number kept for the fact, if any. */
-        @Override
-        public java.util.OptionalDouble number(String factId) {
-            return java.util.OptionalDouble.empty();
-        }
-
-        /** Test double: the strings kept for the fact. */
-        @Override
-        public Set<String> values(String factId) {
-            return Set.of();
-        }
-
-        /** Test double: the statistic kept, 0 when not set. */
-        @Override
-        public BigInteger stat(String stat) {
-            return BigInteger.TEN;
-        }
-
-        /** Test double wording of a statistic. */
-        @Override
-        public String describeStat(String stat, long value) {
-            return value + " " + stat;
-        }
-
-        /** Test double wording of a statistic. */
-        @Override
-        public String describeStatBrief(String stat, long value) {
-            return value + stat;
-        }
-    }
 
     private final Set<String> reached = new HashSet<>();
     private final List<String> rewards = new ArrayList<>();

@@ -1,0 +1,52 @@
+package com.equivalentaccess.features.milestone.integration;
+
+import com.equivalentaccess.core.constants.ModConstants;
+import com.equivalentaccess.features.condition.integration.PlayerFacts;
+import com.equivalentaccess.features.condition.integration.PlayerStats;
+import com.equivalentaccess.features.milestone.domain.Progress;
+import com.equivalentaccess.features.milestone.usecases.QuestProgressParams;
+import com.equivalentaccess.features.milestone.usecases.QuestProgressUseCase;
+import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.Method;
+import java.util.Optional;
+import net.minecraft.server.level.ServerPlayer;
+
+/** The check FTB Quests runs every few seconds for a player who has not finished one task. */
+final class QuestCheck implements InvocationHandler {
+    private final QuestProgressUseCase progress;
+    private final PlayerStats stats;
+    private final String code;
+
+    /** Follows the milestones of one task code. */
+    QuestCheck(QuestProgressUseCase progress, PlayerStats stats, String code) {
+        this.progress = progress;
+        this.stats = stats;
+        this.code = code;
+    }
+
+    /** Writes the player progress when it moved forward. */
+    @Override
+    public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
+        try {
+            return check(method, args);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError ex) {
+            ModConstants.LOG.warn("Quest progress: could not check a task", ex);
+            return null; // FTB Quests expects nothing back
+        }
+    }
+
+    private Object check(Method method, Object[] args) throws ReflectiveOperationException {
+        if (!method.getName().equals("check")) return null;
+        Object data = args[0];
+        ServerPlayer player = (ServerPlayer) args[1];
+        Optional<Progress> found =
+                progress.execute(
+                        new QuestProgressParams(
+                                code, facts -> new PlayerFacts(player, facts, stats)));
+        if (found.isEmpty()) return null;
+        long value = found.get().value();
+        long have = (Long) data.getClass().getMethod("getProgress").invoke(data);
+        if (value > have) data.getClass().getMethod("setProgress", long.class).invoke(data, value);
+        return null;
+    }
+}

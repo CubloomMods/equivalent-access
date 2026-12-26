@@ -3,63 +3,20 @@ package com.equivalentaccess.features.milestone.domain;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.equivalentaccess.features.condition.domain.BelowRequirement;
-import com.equivalentaccess.features.condition.domain.FactSource;
 import com.equivalentaccess.features.condition.domain.KnownRequirement;
 import com.equivalentaccess.features.condition.domain.MinimumRequirement;
 import com.equivalentaccess.features.condition.domain.Requirement;
 import com.equivalentaccess.features.condition.domain.StatRequirement;
-import java.math.BigInteger;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.OptionalDouble;
-import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 /** Tests of {@link Progress}. */
 class ProgressTest {
-    private static final class Facts implements FactSource {
-        private final Map<String, Double> numbers = new HashMap<>();
-        private final Map<String, Set<String>> lists = new HashMap<>();
-        private final Map<String, Long> stats = new HashMap<>();
 
-        /** Test double: the number kept for the fact, if any. */
-        @Override
-        public OptionalDouble number(String id) {
-            return numbers.containsKey(id)
-                    ? OptionalDouble.of(numbers.get(id))
-                    : OptionalDouble.empty();
-        }
-
-        /** Test double: the strings kept for the fact. */
-        @Override
-        public Set<String> values(String id) {
-            return lists.getOrDefault(id, Set.of());
-        }
-
-        /** Test double: the statistic kept, 0 when not set. */
-        @Override
-        public BigInteger stat(String stat) {
-            return BigInteger.valueOf(stats.getOrDefault(stat, 0L));
-        }
-
-        /** Test double wording of a statistic. */
-        @Override
-        public String describeStat(String stat, long value) {
-            return value + " " + stat;
-        }
-
-        /** Test double wording of a statistic. */
-        @Override
-        public String describeStatBrief(String stat, long value) {
-            return value + " " + stat;
-        }
-    }
-
-    private static Facts facts() {
-        return new Facts();
+    private static FakeFactSource facts() {
+        return new FakeFactSource();
     }
 
     /** Cases for {@code of()}. */

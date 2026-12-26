@@ -8,22 +8,20 @@ import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 
 /** Every creature the game has: what lives, mods' included, but not players or armor stands. */
 final class CreatureCatalog {
-    private CreatureCatalog() {}
+    // registries are fixed by the time anything asks, so the list is made once
+    private static final List<String> IDS = list();
+    private static final Set<String> SET = Set.copyOf(IDS);
 
-    // Registries are fixed once the game runs, so the list is made once.
-    private static final class Held {
-        private static final List<String> IDS = list();
-        private static final Set<String> SET = Set.copyOf(IDS);
-    }
+    private CreatureCatalog() {}
 
     /** Their ids. */
     static List<String> ids() {
-        return Held.IDS;
+        return IDS;
     }
 
     /** Whether the game has a creature of this id. */
     static boolean has(String entityId) {
-        return Held.SET.contains(entityId);
+        return SET.contains(entityId);
     }
 
     private static List<String> list() {
