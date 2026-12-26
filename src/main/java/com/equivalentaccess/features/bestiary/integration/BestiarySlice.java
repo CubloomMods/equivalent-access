@@ -199,7 +199,8 @@ public final class BestiarySlice implements FeatureSlice {
                                         offers::settings,
                                         new PlayerKillBook(player),
                                         offers::offer,
-                                        repository.rules().unseenDrops()))));
+                                        repository.rules().unseenDrops(),
+                                        offers::sells))));
     }
 
     /** What sigils may do, by these settings. */
@@ -225,7 +226,7 @@ public final class BestiarySlice implements FeatureSlice {
         PlayerKillBook book = new PlayerKillBook(player);
         if (!CreatureCatalog.has(entityId) || !book.of(entityId).revealed()) return;
         book.toggleFavourite(entityId);
-        sendState(player);
+        if (mayAsk(player)) sendState(player); // else the next refresh shows it
     }
 
     private void buySigils(ServerPlayer player, String entityId, int count) {

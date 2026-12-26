@@ -111,7 +111,7 @@ final class ContentsPage {
             int index = firstRow + i;
             int y = oy + ROW_TOP + i * ROW_HEIGHT;
             if (index < rows.size()) {
-                drawRow(host, g, rows.get(index), y, index == rowAt(host, mx, my));
+                drawRow(host, g, rows.get(index), y, index == rowAt(host, mx, my, rows.size()));
             } else {
                 g.drawString(host.font(), "?", ox + LEFT + 4, y + 2, theme.inkMuted(), false);
                 g.drawString(
@@ -180,18 +180,19 @@ final class ContentsPage {
     }
 
     /** The index of the known row under the point, or -1. */
-    private int rowAt(CodexHost host, double mx, double my) {
+    private int rowAt(CodexHost host, double mx, double my, int known) {
         double x = mx - host.left();
         double y = my - host.top() - ROW_TOP;
         if (x < LEFT || x >= RIGHT || y < 0 || y >= BestiaryConstants.ROWS * ROW_HEIGHT) return -1;
         int index = firstRow + (int) y / ROW_HEIGHT;
-        return index < rows().size() ? index : -1;
+        return index < known ? index : -1;
     }
 
     /** The creature whose line was clicked. */
     Optional<String> clickRow(CodexHost host, double mx, double my) {
-        int index = rowAt(host, mx, my);
-        return index < 0 ? Optional.empty() : Optional.of(rows().get(index).id());
+        List<JournalRow> rows = rows();
+        int index = rowAt(host, mx, my, rows.size());
+        return index < 0 ? Optional.empty() : Optional.of(rows.get(index).id());
     }
 
     /** Shows or hides the search box, which belongs to this page only. */

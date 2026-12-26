@@ -8,17 +8,11 @@ import java.util.Map;
  * @param price copper for one sigil; 0 when none can be sold
  * @param shares the share of kills that give each drop, by item id
  * @param counts how many of each one kill gives on average
- * @param values copper selling one of each pays, for those that have a value
  */
-public record SigilOffer(
-        long price,
-        Map<String, Double> shares,
-        Map<String, Double> counts,
-        Map<String, Long> values) {
+public record SigilOffer(long price, Map<String, Double> shares, Map<String, Double> counts) {
     /** Keeps its own copies of the maps. */
     public SigilOffer {
         shares = Map.copyOf(shares);
         counts = Map.copyOf(counts);
-        values = Map.copyOf(values);
     }
 }

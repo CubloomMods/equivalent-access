@@ -12,15 +12,21 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link DropLines}. */
 class DropLinesTest {
+    private static final Map<String, Long> PRICES =
+            Map.of("m:often", 4L, "m:rare", 100L, "m:sword", 9L);
+
+    private static Optional<Long> sells(String item) {
+        return Optional.ofNullable(PRICES.get(item));
+    }
+
     private static final SigilOffer OFFER =
             new SigilOffer(
                     1,
                     Map.of("m:often", 0.5, "m:rare", 0.05),
-                    Map.of("m:often", 1.5, "m:rare", 0.05),
-                    Map.of("m:often", 4L, "m:rare", 100L));
+                    Map.of("m:often", 1.5, "m:rare", 0.05));
 
     private static DropLine unseen(Enums.UnseenDrops mode) {
-        return DropLines.of(OFFER, List.of("m:often"), mode).get(1);
+        return DropLines.of(OFFER, List.of("m:often"), mode, DropLinesTest::sells).get(1);
     }
 
     /** Cases for {@code of()}. */
@@ -38,7 +44,12 @@ class DropLinesTest {
                             Optional.of(0.5),
                             Optional.of(1.5),
                             Optional.of(4L)),
-                    DropLines.of(OFFER, List.of("m:often"), Enums.UnseenDrops.SECRET).get(0));
+                    DropLines.of(
+                                    OFFER,
+                                    List.of("m:often"),
+                                    Enums.UnseenDrops.SECRET,
+                                    DropLinesTest::sells)
+                            .get(0));
         }
 
         /** Each mode gives away only its share, and never the value. */
@@ -77,11 +88,16 @@ class DropLinesTest {
         @Test
         void ofAddsSeenExtrasAtTheEnd() {
             List<DropLine> lines =
-                    DropLines.of(OFFER, List.of("m:sword"), Enums.UnseenDrops.CHANCE);
+                    DropLines.of(
+                            OFFER,
+                            List.of("m:sword"),
+                            Enums.UnseenDrops.CHANCE,
+                            DropLinesTest::sells);
 
             assertEquals(3, lines.size());
             assertEquals(Optional.of("m:sword"), lines.get(2).item());
             assertEquals(Optional.empty(), lines.get(2).chance());
+            assertEquals(Optional.of(9L), lines.get(2).value());
         }
     }
 }

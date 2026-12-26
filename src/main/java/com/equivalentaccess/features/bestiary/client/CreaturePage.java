@@ -35,6 +35,7 @@ final class CreaturePage {
     private static final int COLUMN = 80;
     private static final int TALLY_SHOWN = 20;
     private static final int BUTTON_LEFT = 122;
+    private static final int PRICE_WIDTH = 68;
     private static final int STAR = 9;
     private static final int STAR_TOP = 30;
 
@@ -204,16 +205,19 @@ final class CreaturePage {
         if (row.price() <= 0) return;
         Component price =
                 CoinLabels.component(Milestones.cost(row.price(), 1, standing.discount()));
-        g.drawString(host.font(), price, x, y + 11, theme.ink(), false);
-        if (standing.discount() > 0) {
-            g.drawString(
-                    host.font(),
-                    "-" + standing.discount() + "%",
-                    x + host.font().width(price) + 4,
-                    y + 11,
-                    theme.wax(),
-                    false);
-        }
+        Component off =
+                standing.discount() > 0
+                        ? Component.literal(" -" + standing.discount() + "%")
+                                .withColor(theme.wax() & 0xFFFFFF)
+                        : Component.empty();
+        // the buttons start to the right, so a long price is drawn smaller
+        Component line = Component.empty().append(price).append(off);
+        float shrink = Math.min(1f, PRICE_WIDTH / (float) host.font().width(line));
+        g.pose().pushPose();
+        g.pose().translate(x, y + 11, 0);
+        g.pose().scale(shrink, shrink, 1);
+        g.drawString(host.font(), line, 0, 0, theme.ink(), false);
+        g.pose().popPose();
         g.drawString(
                 host.font(),
                 Component.translatable(KEY + "held", held(row.id())),

@@ -7,6 +7,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 
 /**
  * The drop slots of a page: the likeliest first. What the player has not seen is cut down here, on
@@ -21,8 +22,13 @@ public final class DropLines {
      *
      * @param seen what the player has seen it drop
      * @param unseen what a drop not yet seen gives away
+     * @param sells what selling one of an item pays, for those that have a value
      */
-    public static List<DropLine> of(SigilOffer offer, List<String> seen, Enums.UnseenDrops unseen) {
+    public static List<DropLine> of(
+            SigilOffer offer,
+            List<String> seen,
+            Enums.UnseenDrops unseen,
+            Function<String, Optional<Long>> sells) {
         List<DropLine> lines = new ArrayList<>();
         offer.shares().entrySet().stream()
                 .sorted(
@@ -35,7 +41,8 @@ public final class DropLines {
                                         e.getKey(),
                                         e.getValue(),
                                         seen.contains(e.getKey()),
-                                        unseen)));
+                                        unseen,
+                                        sells)));
         seen.stream()
                 .filter(item -> !offer.shares().containsKey(item))
                 .forEach(item ->
@@ -46,12 +53,17 @@ public final class DropLines {
                                         true,
                                         Optional.empty(),
                                         Optional.empty(),
-                                        Optional.ofNullable(offer.values().get(item)))));
+                                        sells.apply(item))));
         return lines;
     }
 
     private static DropLine line(
-            SigilOffer offer, String item, double share, boolean seen, Enums.UnseenDrops unseen) {
+            SigilOffer offer,
+            String item,
+            double share,
+            boolean seen,
+            Enums.UnseenDrops unseen,
+            Function<String, Optional<Long>> sells) {
         boolean named = seen || unseen == Enums.UnseenDrops.SHOWN;
         boolean odds = seen || unseen != Enums.UnseenDrops.SECRET;
         return new DropLine(
@@ -60,7 +72,7 @@ public final class DropLines {
                 seen,
                 Optional.of(share).filter(s -> odds),
                 Optional.ofNullable(offer.counts().get(item)).filter(c -> seen),
-                Optional.ofNullable(offer.values().get(item)).filter(v -> seen));
+                seen ? sells.apply(item) : Optional.empty());
     }
 
     private static Enums.DropRarity rarity(double share) {

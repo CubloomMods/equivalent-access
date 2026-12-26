@@ -52,6 +52,20 @@ class RulesModelTest {
             assertEquals(7, read.rules().milestones().get(0).coins());
         }
 
+        /** Repeats are refused, and a list with nothing usable changes nothing. */
+        @Test
+        void fromJsonRefusesRepeatsAndKeepsTheDefaultsForAUselessList() {
+            RulesModel repeated =
+                    parse(
+                            "{\"milestones\": [{\"kills\": 5, \"name\": \"a\"}, {\"kills\": 5},"
+                                    + " {\"kills\": 9, \"name\": \"a\"}]}");
+            RulesModel useless = parse("{\"milestones\": [{\"kils\": 5}]}");
+
+            assertEquals(1, repeated.rules().milestones().size());
+            assertEquals(2, repeated.problems().size());
+            assertEquals(BestiaryRules.DEFAULT.milestones(), useless.rules().milestones());
+        }
+
         /** A wrong number keeps the default. */
         @Test
         void fromJsonKeepsTheDefaultForAWrongSetting() {

@@ -29,7 +29,11 @@ public final class ReadJournalUseCase {
                                 settings.kills(),
                                 settings.sigil(),
                                 offer.price(),
-                                DropLines.of(offer, params.kills().drops(id), params.unseen()),
+                                DropLines.of(
+                                        offer,
+                                        params.kills().drops(id),
+                                        params.unseen(),
+                                        params.sells()),
                                 settings.portraitScale().orElse(1.0),
                                 params.kills().favourite(id),
                                 Milestones.standing(settings.milestones(), progress.defeated())));

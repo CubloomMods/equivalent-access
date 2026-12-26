@@ -60,7 +60,7 @@ final class SigilOffers {
         CreatureSettings settings = settings(entityId);
         Optional<DropSurvey> survey = survey(entityId);
         if (survey.isEmpty()) {
-            return new SigilOffer(settings.price().orElse(0L), Map.of(), Map.of(), Map.of());
+            return new SigilOffer(settings.price().orElse(0L), Map.of(), Map.of());
         }
         Map<String, Double> shares = new HashMap<>(survey.get().shares());
         Map<String, Double> counts = new HashMap<>(survey.get().counts());
@@ -77,11 +77,12 @@ final class SigilOffers {
                                 this::saleValue,
                                 repository.rules())
                         : 0;
-        Map<String, Long> values = new HashMap<>();
-        for (String item : shares.keySet()) {
-            if (prices.hasValue(item)) values.put(item, prices.sellPrice(item, 0, 0));
-        }
-        return new SigilOffer(price, shares, counts, values);
+        return new SigilOffer(price, shares, counts);
+    }
+
+    /** What selling one of an item pays in whole copper; empty for an item without value. */
+    Optional<Long> sells(String item) {
+        return prices.hasValue(item) ? Optional.of(prices.sellPrice(item, 0, 0)) : Optional.empty();
     }
 
     private Optional<Double> saleValue(String item) {

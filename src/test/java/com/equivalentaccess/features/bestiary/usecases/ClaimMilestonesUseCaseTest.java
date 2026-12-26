@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.equivalentaccess.features.bestiary.data.OverrideModel;
 import com.equivalentaccess.features.bestiary.domain.BestiaryRules;
 import com.equivalentaccess.features.bestiary.domain.ClaimedMilestones;
+import com.equivalentaccess.features.bestiary.domain.CreatureOverride;
 import com.equivalentaccess.features.bestiary.domain.CreatureSettings;
 import com.equivalentaccess.features.bestiary.domain.Milestone;
 import com.equivalentaccess.features.bestiary.domain.Progress;
@@ -104,6 +105,28 @@ class ClaimMilestonesUseCaseTest {
         void executeCatchesUpOnEveryPassedMilestone() {
             assertEquals(List.of(2, 4), claim(9, false));
             assertEquals(40, paid);
+        }
+
+        /** A pack that moves a named milestone does not pay it again. */
+        @Test
+        void executeDoesNotPayAMovedMilestoneAgain() {
+            had.add("m:x#Hunter");
+
+            List<Milestone> given =
+                    new ClaimMilestonesUseCase()
+                            .execute(
+                                    new ClaimMilestonesParams(
+                                            "m:x",
+                                            "Alex",
+                                            BestiaryRules.DEFAULT.resolve(
+                                                    "m:x", false, CreatureOverride.NOTHING),
+                                            new Progress(60, 0),
+                                            false,
+                                            claimed,
+                                            wallet,
+                                            ran::add));
+
+            assertEquals(List.of(), given);
         }
 
         /** A sigil cannot earn its own discount or reward. */

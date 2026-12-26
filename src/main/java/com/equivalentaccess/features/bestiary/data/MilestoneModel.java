@@ -33,12 +33,26 @@ final class MilestoneModel {
                         problems.add(where + ": unknown setting '" + key + "'");
                     }
                 }
-                milestones.add(entry(entry));
+                Milestone read = entry(entry);
+                if (milestones.stream().anyMatch(other -> same(other, read))) {
+                    problems.add(where + " repeats another's kills or name: " + element);
+                    continue;
+                }
+                milestones.add(read);
             } catch (RuntimeException ex) {
                 problems.add(where + " cannot be used: " + element);
             }
         }
+        // nothing usable is a mistake, not a wish for no milestones: keep what applied before
+        if (number > 0 && milestones.isEmpty()) {
+            throw new IllegalArgumentException(name + " has no usable entry");
+        }
         return milestones;
+    }
+
+    private static boolean same(Milestone one, Milestone other) {
+        return one.kills() == other.kills()
+                || (!one.name().isEmpty() && one.name().equals(other.name()));
     }
 
     private static Milestone entry(JsonObject entry) {

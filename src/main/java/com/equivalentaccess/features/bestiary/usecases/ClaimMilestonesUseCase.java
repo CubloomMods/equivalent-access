@@ -18,7 +18,9 @@ public final class ClaimMilestonesUseCase {
                 params.settings().milestones().stream()
                         .sorted(Comparator.comparingInt(Milestone::kills))
                         .toList()) {
-            String key = params.entityId() + "#" + each.kills();
+            // by name where there is one, so that moving its kills does not pay it again
+            String key =
+                    params.entityId() + "#" + (each.name().isEmpty() ? each.kills() : each.name());
             if (params.progress().defeated() < each.kills() || params.claimed().claimed(key)) {
                 continue;
             }

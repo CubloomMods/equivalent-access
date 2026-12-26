@@ -91,9 +91,9 @@ class ReadJournalUseCaseTest {
                                                     new SigilOffer(
                                                             36,
                                                             Map.of("m:fur", 1.0),
-                                                            Map.of("m:fur", 2.0),
-                                                            Map.of()),
-                                            Enums.UnseenDrops.CHANCE));
+                                                            Map.of("m:fur", 2.0)),
+                                            Enums.UnseenDrops.CHANCE,
+                                            item -> Optional.empty()));
 
             assertEquals(
                     List.of(
