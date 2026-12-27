@@ -107,6 +107,40 @@ class SkillsLayoutCalculatorTest {
     }
 
     @Nested
+    @DisplayName("Method drawn() behaves correctly")
+    class Drawn {
+        @Test
+        void drawnKeepsTheRingUnderATallCardAndHidesButtonsToNowhere() {
+            SkillViewEntity lost =
+                    new SkillViewEntity(
+                            "x",
+                            "x",
+                            "{}",
+                            "",
+                            Enums.SkillState.OPEN,
+                            1,
+                            List.of(),
+                            false,
+                            "gone",
+                            "Go",
+                            "gone");
+            SchoolViewEntity water = school("a", rank(false, true, lost));
+            SkillsPageState state = new SkillsPageState();
+            state.open(water);
+            state.toggle("x");
+            state.cardLines(10);
+            assertEquals(
+                    1,
+                    of(SkillsLayoutCalculator.drawn(List.of(water), state), Enums.SkillTarget.SKILL)
+                            .size());
+            List<SkillTargetEntity> pointable =
+                    SkillsLayoutCalculator.targets(List.of(water), state);
+            assertEquals(0, of(pointable, Enums.SkillTarget.EXTRA).size());
+            assertEquals(0, of(pointable, Enums.SkillTarget.OTHER_SCHOOL).size());
+        }
+    }
+
+    @Nested
     @DisplayName("Method cardY() behaves correctly")
     class CardY {
         @Test

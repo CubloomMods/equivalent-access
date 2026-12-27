@@ -61,18 +61,25 @@ public final class SkillsLayoutCalculator {
     public static List<SkillTargetEntity> targets(
             List<SchoolViewEntity> schools, SkillsPageState state) {
         if (state.query().isPresent()) return search(schools, state);
+        List<SkillTargetEntity> out = new ArrayList<>(drawn(schools, state));
+        if (state.school(schools).isPresent() && state.card().isPresent()) {
+            // what the card lies over is still drawn, but cannot be pointed at
+            int card = cardY(state.cardLines());
+            out.removeIf(t -> t.y() + t.height() > card);
+            out.addAll(cardTargets(schools, state.school(schools).orElseThrow(), state));
+        }
+        return out;
+    }
+
+    /** Everything the wheel or the ring shows, whether or not a card lies over it. */
+    public static List<SkillTargetEntity> drawn(
+            List<SchoolViewEntity> schools, SkillsPageState state) {
         List<SkillTargetEntity> out =
                 new ArrayList<>(
                         state.school(schools)
                                 .map(school -> ring(schools, school, state))
                                 .orElseGet(() -> wheel(schools)));
         out.add(new SkillTargetEntity(Enums.SkillTarget.SEARCH, "", 80, 9, 17, 15));
-        if (state.school(schools).isPresent() && state.card().isPresent()) {
-            // what the card lies over cannot be pointed at
-            int card = cardY(state.cardLines());
-            out.removeIf(t -> t.y() + t.height() > card);
-            out.addAll(cardTargets(state.school(schools).orElseThrow(), state, state.cardLines()));
-        }
         return out;
     }
 
@@ -162,7 +169,8 @@ public final class SkillsLayoutCalculator {
 
     /** The button of the open card, and the second school of a skill that has one. */
     private static List<SkillTargetEntity> cardTargets(
-            SchoolViewEntity school, SkillsPageState state, int lines) {
+            List<SchoolViewEntity> schools, SchoolViewEntity school, SkillsPageState state) {
+        int lines = state.cardLines();
         List<SkillTargetEntity> out = new ArrayList<>();
         out.add(button());
         String open = state.card().orElse("");
@@ -171,7 +179,7 @@ public final class SkillsLayoutCalculator {
                 .filter(s -> s.id().equals(open))
                 .findFirst()
                 .ifPresent(s -> {
-                    if (!s.also().isEmpty()) {
+                    if (offers(schools, s.also())) {
                         out.add(
                                 new SkillTargetEntity(
                                         Enums.SkillTarget.OTHER_SCHOOL,
@@ -181,13 +189,21 @@ public final class SkillsLayoutCalculator {
                                         62,
                                         11));
                     }
-                    if (!s.buttonLabel().isEmpty()) {
+                    // the same rule as the card: no button to a school the pack does not have
+                    boolean reachable =
+                            s.buttonSchool().isEmpty() || offers(schools, s.buttonSchool());
+                    if (!s.buttonLabel().isEmpty() && reachable) {
                         out.add(
                                 new SkillTargetEntity(
                                         Enums.SkillTarget.EXTRA, s.id(), 12, BUTTON_Y, 76, 14));
                     }
                 });
         return out;
+    }
+
+    /** Whether there is a school with this id. */
+    private static boolean offers(List<SchoolViewEntity> schools, String id) {
+        return schools.stream().anyMatch(s -> s.id().equals(id));
     }
 
     /** The button at the foot of a card. */

@@ -93,6 +93,27 @@ class SchoolParserTest {
         }
 
         @Test
+        void parseDropsTheCommandsOfAButtonThatOpensASchool() {
+            SchoolModel model =
+                    parse(
+                            """
+                            {"ranks": [{"skills": [{"id": "a",
+                              "button": {"label": "Go", "school": "b", "commands": ["x"]}}]}]}
+                            """);
+            assertEquals(
+                    List.of(),
+                    model.entity()
+                            .ranks()
+                            .get(0)
+                            .skills()
+                            .get(0)
+                            .button()
+                            .orElseThrow()
+                            .commands());
+            assertEquals(1, model.problems().size());
+        }
+
+        @Test
         void parseRefusesASkillWithoutAnId() {
             assertThrows(RuntimeException.class, () -> parse("{\"ranks\": [{\"skills\": [{}]}]}"));
         }

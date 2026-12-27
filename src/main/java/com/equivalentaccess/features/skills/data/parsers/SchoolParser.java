@@ -128,6 +128,10 @@ public final class SchoolParser {
             problems.add("the button of '" + id + "' needs a label and a school or commands");
             return Optional.empty();
         }
+        if (school.isPresent() && !commands.isEmpty()) {
+            problems.add("the button of '" + id + "' opens a school, so its commands never run");
+            commands = List.of();
+        }
         return Optional.of(new SkillButtonEntity(label.get(), school.orElse(""), commands));
     }
 
