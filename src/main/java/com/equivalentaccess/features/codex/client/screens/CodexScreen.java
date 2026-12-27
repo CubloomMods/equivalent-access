@@ -15,7 +15,7 @@ import com.equivalentaccess.features.codex.game.payloads.ConfirmSalePayload;
 import com.equivalentaccess.features.codex.game.payloads.ToggleLockPayload;
 import com.equivalentaccess.features.codex.game.services.CodexThemesService;
 import com.equivalentaccess.features.codex.game.states.ClientCodexState;
-import com.equivalentaccess.features.economy.account.domain.states.ClientAccountState;
+import com.equivalentaccess.features.economy.domain.states.ClientAccountState;
 import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.LinkedHashMap;
 import java.util.Map;

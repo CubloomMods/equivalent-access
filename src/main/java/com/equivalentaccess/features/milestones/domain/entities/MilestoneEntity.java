@@ -1,9 +1,9 @@
 package com.equivalentaccess.features.milestones.domain.entities;
 
-import com.equivalentaccess.features.economy.condition.domain.calculators.RequirementsCalculator;
-import com.equivalentaccess.features.economy.condition.domain.entities.RequirementEntity;
-import com.equivalentaccess.features.economy.condition.domain.entities.StatRequirementEntity;
-import com.equivalentaccess.features.economy.condition.domain.gateways.FactGateway;
+import com.equivalentaccess.features.economy.domain.calculators.RequirementsCalculator;
+import com.equivalentaccess.features.economy.domain.entities.RequirementEntity;
+import com.equivalentaccess.features.economy.domain.entities.StatRequirementEntity;
+import com.equivalentaccess.features.economy.domain.gateways.FactGateway;
 import java.util.List;
 import java.util.Optional;
 

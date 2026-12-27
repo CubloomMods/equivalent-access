@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.bestiary.game.handlers;
 
-import com.equivalentaccess.features.bestiary.sigil.game.mixins.LootDropAccessor;
+import com.equivalentaccess.features.bestiary.game.mixins.LootDropAccessor;
 import com.equivalentaccess.features.codex.game.services.IconsService;
 import java.util.Optional;
 import java.util.function.Function;

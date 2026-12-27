@@ -10,7 +10,7 @@ import com.equivalentaccess.features.bestiary.domain.entities.BestiaryRulesEntit
 import com.equivalentaccess.features.bestiary.domain.entities.CreatureOverrideEntity;
 import com.equivalentaccess.features.bestiary.domain.entities.CreatureSettingsEntity;
 import com.equivalentaccess.features.bestiary.domain.entities.ProgressEntity;
-import com.equivalentaccess.features.economy.account.domain.gateways.WalletGateway;
+import com.equivalentaccess.features.economy.domain.gateways.WalletGateway;
 import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.nio.file.Files;

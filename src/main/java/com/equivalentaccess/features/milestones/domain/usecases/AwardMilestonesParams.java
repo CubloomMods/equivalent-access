@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.milestones.domain.usecases;
 
-import com.equivalentaccess.features.economy.condition.domain.gateways.FactGateway;
+import com.equivalentaccess.features.economy.domain.gateways.FactGateway;
 import com.equivalentaccess.features.milestones.domain.gateways.MilestoneRewardsGateway;
 import com.equivalentaccess.features.milestones.domain.repositories.ReachedMilestonesRepository;
 import java.util.Map;

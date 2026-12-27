@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.milestones.domain.usecases;
 
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.features.economy.condition.domain.gateways.FactGateway;
+import com.equivalentaccess.features.economy.domain.gateways.FactGateway;
 import com.equivalentaccess.features.milestones.domain.entities.MilestoneEntity;
 import com.equivalentaccess.features.milestones.domain.entities.MilestoneSetEntity;
 import com.equivalentaccess.features.milestones.domain.gateways.MilestoneRewardsGateway;

@@ -1,9 +1,9 @@
 package com.equivalentaccess.features.milestones.game.services;
 
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.features.economy.condition.game.gateways.PlayerFactGateway;
-import com.equivalentaccess.features.economy.condition.game.services.PlayerStatsService;
-import com.equivalentaccess.features.economy.knowledge.game.services.KnowledgeTeacherService;
+import com.equivalentaccess.features.economy.game.gateways.PlayerFactGateway;
+import com.equivalentaccess.features.economy.game.services.KnowledgeTeacherService;
+import com.equivalentaccess.features.economy.game.services.PlayerStatsService;
 import com.equivalentaccess.features.milestones.domain.repositories.MilestoneRepository;
 import com.equivalentaccess.features.milestones.domain.usecases.AwardMilestonesParams;
 import com.equivalentaccess.features.milestones.domain.usecases.AwardMilestonesUseCase;

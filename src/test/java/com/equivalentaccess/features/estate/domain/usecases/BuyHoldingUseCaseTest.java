@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.errors.Failure;
-import com.equivalentaccess.features.economy.account.domain.gateways.WalletGateway;
+import com.equivalentaccess.features.economy.domain.gateways.WalletGateway;
 import com.equivalentaccess.features.estate.domain.entities.HoldingEntity;
 import com.equivalentaccess.features.estate.domain.entities.IncomeSettingsEntity;
 import com.equivalentaccess.features.estate.domain.entities.StoredIncomeEntity;

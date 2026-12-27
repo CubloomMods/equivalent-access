@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.codex.client.formatters;
 
 import com.equivalentaccess.features.codex.domain.entities.PriceTagEntity;
-import com.equivalentaccess.features.economy.money.game.formatters.CoinLabelsFormatter;
+import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.ChatFormatting;

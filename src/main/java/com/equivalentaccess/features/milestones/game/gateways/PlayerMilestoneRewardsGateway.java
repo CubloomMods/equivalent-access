@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.milestones.game.gateways;
 
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.features.economy.knowledge.game.services.KnowledgeTeacherService;
+import com.equivalentaccess.features.economy.game.services.KnowledgeTeacherService;
 import com.equivalentaccess.features.milestones.domain.gateways.MilestoneRewardsGateway;
 import com.equivalentaccess.shared.text.formatters.PlaceholderFormatter;
 import net.minecraft.ChatFormatting;

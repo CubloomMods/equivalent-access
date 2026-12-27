@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.errors.Failure;
-import com.equivalentaccess.features.economy.account.domain.gateways.WalletGateway;
+import com.equivalentaccess.features.economy.domain.gateways.WalletGateway;
 import com.equivalentaccess.features.surveyor.domain.entities.BearingEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.LocatorSettingsEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.StructureSpotEntity;

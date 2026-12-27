@@ -2,11 +2,11 @@ package com.equivalentaccess.features.milestones.domain.entities;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.equivalentaccess.features.economy.condition.domain.entities.BelowRequirementEntity;
-import com.equivalentaccess.features.economy.condition.domain.entities.KnownRequirementEntity;
-import com.equivalentaccess.features.economy.condition.domain.entities.MinimumRequirementEntity;
-import com.equivalentaccess.features.economy.condition.domain.entities.RequirementEntity;
-import com.equivalentaccess.features.economy.condition.domain.entities.StatRequirementEntity;
+import com.equivalentaccess.features.economy.domain.entities.BelowRequirementEntity;
+import com.equivalentaccess.features.economy.domain.entities.KnownRequirementEntity;
+import com.equivalentaccess.features.economy.domain.entities.MinimumRequirementEntity;
+import com.equivalentaccess.features.economy.domain.entities.RequirementEntity;
+import com.equivalentaccess.features.economy.domain.entities.StatRequirementEntity;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;

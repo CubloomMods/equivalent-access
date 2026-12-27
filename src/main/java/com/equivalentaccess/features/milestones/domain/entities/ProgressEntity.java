@@ -1,12 +1,12 @@
 package com.equivalentaccess.features.milestones.domain.entities;
 
-import com.equivalentaccess.features.economy.condition.domain.entities.BelowRequirementEntity;
-import com.equivalentaccess.features.economy.condition.domain.entities.KnownRequirementEntity;
-import com.equivalentaccess.features.economy.condition.domain.entities.LacksRequirementEntity;
-import com.equivalentaccess.features.economy.condition.domain.entities.MinimumRequirementEntity;
-import com.equivalentaccess.features.economy.condition.domain.entities.RequirementEntity;
-import com.equivalentaccess.features.economy.condition.domain.entities.StatRequirementEntity;
-import com.equivalentaccess.features.economy.condition.domain.gateways.FactGateway;
+import com.equivalentaccess.features.economy.domain.entities.BelowRequirementEntity;
+import com.equivalentaccess.features.economy.domain.entities.KnownRequirementEntity;
+import com.equivalentaccess.features.economy.domain.entities.LacksRequirementEntity;
+import com.equivalentaccess.features.economy.domain.entities.MinimumRequirementEntity;
+import com.equivalentaccess.features.economy.domain.entities.RequirementEntity;
+import com.equivalentaccess.features.economy.domain.entities.StatRequirementEntity;
+import com.equivalentaccess.features.economy.domain.gateways.FactGateway;
 import java.math.BigInteger;
 import java.util.List;
 

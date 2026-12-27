@@ -4,7 +4,7 @@ import com.equivalentaccess.features.bestiary.client.renderers.JournalTextRender
 import com.equivalentaccess.features.bestiary.domain.entities.DropLineEntity;
 import com.equivalentaccess.features.codex.client.screens.CodexHostScreen;
 import com.equivalentaccess.features.codex.game.services.IconsService;
-import com.equivalentaccess.features.economy.money.game.formatters.CoinLabelsFormatter;
+import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter;
 import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.ArrayList;
 import java.util.List;

@@ -24,21 +24,9 @@ com/equivalentaccess/
 | `surveyor` | The Surveyor's Compass | `economy` |
 | `milestones` | Once-per-player rewards and FTB Quests progress | `economy` |
 
-| Part | Holds |
-| --- | --- |
-| `economy/value` | Item values, shipped, changed by the pack and derived from recipes, and the buy and sell percentages |
-| `economy/account` | Each player's balance, learned items, favourites and locked item kinds |
-| `economy/money` | Coin amounts and how they are written |
-| `economy/voucher` | Coin vouchers |
-| `economy/knowledge` | Knowledge sets, scrolls and the learn command |
-| `economy/condition` | Requirements on statistics and saved player data |
-| `codex/trade` | The rules of selling and buying |
-| `codex/shop` | Shop files, purchases and the shop tabs |
-| `bestiary/sigil` | Summoning Sigils and their drops |
-
 ## Inside a feature
 
-Every feature and part has the same layers. A part's slice sits at its root.
+Every feature has the same layers and no parts. Its slice sits at its root.
 
 | Folder | Holds |
 | --- | --- |
@@ -72,7 +60,7 @@ item or message  ->  use case  ->  domain interfaces  <-  game and data implemen
 
 ## Mixins
 
-They are in `bestiary/sigil` and listed in `equivalent_access.mixins.json`. `LivingEntityMixin` tells what a creature carried from what its death makes.
+They are in `bestiary/game/mixins` and listed in `equivalent_access.mixins.json`. `LivingEntityMixin` tells what a creature carried from what its death makes.
 
 | Hook on `LivingEntity` | Notes |
 | --- | --- |

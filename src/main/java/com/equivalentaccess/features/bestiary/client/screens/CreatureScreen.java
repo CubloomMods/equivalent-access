@@ -10,10 +10,10 @@ import com.equivalentaccess.features.bestiary.domain.calculators.MilestoneCalcul
 import com.equivalentaccess.features.bestiary.domain.entities.JournalRowEntity;
 import com.equivalentaccess.features.bestiary.domain.entities.RoundAreaEntity;
 import com.equivalentaccess.features.bestiary.domain.entities.StandingEntity;
-import com.equivalentaccess.features.bestiary.sigil.game.services.SigilService;
+import com.equivalentaccess.features.bestiary.game.services.SigilService;
 import com.equivalentaccess.features.codex.client.screens.CodexHostScreen;
 import com.equivalentaccess.features.codex.domain.entities.CodexThemeEntity;
-import com.equivalentaccess.features.economy.money.game.formatters.CoinLabelsFormatter;
+import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter;
 import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.List;
 import java.util.Optional;

@@ -11,7 +11,7 @@ import com.equivalentaccess.features.codex.domain.services.ClientFeedbackService
 import com.equivalentaccess.features.codex.game.menus.CodexMenu;
 import com.equivalentaccess.features.codex.game.services.CodexThemesService;
 import com.equivalentaccess.features.codex.game.states.ClientCodexState;
-import com.equivalentaccess.features.economy.account.domain.states.ClientAccountState;
+import com.equivalentaccess.features.economy.domain.states.ClientAccountState;
 import java.util.function.Supplier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;

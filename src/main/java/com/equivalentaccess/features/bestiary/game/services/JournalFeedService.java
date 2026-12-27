@@ -13,7 +13,7 @@ import com.equivalentaccess.features.bestiary.game.payloads.BestiaryStatePayload
 import com.equivalentaccess.features.bestiary.game.payloads.RowPayload;
 import com.equivalentaccess.features.bestiary.game.repositories.PlayerKillBookRepository;
 import com.equivalentaccess.features.codex.game.states.CodexSessionState;
-import com.equivalentaccess.features.economy.value.domain.services.PriceListService;
+import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import java.util.List;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;

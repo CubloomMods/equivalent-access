@@ -2,7 +2,7 @@ package com.equivalentaccess.features.codex.game.services;
 
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
-import com.equivalentaccess.features.codex.trade.domain.calculators.HeldContentsCalculator;
+import com.equivalentaccess.features.codex.domain.calculators.HeldContentsCalculator;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;

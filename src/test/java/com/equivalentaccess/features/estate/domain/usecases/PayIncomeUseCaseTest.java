@@ -3,7 +3,7 @@ package com.equivalentaccess.features.estate.domain.usecases;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.equivalentaccess.features.economy.account.domain.gateways.WalletGateway;
+import com.equivalentaccess.features.economy.domain.gateways.WalletGateway;
 import com.equivalentaccess.features.estate.domain.entities.HoldingEntity;
 import com.equivalentaccess.features.estate.domain.entities.IncomeSettingsEntity;
 import com.equivalentaccess.features.estate.domain.entities.StoredIncomeEntity;

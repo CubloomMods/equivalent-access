@@ -13,7 +13,7 @@ import com.equivalentaccess.features.codex.client.screens.CodexHostScreen;
 import com.equivalentaccess.features.codex.domain.entities.HubTabEntity;
 import com.equivalentaccess.features.codex.domain.registries.HubTabsRegistry;
 import com.equivalentaccess.features.codex.domain.services.ClientFeedbackService;
-import com.equivalentaccess.features.economy.money.game.formatters.CoinLabelsFormatter;
+import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.network.chat.Component;

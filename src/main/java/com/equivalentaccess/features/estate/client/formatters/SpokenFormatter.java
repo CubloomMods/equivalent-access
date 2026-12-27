@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.estate.client.formatters;
 
-import com.equivalentaccess.features.economy.money.domain.entities.CoinAmountEntity;
-import com.equivalentaccess.features.economy.money.domain.formatters.CoinsFormatter;
+import com.equivalentaccess.features.economy.domain.entities.CoinAmountEntity;
+import com.equivalentaccess.features.economy.domain.formatters.CoinsFormatter;
 import java.util.Locale;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;

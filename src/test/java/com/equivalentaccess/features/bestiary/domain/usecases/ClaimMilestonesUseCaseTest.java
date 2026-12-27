@@ -9,7 +9,7 @@ import com.equivalentaccess.features.bestiary.domain.entities.CreatureSettingsEn
 import com.equivalentaccess.features.bestiary.domain.entities.MilestoneEntity;
 import com.equivalentaccess.features.bestiary.domain.entities.ProgressEntity;
 import com.equivalentaccess.features.bestiary.domain.repositories.ClaimedMilestonesRepository;
-import com.equivalentaccess.features.economy.account.domain.gateways.WalletGateway;
+import com.equivalentaccess.features.economy.domain.gateways.WalletGateway;
 import com.google.gson.JsonParser;
 import java.util.ArrayList;
 import java.util.HashSet;

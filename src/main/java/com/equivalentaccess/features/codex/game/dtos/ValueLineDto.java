@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.codex.game.dtos;
 
-import com.equivalentaccess.features.economy.money.domain.entities.CopperEntity;
+import com.equivalentaccess.features.economy.domain.entities.CopperEntity;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;

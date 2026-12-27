@@ -1,8 +1,8 @@
 package com.equivalentaccess.features.milestones.data.models;
 
-import com.equivalentaccess.features.economy.condition.data.models.RequirementModel;
-import com.equivalentaccess.features.economy.condition.domain.entities.RequirementEntity;
-import com.equivalentaccess.features.economy.condition.domain.entities.StatRequirementEntity;
+import com.equivalentaccess.features.economy.data.models.RequirementModel;
+import com.equivalentaccess.features.economy.domain.entities.RequirementEntity;
+import com.equivalentaccess.features.economy.domain.entities.StatRequirementEntity;
 import com.equivalentaccess.features.milestones.domain.entities.MilestoneEntity;
 import com.google.gson.JsonObject;
 import java.util.ArrayList;

@@ -1,12 +1,12 @@
 package com.equivalentaccess.features.codex.client.formatters;
 
 import com.equivalentaccess.core.constants.Enums;
+import com.equivalentaccess.features.codex.domain.calculators.AppraiserCalculator;
 import com.equivalentaccess.features.codex.domain.calculators.PriceHintCalculator;
+import com.equivalentaccess.features.codex.domain.entities.SaleQuoteEntity;
+import com.equivalentaccess.features.codex.domain.entities.TradeStackEntity;
 import com.equivalentaccess.features.codex.game.mappers.ItemTradeStackMapper;
-import com.equivalentaccess.features.codex.trade.domain.calculators.AppraiserCalculator;
-import com.equivalentaccess.features.codex.trade.domain.entities.SaleQuoteEntity;
-import com.equivalentaccess.features.codex.trade.domain.entities.TradeStackEntity;
-import com.equivalentaccess.features.economy.value.domain.services.PriceListService;
+import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.ChatFormatting;

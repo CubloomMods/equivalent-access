@@ -1,8 +1,8 @@
 package com.equivalentaccess.features.codex.game.mappers;
 
 import com.equivalentaccess.features.codex.CodexSlice;
+import com.equivalentaccess.features.codex.domain.entities.TradeStackEntity;
 import com.equivalentaccess.features.codex.game.services.ItemHoldingsService;
-import com.equivalentaccess.features.codex.trade.domain.entities.TradeStackEntity;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;

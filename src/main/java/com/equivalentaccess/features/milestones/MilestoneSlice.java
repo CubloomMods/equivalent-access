@@ -2,8 +2,8 @@ package com.equivalentaccess.features.milestones;
 
 import com.equivalentaccess.app.FeatureSlice;
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.features.economy.condition.game.services.PlayerStatsService;
-import com.equivalentaccess.features.economy.knowledge.game.services.KnowledgeTeacherService;
+import com.equivalentaccess.features.economy.game.services.KnowledgeTeacherService;
+import com.equivalentaccess.features.economy.game.services.PlayerStatsService;
 import com.equivalentaccess.features.milestones.data.models.MilestoneSetModel;
 import com.equivalentaccess.features.milestones.data.repositories.JsonMilestoneRepository;
 import com.equivalentaccess.features.milestones.domain.repositories.MilestoneRepository;

@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.milestones.game.gateways;
 
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.features.economy.condition.game.services.PlayerStatsService;
+import com.equivalentaccess.features.economy.game.services.PlayerStatsService;
 import com.equivalentaccess.features.milestones.domain.entities.MilestoneEntity;
 import com.equivalentaccess.features.milestones.domain.entities.ProgressEntity;
 import com.equivalentaccess.features.milestones.domain.repositories.MilestoneRepository;

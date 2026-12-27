@@ -2,8 +2,6 @@ package com.equivalentaccess.features.bestiary.game.services;
 
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.bestiary.domain.entities.DropSurveyEntity;
-import com.equivalentaccess.features.bestiary.sigil.game.services.LootRollsService;
-import com.equivalentaccess.features.bestiary.sigil.game.services.SummonedShapeService;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;

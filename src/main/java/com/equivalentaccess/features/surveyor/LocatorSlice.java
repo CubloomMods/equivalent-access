@@ -2,7 +2,7 @@ package com.equivalentaccess.features.surveyor;
 
 import com.equivalentaccess.app.FeatureSlice;
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.features.economy.account.game.services.AccountsService;
+import com.equivalentaccess.features.economy.game.services.AccountsService;
 import com.equivalentaccess.features.surveyor.data.models.LocatorSettingsModel;
 import com.equivalentaccess.features.surveyor.data.repositories.JsonLocatorSettingsRepository;
 import com.equivalentaccess.features.surveyor.domain.repositories.LocatorSettingsRepository;

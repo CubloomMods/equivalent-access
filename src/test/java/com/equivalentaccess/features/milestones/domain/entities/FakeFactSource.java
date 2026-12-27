@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.milestones.domain.entities;
 
-import com.equivalentaccess.features.economy.condition.domain.gateways.FactGateway;
+import com.equivalentaccess.features.economy.domain.gateways.FactGateway;
 import java.math.BigInteger;
 import java.util.HashMap;
 import java.util.Map;

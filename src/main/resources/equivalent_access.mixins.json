@@ -1,7 +1,7 @@
 {
     "required": true,
     "minVersion": "0.8",
-    "package": "com.equivalentaccess.features.bestiary.sigil.game.mixins",
+    "package": "com.equivalentaccess.features.bestiary.game.mixins",
     "compatibilityLevel": "JAVA_21",
     "mixins": ["LivingEntityMixin", "MobDropChanceAccessor", "LootDropAccessor"],
     "injectors": { "defaultRequire": 1 }

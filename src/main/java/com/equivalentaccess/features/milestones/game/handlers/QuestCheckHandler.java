@@ -1,8 +1,8 @@
 package com.equivalentaccess.features.milestones.game.handlers;
 
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.features.economy.condition.game.gateways.PlayerFactGateway;
-import com.equivalentaccess.features.economy.condition.game.services.PlayerStatsService;
+import com.equivalentaccess.features.economy.game.gateways.PlayerFactGateway;
+import com.equivalentaccess.features.economy.game.services.PlayerStatsService;
 import com.equivalentaccess.features.milestones.domain.entities.ProgressEntity;
 import com.equivalentaccess.features.milestones.domain.usecases.QuestProgressParams;
 import com.equivalentaccess.features.milestones.domain.usecases.QuestProgressUseCase;

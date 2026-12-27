@@ -2,8 +2,8 @@ package com.equivalentaccess.features.milestones.domain.usecases;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.equivalentaccess.features.economy.condition.domain.entities.NoFacts;
-import com.equivalentaccess.features.economy.condition.domain.entities.StatRequirementEntity;
+import com.equivalentaccess.features.economy.domain.entities.NoFacts;
+import com.equivalentaccess.features.economy.domain.entities.StatRequirementEntity;
 import com.equivalentaccess.features.milestones.domain.entities.MilestoneEntity;
 import com.equivalentaccess.features.milestones.domain.entities.MilestoneSetEntity;
 import com.equivalentaccess.features.milestones.domain.entities.ProgressEntity;

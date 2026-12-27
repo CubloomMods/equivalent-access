@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.estate.domain.usecases;
 
-import com.equivalentaccess.features.economy.account.domain.gateways.WalletGateway;
+import com.equivalentaccess.features.economy.domain.gateways.WalletGateway;
 import com.equivalentaccess.features.estate.domain.repositories.EstateRepository;
 import java.util.Optional;
 

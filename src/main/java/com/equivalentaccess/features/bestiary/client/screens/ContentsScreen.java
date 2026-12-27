@@ -12,7 +12,7 @@ import com.equivalentaccess.features.bestiary.domain.entities.JournalRowEntity;
 import com.equivalentaccess.features.codex.client.screens.CodexHostScreen;
 import com.equivalentaccess.features.codex.client.widgets.SearchBoxWidget;
 import com.equivalentaccess.features.codex.domain.calculators.ScrollbarCalculator;
-import com.equivalentaccess.features.economy.money.game.formatters.CoinLabelsFormatter;
+import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter;
 import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.List;
 import java.util.Locale;

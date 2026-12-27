@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.features.economy.condition.domain.entities.StatRequirementEntity;
+import com.equivalentaccess.features.economy.domain.entities.StatRequirementEntity;
 import com.equivalentaccess.features.milestones.domain.entities.MilestoneEntity;
 import com.equivalentaccess.features.milestones.domain.entities.MilestoneSetEntity;
 import com.google.gson.JsonObject;

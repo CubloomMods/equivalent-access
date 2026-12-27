@@ -6,8 +6,8 @@ import com.equivalentaccess.features.bestiary.domain.entities.CreatureSettingsEn
 import com.equivalentaccess.features.bestiary.domain.entities.DropSurveyEntity;
 import com.equivalentaccess.features.bestiary.domain.entities.SigilOfferEntity;
 import com.equivalentaccess.features.bestiary.domain.repositories.BestiaryRepository;
-import com.equivalentaccess.features.economy.money.domain.entities.CopperEntity;
-import com.equivalentaccess.features.economy.value.domain.services.PriceListService;
+import com.equivalentaccess.features.economy.domain.entities.CopperEntity;
+import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.core.registries.BuiltInRegistries;
