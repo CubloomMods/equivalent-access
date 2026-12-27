@@ -11,9 +11,6 @@ public interface StructureInfoGateway {
     /** Whether the game has a command of this first word. */
     public boolean hasCommand(String command);
 
-    /** Every dimension, by id. */
-    public List<String> dimensions();
-
     /** The dimensions whose biomes it can spawn in, by id. */
     public List<String> dimensionsOf(String structure);
 

@@ -102,8 +102,29 @@ class CompassCatalogModelTest {
 
             assertEquals(1, places.size());
             assertEquals(
-                    Optional.of(new CommandFinderEntity("find y", "m:r", List.of())),
-                    places.get(0).finder());
+                    Optional.of(new CommandFinderEntity("find y", "m:r")), places.get(0).finder());
+        }
+
+        /** Every named dimension is kept, and a stray one costs only itself. */
+        @Test
+        void fromJsonReadsTheDimensionsOfAPlace() {
+            String json =
+                    "{'places':[{'structure':'m:a','dimensions':['m:1','m:2','m:3','m:4',"
+                            + "'m:5','m:6','m:7','Bad Id',null]}]}";
+
+            assertEquals(7, read(json).places().get(0).dimensions().size());
+        }
+
+        /** A place keeps its dimensions on the way to the game, and has none when it names none. */
+        @Test
+        void fromJsonCarriesDimensionsToThePlace() {
+            String json =
+                    "{'places':[{'structure':'m:a','dimensions':['m:d']},{'structure':'m:b'}]}";
+
+            List<PlaceEntity> places = read(json).places();
+
+            assertEquals(List.of("m:d"), places.get(0).dimensions());
+            assertEquals(List.of(), places.get(1).dimensions());
         }
 
         /** A null or a stray value costs only itself, and a command may carry a slash. */

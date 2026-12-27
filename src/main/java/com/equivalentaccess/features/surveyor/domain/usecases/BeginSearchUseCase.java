@@ -1,7 +1,6 @@
 package com.equivalentaccess.features.surveyor.domain.usecases;
 
 import com.equivalentaccess.core.constants.Enums;
-import com.equivalentaccess.features.surveyor.domain.entities.CommandFinderEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.PlaceEntity;
 import com.equivalentaccess.features.surveyor.domain.gateways.RunningSearchGateway;
 import com.equivalentaccess.features.surveyor.domain.gateways.StructureSearchGateway;
@@ -25,11 +24,8 @@ public final class BeginSearchUseCase {
 
     /** Whether the player's dimension can hold the place. */
     private static boolean searchableHere(PlaceEntity place, StructureSearchGateway search) {
-        return place.finder()
-                .map((CommandFinderEntity finder) ->
-                        finder.dimensions().isEmpty()
-                                || finder.dimensions().contains(search.dimension()))
-                .orElseGet(() -> search.spawnsHere(place.structures()));
+        if (!place.dimensions().isEmpty()) return place.dimensions().contains(search.dimension());
+        return place.finder().isPresent() || search.spawnsHere(place.structures());
     }
 
     /** No search, for this reason. */

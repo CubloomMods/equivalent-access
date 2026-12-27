@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 /** One entry of {@code places} in {@code compasses.json}. */
 public record PlaceModel(
@@ -21,13 +22,15 @@ public record PlaceModel(
         Optional<String> category,
         String look,
         PlaceFactsEntity facts,
-        Optional<CommandFinderEntity> finder) {
+        Optional<CommandFinderEntity> finder,
+        List<String> dimensions) {
     /** What an item or creature id looks like. */
     private static final Pattern ID = Pattern.compile("[a-z0-9_.-]+:[a-z0-9_./-]+");
 
-    /** Keeps its own copy of the structures. */
+    /** Keeps its own copies of the lists. */
     public PlaceModel {
         structures = List.copyOf(structures);
+        dimensions = List.copyOf(dimensions);
     }
 
     /**
@@ -60,7 +63,8 @@ public record PlaceModel(
                 text(root, "category"),
                 look,
                 facts(root),
-                finder);
+                finder,
+                wellFormed(root, "dimensions").toList());
     }
 
     /** What the entry says of the place; anything it leaves out is simply not shown. */
@@ -82,13 +86,16 @@ public record PlaceModel(
 
     /** The well formed ids of a list, as many as a page shows. */
     private static List<String> ids(JsonObject root, String key) {
+        return wellFormed(root, key).limit(Constants.Compass.MOST_SHOWN).toList();
+    }
+
+    /** Every well formed id of a list. */
+    private static Stream<String> wellFormed(JsonObject root, String key) {
         JsonArray list = root.has(key) ? root.getAsJsonArray(key) : new JsonArray();
         return list.asList().stream()
                 .filter(JsonElement::isJsonPrimitive)
                 .map(JsonElement::getAsString)
-                .filter(id -> ID.matcher(id).matches())
-                .limit(Constants.Compass.MOST_SHOWN)
-                .toList();
+                .filter(id -> ID.matcher(id).matches());
     }
 
     /** The command that finds the place, when the entry names one and where it answers. */
@@ -103,8 +110,7 @@ public record PlaceModel(
                         .orElseThrow(() ->
                                 new IllegalArgumentException(
                                         "a command needs the storage it answers in as result"));
-        return Optional.of(
-                new CommandFinderEntity(command.get(), storage, ids(root, "dimensions")));
+        return Optional.of(new CommandFinderEntity(command.get(), storage));
     }
 
     /** A text of the entry that is there and not blank. */
@@ -117,6 +123,7 @@ public record PlaceModel(
 
     /** The place the entry defines. */
     public PlaceEntity toEntity() {
-        return new PlaceEntity(id, structures, name, price, category, look, facts, finder);
+        return new PlaceEntity(
+                id, structures, name, price, category, look, facts, finder, dimensions);
     }
 }

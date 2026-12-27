@@ -33,7 +33,7 @@ public final class PlaceListingCalculator {
                     new ListedPlaceEntity(
                             place,
                             modOf(present.get(0)),
-                            dimensions(present, game),
+                            dimensions(place, present, game),
                             category(place, present, game)));
         }
         return List.copyOf(out);
@@ -47,7 +47,7 @@ public final class PlaceListingCalculator {
                 new ListedPlaceEntity(
                         place,
                         modOf(place.id()),
-                        finder.dimensions().isEmpty() ? game.dimensions() : finder.dimensions(),
+                        place.dimensions(),
                         place.category().orElse(Constants.Compass.OTHER_CATEGORY)));
     }
 
@@ -57,8 +57,10 @@ public final class PlaceListingCalculator {
         return colon < 0 ? Constants.Compass.VANILLA : id.substring(0, colon);
     }
 
-    /** Every dimension any of the structures can spawn in. */
-    private static List<String> dimensions(List<String> structures, StructureInfoGateway game) {
+    /** The pack's dimensions, else every one any of the structures can spawn in. */
+    private static List<String> dimensions(
+            PlaceEntity place, List<String> structures, StructureInfoGateway game) {
+        if (!place.dimensions().isEmpty()) return place.dimensions();
         Set<String> out = new LinkedHashSet<>();
         structures.forEach(each -> out.addAll(game.dimensionsOf(each)));
         return List.copyOf(out);

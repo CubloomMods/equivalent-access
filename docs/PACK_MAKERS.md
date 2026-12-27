@@ -150,6 +150,7 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 | `structures` | Several structures sold as one compass, which leads to the nearest. Needs `id`. |
 | `id` | What a bought compass is remembered by. Default: the structure. |
 | `price` | Copper, paid once. Default 0. |
+| `dimensions` | Where it is listed and where it can be used, such as `["minecraft:overworld"]`. See below. |
 | `name` | A name or language key. Default: `place.equivalent_access.<namespace>.<path>`, else the id's words. |
 | `category` | The heading it sits under. Default: from a structure tag, else `other`. |
 | `look` | The art it is drawn with. Default: the id's path. |
@@ -158,7 +159,9 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 - Clicking a place's name opens its page; Alt-click marks a favourite.
 - A compass never lies in the world: dropped, lost on death or left in a container, it is back in the Codex.
 - Every use searches from where the player stood, a few spots each tick, so the world keeps running.
-- The dimension ribbons come from the biomes a structure spawns in, and the mod ribbons from its id.
+- The mod ribbons come from a place's id.
+- Without `dimensions`, a structure's come from the biomes it spawns in.
+- The game cannot tell where a command finds, so without `dimensions` such a place is under no dimension and works everywhere.
 - A datapack sorts structures by adding them to `equivalent_access:compass_category/<category>` structure tags.
 - A heading is named by `category.equivalent_access.<category>`.
 
@@ -188,7 +191,6 @@ answer hidden, and leaves the position in a command storage, which is only read.
 | --- | --- |
 | `command` | What finds the place. The place is listed while the game has the command's first word. |
 | `result` | The storage it writes `x` and `z` to, and optionally `found` and `dimension`. |
-| `dimensions` | Where the command may be used, such as `["minecraft:overworld"]`. Default: everywhere. |
 
 - The storage is used only when the command reports success.
 - A command that searches over several ticks writes `pending: 1b` at once, and the answer when it has it.

@@ -33,12 +33,6 @@ class PlaceListingCalculatorTest {
                     return command.startsWith("here");
                 }
 
-                /** Two levels. */
-                @Override
-                public List<String> dimensions() {
-                    return List.of("x:over", "x:nether");
-                }
-
                 /** Whether it has dimensions listed. */
                 @Override
                 public boolean exists(String structure) {
@@ -71,8 +65,8 @@ class PlaceListingCalculatorTest {
                 structure, List.of(structure), Optional.empty(), 1, Optional.empty(), structure);
     }
 
-    /** Lists a place this command finds, in any dimension. */
-    private List<ListedPlaceEntity> commanded(String command) {
+    /** Lists a place this command finds, set to these dimensions. */
+    private List<ListedPlaceEntity> commanded(String command, String... dimensions) {
         PlaceEntity place =
                 new PlaceEntity(
                         "s:church",
@@ -82,7 +76,8 @@ class PlaceListingCalculatorTest {
                         Optional.empty(),
                         "church",
                         PlaceFactsEntity.NONE,
-                        Optional.of(new CommandFinderEntity(command, "s:locate", List.of())));
+                        Optional.of(new CommandFinderEntity(command, "s:locate")),
+                        List.of(dimensions));
         return PlaceListingCalculator.list(new CompassCatalogEntity(List.of(place), 10, 60), game);
     }
 
@@ -93,8 +88,39 @@ class PlaceListingCalculatorTest {
         /** A command place shows only while its command exists. */
         @Test
         void listTakesACommandPlaceWhileItsCommandExists() {
-            assertEquals(List.of("x:over", "x:nether"), commanded("here now").get(0).dimensions());
+            assertEquals(1, commanded("here now").size());
             assertEquals(List.of(), commanded("gone now"));
+        }
+
+        /** The game cannot say where a command finds, so nothing is guessed. */
+        @Test
+        void listPutsACommandPlaceUnderNoDimensionUnlessThePackNamesOne() {
+            assertEquals(List.of(), commanded("here now").get(0).dimensions());
+            assertEquals(
+                    List.of("x:nether"), commanded("here now", "x:nether").get(0).dimensions());
+        }
+
+        /** The pack's word wins over the biomes. */
+        @Test
+        void listTakesThePacksDimensionsOverTheStructures() {
+            PlaceEntity place =
+                    new PlaceEntity(
+                            "p",
+                            List.of("m:a"),
+                            Optional.empty(),
+                            1,
+                            Optional.empty(),
+                            "p",
+                            PlaceFactsEntity.NONE,
+                            Optional.empty(),
+                            List.of("x:moon"));
+
+            ListedPlaceEntity listed =
+                    PlaceListingCalculator.list(
+                                    new CompassCatalogEntity(List.of(place), 10, 60), game)
+                            .get(0);
+
+            assertEquals(List.of("x:moon"), listed.dimensions());
         }
 
         /** A place of a mod that is not installed is not sold. */

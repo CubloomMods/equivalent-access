@@ -68,7 +68,7 @@ class BeginSearchUseCaseTest {
             };
 
     /** Begins a search for a place of structures, or of a command. */
-    private BeginSearchResult begin(Optional<CommandFinderEntity> finder) {
+    private BeginSearchResult begin(Optional<CommandFinderEntity> finder, String... dimensions) {
         PlaceEntity place =
                 new PlaceEntity(
                         "p",
@@ -78,14 +78,15 @@ class BeginSearchUseCaseTest {
                         Optional.empty(),
                         "a",
                         PlaceFactsEntity.NONE,
-                        finder);
+                        finder,
+                        List.of(dimensions));
         return new BeginSearchUseCase()
                 .execute(new BeginSearchParams(Optional.of(place), 10, search));
     }
 
-    /** A command place used in these dimensions. */
-    private static Optional<CommandFinderEntity> commandIn(String... dimensions) {
-        return Optional.of(new CommandFinderEntity("c", "s:r", List.of(dimensions)));
+    /** A command place. */
+    private static Optional<CommandFinderEntity> commanded() {
+        return Optional.of(new CommandFinderEntity("c", "s:r"));
     }
 
     /** Cases for {@code execute()}. */
@@ -101,7 +102,7 @@ class BeginSearchUseCaseTest {
         /** A command place runs its command. */
         @Test
         void executeAsksTheCommandOfAPlace() {
-            assertEquals(Optional.of(command), begin(commandIn()).running());
+            assertEquals(Optional.of(command), begin(commanded()).running());
         }
 
         /** Nothing is searched in the wrong dimension. */
@@ -112,7 +113,19 @@ class BeginSearchUseCaseTest {
             assertEquals(
                     Optional.of(Enums.SearchOutcome.OTHER_DIMENSION),
                     begin(Optional.empty()).ended());
-            assertTrue(begin(commandIn("x:nether")).running().isEmpty());
+            assertTrue(begin(commanded(), "x:nether").running().isEmpty());
+        }
+
+        /** Named dimensions decide, whatever the biomes say. */
+        @Test
+        void executeGoesByTheNamedDimensionsOfAPlace() {
+            here = false;
+
+            assertEquals(Optional.of(structures), begin(Optional.empty(), "x:over").running());
+            here = true;
+            assertEquals(
+                    Optional.of(Enums.SearchOutcome.OTHER_DIMENSION),
+                    begin(Optional.empty(), "x:nether").ended());
         }
 
         /** A compass of a removed place finds nothing. */
