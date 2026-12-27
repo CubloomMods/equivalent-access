@@ -1,9 +1,11 @@
 package com.equivalentaccess.features.surveyor.game.gateways;
 
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.features.surveyor.domain.entities.StructureSpotEntity;
+import com.equivalentaccess.features.surveyor.domain.entities.FoundSpotEntity;
 import com.equivalentaccess.features.surveyor.domain.gateways.StructureSearchGateway;
+import java.util.List;
 import java.util.Optional;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
@@ -11,7 +13,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.levelgen.structure.Structure;
 
 /** Searches the level a player is in. */
@@ -24,65 +25,70 @@ public final class LevelStructureSearchGateway implements StructureSearchGateway
         this.player = player;
     }
 
-    /** True for a registered structure or an existing structure tag. */
+    /** The id of the player's level. */
     @Override
-    public boolean knows(String target) {
-        return resolve(target).isPresent();
+    public String dimension() {
+        return player.serverLevel().dimension().location().toString();
     }
 
-    /** Uses the level generator, so it can take a while for a large radius. */
+    /** Whether the level's biome source has one of their biomes. */
     @Override
-    public Optional<StructureSpotEntity> nearest(String target, int radiusChunks) {
+    public boolean spawnsHere(List<String> structures) {
+        var biomes =
+                player.serverLevel()
+                        .getChunkSource()
+                        .getGenerator()
+                        .getBiomeSource()
+                        .possibleBiomes();
+        return holders(structures).stream()
+                .anyMatch(each -> biomes.stream().anyMatch(each.value().biomes()::contains));
+    }
+
+    /** Searches in one go, so it takes a while for a large reach. */
+    @Override
+    public Optional<FoundSpotEntity> nearest(List<String> structures, int radiusChunks) {
+        ServerLevel level = player.serverLevel();
         try {
-            return search(target, radiusChunks);
+            return Optional.ofNullable(
+                            level.getChunkSource()
+                                    .getGenerator()
+                                    .findNearestMapStructure(
+                                            level,
+                                            HolderSet.direct(holders(structures)),
+                                            player.blockPosition(),
+                                            radiusChunks,
+                                            false))
+                    .map(found ->
+                            new FoundSpotEntity(
+                                    dimension(), found.getFirst().getX(), found.getFirst().getZ()));
         } catch (RuntimeException ex) {
-            Constants.Mod.LOG.error("Could not search for {}", target, ex);
+            Constants.Mod.LOG.error("Could not search for {}", structures, ex);
             return Optional.empty();
         }
     }
 
-    /** The nearest structure within the radius. */
-    private Optional<StructureSpotEntity> search(String target, int radiusChunks) {
-        ServerLevel level = player.serverLevel();
-        return resolve(target)
-                .flatMap(set ->
-                        Optional.ofNullable(
-                                level.getChunkSource()
-                                        .getGenerator()
-                                        .findNearestMapStructure(
-                                                level,
-                                                set,
-                                                player.blockPosition(),
-                                                radiusChunks,
-                                                false)))
-                .map(found ->
-                        new StructureSpotEntity(found.getFirst().getX(), found.getFirst().getZ()));
-    }
-
-    /** Block position of the player. */
+    /** Where the player stands. */
     @Override
     public double x() {
         return player.getX();
     }
 
-    /** Block position of the player. */
+    /** Where the player stands. */
     @Override
     public double z() {
         return player.getZ();
     }
 
-    /** The structures a target or tag names. */
-    private Optional<HolderSet<Structure>> resolve(String target) {
-        boolean tag = target.startsWith("#");
-        Optional<ResourceLocation> id =
-                Optional.ofNullable(ResourceLocation.tryParse(tag ? target.substring(1) : target));
+    /** The registered structures among these ids. */
+    private List<Holder<Structure>> holders(List<String> structures) {
         Registry<Structure> registry =
                 player.serverLevel().registryAccess().registryOrThrow(Registries.STRUCTURE);
-        if (tag) {
-            return id.flatMap(i -> registry.getTag(TagKey.create(Registries.STRUCTURE, i)))
-                    .map(set -> set);
-        }
-        return id.flatMap(i -> registry.getHolder(ResourceKey.create(Registries.STRUCTURE, i)))
-                .map(HolderSet::direct);
+        return structures.stream()
+                .map(ResourceLocation::tryParse)
+                .flatMap(id -> Optional.ofNullable(id).stream())
+                .flatMap(id ->
+                        registry.getHolder(ResourceKey.create(Registries.STRUCTURE, id)).stream())
+                .map(each -> (Holder<Structure>) each)
+                .toList();
     }
 }

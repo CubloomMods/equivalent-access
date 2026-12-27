@@ -72,6 +72,18 @@ public final class Enums {
         REFUND_FAILED
     }
 
+    /** What a compass found when it was used. */
+    public enum SearchOutcome {
+        /** A place other than the last one. */
+        NEW_PLACE,
+        /** The same place as the last search. */
+        SAME_PLACE,
+        /** No place within reach. */
+        NOTHING,
+        /** The place does not spawn in this dimension. */
+        OTHER_DIMENSION
+    }
+
     /** What an item keeps besides what a vanilla container holds, worst last. */
     public enum Holding {
         /** Nothing that a sale would lose. */

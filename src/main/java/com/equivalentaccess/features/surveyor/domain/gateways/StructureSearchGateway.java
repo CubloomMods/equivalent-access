@@ -1,19 +1,23 @@
 package com.equivalentaccess.features.surveyor.domain.gateways;
 
-import com.equivalentaccess.features.surveyor.domain.entities.StructureSpotEntity;
+import com.equivalentaccess.features.surveyor.domain.entities.FoundSpotEntity;
+import java.util.List;
 import java.util.Optional;
 
-/** Looks for structures around one player. */
+/** A search from where one player stands. */
 public interface StructureSearchGateway {
-    /** True when the game has the structure, or the structure tag written "#ns:tag". */
-    boolean knows(String target);
+    /** The dimension the player is in, by id. */
+    public String dimension();
 
-    /** The nearest one within the radius. */
-    Optional<StructureSpotEntity> nearest(String target, int radiusChunks);
+    /** Whether any of the structures can spawn in this dimension. */
+    public boolean spawnsHere(List<String> structures);
 
-    /** The searcher's position, east-west. */
-    double x();
+    /** The nearest of the structures within the reach. */
+    public Optional<FoundSpotEntity> nearest(List<String> structures, int radiusChunks);
 
-    /** The searcher's position, north-south. */
-    double z();
+    /** Where the player stands, east to west. */
+    public double x();
+
+    /** Where the player stands, north to south. */
+    public double z();
 }

@@ -9,7 +9,7 @@ import java.util.Map;
 /** How what the compasses found is saved. */
 public final class FoundSpotCodec {
     /** One spot. */
-    private static final Codec<FoundSpotEntity> SPOT =
+    public static final Codec<FoundSpotEntity> SPOT =
             RecordCodecBuilder.create(spot ->
                     spot.group(
                                     Codec.STRING

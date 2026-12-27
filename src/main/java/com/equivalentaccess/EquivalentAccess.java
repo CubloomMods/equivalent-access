@@ -13,7 +13,7 @@ import com.equivalentaccess.features.economy.game.services.AccountsService;
 import com.equivalentaccess.features.economy.game.services.PlayerStatsService;
 import com.equivalentaccess.features.estate.IncomeSlice;
 import com.equivalentaccess.features.milestones.MilestoneSlice;
-import com.equivalentaccess.features.surveyor.LocatorSlice;
+import com.equivalentaccess.features.surveyor.SurveyorSlice;
 import com.equivalentaccess.shared.chat.ChatSlice;
 import java.math.BigInteger;
 import java.util.List;
@@ -61,7 +61,7 @@ public final class EquivalentAccess {
                 income,
                 new MilestoneSlice(stats, economy),
                 bestiary,
-                new LocatorSlice(accounts),
+                new SurveyorSlice(),
                 new ChatSlice());
     }
 }
