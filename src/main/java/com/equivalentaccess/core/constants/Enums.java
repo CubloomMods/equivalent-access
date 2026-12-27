@@ -22,6 +22,16 @@ public final class Enums {
         NOTHING
     }
 
+    /** Where a skill stands for a player. */
+    public enum SkillState {
+        /** Already theirs. */
+        OWNED,
+        /** May be bought, if the coins reach. */
+        OPEN,
+        /** Something else is needed first. */
+        LOCKED
+    }
+
     /** The unit a wait is told in. */
     public enum SpanUnit {
         /** Under an hour and a half. */
