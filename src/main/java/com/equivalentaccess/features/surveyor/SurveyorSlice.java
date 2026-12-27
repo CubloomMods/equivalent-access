@@ -101,7 +101,6 @@ public final class SurveyorSlice implements TabSlice {
         CompassKeepingHandler keeping = new CompassKeepingHandler();
         NeoForge.EVENT_BUS.addListener(keeping::onJoin);
         NeoForge.EVENT_BUS.addListener(keeping::onClose);
-        NeoForge.EVENT_BUS.addListener(keeping::onEntityUse);
         NeoForge.EVENT_BUS.addListener(keeping::onEntityUseAt);
         NeoForge.EVENT_BUS.addListener(keeping::onBlockUse);
         modBus.addListener(RegisterPayloadHandlersEvent.class, this::registerMessages);

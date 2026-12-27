@@ -632,6 +632,9 @@ public final class Constants {
         /** How much of its speed the needle keeps each tick. */
         public static final float NEEDLE_DAMPING = 0.8f;
 
+        /** The most needles whose swing is remembered at once. */
+        public static final int NEEDLES_KEPT = 256;
+
         /** The fewest ticks between two answers about the list to one player. */
         public static final int REQUEST_TICKS = 10;
 

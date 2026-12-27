@@ -165,6 +165,7 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 - Clicking a place's name opens its page; Alt-click marks a favourite.
 - A compass never lies in the world: dropped, lost on death or left in a container, it is back in the Codex.
 - A compass stays with its owner: it vanishes from anyone else's inventory.
+- It can hang in an item frame, where its needle points to its place; broken out, it is back in the Codex.
 - Every use searches from where the player stood, a few spots each tick, so the world keeps running.
 - Where a place comes from is the first part of its id.
 - Without `dimensions`, a structure's come from the biomes it spawns in.

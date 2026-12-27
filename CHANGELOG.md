@@ -52,6 +52,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - A Compasses page sells a compass for each kind of place, by source, dimension and category.
 - A bought compass is kept in the Codex, taken out and returned for free.
 - A compass vanishes if another player takes it.
+- A compass can hang in an item frame as decoration, its needle still pointing.
 - A long source or dimension name slides in the Compasses page's pickers.
 - The Compasses list fills its space, showing its last row partly.
 - With a full inventory, the Compasses page says there is no room to take a compass.

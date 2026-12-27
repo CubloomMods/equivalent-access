@@ -2,7 +2,6 @@ package com.equivalentaccess.features.surveyor.game.handlers;
 
 import com.equivalentaccess.features.surveyor.game.items.CompassItem;
 import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
@@ -31,13 +30,6 @@ public final class CompassKeepingHandler {
             if (!(slot.container instanceof Inventory) && isCompass(slot.getItem())) {
                 slot.set(ItemStack.EMPTY);
             }
-        }
-    }
-
-    /** Item frames and armor stands do not take one. */
-    public void onEntityUse(PlayerInteractEvent.EntityInteract event) {
-        if (event.getTarget() instanceof ItemFrame && isCompass(event.getItemStack())) {
-            event.setCanceled(true);
         }
     }
 
