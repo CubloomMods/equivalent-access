@@ -167,6 +167,35 @@ class PayIncomeUseCaseTest {
             assertEquals(paid + 2, balance);
         }
 
+        /** Half a copper under a removed cap is paid with the straight income. */
+        @Test
+        void executeMovesTheFractionOfARemovedCapIntoTheCarry() {
+            estate.add("g", 1);
+            estate.store("g", new StoredIncomeEntity(600, 20, 5));
+
+            tick(20);
+
+            assertEquals(1_002, balance);
+            assertEquals(2, estate.earned());
+            assertEquals(0, estate.carry());
+            assertEquals(new StoredIncomeEntity(0, 20, 0), estate.stores.get("g"));
+        }
+
+        /** The whole copper is paid at once and the rest of it through the carry. */
+        @Test
+        void executePaysTheCopperAndCarriesTheRest() {
+            estate.add("g", 1);
+            estate.store("g", new StoredIncomeEntity(1_500, 20, 5));
+
+            tick(20);
+            tick(40);
+
+            // 1 stored, then 90 a minute for two seconds on top of the 300 carried
+            assertEquals(1_004, balance);
+            assertEquals(300, estate.carry());
+            assertEquals(new StoredIncomeEntity(0, 40, 0), estate.stores.get("g"));
+        }
+
         /** A refused payment leaves the coins stored for the next try. */
         @Test
         void executeKeepsAPayOutTheAccountRefuses() {

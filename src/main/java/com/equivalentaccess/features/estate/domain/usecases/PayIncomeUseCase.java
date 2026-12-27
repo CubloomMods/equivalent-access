@@ -71,6 +71,11 @@ public final class PayIncomeUseCase {
                 estate.addEarned(counted.copper());
                 counted = counted.collected();
             }
+            // a fraction of a copper would never grow again here, so the carry pays it
+            if (counted.copper() == 0) {
+                estate.setCarry(estate.carry() + counted.copperTicks());
+                counted = new StoredIncomeEntity(0, counted.settledAt(), 0);
+            }
             estate.store(g.id(), counted);
         }
     }
