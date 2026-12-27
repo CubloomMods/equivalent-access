@@ -28,4 +28,12 @@ public record StatRequirementEntity(String stat, long value) implements Requirem
                 || stat.equals(Constants.Condition.KILLED_STAT)
                 || stat.equals(Constants.Condition.WALKED_STAT);
     }
+
+    /** How far the player is, as two whole numbers. */
+    @Override
+    public RequirementStandingEntity standing(FactGateway facts) {
+        BigInteger counted = facts.stat(stat).max(BigInteger.ZERO);
+        long have = counted.min(BigInteger.valueOf(Long.MAX_VALUE)).longValue();
+        return new RequirementStandingEntity(stat, "", have, value, have >= value);
+    }
 }

@@ -15,4 +15,7 @@ public sealed interface RequirementEntity
                 LacksRequirementEntity {
     /** Why this is not met for the player the facts describe; empty when it is. */
     Optional<UnmetRequirementEntity> unmet(FactGateway facts);
+
+    /** How far the player is towards it, met or not. */
+    RequirementStandingEntity standing(FactGateway facts);
 }
