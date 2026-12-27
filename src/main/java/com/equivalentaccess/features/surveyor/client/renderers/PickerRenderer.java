@@ -7,6 +7,7 @@ import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.List;
 import java.util.OptionalInt;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -32,11 +33,7 @@ public final class PickerRenderer {
                 host.theme().title());
         int color = open ? host.theme().ink() : host.theme().text();
         icon(host, g, choice, left + 2, top + 3, 10);
-        String name =
-                host.font()
-                        .plainSubstrByWidth(
-                                choice.name().getString(), Constants.Compass.BUTTON_WIDTH - 22);
-        g.drawString(host.font(), name, left + 14, top + 4, color, false);
+        name(host, g, choice, left + 14, top, Constants.Compass.BUTTON_WIDTH - 22, color);
         g.drawString(host.font(), "v", right - 7, top + 4, color, false);
     }
 
@@ -82,8 +79,7 @@ public final class PickerRenderer {
             int coinY = y + 4;
             choice.metal()
                     .ifPresent(metal -> MetalRenderer.draw(host, g, metal, left + 139, coinY));
-            String name = host.font().plainSubstrByWidth(choice.name().getString(), 110);
-            g.drawString(host.font(), name, left + 25, y + 4, host.theme().text(), false);
+            name(host, g, choice, left + 25, y, 110, host.theme().text());
         }
     }
 
@@ -98,6 +94,23 @@ public final class PickerRenderer {
             }
         }
         return OptionalInt.empty();
+    }
+
+    /** A choice's name in a 16 high row; one too wide slides to and fro as vanilla's buttons do. */
+    private static void name(
+            CodexHostScreen host,
+            GuiGraphics g,
+            CompassChoiceEntity choice,
+            int x,
+            int top,
+            int room,
+            int color) {
+        if (host.font().width(choice.name()) <= room) {
+            g.drawString(host.font(), choice.name(), x, top + 4, color, false);
+            return;
+        }
+        AbstractWidget.renderScrollingString(
+                g, host.font(), choice.name(), x, top, x + room, top + 16, color);
     }
 
     /** A choice's item, or the first letter of its name on a coloured square. */
