@@ -88,6 +88,8 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu>
         this.account = account;
         this.codex = codex;
         this.sounds = sounds;
+        // a sale answered after the last window closed is already in the balance
+        codex.sale().clear();
         this.heard = codex.sale().sales();
         this.imageWidth = Constants.Codex.WIDTH;
         this.imageHeight = Constants.Codex.HEIGHT;

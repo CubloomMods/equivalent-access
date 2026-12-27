@@ -70,7 +70,7 @@ public final class SaleFlightState {
         return flights;
     }
 
-    /** Lands everything at once, when the window closes. */
+    /** Lands everything at once, when a window closes or a new one opens. */
     public void clear() {
         waiting = 0;
         amount = 0;

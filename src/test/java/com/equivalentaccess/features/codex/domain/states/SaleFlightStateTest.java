@@ -88,6 +88,17 @@ class SaleFlightStateTest {
             assertEquals(0, shown());
         }
 
+        /** A sale that never flew, as no window saw it, is landed by the next one. */
+        @Test
+        void clearLandsASaleThatNeverFlew() {
+            flight.add(100);
+            flight.clear();
+
+            assertEquals(1000, shown());
+            assertEquals(1, flight.sales());
+            assertEquals(0, flight.flights());
+        }
+
         /** Closing the window lands everything. */
         @Test
         void clearShowsTheWholeBalanceAtOnce() {
