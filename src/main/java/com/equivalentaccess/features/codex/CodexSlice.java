@@ -168,7 +168,6 @@ public final class CodexSlice implements TabSlice {
             new JsonAccessRepository(
                     new JsonFileDataSource<>(
                             ModPathCalculator.config(Constants.Codex.ACCESS_FILE),
-                            Constants.Codex.SAMPLE_ACCESS,
                             AccessModel::fromJson),
                     System::currentTimeMillis);
 

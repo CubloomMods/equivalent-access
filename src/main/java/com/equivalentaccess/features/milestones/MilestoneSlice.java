@@ -54,8 +54,7 @@ public final class MilestoneSlice implements FeatureSlice {
     private final MilestoneRepository milestones =
             new JsonMilestoneRepository(
                     new JsonFileDataSource<>(
-                            ModPathCalculator.config("milestones.json"),
-                            Constants.Milestone.SAMPLE,
+                            ModPathCalculator.config(Constants.Milestone.FILE),
                             MilestoneSetModel::fromJson),
                     () -> System.nanoTime() / 1_000_000);
 

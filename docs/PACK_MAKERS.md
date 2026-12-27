@@ -2,7 +2,7 @@
 
 Every config file, item and command a pack maker uses.
 
-Equivalent Access needs only NeoForge 21.1 for Minecraft 1.21.1. Everything below is plain JSON under `config/equivalent_access/`, hot-reloaded while the game runs, and every file is created with a sample if missing.
+Equivalent Access needs only NeoForge 21.1 for Minecraft 1.21.1. Everything below is plain JSON under `config/equivalent_access/`, hot-reloaded while the game runs. A new install gets the example files; a deleted file stays deleted and counts as empty. To get the examples again, move the whole folder away.
 
 ## The Codex (one key, tabs)
 Press the Codex key (default apostrophe), or right-click a Codex Table or a Codex Tablet.
@@ -183,7 +183,7 @@ A place's page shows what its entry says, and leaves out what it does not:
 | `only` | Items of `loot` found nowhere else, framed in gold. |
 | `description` | A line or a language key. Default: `place.equivalent_access.<namespace>.<path>.description`. |
 
-A `compasses.json` written before these fields existed shows none of them; delete it to get the example again.
+A `compasses.json` written before these fields existed shows none of them.
 
 ### A place another mod finds
 

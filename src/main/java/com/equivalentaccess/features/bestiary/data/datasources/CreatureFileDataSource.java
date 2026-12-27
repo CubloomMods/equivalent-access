@@ -50,6 +50,6 @@ public final class CreatureFileDataSource implements ConfigDataSource<OverrideMo
     @Override
     public OverrideModel read() throws ConfigException {
         if (!Files.exists(file)) return OverrideModel.fromJson(new JsonObject());
-        return new JsonFileDataSource<>(file, "", OverrideModel::fromJson).read();
+        return new JsonFileDataSource<>(file, OverrideModel::fromJson).read();
     }
 }

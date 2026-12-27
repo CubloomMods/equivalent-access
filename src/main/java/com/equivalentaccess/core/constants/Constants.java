@@ -147,6 +147,9 @@ public final class Constants {
 
     /** Fixed values of the chat filter. */
     public static final class Chat {
+        /** The file of the chat filters. */
+        public static final String FILE = "chat_filters.json";
+
         /** The filter file a fresh install gets: nothing is hidden. */
         public static final String SAMPLE =
                 """
@@ -302,12 +305,28 @@ public final class Constants {
         /** A config source is looked at no more often than this. */
         public static final long LOOK_MILLIS = 1_000;
 
+        /** Each example a new config folder gets, by file name. */
+        public static final java.util.Map<String, String> EXAMPLES =
+                java.util.Map.of(
+                        Codex.ACCESS_FILE, Codex.SAMPLE_ACCESS,
+                        Value.VALUES_FILE, Value.SAMPLE_VALUES,
+                        Value.ECONOMY_FILE, Value.SAMPLE_ECONOMY,
+                        Knowledge.FILE, Knowledge.SAMPLE,
+                        Income.FILE, Income.ESTATE_SAMPLE,
+                        Milestone.FILE, Milestone.SAMPLE,
+                        Bestiary.RULES_FILE, Bestiary.SAMPLE_RULES,
+                        Chat.FILE, Chat.SAMPLE,
+                        Compass.FILE, Compass.SAMPLE);
+
         /** Holds constants only: never made. */
         private Config() {}
     }
 
     /** Names, defaults and samples of the income feature. */
     public static final class Income {
+        /** The file of the holdings. */
+        public static final String FILE = "estate.json";
+
         /**
          * The estate file a fresh install gets: no base income and no holdings, so packs opt in.
          */
@@ -425,6 +444,9 @@ public final class Constants {
 
     /** Fixed values of knowledge sets. */
     public static final class Knowledge {
+        /** The file of the knowledge sets. */
+        public static final String FILE = "knowledge_sets.json";
+
         /** The knowledge file a fresh install gets. */
         public static final String SAMPLE =
                 """
@@ -446,6 +468,9 @@ public final class Constants {
 
     /** Fixed values of the compasses. */
     public static final class Compass {
+        /** The file of the places compasses are sold for. */
+        public static final String FILE = "compasses.json";
+
         /** The compass file a fresh install gets: a compass for each vanilla structure. */
         public static final String SAMPLE =
                 """
@@ -813,6 +838,9 @@ public final class Constants {
 
     /** Fixed values of milestones. */
     public static final class Milestone {
+        /** The file of the milestones. */
+        public static final String FILE = "milestones.json";
+
         /** The milestones file a fresh install gets. */
         public static final String SAMPLE =
                 """

@@ -50,7 +50,6 @@ public final class JsonBestiaryRepository implements BestiaryRepository {
                 new ReloadingConfigCache<>(
                         new JsonFileDataSource<>(
                                 folder.resolve(Constants.Bestiary.RULES_FILE),
-                                Constants.Bestiary.SAMPLE_RULES,
                                 RulesModel::fromJson),
                         model -> {
                             log(Constants.Bestiary.RULES_FILE, model.problems());
@@ -91,7 +90,7 @@ public final class JsonBestiaryRepository implements BestiaryRepository {
     /** What is wrong with the shared rules file. */
     private ConfigReportEntity sharedReport(Path file) {
         try {
-            RulesModel model = new JsonFileDataSource<>(file, "", RulesModel::fromJson).read();
+            RulesModel model = new JsonFileDataSource<>(file, RulesModel::fromJson).read();
             List<String> items = new ArrayList<>();
             model.rules().mods().values().forEach(o -> items.addAll(itemsOf(o)));
             return new ConfigReportEntity(

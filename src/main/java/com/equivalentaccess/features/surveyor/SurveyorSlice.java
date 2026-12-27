@@ -54,8 +54,7 @@ public final class SurveyorSlice implements TabSlice {
     private final CompassRepository catalog =
             new JsonCompassRepository(
                     new JsonFileDataSource<>(
-                            ModPathCalculator.config("compasses.json"),
-                            Constants.Compass.SAMPLE,
+                            ModPathCalculator.config(Constants.Compass.FILE),
                             CompassCatalogModel::fromJson),
                     () -> System.nanoTime() / 1_000_000);
 

@@ -15,4 +15,4 @@ Every task of Equivalent Access, its status and its pull requests. An ID is neve
 | [0009](tasks/0009.md) | Buy upgrades from skill trees | Planned | |
 | [0010](tasks/0010.md) | Merge feature parts and fix review findings | Done | #18 |
 | [0011](tasks/0011.md) | Redesign the default look | Planned | |
-| [0012](tasks/0012.md) | Make every default an example a pack can remove | Planned | |
+| [0012](tasks/0012.md) | Make every default an example a pack can remove | In progress | |

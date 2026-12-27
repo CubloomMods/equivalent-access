@@ -75,6 +75,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 
 ### Changed
 
+- Example configs are written only on a new install, so a deleted file stays deleted.
 - Generators are now holdings, set with their income in `estate.json`.
 - Shops, holdings, vouchers, compasses, scrolls and milestones use coins and our learned items.
 - The server refuses a shop or Estate purchase unless the Codex is open.
