@@ -13,6 +13,7 @@ import com.equivalentaccess.features.economy.game.services.AccountsService;
 import com.equivalentaccess.features.economy.game.services.PlayerStatsService;
 import com.equivalentaccess.features.estate.IncomeSlice;
 import com.equivalentaccess.features.milestones.MilestoneSlice;
+import com.equivalentaccess.features.skills.SkillsSlice;
 import com.equivalentaccess.features.surveyor.SurveyorSlice;
 import com.equivalentaccess.shared.chat.ChatSlice;
 import com.equivalentaccess.shared.config.datasources.ExampleFilesDataSource;
@@ -77,6 +78,7 @@ public final class EquivalentAccess {
                 new MilestoneSlice(stats, economy),
                 bestiary,
                 new SurveyorSlice(accounts, economy.prices()),
+                new SkillsSlice(accounts, stats),
                 new ChatSlice());
     }
 }

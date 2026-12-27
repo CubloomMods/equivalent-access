@@ -302,6 +302,12 @@ public final class Constants {
 
     /** Limits and defaults of the skill schools. */
     public static final class Skills {
+        /** Server ticks before a player's next request for the schools is answered. */
+        public static final int REQUEST_TICKS = 10;
+
+        /** Server ticks between two purchases of a player that are answered. */
+        public static final int ACTION_TICKS = 4;
+
         /** The folder of school files. */
         public static final String FOLDER = "skills";
 
