@@ -34,6 +34,16 @@ public final class RunningSearchState {
     }
 
     /**
+     * Makes way for a new search: false while one is under way. A left behind one is dropped, so
+     * that a later compass of its place searches from where the player then stands.
+     */
+    public boolean claim(UUID player, long now) {
+        if (busy(player, now)) return false;
+        forget(player);
+        return true;
+    }
+
+    /**
      * Works on the player's search for this place, ending it when it is over or out of time; empty
      * when none is running for the place.
      */

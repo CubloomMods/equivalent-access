@@ -64,7 +64,7 @@ public final class CompassItem extends Item {
             Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         // a search under way is not started over
-        if (!level.isClientSide() && searches.busy(player.getUUID(), level.getGameTime())) {
+        if (!level.isClientSide() && !searches.claim(player.getUUID(), level.getGameTime())) {
             return InteractionResultHolder.pass(stack);
         }
         if (!level.isClientSide()) {

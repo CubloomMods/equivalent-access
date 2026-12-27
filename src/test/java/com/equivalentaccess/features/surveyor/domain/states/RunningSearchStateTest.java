@@ -77,6 +77,57 @@ class RunningSearchStateTest {
         }
     }
 
+    /** Cases for {@code claim()}. */
+    @Nested
+    @DisplayName("Method claim() behaves correctly")
+    class Claim {
+        /** A search under way is not replaced. */
+        @Test
+        void claimIsRefusedWhileASearchWorks() {
+            start();
+
+            assertFalse(searches.claim(player, 1));
+            assertEquals(Optional.of(SearchProgressEntity.PENDING), searches.step(player, "p", 2));
+        }
+
+        /** Each step keeps the search under way, up to the last tick it may stand still. */
+        @Test
+        void claimIsRefusedUntilTheSearchStandsStillTooLong() {
+            start();
+            searches.step(player, "p", 50);
+
+            assertFalse(searches.claim(player, 50 + Constants.Compass.ABANDONED_TICKS));
+            assertTrue(searches.claim(player, 51 + Constants.Compass.ABANDONED_TICKS));
+        }
+
+        /** A left behind search is dropped, so the same place does not resume it. */
+        @Test
+        void claimDropsAnAbandonedSearch() {
+            start();
+
+            assertTrue(searches.claim(player, Constants.Compass.ABANDONED_TICKS + 1));
+            assertEquals(Optional.empty(), searches.step(player, "p", 200));
+        }
+
+        /** One past its time is dropped as well, not ended as finding nothing. */
+        @Test
+        void claimDropsASearchPastItsTime() {
+            start();
+
+            assertTrue(searches.claim(player, 100));
+            assertEquals(Optional.empty(), searches.step(player, "p", 101));
+        }
+
+        /** Another player's search is left alone. */
+        @Test
+        void claimLeavesAnotherPlayersSearch() {
+            start();
+
+            assertTrue(searches.claim(new UUID(2, 2), 1));
+            assertTrue(searches.busy(player, 1));
+        }
+    }
+
     /** Cases for {@code busy()} and {@code forget()}. */
     @Nested
     @DisplayName("Class RunningSearchState behaves correctly")
