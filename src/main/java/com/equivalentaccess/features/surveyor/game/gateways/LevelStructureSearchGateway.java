@@ -4,7 +4,6 @@ import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.surveyor.domain.calculators.CommandAnswerCalculator;
 import com.equivalentaccess.features.surveyor.domain.entities.CommandAnswerEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.CommandFinderEntity;
-import com.equivalentaccess.features.surveyor.domain.entities.SearchProgressEntity;
 import com.equivalentaccess.features.surveyor.domain.gateways.RunningSearchGateway;
 import com.equivalentaccess.features.surveyor.domain.gateways.StructureSearchGateway;
 import java.util.List;
@@ -16,7 +15,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.levelgen.structure.Structure;
 
@@ -57,45 +55,51 @@ public final class LevelStructureSearchGateway implements StructureSearchGateway
     }
 
     /**
-     * Runs the pack's command with operator rights and its chat answer hidden. Its storage is only
-     * read.
+     * Runs the pack's command once, with operator rights and its chat answer hidden. Each step then
+     * reads its storage, which is never written, until the answer is not pending.
      */
     @Override
     public RunningSearchGateway ask(CommandFinderEntity finder) {
-        CommandAnswerEntity answer = run(finder);
+        boolean succeeded = run(finder);
         String here = dimension();
-        return () -> SearchProgressEntity.done(CommandAnswerCalculator.spot(answer, here));
+        return () -> CommandAnswerCalculator.progress(answer(finder, succeeded), here);
     }
 
-    /** Runs the command once and reads what its storage holds. */
-    private CommandAnswerEntity run(CommandFinderEntity finder) {
-        MinecraftServer server = player.server;
+    /** Whether the command ran and reported success. */
+    private boolean run(CommandFinderEntity finder) {
         boolean[] succeeded = {false};
         try {
-            server.getCommands()
+            player.server
+                    .getCommands()
                     .performPrefixedCommand(
                             player.createCommandSourceStack()
                                     .withPermission(Constants.Compass.COMMAND_PERMISSION)
                                     .withSuppressedOutput()
                                     .withCallback((success, result) -> succeeded[0] |= success),
                             finder.command());
-            ResourceLocation storage = ResourceLocation.parse(finder.storage());
-            CompoundTag held = server.getCommandStorage().get(storage);
-            return new CommandAnswerEntity(
-                    succeeded[0],
-                    held.contains("found")
-                            ? Optional.of(held.getBoolean("found"))
-                            : Optional.empty(),
-                    number(held, "x"),
-                    number(held, "z"),
-                    held.contains("dimension")
-                            ? Optional.of(held.getString("dimension"))
-                            : Optional.empty());
         } catch (RuntimeException ex) {
             // another mod's command: its error costs this search, not the server
             Constants.Mod.LOG.error("Could not run '{}' to find a place", finder.command(), ex);
-            return CommandAnswerEntity.FAILED;
         }
+        return succeeded[0];
+    }
+
+    /** What the storage holds now: the player's own entry when it has one, else its root. */
+    private CommandAnswerEntity answer(CommandFinderEntity finder, boolean succeeded) {
+        if (!succeeded) return CommandAnswerEntity.FAILED;
+        CompoundTag held =
+                player.server.getCommandStorage().get(ResourceLocation.parse(finder.storage()));
+        String own = player.getUUID().toString();
+        if (held.contains(own, Tag.TAG_COMPOUND)) held = held.getCompound(own);
+        return new CommandAnswerEntity(
+                true,
+                held.getBoolean("pending"),
+                held.contains("found") ? Optional.of(held.getBoolean("found")) : Optional.empty(),
+                number(held, "x"),
+                number(held, "z"),
+                held.contains("dimension")
+                        ? Optional.of(held.getString("dimension"))
+                        : Optional.empty());
     }
 
     /** A whole number of the storage, when it has one. */

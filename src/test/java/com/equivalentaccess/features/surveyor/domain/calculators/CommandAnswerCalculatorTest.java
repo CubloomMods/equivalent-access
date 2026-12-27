@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.equivalentaccess.features.surveyor.domain.entities.CommandAnswerEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.FoundSpotEntity;
+import com.equivalentaccess.features.surveyor.domain.entities.SearchProgressEntity;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -17,11 +18,52 @@ class CommandAnswerCalculatorTest {
         return CommandAnswerCalculator.spot(
                 new CommandAnswerEntity(
                         succeeded,
+                        false,
                         Optional.ofNullable(found),
                         Optional.ofNullable(x),
                         Optional.of(2),
                         Optional.ofNullable(dimension)),
                 "x:over");
+    }
+
+    /** Cases for {@code progress()}. */
+    @Nested
+    @DisplayName("Method progress() behaves correctly")
+    class Progress {
+        /** An answer of this command, still searching or with a position. */
+        private CommandAnswerEntity answer(boolean succeeded, boolean pending) {
+            return new CommandAnswerEntity(
+                    succeeded,
+                    pending,
+                    Optional.empty(),
+                    Optional.of(1),
+                    Optional.of(2),
+                    Optional.empty());
+        }
+
+        /** A pending answer is waited for, even beside an older position. */
+        @Test
+        void progressWaitsWhileTheAnswerIsPending() {
+            assertEquals(
+                    SearchProgressEntity.PENDING,
+                    CommandAnswerCalculator.progress(answer(true, true), "x:over"));
+        }
+
+        /** An answer that is not pending ends the search. */
+        @Test
+        void progressEndsWithTheSpot() {
+            assertEquals(
+                    Optional.of(new FoundSpotEntity("x:over", 1, 2)),
+                    CommandAnswerCalculator.progress(answer(true, false), "x:over").spot());
+        }
+
+        /** A failed command is not waited for. */
+        @Test
+        void progressDoesNotWaitForAFailedCommand() {
+            assertEquals(
+                    SearchProgressEntity.done(Optional.empty()),
+                    CommandAnswerCalculator.progress(answer(false, true), "x:over"));
+        }
     }
 
     /** Cases for {@code spot()}. */

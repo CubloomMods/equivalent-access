@@ -5,6 +5,7 @@ import java.util.Optional;
 /** Whether a finding command succeeded, and what its storage holds afterwards. */
 public record CommandAnswerEntity(
         boolean succeeded,
+        boolean pending,
         Optional<Boolean> found,
         Optional<Integer> x,
         Optional<Integer> z,
@@ -12,5 +13,10 @@ public record CommandAnswerEntity(
     /** The answer of a command that did not run. */
     public static final CommandAnswerEntity FAILED =
             new CommandAnswerEntity(
-                    false, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
+                    false,
+                    false,
+                    Optional.empty(),
+                    Optional.empty(),
+                    Optional.empty(),
+                    Optional.empty());
 }
