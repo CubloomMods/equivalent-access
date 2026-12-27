@@ -400,16 +400,14 @@ public final class CompassScreen implements CodexPanelScreen {
                 rows.get(), state, row -> CompassWordsFormatter.place(row).getString());
     }
 
-    /** The page's name, and the balance. */
+    /** The balance, and the page's name while the balance leaves it room. */
     private void header(CodexHostScreen host, GuiGraphics g) {
-        text(
-                host,
-                g,
-                CompassWordsFormatter.words("title"),
-                host.left() + 13,
-                host.top() + 13,
-                host.theme().title());
         Component balance = CoinLabelsFormatter.component(host.balance());
+        Component title = CompassWordsFormatter.words("title");
+        // the title gives way, as the money matters more
+        if (host.font().width(title) + 4 + host.font().width(balance) <= 154) {
+            text(host, g, title, host.left() + 13, host.top() + 13, host.theme().title());
+        }
         text(
                 host,
                 g,
