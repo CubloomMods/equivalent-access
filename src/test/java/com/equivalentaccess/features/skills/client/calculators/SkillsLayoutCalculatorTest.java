@@ -112,9 +112,9 @@ class SkillsLayoutCalculatorTest {
     class CardY {
         @Test
         void cardYGrowsUpwardsPastThreeLines() {
-            assertEquals(137, SkillsLayoutCalculator.cardY(0));
-            assertEquals(137, SkillsLayoutCalculator.cardY(3));
-            assertEquals(107, SkillsLayoutCalculator.cardY(6));
+            assertEquals(131, SkillsLayoutCalculator.cardY(0));
+            assertEquals(131, SkillsLayoutCalculator.cardY(3));
+            assertEquals(101, SkillsLayoutCalculator.cardY(6));
             assertEquals(29, SkillsLayoutCalculator.cardY(30));
         }
 
@@ -139,7 +139,7 @@ class SkillsLayoutCalculatorTest {
         void nodeShrinksOnAFullRingButNotBelowItsIcon() {
             assertEquals(22, SkillsLayoutCalculator.node(59, 6));
             assertEquals(20, SkillsLayoutCalculator.node(59, 16));
-            assertEquals(16, SkillsLayoutCalculator.node(42, 16));
+            assertEquals(16, SkillsLayoutCalculator.node(40, 16));
         }
     }
 }

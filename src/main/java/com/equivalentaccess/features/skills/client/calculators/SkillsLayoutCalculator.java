@@ -22,6 +22,9 @@ public final class SkillsLayoutCalculator {
     /** The middle of the wheel, down. */
     public static final int WHEEL_Y = 115;
 
+    /** Where the card's button lies, whatever the card's height. */
+    public static final int BUTTON_Y = 193;
+
     /** The middle of a ring, across. */
     public static final int RING_X = 80;
 
@@ -30,7 +33,7 @@ public final class SkillsLayoutCalculator {
 
     /** Where a card of this many requirement lines starts; it grows upwards. */
     public static int cardY(int lines) {
-        return Math.max(29, 137 - 10 * Math.max(0, lines - 3));
+        return Math.max(29, 131 - 10 * Math.max(0, lines - 3));
     }
 
     /** Whether a card of this many lines still leaves room for the ring and the rail. */
@@ -40,12 +43,12 @@ public final class SkillsLayoutCalculator {
 
     /** The middle of a ring, down: higher while a card is open. */
     public static int ringY(boolean card, int lines) {
-        return card ? cardY(lines) - 57 : 117;
+        return card ? cardY(lines) - 55 : 117;
     }
 
     /** How far the skills of a ring lie from its middle. */
     public static int radius(boolean card, int lines) {
-        return card ? 42 - (137 - cardY(lines)) / 2 : 59;
+        return card ? 40 - (131 - cardY(lines)) / 2 : 59;
     }
 
     /** The size of a node, smaller when a ring is full. */
@@ -114,7 +117,7 @@ public final class SkillsLayoutCalculator {
         List<SkillTargetEntity> out = new ArrayList<>();
         boolean card = state.card().isPresent();
         int lines = state.cardLines();
-        if (card && !ringShown(lines)) return new ArrayList<>(List.of(button(lines)));
+        if (card && !ringShown(lines)) return new ArrayList<>(List.of(button()));
         int cy = ringY(card, lines);
         int radius = radius(card, lines);
         int index = state.rank(school);
@@ -163,15 +166,13 @@ public final class SkillsLayoutCalculator {
             out.add(arrow(Enums.SkillTarget.PREVIOUS, schools, at - 1, 12));
             out.add(arrow(Enums.SkillTarget.NEXT, schools, at + 1, 126));
         }
-        if (card) out.add(button(lines));
+        if (card) out.add(button());
         return out;
     }
 
-    /** The button of a card of this many lines, at its foot. */
-    private static SkillTargetEntity button(int lines) {
-        int height = 74 + 10 * Math.max(0, lines - 3);
-        return new SkillTargetEntity(
-                Enums.SkillTarget.BUTTON, "", 108, cardY(lines) + height - 18, 58, 14);
+    /** The button at the foot of a card. */
+    private static SkillTargetEntity button() {
+        return new SkillTargetEntity(Enums.SkillTarget.BUTTON, "", 96, BUTTON_Y, 72, 14);
     }
 
     /** The button to the school {@code at}, counting round. */

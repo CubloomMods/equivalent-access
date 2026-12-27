@@ -5,6 +5,7 @@ import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.codex.client.screens.CodexHostScreen;
 import com.equivalentaccess.features.codex.data.parsers.ItemStackParser;
 import com.equivalentaccess.features.codex.domain.entities.CodexThemeEntity;
+import com.equivalentaccess.features.economy.domain.formatters.CoinTextFormatter;
 import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter;
 import com.equivalentaccess.features.skills.client.calculators.SkillsLayoutCalculator;
 import com.equivalentaccess.features.skills.client.entities.CardLineEntity;
@@ -146,8 +147,7 @@ public final class SkillsRenderer {
         CodexThemeEntity theme = host.theme();
         int lines = lineCount(host, card);
         int y = SkillsLayoutCalculator.cardY(lines);
-        int extra = 10 * Math.max(0, lines - 3);
-        sprite(host, g, "card", 5, y, 170, 74 + extra);
+        sprite(host, g, "card", 5, y, 170, 211 - y);
         sprite(host, g, "node_locked", 13, y + 8, 20, 20);
         icon(host, g, card.iconJson(), 15, y + 10);
         text(host, g, fit(host, card.title(), 130), 37, y + 9, theme.title());
@@ -169,18 +169,18 @@ public final class SkillsRenderer {
                 line += 10;
             }
         }
-        int foot = y + extra;
+        int foot = SkillsLayoutCalculator.BUTTON_Y;
         if (card.button() != Enums.CardButton.OWNED) {
             Component price =
                     card.price() == 0 ? words("free") : CoinLabelsFormatter.component(card.price());
-            text(host, g, price, 13, foot + 60, theme.balance());
+            text(host, g, price, 13, foot + 4, theme.balance());
         }
         boolean buy = card.button() == Enums.CardButton.BUY;
         boolean press =
                 buy
                         || card.button() == Enums.CardButton.GO_SEAL
                         || card.button() == Enums.CardButton.GO_SCHOOL;
-        sprite(host, g, press ? "button" : "button_off", 108, foot + 56, 58, 14);
+        sprite(host, g, press ? "button" : "button_off", 96, foot, 72, 14);
         Component label =
                 switch (card.button()) {
                     case BUY -> words("buy");
@@ -192,9 +192,9 @@ public final class SkillsRenderer {
         centred(
                 host,
                 g,
-                fit(host, label.getString(), 56),
-                137,
-                foot + 59,
+                fit(host, label.getString(), 68),
+                132,
+                foot + 3,
                 press ? theme.text() : theme.tabText());
     }
 
@@ -218,7 +218,11 @@ public final class SkillsRenderer {
     /** One requirement as the lines it takes on the card. */
     private static List<FormattedCharSequence> wrapped(CodexHostScreen host, CardLineEntity l) {
         Component words =
-                l.key().isEmpty() ? Component.literal(l.text()) : words(l.key(), l.text());
+                l.key().isEmpty()
+                        // the server leaves coin amounts as marks, for this client's wording
+                        ? Component.literal(
+                                CoinTextFormatter.expand(l.text(), CoinLabelsFormatter.formats()))
+                        : words(l.key(), l.text());
         return host.font().split(words, 154);
     }
 
