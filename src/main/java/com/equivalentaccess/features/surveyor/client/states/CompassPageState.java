@@ -176,13 +176,13 @@ public final class CompassPageState {
 
     /**
      * What a click on a sign asks of the server. The first click on a price only asks the player to
-     * click again.
+     * click again, and a stored compass is not asked for without {@code room} for it.
      */
-    public Optional<Enums.CompassAction> click(CompassRowEntity row) {
+    public Optional<Enums.CompassAction> click(CompassRowEntity row, boolean room) {
         boolean agreed = asking(row.id());
         asking = Optional.empty();
         return switch (row.standing()) {
-            case STORED -> Optional.of(Enums.CompassAction.TAKE);
+            case STORED -> Optional.of(Enums.CompassAction.TAKE).filter(take -> room);
             case CARRIED -> Optional.of(Enums.CompassAction.RETURN);
             case FOR_SALE -> {
                 if (agreed) yield Optional.of(Enums.CompassAction.BUY);

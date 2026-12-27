@@ -262,7 +262,12 @@ public final class PlacePageRenderer {
         return hovered;
     }
 
-    /** The one button: buy, take or return. */
+    /** Whether the player's inventory has a free slot, which taking a compass needs. */
+    public static boolean room(CodexHostScreen host) {
+        return host.minecraft().player.getInventory().getFreeSlot() >= 0;
+    }
+
+    /** The one button: buy, take or return, or why it cannot take. */
     private static void button(
             CodexHostScreen host,
             GuiGraphics g,
@@ -272,7 +277,9 @@ public final class PlacePageRenderer {
         g.blitSprite(ModIdFormatter.id("compass/plank_owned"), host.left() + 15, y, 150, 15);
         Component words =
                 switch (row.standing()) {
-                    case STORED -> CompassWordsFormatter.words("take_compass");
+                    case STORED ->
+                            CompassWordsFormatter.words(
+                                    room(host) ? "take_compass" : "no_room_button");
                     case CARRIED -> CompassWordsFormatter.words("return_compass");
                     case FOR_SALE ->
                             state.asking(row.id())
@@ -285,7 +292,9 @@ public final class PlacePageRenderer {
                 words,
                 host.left() + (host.width() - host.font().width(words)) / 2,
                 y + 4,
-                host.theme().balance(),
+                row.standing() == Enums.CompassStanding.STORED && !room(host)
+                        ? host.theme().disabled()
+                        : host.theme().balance(),
                 false);
     }
 

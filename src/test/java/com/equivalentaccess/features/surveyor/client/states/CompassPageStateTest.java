@@ -32,19 +32,34 @@ class CompassPageStateTest {
         void clickBuysOnTheSecondClick() {
             CompassRowEntity sign = row("a", Enums.CompassStanding.FOR_SALE);
 
-            assertEquals(Optional.empty(), state.click(sign));
+            assertEquals(Optional.empty(), state.click(sign, true));
             assertTrue(state.asking("a"));
-            assertEquals(Optional.of(Enums.CompassAction.BUY), state.click(sign));
+            assertEquals(Optional.of(Enums.CompassAction.BUY), state.click(sign, true));
             assertFalse(state.asking("a"));
         }
 
         /** Clicking elsewhere drops the pending purchase. */
         @Test
         void clickOnAnotherSignForgetsThePurchase() {
-            state.click(row("a", Enums.CompassStanding.FOR_SALE));
-            state.click(row("b", Enums.CompassStanding.FOR_SALE));
+            state.click(row("a", Enums.CompassStanding.FOR_SALE), true);
+            state.click(row("b", Enums.CompassStanding.FOR_SALE), true);
 
             assertFalse(state.asking("a"));
+        }
+
+        /** Without room a stored compass stays; returning and buying need none. */
+        @Test
+        void clickTakesNothingWithoutRoom() {
+            assertEquals(
+                    Optional.empty(), state.click(row("a", Enums.CompassStanding.STORED), false));
+            assertEquals(
+                    Optional.of(Enums.CompassAction.RETURN),
+                    state.click(row("a", Enums.CompassStanding.CARRIED), false));
+
+            CompassRowEntity sign = row("b", Enums.CompassStanding.FOR_SALE);
+            state.click(sign, false);
+
+            assertEquals(Optional.of(Enums.CompassAction.BUY), state.click(sign, false));
         }
 
         /** An owned compass moves at once. */
@@ -52,10 +67,10 @@ class CompassPageStateTest {
         void clickTakesOrReturnsAnOwnedCompass() {
             assertEquals(
                     Optional.of(Enums.CompassAction.TAKE),
-                    state.click(row("a", Enums.CompassStanding.STORED)));
+                    state.click(row("a", Enums.CompassStanding.STORED), true));
             assertEquals(
                     Optional.of(Enums.CompassAction.RETURN),
-                    state.click(row("a", Enums.CompassStanding.CARRIED)));
+                    state.click(row("a", Enums.CompassStanding.CARRIED), true));
         }
     }
 
@@ -140,7 +155,7 @@ class CompassPageStateTest {
         void pickAndSearchRestartTheList() {
             state.togglePicker(Enums.Picker.DIMENSION);
             state.scrollBy(2, 5);
-            state.click(row("a", Enums.CompassStanding.FOR_SALE));
+            state.click(row("a", Enums.CompassStanding.FOR_SALE), true);
             state.pickDimension(Optional.empty());
 
             assertEquals(Optional.empty(), state.picker());

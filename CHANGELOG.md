@@ -54,6 +54,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - A compass vanishes if another player takes it.
 - A long source or dimension name slides in the Compasses page's pickers.
 - The Compasses list fills its space, showing its last row partly.
+- With a full inventory, the Compasses page says there is no room to take a compass.
 - Each use searches again, spins the needle and says how far, or that the place is new.
 - Categories and sources earn copper, silver and gold coins; packs set the copper and silver shares.
 - Packs can set the icons of the Compasses page's source and dimension lists.

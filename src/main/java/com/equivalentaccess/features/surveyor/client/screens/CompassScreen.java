@@ -210,7 +210,7 @@ public final class CompassScreen implements CodexPanelScreen {
         Optional<Enums.CompassAction> action =
                 Screen.hasAltDown()
                         ? Optional.of(Enums.CompassAction.FAVOURITE)
-                        : state.click(row.get());
+                        : state.click(row.get(), PlacePageRenderer.room(host));
         host.play(Constants.Codex.CLICK_SOUND);
         action.ifPresent(asked -> send(row.get().id(), asked));
         return true;
@@ -335,7 +335,8 @@ public final class CompassScreen implements CodexPanelScreen {
             }
             case BUTTON -> {
                 host.play(Constants.Codex.CLICK_SOUND);
-                state.click(row).ifPresent(asked -> send(row.id(), asked));
+                state.click(row, PlacePageRenderer.room(host))
+                        .ifPresent(asked -> send(row.id(), asked));
             }
             case CREATURE ->
                     faces.get()
@@ -352,19 +353,29 @@ public final class CompassScreen implements CodexPanelScreen {
     }
 
     /** Where the part of a sign that acts starts; left of it opens the page. */
-    private static int actionLeft(CodexHostScreen host, CompassRowEntity row) {
-        int width =
-                row.standing() == Enums.CompassStanding.FOR_SALE
-                        ? Math.max(
-                                host.font().width(CompassWordsFormatter.words("buy")),
-                                host.font().width(CoinLabelsFormatter.component(row.price())))
-                        : host.font()
-                                .width(
-                                        CompassWordsFormatter.words(
-                                                row.standing() == Enums.CompassStanding.STORED
-                                                        ? "take"
-                                                        : "return"));
+    private int actionLeft(CodexHostScreen host, CompassRowEntity row) {
+        int width = host.font().width(action(host, row));
+        if (row.standing() == Enums.CompassStanding.FOR_SALE) {
+            // the price and "buy?" take each other's place, so the wider one counts
+            width =
+                    Math.max(
+                            host.font().width(CompassWordsFormatter.words("buy")),
+                            host.font().width(CoinLabelsFormatter.component(row.price())));
+        }
         return host.left() + 18 + 138 - width - 4;
+    }
+
+    /** What a sign says a click does, or why it cannot take. */
+    private Component action(CodexHostScreen host, CompassRowEntity row) {
+        return switch (row.standing()) {
+            case STORED ->
+                    CompassWordsFormatter.words(PlacePageRenderer.room(host) ? "take" : "no_room");
+            case CARRIED -> CompassWordsFormatter.words("return");
+            case FOR_SALE ->
+                    state.asking(row.id())
+                            ? CompassWordsFormatter.words("buy")
+                            : CoinLabelsFormatter.component(row.price());
+        };
     }
 
     /** Moves the list, or the open picker's choices. */
@@ -550,15 +561,7 @@ public final class CompassScreen implements CodexPanelScreen {
         int left = host.left() + 18;
         boolean owned = row.standing() != Enums.CompassStanding.FOR_SALE;
         sprite(g, owned ? "plank_owned" : "plank", left, y, 144, 11);
-        Component action =
-                switch (row.standing()) {
-                    case STORED -> CompassWordsFormatter.words("take");
-                    case CARRIED -> CompassWordsFormatter.words("return");
-                    case FOR_SALE ->
-                            state.asking(row.id())
-                                    ? CompassWordsFormatter.words("buy")
-                                    : CoinLabelsFormatter.component(row.price());
-                };
+        Component action = action(host, row);
         int actionWidth = host.font().width(action);
         String name =
                 host.font()
@@ -566,8 +569,10 @@ public final class CompassScreen implements CodexPanelScreen {
                                 CompassWordsFormatter.place(row).getString(), 115 - actionWidth);
         g.drawString(host.font(), name, left + 5, y + 2, host.theme().text(), false);
         if (row.favourite()) star(g, left + 7 + host.font().width(name), y + 1);
+        boolean full =
+                row.standing() == Enums.CompassStanding.STORED && !PlacePageRenderer.room(host);
         int color =
-                owned || host.balance() >= row.price()
+                !full && (owned || host.balance() >= row.price())
                         ? host.theme().balance()
                         : host.theme().disabled();
         text(host, g, action, left + 138 - actionWidth, y + 2, color);
