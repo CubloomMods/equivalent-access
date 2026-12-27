@@ -500,6 +500,27 @@ public final class Constants {
         /** Played to the player whose compass finds nothing. */
         public static final String NOTHING_SOUND = "compass.nothing";
 
+        /** The folder of the compass art, under {@code textures}. */
+        public static final String ART_FOLDER = "textures/item/compass/";
+
+        /** The art used where a look has none of its own. */
+        public static final String DEFAULT_LOOK = "default";
+
+        /** Degrees the needle turns each tick while searching. */
+        public static final float SPIN_DEGREES = 33.75f;
+
+        /** Where a needle with nothing to point at rests, clockwise from up. */
+        public static final float REST_DEGREES = 180f;
+
+        /** How far it sways while resting, in degrees. */
+        public static final float REST_SWAY = 8f;
+
+        /** How much of the way to its target the needle gains speed for each tick. */
+        public static final float NEEDLE_PULL = 0.1f;
+
+        /** How much of its speed the needle keeps each tick. */
+        public static final float NEEDLE_DAMPING = 0.8f;
+
         /** How far a search reaches when the file does not say, in chunks. */
         public static final int DEFAULT_RADIUS_CHUNKS = 100;
 
