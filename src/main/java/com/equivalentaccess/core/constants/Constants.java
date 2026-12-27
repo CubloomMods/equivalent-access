@@ -679,6 +679,27 @@ public final class Constants {
         /** The most creatures or items a place's page shows in a row. */
         public static final int MOST_SHOWN = 6;
 
+        /** Where a place's description starts, from the top of the window. */
+        public static final int TEXT_TOP = 64;
+
+        /** Height of one line of words on a place's page. */
+        public static final int LINE_HEIGHT = 10;
+
+        /** The most lines a place's description takes. */
+        public static final int DESCRIPTION_LINES = 3;
+
+        /** Height of a titled row of pictures on a place's page. */
+        public static final int SECTION_HEIGHT = 33;
+
+        /** The least height the button of a place's page sits at. */
+        public static final int BUTTON_LOWEST = 188;
+
+        /** Width and height of a picture's slot on a place's page. */
+        public static final int SLOT = 20;
+
+        /** From one slot to the next. */
+        public static final int SLOT_STEP = 23;
+
         /** How far a search reaches when the file does not say, in chunks. */
         public static final int DEFAULT_RADIUS_CHUNKS = 100;
 

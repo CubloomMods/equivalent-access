@@ -106,6 +106,18 @@ public final class Enums {
         FAVOURITE
     }
 
+    /** What a click on the page of a place lands on. */
+    public enum PlaceSpot {
+        /** The way back to the list. */
+        BACK,
+        /** The favourite mark. */
+        STAR,
+        /** The button that buys, takes or returns. */
+        BUTTON,
+        /** One of the creatures who are there. */
+        CREATURE
+    }
+
     /** What an item keeps besides what a vanilla container holds, worst last. */
     public enum Holding {
         /** Nothing that a sale would lose. */

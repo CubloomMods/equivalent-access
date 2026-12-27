@@ -29,6 +29,26 @@ public final class CompassPageState {
     /** The place whose price was clicked once. */
     private Optional<String> asking = Optional.empty();
 
+    /** The place whose page is open. */
+    private Optional<String> opened = Optional.empty();
+
+    /** The place whose page is open, empty on the list. */
+    public Optional<String> opened() {
+        return opened;
+    }
+
+    /** Opens a place's page. */
+    public void open(String id) {
+        opened = Optional.of(id);
+        asking = Optional.empty();
+    }
+
+    /** Goes back to the list. */
+    public void back() {
+        opened = Optional.empty();
+        asking = Optional.empty();
+    }
+
     /** The lit dimension. */
     public Optional<String> dimension() {
         return dimension;
@@ -124,6 +144,7 @@ public final class CompassPageState {
 
     /** Goes back to the top and forgets a pending purchase. */
     private void restart() {
+        opened = Optional.empty();
         scroll = 0;
         asking = Optional.empty();
     }

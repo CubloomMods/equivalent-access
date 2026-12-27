@@ -85,6 +85,20 @@ class CompassPageStateTest {
             assertEquals(Optional.empty(), state.mod());
         }
 
+        /** A ribbon leaves an open page. */
+        @Test
+        void openShowsAPageUntilBackOrARibbon() {
+            state.open("a");
+            assertEquals(Optional.of("a"), state.opened());
+
+            state.back();
+            assertEquals(Optional.empty(), state.opened());
+
+            state.open("a");
+            state.pickMod("m");
+            assertEquals(Optional.empty(), state.opened());
+        }
+
         /** A heading folds and opens. */
         @Test
         void foldTogglesACategory() {

@@ -9,6 +9,7 @@ import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter
 import com.equivalentaccess.features.surveyor.client.calculators.CompassViewCalculator;
 import com.equivalentaccess.features.surveyor.client.entities.CompassLineEntity;
 import com.equivalentaccess.features.surveyor.client.formatters.CompassWordsFormatter;
+import com.equivalentaccess.features.surveyor.client.renderers.PlacePageRenderer;
 import com.equivalentaccess.features.surveyor.client.states.CompassPageState;
 import com.equivalentaccess.features.surveyor.domain.entities.CompassRowEntity;
 import com.equivalentaccess.features.surveyor.game.payloads.CompassActionPayload;
@@ -65,6 +66,7 @@ public final class CompassScreen implements CodexPanelScreen {
                                 host.theme().disabled()));
         box.setValue(state.query());
         box.setResponder(state::search);
+        box.visible = opened().isEmpty();
     }
 
     /** Asks for the list as it may have changed while another tab showed. */
@@ -80,6 +82,12 @@ public final class CompassScreen implements CodexPanelScreen {
         int left = host.left();
         int top = host.top();
         sprite(g, "board", left + 7, top + 7, 166, 202);
+        Optional<CompassRowEntity> page = opened();
+        if (page.isPresent()) {
+            PlacePageRenderer.render(host, g, page.get(), state, mouseX, mouseY);
+            ribbons(host, g, mouseX, mouseY);
+            return;
+        }
         title(host, g);
         sprite(g, "search", left + 13, top + 30, 154, 14);
         list(host, g);
@@ -92,7 +100,12 @@ public final class CompassScreen implements CodexPanelScreen {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button != 0 || window.isEmpty()) return false;
         CodexHostScreen host = window.get();
-        if (clickRibbon(host, mouseX, mouseY)) return true;
+        if (clickRibbon(host, mouseX, mouseY)) {
+            host.rebuild();
+            return true;
+        }
+        Optional<CompassRowEntity> page = opened();
+        if (page.isPresent()) return clickPage(host, page.get(), mouseX, mouseY);
         Optional<CompassLineEntity> line = lineAt(host, mouseX, mouseY);
         if (line.isEmpty()) return false;
         Optional<CompassRowEntity> row = line.get().row();
@@ -101,14 +114,72 @@ public final class CompassScreen implements CodexPanelScreen {
             host.play(Constants.Codex.PAGE_SOUND);
             return true;
         }
+        if (!Screen.hasAltDown() && mouseX < actionLeft(host, row.get())) {
+            state.open(row.get().id());
+            host.play(Constants.Codex.PAGE_SOUND);
+            host.rebuild();
+            return true;
+        }
         Optional<Enums.CompassAction> action =
                 Screen.hasAltDown()
                         ? Optional.of(Enums.CompassAction.FAVOURITE)
                         : state.click(row.get());
         host.play(Constants.Codex.CLICK_SOUND);
-        action.ifPresent(asked ->
-                PacketDistributor.sendToServer(new CompassActionPayload(row.get().id(), asked)));
+        action.ifPresent(asked -> send(row.get().id(), asked));
         return true;
+    }
+
+    /** The place whose page is open, while the server still lists it. */
+    private Optional<CompassRowEntity> opened() {
+        return state.opened()
+                .flatMap(id -> rows.get().stream().filter(row -> row.id().equals(id)).findFirst());
+    }
+
+    /** Back, the favourite mark or the button. */
+    private boolean clickPage(
+            CodexHostScreen host, CompassRowEntity row, double mouseX, double mouseY) {
+        Optional<Enums.PlaceSpot> spot = PlacePageRenderer.spotAt(host, row, mouseX, mouseY);
+        if (spot.isEmpty()) return false;
+        switch (spot.get()) {
+            case BACK -> {
+                state.back();
+                host.play(Constants.Codex.PAGE_SOUND);
+                host.rebuild();
+            }
+            case STAR -> {
+                host.play(Constants.Codex.CLICK_SOUND);
+                send(row.id(), Enums.CompassAction.FAVOURITE);
+            }
+            case BUTTON -> {
+                host.play(Constants.Codex.CLICK_SOUND);
+                state.click(row).ifPresent(asked -> send(row.id(), asked));
+            }
+            case CREATURE -> {
+                // no creature is drawn yet
+            }
+        }
+        return true;
+    }
+
+    /** Asks the server to act on a place. */
+    private static void send(String id, Enums.CompassAction action) {
+        PacketDistributor.sendToServer(new CompassActionPayload(id, action));
+    }
+
+    /** Where the part of a sign that acts starts; left of it opens the page. */
+    private static int actionLeft(CodexHostScreen host, CompassRowEntity row) {
+        int width =
+                row.standing() == Enums.CompassStanding.FOR_SALE
+                        ? Math.max(
+                                host.font().width(CompassWordsFormatter.words("buy")),
+                                host.font().width(CoinLabelsFormatter.component(row.price())))
+                        : host.font()
+                                .width(
+                                        CompassWordsFormatter.words(
+                                                row.standing() == Enums.CompassStanding.STORED
+                                                        ? "take"
+                                                        : "return"));
+        return host.left() + 16 + 143 - width - 4;
     }
 
     /** Moves the list, or the ribbons on the side under the mouse. */
@@ -116,6 +187,7 @@ public final class CompassScreen implements CodexPanelScreen {
     public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
         if (window.isEmpty()) return false;
         CodexHostScreen host = window.get();
+        if (opened().isPresent()) return true;
         int step = amount > 0 ? -1 : 1;
         if (mouseX < host.left()) return scrollRibbons(0, step, dimensionRibbons().size() + 1);
         if (mouseX >= host.left() + host.width()) return scrollRibbons(1, step, mods().size());
