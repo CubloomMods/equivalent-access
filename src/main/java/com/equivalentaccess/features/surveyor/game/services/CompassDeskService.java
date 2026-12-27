@@ -28,7 +28,10 @@ import com.equivalentaccess.features.surveyor.game.repositories.PlayerOwnedCompa
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -84,7 +87,9 @@ public final class CompassDeskService {
                                 owned,
                                 inventory,
                                 new PlayerFavouritePlacesRepository(player),
-                                unlearned(player))));
+                                unlearned(player),
+                                id -> known(BuiltInRegistries.ENTITY_TYPE, id),
+                                id -> known(BuiltInRegistries.ITEM, id))));
     }
 
     /** Does what was asked, says why not if it could not, and sends the new state. */
@@ -127,6 +132,11 @@ public final class CompassDeskService {
     private Predicate<String> unlearned(ServerPlayer player) {
         AccountEntity account = accounts.of(player);
         return item -> prices.hasValue(item) && !account.knows(prices.soldAs(item));
+    }
+
+    /** Whether the game has something of this id, so that a missing mod's is not shown. */
+    private static boolean known(Registry<?> registry, String id) {
+        return registry.containsKey(ResourceLocation.parse(id));
     }
 
     /** The places the game has a structure for. */

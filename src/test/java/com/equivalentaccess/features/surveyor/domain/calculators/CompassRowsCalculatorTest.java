@@ -90,7 +90,7 @@ class CompassRowsCalculatorTest {
                         new PlaceFactsEntity(
                                 Optional.empty(),
                                 List.of(),
-                                List.of("m:old", "m:new"),
+                                List.of("m:old", "m:new", "m:gone"),
                                 List.of(),
                                 Optional.empty()));
         return new ListedPlaceEntity(place, "m", List.of("x:over"), "ruins");
@@ -109,7 +109,9 @@ class CompassRowsCalculatorTest {
                             owned,
                             inventory,
                             favourites,
-                            item -> item.equals("m:new"));
+                            item -> item.equals("m:new"),
+                            creature -> true,
+                            item -> !item.equals("m:gone"));
 
             assertEquals(
                     List.of(
@@ -119,6 +121,7 @@ class CompassRowsCalculatorTest {
                     rows.stream().map(CompassRowEntity::standing).toList());
             assertEquals(7, rows.get(0).price());
             assertEquals(List.of("m:new"), rows.get(0).toLearn());
+            assertEquals(List.of("m:old", "m:new"), rows.get(0).facts().loot());
             assertEquals(
                     List.of(false, true, false),
                     rows.stream().map(CompassRowEntity::favourite).toList());

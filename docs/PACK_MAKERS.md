@@ -189,6 +189,8 @@ answer hidden, and leaves the position in a command storage, which is only read.
 | `dimensions` | Where the command may be used, such as `["minecraft:overworld"]`. Default: everywhere. |
 
 - The storage is used only when the command reports success.
+- The command must write its answer every time it succeeds, or `found: 0b`, or an older position is followed.
+- Any player with the compass runs it with those rights, so name only commands that are safe to repeat.
 - A command that searches slowly stutters the server, as that mod's own command would.
 
 A resource pack draws a look with three square pictures of any size under

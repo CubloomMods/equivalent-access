@@ -32,7 +32,7 @@ public final class LevelStructureInfoGateway implements StructureInfoGateway {
     /** Whether a command starts with the same word. */
     @Override
     public boolean hasCommand(String command) {
-        String first = command.strip().replaceFirst("^/", "").split(" ", 2)[0];
+        String first = command.split(" ", 2)[0];
         return server.getCommands().getDispatcher().getRoot().getChild(first) != null;
     }
 

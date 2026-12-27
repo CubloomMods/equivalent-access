@@ -2,6 +2,7 @@ package com.equivalentaccess.features.surveyor.domain.entities;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 /** What a pack says of a place: what the page shows before its compass is bought. */
 public record PlaceFactsEntity(
@@ -20,5 +21,15 @@ public record PlaceFactsEntity(
         residents = List.copyOf(residents);
         loot = List.copyOf(loot);
         only = List.copyOf(only);
+    }
+
+    /** The same facts without the creatures and items the game does not have. */
+    public PlaceFactsEntity keeping(Predicate<String> creature, Predicate<String> item) {
+        return new PlaceFactsEntity(
+                danger,
+                residents.stream().filter(creature).toList(),
+                loot.stream().filter(item).toList(),
+                only.stream().filter(item).toList(),
+                description);
     }
 }

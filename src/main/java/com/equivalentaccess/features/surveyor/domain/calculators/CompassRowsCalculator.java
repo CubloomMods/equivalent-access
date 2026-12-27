@@ -20,7 +20,9 @@ public final class CompassRowsCalculator {
             OwnedCompassRepository owned,
             CompassInventoryGateway inventory,
             FavouritePlacesRepository favourites,
-            Predicate<String> unlearned) {
+            Predicate<String> unlearned,
+            Predicate<String> creature,
+            Predicate<String> item) {
         return places.stream()
                 .map(listed ->
                         new CompassRowEntity(
@@ -33,8 +35,10 @@ public final class CompassRowsCalculator {
                                 standing(listed.place().id(), owned, inventory),
                                 favourites.isFavourite(listed.place().id()),
                                 listed.place().look(),
-                                listed.place().facts(),
-                                listed.place().facts().loot().stream().filter(unlearned).toList()))
+                                listed.place().facts().keeping(creature, item),
+                                listed.place().facts().loot().stream()
+                                        .filter(item.and(unlearned))
+                                        .toList()))
                 .toList();
     }
 

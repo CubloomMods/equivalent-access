@@ -67,6 +67,7 @@ public record PlaceModel(
     private static PlaceFactsEntity facts(JsonObject root) {
         Optional<Integer> danger =
                 Optional.ofNullable(root.get("danger"))
+                        .filter(value -> !value.isJsonNull())
                         .map(value ->
                                 Math.max(
                                         0,
@@ -83,6 +84,7 @@ public record PlaceModel(
     private static List<String> ids(JsonObject root, String key) {
         JsonArray list = root.has(key) ? root.getAsJsonArray(key) : new JsonArray();
         return list.asList().stream()
+                .filter(JsonElement::isJsonPrimitive)
                 .map(JsonElement::getAsString)
                 .filter(id -> ID.matcher(id).matches())
                 .limit(Constants.Compass.MOST_SHOWN)
@@ -91,7 +93,9 @@ public record PlaceModel(
 
     /** The command that finds the place, when the entry names one and where it answers. */
     private static Optional<CommandFinderEntity> finder(JsonObject root) {
-        Optional<String> command = text(root, "command");
+        // the server runs it without the slash chat needs
+        Optional<String> command =
+                text(root, "command").map(value -> value.strip().replaceFirst("^/", ""));
         if (command.isEmpty()) return Optional.empty();
         String storage =
                 text(root, "result")
@@ -106,6 +110,7 @@ public record PlaceModel(
     /** A text of the entry that is there and not blank. */
     private static Optional<String> text(JsonObject root, String key) {
         return Optional.ofNullable(root.get(key))
+                .filter(value -> !value.isJsonNull())
                 .map(JsonElement::getAsString)
                 .filter(value -> !value.isBlank());
     }

@@ -106,6 +106,21 @@ class CompassCatalogModelTest {
                     places.get(0).finder());
         }
 
+        /** A null or a stray value costs only itself, and a command may carry a slash. */
+        @Test
+        void fromJsonForgivesNullsStraysAndASlash() {
+            String json =
+                    "{'places':[{'structure':'m:a','name':null,'danger':null,"
+                            + "'loot':[{},null,'m:1']},"
+                            + "{'id':'m:x','command':' /find x','result':'m:r'}]}";
+
+            List<PlaceEntity> places = read(json).places();
+
+            assertEquals(List.of("m:1"), places.get(0).facts().loot());
+            assertEquals(Optional.empty(), places.get(0).facts().danger());
+            assertEquals("find x", places.get(1).finder().orElseThrow().command());
+        }
+
         /** The example a fresh install gets must read in full. */
         @Test
         void fromJsonReadsEveryPlaceOfTheSample() {
