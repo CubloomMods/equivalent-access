@@ -41,6 +41,7 @@ public record CompassStatePayload(List<CompassRowEntity> rows) implements Custom
             buffer.writeUtf(row.mod());
             buffer.writeCollection(row.dimensions(), (out, each) -> out.writeUtf(each));
             buffer.writeEnum(row.standing());
+            buffer.writeBoolean(row.favourite());
         }
     }
 
@@ -57,7 +58,8 @@ public record CompassStatePayload(List<CompassRowEntity> rows) implements Custom
                             buffer.readUtf(),
                             buffer.readUtf(),
                             buffer.readCollection(ArrayList::new, in -> in.readUtf()),
-                            buffer.readEnum(Enums.CompassStanding.class)));
+                            buffer.readEnum(Enums.CompassStanding.class),
+                            buffer.readBoolean()));
         }
         return new CompassStatePayload(rows);
     }

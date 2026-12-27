@@ -29,13 +29,17 @@ public final class CompassViewCalculator {
             Function<CompassRowEntity, String> names) {
         String query = state.query().trim().toLowerCase(Locale.ROOT);
         Map<String, List<CompassRowEntity>> groups = new LinkedHashMap<>();
+        // first, so that the heading is at the top; each favourite keeps its own heading too
+        groups.put(Constants.Compass.FAVOURITES, new ArrayList<>());
         for (CompassRowEntity row : rows) {
             if (!(query.isEmpty() ? chosen(row, state) : matches(row, query, names))) continue;
             groups.computeIfAbsent(row.category(), key -> new ArrayList<>()).add(row);
+            if (row.favourite()) groups.get(Constants.Compass.FAVOURITES).add(row);
         }
         Set<String> folded = state.folded();
         List<CompassLineEntity> out = new ArrayList<>();
         groups.forEach((category, places) -> {
+            if (places.isEmpty()) return;
             boolean closed = query.isEmpty() && folded.contains(category);
             out.add(CompassLineEntity.heading(category, places.size(), closed));
             if (!closed) places.forEach(row -> out.add(CompassLineEntity.sign(row)));

@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -100,7 +101,10 @@ public final class CompassScreen implements CodexPanelScreen {
             host.play(Constants.Codex.PAGE_SOUND);
             return true;
         }
-        Optional<Enums.CompassAction> action = state.click(row.get());
+        Optional<Enums.CompassAction> action =
+                Screen.hasAltDown()
+                        ? Optional.of(Enums.CompassAction.FAVOURITE)
+                        : state.click(row.get());
         host.play(Constants.Codex.CLICK_SOUND);
         action.ifPresent(asked ->
                 PacketDistributor.sendToServer(new CompassActionPayload(row.get().id(), asked)));
@@ -238,13 +242,19 @@ public final class CompassScreen implements CodexPanelScreen {
         String name =
                 host.font()
                         .plainSubstrByWidth(
-                                CompassWordsFormatter.place(row).getString(), 132 - actionWidth);
+                                CompassWordsFormatter.place(row).getString(), 121 - actionWidth);
         g.drawString(host.font(), name, left + 5, y + 2, host.theme().text(), false);
+        if (row.favourite()) star(g, left + 7 + host.font().width(name), y + 1);
         int color =
                 owned || host.balance() >= row.price()
                         ? host.theme().balance()
                         : host.theme().disabled();
         text(host, g, action, left + 143 - actionWidth, y + 2, color);
+    }
+
+    /** The mark of a favourite, only on favourites. */
+    private static void star(GuiGraphics g, int x, int y) {
+        g.blitSprite(ModIdFormatter.id("codex/star"), x, y, 9, 9);
     }
 
     /** How many places there are, how many are the player's, and the balance. */

@@ -8,6 +8,7 @@ import com.equivalentaccess.features.surveyor.domain.entities.FoundSpotEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.ListedPlaceEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.PlaceEntity;
 import com.equivalentaccess.features.surveyor.domain.gateways.CompassInventoryGateway;
+import com.equivalentaccess.features.surveyor.domain.repositories.FavouritePlacesRepository;
 import com.equivalentaccess.features.surveyor.domain.repositories.OwnedCompassRepository;
 import java.util.List;
 import java.util.Optional;
@@ -61,6 +62,20 @@ class CompassRowsCalculatorTest {
                 public void take(String place) {}
             };
 
+    /** Only "kept" is a favourite. */
+    private final FavouritePlacesRepository favourites =
+            new FavouritePlacesRepository() {
+                /** Only one. */
+                @Override
+                public boolean isFavourite(String place) {
+                    return place.equals("kept");
+                }
+
+                /** Not used. */
+                @Override
+                public void toggle(String place) {}
+            };
+
     /** A listed place of this id. */
     private static ListedPlaceEntity listed(String id) {
         PlaceEntity place =
@@ -79,7 +94,8 @@ class CompassRowsCalculatorTest {
                     CompassRowsCalculator.rows(
                             List.of(listed("new"), listed("kept"), listed("held")),
                             owned,
-                            inventory);
+                            inventory,
+                            favourites);
 
             assertEquals(
                     List.of(
@@ -88,6 +104,9 @@ class CompassRowsCalculatorTest {
                             Enums.CompassStanding.CARRIED),
                     rows.stream().map(CompassRowEntity::standing).toList());
             assertEquals(7, rows.get(0).price());
+            assertEquals(
+                    List.of(false, true, false),
+                    rows.stream().map(CompassRowEntity::favourite).toList());
         }
     }
 }

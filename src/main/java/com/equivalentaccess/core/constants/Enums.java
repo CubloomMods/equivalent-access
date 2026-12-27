@@ -101,7 +101,9 @@ public final class Enums {
         /** Put it in the inventory. */
         TAKE,
         /** Put it back in the Codex. */
-        RETURN
+        RETURN,
+        /** Mark it as a favourite, or unmark it. */
+        FAVOURITE
     }
 
     /** What an item keeps besides what a vanilla container holds, worst last. */

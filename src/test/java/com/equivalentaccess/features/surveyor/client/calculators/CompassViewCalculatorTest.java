@@ -32,8 +32,19 @@ class CompassViewCalculatorTest {
             String mod,
             String dimension,
             Enums.CompassStanding standing) {
+        return row(id, category, mod, dimension, standing, false);
+    }
+
+    /** One place, marked or not. */
+    private static CompassRowEntity row(
+            String id,
+            String category,
+            String mod,
+            String dimension,
+            Enums.CompassStanding standing,
+            boolean favourite) {
         return new CompassRowEntity(
-                id, Optional.empty(), 1, category, mod, List.of(dimension), standing);
+                id, Optional.empty(), 1, category, mod, List.of(dimension), standing, favourite);
     }
 
     /** Each line as its place's id, or its category in brackets. */
@@ -96,6 +107,32 @@ class CompassViewCalculatorTest {
             state.search("@n");
 
             assertEquals(List.of("[ruins]", "keep"), listed());
+        }
+    }
+
+    /** Cases for favourites in {@code lines()}. */
+    @Nested
+    @DisplayName("Class CompassViewCalculator behaves correctly")
+    class Favourites {
+        /** A favourite is listed first and still under its own heading. */
+        @Test
+        void linesListsAFavouriteTwice() {
+            List<CompassRowEntity> marked =
+                    List.of(
+                            row(
+                                    "plains",
+                                    "villages",
+                                    "m",
+                                    "x:over",
+                                    Enums.CompassStanding.STORED,
+                                    true));
+
+            assertEquals(
+                    List.of("favourites", "plains", "villages", "plains"),
+                    CompassViewCalculator.lines(marked, state, CompassRowEntity::id).stream()
+                            .map(line ->
+                                    line.row().map(CompassRowEntity::id).orElse(line.category()))
+                            .toList());
         }
     }
 

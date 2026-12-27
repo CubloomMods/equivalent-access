@@ -12,7 +12,8 @@ public record CompassRowEntity(
         String category,
         String mod,
         List<String> dimensions,
-        Enums.CompassStanding standing) {
+        Enums.CompassStanding standing,
+        boolean favourite) {
     /** Keeps its own copy of the dimensions. */
     public CompassRowEntity {
         dimensions = List.copyOf(dimensions);

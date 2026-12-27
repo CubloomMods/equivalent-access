@@ -39,6 +39,17 @@ public final class CompassDataRegistry {
                                     .copyOnDeath()
                                     .build());
 
+    /** The places marked as favourites; each counts 1. */
+    public static final Supplier<AttachmentType<Map<String, Integer>>> FAVOURITES =
+            ATTACHMENTS.register(
+                    "compasses_favourite",
+                    () ->
+                            AttachmentType.<Map<String, Integer>>builder(
+                                            () -> new HashMap<String, Integer>())
+                                    .serialize(CountCodec.INSTANCE)
+                                    .copyOnDeath()
+                                    .build());
+
     /** Holds registrations only: never made. */
     private CompassDataRegistry() {}
 }

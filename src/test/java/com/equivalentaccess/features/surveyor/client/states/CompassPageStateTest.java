@@ -21,7 +21,7 @@ class CompassPageStateTest {
     /** A sign of this id and standing. */
     private static CompassRowEntity row(String id, Enums.CompassStanding standing) {
         return new CompassRowEntity(
-                id, Optional.empty(), 1, "ruins", "m", List.of("x:over"), standing);
+                id, Optional.empty(), 1, "ruins", "m", List.of("x:over"), standing, false);
     }
 
     /** Cases for {@code click()}. */

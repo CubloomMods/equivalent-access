@@ -530,6 +530,9 @@ public final class Constants {
         /** The Codex tab of the compasses. */
         public static final String TAB = "compasses";
 
+        /** The heading the favourites are listed under, beside their own category. */
+        public static final String FAVOURITES = "favourites";
+
         /** Where the tab sits among the others. */
         public static final int TAB_ORDER = 15;
 
@@ -568,6 +571,7 @@ public final class Constants {
         /** The icon of each category the mod ships. */
         public static final java.util.Map<String, String> CATEGORY_ICONS =
                 java.util.Map.of(
+                        "favourites", "minecraft:nether_star",
                         "villages", "minecraft:emerald",
                         "temples", "minecraft:gold_ingot",
                         "ruins", "minecraft:brick",

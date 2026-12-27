@@ -4,6 +4,7 @@ import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.surveyor.domain.entities.CompassRowEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.ListedPlaceEntity;
 import com.equivalentaccess.features.surveyor.domain.gateways.CompassInventoryGateway;
+import com.equivalentaccess.features.surveyor.domain.repositories.FavouritePlacesRepository;
 import com.equivalentaccess.features.surveyor.domain.repositories.OwnedCompassRepository;
 import java.util.List;
 
@@ -16,7 +17,8 @@ public final class CompassRowsCalculator {
     public static List<CompassRowEntity> rows(
             List<ListedPlaceEntity> places,
             OwnedCompassRepository owned,
-            CompassInventoryGateway inventory) {
+            CompassInventoryGateway inventory,
+            FavouritePlacesRepository favourites) {
         return places.stream()
                 .map(listed ->
                         new CompassRowEntity(
@@ -26,7 +28,8 @@ public final class CompassRowsCalculator {
                                 listed.category(),
                                 listed.mod(),
                                 listed.dimensions(),
-                                standing(listed.place().id(), owned, inventory)))
+                                standing(listed.place().id(), owned, inventory),
+                                favourites.isFavourite(listed.place().id())))
                 .toList();
     }
 

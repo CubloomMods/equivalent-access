@@ -16,9 +16,12 @@ import com.equivalentaccess.features.surveyor.domain.usecases.ReturnCompassParam
 import com.equivalentaccess.features.surveyor.domain.usecases.ReturnCompassUseCase;
 import com.equivalentaccess.features.surveyor.domain.usecases.TakeCompassParams;
 import com.equivalentaccess.features.surveyor.domain.usecases.TakeCompassUseCase;
+import com.equivalentaccess.features.surveyor.domain.usecases.ToggleFavouriteParams;
+import com.equivalentaccess.features.surveyor.domain.usecases.ToggleFavouriteUseCase;
 import com.equivalentaccess.features.surveyor.game.gateways.LevelStructureInfoGateway;
 import com.equivalentaccess.features.surveyor.game.gateways.PlayerCompassInventoryGateway;
 import com.equivalentaccess.features.surveyor.game.payloads.CompassStatePayload;
+import com.equivalentaccess.features.surveyor.game.repositories.PlayerFavouritePlacesRepository;
 import com.equivalentaccess.features.surveyor.game.repositories.PlayerOwnedCompassRepository;
 import java.util.List;
 import java.util.Optional;
@@ -47,6 +50,9 @@ public final class CompassDeskService {
     /** Takes back. */
     private final ReturnCompassUseCase giveBack = new ReturnCompassUseCase();
 
+    /** Marks favourites. */
+    private final ToggleFavouriteUseCase mark = new ToggleFavouriteUseCase();
+
     /** Serves the places of {@code catalog} as {@code item}, paid from {@code accounts}. */
     public CompassDeskService(CompassRepository catalog, AccountsService accounts, Item item) {
         this.catalog = catalog;
@@ -62,7 +68,11 @@ public final class CompassDeskService {
         PacketDistributor.sendToPlayer(
                 player,
                 new CompassStatePayload(
-                        CompassRowsCalculator.rows(listed(player), owned, inventory)));
+                        CompassRowsCalculator.rows(
+                                listed(player),
+                                owned,
+                                inventory,
+                                new PlayerFavouritePlacesRepository(player))));
     }
 
     /** Does what was asked, says why not if it could not, and sends the new state. */
@@ -87,6 +97,10 @@ public final class CompassDeskService {
                     }
                     case TAKE -> take.execute(new TakeCompassParams(id, owned, inventory));
                     case RETURN -> giveBack.execute(new ReturnCompassParams(id, inventory));
+                    case FAVOURITE ->
+                            mark.execute(
+                                    new ToggleFavouriteParams(
+                                            place, new PlayerFavouritePlacesRepository(player)));
                 };
         failure.map(Failure::reason)
                 .filter(reason -> reason == Enums.FailureReason.NO_ROOM)
