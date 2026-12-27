@@ -60,8 +60,8 @@ class CollectIncomeUseCaseTest {
     /** Owns one of each, counted from time 0. */
     @BeforeEach
     void ownBoth() {
-        estate.add("a");
-        estate.add("b");
+        estate.add("a", 1);
+        estate.add("b", 1);
         estate.store("a", new StoredIncomeEntity(0, 0));
         estate.store("b", new StoredIncomeEntity(0, 0));
     }

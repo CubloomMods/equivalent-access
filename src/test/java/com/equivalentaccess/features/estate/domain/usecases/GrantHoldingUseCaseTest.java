@@ -38,6 +38,7 @@ class GrantHoldingUseCaseTest {
                     .execute(new GrantHoldingParams("g", estate, 1_200));
 
             assertEquals(1, estate.owned("g"));
+            assertEquals(List.of(1), estate.added);
         }
 
         /** A deed must not back-date the new one's income. */

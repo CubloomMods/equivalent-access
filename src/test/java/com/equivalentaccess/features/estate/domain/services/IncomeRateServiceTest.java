@@ -56,7 +56,7 @@ class IncomeRateServiceTest {
 
             /** Not needed here. */
             @Override
-            public void add(String holdingId) {}
+            public void add(String holdingId, int count) {}
 
             /** Nothing earned. */
             @Override
@@ -113,7 +113,7 @@ class IncomeRateServiceTest {
 
                         /** Adds to what is kept. */
                         @Override
-                        public void add(String holdingId) {}
+                        public void add(String holdingId, int count) {}
 
                         /** Nothing earned. */
                         @Override

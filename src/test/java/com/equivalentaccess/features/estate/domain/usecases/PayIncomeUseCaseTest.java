@@ -69,7 +69,7 @@ class PayIncomeUseCaseTest {
         /** 90 per minute is 1.5 per second. */
         @Test
         void executePaysBaseAndHoldingIncomeAndKeepsTheFraction() {
-            estate.add("g");
+            estate.add("g", 1);
 
             tick(20);
 
@@ -91,7 +91,7 @@ class PayIncomeUseCaseTest {
         /** Lifetime earnings only count copper that arrived. */
         @Test
         void executeCountsNothingAsEarnedWhenTheAccountRefuses() {
-            estate.add("g");
+            estate.add("g", 1);
             WalletGateway closed =
                     new WalletGateway() {
                         /** Takes from the balance when it is enough. */
@@ -117,7 +117,7 @@ class PayIncomeUseCaseTest {
         @Test
         void executePaysOnlyTheBaseAndStartsACappedHoldingsClock() {
             IncomeSettingsRepository capped = () -> new IncomeSettingsEntity(30, 5);
-            estate.add("g");
+            estate.add("g", 1);
 
             new PayIncomeUseCase(
                             new IncomeRateService(holdings, capped),
@@ -132,7 +132,7 @@ class PayIncomeUseCaseTest {
         /** A cap set later must not pay the uncapped time again. */
         @Test
         void executeKeepsAnUncappedHoldingsClockCurrent() {
-            estate.add("g");
+            estate.add("g", 1);
             estate.store("g", new StoredIncomeEntity(0, 5));
 
             tick(40);
@@ -159,7 +159,7 @@ class PayIncomeUseCaseTest {
         /** An uncapped holding never stored is left without a clock. */
         @Test
         void executeStartsNoClockForAnUncappedHolding() {
-            estate.add("g");
+            estate.add("g", 1);
 
             tick(20);
 

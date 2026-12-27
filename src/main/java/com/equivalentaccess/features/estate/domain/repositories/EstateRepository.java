@@ -11,8 +11,8 @@ public interface EstateRepository {
     /** Holdings owned in total. */
     int totalOwned();
 
-    /** Adds one holding. */
-    public void add(String holdingId);
+    /** Adds that many of a holding in one change. */
+    public void add(String holdingId, int count);
 
     /** copper the estate has ever paid. */
     long earned();

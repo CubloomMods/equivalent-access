@@ -52,7 +52,7 @@ public final class BuyHoldingUseCase {
             return Failure.of(Enums.FailureReason.CANNOT_AFFORD);
         }
         stores.settle(params.estate(), holding, params.now());
-        for (int i = 0; i < count; i++) params.estate().add(params.holdingId());
+        params.estate().add(params.holdingId(), count);
         return Optional.empty();
     }
 }

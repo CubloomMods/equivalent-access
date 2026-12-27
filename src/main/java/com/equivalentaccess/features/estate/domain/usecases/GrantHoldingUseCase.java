@@ -24,7 +24,7 @@ public final class GrantHoldingUseCase {
         Optional<HoldingEntity> found = holdings.find(params.holdingId());
         found.ifPresent(g -> {
             stores.settle(params.estate(), g, params.now());
-            params.estate().add(g.id());
+            params.estate().add(g.id(), 1);
         });
         return found;
     }

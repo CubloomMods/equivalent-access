@@ -2,7 +2,9 @@ package com.equivalentaccess.features.estate.domain.usecases;
 
 import com.equivalentaccess.features.estate.domain.entities.StoredIncomeEntity;
 import com.equivalentaccess.features.estate.domain.repositories.EstateRepository;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -10,6 +12,9 @@ import java.util.Optional;
 final class FakeEstate implements EstateRepository {
     /** Holdings owned by id. */
     final Map<String, Integer> owned = new HashMap<>();
+
+    /** The count of each call that added holdings. */
+    final List<Integer> added = new ArrayList<>();
 
     /** Everything earned so far. */
     long earned;
@@ -29,10 +34,11 @@ final class FakeEstate implements EstateRepository {
         return owned.values().stream().mapToInt(Integer::intValue).sum();
     }
 
-    /** Test double: counts one more. */
+    /** Test double: counts that many more and keeps the call. */
     @Override
-    public void add(String holdingId) {
-        owned.merge(holdingId, 1, Integer::sum);
+    public void add(String holdingId, int count) {
+        added.add(count);
+        owned.merge(holdingId, count, Integer::sum);
     }
 
     /** Test double: the total kept in memory. */

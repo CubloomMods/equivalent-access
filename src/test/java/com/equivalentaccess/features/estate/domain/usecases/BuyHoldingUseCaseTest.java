@@ -79,7 +79,7 @@ class BuyHoldingUseCaseTest {
         /** Each owned holding raises the next price. */
         @Test
         void executeChargesTheGrownPriceAndAddsTheHolding() {
-            estate.add("g");
+            estate.add("g", 1);
 
             assertEquals(Optional.empty(), buy("g"));
             assertEquals(800, balance);
@@ -89,7 +89,7 @@ class BuyHoldingUseCaseTest {
         /** What the old number earned is kept at the old rate. */
         @Test
         void executeSettlesTheStoreBeforeTheNumberChanges() {
-            estate.add("g");
+            estate.add("g", 1);
             estate.store("g", new StoredIncomeEntity(0, 0));
 
             buy("g");
@@ -105,6 +105,7 @@ class BuyHoldingUseCaseTest {
             assertEquals(Optional.empty(), buy(Enums.BuyAmount.BULK));
             assertEquals(0, balance);
             assertEquals(10, estate.owned("g"));
+            assertEquals(List.of(10), estate.added);
         }
 
         /** Ten is all or nothing. */
@@ -115,6 +116,7 @@ class BuyHoldingUseCaseTest {
             assertEquals(Optional.of(Enums.FailureReason.CANNOT_AFFORD), buy(Enums.BuyAmount.BULK));
             assertEquals(102_299, balance);
             assertEquals(0, estate.owned("g"));
+            assertEquals(List.of(), estate.added);
         }
 
         /** The total would stop at the most copper, which is less than the ten cost. */
@@ -179,7 +181,7 @@ class BuyHoldingUseCaseTest {
         /** Prices start from what is already owned. */
         @Test
         void executeBuysAllFromTheCurrentPrice() {
-            estate.add("g");
+            estate.add("g", 1);
 
             buy(Enums.BuyAmount.ALL);
 

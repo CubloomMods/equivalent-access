@@ -34,9 +34,9 @@ public final class PlayerEstateRepository implements EstateRepository {
 
     /** Stores a new map so the attachment is replaced. */
     @Override
-    public void add(String holdingId) {
+    public void add(String holdingId, int count) {
         Map<String, Integer> owned = new HashMap<>(player.getData(IncomeSlice.OWNED.get()));
-        owned.merge(holdingId, 1, Integer::sum);
+        owned.merge(holdingId, count, Integer::sum);
         player.setData(IncomeSlice.OWNED.get(), owned);
     }
 
