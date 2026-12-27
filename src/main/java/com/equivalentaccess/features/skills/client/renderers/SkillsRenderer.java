@@ -139,7 +139,7 @@ public final class SkillsRenderer {
                                     icon(host, g, s.iconJson(), target);
                                 });
                 case SEARCH -> magnifier(host, g, target);
-                case SCHOOL, BUTTON, RESULT, OTHER_SCHOOL -> {}
+                case SCHOOL, BUTTON, RESULT, OTHER_SCHOOL, EXTRA -> {}
             }
         }
         if (!card) {
@@ -188,17 +188,26 @@ public final class SkillsRenderer {
         sprite(host, g, "card", 5, y, 170, 211 - y);
         sprite(host, g, "node_locked", 13, y + 8, 20, 20);
         icon(host, g, card.iconJson(), 15, y + 10);
+        // the price sits beside the title, so that the foot is free for two buttons
+        Component price =
+                card.button() == Enums.CardButton.OWNED
+                        ? Component.empty()
+                        : card.price() == 0
+                                ? words("free")
+                                : CoinLabelsFormatter.component(card.price());
+        int priceWidth = host.font().width(price);
+        text(host, g, price, 167 - priceWidth, y + 7, theme.balance());
+        text(host, g, fit(host, card.title(), 126 - priceWidth), 37, y + 7, theme.title());
         int room = 130;
         if (!card.other().isEmpty()) {
             Component other = fit(host, "+ " + school, 60);
-            text(host, g, other, 167 - host.font().width(other), y + 9, theme.text());
+            text(host, g, other, 167 - host.font().width(other), y + 17, theme.text());
             room = 66;
         }
-        text(host, g, fit(host, card.title(), room), 37, y + 9, theme.title());
         Component sub =
                 card.seal()
                         ? words("seal")
-                        : Component.literal(host.font().plainSubstrByWidth(card.note(), 130));
+                        : Component.literal(host.font().plainSubstrByWidth(card.note(), room));
         text(host, g, sub, 37, y + 17, theme.text());
         int line = y + 28;
         for (NeedEntity need : card.lines()) {
@@ -206,14 +215,13 @@ public final class SkillsRenderer {
             line += 9;
         }
         int foot = SkillsLayoutCalculator.BUTTON_Y;
-        if (card.button() != Enums.CardButton.OWNED) {
-            Component price =
-                    card.price() == 0 ? words("free") : CoinLabelsFormatter.component(card.price());
-            text(host, g, price, 13, foot + 4, theme.balance());
+        if (!card.extra().isEmpty()) {
+            sprite(host, g, "button", 12, foot, 76, 14);
+            centred(host, g, fit(host, card.extra(), 70), 50, foot + 3, theme.text());
         }
         boolean buy = card.button() == Enums.CardButton.BUY;
         boolean press = buy || card.button() == Enums.CardButton.GO_SEAL;
-        sprite(host, g, press ? "button" : "button_off", 96, foot, 72, 14);
+        sprite(host, g, press ? "button" : "button_off", 92, foot, 76, 14);
         Component label =
                 switch (card.button()) {
                     case BUY -> words("buy");
@@ -224,8 +232,8 @@ public final class SkillsRenderer {
         centred(
                 host,
                 g,
-                fit(host, label.getString(), 68),
-                132,
+                fit(host, label.getString(), 70),
+                130,
                 foot + 3,
                 press ? theme.text() : theme.tabText());
         g.pose().popPose();

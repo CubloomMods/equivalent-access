@@ -207,6 +207,7 @@
   "skills.equivalent_access.locked": "Locked",
   "skills.equivalent_access.owned": "Yours",
   "skills.equivalent_access.back": "All schools",
+  "message.equivalent_access.skill_button_failed": "That did not work.",
   "message.equivalent_access.skill_bought": "Bought %s",
   "message.equivalent_access.skill_owned": "You already have that.",
   "message.equivalent_access.skill_broken": "That skill no longer exists.",

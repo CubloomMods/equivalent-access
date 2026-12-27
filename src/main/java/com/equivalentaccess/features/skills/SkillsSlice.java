@@ -9,6 +9,7 @@ import com.equivalentaccess.features.economy.game.services.PlayerStatsService;
 import com.equivalentaccess.features.skills.client.handlers.SkillsTabHandler;
 import com.equivalentaccess.features.skills.data.parsers.SchoolParser;
 import com.equivalentaccess.features.skills.data.repositories.JsonSchoolRepository;
+import com.equivalentaccess.features.skills.game.payloads.SkillsButtonPayload;
 import com.equivalentaccess.features.skills.game.payloads.SkillsBuyPayload;
 import com.equivalentaccess.features.skills.game.payloads.SkillsRequestPayload;
 import com.equivalentaccess.features.skills.game.payloads.SkillsStatePayload;
@@ -127,6 +128,22 @@ public final class SkillsSlice implements TabSlice {
                                                     player.getUUID(),
                                                     player.server.getTickCount())) {
                                         service.buy(player, payload.schoolId(), payload.target());
+                                    }
+                                }));
+        registrar.playToServer(
+                SkillsButtonPayload.TYPE,
+                SkillsButtonPayload.CODEC,
+                (payload, context) ->
+                        GameThreadHandler.run(
+                                context,
+                                () -> {
+                                    if (context.player() instanceof ServerPlayer player
+                                            && CodexSessionState.isOpenFor(player)
+                                            && purchases.allows(
+                                                    player.getUUID(),
+                                                    player.server.getTickCount())) {
+                                        service.press(
+                                                player, payload.schoolId(), payload.skillId());
                                     }
                                 }));
         registrar.playToClient(

@@ -37,7 +37,12 @@ public final class SkillCardCalculator {
                             closed.isEmpty() && !rank.open() ? OptionalInt.of(index) : closed;
                     Optional<SchoolViewEntity> other =
                             schools.stream().filter(o -> o.id().equals(s.also())).findFirst();
-                    return skill(rank, s, balance, seal, other);
+                    // a button to a school the pack does not have is not offered
+                    boolean offered =
+                            s.buttonSchool().isEmpty()
+                                    || schools.stream()
+                                            .anyMatch(o -> o.id().equals(s.buttonSchool()));
+                    return skill(rank, s, balance, seal, other, offered);
                 });
     }
 
@@ -63,6 +68,8 @@ public final class SkillCardCalculator {
                 rank.price(),
                 button,
                 closedBelow.isPresent() ? Integer.toString(closedBelow.getAsInt()) : "",
+                "",
+                "",
                 "");
     }
 
@@ -72,7 +79,8 @@ public final class SkillCardCalculator {
             SkillViewEntity s,
             long balance,
             OptionalInt closedSeal,
-            Optional<SchoolViewEntity> other) {
+            Optional<SchoolViewEntity> other,
+            boolean offered) {
         List<NeedEntity> lines = new ArrayList<>();
         if (s.state() != Enums.SkillState.OWNED) {
             if (!rank.open()) {
@@ -102,6 +110,8 @@ public final class SkillCardCalculator {
                 s.price(),
                 button,
                 jump,
-                other.map(SchoolViewEntity::id).orElse(""));
+                other.map(SchoolViewEntity::id).orElse(""),
+                offered ? s.buttonLabel() : "",
+                offered ? s.buttonSchool() : "");
     }
 }

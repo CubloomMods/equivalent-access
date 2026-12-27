@@ -73,6 +73,8 @@ public final class SchoolViewCodec {
         buf.writeCollection(s.needs(), SchoolViewCodec::writeNeed);
         buf.writeBoolean(s.buyable());
         buf.writeUtf(s.also());
+        buf.writeUtf(s.buttonLabel());
+        buf.writeUtf(s.buttonSchool());
     }
 
     /** Reads a skill. */
@@ -86,6 +88,8 @@ public final class SchoolViewCodec {
                 buf.readVarLong(),
                 buf.readList(SchoolViewCodec::readNeed),
                 buf.readBoolean(),
+                buf.readUtf(),
+                buf.readUtf(),
                 buf.readUtf());
     }
 

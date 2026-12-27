@@ -26,12 +26,41 @@ public record SkillEntity(
         List<String> commands,
         List<RequirementEntity> verify,
         boolean reapply,
-        Optional<String> also) {
+        Optional<String> also,
+        Optional<SkillButtonEntity> button) {
     /** Keeps its own copies of the lists. */
     public SkillEntity {
         requires = List.copyOf(requires);
         after = List.copyOf(after);
         commands = List.copyOf(commands);
         verify = List.copyOf(verify);
+    }
+
+    /** A skill without a button of the pack. */
+    public SkillEntity(
+            String id,
+            String name,
+            String iconJson,
+            Optional<String> note,
+            PriceEntity price,
+            List<SkillRequirementEntity> requires,
+            List<String> after,
+            List<String> commands,
+            List<RequirementEntity> verify,
+            boolean reapply,
+            Optional<String> also) {
+        this(
+                id,
+                name,
+                iconJson,
+                note,
+                price,
+                requires,
+                after,
+                commands,
+                verify,
+                reapply,
+                also,
+                Optional.empty());
     }
 }

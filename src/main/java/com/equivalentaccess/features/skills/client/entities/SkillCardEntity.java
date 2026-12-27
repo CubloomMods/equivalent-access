@@ -9,6 +9,8 @@ import java.util.List;
  *
  * @param jump where the button leads: a rank's number or a school's id
  * @param other the id of the skill's second school, empty when it has none
+ * @param extra the words of the pack's button, empty when there is none
+ * @param extraSchool the school that button opens, empty when it runs commands
  * @param seal whether it is a rank's seal, titled by the rank's name
  */
 public record SkillCardEntity(
@@ -21,7 +23,9 @@ public record SkillCardEntity(
         long price,
         Enums.CardButton button,
         String jump,
-        String other) {
+        String other,
+        String extra,
+        String extraSchool) {
     /** Keeps its own copy of the lines. */
     public SkillCardEntity {
         lines = List.copyOf(lines);

@@ -52,6 +52,8 @@ public final class Enums {
         BUTTON,
         /** The second school named on a card. */
         OTHER_SCHOOL,
+        /** The pack's own button on a card. */
+        EXTRA,
         /** What opens or closes the search. */
         SEARCH,
         /** A skill the search found. */

@@ -168,23 +168,31 @@ public final class SkillsLayoutCalculator {
         String open = state.card().orElse("");
         school.ranks().stream()
                 .flatMap(r -> r.skills().stream())
-                .filter(s -> s.id().equals(open) && !s.also().isEmpty())
+                .filter(s -> s.id().equals(open))
                 .findFirst()
-                .ifPresent(s ->
+                .ifPresent(s -> {
+                    if (!s.also().isEmpty()) {
                         out.add(
                                 new SkillTargetEntity(
                                         Enums.SkillTarget.OTHER_SCHOOL,
                                         s.also(),
                                         107,
-                                        cardY(lines) + 7,
+                                        cardY(lines) + 15,
                                         62,
-                                        11)));
+                                        11));
+                    }
+                    if (!s.buttonLabel().isEmpty()) {
+                        out.add(
+                                new SkillTargetEntity(
+                                        Enums.SkillTarget.EXTRA, s.id(), 12, BUTTON_Y, 76, 14));
+                    }
+                });
         return out;
     }
 
     /** The button at the foot of a card. */
     private static SkillTargetEntity button() {
-        return new SkillTargetEntity(Enums.SkillTarget.BUTTON, "", 96, BUTTON_Y, 72, 14);
+        return new SkillTargetEntity(Enums.SkillTarget.BUTTON, "", 92, BUTTON_Y, 76, 14);
     }
 
     /** The button to the school {@code at}, counting round. */

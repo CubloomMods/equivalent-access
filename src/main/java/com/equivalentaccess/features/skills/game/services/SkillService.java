@@ -1,6 +1,7 @@
 package com.equivalentaccess.features.skills.game.services;
 
 import com.equivalentaccess.core.constants.Constants;
+import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.errors.CommandFailedException;
 import com.equivalentaccess.features.codex.game.repositories.PlayerPurchaseRecordsRepository;
 import com.equivalentaccess.features.economy.domain.gateways.CommandGateway;
@@ -17,6 +18,8 @@ import com.equivalentaccess.features.skills.domain.repositories.SchoolRepository
 import com.equivalentaccess.features.skills.domain.usecases.BuySkillParams;
 import com.equivalentaccess.features.skills.domain.usecases.BuySkillResult;
 import com.equivalentaccess.features.skills.domain.usecases.BuySkillUseCase;
+import com.equivalentaccess.features.skills.domain.usecases.PressSkillButtonParams;
+import com.equivalentaccess.features.skills.domain.usecases.PressSkillButtonUseCase;
 import com.equivalentaccess.features.skills.game.payloads.SkillsStatePayload;
 import java.util.HashMap;
 import java.util.List;
@@ -83,6 +86,21 @@ public final class SkillService {
                                 new PlayerPurchaseRecordsRepository(player),
                                 new ServerCommandGateway(player)));
         result.name().ifPresent(name -> player.displayClientMessage(message(result, name), true));
+        sendState(player);
+    }
+
+    /** Runs the pack's button of a skill; the player is told only when it failed. */
+    public void press(ServerPlayer player, String schoolId, String skillId) {
+        new PressSkillButtonUseCase(schools)
+                .execute(
+                        new PressSkillButtonParams(
+                                schoolId, skillId, new ServerCommandGateway(player)))
+                .filter(failure -> failure.reason() == Enums.FailureReason.COMMAND_FAILED)
+                .ifPresent(failure ->
+                        player.displayClientMessage(
+                                Component.translatable(
+                                        "message.equivalent_access.skill_button_failed"),
+                                true));
         sendState(player);
     }
 

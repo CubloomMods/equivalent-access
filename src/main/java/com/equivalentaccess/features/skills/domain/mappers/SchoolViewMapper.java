@@ -48,6 +48,8 @@ public final class SchoolViewMapper {
                 s.price(),
                 s.needs(),
                 s.buyable(),
-                skill.also().orElse(""));
+                skill.also().orElse(""),
+                skill.button().map(b -> b.label()).orElse(""),
+                skill.button().map(b -> b.school()).orElse(""));
     }
 }

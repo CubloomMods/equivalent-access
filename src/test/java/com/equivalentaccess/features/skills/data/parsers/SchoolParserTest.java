@@ -76,6 +76,23 @@ class SchoolParserTest {
         }
 
         @Test
+        void parseReadsThePacksButtonAndReportsAHalfWrittenOne() {
+            SchoolModel model =
+                    parse(
+                            """
+                            {"ranks": [{"skills": [
+                              {"id": "a", "button": {"label": "Go", "school": "b"}},
+                              {"id": "b", "button": {"label": "Say", "commands": ["say hi"]}},
+                              {"id": "c", "button": {"label": "Nothing"}}]}]}
+                            """);
+            List<SkillEntity> skills = model.entity().ranks().get(0).skills();
+            assertEquals("b", skills.get(0).button().orElseThrow().school());
+            assertEquals(List.of("say hi"), skills.get(1).button().orElseThrow().commands());
+            assertTrue(skills.get(2).button().isEmpty());
+            assertEquals(1, model.problems().size());
+        }
+
+        @Test
         void parseRefusesASkillWithoutAnId() {
             assertThrows(RuntimeException.class, () -> parse("{\"ranks\": [{\"skills\": [{}]}]}"));
         }

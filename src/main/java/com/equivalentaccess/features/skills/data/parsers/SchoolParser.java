@@ -11,6 +11,7 @@ import com.equivalentaccess.features.skills.data.models.SchoolModel;
 import com.equivalentaccess.features.skills.domain.entities.RankEntity;
 import com.equivalentaccess.features.skills.domain.entities.SchoolEntity;
 import com.equivalentaccess.features.skills.domain.entities.SealEntity;
+import com.equivalentaccess.features.skills.domain.entities.SkillButtonEntity;
 import com.equivalentaccess.features.skills.domain.entities.SkillEntity;
 import com.equivalentaccess.features.skills.domain.entities.SkillRequirementEntity;
 import com.google.gson.JsonArray;
@@ -72,7 +73,7 @@ public final class SchoolParser {
                         "rank '" + name + "': only " + Constants.Skills.MAX_SKILLS + " skills fit");
                 break;
             }
-            SkillEntity skill = skill(element.getAsJsonObject(), facts);
+            SkillEntity skill = skill(element.getAsJsonObject(), facts, problems);
             if (seen.add(skill.id())) {
                 skills.add(skill);
             } else {
@@ -97,7 +98,8 @@ public final class SchoolParser {
     }
 
     /** One skill; it needs an id. */
-    private static SkillEntity skill(JsonObject o, Map<String, String> facts) {
+    private static SkillEntity skill(
+            JsonObject o, Map<String, String> facts, List<String> problems) {
         String id = o.get("id").getAsString();
         return new SkillEntity(
                 id,
@@ -110,7 +112,23 @@ public final class SchoolParser {
                 strings(o, "commands"),
                 conditions(id, o, "verify", facts),
                 o.has("reapply") && o.get("reapply").getAsBoolean(),
-                text(o, "also"));
+                text(o, "also"),
+                button(id, o, problems));
+    }
+
+    /** The pack's button, left out with a problem when it has no words or nothing to do. */
+    private static Optional<SkillButtonEntity> button(
+            String id, JsonObject o, List<String> problems) {
+        if (!o.has("button")) return Optional.empty();
+        JsonObject written = o.getAsJsonObject("button");
+        Optional<String> label = text(written, "label");
+        Optional<String> school = text(written, "school");
+        List<String> commands = strings(written, "commands");
+        if (label.isEmpty() || (school.isEmpty() && commands.isEmpty())) {
+            problems.add("the button of '" + id + "' needs a label and a school or commands");
+            return Optional.empty();
+        }
+        return Optional.of(new SkillButtonEntity(label.get(), school.orElse(""), commands));
     }
 
     /** The ranks without the {@code after} ids that name no skill of the school. */
@@ -144,7 +162,8 @@ public final class SchoolParser {
                 s.commands(),
                 s.verify(),
                 s.reapply(),
-                s.also());
+                s.also(),
+                s.button());
     }
 
     /** The price, free when none is written. */

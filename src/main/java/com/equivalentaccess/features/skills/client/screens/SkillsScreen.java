@@ -16,6 +16,7 @@ import com.equivalentaccess.features.skills.client.entities.SkillTargetEntity;
 import com.equivalentaccess.features.skills.client.renderers.SkillsRenderer;
 import com.equivalentaccess.features.skills.client.states.SkillsPageState;
 import com.equivalentaccess.features.skills.domain.entities.SchoolViewEntity;
+import com.equivalentaccess.features.skills.game.payloads.SkillsButtonPayload;
 import com.equivalentaccess.features.skills.game.payloads.SkillsBuyPayload;
 import com.equivalentaccess.features.skills.game.payloads.SkillsRequestPayload;
 import java.util.List;
@@ -216,7 +217,7 @@ public final class SkillsScreen implements CodexPanelScreen {
                             .findFirst()
                             .ifPresentOrElse(
                                     t -> focus(host, t), () -> state.focus(Optional.empty()));
-            case BACK, RANK, SEARCH, OTHER_SCHOOL -> {}
+            case BACK, RANK, SEARCH, OTHER_SCHOOL, EXTRA -> {}
         }
         return true;
     }
@@ -323,6 +324,10 @@ public final class SkillsScreen implements CodexPanelScreen {
                     state.school(schools.get())
                             .flatMap(school -> card(host, school))
                             .ifPresent(c -> open(c.other()));
+            case EXTRA ->
+                    state.school(schools.get())
+                            .ifPresent(school ->
+                                    card(host, school).ifPresent(c -> extra(school.id(), c)));
             case SEARCH -> {
                 // the magnifier and the close button are one target: the keyboard must not stay
                 state.focus(Optional.empty());
@@ -370,6 +375,15 @@ public final class SkillsScreen implements CodexPanelScreen {
                                         case LOCKED, OWNED -> {}
                                     }
                                 }));
+    }
+
+    /** Does what the pack's button says: opens its school, or has the server run it. */
+    private void extra(String schoolId, SkillCardEntity card) {
+        if (card.extraSchool().isEmpty()) {
+            PacketDistributor.sendToServer(new SkillsButtonPayload(schoolId, card.target()));
+        } else {
+            open(card.extraSchool());
+        }
     }
 
     /** Turns to the school with this id. */
@@ -420,7 +434,16 @@ public final class SkillsScreen implements CodexPanelScreen {
                             .map(s -> Component.literal(s.name()));
             case BACK -> Optional.of(SkillsRenderer.words("back"));
             case SEARCH -> Optional.of(SkillsRenderer.words("search"));
-            case OTHER_SCHOOL -> Optional.empty();
+            case OTHER_SCHOOL ->
+                    all.stream()
+                            .filter(s -> s.id().equals(target.key()))
+                            .findFirst()
+                            .map(s -> Component.literal(s.name()));
+            case EXTRA ->
+                    school.ranks().get(state.rank(school)).skills().stream()
+                            .filter(s -> s.id().equals(target.key()))
+                            .findFirst()
+                            .map(s -> Component.literal(s.buttonLabel()));
             case SCHOOL, BUTTON, RESULT -> Optional.empty();
         };
     }
