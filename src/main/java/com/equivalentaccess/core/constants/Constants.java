@@ -314,6 +314,12 @@ public final class Constants {
         /** The shade over the icon of a locked skill. */
         public static final int LOCKED_VEIL = 0x99140C08;
 
+        /** The results a search shows at once. */
+        public static final int RESULTS = 6;
+
+        /** The longest a search may be. */
+        public static final int LONGEST_QUERY = 32;
+
         /** The id of the Skills tab. */
         public static final String TAB = "skills";
 

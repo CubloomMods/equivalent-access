@@ -18,6 +18,48 @@ public final class SkillsPageState {
     /** The skill or seal whose card is open. */
     private Optional<String> card = Optional.empty();
 
+    /** What is being searched for, empty while the search is closed. */
+    private Optional<String> query = Optional.empty();
+
+    /** The first result shown. */
+    private int scroll;
+
+    /** What is being searched for. */
+    public Optional<String> query() {
+        return query;
+    }
+
+    /** The first result shown, within {@code count} results of which {@code shown} fit. */
+    public int scroll(int count, int shown) {
+        scroll = Math.max(0, Math.min(scroll, count - shown));
+        return scroll;
+    }
+
+    /** Scrolls the results. */
+    public void scrollBy(int rows) {
+        scroll = Math.max(0, scroll + rows);
+    }
+
+    /** Opens the search or changes what it looks for. */
+    public void search(String words) {
+        query = Optional.of(words);
+        card = Optional.empty();
+        scroll = 0;
+    }
+
+    /** Closes the search. */
+    public void closeSearch() {
+        query = Optional.empty();
+    }
+
+    /** Turns to a found skill and opens its card. */
+    public void show(SchoolViewEntity found, int foundRank, String skill) {
+        open(found);
+        rank = foundRank;
+        card = Optional.of(skill);
+        query = Optional.empty();
+    }
+
     /** What the keyboard is on, as "kind:key"; empty while the mouse is in use. */
     private Optional<String> focus = Optional.empty();
 
@@ -61,6 +103,7 @@ public final class SkillsPageState {
 
     /** Turns to a school, at the highest rank open to the player. */
     public void open(SchoolViewEntity next) {
+        query = Optional.empty();
         school = Optional.of(next.id());
         pointed = next.id();
         int open = 0;
@@ -82,6 +125,10 @@ public final class SkillsPageState {
 
     /** Back one step: the card closes, or the wheel returns. */
     public boolean back() {
+        if (query.isPresent()) {
+            query = Optional.empty();
+            return true;
+        }
         if (card.isPresent()) {
             card = Optional.empty();
             return true;

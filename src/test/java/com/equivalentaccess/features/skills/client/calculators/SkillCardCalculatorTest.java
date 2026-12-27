@@ -40,24 +40,30 @@ class SkillCardCalculatorTest {
                     school("a", rank(false, true, skill("x", Enums.SkillState.OPEN, 10)));
             assertEquals(
                     Enums.CardButton.BUY,
-                    SkillCardCalculator.card(school, 0, "x", 10).orElseThrow().button());
+                    SkillCardCalculator.card(List.of(school), school, 0, "x", 10)
+                            .orElseThrow()
+                            .button());
             assertEquals(
                     Enums.CardButton.LOCKED,
-                    SkillCardCalculator.card(school, 0, "x", 9).orElseThrow().button());
+                    SkillCardCalculator.card(List.of(school), school, 0, "x", 9)
+                            .orElseThrow()
+                            .button());
         }
 
         @Test
         void cardSaysThatTheRankOfALockedSkillIsClosed() {
             SchoolViewEntity school =
                     school("a", rank(true, false, skill("x", Enums.SkillState.LOCKED, 1)));
-            SkillCardEntity card = SkillCardCalculator.card(school, 0, "x", 10).orElseThrow();
+            SkillCardEntity card =
+                    SkillCardCalculator.card(List.of(school), school, 0, "x", 10).orElseThrow();
             assertEquals(List.of(new CardLineEntity("closed", "r", false)), card.lines());
         }
 
         @Test
         void cardOfAClosedSealIsBoughtOnlyWhenTheServerSaysSo() {
             SchoolViewEntity school = school("a", rank(true, false));
-            SkillCardEntity card = SkillCardCalculator.card(school, 0, "#0", 5).orElseThrow();
+            SkillCardEntity card =
+                    SkillCardCalculator.card(List.of(school), school, 0, "#0", 5).orElseThrow();
             assertTrue(card.seal());
             assertEquals(Enums.CardButton.LOCKED, card.button());
             SchoolViewEntity ready =
@@ -66,13 +72,48 @@ class SkillCardCalculatorTest {
                             new RankViewEntity("r", 0, true, false, 5, List.of(), true, List.of()));
             assertEquals(
                     Enums.CardButton.BUY,
-                    SkillCardCalculator.card(ready, 0, "#0", 5).orElseThrow().button());
+                    SkillCardCalculator.card(List.of(ready), ready, 0, "#0", 5)
+                            .orElseThrow()
+                            .button());
+        }
+
+        @Test
+        void cardOfASkillBehindAClosedSealLeadsToIt() {
+            SchoolViewEntity school =
+                    school("a", rank(true, false, skill("x", Enums.SkillState.LOCKED, 1)));
+            SkillCardEntity card =
+                    SkillCardCalculator.card(List.of(school), school, 0, "x", 10).orElseThrow();
+            assertEquals(Enums.CardButton.GO_SEAL, card.button());
+            assertEquals("0", card.jump());
+        }
+
+        @Test
+        void cardOfALockedTwoSchoolSkillLeadsToTheOtherSchool() {
+            SkillViewEntity both =
+                    new SkillViewEntity(
+                            "x",
+                            "x",
+                            "{}",
+                            "",
+                            Enums.SkillState.LOCKED,
+                            1,
+                            List.of(),
+                            List.of(),
+                            false,
+                            "b");
+            SchoolViewEntity school = school("a", rank(false, true, both));
+            SkillCardEntity card =
+                    SkillCardCalculator.card(List.of(school, school("b")), school, 0, "x", 10)
+                            .orElseThrow();
+            assertEquals(Enums.CardButton.GO_SCHOOL, card.button());
+            assertEquals("b", card.jump());
         }
 
         @Test
         void cardIsEmptyForSomethingTheRankNoLongerHas() {
             assertTrue(
-                    SkillCardCalculator.card(school("a", rank(false, true)), 0, "gone", 1)
+                    SkillCardCalculator.card(
+                                    List.of(), school("a", rank(false, true)), 0, "gone", 1)
                             .isEmpty());
         }
     }

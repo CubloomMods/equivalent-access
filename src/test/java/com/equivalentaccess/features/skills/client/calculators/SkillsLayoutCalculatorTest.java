@@ -45,7 +45,7 @@ class SkillsLayoutCalculatorTest {
             List<SchoolViewEntity> schools = List.of(school("a"), school("b"));
             List<SkillTargetEntity> targets =
                     SkillsLayoutCalculator.targets(schools, new SkillsPageState());
-            assertEquals(2, targets.size());
+            assertEquals(3, targets.size());
             assertEquals(SkillsLayoutCalculator.WHEEL_X, targets.get(0).centreX());
             assertTrue(targets.get(0).centreY() < targets.get(1).centreY());
         }
@@ -83,6 +83,27 @@ class SkillsLayoutCalculatorTest {
                     of(targets, Enums.SkillTarget.SKILL).get(0).y()
                             < SkillsLayoutCalculator.ringY(false)
                                     - SkillsLayoutCalculator.radius(false));
+        }
+    }
+
+    @Nested
+    @DisplayName("Method targets() with a search behaves correctly")
+    class Search {
+        @Test
+        void targetsOfASearchHoldTheResultsThatFitAndWhatClosesIt() {
+            SkillViewEntity[] many = new SkillViewEntity[8];
+            for (int i = 0; i < many.length; i++) {
+                many[i] = skill("ball " + i, Enums.SkillState.OPEN, 1);
+            }
+            SkillsPageState state = new SkillsPageState();
+            state.search("ball");
+            state.scrollBy(10);
+            List<SkillTargetEntity> targets =
+                    SkillsLayoutCalculator.targets(
+                            List.of(school("a", rank(false, true, many))), state);
+            assertEquals(6, of(targets, Enums.SkillTarget.RESULT).size());
+            assertEquals("a/ball 2", targets.get(0).key());
+            assertEquals(1, of(targets, Enums.SkillTarget.SEARCH).size());
         }
     }
 

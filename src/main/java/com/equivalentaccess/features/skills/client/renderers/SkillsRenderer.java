@@ -8,6 +8,7 @@ import com.equivalentaccess.features.codex.domain.entities.CodexThemeEntity;
 import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter;
 import com.equivalentaccess.features.skills.client.calculators.SkillsLayoutCalculator;
 import com.equivalentaccess.features.skills.client.entities.CardLineEntity;
+import com.equivalentaccess.features.skills.client.entities.SearchResultEntity;
 import com.equivalentaccess.features.skills.client.entities.SkillCardEntity;
 import com.equivalentaccess.features.skills.client.entities.SkillTargetEntity;
 import com.equivalentaccess.features.skills.domain.entities.RankViewEntity;
@@ -45,6 +46,10 @@ public final class SkillsRenderer {
                 radius,
                 theme.line());
         for (SkillTargetEntity target : targets) {
+            if (target.kind() == Enums.SkillTarget.SEARCH) {
+                magnifier(host, g, target);
+                continue;
+            }
             SchoolViewEntity school =
                     schools.stream()
                             .filter(s -> s.id().equals(target.key()))
@@ -54,6 +59,9 @@ public final class SkillsRenderer {
             sprite(host, g, on ? "node_owned" : "node_open", target);
             icon(host, g, school.iconJson(), target);
             fill(host, g, target.x() + 2, target.y() + target.height() + 1, 18, 2, school.color());
+            if (school.hasSomethingToBuy()) {
+                dot(host, g, target.x() + target.width(), target.y());
+            }
         }
         sprite(host, g, "middle", 60, 92, 60, 46);
         int cx = SkillsLayoutCalculator.WHEEL_X;
@@ -87,7 +95,7 @@ public final class SkillsRenderer {
         CodexThemeEntity theme = host.theme();
         RankViewEntity rank = school.ranks().get(index);
         sprite(host, g, "window", 0, 0, 180, 216);
-        text(host, g, Component.literal(school.name()), 12, 11, theme.title());
+        text(host, g, fit(host, school.name(), 64), 12, 11, theme.title());
         text(host, g, Component.literal(rank.name()), 12, 22, theme.text());
         money(host, g);
         int cx = SkillsLayoutCalculator.RING_X;
@@ -117,7 +125,8 @@ public final class SkillsRenderer {
                                     sprite(host, g, "node_open", target);
                                     icon(host, g, s.iconJson(), target);
                                 });
-                case SCHOOL, BUTTON -> {}
+                case SEARCH -> magnifier(host, g, target);
+                case SCHOOL, BUTTON, RESULT -> {}
             }
         }
         if (rank.skills().isEmpty()) {
@@ -126,7 +135,7 @@ public final class SkillsRenderer {
     }
 
     /** The card under a ring. */
-    public void card(CodexHostScreen host, GuiGraphics g, SkillCardEntity card) {
+    public void card(CodexHostScreen host, GuiGraphics g, SkillCardEntity card, String school) {
         CodexThemeEntity theme = host.theme();
         int y = SkillsLayoutCalculator.CARD_Y;
         sprite(host, g, "card", 5, y, 170, 74);
@@ -157,14 +166,26 @@ public final class SkillsRenderer {
             text(host, g, price, 13, y + 60, theme.balance());
         }
         boolean buy = card.button() == Enums.CardButton.BUY;
-        sprite(host, g, buy ? "button" : "button_off", 108, y + 56, 58, 14);
-        String key =
+        boolean press =
+                buy
+                        || card.button() == Enums.CardButton.GO_SEAL
+                        || card.button() == Enums.CardButton.GO_SCHOOL;
+        sprite(host, g, press ? "button" : "button_off", 108, y + 56, 58, 14);
+        Component label =
                 switch (card.button()) {
-                    case BUY -> "buy";
-                    case LOCKED -> "locked";
-                    case OWNED -> "owned";
+                    case BUY -> words("buy");
+                    case LOCKED -> words("locked");
+                    case OWNED -> words("owned");
+                    case GO_SEAL -> words("go_seal");
+                    case GO_SCHOOL -> words("go_school", school);
                 };
-        centred(host, g, words(key), 137, y + 59, buy ? theme.text() : theme.tabText());
+        centred(
+                host,
+                g,
+                fit(host, label.getString(), 56),
+                137,
+                y + 59,
+                press ? theme.text() : theme.tabText());
     }
 
     /** The frame around what the keyboard is on. */
@@ -181,6 +202,58 @@ public final class SkillsRenderer {
                     host.theme().focus());
         }
         g.pose().popPose();
+    }
+
+    /** The search: the box's board, the results and how many there are. */
+    public void search(
+            CodexHostScreen host,
+            GuiGraphics g,
+            List<SearchResultEntity> found,
+            List<SkillTargetEntity> targets) {
+        CodexThemeEntity theme = host.theme();
+        sprite(host, g, "window", 0, 0, 180, 216);
+        sprite(host, g, "middle", 9, 8, 142, 17);
+        for (SkillTargetEntity target : targets) {
+            if (target.kind() == Enums.SkillTarget.SEARCH) {
+                sprite(host, g, "button", target);
+                centred(host, g, Component.literal("x"), target.centreX(), 13, theme.text());
+                continue;
+            }
+            found.stream()
+                    .filter(r -> r.key().equals(target.key()))
+                    .findFirst()
+                    .ifPresent(r -> result(host, g, r, target));
+        }
+        text(host, g, words("found", found.size()), 12, 201, theme.muted());
+    }
+
+    /** One found skill: its icon, name, school and rank. */
+    private void result(
+            CodexHostScreen host, GuiGraphics g, SearchResultEntity r, SkillTargetEntity at) {
+        CodexThemeEntity theme = host.theme();
+        sprite(host, g, "node_open", at);
+        fill(host, g, at.x() + 2, at.y() + 2, 2, at.height() - 4, r.school().color());
+        icon(host, g, r.skill().iconJson(), at.x() + 8, at.y() + 5);
+        text(host, g, fit(host, r.skill().name(), 132), at.x() + 28, at.y() + 4, theme.text());
+        String where = r.school().name() + " " + Constants.Skills.NUMERALS.get(r.rank());
+        text(host, g, fit(host, where, 132), at.x() + 28, at.y() + 15, theme.muted());
+    }
+
+    /** The mark of something that can be bought now. */
+    private void dot(CodexHostScreen host, GuiGraphics g, int x, int y) {
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 200);
+        fill(host, g, x - 3, y - 2, 5, 3, host.theme().good());
+        fill(host, g, x - 2, y - 3, 3, 5, host.theme().good());
+        g.pose().popPose();
+    }
+
+    /** The button that opens the search. */
+    private void magnifier(CodexHostScreen host, GuiGraphics g, SkillTargetEntity at) {
+        sprite(host, g, "button", at);
+        int color = host.theme().text();
+        circle(host, g, at.x() + 7, at.y() + 6, 3, color);
+        for (int i = 0; i < 4; i++) fill(host, g, at.x() + 9 + i, at.y() + 8 + i, 2, 1, color);
     }
 
     /** A wording of the page. */
@@ -249,6 +322,7 @@ public final class SkillsRenderer {
         RankViewEntity rank = school.ranks().get(index);
         String sprite = index == shown ? "rank_shown" : rank.open() ? "rank" : "rank_closed";
         sprite(host, g, sprite, at);
+        if (rank.hasSomethingToBuy()) dot(host, g, at.x(), at.y() + 3);
         fill(host, g, at.x() + 2, at.y() + 2, 2, at.height() - 4, rank.color());
         int color =
                 index == shown

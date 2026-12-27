@@ -10,6 +10,8 @@ import com.equivalentaccess.features.skills.domain.entities.SkillViewEntity;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.stream.IntStream;
 
 /** What the card says of a skill or a seal of one rank. */
 public final class SkillCardCalculator {
@@ -18,23 +20,40 @@ public final class SkillCardCalculator {
 
     /** The card of {@code target} in this rank; empty when the rank no longer has it. */
     public static Optional<SkillCardEntity> card(
-            SchoolViewEntity school, int index, String target, long balance) {
+            List<SchoolViewEntity> schools,
+            SchoolViewEntity school,
+            int index,
+            String target,
+            long balance) {
         RankViewEntity rank = school.ranks().get(index);
-        if (target.equals("#" + index)) return Optional.of(seal(rank, target));
+        OptionalInt closed =
+                IntStream.range(0, index).filter(i -> !school.ranks().get(i).open()).findFirst();
+        if (target.equals("#" + index)) return Optional.of(seal(rank, target, closed));
         return rank.skills().stream()
                 .filter(s -> s.id().equals(target))
                 .findFirst()
-                .map(s -> skill(rank, s, balance));
+                .map(s -> {
+                    OptionalInt seal =
+                            closed.isEmpty() && !rank.open() ? OptionalInt.of(index) : closed;
+                    Optional<SchoolViewEntity> other =
+                            schools.stream().filter(o -> o.id().equals(s.also())).findFirst();
+                    return skill(rank, s, balance, seal, other);
+                });
     }
 
     /** The card of a rank's seal. */
-    private static SkillCardEntity seal(RankViewEntity rank, String target) {
+    private static SkillCardEntity seal(
+            RankViewEntity rank, String target, OptionalInt closedBelow) {
         List<CardLineEntity> lines = new ArrayList<>();
         for (String reason : rank.missing()) lines.add(new CardLineEntity("", reason, false));
-        Enums.CardButton button =
-                rank.open()
-                        ? Enums.CardButton.OWNED
-                        : rank.buyable() ? Enums.CardButton.BUY : Enums.CardButton.LOCKED;
+        Enums.CardButton button;
+        if (rank.open()) {
+            button = Enums.CardButton.OWNED;
+        } else if (rank.buyable()) {
+            button = Enums.CardButton.BUY;
+        } else {
+            button = closedBelow.isPresent() ? Enums.CardButton.GO_SEAL : Enums.CardButton.LOCKED;
+        }
         return new SkillCardEntity(
                 target,
                 rank.name(),
@@ -43,11 +62,17 @@ public final class SkillCardCalculator {
                 true,
                 lines,
                 rank.price(),
-                button);
+                button,
+                closedBelow.isPresent() ? Integer.toString(closedBelow.getAsInt()) : "");
     }
 
     /** The card of a skill. */
-    private static SkillCardEntity skill(RankViewEntity rank, SkillViewEntity s, long balance) {
+    private static SkillCardEntity skill(
+            RankViewEntity rank,
+            SkillViewEntity s,
+            long balance,
+            OptionalInt closedSeal,
+            Optional<SchoolViewEntity> other) {
         List<CardLineEntity> lines = new ArrayList<>();
         if (s.state() != Enums.SkillState.OWNED) {
             if (!rank.open()) lines.add(new CardLineEntity("closed", rank.name(), false));
@@ -61,7 +86,15 @@ public final class SkillCardCalculator {
                     case OPEN ->
                             balance >= s.price() ? Enums.CardButton.BUY : Enums.CardButton.LOCKED;
                 };
+        String jump = "";
+        if (button == Enums.CardButton.LOCKED && closedSeal.isPresent()) {
+            button = Enums.CardButton.GO_SEAL;
+            jump = Integer.toString(closedSeal.getAsInt());
+        } else if (button == Enums.CardButton.LOCKED && other.isPresent()) {
+            button = Enums.CardButton.GO_SCHOOL;
+            jump = other.get().id();
+        }
         return new SkillCardEntity(
-                s.id(), s.name(), s.iconJson(), s.note(), false, lines, s.price(), button);
+                s.id(), s.name(), s.iconJson(), s.note(), false, lines, s.price(), button, jump);
     }
 }

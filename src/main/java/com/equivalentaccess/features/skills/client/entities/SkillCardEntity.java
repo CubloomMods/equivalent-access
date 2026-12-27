@@ -6,6 +6,7 @@ import java.util.List;
 /**
  * What the card says of a skill or a seal.
  *
+ * @param jump where the button leads: a rank's number or a school's id
  * @param seal whether it is a rank's seal, titled by the rank's name
  */
 public record SkillCardEntity(
@@ -16,7 +17,8 @@ public record SkillCardEntity(
         boolean seal,
         List<CardLineEntity> lines,
         long price,
-        Enums.CardButton button) {
+        Enums.CardButton button,
+        String jump) {
     /** Keeps its own copy of the lines. */
     public SkillCardEntity {
         lines = List.copyOf(lines);

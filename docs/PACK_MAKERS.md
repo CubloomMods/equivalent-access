@@ -58,6 +58,10 @@ One file per school in `config/equivalent_access/skills/`; the file name is the 
 - Attribute bonuses given by command are lost on death, so give them `reapply`.
 - A pack that removes a bought skill keeps its bonus until the player's next death.
 - At most 12 schools, 7 ranks a school and 16 skills a rank; more are logged and left out.
+- A green dot marks a school or rank where something can be bought now.
+- Search finds skills by name in every school.
+
+A resource pack changes the sprites under `textures/gui/sprites/skills/`, the colours of `codex_theme.json` and the words starting `skills.equivalent_access` in the language files.
 
 ## Money
 The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. Prices in every file are in copper.

@@ -9,4 +9,9 @@ public record SchoolViewEntity(
     public SchoolViewEntity {
         ranks = List.copyOf(ranks);
     }
+
+    /** True when something in any rank can be bought now. */
+    public boolean hasSomethingToBuy() {
+        return ranks.stream().anyMatch(RankViewEntity::hasSomethingToBuy);
+    }
 }

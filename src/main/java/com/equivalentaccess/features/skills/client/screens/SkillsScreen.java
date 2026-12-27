@@ -4,10 +4,13 @@ import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.codex.client.screens.CodexHostScreen;
 import com.equivalentaccess.features.codex.client.screens.CodexPanelScreen;
+import com.equivalentaccess.features.codex.client.widgets.SearchBoxWidget;
 import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter;
 import com.equivalentaccess.features.skills.client.calculators.SkillCardCalculator;
 import com.equivalentaccess.features.skills.client.calculators.SkillFocusCalculator;
+import com.equivalentaccess.features.skills.client.calculators.SkillSearchCalculator;
 import com.equivalentaccess.features.skills.client.calculators.SkillsLayoutCalculator;
+import com.equivalentaccess.features.skills.client.entities.SearchResultEntity;
 import com.equivalentaccess.features.skills.client.entities.SkillCardEntity;
 import com.equivalentaccess.features.skills.client.entities.SkillTargetEntity;
 import com.equivalentaccess.features.skills.client.renderers.SkillsRenderer;
@@ -36,6 +39,9 @@ public final class SkillsScreen implements CodexPanelScreen {
     /** Draws the page. */
     private final SkillsRenderer renderer = new SkillsRenderer();
 
+    /** The box of the open search. */
+    private Optional<SearchBoxWidget> searchBox = Optional.empty();
+
     /** The window, kept for clicks. */
     private Optional<CodexHostScreen> window = Optional.empty();
 
@@ -45,10 +51,37 @@ public final class SkillsScreen implements CodexPanelScreen {
         this.state = state;
     }
 
-    /** Remembers the window; the page has no widgets of its own. */
+    /** Remembers the window, and adds the search box while the search is open. */
     @Override
     public void init(CodexHostScreen host) {
         window = Optional.of(host);
+        state.query()
+                .ifPresent(words -> {
+                    SearchBoxWidget box =
+                            host.add(
+                                    new SearchBoxWidget(
+                                            host.font(),
+                                            host.left() + 14,
+                                            host.top() + 12,
+                                            132,
+                                            10,
+                                            SkillsRenderer.words("search"),
+                                            host.theme().ink(),
+                                            host.theme().inkMuted()));
+                    box.setMaxLength(Constants.Skills.LONGEST_QUERY);
+                    box.setValue(words);
+                    box.setResponder(state::search);
+                    host.focus(box);
+                    searchBox = Optional.of(box);
+                });
+    }
+
+    /** The wheel turns through the results. */
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
+        if (state.query().isEmpty()) return false;
+        state.scrollBy(amount > 0 ? -1 : 1);
+        return true;
     }
 
     /** Asks for the schools, as what the player has may have changed. */
@@ -68,9 +101,17 @@ public final class SkillsScreen implements CodexPanelScreen {
                 targets.stream()
                         .filter(t -> t.holds(mouseX - host.left(), mouseY - host.top()))
                         .findFirst();
+        if (state.query().isPresent()) {
+            renderer.search(host, g, found(), targets);
+            // the window draws its widgets before the tab, so the board would hide what is typed
+            searchBox.ifPresent(box -> box.render(g, mouseX, mouseY, partialTick));
+            focused().ifPresent(t -> renderer.focus(host, g, t));
+            return;
+        }
         Optional<SchoolViewEntity> school = state.school(all);
         if (school.isEmpty()) {
-            under.ifPresent(t -> state.point(t.key()));
+            under.filter(t -> t.kind() == Enums.SkillTarget.SCHOOL)
+                    .ifPresent(t -> state.point(t.key()));
             renderer.wheel(host, g, all, state.pointed(all).orElseThrow(), targets);
             focused().ifPresent(t -> renderer.focus(host, g, t));
             return;
@@ -78,7 +119,7 @@ public final class SkillsScreen implements CodexPanelScreen {
         SchoolViewEntity shown = school.get();
         Optional<SkillCardEntity> card = card(host, shown);
         renderer.ring(host, g, shown, state.rank(shown), card.isPresent(), all, targets);
-        card.ifPresent(c -> renderer.card(host, g, c));
+        card.ifPresent(c -> renderer.card(host, g, c, schoolName(c.jump())));
         focused().ifPresent(t -> renderer.focus(host, g, t));
         under.flatMap(t -> name(all, shown, t))
                 .ifPresent(name -> g.renderTooltip(host.font(), name, mouseX, mouseY));
@@ -130,6 +171,10 @@ public final class SkillsScreen implements CodexPanelScreen {
     /** Shows the rank above or below, with the keyboard on its first place. */
     private boolean turn(CodexHostScreen host, int step) {
         Optional<SchoolViewEntity> school = state.school(schools.get());
+        if (state.query().isPresent()) {
+            state.scrollBy(step);
+            return true;
+        }
         if (school.isEmpty()) return false;
         int next = state.rank(school.get()) + step;
         if (next < 0 || next >= school.get().ranks().size()) return true;
@@ -143,6 +188,9 @@ public final class SkillsScreen implements CodexPanelScreen {
     /** Presses what the keyboard is on, and puts it where the next press is wanted. */
     private boolean enter(CodexHostScreen host) {
         Optional<SkillTargetEntity> on = focused();
+        if (on.isEmpty() && state.query().isPresent()) {
+            return walk(host, Enums.FocusMove.RIGHT);
+        }
         if (on.isEmpty()) return false;
         SkillTargetEntity target = on.get();
         press(host, target);
@@ -158,7 +206,13 @@ public final class SkillsScreen implements CodexPanelScreen {
                                             && state.card().isPresent())
                             .findFirst()
                             .ifPresent(t -> focus(host, t));
-            case BACK, RANK, BUTTON -> {}
+            case RESULT, BUTTON ->
+                    targets().stream()
+                            .filter(t -> t.kind() == Enums.SkillTarget.BUTTON)
+                            .findFirst()
+                            .ifPresentOrElse(
+                                    t -> focus(host, t), () -> state.focus(Optional.empty()));
+            case BACK, RANK, SEARCH -> {}
         }
         return true;
     }
@@ -168,6 +222,7 @@ public final class SkillsScreen implements CodexPanelScreen {
         Optional<String> card = state.card();
         Optional<SchoolViewEntity> school = state.school(schools.get());
         if (!state.back()) return false;
+        host.rebuild();
         host.play(Constants.Codex.PAGE_SOUND);
         String left = card.orElseGet(() -> school.map(SchoolViewEntity::id).orElse(""));
         targets().stream()
@@ -204,6 +259,17 @@ public final class SkillsScreen implements CodexPanelScreen {
     private Component spoken(CodexHostScreen host, SkillTargetEntity target) {
         List<SchoolViewEntity> all = schools.get();
         Optional<SchoolViewEntity> school = state.school(all);
+        if (target.kind() == Enums.SkillTarget.SEARCH) return SkillsRenderer.words("search");
+        if (target.kind() == Enums.SkillTarget.RESULT) {
+            return found().stream()
+                    .filter(r -> r.key().equals(target.key()))
+                    .findFirst()
+                    .map(r ->
+                            (Component)
+                                    SkillsRenderer.words(
+                                            "narrate.skill", r.skill().name(), r.school().name()))
+                    .orElse(Component.empty());
+        }
         if (school.isEmpty()) {
             return all.stream()
                     .filter(s -> s.id().equals(target.key()))
@@ -220,7 +286,8 @@ public final class SkillsScreen implements CodexPanelScreen {
                                     c.title(),
                                     CoinLabelsFormatter.component(c.price()),
                                     SkillsRenderer.words(
-                                            c.button().name().toLowerCase(Locale.ROOT))))
+                                            "state." + c.button().name().toLowerCase(Locale.ROOT),
+                                            schoolName(c.jump()))))
                     .orElse(Component.empty());
         }
         Component name = name(all, shown, target).orElse(Component.empty());
@@ -240,17 +307,30 @@ public final class SkillsScreen implements CodexPanelScreen {
 
     /** Does what a target is for. */
     private void press(CodexHostScreen host, SkillTargetEntity target) {
-        List<SchoolViewEntity> all = schools.get();
         switch (target.kind()) {
-            case SCHOOL, PREVIOUS, NEXT ->
-                    all.stream()
-                            .filter(s -> s.id().equals(target.key()))
+            case SCHOOL, PREVIOUS, NEXT -> open(target.key());
+            case SEARCH -> {
+                // the magnifier and the close button are one target: the keyboard must not stay
+                state.focus(Optional.empty());
+                if (state.query().isPresent()) {
+                    state.closeSearch();
+                } else {
+                    state.search("");
+                }
+                host.rebuild();
+            }
+            case RESULT ->
+                    found().stream()
+                            .filter(r -> r.key().equals(target.key()))
                             .findFirst()
-                            .ifPresent(state::open);
+                            .ifPresent(r -> {
+                                state.show(r.school(), r.rank(), r.skill().id());
+                                host.rebuild();
+                            });
             case BACK -> state.back();
             case SEAL, SKILL -> state.toggle(target.key());
             case RANK -> state.show(Integer.parseInt(target.key()));
-            case BUTTON -> buy(host);
+            case BUTTON -> button(host);
         }
         host.play(
                 target.kind() == Enums.SkillTarget.BUTTON
@@ -258,15 +338,44 @@ public final class SkillsScreen implements CodexPanelScreen {
                         : Constants.Codex.PAGE_SOUND);
     }
 
-    /** Asks the server for what the open card offers, when it offers to be bought. */
-    private void buy(CodexHostScreen host) {
+    /** Does what the open card offers: buys, or leads where the way goes on. */
+    private void button(CodexHostScreen host) {
         state.school(schools.get())
                 .ifPresent(school ->
                         card(host, school)
-                                .filter(c -> c.button() == Enums.CardButton.BUY)
-                                .ifPresent(c ->
-                                        PacketDistributor.sendToServer(
-                                                new SkillsBuyPayload(school.id(), c.target()))));
+                                .ifPresent(c -> {
+                                    switch (c.button()) {
+                                        case BUY ->
+                                                PacketDistributor.sendToServer(
+                                                        new SkillsBuyPayload(
+                                                                school.id(), c.target()));
+                                        case GO_SEAL -> {
+                                            state.show(Integer.parseInt(c.jump()));
+                                            state.toggle("#" + c.jump());
+                                        }
+                                        case GO_SCHOOL -> open(c.jump());
+                                        case LOCKED, OWNED -> {}
+                                    }
+                                }));
+    }
+
+    /** Turns to the school with this id. */
+    private void open(String id) {
+        schools.get().stream().filter(s -> s.id().equals(id)).findFirst().ifPresent(state::open);
+    }
+
+    /** What the open search has found. */
+    private List<SearchResultEntity> found() {
+        return SkillSearchCalculator.search(schools.get(), state.query().orElse(""));
+    }
+
+    /** The name of the school with this id, empty when there is none. */
+    private String schoolName(String id) {
+        return schools.get().stream()
+                .filter(s -> s.id().equals(id))
+                .map(SchoolViewEntity::name)
+                .findFirst()
+                .orElse("");
     }
 
     /** The open card of this school, if any. */
@@ -274,7 +383,7 @@ public final class SkillsScreen implements CodexPanelScreen {
         return state.card()
                 .flatMap(target ->
                         SkillCardCalculator.card(
-                                school, state.rank(school), target, host.balance()));
+                                schools.get(), school, state.rank(school), target, host.balance()));
     }
 
     /** The name of what lies under the mouse. */
@@ -297,7 +406,8 @@ public final class SkillsScreen implements CodexPanelScreen {
                             .findFirst()
                             .map(s -> Component.literal(s.name()));
             case BACK -> Optional.of(SkillsRenderer.words("back"));
-            case SCHOOL, BUTTON -> Optional.empty();
+            case SEARCH -> Optional.of(SkillsRenderer.words("search"));
+            case SCHOOL, BUTTON, RESULT -> Optional.empty();
         };
     }
 }

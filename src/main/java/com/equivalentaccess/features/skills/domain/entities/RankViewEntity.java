@@ -21,4 +21,9 @@ public record RankViewEntity(
         missing = List.copyOf(missing);
         skills = List.copyOf(skills);
     }
+
+    /** True when the seal or a skill can be bought now. */
+    public boolean hasSomethingToBuy() {
+        return buyable || skills.stream().anyMatch(SkillViewEntity::buyable);
+    }
 }

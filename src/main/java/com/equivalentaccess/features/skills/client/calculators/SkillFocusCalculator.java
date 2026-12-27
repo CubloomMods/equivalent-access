@@ -47,10 +47,11 @@ public final class SkillFocusCalculator {
     /** Which part of the page a kind belongs to; -1 for what the keyboard skips. */
     public static int part(Enums.SkillTarget kind) {
         return switch (kind) {
-            case SCHOOL, SEAL, SKILL -> 0;
+            case SCHOOL, SEAL, SKILL, RESULT -> 0;
             case RANK -> 1;
             case PREVIOUS, NEXT -> 2;
             case BUTTON -> 3;
+            case SEARCH -> 4;
             case BACK -> -1;
         };
     }

@@ -49,6 +49,10 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - Hovering "Collect all" shows what each holding adds.
 - The Estate works with Tab, Enter and the narrator.
 - Page turns, filters, favourites, locks and refused clicks have sounds.
+- A Skills page: a wheel of schools, one ring a rank, bought with coins.
+- Rank seals that open a rank's skills, bought or earned.
+- Packs write one file per school; a new install gets four vanilla schools.
+- Skills can be searched, used by keyboard and narrator, and restyled by resource pack.
 - A Compasses page sells a compass for each kind of place, by source, dimension and category.
 - A bought compass is yours alone, kept in the Codex, taken out and returned for free.
 - A compass can hang in an item frame as decoration, its needle still pointing.

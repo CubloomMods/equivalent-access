@@ -1,6 +1,8 @@
 package com.equivalentaccess.features.skills.client.calculators;
 
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
+import com.equivalentaccess.features.skills.client.entities.SearchResultEntity;
 import com.equivalentaccess.features.skills.client.entities.SkillTargetEntity;
 import com.equivalentaccess.features.skills.client.states.SkillsPageState;
 import com.equivalentaccess.features.skills.domain.entities.RankViewEntity;
@@ -48,9 +50,35 @@ public final class SkillsLayoutCalculator {
     /** Everything that can be pointed at right now, in the order the keyboard walks it. */
     public static List<SkillTargetEntity> targets(
             List<SchoolViewEntity> schools, SkillsPageState state) {
-        return state.school(schools)
-                .map(school -> ring(schools, school, state))
-                .orElseGet(() -> wheel(schools));
+        if (state.query().isPresent()) return search(schools, state);
+        List<SkillTargetEntity> out =
+                new ArrayList<>(
+                        state.school(schools)
+                                .map(school -> ring(schools, school, state))
+                                .orElseGet(() -> wheel(schools)));
+        out.add(new SkillTargetEntity(Enums.SkillTarget.SEARCH, "", 80, 9, 17, 15));
+        return out;
+    }
+
+    /** The results that fit, and what closes the search. */
+    private static List<SkillTargetEntity> search(
+            List<SchoolViewEntity> schools, SkillsPageState state) {
+        List<SearchResultEntity> found =
+                SkillSearchCalculator.search(schools, state.query().orElse(""));
+        int first = state.scroll(found.size(), Constants.Skills.RESULTS);
+        List<SkillTargetEntity> out = new ArrayList<>();
+        for (int i = first; i < Math.min(found.size(), first + Constants.Skills.RESULTS); i++) {
+            out.add(
+                    new SkillTargetEntity(
+                            Enums.SkillTarget.RESULT,
+                            found.get(i).key(),
+                            8,
+                            29 + (i - first) * 28,
+                            164,
+                            26));
+        }
+        out.add(new SkillTargetEntity(Enums.SkillTarget.SEARCH, "", 155, 9, 17, 15));
+        return out;
     }
 
     /** The schools around the wheel. */
