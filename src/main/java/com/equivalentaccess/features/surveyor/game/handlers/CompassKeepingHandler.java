@@ -26,11 +26,25 @@ public final class CompassKeepingHandler {
 
     /** A compass left in a container goes back when it is closed. */
     public void onClose(PlayerContainerEvent.Close event) {
+        Inventory own = event.getEntity().getInventory();
         for (Slot slot : event.getContainer().slots) {
-            if (!(slot.container instanceof Inventory) && isCompass(slot.getItem())) {
+            if (!(slot.container instanceof Inventory)
+                    && isCompass(slot.getItem())
+                    && !holds(own, slot.getItem())) {
                 slot.set(ItemStack.EMPTY);
             }
         }
+    }
+
+    /**
+     * Whether this very stack is in the inventory. A mod's window can show the inventory through
+     * slots of its own, which must not pass for a container.
+     */
+    private static boolean holds(Inventory own, ItemStack stack) {
+        for (int slot = 0; slot < own.getContainerSize(); slot++) {
+            if (own.getItem(slot) == stack) return true;
+        }
+        return false;
     }
 
     /** Armor stands are asked at an exact spot. */
