@@ -21,6 +21,7 @@ import com.equivalentaccess.features.surveyor.game.repositories.PlayerOwnedCompa
 import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -75,12 +76,21 @@ public final class CompassItem extends Item {
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
     }
 
-    /** Once the needle has spun a moment, searches a little each tick until it is over. */
+    /**
+     * Removes another player's compass. Otherwise, once the needle has spun a moment, searches a
+     * little each tick until it is over.
+     */
     @Override
     public void inventoryTick(
             ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
+        if (!(entity instanceof ServerPlayer player)) return;
+        UUID owner = stack.get(CompassItemsRegistry.OWNER.get());
+        if (owner != null && !owner.equals(player.getUUID())) {
+            stack.setCount(0);
+            return;
+        }
         Long until = stack.get(CompassItemsRegistry.SEARCHING.get());
-        if (until == null || !(entity instanceof ServerPlayer player)) return;
+        if (until == null) return;
         long now = level.getGameTime();
         if (until > now && until - now <= Constants.Compass.SPIN_TICKS) return;
         String id = stack.getOrDefault(CompassItemsRegistry.PLACE.get(), "");

@@ -51,6 +51,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - Page turns, filters, favourites, locks and refused clicks have sounds.
 - A Compasses page sells a compass for each kind of place, by source, dimension and category.
 - A bought compass is kept in the Codex, taken out and returned for free.
+- A compass vanishes if another player takes it.
 - Each use searches again, spins the needle and says how far, or that the place is new.
 - Categories and sources earn copper, silver and gold coins; packs set the copper and silver shares.
 - Packs can set the icons of the Compasses page's source and dimension lists.

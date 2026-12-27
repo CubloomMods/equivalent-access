@@ -4,6 +4,8 @@ import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.surveyor.domain.entities.FoundSpotEntity;
 import com.equivalentaccess.features.surveyor.game.codecs.FoundSpotCodec;
 import com.mojang.serialization.Codec;
+import java.util.UUID;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -22,6 +24,12 @@ public final class CompassItemsRegistry {
             COMPONENTS.registerComponentType(
                     "compass_place",
                     b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+
+    /** Who the compass was handed to; anyone else holding it loses it. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<UUID>> OWNER =
+            COMPONENTS.registerComponentType(
+                    "compass_owner",
+                    b -> b.persistent(UUIDUtil.CODEC).networkSynchronized(UUIDUtil.STREAM_CODEC));
 
     /** The set of art the compass is drawn with. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> LOOK =

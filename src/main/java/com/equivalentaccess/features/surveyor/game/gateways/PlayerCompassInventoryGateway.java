@@ -48,7 +48,9 @@ public final class PlayerCompassInventoryGateway implements CompassInventoryGate
     public boolean give(String id) {
         if (place.isEmpty() || player.getInventory().getFreeSlot() < 0) return false;
         return player.getInventory()
-                .add(CompassStackMapper.map(item, place.get(), owned.lastFound(id)));
+                .add(
+                        CompassStackMapper.map(
+                                item, place.get(), player.getUUID(), owned.lastFound(id)));
     }
 
     /** Empties every slot holding one. */
