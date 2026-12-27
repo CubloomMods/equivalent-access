@@ -60,7 +60,7 @@
   "message.equivalent_access.deed_unknown": "This deed is for an unknown holding ('%s').",
   "message.equivalent_access.holding_bought": "Holding purchased",
   "message.equivalent_access.holding_cannot_buy": "You cannot afford that.",
-  "message.equivalent_access.holding_maxed": "You already own the most %s allowed.",
+  "message.equivalent_access.holding_maxed": "You cannot own any more of %s.",
   "message.equivalent_access.income_collected": "Income collected",
   "message.equivalent_access.income_not_collected": "Your balance cannot take that",
   "key.equivalent_access.open_codex": "Open Codex",
