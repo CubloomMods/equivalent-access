@@ -1,0 +1,154 @@
+package com.equivalentaccess.features.skills.client.calculators;
+
+import com.equivalentaccess.core.constants.Enums;
+import com.equivalentaccess.features.skills.client.entities.SkillTargetEntity;
+import com.equivalentaccess.features.skills.client.states.SkillsPageState;
+import com.equivalentaccess.features.skills.domain.entities.RankViewEntity;
+import com.equivalentaccess.features.skills.domain.entities.SchoolViewEntity;
+import com.equivalentaccess.features.skills.domain.entities.SkillViewEntity;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Where everything that can be pointed at lies, from the window's corner. The page is drawn and
+ * clicked from the same list.
+ */
+public final class SkillsLayoutCalculator {
+    /** The middle of the wheel, across. */
+    public static final int WHEEL_X = 90;
+
+    /** The middle of the wheel, down. */
+    public static final int WHEEL_Y = 115;
+
+    /** Where the card starts. */
+    public static final int CARD_Y = 137;
+
+    /** The middle of a ring, across. */
+    public static final int RING_X = 80;
+
+    /** Holds functions only: never made. */
+    private SkillsLayoutCalculator() {}
+
+    /** The middle of a ring, down: higher while a card is open. */
+    public static int ringY(boolean card) {
+        return card ? 80 : 117;
+    }
+
+    /** How far the skills of a ring lie from its middle. */
+    public static int radius(boolean card) {
+        return card ? 42 : 59;
+    }
+
+    /** The size of a node, smaller when a ring is full. */
+    public static int node(int radius, int count) {
+        int spacing = (int) (2 * Math.PI * radius / (count + 1));
+        return Math.max(16, Math.min(radius > 50 ? 22 : 20, spacing - 1));
+    }
+
+    /** Everything that can be pointed at right now, in the order the keyboard walks it. */
+    public static List<SkillTargetEntity> targets(
+            List<SchoolViewEntity> schools, SkillsPageState state) {
+        return state.school(schools)
+                .map(school -> ring(schools, school, state))
+                .orElseGet(() -> wheel(schools));
+    }
+
+    /** The schools around the wheel. */
+    private static List<SkillTargetEntity> wheel(List<SchoolViewEntity> schools) {
+        List<SkillTargetEntity> out = new ArrayList<>();
+        int radius = schools.size() > 6 ? 68 : 58;
+        for (int i = 0; i < schools.size(); i++) {
+            out.add(
+                    around(
+                            Enums.SkillTarget.SCHOOL,
+                            schools.get(i).id(),
+                            WHEEL_X,
+                            WHEEL_Y,
+                            radius,
+                            360.0 * i / schools.size(),
+                            22));
+        }
+        return out;
+    }
+
+    /** The seal, the skills, the middle, the rail and the arrows of one rank. */
+    private static List<SkillTargetEntity> ring(
+            List<SchoolViewEntity> schools, SchoolViewEntity school, SkillsPageState state) {
+        List<SkillTargetEntity> out = new ArrayList<>();
+        boolean card = state.card().isPresent();
+        int cy = ringY(card);
+        int radius = radius(card);
+        int index = state.rank(school);
+        RankViewEntity rank = school.ranks().get(index);
+        List<SkillViewEntity> skills = rank.skills();
+        int places = skills.size() + (rank.sealed() ? 1 : 0);
+        int size = node(radius, skills.size());
+        int first = rank.sealed() ? 1 : 0;
+        if (rank.sealed()) {
+            out.add(
+                    around(
+                            Enums.SkillTarget.SEAL,
+                            "#" + index,
+                            RING_X,
+                            cy,
+                            radius,
+                            0,
+                            card ? 18 : 22));
+        }
+        for (int i = 0; i < skills.size(); i++) {
+            double angle = 360.0 * (i + first) / Math.max(1, places);
+            out.add(
+                    around(
+                            Enums.SkillTarget.SKILL,
+                            skills.get(i).id(),
+                            RING_X,
+                            cy,
+                            radius,
+                            angle,
+                            size));
+        }
+        out.add(new SkillTargetEntity(Enums.SkillTarget.BACK, "", RING_X - 12, cy - 12, 24, 24));
+        int step = card ? 13 : 24;
+        for (int i = 0; i < school.ranks().size(); i++) {
+            out.add(
+                    new SkillTargetEntity(
+                            Enums.SkillTarget.RANK,
+                            Integer.toString(i),
+                            i == index ? 147 : 149,
+                            25 + i * step,
+                            i == index ? 25 : 23,
+                            step - 2));
+        }
+        if (!card && schools.size() > 1) {
+            int at = schools.indexOf(school);
+            out.add(arrow(Enums.SkillTarget.PREVIOUS, schools, at - 1, 12));
+            out.add(arrow(Enums.SkillTarget.NEXT, schools, at + 1, 126));
+        }
+        if (card) {
+            out.add(new SkillTargetEntity(Enums.SkillTarget.BUTTON, "", 108, CARD_Y + 56, 58, 14));
+        }
+        return out;
+    }
+
+    /** The button to the school {@code at}, counting round. */
+    private static SkillTargetEntity arrow(
+            Enums.SkillTarget kind, List<SchoolViewEntity> schools, int at, int x) {
+        String id = schools.get(Math.floorMod(at, schools.size())).id();
+        return new SkillTargetEntity(kind, id, x, 186, 22, 22);
+    }
+
+    /** A square of {@code size} at {@code degrees} clockwise from the top. */
+    private static SkillTargetEntity around(
+            Enums.SkillTarget kind,
+            String key,
+            int cx,
+            int cy,
+            int radius,
+            double degrees,
+            int size) {
+        double radians = Math.toRadians(degrees - 90);
+        int x = (int) Math.round(cx + radius * Math.cos(radians));
+        int y = (int) Math.round(cy + radius * Math.sin(radians));
+        return new SkillTargetEntity(kind, key, x - size / 2, y - size / 2, size, size);
+    }
+}

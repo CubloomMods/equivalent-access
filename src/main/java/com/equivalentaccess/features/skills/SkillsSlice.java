@@ -1,10 +1,12 @@
 package com.equivalentaccess.features.skills;
 
-import com.equivalentaccess.app.FeatureSlice;
+import com.equivalentaccess.app.TabSlice;
 import com.equivalentaccess.core.constants.Constants;
+import com.equivalentaccess.features.codex.client.registries.HubTabsRegistry;
 import com.equivalentaccess.features.codex.game.states.CodexSessionState;
 import com.equivalentaccess.features.economy.game.services.AccountsService;
 import com.equivalentaccess.features.economy.game.services.PlayerStatsService;
+import com.equivalentaccess.features.skills.client.handlers.SkillsTabHandler;
 import com.equivalentaccess.features.skills.data.parsers.SchoolParser;
 import com.equivalentaccess.features.skills.data.repositories.JsonSchoolRepository;
 import com.equivalentaccess.features.skills.game.payloads.SkillsBuyPayload;
@@ -28,7 +30,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
  * Schools of skills, one file each in {@code config/equivalent_access/skills/}, sold rank by rank
  * from the Codex.
  */
-public final class SkillsSlice implements FeatureSlice {
+public final class SkillsSlice implements TabSlice {
     /** What the player sees and buys. */
     private final SkillService service;
 
@@ -76,6 +78,14 @@ public final class SkillsSlice implements FeatureSlice {
                     requests.forget(event.getEntity().getUUID());
                     purchases.forget(event.getEntity().getUUID());
                 });
+    }
+
+    /** Adds the Skills tab, on a client. */
+    @Override
+    public void registerTabs(IEventBus modBus, HubTabsRegistry tabs) {
+        SkillsTabHandler page = new SkillsTabHandler();
+        page.register(tabs);
+        client = Optional.of(page::handle);
     }
 
     /** Tells an opening Codex about the schools, so that it knows whether to offer the tab. */

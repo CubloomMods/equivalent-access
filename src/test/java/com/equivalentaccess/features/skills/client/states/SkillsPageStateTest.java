@@ -1,0 +1,57 @@
+package com.equivalentaccess.features.skills.client.states;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.equivalentaccess.features.skills.domain.entities.RankViewEntity;
+import com.equivalentaccess.features.skills.domain.entities.SchoolViewEntity;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
+/** Tests of {@link SkillsPageState}. */
+class SkillsPageStateTest {
+    /** A rank that is open or not. */
+    private static RankViewEntity rank(boolean open) {
+        return new RankViewEntity("r", 0, true, open, 0, List.of(), false, List.of());
+    }
+
+    /** A school whose first two ranks of three are open. */
+    private static final SchoolViewEntity SCHOOL =
+            new SchoolViewEntity("a", "A", "{}", 0, List.of(rank(true), rank(true), rank(false)));
+
+    @Nested
+    @DisplayName("Class SkillsPageState behaves correctly")
+    class Place {
+        @Test
+        void openShowsTheHighestRankOpenToThePlayer() {
+            SkillsPageState state = new SkillsPageState();
+            state.open(SCHOOL);
+            assertEquals(1, state.rank(SCHOOL));
+        }
+
+        @Test
+        void toggleOpensACardAndClosesItAgain() {
+            SkillsPageState state = new SkillsPageState();
+            state.toggle("x");
+            assertEquals(Optional.of("x"), state.card());
+            state.toggle("x");
+            assertTrue(state.card().isEmpty());
+        }
+
+        @Test
+        void backClosesTheCardThenTheSchoolAndThenNothing() {
+            SkillsPageState state = new SkillsPageState();
+            state.open(SCHOOL);
+            state.toggle("x");
+            assertTrue(state.back());
+            assertTrue(state.school(List.of(SCHOOL)).isPresent());
+            assertTrue(state.back());
+            assertTrue(state.school(List.of(SCHOOL)).isEmpty());
+            assertFalse(state.back());
+        }
+    }
+}

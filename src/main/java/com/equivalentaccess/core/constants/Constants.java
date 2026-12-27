@@ -308,6 +308,22 @@ public final class Constants {
         /** Server ticks between two purchases of a player that are answered. */
         public static final int ACTION_TICKS = 4;
 
+        /** The stack drawn on a seal's card. */
+        public static final String SEAL_ICON = "{\"id\":\"minecraft:writable_book\",\"count\":1}";
+
+        /** The shade over the icon of a locked skill. */
+        public static final int LOCKED_VEIL = 0x99140C08;
+
+        /** The id of the Skills tab. */
+        public static final String TAB = "skills";
+
+        /** Where the Skills tab stands, between the compasses and the shops. */
+        public static final int TAB_ORDER = 20;
+
+        /** The rank numbers on the side rail. */
+        public static final java.util.List<String> NUMERALS =
+                java.util.List.of("I", "II", "III", "IV", "V", "VI", "VII");
+
         /** The folder of school files. */
         public static final String FOLDER = "skills";
 

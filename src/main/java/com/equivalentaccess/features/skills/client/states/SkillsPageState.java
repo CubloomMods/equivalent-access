@@ -1,0 +1,80 @@
+package com.equivalentaccess.features.skills.client.states;
+
+import com.equivalentaccess.features.skills.domain.entities.SchoolViewEntity;
+import java.util.List;
+import java.util.Optional;
+
+/** Which school, rank and card the Skills page shows; kept while the window is closed. */
+public final class SkillsPageState {
+    /** The school shown, empty on the wheel. */
+    private Optional<String> school = Optional.empty();
+
+    /** The school the wheel's middle tells of. */
+    private String pointed = "";
+
+    /** The rank shown. */
+    private int rank;
+
+    /** The skill or seal whose card is open. */
+    private Optional<String> card = Optional.empty();
+
+    /** The school shown, when it is still offered. */
+    public Optional<SchoolViewEntity> school(List<SchoolViewEntity> schools) {
+        return school.flatMap(id -> schools.stream().filter(s -> s.id().equals(id)).findFirst());
+    }
+
+    /** The rank shown, within what the school has. */
+    public int rank(SchoolViewEntity shown) {
+        return Math.max(0, Math.min(rank, shown.ranks().size() - 1));
+    }
+
+    /** The skill or seal whose card is open. */
+    public Optional<String> card() {
+        return card;
+    }
+
+    /** The school the wheel's middle tells of: the last pointed at, or the first. */
+    public Optional<SchoolViewEntity> pointed(List<SchoolViewEntity> schools) {
+        return schools.stream()
+                .filter(s -> s.id().equals(pointed))
+                .findFirst()
+                .or(() -> schools.stream().findFirst());
+    }
+
+    /** Tells of this school in the wheel's middle. */
+    public void point(String id) {
+        pointed = id;
+    }
+
+    /** Turns to a school, at the highest rank open to the player. */
+    public void open(SchoolViewEntity next) {
+        school = Optional.of(next.id());
+        pointed = next.id();
+        int open = 0;
+        for (int i = 0; i < next.ranks().size() && next.ranks().get(i).open(); i++) open = i;
+        rank = open;
+        card = Optional.empty();
+    }
+
+    /** Turns to a rank of the school shown. */
+    public void show(int next) {
+        rank = next;
+        card = Optional.empty();
+    }
+
+    /** Opens the card of a skill or seal, or closes it when it is open. */
+    public void toggle(String target) {
+        card = card.equals(Optional.of(target)) ? Optional.empty() : Optional.of(target);
+    }
+
+    /** Back one step: the card closes, or the wheel returns. */
+    public boolean back() {
+        if (card.isPresent()) {
+            card = Optional.empty();
+            return true;
+        }
+        if (school.isEmpty()) return false;
+        school = Optional.empty();
+        return true;
+    }
+}

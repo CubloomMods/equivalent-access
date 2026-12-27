@@ -32,6 +32,36 @@ public final class Enums {
         LOCKED
     }
 
+    /** What a place on the Skills page is. */
+    public enum SkillTarget {
+        /** A school on the wheel. */
+        SCHOOL,
+        /** The middle of a ring, which leads back to the wheel. */
+        BACK,
+        /** The seal of the rank shown. */
+        SEAL,
+        /** A skill of the rank shown. */
+        SKILL,
+        /** A rank on the side rail. */
+        RANK,
+        /** The school before this one. */
+        PREVIOUS,
+        /** The school after this one. */
+        NEXT,
+        /** The button of the card. */
+        BUTTON
+    }
+
+    /** What the button of a skill's card offers. */
+    public enum CardButton {
+        /** Buy it now. */
+        BUY,
+        /** Something else is needed first. */
+        LOCKED,
+        /** Already the player's. */
+        OWNED
+    }
+
     /** The unit a wait is told in. */
     public enum SpanUnit {
         /** Under an hour and a half. */
