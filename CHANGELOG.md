@@ -51,6 +51,8 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - Page turns, filters, favourites, locks and refused clicks have sounds.
 - A Skills page: a wheel of schools, one ring a rank, bought with coins.
 - Rank seals that open a rank's skills, bought or earned.
+- Skill cards show each requirement with its progress, and packs can add their own button.
+- Requirements can count mined blocks, defeated creatures and blocks walked.
 - Packs write one file per school; a new install gets four vanilla schools.
 - Skills can be searched, used by keyboard and narrator, and restyled by resource pack.
 - A Compasses page sells a compass for each kind of place, by source, dimension and category.

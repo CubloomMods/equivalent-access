@@ -50,8 +50,34 @@ One file per school in `config/equivalent_access/skills/`; the file name is the 
 | `price`, `requires`, `commands`, `verify` | As in a shop file, see [A shop file](#a-shop-file) |
 | `skills[].after` | Ids of skills of the same school that must be owned first |
 | `skills[].reapply` | Runs the commands again after a death or a return from the End |
-| `skills[].also` | The id of the skill's second school |
+| `skills[].also` | The id of the skill's second school, named on the card and opened by clicking it |
+| `skills[].button` | Optional. Your own button on the card: see below |
 | `skills[].note` | A few words on the card |
+
+The card shows one line for each requirement: an icon, a name and `have / need`.
+
+| Requirement | Counts |
+|---|---|
+| `{"stat": "killed:minecraft:zombie", "min": 20}` | that creature defeated |
+| `{"stat": "killed", "min": 100}` | any creature defeated |
+| `{"stat": "mined:minecraft:diamond_ore", "min": 5}` | that block mined |
+| `{"stat": "mined:#minecraft:logs", "min": 64}` | any block of a tag mined |
+| `{"stat": "walked", "min": 5000}` | blocks walked, sprinted or sneaked |
+
+- These count the player's whole history in the world, and shops and milestones can use them too.
+- A block that is placed and mined again counts again.
+- Any requirement of a skill or seal may set `"icon"`, an item id, for its line.
+- A name that does not fit its line is cut off: keep `label` short.
+
+A button of your own, beside **Buy**, opens a school or runs commands:
+
+```json
+"button": { "label": "Go to Blade", "school": "blade" }
+"button": { "label": "Say it", "commands": ["say %player% asked"] }
+```
+
+- Its commands run on the server with full permission, each time it is pressed, whether or not the skill is owned.
+- It costs nothing, and a long label is cut off.
 
 - A skill is owned once bought, or while its `verify` holds.
 - A seal without `verify` is sold only while the rank below is open.

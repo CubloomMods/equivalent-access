@@ -7,7 +7,7 @@
       ] },
     { "name": "Adept", "color": "#3C74C8", "seal": {"price": 5000},
       "skills": [
-        {"id": "step_up", "name": "Step up", "icon": "minecraft:rabbit_hide", "note": "Walk up full blocks", "price": 6000, "after": ["fleet"], "commands": ["attribute %player% minecraft:generic.step_height modifier add equivalent_access:step_up 0.4 add_value"], "reapply": true}
+        {"id": "step_up", "name": "Step up", "icon": "minecraft:rabbit_hide", "note": "Walk up full blocks", "price": 6000, "after": ["fleet"], "requires": [{"stat": "walked", "min": 5000}], "commands": ["attribute %player% minecraft:generic.step_height modifier add equivalent_access:step_up 0.4 add_value"], "reapply": true}
       ] },
     { "name": "Master", "color": "#C89428", "seal": {"price": 20000},
       "skills": [

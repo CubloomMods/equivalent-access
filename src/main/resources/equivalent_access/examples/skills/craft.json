@@ -7,8 +7,8 @@
       ] },
     { "name": "Adept", "color": "#3C74C8", "seal": {"price": 5000},
       "skills": [
-        {"id": "quicker_hands", "name": "Quicker hands", "icon": "minecraft:diamond_pickaxe", "note": "Mine faster still", "price": 5000, "after": ["quick_hands"], "commands": ["attribute %player% minecraft:player.mining_efficiency modifier add equivalent_access:quicker_hands 3 add_value"], "reapply": true},
-        {"id": "lucky", "name": "Lucky", "icon": "minecraft:rabbit_foot", "note": "+1 luck", "price": 8000, "after": ["quick_hands"], "commands": ["attribute %player% minecraft:generic.luck modifier add equivalent_access:lucky 1 add_value"], "reapply": true, "also": "road"}
+        {"id": "quicker_hands", "name": "Quicker hands", "icon": "minecraft:diamond_pickaxe", "note": "Mine faster still", "price": 5000, "after": ["quick_hands"], "requires": [{"stat": "mined:#minecraft:iron_ores", "min": 64}], "commands": ["attribute %player% minecraft:player.mining_efficiency modifier add equivalent_access:quicker_hands 3 add_value"], "reapply": true},
+        {"id": "lucky", "name": "Lucky", "icon": "minecraft:rabbit_foot", "note": "+1 luck", "price": 8000, "after": ["quick_hands"], "commands": ["attribute %player% minecraft:generic.luck modifier add equivalent_access:lucky 1 add_value"], "reapply": true}
       ] },
     { "name": "Master", "color": "#C89428", "seal": {"price": 20000},
       "skills": [
