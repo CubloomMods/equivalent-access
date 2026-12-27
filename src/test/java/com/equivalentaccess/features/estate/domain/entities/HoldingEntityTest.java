@@ -67,6 +67,7 @@ class HoldingEntityTest {
                             new HoldingTierEntity(25, 50, Optional.of(30), Optional.of(1.0)),
                             new HoldingTierEntity(10, 25, Optional.of(20), Optional.of(1.5))),
                     Optional.empty(),
+                    Optional.empty(),
                     Optional.empty());
 
     /** Cases for {@code incomeOf()}. */
@@ -97,6 +98,7 @@ class HoldingEntityTest {
                                     new HoldingTierEntity(
                                             1, 10, Optional.empty(), Optional.empty())),
                             Optional.empty(),
+                            Optional.empty(),
                             Optional.empty());
 
             assertEquals(3, small.incomeOf(1));
@@ -126,6 +128,7 @@ class HoldingEntityTest {
                                             Integer.MAX_VALUE,
                                             Optional.empty(),
                                             Optional.empty())),
+                            Optional.empty(),
                             Optional.empty(),
                             Optional.empty());
 
@@ -202,6 +205,64 @@ class HoldingEntityTest {
         void nextTierIsEmptyWhenNoneIsLeft() {
             assertEquals(Optional.empty(), tiered.nextTier(25));
             assertEquals(Optional.empty(), holding.nextTier(0));
+        }
+    }
+
+    /** Cases for {@code room()}. */
+    @Nested
+    @DisplayName("Method room() behaves correctly")
+    class RoomCalls {
+        /** Holds at most three. */
+        private final HoldingEntity limited =
+                new HoldingEntity(
+                        "g",
+                        "G",
+                        "i",
+                        1,
+                        1,
+                        1,
+                        List.of(),
+                        Optional.empty(),
+                        Optional.empty(),
+                        Optional.of(3));
+
+        /** No limit unless the pack sets one. */
+        @Test
+        void roomReturnsNoLimitWithoutAMaximum() {
+            assertEquals(Integer.MAX_VALUE, holding.room(1_000_000));
+        }
+
+        /** A tier past the maximum is never promised, and one at it still is. */
+        @Test
+        void nextTierReturnsOnlyATierTheMaximumAllows() {
+            HoldingTierEntity tier =
+                    new HoldingTierEntity(3, 10, Optional.empty(), Optional.empty());
+
+            assertEquals(Optional.of(tier), tiered(tier, 3).nextTier(0));
+            assertEquals(Optional.empty(), tiered(tier, 2).nextTier(0));
+        }
+
+        /** A holding with one tier and that maximum. */
+        private HoldingEntity tiered(HoldingTierEntity tier, int most) {
+            return new HoldingEntity(
+                    "g",
+                    "G",
+                    "i",
+                    1,
+                    1,
+                    1,
+                    List.of(tier),
+                    Optional.empty(),
+                    Optional.empty(),
+                    Optional.of(most));
+        }
+
+        /** A lowered limit never asks for holdings back. */
+        @Test
+        void roomReturnsWhatIsLeftAndNeverBelowZero() {
+            assertEquals(2, limited.room(1));
+            assertEquals(0, limited.room(3));
+            assertEquals(0, limited.room(5));
         }
     }
 }

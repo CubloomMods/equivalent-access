@@ -18,6 +18,7 @@ import java.util.Optional;
  * @param tiers what changes at each number owned, lowest first
  * @param capMinutes how many minutes of income it holds, when it differs from the pack's default
  * @param scene the picture of its page, when the pack names one
+ * @param maxOwned how many a player can own, when the pack limits it
  */
 public record HoldingEntity(
         String id,
@@ -28,13 +29,14 @@ public record HoldingEntity(
         double costGrowth,
         List<HoldingTierEntity> tiers,
         Optional<Integer> capMinutes,
-        Optional<String> scene) {
+        Optional<String> scene,
+        Optional<Integer> maxOwned) {
     /** Copies the tiers and puts them in the order they are reached. */
     public HoldingEntity {
         tiers = tiers.stream().sorted(Comparator.comparingInt(HoldingTierEntity::at)).toList();
     }
 
-    /** A holding without tiers or a cap of its own. */
+    /** A holding without tiers, a cap of its own or a limit. */
     public HoldingEntity(
             String id,
             String name,
@@ -51,7 +53,13 @@ public record HoldingEntity(
                 costGrowth,
                 List.of(),
                 Optional.empty(),
+                Optional.empty(),
                 Optional.empty());
+    }
+
+    /** How many more a player who has {@code owned} may get. */
+    public int room(int owned) {
+        return maxOwned.map(most -> Math.max(0, most - owned)).orElse(Integer.MAX_VALUE);
     }
 
     /** Copper per minute that {@code owned} of them pay together, capped well below overflow. */
@@ -79,9 +87,10 @@ public record HoldingEntity(
         return (int) tiers.stream().filter(t -> t.at() <= owned).count();
     }
 
-    /** The first tier {@code owned} of them have not reached yet. */
+    /** The first tier {@code owned} of them have not reached yet and still can. */
     public Optional<HoldingTierEntity> nextTier(int owned) {
-        return tiers.stream().filter(t -> t.at() > owned).findFirst();
+        int most = maxOwned.orElse(Integer.MAX_VALUE);
+        return tiers.stream().filter(t -> t.at() > owned && t.at() <= most).findFirst();
     }
 
     /**

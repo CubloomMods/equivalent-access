@@ -37,13 +37,18 @@ public final class BuyHoldingUseCase {
         if (found.isEmpty()) return Failure.of(Enums.FailureReason.NOT_FOUND);
         HoldingEntity holding = found.get();
         int owned = params.estate().owned(params.holdingId());
+        int room = holding.room(owned);
+        if (room == 0) return Failure.of(Enums.FailureReason.LIMIT_REACHED);
         IncomeSettingsEntity limits = settings.get();
         int count =
                 switch (params.amount()) {
                     case ONE -> 1;
-                    case BULK -> limits.bulk();
+                    case BULK -> Math.min(limits.bulk(), room);
                     case ALL ->
-                            holding.quote(owned, params.balance(), limits.mostPerPurchase())
+                            holding.quote(
+                                            owned,
+                                            params.balance(),
+                                            Math.min(limits.mostPerPurchase(), room))
                                     .count();
                 };
         // costOf stops at the most copper, so a dearer purchase would be sold short

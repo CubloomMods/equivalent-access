@@ -21,7 +21,8 @@ record HoldingModel(
         double costGrowth,
         List<HoldingTierEntity> tiers,
         Optional<Integer> capMinutes,
-        Optional<String> scene) {
+        Optional<String> scene,
+        Optional<Integer> maxOwned) {
     /** Reads one element of the file; a missing required field throws. */
     static HoldingModel fromJson(JsonObject o) {
         HoldingModel model =
@@ -40,6 +41,9 @@ record HoldingModel(
                                 : Optional.empty(),
                         o.has("scene")
                                 ? Optional.of(o.get("scene").getAsString())
+                                : Optional.empty(),
+                        o.has("maxOwned")
+                                ? Optional.of(o.get("maxOwned").getAsInt())
                                 : Optional.empty());
         if (model.baseCost < 0
                 || model.incomePerMinute < 0
@@ -49,6 +53,10 @@ record HoldingModel(
                     "'"
                             + model.id
                             + "' needs a cost, income and cap of at least 0 and a growth above 0");
+        }
+        if (model.maxOwned.orElse(1) < 1) {
+            throw new IllegalArgumentException(
+                    "'" + model.id + "' needs a 'maxOwned' of at least 1");
         }
         return model;
     }
@@ -99,6 +107,15 @@ record HoldingModel(
     /** The domain value of what was read. */
     HoldingEntity toEntity() {
         return new HoldingEntity(
-                id, name, icon, baseCost, incomePerMinute, costGrowth, tiers, capMinutes, scene);
+                id,
+                name,
+                icon,
+                baseCost,
+                incomePerMinute,
+                costGrowth,
+                tiers,
+                capMinutes,
+                scene,
+                maxOwned);
     }
 }

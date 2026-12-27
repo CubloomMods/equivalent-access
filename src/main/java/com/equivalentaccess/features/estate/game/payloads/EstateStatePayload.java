@@ -14,11 +14,10 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
  * @param rows every holding
  * @param ratePerMinute what the player earns a minute
  * @param waiting copper stored and not yet collected
- * @param bulk how many the middle seal buys
  * @param listed how many holdings the hover over "Collect all" names
  */
 public record EstateStatePayload(
-        List<EstateRowDto> rows, long ratePerMinute, long waiting, int bulk, int listed)
+        List<EstateRowDto> rows, long ratePerMinute, long waiting, int listed)
         implements CustomPacketPayload {
     /** Keeps its own copies of what it is given. */
     public EstateStatePayload {
@@ -38,8 +37,6 @@ public record EstateStatePayload(
                     EstateStatePayload::ratePerMinute,
                     ByteBufCodecs.VAR_LONG,
                     EstateStatePayload::waiting,
-                    ByteBufCodecs.VAR_INT,
-                    EstateStatePayload::bulk,
                     ByteBufCodecs.VAR_INT,
                     EstateStatePayload::listed,
                     EstateStatePayload::new);

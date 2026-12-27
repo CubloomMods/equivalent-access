@@ -36,6 +36,7 @@ class IncomeRateServiceTest {
                                                             Optional.empty(),
                                                             Optional.empty())),
                                             Optional.empty(),
+                                            Optional.empty(),
                                             Optional.empty())),
                     () -> new IncomeSettingsEntity(30, 0));
 

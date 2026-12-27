@@ -72,10 +72,60 @@ class BuyHoldingUseCaseTest {
                 .map(Failure::reason);
     }
 
+    /** Buys, when at most three can be owned. */
+    private Optional<Enums.FailureReason> buyLimited(Enums.BuyAmount amount) {
+        HoldingEntity limited =
+                new HoldingEntity(
+                        "g",
+                        "G",
+                        "i",
+                        100,
+                        60,
+                        2,
+                        List.of(),
+                        Optional.empty(),
+                        Optional.empty(),
+                        Optional.of(3));
+        return new BuyHoldingUseCase(() -> List.of(limited), stores, settings)
+                .execute(new BuyHoldingParams("g", amount, estate, wallet, balance, 1_200))
+                .map(Failure::reason);
+    }
+
     /** Cases for {@code execute()}. */
     @Nested
     @DisplayName("Method execute() behaves correctly")
     class Execute {
+        /** Ten buys only the two that are left, for their price. */
+        @Test
+        void executeBuysOnlyTheRoomLeftInBulk() {
+            estate.add("g", 1);
+
+            assertEquals(Optional.empty(), buyLimited(Enums.BuyAmount.BULK));
+            assertEquals(400, balance);
+            assertEquals(3, estate.owned("g"));
+        }
+
+        /** A rich player still stops at the maximum. */
+        @Test
+        void executeStopsAllAtTheMaximum() {
+            balance = 1_000_000;
+
+            assertEquals(Optional.empty(), buyLimited(Enums.BuyAmount.ALL));
+            assertEquals(3, estate.owned("g"));
+        }
+
+        /** Also when the pack lowered the maximum below what is owned. */
+        @Test
+        void executeRefusesEveryAmountAtTheMaximum() {
+            estate.add("g", 5);
+
+            for (Enums.BuyAmount amount : Enums.BuyAmount.values()) {
+                assertEquals(Optional.of(Enums.FailureReason.LIMIT_REACHED), buyLimited(amount));
+            }
+            assertEquals(1_000, balance);
+            assertEquals(5, estate.owned("g"));
+        }
+
         /** Each owned holding raises the next price. */
         @Test
         void executeChargesTheGrownPriceAndAddsTheHolding() {

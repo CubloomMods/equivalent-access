@@ -2,6 +2,8 @@ package com.equivalentaccess.features.estate.domain.usecases;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.equivalentaccess.core.constants.Enums;
+import com.equivalentaccess.core.errors.Failure;
 import com.equivalentaccess.features.estate.domain.entities.HoldingEntity;
 import com.equivalentaccess.features.estate.domain.entities.IncomeSettingsEntity;
 import com.equivalentaccess.features.estate.domain.entities.StoredIncomeEntity;
@@ -41,6 +43,31 @@ class GrantHoldingUseCaseTest {
             assertEquals(List.of(1), estate.added);
         }
 
+        /** The deed is kept for when the pack allows more. */
+        @Test
+        void executeAddsNothingAtTheMaximum() {
+            HoldingEntity limited =
+                    new HoldingEntity(
+                            "g",
+                            "G",
+                            "i",
+                            100,
+                            60,
+                            2,
+                            List.of(),
+                            Optional.empty(),
+                            Optional.empty(),
+                            Optional.of(1));
+            estate.add("g", 1);
+
+            assertEquals(
+                    Optional.of(Enums.FailureReason.LIMIT_REACHED),
+                    new GrantHoldingUseCase(() -> List.of(limited), stores)
+                            .execute(new GrantHoldingParams("g", estate, 1_200))
+                            .map(Failure::reason));
+            assertEquals(1, estate.owned("g"));
+        }
+
         /** A deed must not back-date the new one's income. */
         @Test
         void executeSettlesTheStoreBeforeTheNumberChanges() {
@@ -54,9 +81,10 @@ class GrantHoldingUseCaseTest {
         @Test
         void executeAddsNothingForAnUnknownHolding() {
             assertEquals(
-                    Optional.empty(),
+                    Optional.of(Enums.FailureReason.NOT_FOUND),
                     new GrantHoldingUseCase(holdings, stores)
-                            .execute(new GrantHoldingParams("x", estate, 1_200)));
+                            .execute(new GrantHoldingParams("x", estate, 1_200))
+                            .map(Failure::reason));
             assertEquals(0, estate.totalOwned());
         }
     }

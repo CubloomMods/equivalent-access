@@ -1,5 +1,7 @@
 package com.equivalentaccess.features.estate.domain.usecases;
 
+import com.equivalentaccess.core.constants.Enums;
+import com.equivalentaccess.core.errors.Failure;
 import com.equivalentaccess.features.estate.domain.entities.HoldingEntity;
 import com.equivalentaccess.features.estate.domain.repositories.HoldingRepository;
 import com.equivalentaccess.features.estate.domain.services.HoldingStoresService;
@@ -19,13 +21,16 @@ public final class GrantHoldingUseCase {
         this.stores = stores;
     }
 
-    /** The granted holding, or empty when the pack defines none with that id. */
-    public Optional<HoldingEntity> execute(GrantHoldingParams params) {
+    /** Gives one more, or says why not and changes nothing. */
+    public Optional<Failure> execute(GrantHoldingParams params) {
         Optional<HoldingEntity> found = holdings.find(params.holdingId());
-        found.ifPresent(g -> {
-            stores.settle(params.estate(), g, params.now());
-            params.estate().add(g.id(), 1);
-        });
-        return found;
+        if (found.isEmpty()) return Failure.of(Enums.FailureReason.NOT_FOUND);
+        HoldingEntity holding = found.get();
+        if (holding.room(params.estate().owned(holding.id())) == 0) {
+            return Failure.of(Enums.FailureReason.LIMIT_REACHED);
+        }
+        stores.settle(params.estate(), holding, params.now());
+        params.estate().add(holding.id(), 1);
+        return Optional.empty();
     }
 }

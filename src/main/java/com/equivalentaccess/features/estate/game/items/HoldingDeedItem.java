@@ -1,6 +1,8 @@
 package com.equivalentaccess.features.estate.game.items;
 
 import com.equivalentaccess.core.constants.Constants;
+import com.equivalentaccess.core.constants.Enums;
+import com.equivalentaccess.core.errors.Failure;
 import com.equivalentaccess.features.estate.IncomeSlice;
 import com.equivalentaccess.features.estate.domain.entities.HoldingEntity;
 import com.equivalentaccess.features.estate.domain.repositories.HoldingRepository;
@@ -44,7 +46,7 @@ public final class HoldingDeedItem extends Item {
         return stack.getOrDefault(IncomeSlice.DEED_HOLDING.get(), "");
     }
 
-    /** Grants the holding and uses up the deed; an unknown id keeps it. */
+    /** Grants the holding and uses up the deed; an unknown or maxed holding keeps it. */
     @Override
     public InteractionResultHolder<ItemStack> use(
             Level level, Player player, InteractionHand hand) {
@@ -52,16 +54,21 @@ public final class HoldingDeedItem extends Item {
         if (level.isClientSide()) return InteractionResultHolder.sidedSuccess(stack, true);
         if (!(player instanceof ServerPlayer sp)) return InteractionResultHolder.fail(stack);
 
-        Optional<HoldingEntity> granted =
+        Optional<Failure> refused =
                 grant.execute(
                         new GrantHoldingParams(
                                 holdingOf(stack),
                                 new PlayerEstateRepository(sp),
                                 IncomeSlice.gameTime(sp)));
-        if (granted.isEmpty()) {
+        String name =
+                holdings.find(holdingOf(stack)).map(HoldingEntity::name).orElse(holdingOf(stack));
+        if (refused.isPresent()) {
+            String key =
+                    refused.get().reason() == Enums.FailureReason.LIMIT_REACHED
+                            ? "holding_maxed"
+                            : "deed_unknown";
             sp.displayClientMessage(
-                    Component.translatable(
-                                    "message.equivalent_access.deed_unknown", holdingOf(stack))
+                    Component.translatable("message.equivalent_access." + key, name)
                             .withStyle(ChatFormatting.RED),
                     true);
             return InteractionResultHolder.fail(stack);
@@ -70,7 +77,7 @@ public final class HoldingDeedItem extends Item {
         sp.displayClientMessage(
                 Component.translatable(
                         "message.equivalent_access.deed_signed",
-                        Component.literal(granted.get().name()).withStyle(ChatFormatting.AQUA)),
+                        Component.literal(name).withStyle(ChatFormatting.AQUA)),
                 true);
         level.playSound(
                 null,

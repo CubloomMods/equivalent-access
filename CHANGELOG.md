@@ -44,6 +44,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - Ink scenes that grow and move with a holding, replaceable by resource packs.
 - A count on the Estate tab says how many holdings are full.
 - A notice says when a holding fills.
+- Packs can limit how many of a holding a player owns.
 - The first of a holding is bought from the index, and purchases and collecting are animated.
 - Hovering "Collect all" shows what each holding adds.
 - The Estate works with Tab, Enter and the narrator.

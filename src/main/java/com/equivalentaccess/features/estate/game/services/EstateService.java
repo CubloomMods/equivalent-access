@@ -2,6 +2,7 @@ package com.equivalentaccess.features.estate.game.services;
 
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
+import com.equivalentaccess.core.errors.Failure;
 import com.equivalentaccess.features.economy.account.domain.entities.AccountEntity;
 import com.equivalentaccess.features.economy.account.game.services.AccountsService;
 import com.equivalentaccess.features.estate.IncomeSlice;
@@ -83,18 +84,16 @@ public final class EstateService {
         PacketDistributor.sendToPlayer(
                 player,
                 new EstateStatePayload(
-                        rows,
-                        rate.perMinute(estate),
-                        waiting,
-                        settings.get().bulk(),
-                        settings.get().listed()));
+                        rows, rate.perMinute(estate), waiting, settings.get().listed()));
     }
 
     /** What the owner is told about one holding. */
     private EstateRowDto row(EstateRepository estate, HoldingEntity g, long balance, long now) {
         int owned = estate.owned(g.id());
         long income = g.incomeOf(owned);
-        QuoteEntity all = g.quote(owned, balance, settings.get().mostPerPurchase());
+        int room = g.room(owned);
+        int bulk = Math.min(settings.get().bulk(), room);
+        QuoteEntity all = g.quote(owned, balance, Math.min(settings.get().mostPerPurchase(), room));
         Optional<HoldingTierEntity> tier = g.nextTier(owned);
         return new EstateRowDto(
                 g.id(),
@@ -102,7 +101,8 @@ public final class EstateService {
                 g.icon(),
                 owned,
                 g.costOfNext(owned),
-                g.costOf(owned, settings.get().bulk()),
+                g.costOf(owned, bulk),
+                bulk,
                 all.count(),
                 all.copper(),
                 income,
@@ -122,19 +122,24 @@ public final class EstateService {
     /** Buys one holding, tells the player and sends the new state. */
     public void buy(ServerPlayer player, String holdingId, Enums.BuyAmount amount) {
         AccountEntity account = accounts.of(player);
-        boolean bought =
+        Optional<Failure> refused =
                 buy.execute(
-                                new BuyHoldingParams(
-                                        holdingId,
-                                        amount,
-                                        new PlayerEstateRepository(player),
-                                        account,
-                                        account.balance(),
-                                        IncomeSlice.gameTime(player)))
-                        .isEmpty();
-        String key = bought ? "holding_bought" : "holding_cannot_buy";
+                        new BuyHoldingParams(
+                                holdingId,
+                                amount,
+                                new PlayerEstateRepository(player),
+                                account,
+                                account.balance(),
+                                IncomeSlice.gameTime(player)));
+        String key =
+                refused.map(f ->
+                                f.reason() == Enums.FailureReason.LIMIT_REACHED
+                                        ? "holding_maxed"
+                                        : "holding_cannot_buy")
+                        .orElse("holding_bought");
+        String name = holdings.find(holdingId).map(HoldingEntity::name).orElse(holdingId);
         player.displayClientMessage(
-                Component.translatable("message.equivalent_access." + key), true);
+                Component.translatable("message.equivalent_access." + key, name), true);
         sendState(player);
     }
 

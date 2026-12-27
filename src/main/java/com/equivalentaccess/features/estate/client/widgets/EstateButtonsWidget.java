@@ -103,7 +103,7 @@ public final class EstateButtonsWidget {
     }
 
     /** Shows the buttons of a holding's page. */
-    public void holding(EstateRowDto row, long balance, int bulk) {
+    public void holding(EstateRowDto row, long balance) {
         lines.forEach(b -> b.offer(false, Component.empty()));
         collectAll.offer(false, Component.empty());
         back.offer(
@@ -116,7 +116,8 @@ public final class EstateButtonsWidget {
                 row.capacity() > 0 || row.stored() > 0,
                 SpokenFormatter.words("collect", SpokenFormatter.coins(row.stored())));
         for (Enums.BuyAmount amount : Enums.BuyAmount.values()) {
-            seals.get(sealIndex(amount)).offer(true, spokenSeal(row, amount, balance, bulk));
+            seals.get(sealIndex(amount))
+                    .offer(row.bulkCount() > 0, spokenSeal(row, amount, balance));
         }
     }
 
@@ -148,14 +149,13 @@ public final class EstateButtonsWidget {
     }
 
     /** A seal as the narrator reads it. */
-    private static Component spokenSeal(
-            EstateRowDto row, Enums.BuyAmount amount, long balance, int bulk) {
+    private static Component spokenSeal(EstateRowDto row, Enums.BuyAmount amount, long balance) {
         Component spoken =
                 switch (amount) {
                     case ONE -> SpokenFormatter.words("one", SpokenFormatter.coins(row.cost()));
                     case BULK ->
                             SpokenFormatter.words(
-                                    "bulk", bulk, SpokenFormatter.coins(row.tenCost()));
+                                    "bulk", row.bulkCount(), SpokenFormatter.coins(row.tenCost()));
                     case ALL ->
                             SpokenFormatter.words(
                                     "all", row.allCount(), SpokenFormatter.coins(row.allCost()));

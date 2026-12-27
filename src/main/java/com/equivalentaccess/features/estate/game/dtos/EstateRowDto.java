@@ -12,6 +12,7 @@ import net.minecraft.network.codec.StreamCodec;
  * @param owned how many the player has
  * @param cost the price of one more
  * @param tenCost the price of one bulk purchase
+ * @param bulkCount how many that purchase buys; 0 when no more can be owned
  * @param allCount how many more the balance reaches
  * @param allCost the price of those
  * @param income what they yield a minute
@@ -34,6 +35,7 @@ public record EstateRowDto(
         int owned,
         long cost,
         long tenCost,
+        int bulkCount,
         int allCount,
         long allCost,
         long income,
@@ -60,6 +62,7 @@ public record EstateRowDto(
         buf.writeVarInt(row.owned);
         buf.writeVarLong(row.cost);
         buf.writeVarLong(row.tenCost);
+        buf.writeVarInt(row.bulkCount);
         buf.writeVarInt(row.allCount);
         buf.writeVarLong(row.allCost);
         buf.writeVarLong(row.income);
@@ -85,6 +88,7 @@ public record EstateRowDto(
                 buf.readVarInt(),
                 buf.readVarLong(),
                 buf.readVarLong(),
+                buf.readVarInt(),
                 buf.readVarInt(),
                 buf.readVarLong(),
                 buf.readVarLong(),

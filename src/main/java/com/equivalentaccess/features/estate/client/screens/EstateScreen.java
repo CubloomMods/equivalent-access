@@ -100,8 +100,7 @@ public final class EstateScreen implements CodexPanelScreen {
                                     draw,
                                     row,
                                     current.balance(),
-                                    effects.reveal(row.id(), current.theme()),
-                                    state.get().bulk());
+                                    effects.reveal(row.id(), current.theme()));
                             effects.draw(draw, row.id());
                             HoldingPageRenderer.hover(draw, row, mx, my);
                         },
@@ -133,7 +132,7 @@ public final class EstateScreen implements CodexPanelScreen {
         }
         openRow()
                 .ifPresentOrElse(
-                        row -> buttons.get().holding(row, balance, state.get().bulk()),
+                        row -> buttons.get().holding(row, balance),
                         () -> buttons.get().index(state.get(), index.first(), balance));
     }
 

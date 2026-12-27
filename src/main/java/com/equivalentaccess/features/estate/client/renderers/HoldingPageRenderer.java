@@ -17,7 +17,7 @@ import net.minecraft.network.chat.Component;
 public final class HoldingPageRenderer {
     /** Draws the whole page. */
     public static void render(
-            EstateDrawRenderer draw, EstateRowDto row, long balance, float reveal, int bulk) {
+            EstateDrawRenderer draw, EstateRowDto row, long balance, float reveal) {
         draw.text(EstateDrawRenderer.words("index"), PAGE_LEFT, 11, draw.wax());
         draw.centred(Component.literal(row.name()), PAGE_MIDDLE + 8, 11, draw.ink());
         draw.right(Component.literal("<  >"), PAGE_RIGHT, 11, draw.ink());
@@ -43,7 +43,7 @@ public final class HoldingPageRenderer {
         figures(draw, row);
         if (row.capacity() > 0 || row.stored() > 0) store(draw, row);
         draw.rule(156);
-        seals(draw, row, balance, bulk);
+        seals(draw, row, balance);
     }
 
     /** What the owned ones yield, what the next one is worth and the next tier. */
@@ -54,7 +54,9 @@ public final class HoldingPageRenderer {
                 PAGE_RIGHT,
                 85,
                 draw.ink());
-        line(draw, 95, "payback", EstateViewCalculator.minutesFor(row.cost(), row.gain()));
+        if (row.bulkCount() > 0) {
+            line(draw, 95, "payback", EstateViewCalculator.minutesFor(row.cost(), row.gain()));
+        }
         if (row.nextAt() == 0) return;
         draw.text(
                 EstateDrawRenderer.words(
@@ -130,8 +132,16 @@ public final class HoldingPageRenderer {
         draw.tooltip(lines, mouseX, mouseY);
     }
 
-    /** The three seals, a line each: one, ten and all the balance reaches. */
-    private static void seals(EstateDrawRenderer draw, EstateRowDto row, long balance, int bulk) {
+    /** The three seals, a line each, or that no more can be owned. */
+    private static void seals(EstateDrawRenderer draw, EstateRowDto row, long balance) {
+        if (row.bulkCount() == 0) {
+            draw.centred(
+                    EstateDrawRenderer.words("max"),
+                    PAGE_MIDDLE,
+                    sealY(Enums.BuyAmount.BULK) + 1,
+                    draw.wax());
+            return;
+        }
         for (Enums.BuyAmount amount : Enums.BuyAmount.values()) {
             boolean ready = affordable(row, amount, balance);
             Component label =
@@ -139,9 +149,9 @@ public final class HoldingPageRenderer {
                         case ONE -> EstateDrawRenderer.words("one");
                         // the usual ten is written as a word
                         case BULK ->
-                                bulk == Constants.Income.DEFAULT_BULK
+                                row.bulkCount() == Constants.Income.DEFAULT_BULK
                                         ? EstateDrawRenderer.words("ten")
-                                        : EstateDrawRenderer.words("bulk", bulk);
+                                        : EstateDrawRenderer.words("bulk", row.bulkCount());
                         case ALL ->
                                 row.allCount() == 0
                                         ? EstateDrawRenderer.words("all_none")
@@ -172,6 +182,7 @@ public final class HoldingPageRenderer {
 
     /** Whether the balance covers that amount. */
     public static boolean affordable(EstateRowDto row, Enums.BuyAmount amount, long balance) {
+        if (row.bulkCount() == 0) return false;
         return switch (amount) {
             case ONE -> balance >= row.cost();
             case BULK -> balance >= row.tenCost();

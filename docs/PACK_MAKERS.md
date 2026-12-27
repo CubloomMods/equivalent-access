@@ -54,6 +54,7 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 | `tiers[].capMinutes` | The new storage time. It does nothing on a holding whose cap is `0`. |
 | `tiers[].costGrowth` | The new growth, for later buys only, so a price never drops. |
 | `capMinutes` | Optional. Overrides the file's `capMinutes` for this holding; `0` pays straight to the balance. |
+| `maxOwned` | Optional. The most of this holding a player can own, at least 1. Without it there is no limit. |
 | `scene` | Optional. The picture of its page; without one it shows a workshop with the icon on its sign. |
 
 - A `name` of about 16 letters fits the page header; the index cuts a longer one.
@@ -64,6 +65,7 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 - A new rate or cap also applies to the time since the holding was last collected or bought.
 - Changing a cap to `0` pays what was stored to the balance, once the owner is online.
 - Buying is never refused by the cap: more holdings raise it.
+- At `maxOwned` nothing more can be bought, a deed is kept, and lowering it takes nothing away.
 - `baseIncome` is copper a minute for everyone, paid straight to the balance.
 - A scene `mod:name` is four 152x52 sprites, `assets/mod/textures/gui/sprites/estate/name_1.png` to `name_4.png`.
 - To make one move, stack its frames top to bottom in the PNG and add `name_1.png.mcmeta` beside it, as below.

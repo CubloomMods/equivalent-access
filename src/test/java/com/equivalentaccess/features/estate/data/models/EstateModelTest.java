@@ -124,6 +124,20 @@ class EstateModelTest {
             assertEquals(Optional.empty(), found.get(1).scene());
         }
 
+        /** A limit of none would hide the holding, so it is a mistake. */
+        @Test
+        void fromJsonReadsTheMaximumAndSkipsOneBelowOne() {
+            List<HoldingEntity> found =
+                    parse(
+                            "{\"holdings\":[{\"id\":\"a\",\"name\":\"A\",\"baseCost\":1,"
+                                    + "\"incomePerMinute\":1,\"maxOwned\":50},"
+                                    + "{\"id\":\"b\",\"name\":\"B\",\"baseCost\":1,"
+                                    + "\"incomePerMinute\":1,\"maxOwned\":0}]}");
+
+            assertEquals(1, found.size());
+            assertEquals(Optional.of(50), found.get(0).maxOwned());
+        }
+
         /** Packs opt in to base income, and holdings fill for two hours. */
         @Test
         void fromJsonDefaultsToNoBaseIncomeAndTwoHours() {

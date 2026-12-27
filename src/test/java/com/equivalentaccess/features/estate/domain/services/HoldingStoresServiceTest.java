@@ -47,7 +47,16 @@ class HoldingStoresServiceTest {
         void capacityReturnsZeroWhenNothingIsStored() {
             HoldingEntity uncapped =
                     new HoldingEntity(
-                            "g", "G", "i", 1, 60, 1, List.of(), Optional.of(0), Optional.empty());
+                            "g",
+                            "G",
+                            "i",
+                            1,
+                            60,
+                            1,
+                            List.of(),
+                            Optional.of(0),
+                            Optional.empty(),
+                            Optional.empty());
 
             assertEquals(0, stores.capacity(uncapped, 1));
             assertEquals(0, stores.capacity(new HoldingEntity("g", "G", "i", 1, 60, 1), 0));
@@ -74,6 +83,7 @@ class HoldingStoresServiceTest {
                                     1,
                                     List.of(),
                                     Optional.of(0),
+                                    Optional.empty(),
                                     Optional.empty()),
                             0));
         }
