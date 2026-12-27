@@ -543,7 +543,7 @@ public final class Constants {
         public static final int DEFAULT_ORDER = 30;
 
         /** The fewest ticks between two states sent to one player on request. */
-        public static final int REQUEST_TICKS = 10;
+        public static final int REQUEST_TICKS = 4;
 
         /** A rounding remainder this small does not cost a whole extra copper. */
         public static final double PRICE_NOISE = 1e-9;
