@@ -1,10 +1,12 @@
 package com.equivalentaccess.features.surveyor;
 
-import com.equivalentaccess.app.FeatureSlice;
+import com.equivalentaccess.app.TabSlice;
 import com.equivalentaccess.core.constants.Constants;
+import com.equivalentaccess.features.codex.client.registries.HubTabsRegistry;
 import com.equivalentaccess.features.codex.game.states.CodexSessionState;
 import com.equivalentaccess.features.economy.game.services.AccountsService;
 import com.equivalentaccess.features.surveyor.client.handlers.CompassClientHandler;
+import com.equivalentaccess.features.surveyor.client.handlers.CompassTabHandler;
 import com.equivalentaccess.features.surveyor.data.models.CompassCatalogModel;
 import com.equivalentaccess.features.surveyor.data.repositories.JsonCompassRepository;
 import com.equivalentaccess.features.surveyor.domain.repositories.CompassRepository;
@@ -33,7 +35,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /** Compasses to places: the item, what players own and the rules that keep it on them. */
-public final class SurveyorSlice implements FeatureSlice {
+public final class SurveyorSlice implements TabSlice {
     /** Where the compass item is registered. */
     private final DeferredRegister.Items items = DeferredRegister.createItems(Constants.Mod.MOD_ID);
 
@@ -160,5 +162,13 @@ public final class SurveyorSlice implements FeatureSlice {
     @Override
     public void registerClient(IEventBus modBus) {
         CompassClientHandler.register(modBus, compass);
+    }
+
+    /** Adds the Compasses tab, on a client. */
+    @Override
+    public void registerTabs(IEventBus modBus, HubTabsRegistry tabs) {
+        CompassTabHandler page = new CompassTabHandler();
+        page.register(tabs);
+        client = Optional.of(page::handle);
     }
 }

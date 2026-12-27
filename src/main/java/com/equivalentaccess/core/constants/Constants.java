@@ -527,6 +527,64 @@ public final class Constants {
         /** The fewest ticks between two purchases, takes or returns of one player. */
         public static final int ACTION_TICKS = 4;
 
+        /** The Codex tab of the compasses. */
+        public static final String TAB = "compasses";
+
+        /** Where the tab sits among the others. */
+        public static final int TAB_ORDER = 15;
+
+        /** Height of a category heading in the list, with the gap under it. */
+        public static final int HEADING_HEIGHT = 17;
+
+        /** Height of a place's sign, with the gap under it. */
+        public static final int SIGN_HEIGHT = 12;
+
+        /** Top of the list, from the top of the window. */
+        public static final int LIST_TOP = 47;
+
+        /** Height of the list. */
+        public static final int LIST_HEIGHT = 150;
+
+        /** Height of a ribbon, with the gap under it. */
+        public static final int RIBBON_STEP = 23;
+
+        /** The most ribbons shown down one side; the wheel moves through more. */
+        public static final int RIBBONS_SHOWN = 7;
+
+        /** Width of a ribbon outside the window. */
+        public static final int RIBBON_WIDTH = 20;
+
+        /** Colours of the mod ribbons, picked by the mod's id. */
+        public static final java.util.List<Integer> RIBBON_COLORS =
+                java.util.List.of(
+                        0xFF3F6B3A, 0xFF7A2F24, 0xFF34507A, 0xFF6B4A7A, 0xFF8A6A22, 0xFF2C6C68);
+
+        /** The colour of the ribbons that do not stand for a mod. */
+        public static final int PLAIN_RIBBON_COLOR = 0xFF503018;
+
+        /** The icon of a category this list does not name. */
+        public static final String CATEGORY_ICON = "minecraft:map";
+
+        /** The icon of each category the mod ships. */
+        public static final java.util.Map<String, String> CATEGORY_ICONS =
+                java.util.Map.of(
+                        "villages", "minecraft:emerald",
+                        "temples", "minecraft:gold_ingot",
+                        "ruins", "minecraft:brick",
+                        "at_sea", "minecraft:heart_of_the_sea",
+                        "underground", "minecraft:iron_pickaxe",
+                        "strongholds", "minecraft:crossbow");
+
+        /** The icon of a dimension this list does not name. */
+        public static final String DIMENSION_ICON = "minecraft:ender_pearl";
+
+        /** The icon of each vanilla dimension. */
+        public static final java.util.Map<String, String> DIMENSION_ICONS =
+                java.util.Map.of(
+                        "minecraft:overworld", "minecraft:grass_block",
+                        "minecraft:the_nether", "minecraft:netherrack",
+                        "minecraft:the_end", "minecraft:end_stone");
+
         /** How far a search reaches when the file does not say, in chunks. */
         public static final int DEFAULT_RADIUS_CHUNKS = 100;
 

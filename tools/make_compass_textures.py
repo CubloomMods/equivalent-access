@@ -172,12 +172,13 @@ def needle_layer(kind, north, south, hub):
 
 
 def save(path, img):
+    height, width = len(img), len(img[0])
     def chunk(kind, data):
         return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
 
     raw = b''.join(b'\0' + b''.join(bytes(p) for p in row) for row in img)
     with open(path, 'wb') as out:
-        out.write(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', 32, 32, 8, 6, 0, 0, 0))
+        out.write(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', width, height, 8, 6, 0, 0, 0))
                   + chunk(b'IDAT', zlib.compress(raw, 9)) + chunk(b'IEND', b''))
 
 
@@ -188,3 +189,41 @@ for look, (case, metal, pattern, first, second, needle, north, south) in LOOKS.i
     save(os.path.join(folder, 'dial.png'), dial_layer(pattern, first, second))
     save(os.path.join(folder, 'needle.png'), needle_layer(needle, north, south, metal[1]))
 print(len(LOOKS), 'looks written')
+
+SPRITES = os.path.join(OUT, '..', '..', 'gui', 'sprites', 'compass')
+
+
+def panel(size, fill, edge, top=None):
+    """A square with a one pixel edge, and a lighter line under its top edge."""
+    img = [[hx(fill)] * size for _ in range(size)]
+    for i in range(size):
+        img[0][i] = img[size - 1][i] = img[i][0] = img[i][size - 1] = hx(edge)
+        if top and 0 < i < size - 1:
+            img[1][i] = hx(top)
+    return img
+
+
+def ribbon():
+    """A white cloth with a notch in its end, tinted by the game."""
+    img = [[hx('#ffffff')] * 20 for _ in range(20)]
+    for y in range(20):
+        for x in range(max(0, 5 - abs(y - 10))):
+            img[y][x] = (0, 0, 0, 0)
+    return img
+
+
+os.makedirs(SPRITES, exist_ok=True)
+for name, image, border in (
+        ('board', panel(16, '#2e1d10', '#c9a03c'), 2),
+        ('search', panel(8, '#1c1109', '#5a4020'), 1),
+        ('plank', panel(8, '#5a3a1c', '#24150a', '#6e4a26'), 2),
+        ('plank_owned', panel(8, '#8a5a2a', '#24150a', '#a87238'), 2),
+        ('drawer', panel(8, '#503018', '#5a4020'), 1),
+        ('drawer_open', panel(8, '#503018', '#c9a03c'), 1),
+        ('ribbon', ribbon(), 0)):
+    save(os.path.join(SPRITES, name + '.png'), image)
+    if border:
+        with open(os.path.join(SPRITES, name + '.png.mcmeta'), 'w', newline='\n') as meta:
+            meta.write('{"gui":{"scaling":{"type":"nine_slice","width":%d,"height":%d,"border":%d}}}\n'
+                       % (len(image[0]), len(image), border))
+print('sprites written')
