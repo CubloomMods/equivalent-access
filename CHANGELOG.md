@@ -49,7 +49,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - Hovering "Collect all" shows what each holding adds.
 - The Estate works with Tab, Enter and the narrator.
 - Page turns, filters, favourites, locks and refused clicks have sounds.
-- A Compasses page sells a compass for each kind of place, by dimension, mod and category.
+- A Compasses page sells a compass for each kind of place, by source, dimension and category.
 - A bought compass is kept in the Codex, taken out and returned for free.
 - Each use searches again, spins the needle and says how far, or that the place is new.
 - A place in `compasses.json` can set the dimensions it is listed and used in.

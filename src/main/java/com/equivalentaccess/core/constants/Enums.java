@@ -228,6 +228,14 @@ public final class Enums {
         KEY
     }
 
+    /** The two lists that narrow the compass page. */
+    public enum Picker {
+        /** Where a place comes from: the game or a mod. */
+        SOURCE,
+        /** Where a place can be found. */
+        DIMENSION
+    }
+
     /** Holds constants only: never made. */
     private Enums() {}
 }

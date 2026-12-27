@@ -59,46 +59,55 @@ class CompassViewCalculatorTest {
     @Nested
     @DisplayName("Method lines() behaves correctly")
     class Lines {
-        /** Places sit under the heading of their category. */
+        /** Every category starts closed. */
         @Test
-        void linesGroupsPlacesByCategory() {
-            assertEquals(List.of("[villages]", "plains", "desert", "[ruins]", "keep"), listed());
+        void linesStartsWithEveryCategoryClosed() {
+            assertEquals(List.of("[villages]", "[ruins]"), listed());
         }
 
-        /** A folded category keeps only its heading. */
+        /** The open category shows its places under its heading. */
         @Test
-        void linesHidesTheSignsOfAFoldedCategory() {
-            state.fold("villages");
+        void linesShowsThePlacesOfTheOpenCategory() {
+            state.toggleGroup("villages");
 
-            assertEquals(List.of("[villages]", "[ruins]", "keep"), listed());
+            assertEquals(List.of("[villages]", "plains", "desert", "[ruins]"), listed());
         }
 
-        /** The lit ribbons narrow the list together. */
+        /** The two picks narrow the list together. */
         @Test
-        void linesKeepsTheLitDimensionAndMod() {
-            state.pickDimension("x:nether");
-            assertEquals(List.of("[ruins]", "keep"), listed());
+        void linesKeepsThePickedDimensionAndSource() {
+            state.pickDimension(Optional.of("x:nether"));
+            assertEquals(List.of("[ruins]"), listed());
 
-            state.pickMod("m");
+            state.pickMod(Optional.of("m"), List.of("x:nether"));
             assertEquals(List.of(), listed());
         }
 
-        /** The player's list holds only what was bought. */
+        /** The player's list holds only what was bought, within the picks. */
         @Test
         void linesShowsOnlyOwnedPlacesUnderYours() {
-            state.pickYours();
+            state.toggleYours();
+            assertEquals(List.of("[villages]"), listed());
 
-            assertEquals(List.of("[villages]", "plains"), listed());
+            state.pickMod(Optional.of("n"), List.of());
+            assertEquals(List.of(), listed());
         }
 
-        /** A search passes over ribbons and folds. */
+        /** A search passes over the picks and opens every match. */
         @Test
         void linesSearchesEveryPlace() {
-            state.pickDimension("x:over");
-            state.fold("ruins");
+            state.pickDimension(Optional.of("x:over"));
             state.search("KEE");
 
             assertEquals(List.of("[ruins]", "keep"), listed());
+        }
+
+        /** A source narrows the list on its own. */
+        @Test
+        void linesKeepsThePickedSource() {
+            state.pickMod(Optional.of("n"), List.of());
+
+            assertEquals(List.of("[ruins]"), listed());
         }
 
         /** An at sign searches by mod. */
@@ -117,6 +126,7 @@ class CompassViewCalculatorTest {
         /** A favourite is listed first and still under its own heading. */
         @Test
         void linesListsAFavouriteTwice() {
+            state.search("plains");
             List<CompassRowEntity> marked =
                     List.of(
                             row(
@@ -128,7 +138,7 @@ class CompassViewCalculatorTest {
                                     true));
 
             assertEquals(
-                    List.of("favourites", "plains", "villages", "plains"),
+                    List.of(Constants.Compass.FAVOURITES, "plains", "villages", "plains"),
                     CompassViewCalculator.lines(marked, state, CompassRowEntity::id).stream()
                             .map(line ->
                                     line.row().map(CompassRowEntity::id).orElse(line.category()))
@@ -164,15 +174,52 @@ class CompassViewCalculatorTest {
         }
     }
 
-    /** Cases for {@code dimensions()} and {@code mods()}. */
+    /** Cases for {@code dimensions()}, {@code mods()} and {@code choices()}. */
     @Nested
     @DisplayName("Class CompassViewCalculator behaves correctly")
-    class RibbonLists {
-        /** One ribbon for each dimension and mod. */
+    class Pickers {
+        /** Each dimension and source once; a source narrows the dimensions. */
         @Test
-        void dimensionsAndModsListEachOnce() {
-            assertEquals(List.of("x:over", "x:nether"), CompassViewCalculator.dimensions(rows));
+        void dimensionsAreThoseOfThePickedSource() {
+            assertEquals(
+                    List.of("x:over", "x:nether"),
+                    CompassViewCalculator.dimensions(rows, Optional.empty()));
+            assertEquals(
+                    List.of("x:nether"), CompassViewCalculator.dimensions(rows, Optional.of("n")));
             assertEquals(List.of("m", "n"), CompassViewCalculator.mods(rows));
+        }
+
+        /** The empty choice leads, then the named ids, then the rest by name. */
+        @Test
+        void choicesListsTheNamedIdsFirst() {
+            assertEquals(
+                    List.of(Optional.empty(), Optional.of("z"), Optional.of("a"), Optional.of("b")),
+                    CompassViewCalculator.choices(
+                            List.of("b", "a", "z"), "", id -> id, List.of("z")));
+        }
+
+        /** Named ids keep the order they are named in, and a search may match nothing. */
+        @Test
+        void choicesKeepsTheOrderOfTheNamedIds() {
+            assertEquals(
+                    List.of(Optional.empty(), Optional.of("c"), Optional.of("b"), Optional.of("A")),
+                    CompassViewCalculator.choices(
+                            List.of("A", "b", "c"), "", id -> id, List.of("c", "gone", "b")));
+            assertEquals(
+                    List.of(),
+                    CompassViewCalculator.choices(List.of("a"), "zz", id -> id, List.of()));
+        }
+
+        /** A search keeps the names that hold the words, without the empty choice. */
+        @Test
+        void choicesMatchesNamesWhateverTheirCase() {
+            assertEquals(
+                    List.of(Optional.of("x:b")),
+                    CompassViewCalculator.choices(
+                            List.of("x:a", "x:b"),
+                            " BEE ",
+                            id -> id.endsWith("b") ? "Beehive" : "Ant",
+                            List.of()));
         }
     }
 }

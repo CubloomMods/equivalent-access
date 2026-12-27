@@ -654,27 +654,42 @@ public final class Constants {
         public static final int SIGN_HEIGHT = 12;
 
         /** Top of the list, from the top of the window. */
-        public static final int LIST_TOP = 47;
+        public static final int LIST_TOP = 65;
 
         /** Height of the list. */
-        public static final int LIST_HEIGHT = 150;
+        public static final int LIST_HEIGHT = 127;
 
-        /** Height of a ribbon, with the gap under it. */
-        public static final int RIBBON_STEP = 23;
+        /** Top of the two picker buttons, from the top of the window. */
+        public static final int BUTTON_Y = 46;
 
-        /** The most ribbons shown down one side; the wheel moves through more. */
-        public static final int RIBBONS_SHOWN = 7;
+        /** Width of a picker button. */
+        public static final int BUTTON_WIDTH = 76;
 
-        /** Width of a ribbon outside the window. */
-        public static final int RIBBON_WIDTH = 20;
+        /** Height of a picker button. */
+        public static final int BUTTON_HEIGHT = 16;
 
-        /** Colours of the mod ribbons, picked by the mod's id. */
-        public static final java.util.List<Integer> RIBBON_COLORS =
+        /** Left edges of the source and the dimension button, inside the window. */
+        public static final int SOURCE_X = 13, DIMENSION_X = 91;
+
+        /** Top of an open picker, from the top of the window. */
+        public static final int PICKER_TOP = 64;
+
+        /** Top of an open picker's choices. */
+        public static final int CHOICES_TOP = 85;
+
+        /** Height of one choice. */
+        public static final int CHOICE_HEIGHT = 16;
+
+        /** The choices an open picker shows at once. */
+        public static final int CHOICES_SHOWN = 7;
+
+        /** The sources listed before the others, which are sorted by name. */
+        public static final java.util.List<String> FIRST_SOURCES = java.util.List.of("minecraft");
+
+        /** The dimensions listed before the others, which are sorted by name. */
+        public static final java.util.List<String> FIRST_DIMENSIONS =
                 java.util.List.of(
-                        0xFF3F6B3A, 0xFF7A2F24, 0xFF34507A, 0xFF6B4A7A, 0xFF8A6A22, 0xFF2C6C68);
-
-        /** The colour of the ribbons that do not stand for a mod. */
-        public static final int PLAIN_RIBBON_COLOR = 0xFF503018;
+                        "minecraft:overworld", "minecraft:the_nether", "minecraft:the_end");
 
         /** The icon of a category this list does not name. */
         public static final String CATEGORY_ICON = "minecraft:map";

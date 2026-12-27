@@ -156,10 +156,12 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 | `look` | The art it is drawn with. Default: the id's path. |
 
 - A player buys each compass once, then takes it out of the Codex and returns it for free.
+- Two pickers narrow the page: where a place comes from, then its dimension.
+- Categories start closed, one open at a time; a search opens every match.
 - Clicking a place's name opens its page; Alt-click marks a favourite.
 - A compass never lies in the world: dropped, lost on death or left in a container, it is back in the Codex.
 - Every use searches from where the player stood, a few spots each tick, so the world keeps running.
-- The mod ribbons come from a place's id.
+- Where a place comes from is the first part of its id.
 - Without `dimensions`, a structure's come from the biomes it spawns in.
 - The game cannot tell where a command finds, so without `dimensions` such a place is under no dimension and works everywhere.
 - A datapack sorts structures by adding them to `equivalent_access:compass_category/<category>` structure tags.

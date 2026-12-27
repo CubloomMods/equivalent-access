@@ -203,15 +203,6 @@ def panel(size, fill, edge, top=None):
     return img
 
 
-def ribbon():
-    """A white cloth with a notch in its end, tinted by the game."""
-    img = [[hx('#ffffff')] * 20 for _ in range(20)]
-    for y in range(20):
-        for x in range(max(0, 5 - abs(y - 10))):
-            img[y][x] = (0, 0, 0, 0)
-    return img
-
-
 os.makedirs(SPRITES, exist_ok=True)
 for name, image, border in (
         ('board', panel(16, '#2e1d10', '#c9a03c'), 2),
@@ -219,8 +210,7 @@ for name, image, border in (
         ('plank', panel(8, '#5a3a1c', '#24150a', '#6e4a26'), 2),
         ('plank_owned', panel(8, '#8a5a2a', '#24150a', '#a87238'), 2),
         ('drawer', panel(8, '#503018', '#5a4020'), 1),
-        ('drawer_open', panel(8, '#503018', '#c9a03c'), 1),
-        ('ribbon', ribbon(), 0)):
+        ('drawer_open', panel(8, '#503018', '#c9a03c'), 1)):
     save(os.path.join(SPRITES, name + '.png'), image)
     if border:
         with open(os.path.join(SPRITES, name + '.png.mcmeta'), 'w', newline='\n') as meta:

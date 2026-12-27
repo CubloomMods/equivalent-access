@@ -10,6 +10,7 @@ import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter
 import com.equivalentaccess.features.surveyor.client.calculators.CompassViewCalculator;
 import com.equivalentaccess.features.surveyor.client.entities.CompassLineEntity;
 import com.equivalentaccess.features.surveyor.client.formatters.CompassWordsFormatter;
+import com.equivalentaccess.features.surveyor.client.renderers.PickerRenderer;
 import com.equivalentaccess.features.surveyor.client.renderers.PlacePageRenderer;
 import com.equivalentaccess.features.surveyor.client.states.CompassPageState;
 import com.equivalentaccess.features.surveyor.domain.entities.CompassRowEntity;
@@ -18,6 +19,7 @@ import com.equivalentaccess.features.surveyor.game.payloads.CompassRequestPayloa
 import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.function.Supplier;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -28,8 +30,8 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * The compass page: a carved board with dimension ribbons on the left, mod ribbons on the right,
- * folding categories and a sign for each place.
+ * The compass page: a carved board with a picker for the source and one for the dimension, folding
+ * categories and a sign for each place.
  */
 public final class CompassScreen implements CodexPanelScreen {
     /** The places, as the server last sent them. */
@@ -40,9 +42,6 @@ public final class CompassScreen implements CodexPanelScreen {
 
     /** Who draws creatures' faces, when a feature does. */
     private final Supplier<Optional<CreatureFacesGateway>> faces;
-
-    /** The first ribbon shown on the left and on the right. */
-    private final int[] ribbonScroll = new int[2];
 
     /** The window, kept for clicks. */
     private Optional<CodexHostScreen> window = Optional.empty();
@@ -57,24 +56,54 @@ public final class CompassScreen implements CodexPanelScreen {
         this.state = state;
     }
 
-    /** Adds the search box, keeping what was typed. */
+    /** The box that searches every place. */
+    private Optional<SearchBoxWidget> searchBox = Optional.empty();
+
+    /** The box that narrows the open picker. */
+    private Optional<SearchBoxWidget> pickerBox = Optional.empty();
+
+    /** Adds the search boxes, keeping what was typed. */
     @Override
     public void init(CodexHostScreen host) {
         window = Optional.of(host);
-        SearchBoxWidget box =
-                host.add(
-                        new SearchBoxWidget(
-                                host.font(),
-                                host.left() + 17,
-                                host.top() + 33,
-                                146,
-                                10,
-                                CompassWordsFormatter.words("search"),
-                                host.theme().text(),
-                                host.theme().disabled()));
+        SearchBoxWidget box = box(host, 17, 33, 128, CompassWordsFormatter.words("search"));
         box.setValue(state.query());
         box.setResponder(state::search);
         box.visible = opened().isEmpty();
+        searchBox = Optional.of(box);
+        pickerBox = Optional.empty();
+        state.picker()
+                .ifPresent(picker -> {
+                    SearchBoxWidget find =
+                            box(
+                                    host,
+                                    21,
+                                    71,
+                                    138,
+                                    CompassWordsFormatter.words(
+                                            picker == Enums.Picker.SOURCE
+                                                    ? "find"
+                                                    : "find_dimension"));
+                    find.setValue(state.pickerQuery());
+                    find.setResponder(state::findChoice);
+                    host.focus(find);
+                    pickerBox = Optional.of(find);
+                });
+    }
+
+    /** A search box at this spot of the window. */
+    private static SearchBoxWidget box(
+            CodexHostScreen host, int x, int y, int width, Component words) {
+        return host.add(
+                new SearchBoxWidget(
+                        host.font(),
+                        host.left() + x,
+                        host.top() + y,
+                        width,
+                        10,
+                        words,
+                        host.theme().text(),
+                        host.theme().disabled()));
     }
 
     /** Asks for the list as it may have changed while another tab showed. */
@@ -83,7 +112,7 @@ public final class CompassScreen implements CodexPanelScreen {
         PacketDistributor.sendToServer(new CompassRequestPayload());
     }
 
-    /** The board, the ribbons, the list and the footer. */
+    /** The board, the header, the pickers and the list or an open picker's choices. */
     @Override
     public void render(
             CodexHostScreen host, GuiGraphics g, int mouseX, int mouseY, float partialTick) {
@@ -93,40 +122,70 @@ public final class CompassScreen implements CodexPanelScreen {
         Optional<CompassRowEntity> page = opened();
         if (page.isPresent()) {
             PlacePageRenderer.render(host, g, page.get(), state, faces.get(), mouseX, mouseY);
-            ribbons(host, g, mouseX, mouseY);
             return;
         }
-        title(host, g);
-        sprite(g, "search", left + 13, top + 30, 154, 14);
-        list(host, g);
-        footer(host, g);
-        ribbons(host, g, mouseX, mouseY);
+        header(host, g);
+        sprite(g, "search", left + 13, top + 30, 136, 14);
+        // the window draws its widgets before the tab, so the board would hide what is typed
+        searchBox.ifPresent(box -> box.render(g, mouseX, mouseY, partialTick));
+        yoursButton(host, g);
+        PickerRenderer.button(
+                host,
+                g,
+                Constants.Compass.SOURCE_X,
+                name(Enums.Picker.SOURCE, state.mod()),
+                state.picker().equals(Optional.of(Enums.Picker.SOURCE)));
+        PickerRenderer.button(
+                host,
+                g,
+                Constants.Compass.DIMENSION_X,
+                name(Enums.Picker.DIMENSION, state.dimension()),
+                state.picker().equals(Optional.of(Enums.Picker.DIMENSION)));
+        if (state.picker().isPresent()) {
+            picker(host, g, state.picker().get(), mouseX, mouseY, partialTick);
+        } else {
+            list(host, g);
+        }
+        if (overYours(host, mouseX, mouseY)) {
+            g.renderTooltip(host.font(), CompassWordsFormatter.words("yours"), mouseX, mouseY);
+        }
     }
 
-    /** A ribbon, a heading or a sign. */
+    /** A picker, the compass button, a heading or a sign. */
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button != 0 || window.isEmpty()) return false;
         CodexHostScreen host = window.get();
-        if (clickRibbon(host, mouseX, mouseY)) {
-            host.rebuild();
-            return true;
-        }
         Optional<CompassRowEntity> page = opened();
         if (page.isPresent()) return clickPage(host, page.get(), mouseX, mouseY);
+        for (Enums.Picker picker : Enums.Picker.values()) {
+            int x =
+                    picker == Enums.Picker.SOURCE
+                            ? Constants.Compass.SOURCE_X
+                            : Constants.Compass.DIMENSION_X;
+            if (PickerRenderer.onButton(host, x, mouseX, mouseY)) {
+                state.togglePicker(picker);
+                return rebuilt(host, Constants.Codex.PAGE_SOUND);
+            }
+        }
+        if (overYours(host, mouseX, mouseY)) {
+            state.toggleYours();
+            return rebuilt(host, Constants.Codex.CLICK_SOUND);
+        }
+        if (state.picker().isPresent()) {
+            return clickChoice(host, state.picker().get(), mouseX, mouseY);
+        }
         Optional<CompassLineEntity> line = lineAt(host, mouseX, mouseY);
         if (line.isEmpty()) return false;
         Optional<CompassRowEntity> row = line.get().row();
         if (row.isEmpty()) {
-            state.fold(line.get().category());
+            state.toggleGroup(line.get().category());
             host.play(Constants.Codex.PAGE_SOUND);
             return true;
         }
         if (!Screen.hasAltDown() && mouseX < actionLeft(host, row.get())) {
             state.open(row.get().id());
-            host.play(Constants.Codex.PAGE_SOUND);
-            host.rebuild();
-            return true;
+            return rebuilt(host, Constants.Codex.PAGE_SOUND);
         }
         Optional<Enums.CompassAction> action =
                 Screen.hasAltDown()
@@ -135,6 +194,85 @@ public final class CompassScreen implements CodexPanelScreen {
         host.play(Constants.Codex.CLICK_SOUND);
         action.ifPresent(asked -> send(row.get().id(), asked));
         return true;
+    }
+
+    /** Plays a sound and builds the window again. */
+    private static boolean rebuilt(CodexHostScreen host, String sound) {
+        host.play(sound);
+        host.rebuild();
+        return true;
+    }
+
+    /**
+     * Picks the choice under the mouse; a click outside the list closes it. One on its search box
+     * is left to the box.
+     */
+    private boolean clickChoice(
+            CodexHostScreen host, Enums.Picker picker, double mouseX, double mouseY) {
+        if (pickerBox.map(box -> box.isMouseOver(mouseX, mouseY)).orElse(false)) return false;
+        List<Optional<String>> choices = choices(picker);
+        OptionalInt at =
+                PickerRenderer.choiceAt(host, mouseX, mouseY, state.pickerScroll(), choices.size());
+        if (at.isEmpty()) {
+            boolean inside =
+                    mouseX >= host.left() + 11
+                            && mouseX < host.left() + 169
+                            && mouseY >= host.top() + Constants.Compass.PICKER_TOP
+                            && mouseY < host.top() + 206;
+            if (inside) return true;
+            state.closePicker();
+            return rebuilt(host, Constants.Codex.PAGE_SOUND);
+        }
+        Optional<String> picked = choices.get(at.getAsInt());
+        if (picker == Enums.Picker.SOURCE) {
+            state.pickMod(picked, CompassViewCalculator.dimensions(rows.get(), picked));
+        } else {
+            state.pickDimension(picked);
+        }
+        return rebuilt(host, Constants.Codex.CLICK_SOUND);
+    }
+
+    /** What a picker offers now. */
+    private List<Optional<String>> choices(Enums.Picker picker) {
+        boolean source = picker == Enums.Picker.SOURCE;
+        return CompassViewCalculator.choices(
+                source
+                        ? CompassViewCalculator.mods(rows.get())
+                        : CompassViewCalculator.dimensions(rows.get(), state.mod()),
+                state.pickerQuery(),
+                id -> name(picker, Optional.of(id)).getString(),
+                source ? Constants.Compass.FIRST_SOURCES : Constants.Compass.FIRST_DIMENSIONS);
+    }
+
+    /** The name of a picker's choice. */
+    private static Component name(Enums.Picker picker, Optional<String> choice) {
+        if (picker == Enums.Picker.SOURCE) {
+            return choice.<Component>map(id -> Component.literal(CompassWordsFormatter.mod(id)))
+                    .orElseGet(() -> CompassWordsFormatter.words("everything"));
+        }
+        return choice.<Component>map(CompassWordsFormatter::dimension)
+                .orElseGet(() -> CompassWordsFormatter.words("anywhere"));
+    }
+
+    /** The open picker's choices and its search field. */
+    private void picker(
+            CodexHostScreen host,
+            GuiGraphics g,
+            Enums.Picker picker,
+            int mouseX,
+            int mouseY,
+            float partialTick) {
+        List<Optional<String>> choices = choices(picker);
+        state.scrollPickerBy(0, Math.max(0, choices.size() - Constants.Compass.CHOICES_SHOWN));
+        Optional<String> picked = picker == Enums.Picker.SOURCE ? state.mod() : state.dimension();
+        PickerRenderer.list(
+                host,
+                g,
+                choices.stream().map(choice -> name(picker, choice)).toList(),
+                choices.indexOf(picked),
+                state.pickerScroll());
+        sprite(g, "search", host.left() + 17, host.top() + 68, 146, 14);
+        pickerBox.ifPresent(box -> box.render(g, mouseX, mouseY, partialTick));
     }
 
     /** The place whose page is open, while the server still lists it. */
@@ -190,27 +328,22 @@ public final class CompassScreen implements CodexPanelScreen {
                                                 row.standing() == Enums.CompassStanding.STORED
                                                         ? "take"
                                                         : "return"));
-        return host.left() + 16 + 143 - width - 4;
+        return host.left() + 18 + 138 - width - 4;
     }
 
-    /** Moves the list, or the ribbons on the side under the mouse. */
+    /** Moves the list, or the open picker's choices. */
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
         if (window.isEmpty()) return false;
-        CodexHostScreen host = window.get();
         if (opened().isPresent()) return true;
         int step = amount > 0 ? -1 : 1;
-        if (mouseX < host.left()) return scrollRibbons(0, step, dimensionRibbons().size() + 1);
-        if (mouseX >= host.left() + host.width()) return scrollRibbons(1, step, mods().size());
+        if (state.picker().isPresent()) {
+            int count = choices(state.picker().get()).size();
+            state.scrollPickerBy(step, Math.max(0, count - Constants.Compass.CHOICES_SHOWN));
+            return true;
+        }
         state.scrollBy(
                 step, CompassViewCalculator.lastScroll(lines(), Constants.Compass.LIST_HEIGHT));
-        return true;
-    }
-
-    /** Moves one side's ribbons. */
-    private boolean scrollRibbons(int side, int step, int count) {
-        int last = Math.max(0, count - Constants.Compass.RIBBONS_SHOWN);
-        ribbonScroll[side] = Math.max(0, Math.min(last, ribbonScroll[side] + step));
         return true;
     }
 
@@ -220,30 +353,39 @@ public final class CompassScreen implements CodexPanelScreen {
                 rows.get(), state, row -> CompassWordsFormatter.place(row).getString());
     }
 
-    /** The dimensions some place is in. */
-    private List<String> dimensionRibbons() {
-        return CompassViewCalculator.dimensions(rows.get());
+    /** The page's name, and the balance. */
+    private void header(CodexHostScreen host, GuiGraphics g) {
+        text(
+                host,
+                g,
+                CompassWordsFormatter.words("title"),
+                host.left() + 13,
+                host.top() + 13,
+                host.theme().title());
+        Component balance = CoinLabelsFormatter.component(host.balance());
+        text(
+                host,
+                g,
+                balance,
+                host.left() + 167 - host.font().width(balance),
+                host.top() + 13,
+                host.theme().balance());
     }
 
-    /** The mods some place is of. */
-    private List<String> mods() {
-        return CompassViewCalculator.mods(rows.get());
+    /** The button that lists only the player's compasses, lit while it does. */
+    private void yoursButton(CodexHostScreen host, GuiGraphics g) {
+        int x = host.left() + 151;
+        int y = host.top() + 27;
+        g.fill(x, y, x + 18, y + 18, state.yours() ? host.theme().title() : host.theme().line());
+        g.renderOutline(x, y, 18, 18, host.theme().title());
+        icon(g, Constants.Mod.MOD_ID + ":compass", x + 1, y + 1, 1f);
     }
 
-    /** What is being listed, in two lines at the top. */
-    private void title(CodexHostScreen host, GuiGraphics g) {
-        Component first =
-                state.yours()
-                        ? CompassWordsFormatter.words("yours")
-                        : state.dimension()
-                                .map(CompassWordsFormatter::dimension)
-                                .orElseGet(() -> CompassWordsFormatter.words("everywhere"));
-        Component second =
-                state.mod()
-                        .<Component>map(id -> Component.literal(CompassWordsFormatter.mod(id)))
-                        .orElseGet(() -> CompassWordsFormatter.words("every_mod"));
-        centered(host, g, first, host.top() + 11, host.theme().title());
-        centered(host, g, second, host.top() + 20, host.theme().muted());
+    /** Whether the mouse is over the compass button. */
+    private static boolean overYours(CodexHostScreen host, double mouseX, double mouseY) {
+        int x = host.left() + 151;
+        int y = host.top() + 27;
+        return mouseX >= x && mouseX < x + 18 && mouseY >= y && mouseY < y + 18;
     }
 
     /** The headings and signs from the scroll position down. */
@@ -270,12 +412,26 @@ public final class CompassScreen implements CodexPanelScreen {
             }
             y += height;
         }
+        scrollbar(host, g, lines);
+    }
+
+    /** How far down the list is, when it does not all fit. */
+    private void scrollbar(CodexHostScreen host, GuiGraphics g, List<CompassLineEntity> lines) {
+        int last = CompassViewCalculator.lastScroll(lines, Constants.Compass.LIST_HEIGHT);
+        if (last == 0) return;
+        int x = host.left() + 165;
+        int top = host.top() + Constants.Compass.LIST_TOP;
+        int height = Constants.Compass.LIST_HEIGHT;
+        int thumb = Math.max(8, height * (lines.size() - last) / lines.size());
+        g.fill(x, top, x + 3, top + height, host.theme().line());
+        int at = top + (height - thumb) * state.scroll() / last;
+        g.fill(x, at, x + 3, at + thumb, host.theme().title());
     }
 
     /** A category's board with its icon, count and arrow. */
     private void heading(CodexHostScreen host, GuiGraphics g, CompassLineEntity line, int y) {
         int left = host.left() + 12;
-        sprite(g, line.folded() ? "drawer" : "drawer_open", left, y, 156, 16);
+        sprite(g, line.folded() ? "drawer" : "drawer_open", left, y, 150, 16);
         icon(
                 g,
                 Constants.Compass.CATEGORY_ICONS.getOrDefault(
@@ -290,18 +446,10 @@ public final class CompassScreen implements CodexPanelScreen {
                 left + 20,
                 y + 4,
                 host.theme().title());
-        String count = Integer.toString(line.places());
-        g.drawString(
-                host.font(),
-                count,
-                left + 140 - host.font().width(count),
-                y + 4,
-                host.theme().muted(),
-                false);
         g.drawString(
                 host.font(),
                 line.folded() ? ">" : "v",
-                left + 145,
+                left + 139,
                 y + 4,
                 host.theme().title(),
                 false);
@@ -309,9 +457,9 @@ public final class CompassScreen implements CodexPanelScreen {
 
     /** A place's sign: its name and what a click does. */
     private void sign(CodexHostScreen host, GuiGraphics g, CompassRowEntity row, int y) {
-        int left = host.left() + 16;
+        int left = host.left() + 18;
         boolean owned = row.standing() != Enums.CompassStanding.FOR_SALE;
-        sprite(g, owned ? "plank_owned" : "plank", left, y, 150, 11);
+        sprite(g, owned ? "plank_owned" : "plank", left, y, 144, 11);
         Component action =
                 switch (row.standing()) {
                     case STORED -> CompassWordsFormatter.words("take");
@@ -325,14 +473,14 @@ public final class CompassScreen implements CodexPanelScreen {
         String name =
                 host.font()
                         .plainSubstrByWidth(
-                                CompassWordsFormatter.place(row).getString(), 121 - actionWidth);
+                                CompassWordsFormatter.place(row).getString(), 115 - actionWidth);
         g.drawString(host.font(), name, left + 5, y + 2, host.theme().text(), false);
         if (row.favourite()) star(g, left + 7 + host.font().width(name), y + 1);
         int color =
                 owned || host.balance() >= row.price()
                         ? host.theme().balance()
                         : host.theme().disabled();
-        text(host, g, action, left + 143 - actionWidth, y + 2, color);
+        text(host, g, action, left + 138 - actionWidth, y + 2, color);
     }
 
     /** The mark of a favourite, only on favourites. */
@@ -363,84 +511,9 @@ public final class CompassScreen implements CodexPanelScreen {
                 host.theme().balance());
     }
 
-    /** The ribbons outside the window, and the full name of the one under the mouse. */
-    private void ribbons(CodexHostScreen host, GuiGraphics g, int mouseX, int mouseY) {
-        List<String> dimensions = dimensionRibbons();
-        List<String> mods = mods();
-        Optional<Component> hovered = Optional.empty();
-        for (int i = 0; i < Constants.Compass.RIBBONS_SHOWN; i++) {
-            int y = ribbonY(host, i);
-            int left = i + ribbonScroll[0];
-            if (left <= dimensions.size()) {
-                boolean yours = left == 0;
-                String id = yours ? "" : dimensions.get(left - 1);
-                boolean lit =
-                        yours ? state.yours() : state.dimension().map(id::equals).orElse(false);
-                int x = host.left() - Constants.Compass.RIBBON_WIDTH;
-                ribbon(g, x, y, lit, Constants.Compass.PLAIN_RIBBON_COLOR);
-                String icon =
-                        yours
-                                ? Constants.Mod.MOD_ID + ":compass"
-                                : Constants.Compass.DIMENSION_ICONS.getOrDefault(
-                                        id, Constants.Compass.DIMENSION_ICON);
-                icon(g, icon, x + 2, y + 2, 1f);
-                if (over(mouseX, mouseY, x, y)) {
-                    hovered =
-                            Optional.of(
-                                    yours
-                                            ? CompassWordsFormatter.words("yours")
-                                            : CompassWordsFormatter.dimension(id));
-                }
-            }
-            int right = i + ribbonScroll[1];
-            if (right < mods.size()) {
-                String id = mods.get(right);
-                int x = host.left() + host.width();
-                boolean lit = state.mod().map(id::equals).orElse(false);
-                ribbon(
-                        g,
-                        x,
-                        y,
-                        lit,
-                        Constants.Compass.RIBBON_COLORS.get(
-                                Math.floorMod(
-                                        id.hashCode(), Constants.Compass.RIBBON_COLORS.size())));
-                String name = CompassWordsFormatter.mod(id);
-                String letters = name.substring(0, Math.min(2, name.length()));
-                g.drawString(host.font(), letters, x + 4, y + 6, host.theme().balance(), false);
-                if (over(mouseX, mouseY, x, y)) hovered = Optional.of(Component.literal(name));
-            }
-        }
-        hovered.ifPresent(name -> g.renderTooltip(host.font(), name, mouseX, mouseY));
-    }
-
-    /** Lights or puts out the ribbon under a click. */
-    private boolean clickRibbon(CodexHostScreen host, double mouseX, double mouseY) {
-        List<String> dimensions = dimensionRibbons();
-        List<String> mods = mods();
-        for (int i = 0; i < Constants.Compass.RIBBONS_SHOWN; i++) {
-            int y = ribbonY(host, i);
-            int left = i + ribbonScroll[0];
-            if (left <= dimensions.size()
-                    && over(mouseX, mouseY, host.left() - Constants.Compass.RIBBON_WIDTH, y)) {
-                if (left == 0) state.pickYours();
-                else state.pickDimension(dimensions.get(left - 1));
-                host.play(Constants.Codex.PAGE_SOUND);
-                return true;
-            }
-            int right = i + ribbonScroll[1];
-            if (right < mods.size() && over(mouseX, mouseY, host.left() + host.width(), y)) {
-                state.pickMod(mods.get(right));
-                host.play(Constants.Codex.PAGE_SOUND);
-                return true;
-            }
-        }
-        return false;
-    }
-
     /** The sign or heading under the mouse. */
     private Optional<CompassLineEntity> lineAt(CodexHostScreen host, double mouseX, double mouseY) {
-        if (mouseX < host.left() + 12 || mouseX >= host.left() + 168) return Optional.empty();
+        if (mouseX < host.left() + 12 || mouseX >= host.left() + 162) return Optional.empty();
         List<CompassLineEntity> lines = lines();
         int y = host.top() + Constants.Compass.LIST_TOP;
         int end = y + Constants.Compass.LIST_HEIGHT;
@@ -452,31 +525,6 @@ public final class CompassScreen implements CodexPanelScreen {
             y += height;
         }
         return Optional.empty();
-    }
-
-    /** The top of the ribbon in a place down the side. */
-    private static int ribbonY(CodexHostScreen host, int index) {
-        return host.top() + 24 + index * Constants.Compass.RIBBON_STEP;
-    }
-
-    /** Whether the mouse is over the ribbon at this corner. */
-    private static boolean over(double mouseX, double mouseY, int x, int y) {
-        return mouseX >= x
-                && mouseX < x + Constants.Compass.RIBBON_WIDTH
-                && mouseY >= y
-                && mouseY < y + Constants.Compass.RIBBON_WIDTH;
-    }
-
-    /** A cloth ribbon in a colour, brighter when lit. */
-    private static void ribbon(GuiGraphics g, int x, int y, boolean lit, int color) {
-        float light = lit ? 1f : 0.65f;
-        g.setColor(
-                (color >> 16 & 255) / 255f * light,
-                (color >> 8 & 255) / 255f * light,
-                (color & 255) / 255f * light,
-                1f);
-        sprite(g, "ribbon", x, y, Constants.Compass.RIBBON_WIDTH, Constants.Compass.RIBBON_WIDTH);
-        g.setColor(1f, 1f, 1f, 1f);
     }
 
     /** One of the page's pictures, which a resource pack may replace. */

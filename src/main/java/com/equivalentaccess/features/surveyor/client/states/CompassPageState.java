@@ -2,29 +2,37 @@ package com.equivalentaccess.features.surveyor.client.states;
 
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.surveyor.domain.entities.CompassRowEntity;
-import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
 /** What the player chose on the compass page, kept while the game runs. */
 public final class CompassPageState {
-    /** The dimension whose ribbon is lit, empty for every one. */
+    /** The picked dimension; empty for any. */
     private Optional<String> dimension = Optional.empty();
 
-    /** The mod whose ribbon is lit, empty for every one. */
+    /** The picked source; empty for everything. */
     private Optional<String> mod = Optional.empty();
 
-    /** Whether only the player's compasses show. */
+    /** Whether only the player's compasses are listed. */
     private boolean yours;
 
-    /** The categories folded away. */
-    private final Set<String> folded = new HashSet<>();
+    /** The one category that is open. */
+    private Optional<String> openGroup = Optional.empty();
 
-    /** The words searched for. */
+    /** What was typed in the search box. */
     private String query = "";
 
-    /** The first line shown. */
+    /** The first line of the list that is shown. */
     private int scroll;
+
+    /** The picker that is open. */
+    private Optional<Enums.Picker> picker = Optional.empty();
+
+    /** What was typed in the open picker. */
+    private String pickerQuery = "";
+
+    /** The first choice of the open picker that is shown. */
+    private int pickerScroll;
 
     /** The place whose price was clicked once. */
     private Optional<String> asking = Optional.empty();
@@ -32,94 +40,136 @@ public final class CompassPageState {
     /** The place whose page is open. */
     private Optional<String> opened = Optional.empty();
 
-    /** The place whose page is open, empty on the list. */
+    /** The place whose page is open. */
     public Optional<String> opened() {
         return opened;
     }
 
-    /** Opens a place's page. */
+    /** Shows the page of a place. */
     public void open(String id) {
         opened = Optional.of(id);
         asking = Optional.empty();
+        picker = Optional.empty();
     }
 
-    /** Goes back to the list. */
+    /** Leaves the page of a place. */
     public void back() {
         opened = Optional.empty();
         asking = Optional.empty();
     }
 
-    /** The lit dimension. */
+    /** The picked dimension; empty for any. */
     public Optional<String> dimension() {
         return dimension;
     }
 
-    /** The lit mod. */
+    /** The picked source; empty for everything. */
     public Optional<String> mod() {
         return mod;
     }
 
-    /** Whether only owned compasses show. */
+    /** Whether only the player's compasses are listed. */
     public boolean yours() {
         return yours;
     }
 
-    /** The folded categories. */
-    public Set<String> folded() {
-        return Set.copyOf(folded);
+    /** The one category that is open. */
+    public Optional<String> openGroup() {
+        return openGroup;
     }
 
-    /** The search words. */
+    /** What was typed in the search box. */
     public String query() {
         return query;
     }
 
-    /** The first line shown. */
+    /** The first line of the list that is shown. */
     public int scroll() {
         return scroll;
     }
 
-    /** Whether this place waits for a second click to be bought. */
+    /** The picker that is open. */
+    public Optional<Enums.Picker> picker() {
+        return picker;
+    }
+
+    /** What was typed in the open picker. */
+    public String pickerQuery() {
+        return pickerQuery;
+    }
+
+    /** The first choice of the open picker that is shown. */
+    public int pickerScroll() {
+        return pickerScroll;
+    }
+
+    /** Whether this place's price was clicked once. */
     public boolean asking(String id) {
         return asking.map(id::equals).orElse(false);
     }
 
-    /** Lights a dimension, or puts it out when it was lit; leaves the player's own list. */
-    public void pickDimension(String id) {
-        dimension = dimension.map(id::equals).orElse(false) ? Optional.empty() : Optional.of(id);
-        yours = false;
+    /** Opens a picker, or closes it when it is the open one. */
+    public void togglePicker(Enums.Picker which) {
+        picker = picker.equals(Optional.of(which)) ? Optional.empty() : Optional.of(which);
+        pickerQuery = "";
+        pickerScroll = 0;
+        asking = Optional.empty();
+    }
+
+    /** Closes the open picker. */
+    public void closePicker() {
+        picker = Optional.empty();
+    }
+
+    /** Narrows the open picker to these words. */
+    public void findChoice(String words) {
+        if (words.equals(pickerQuery)) return;
+        pickerQuery = words;
+        pickerScroll = 0;
+    }
+
+    /** Moves the open picker's choices. */
+    public void scrollPickerBy(int lines, int last) {
+        pickerScroll = Math.max(0, Math.min(last, pickerScroll + lines));
+    }
+
+    /** Picks a source, dropping a dimension that is not among {@code offered}. */
+    public void pickMod(Optional<String> id, List<String> offered) {
+        mod = id;
+        dimension = dimension.filter(offered::contains);
+        picker = Optional.empty();
         restart();
     }
 
-    /** Lights a mod, or puts it out when it was lit; leaves the player's own list. */
-    public void pickMod(String id) {
-        mod = mod.map(id::equals).orElse(false) ? Optional.empty() : Optional.of(id);
-        yours = false;
+    /** Picks a dimension, or any. */
+    public void pickDimension(Optional<String> id) {
+        dimension = id;
+        picker = Optional.empty();
         restart();
     }
 
-    /** Shows the player's compasses of every dimension and mod, or leaves that list. */
-    public void pickYours() {
+    /** Lists only the player's compasses, or all again. */
+    public void toggleYours() {
         yours = !yours;
-        dimension = Optional.empty();
-        mod = Optional.empty();
+        picker = Optional.empty();
         restart();
     }
 
-    /** Takes new search words. */
+    /** Searches for these words. */
     public void search(String words) {
         if (words.equals(query)) return;
         query = words;
         restart();
     }
 
-    /** Folds a category away, or opens it. */
-    public void fold(String category) {
-        if (!folded.remove(category)) folded.add(category);
+    /** Opens a category and closes the one that was open. */
+    public void toggleGroup(String category) {
+        openGroup =
+                openGroup.equals(Optional.of(category)) ? Optional.empty() : Optional.of(category);
         asking = Optional.empty();
     }
 
-    /** Moves the list, staying between its first line and {@code last}. */
+    /** Moves the list. */
     public void scrollBy(int lines, int last) {
         scroll = Math.max(0, Math.min(last, scroll + lines));
     }
@@ -142,7 +192,7 @@ public final class CompassPageState {
         };
     }
 
-    /** Goes back to the top and forgets a pending purchase. */
+    /** Goes back to the top of the list. */
     private void restart() {
         opened = Optional.empty();
         scroll = 0;

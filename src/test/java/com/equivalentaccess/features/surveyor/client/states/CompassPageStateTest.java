@@ -8,7 +8,6 @@ import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.surveyor.domain.entities.CompassRowEntity;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -60,34 +59,58 @@ class CompassPageStateTest {
         }
     }
 
-    /** Cases for {@code pickDimension()} and {@code pickYours()}. */
+    /** Cases for the pickers. */
     @Nested
     @DisplayName("Class CompassPageState behaves correctly")
-    class Ribbons {
-        /** A lit ribbon clicked again goes out. */
+    class Pickers {
+        /** A button clicked again closes its list. */
         @Test
-        void pickDimensionTwiceClearsIt() {
-            state.pickDimension("x:over");
-            state.pickDimension("x:over");
+        void togglePickerOpensOneListAtATime() {
+            state.togglePicker(Enums.Picker.SOURCE);
+            state.togglePicker(Enums.Picker.DIMENSION);
+            assertEquals(Optional.of(Enums.Picker.DIMENSION), state.picker());
 
-            assertEquals(Optional.empty(), state.dimension());
+            state.togglePicker(Enums.Picker.DIMENSION);
+            assertEquals(Optional.empty(), state.picker());
         }
 
-        /** The player's list spans every dimension and mod. */
+        /** A new list starts with no search, at its top. */
         @Test
-        void pickYoursPutsOutTheOtherRibbons() {
-            state.pickDimension("x:over");
-            state.pickMod("m");
-            state.pickYours();
+        void togglePickerForgetsTheLastSearch() {
+            state.togglePicker(Enums.Picker.SOURCE);
+            state.findChoice("a");
+            state.scrollPickerBy(2, 5);
+            state.togglePicker(Enums.Picker.DIMENSION);
+
+            assertEquals("", state.pickerQuery());
+            assertEquals(0, state.pickerScroll());
+        }
+
+        /** A dimension the new source has nothing in is dropped. */
+        @Test
+        void pickModKeepsOnlyADimensionItOffers() {
+            state.pickDimension(Optional.of("x:over"));
+            state.pickMod(Optional.of("m"), List.of("x:over"));
+            assertEquals(Optional.of("x:over"), state.dimension());
+
+            state.pickMod(Optional.of("n"), List.of("x:nether"));
+            assertEquals(Optional.empty(), state.dimension());
+            assertEquals(Optional.of("n"), state.mod());
+        }
+
+        /** The player's list keeps the filters. */
+        @Test
+        void toggleYoursKeepsWhatWasPicked() {
+            state.pickDimension(Optional.of("x:over"));
+            state.toggleYours();
 
             assertTrue(state.yours());
-            assertEquals(Optional.empty(), state.dimension());
-            assertEquals(Optional.empty(), state.mod());
+            assertEquals(Optional.of("x:over"), state.dimension());
         }
 
-        /** A ribbon leaves an open page. */
+        /** A pick leaves an open page. */
         @Test
-        void openShowsAPageUntilBackOrARibbon() {
+        void openShowsAPageUntilBackOrAPick() {
             state.open("a");
             assertEquals(Optional.of("a"), state.opened());
 
@@ -95,18 +118,62 @@ class CompassPageStateTest {
             assertEquals(Optional.empty(), state.opened());
 
             state.open("a");
-            state.pickMod("m");
+            state.pickDimension(Optional.empty());
             assertEquals(Optional.empty(), state.opened());
         }
 
-        /** A heading folds and opens. */
+        /** Only one category is open. */
         @Test
-        void foldTogglesACategory() {
-            state.fold("ruins");
-            assertEquals(Set.of("ruins"), state.folded());
+        void toggleGroupClosesTheOther() {
+            assertEquals(Optional.empty(), state.openGroup());
 
-            state.fold("ruins");
-            assertEquals(Set.of(), state.folded());
+            state.toggleGroup("ruins");
+            state.toggleGroup("villages");
+            assertEquals(Optional.of("villages"), state.openGroup());
+
+            state.toggleGroup("villages");
+            assertEquals(Optional.empty(), state.openGroup());
+        }
+
+        /** A pick or a new search starts at the top with no purchase pending. */
+        @Test
+        void pickAndSearchRestartTheList() {
+            state.togglePicker(Enums.Picker.DIMENSION);
+            state.scrollBy(2, 5);
+            state.click(row("a", Enums.CompassStanding.FOR_SALE));
+            state.pickDimension(Optional.empty());
+
+            assertEquals(Optional.empty(), state.picker());
+            assertEquals(0, state.scroll());
+            assertFalse(state.asking("a"));
+
+            state.scrollBy(2, 5);
+            state.search("x");
+
+            assertEquals(0, state.scroll());
+        }
+
+        /** Typing narrows a list from its top; the same words leave it where it was. */
+        @Test
+        void findChoiceGoesToTheTopOnlyForNewWords() {
+            state.findChoice("a");
+            state.scrollPickerBy(9, 4);
+            state.findChoice("a");
+            assertEquals(4, state.pickerScroll());
+
+            state.findChoice("ab");
+            assertEquals(0, state.pickerScroll());
+        }
+
+        /** A click outside closes the list and leaves the picks. */
+        @Test
+        void closePickerKeepsThePicks() {
+            state.pickMod(Optional.of("m"), List.of());
+            state.togglePicker(Enums.Picker.SOURCE);
+            state.closePicker();
+
+            assertEquals(Optional.empty(), state.picker());
+            assertEquals(Optional.of("m"), state.mod());
         }
 
         /** The list cannot be scrolled past either end. */
