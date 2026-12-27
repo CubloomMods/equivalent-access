@@ -24,6 +24,41 @@ Press the Codex key (default apostrophe), or right-click a Codex Table or a Code
 - **Estate**: the pack's holdings, shown only when `estate.json` has a holding. See [Estate](#estate).
 - One tab per shop file.
 
+## Skills
+
+One file per school in `config/equivalent_access/skills/`; the file name is the school's id. A new install gets four vanilla schools, and a deleted file stays deleted. Without a school there is no Skills page.
+
+```json
+{ "name": "Water", "icon": "minecraft:water_bucket", "color": "#3C80C8", "order": 1,
+  "facts": { "know": "neoforge:attachments.\"mod:magic\".knowledge.water" },
+  "ranks": [
+    { "name": "Elementary", "color": "#5C9C4C",
+      "seal": { "price": { "perMissing": 60, "fact": "know", "target": 10 },
+                "commands": ["mod knowledge water set 10"], "verify": [{ "fact": "know", "min": 10 }] },
+      "skills": [ { "id": "ball", "name": "Water Ball", "icon": "minecraft:snowball", "price": 1200,
+                    "commands": ["mod spell give mod:water_ball"] } ] } ] }
+```
+
+| Field | Meaning |
+|---|---|
+| `name`, `icon`, `color`, `order` | How the school looks and where it sits. `icon` is an item id or a whole item stack |
+| `facts` | Names for places in the player's saved data, as in a shop file |
+| `ranks[].name`, `color` | The rank on the side rail |
+| `ranks[].seal` | Optional. What opens the rank; without it the rank is open |
+| `seal.verify` | While it holds the rank is open, however it came to hold. Without it, the seal is open once bought |
+| `skills[].id` | Unique in the school; purchases are saved under it |
+| `price`, `requires`, `commands`, `verify` | As in a shop file, see [A shop file](#a-shop-file) |
+| `skills[].after` | Ids of skills of the same school that must be owned first |
+| `skills[].reapply` | Runs the commands again after a death or a return from the End |
+| `skills[].also` | The id of the skill's second school |
+| `skills[].note` | A few words on the card |
+
+- A skill is owned once bought, or while its `verify` holds.
+- A seal without `verify` is sold only while the rank below is open.
+- Attribute bonuses given by command are lost on death, so give them `reapply`.
+- A pack that removes a bought skill keeps its bonus until the player's next death.
+- At most 12 schools, 7 ranks a school and 16 skills a rank; more are logged and left out.
+
 ## Money
 The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. Prices in every file are in copper.
 

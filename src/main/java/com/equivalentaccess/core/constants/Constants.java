@@ -354,6 +354,17 @@ public final class Constants {
                         Chat.FILE, Chat.SAMPLE,
                         Compass.FILE, Compass.SAMPLE);
 
+        /** Where the longer examples lie inside the mod. */
+        public static final String SHIPPED_EXAMPLES_ROOT = "/equivalent_access/examples/";
+
+        /** The examples shipped as files, by their name in the config folder. */
+        public static final java.util.List<String> SHIPPED_EXAMPLES =
+                java.util.List.of(
+                        "skills/body.json",
+                        "skills/blade.json",
+                        "skills/craft.json",
+                        "skills/road.json");
+
         /** Holds constants only: never made. */
         private Config() {}
     }

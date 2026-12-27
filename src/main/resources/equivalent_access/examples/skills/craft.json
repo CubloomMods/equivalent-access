@@ -1,0 +1,19 @@
+{
+  "name": "Craft", "icon": "minecraft:iron_pickaxe", "color": "#3878B0", "order": 30,
+  "ranks": [
+    { "name": "Novice", "color": "#5C9C4C",
+      "skills": [
+        {"id": "quick_hands", "name": "Quick hands", "icon": "minecraft:iron_pickaxe", "note": "Mine faster", "price": 1000, "commands": ["attribute %player% minecraft:player.mining_efficiency modifier add equivalent_access:quick_hands 2 add_value"], "reapply": true}
+      ] },
+    { "name": "Adept", "color": "#3C74C8", "seal": {"price": 5000},
+      "skills": [
+        {"id": "quicker_hands", "name": "Quicker hands", "icon": "minecraft:diamond_pickaxe", "note": "Mine faster still", "price": 5000, "after": ["quick_hands"], "commands": ["attribute %player% minecraft:player.mining_efficiency modifier add equivalent_access:quicker_hands 3 add_value"], "reapply": true},
+        {"id": "lucky", "name": "Lucky", "icon": "minecraft:rabbit_foot", "note": "+1 luck", "price": 8000, "after": ["quick_hands"], "commands": ["attribute %player% minecraft:generic.luck modifier add equivalent_access:lucky 1 add_value"], "reapply": true, "also": "road"}
+      ] },
+    { "name": "Master", "color": "#C89428", "seal": {"price": 20000},
+      "skills": [
+        {"id": "long_reach", "name": "Long reach", "icon": "minecraft:spyglass", "note": "+0.5 block reach", "price": 15000, "after": ["quicker_hands"], "commands": ["attribute %player% minecraft:player.block_interaction_range modifier add equivalent_access:long_reach 0.5 add_value"], "reapply": true},
+        {"id": "diver", "name": "Diver", "icon": "minecraft:turtle_helmet", "note": "Mine well under water", "price": 12000, "after": ["quicker_hands"], "commands": ["attribute %player% minecraft:player.submerged_mining_speed modifier add equivalent_access:diver 0.4 add_value"], "reapply": true}
+      ] }
+  ]
+}

@@ -51,7 +51,11 @@ public final class EquivalentAccess {
     private static void installExamples() {
         try {
             new ExampleFilesDataSource(ModPathCalculator.config(""))
-                    .install(Constants.Config.EXAMPLES);
+                    .install(
+                            ExampleFilesDataSource.withShipped(
+                                    Constants.Config.EXAMPLES,
+                                    Constants.Config.SHIPPED_EXAMPLES_ROOT,
+                                    Constants.Config.SHIPPED_EXAMPLES));
         } catch (ConfigException ex) {
             Constants.Mod.LOG.error("Could not write the example config files", ex);
         }
