@@ -3,6 +3,7 @@ package com.equivalentaccess.features.bestiary;
 import com.equivalentaccess.app.TabSlice;
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.errors.Failure;
+import com.equivalentaccess.features.bestiary.client.gateways.BestiaryFacesGateway;
 import com.equivalentaccess.features.bestiary.client.handlers.BestiaryTabHandler;
 import com.equivalentaccess.features.bestiary.data.repositories.JsonBestiaryRepository;
 import com.equivalentaccess.features.bestiary.domain.entities.CreatureSettingsEntity;
@@ -191,6 +192,7 @@ public final class BestiarySlice implements TabSlice {
         if (!repository.rules().enabled()) return;
         BestiaryTabHandler bestiary = new BestiaryTabHandler(feedback);
         bestiary.register(tabs);
+        tabs.offerFaces(new BestiaryFacesGateway());
         client = Optional.of(bestiary);
     }
 

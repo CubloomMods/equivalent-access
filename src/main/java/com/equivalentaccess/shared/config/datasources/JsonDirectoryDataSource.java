@@ -29,7 +29,7 @@ public final class JsonDirectoryDataSource<M> implements ConfigDataSource<List<M
     /** Reads {@code directory}; {@code parser} turns one file's JSON into a model. */
     public JsonDirectoryDataSource(Path directory, Function<JsonObject, M> parser) {
         this.directory = directory;
-        this.files = file -> new JsonFileDataSource<>(file, "", parser);
+        this.files = file -> new JsonFileDataSource<>(file, parser);
     }
 
     /** The folder path. */

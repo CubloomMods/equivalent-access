@@ -5,6 +5,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import java.io.IOException;
 import java.io.Reader;
+import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -12,8 +13,8 @@ import java.util.OptionalLong;
 import java.util.function.Function;
 
 /**
- * One JSON config file. A missing file is written from its sample, so pack makers have something to
- * start from.
+ * One JSON config file, which is only read. A missing file is empty content, so that a pack which
+ * deletes one removes what it held.
  *
  * @param <M> the model the file holds
  */
@@ -21,19 +22,27 @@ public final class JsonFileDataSource<M> implements ConfigDataSource<M> {
     /** Reads the file's text into JSON. */
     private static final Gson GSON = new Gson();
 
+    /** The stamp of a file that is not there. */
+    private static final long MISSING = -1;
+
     /** The file read. */
     private final Path file;
 
-    /** What a missing file is created with. */
-    private final String sample;
+    /** The JSON a missing file stands for. */
+    private final String absent;
 
     /** Turns the JSON into a model. */
     private final Function<JsonObject, M> parser;
 
-    /** Reads {@code file} with {@code parser}; {@code sample} is what a missing file is given. */
-    public JsonFileDataSource(Path file, String sample, Function<JsonObject, M> parser) {
+    /** Reads {@code file} with {@code parser}; a missing file is an empty object. */
+    public JsonFileDataSource(Path file, Function<JsonObject, M> parser) {
+        this(file, "{}", parser);
+    }
+
+    /** The same, for a parser whose empty content is not {@code {}} but {@code absent}. */
+    public JsonFileDataSource(Path file, String absent, Function<JsonObject, M> parser) {
         this.file = file;
-        this.sample = sample;
+        this.absent = absent;
         this.parser = parser;
     }
 
@@ -43,25 +52,30 @@ public final class JsonFileDataSource<M> implements ConfigDataSource<M> {
         return file.toString();
     }
 
-    /** The modification time; writes the sample first when the file is missing. */
+    /** The modification time, or a fixed number while there is no file. */
     @Override
     public OptionalLong stamp() throws ConfigException {
+        if (!Files.exists(file)) return OptionalLong.of(MISSING);
         try {
-            if (!Files.exists(file)) {
-                Path parent = file.getParent();
-                if (parent != null) Files.createDirectories(parent);
-                Files.writeString(file, sample, StandardCharsets.UTF_8);
-            }
             return OptionalLong.of(Files.getLastModifiedTime(file).toMillis());
         } catch (IOException ex) {
             throw new ConfigException("Could not open " + file, ex);
         }
     }
 
-    /** Parses the whole file. */
+    /** Only a file that is there is mentioned. */
+    @Override
+    public boolean announces() {
+        return Files.exists(file);
+    }
+
+    /** Parses the whole file, or the empty content while there is none. */
     @Override
     public M read() throws ConfigException {
-        try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+        try (Reader reader =
+                Files.exists(file)
+                        ? Files.newBufferedReader(file, StandardCharsets.UTF_8)
+                        : new StringReader(absent)) {
             return parser.apply(GSON.fromJson(reader, JsonObject.class));
         } catch (IOException | RuntimeException ex) {
             throw new ConfigException("Could not read " + file, ex);

@@ -31,13 +31,13 @@ class JsonBestiaryRepositoryTest {
     @Nested
     @DisplayName("Method rules() behaves correctly")
     class Rules {
-        /** A first start writes the file, and a broken edit changes nothing. */
+        /** A missing file is the built-in rules and stays missing, and a broken edit is ignored. */
         @Test
-        void rulesWritesTheSampleAndKeepsTheLastGoodRead() throws IOException {
+        void rulesLeavesAMissingFileAndKeepsTheLastGoodRead() throws IOException {
             JsonBestiaryRepository repository = repository();
             assertEquals(10, repository.rules().killsToUnlock());
             Path file = folder.resolve("bestiary.json");
-            assertTrue(Files.exists(file));
+            assertFalse(Files.exists(file));
 
             Files.writeString(file, "{\"killsToUnlock\": 4}");
             file.toFile().setLastModified(file.toFile().lastModified() + 5000);

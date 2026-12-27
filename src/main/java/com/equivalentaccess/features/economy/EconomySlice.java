@@ -82,7 +82,6 @@ public final class EconomySlice implements FeatureSlice, KnowledgeTeacherService
                     new JsonEconomyRepository(
                             new JsonFileDataSource<>(
                                     ModPathCalculator.config(Constants.Value.ECONOMY_FILE),
-                                    Constants.Value.SAMPLE_ECONOMY,
                                     EconomyModel::fromJson),
                             () -> System.nanoTime() / 1_000_000));
 
@@ -111,8 +110,7 @@ public final class EconomySlice implements FeatureSlice, KnowledgeTeacherService
     private final KnowledgeSetRepository sets =
             new JsonKnowledgeSetRepository(
                     new JsonFileDataSource<>(
-                            ModPathCalculator.config("knowledge_sets.json"),
-                            Constants.Knowledge.SAMPLE,
+                            ModPathCalculator.config(Constants.Knowledge.FILE),
                             KnowledgeSetsModel::fromJson),
                     () -> System.nanoTime() / 1_000_000);
 

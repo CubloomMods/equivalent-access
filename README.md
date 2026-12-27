@@ -11,7 +11,8 @@ It depends only on **NeoForge**. Everything is configured with plain JSON, hot-r
   - **Estate**: virtual holdings bought with coins. They exist only in your account and store coins until you collect them. The next one of a kind costs `baseCost * growth^owned`.
   - **Shop tabs**: every file in `config/equivalent_access/shops/` becomes a tab that sells item stacks (including data components), with unlock conditions, requirements read from the player's data, purchase limits, and entries that run commands (e.g. teach a skill) instead of giving an item.
 - **Values**: `values.json` sets what each item is worth, and `economy.json` what buying costs and selling pays.
-- **Items for rewards**: Coin Vouchers (five tiers, any amount), Holding Deeds, Knowledge Scrolls, one-time Summoning Sigils, Surveyor's Compasses (find the nearest structure).
+- **Items for rewards**: Coin Vouchers (five tiers, any amount), Holding Deeds, Knowledge Scrolls, one-time Summoning Sigils.
+- **Compasses**: buy one for a kind of place, such as a village or a stronghold, and follow its needle.
 - **Milestones**: when a player's coins, income, holdings or lifetime earnings reach a threshold, grant a knowledge set, run commands, show a message. Great for completing quests automatically.
 - **Chat filter**: `chat_filters.json` hides chat lines other mods print that a pack does not want to see.
 - **Commands**: `/equivalentaccess value set|reset|remove <item>`, `/equivalentaccess learn <set> [players]`, `/equivalentaccess shop check <shop>`, `/equivalentaccess bestiary edit|info|check`.

@@ -13,8 +13,11 @@ import com.equivalentaccess.features.economy.game.services.AccountsService;
 import com.equivalentaccess.features.economy.game.services.PlayerStatsService;
 import com.equivalentaccess.features.estate.IncomeSlice;
 import com.equivalentaccess.features.milestones.MilestoneSlice;
-import com.equivalentaccess.features.surveyor.LocatorSlice;
+import com.equivalentaccess.features.surveyor.SurveyorSlice;
 import com.equivalentaccess.shared.chat.ChatSlice;
+import com.equivalentaccess.shared.config.datasources.ExampleFilesDataSource;
+import com.equivalentaccess.shared.config.exceptions.ConfigException;
+import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
 import java.math.BigInteger;
 import java.util.List;
 import net.neoforged.bus.api.IEventBus;
@@ -28,6 +31,8 @@ import net.neoforged.fml.loading.FMLEnvironment;
 public final class EquivalentAccess {
     /** Called by NeoForge. */
     public EquivalentAccess(IEventBus modBus) {
+        // before any feature reads or writes there, which would make the folder look used
+        installExamples();
         List<FeatureSlice> slices = slices();
         boolean client = FMLEnvironment.dist.isClient();
         HubTabsRegistry tabs = new HubTabsRegistry();
@@ -38,6 +43,16 @@ public final class EquivalentAccess {
                 slice.registerClient(modBus);
                 if (slice instanceof TabSlice tabbed) tabbed.registerTabs(modBus, tabs);
             }
+        }
+    }
+
+    /** Gives a new config folder its examples; the mod runs without them if that fails. */
+    private static void installExamples() {
+        try {
+            new ExampleFilesDataSource(ModPathCalculator.config(""))
+                    .install(Constants.Config.EXAMPLES);
+        } catch (ConfigException ex) {
+            Constants.Mod.LOG.error("Could not write the example config files", ex);
         }
     }
 
@@ -61,7 +76,7 @@ public final class EquivalentAccess {
                 income,
                 new MilestoneSlice(stats, economy),
                 bestiary,
-                new LocatorSlice(accounts),
+                new SurveyorSlice(accounts, economy.prices()),
                 new ChatSlice());
     }
 }

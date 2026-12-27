@@ -72,6 +72,50 @@ public final class Enums {
         REFUND_FAILED
     }
 
+    /** What a compass found when it was used. */
+    public enum SearchOutcome {
+        /** A place other than the last one. */
+        NEW_PLACE,
+        /** The same place as the last search. */
+        SAME_PLACE,
+        /** No place within reach. */
+        NOTHING,
+        /** The place does not spawn in this dimension. */
+        OTHER_DIMENSION
+    }
+
+    /** Where a player stands with the compass of a place. */
+    public enum CompassStanding {
+        /** Not bought yet. */
+        FOR_SALE,
+        /** Bought, and kept in the Codex. */
+        STORED,
+        /** Bought, and on the player. */
+        CARRIED
+    }
+
+    /** What a player asks to do with a compass. */
+    public enum CompassAction {
+        /** Pay for it once. */
+        BUY,
+        /** Put it in the inventory. */
+        TAKE,
+        /** Put it back in the Codex. */
+        RETURN,
+        /** Mark it as a favourite, or unmark it. */
+        FAVOURITE
+    }
+
+    /** What a click on the page of a place lands on. */
+    public enum PlaceSpot {
+        /** The way back to the list. */
+        BACK,
+        /** The favourite mark. */
+        STAR,
+        /** The button that buys, takes or returns. */
+        BUTTON
+    }
+
     /** What an item keeps besides what a vanilla container holds, worst last. */
     public enum Holding {
         /** Nothing that a sale would lose. */
@@ -180,6 +224,26 @@ public final class Enums {
         TABLET,
         /** The key. */
         KEY
+    }
+
+    /** The two lists that narrow the compass page. */
+    public enum Picker {
+        /** Where a place comes from: the game or a mod. */
+        SOURCE,
+        /** Where a place can be found. */
+        DIMENSION
+    }
+
+    /** The coin a group of compasses has earned. */
+    public enum Metal {
+        /** None yet. */
+        NONE,
+        /** The first share of the group is owned. */
+        COPPER,
+        /** The second share of the group is owned. */
+        SILVER,
+        /** The whole group is owned. */
+        GOLD
     }
 
     /** Holds constants only: never made. */

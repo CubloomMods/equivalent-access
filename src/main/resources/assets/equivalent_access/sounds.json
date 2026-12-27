@@ -33,5 +33,11 @@
   },
   "bestiary.refused": {
     "sounds": [{ "name": "minecraft:block.note_block.bass", "type": "event" }]
+  },
+  "compass.found": {
+    "sounds": [{ "name": "minecraft:block.note_block.chime", "type": "event" }]
+  },
+  "compass.nothing": {
+    "sounds": [{ "name": "minecraft:block.note_block.basedrum", "type": "event" }]
   }
 }

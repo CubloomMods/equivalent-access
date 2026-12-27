@@ -2,7 +2,7 @@ package com.equivalentaccess.features.estate.domain.clocks;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.equivalentaccess.features.estate.domain.calculators.MotionCalculator;
+import com.equivalentaccess.features.codex.domain.calculators.MotionCalculator;
 import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;

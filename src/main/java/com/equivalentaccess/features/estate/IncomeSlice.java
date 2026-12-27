@@ -132,9 +132,7 @@ public final class IncomeSlice implements TabSlice {
     private final JsonEstateRepository holdings =
             new JsonEstateRepository(
                     new JsonFileDataSource<>(
-                            ModPathCalculator.config("estate.json"),
-                            Constants.Income.ESTATE_SAMPLE,
-                            EstateModel::fromJson),
+                            ModPathCalculator.config(Constants.Income.FILE), EstateModel::fromJson),
                     () -> System.nanoTime() / 1_000_000);
 
     /** What an estate earns. */

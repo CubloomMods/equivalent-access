@@ -147,6 +147,9 @@ public final class Constants {
 
     /** Fixed values of the chat filter. */
     public static final class Chat {
+        /** The file of the chat filters. */
+        public static final String FILE = "chat_filters.json";
+
         /** The filter file a fresh install gets: nothing is hidden. */
         public static final String SAMPLE =
                 """
@@ -233,9 +236,6 @@ public final class Constants {
         /** The thumb of the scrollbar is never shorter than this. */
         public static final int SMALLEST_THUMB = 8;
 
-        /** Client ticks a sale's amount shows: two seconds. */
-        public static final int FLOAT_TICKS = 40;
-
         /** How loud the Codex plays when the player has not chosen, in percent. */
         public static final int DEFAULT_VOLUME = 60;
 
@@ -305,12 +305,28 @@ public final class Constants {
         /** A config source is looked at no more often than this. */
         public static final long LOOK_MILLIS = 1_000;
 
+        /** Each example a new config folder gets, by file name. */
+        public static final java.util.Map<String, String> EXAMPLES =
+                java.util.Map.of(
+                        Codex.ACCESS_FILE, Codex.SAMPLE_ACCESS,
+                        Value.VALUES_FILE, Value.SAMPLE_VALUES,
+                        Value.ECONOMY_FILE, Value.SAMPLE_ECONOMY,
+                        Knowledge.FILE, Knowledge.SAMPLE,
+                        Income.FILE, Income.ESTATE_SAMPLE,
+                        Milestone.FILE, Milestone.SAMPLE,
+                        Bestiary.RULES_FILE, Bestiary.SAMPLE_RULES,
+                        Chat.FILE, Chat.SAMPLE,
+                        Compass.FILE, Compass.SAMPLE);
+
         /** Holds constants only: never made. */
         private Config() {}
     }
 
     /** Names, defaults and samples of the income feature. */
     public static final class Income {
+        /** The file of the holdings. */
+        public static final String FILE = "estate.json";
+
         /**
          * The estate file a fresh install gets: no base income and no holdings, so packs opt in.
          */
@@ -428,6 +444,9 @@ public final class Constants {
 
     /** Fixed values of knowledge sets. */
     public static final class Knowledge {
+        /** The file of the knowledge sets. */
+        public static final String FILE = "knowledge_sets.json";
+
         /** The knowledge file a fresh install gets. */
         public static final String SAMPLE =
                 """
@@ -447,41 +466,384 @@ public final class Constants {
         private Knowledge() {}
     }
 
-    /** Fixed values of the structure locator. */
-    public static final class Locator {
-        /** The locator file a fresh install gets: searching is free. */
+    /** Fixed values of the compasses. */
+    public static final class Compass {
+        /** The file of the places compasses are sold for. */
+        public static final String FILE = "compasses.json";
+
+        /** The compass file a fresh install gets: a compass for each vanilla structure. */
         public static final String SAMPLE =
                 """
                 {
-                  "cost": 0,
-                  "searchRadiusChunks": 100
+                  "searchRings": 100,
+                  "places": [
+                    { "structure": "minecraft:village_plains", "price": 2000,
+                     "danger": 0,
+                     "residents": ["minecraft:villager", "minecraft:iron_golem", "minecraft:cat"],
+                     "loot": ["minecraft:emerald", "minecraft:bread", "minecraft:wheat", "minecraft:iron_ingot", "minecraft:apple"] },
+                    { "structure": "minecraft:village_desert", "price": 2000,
+                     "danger": 0,
+                     "residents": ["minecraft:villager", "minecraft:iron_golem", "minecraft:cat"],
+                     "loot": ["minecraft:emerald", "minecraft:bread", "minecraft:cactus", "minecraft:green_dye"] },
+                    { "structure": "minecraft:village_savanna", "price": 2000,
+                     "danger": 0,
+                     "residents": ["minecraft:villager", "minecraft:iron_golem", "minecraft:cat"],
+                     "loot": ["minecraft:emerald", "minecraft:bread", "minecraft:wheat_seeds", "minecraft:acacia_sapling"] },
+                    { "structure": "minecraft:village_snowy", "price": 2000,
+                     "danger": 0,
+                     "residents": ["minecraft:villager", "minecraft:iron_golem", "minecraft:cat"],
+                     "loot": ["minecraft:emerald", "minecraft:bread", "minecraft:beetroot", "minecraft:snowball", "minecraft:blue_ice"] },
+                    { "structure": "minecraft:village_taiga", "price": 2000,
+                     "danger": 0,
+                     "residents": ["minecraft:villager", "minecraft:iron_golem", "minecraft:cat"],
+                     "loot": ["minecraft:emerald", "minecraft:bread", "minecraft:sweet_berries", "minecraft:spruce_log"] },
+                    { "structure": "minecraft:desert_pyramid", "price": 5000,
+                     "danger": 2,
+                     "loot": ["minecraft:diamond", "minecraft:emerald", "minecraft:golden_apple", "minecraft:bone", "minecraft:tnt"] },
+                    { "structure": "minecraft:jungle_pyramid", "price": 5000,
+                     "danger": 2,
+                     "loot": ["minecraft:diamond", "minecraft:emerald", "minecraft:gold_ingot", "minecraft:bamboo", "minecraft:bone"] },
+                    { "structure": "minecraft:swamp_hut", "price": 3000,
+                     "danger": 2,
+                     "residents": ["minecraft:witch", "minecraft:cat"],
+                     "loot": ["minecraft:redstone", "minecraft:glowstone_dust", "minecraft:glass_bottle"] },
+                    { "structure": "minecraft:igloo", "price": 3000,
+                     "danger": 1,
+                     "residents": ["minecraft:villager", "minecraft:zombie_villager"],
+                     "loot": ["minecraft:golden_apple", "minecraft:emerald", "minecraft:wheat", "minecraft:coal"] },
+                    { "structure": "minecraft:ocean_ruin_cold", "price": 3000,
+                     "danger": 2,
+                     "residents": ["minecraft:drowned"],
+                     "loot": ["minecraft:emerald", "minecraft:fishing_rod", "minecraft:map", "minecraft:coal"] },
+                    { "structure": "minecraft:ocean_ruin_warm", "price": 3000,
+                     "danger": 2,
+                     "residents": ["minecraft:drowned"],
+                     "loot": ["minecraft:sniffer_egg", "minecraft:emerald", "minecraft:fishing_rod", "minecraft:wheat"],
+                     "only": ["minecraft:sniffer_egg"] },
+                    { "structure": "minecraft:trail_ruins", "price": 5000,
+                     "danger": 1,
+                     "loot": ["minecraft:emerald", "minecraft:clay_ball", "minecraft:brick", "minecraft:candle", "minecraft:gold_nugget"] },
+                    { "id": "minecraft:ruined_portal", "price": 2000,
+                     "danger": 1,
+                     "loot": ["minecraft:obsidian", "minecraft:flint_and_steel", "minecraft:golden_apple", "minecraft:gold_ingot", "minecraft:clock"],
+                      "structures": ["minecraft:ruined_portal", "minecraft:ruined_portal_desert", "minecraft:ruined_portal_jungle", "minecraft:ruined_portal_mountain", "minecraft:ruined_portal_nether", "minecraft:ruined_portal_ocean", "minecraft:ruined_portal_swamp"] },
+                    { "structure": "minecraft:monument", "price": 10000,
+                     "danger": 4,
+                     "residents": ["minecraft:guardian", "minecraft:elder_guardian"],
+                     "loot": ["minecraft:sponge", "minecraft:prismarine_shard", "minecraft:prismarine_crystals", "minecraft:gold_block", "minecraft:cod"],
+                     "only": ["minecraft:sponge"] },
+                    { "id": "minecraft:shipwreck", "price": 3000,
+                     "danger": 1,
+                     "residents": ["minecraft:drowned"],
+                     "loot": ["minecraft:emerald", "minecraft:iron_ingot", "minecraft:paper", "minecraft:compass", "minecraft:tnt"],
+                      "structures": ["minecraft:shipwreck", "minecraft:shipwreck_beached"] },
+                    { "structure": "minecraft:buried_treasure", "price": 5000,
+                     "danger": 1,
+                     "residents": ["minecraft:drowned"],
+                     "loot": ["minecraft:heart_of_the_sea", "minecraft:diamond", "minecraft:emerald", "minecraft:iron_ingot", "minecraft:tnt"],
+                     "only": ["minecraft:heart_of_the_sea"] },
+                    { "structure": "minecraft:ancient_city", "price": 20000,
+                     "danger": 5,
+                     "residents": ["minecraft:warden"],
+                     "loot": ["minecraft:echo_shard", "minecraft:enchanted_golden_apple", "minecraft:diamond_leggings", "minecraft:sculk_catalyst", "minecraft:music_disc_otherside"],
+                     "only": ["minecraft:echo_shard"] },
+                    { "structure": "minecraft:stronghold", "price": 20000,
+                     "danger": 3,
+                     "residents": ["minecraft:silverfish"],
+                     "loot": ["minecraft:ender_pearl", "minecraft:book", "minecraft:iron_ingot", "minecraft:apple", "minecraft:diamond"] },
+                    { "structure": "minecraft:trial_chambers", "price": 10000,
+                     "danger": 4,
+                     "residents": ["minecraft:breeze", "minecraft:bogged"],
+                     "loot": ["minecraft:trial_key", "minecraft:heavy_core", "minecraft:emerald", "minecraft:diamond", "minecraft:wind_charge"],
+                     "only": ["minecraft:heavy_core"] },
+                    { "id": "minecraft:mineshaft", "price": 3000,
+                     "danger": 2,
+                     "residents": ["minecraft:cave_spider"],
+                     "loot": ["minecraft:rail", "minecraft:iron_ingot", "minecraft:golden_apple", "minecraft:name_tag", "minecraft:torch"],
+                      "structures": ["minecraft:mineshaft", "minecraft:mineshaft_mesa"] },
+                    { "structure": "minecraft:mansion", "price": 30000,
+                     "danger": 4,
+                     "residents": ["minecraft:evoker", "minecraft:vindicator", "minecraft:allay"],
+                     "loot": ["minecraft:totem_of_undying", "minecraft:diamond_hoe", "minecraft:golden_apple", "minecraft:emerald", "minecraft:bread"],
+                     "only": ["minecraft:totem_of_undying"] },
+                    { "structure": "minecraft:pillager_outpost", "price": 5000,
+                     "danger": 3,
+                     "residents": ["minecraft:pillager", "minecraft:allay", "minecraft:iron_golem"],
+                     "loot": ["minecraft:crossbow", "minecraft:arrow", "minecraft:iron_ingot", "minecraft:goat_horn", "minecraft:dark_oak_log"],
+                     "only": ["minecraft:goat_horn"] },
+                    { "structure": "minecraft:fortress", "price": 10000,
+                     "danger": 4,
+                     "residents": ["minecraft:blaze", "minecraft:wither_skeleton"],
+                     "loot": ["minecraft:blaze_rod", "minecraft:nether_wart", "minecraft:diamond", "minecraft:gold_ingot", "minecraft:saddle"],
+                     "only": ["minecraft:blaze_rod"] },
+                    { "structure": "minecraft:bastion_remnant", "price": 10000,
+                     "danger": 4,
+                     "residents": ["minecraft:piglin", "minecraft:piglin_brute", "minecraft:hoglin"],
+                     "loot": ["minecraft:netherite_upgrade_smithing_template", "minecraft:ancient_debris", "minecraft:gold_block", "minecraft:crossbow", "minecraft:magma_cream"],
+                     "only": ["minecraft:netherite_upgrade_smithing_template"] },
+                    { "structure": "minecraft:nether_fossil", "price": 2000,
+                     "danger": 2,
+                     "residents": ["minecraft:skeleton"],
+                     "loot": ["minecraft:bone_block"] },
+                    { "structure": "minecraft:end_city", "price": 30000,
+                     "danger": 5,
+                     "residents": ["minecraft:shulker"],
+                     "loot": ["minecraft:elytra", "minecraft:shulker_shell", "minecraft:diamond", "minecraft:emerald", "minecraft:gold_ingot"],
+                     "only": ["minecraft:elytra", "minecraft:shulker_shell"] }
+                  ]
                 }
                 """;
 
-        /** How far a search reaches when the file does not say, in chunks. */
-        public static final int DEFAULT_RADIUS_CHUNKS = 100;
+        /** How long the needle spins before the search, in ticks. */
+        public static final int SPIN_TICKS = 20;
 
-        /** Ticks the compass rests after a search. */
-        public static final int COOLDOWN_TICKS = 40;
+        /** Ticks every compass rests after a use. */
+        public static final int COOLDOWN_TICKS = 60;
 
-        /** Compass directions clockwise from south, which is towards growing z. */
-        public static final java.util.List<String> DIRECTIONS =
+        /** Played to the player whose compass finds a new place. */
+        public static final String FOUND_SOUND = "compass.found";
+
+        /** Played to the player whose compass finds nothing. */
+        public static final String NOTHING_SOUND = "compass.nothing";
+
+        /** The folder of the compass art, under {@code textures}. */
+        public static final String ART_FOLDER = "textures/item/compass/";
+
+        /** The folder of whole models a pack may give a look, under {@code models}. */
+        public static final String MODEL_FOLDER = "item/compass";
+
+        /** The item property a whole model picks its needle's frame by, from 0 to 1. */
+        public static final String ANGLE_PROPERTY = "angle";
+
+        /** The art used where a look has none of its own. */
+        public static final String DEFAULT_LOOK = "default";
+
+        /** Degrees the needle turns each tick while searching. */
+        public static final float SPIN_DEGREES = 33.75f;
+
+        /** Where a needle with nothing to point at rests, clockwise from up. */
+        public static final float REST_DEGREES = 180f;
+
+        /** How far it sways while resting, in degrees. */
+        public static final float REST_SWAY = 8f;
+
+        /** The fewest and most ticks a searching needle spins before it wiggles. */
+        public static final int SPIN_LEAST = 8;
+
+        /** The longest a searching needle spins before it wiggles. */
+        public static final int SPIN_MOST = 20;
+
+        /** The shortest wiggle, in ticks. */
+        public static final int WIGGLE_LEAST = 6;
+
+        /** The longest wiggle, in ticks. */
+        public static final int WIGGLE_MOST = 10;
+
+        /** The narrowest sway of a wiggle, in degrees. */
+        public static final float SWAY_LEAST = 24f;
+
+        /** The widest sway of a wiggle, in degrees. */
+        public static final float SWAY_MOST = 44f;
+
+        /** The speed a needle is flicked with when its search finds nothing, in degrees a tick. */
+        public static final float DROP_KICK = 30f;
+
+        /** How much of the way to its target the needle gains speed for each tick. */
+        public static final float NEEDLE_PULL = 0.1f;
+
+        /** How much of its speed the needle keeps each tick. */
+        public static final float NEEDLE_DAMPING = 0.8f;
+
+        /** The most coin standings the page remembers at once. */
+        public static final int STANDINGS_KEPT = 256;
+
+        /** The most needles whose swing is remembered at once. */
+        public static final int NEEDLES_KEPT = 256;
+
+        /** The fewest ticks between two answers about the list to one player. */
+        public static final int REQUEST_TICKS = 10;
+
+        /** The fewest ticks between two purchases, takes or returns of one player. */
+        public static final int ACTION_TICKS = 4;
+
+        /** The Codex tab of the compasses. */
+        public static final String TAB = "compasses";
+
+        /** The heading the favourites are listed under, beside their own category. */
+        public static final String FAVOURITES = "favourites";
+
+        /** Where the tab sits among the others. */
+        public static final int TAB_ORDER = 15;
+
+        /** Height of a category heading in the list, with the gap under it. */
+        public static final int HEADING_HEIGHT = 17;
+
+        /** Height of a place's sign, with the gap under it. */
+        public static final int SIGN_HEIGHT = 12;
+
+        /** Top of the list, from the top of the window. */
+        public static final int LIST_TOP = 65;
+
+        /** Height of the list. */
+        public static final int LIST_HEIGHT = 127;
+
+        /** Top of the two picker buttons, from the top of the window. */
+        public static final int BUTTON_Y = 46;
+
+        /** Width of a picker button. */
+        public static final int BUTTON_WIDTH = 76;
+
+        /** Height of a picker button. */
+        public static final int BUTTON_HEIGHT = 16;
+
+        /** Left edges of the source and the dimension button, inside the window. */
+        public static final int SOURCE_X = 13, DIMENSION_X = 91;
+
+        /** Top of an open picker, from the top of the window. */
+        public static final int PICKER_TOP = 64;
+
+        /** Top of an open picker's choices. */
+        public static final int CHOICES_TOP = 85;
+
+        /** Height of one choice. */
+        public static final int CHOICE_HEIGHT = 16;
+
+        /** The choices an open picker shows at once. */
+        public static final int CHOICES_SHOWN = 7;
+
+        /** The sources listed before the others, which are sorted by name. */
+        public static final java.util.List<String> FIRST_SOURCES = java.util.List.of("minecraft");
+
+        /** The dimensions listed before the others, which are sorted by name. */
+        public static final java.util.List<String> FIRST_DIMENSIONS =
                 java.util.List.of(
-                        "south",
-                        "south-west",
-                        "west",
-                        "north-west",
-                        "north",
-                        "north-east",
-                        "east",
-                        "south-east");
+                        "minecraft:overworld", "minecraft:the_nether", "minecraft:the_end");
+
+        /** The icon of a category this list does not name. */
+        public static final String CATEGORY_ICON = "minecraft:map";
+
+        /** The icon of each category the mod ships. */
+        public static final java.util.Map<String, String> CATEGORY_ICONS =
+                java.util.Map.of(
+                        "favourites", "minecraft:nether_star",
+                        "villages", "minecraft:emerald",
+                        "temples", "minecraft:gold_ingot",
+                        "ruins", "minecraft:brick",
+                        "at_sea", "minecraft:heart_of_the_sea",
+                        "underground", "minecraft:iron_pickaxe",
+                        "strongholds", "minecraft:crossbow");
+
+        /** The icon of a dimension this list does not name. */
+        public static final String DIMENSION_ICON = "minecraft:ender_pearl";
+
+        /** What a namespaced id looks like. */
+        public static final String ID_PATTERN = "[a-z0-9_.-]+:[a-z0-9_./-]+";
+
+        /** The share of a group, in percent, that earns copper unless the pack says. */
+        public static final int DEFAULT_COPPER = 25;
+
+        /** The share of a group, in percent, that earns silver unless the pack says. */
+        public static final int DEFAULT_SILVER = 60;
+
+        /** The coin of each metal in the economy's coin font; none borrows silver's shape. */
+        public static final java.util.Map<Enums.Metal, String> METAL_GLYPHS =
+                java.util.Map.of(
+                        Enums.Metal.NONE, "\uE002",
+                        Enums.Metal.COPPER, "\uE003",
+                        Enums.Metal.SILVER, "\uE002",
+                        Enums.Metal.GOLD, "\uE001");
+
+        /** The tint that leaves a coin as it is drawn. */
+        public static final int METAL_TINT = 0xFFFFFFFF;
+
+        /** The tint that dulls a coin not yet earned. */
+        public static final int NO_METAL_TINT = 0xFF5A4636;
+
+        /** The icon of each source the mod knows. */
+        public static final java.util.Map<String, String> SOURCE_ICONS =
+                java.util.Map.of("minecraft", "minecraft:grass_block");
+
+        /** The icon of the source button while everything is listed. */
+        public static final String EVERYTHING_ICON = "minecraft:book";
+
+        /** The icon of the dimension button while any dimension is listed. */
+        public static final String ANYWHERE_ICON = "minecraft:filled_map";
+
+        /** Colours of the letter badge of a source without an icon, picked by its name. */
+        public static final java.util.List<Integer> BADGE_COLORS =
+                java.util.List.of(
+                        0xFF3F6B3A, 0xFF7A2F24, 0xFF34507A, 0xFF6B4A7A, 0xFF8A6A22, 0xFF2C6C68);
+
+        /** The icon of each vanilla dimension. */
+        public static final java.util.Map<String, String> DIMENSION_ICONS =
+                java.util.Map.of(
+                        "minecraft:overworld", "minecraft:oak_sapling",
+                        "minecraft:the_nether", "minecraft:netherrack",
+                        "minecraft:the_end", "minecraft:end_stone");
+
+        /** The most danger marks a place can have. */
+        public static final int MOST_DANGER = 5;
+
+        /** The most creatures or items a place's page shows in a row. */
+        public static final int MOST_SHOWN = 6;
+
+        /** Where a place's description starts, from the top of the window. */
+        public static final int TEXT_TOP = 64;
+
+        /** Height of one line of words on a place's page. */
+        public static final int LINE_HEIGHT = 10;
+
+        /** The most lines a place's description takes. */
+        public static final int DESCRIPTION_LINES = 3;
+
+        /** Height of a titled row of pictures on a place's page. */
+        public static final int SECTION_HEIGHT = 33;
+
+        /** The least height the button of a place's page sits at. */
+        public static final int BUTTON_LOWEST = 188;
+
+        /** Width and height of a picture's slot on a place's page. */
+        public static final int SLOT = 20;
+
+        /** From one slot to the next. */
+        public static final int SLOT_STEP = 23;
+
+        /** The rights a finding command runs with, as a shop's commands do. */
+        public static final int COMMAND_PERMISSION = 4;
+
+        /** How long a search may go without working before it counts as abandoned. */
+        public static final int ABANDONED_TICKS = 5;
+
+        /** The share of a tick one search may use, in nanoseconds. */
+        public static final long SEARCH_NANOS_PER_TICK = 3_000_000L;
+
+        /** How many rings a search looks through when the file does not say. */
+        public static final int DEFAULT_RINGS = 100;
+
+        /** How long a search may take when the file does not say, in seconds. */
+        public static final int DEFAULT_SECONDS = 60;
+
+        /** Ticks in a second. */
+        public static final int TICKS_PER_SECOND = 20;
+
+        /** The category of a place no one sorted. */
+        public static final String OTHER_CATEGORY = "other";
+
+        /** The mod an id without a namespace belongs to. */
+        public static final String VANILLA = "minecraft";
+
+        /** The path of the structure tags that sort places into categories. */
+        public static final String CATEGORY_TAGS = "compass_category/";
 
         /** Holds constants only: never made. */
-        private Locator() {}
+        private Compass() {}
     }
 
     /** Fixed values of milestones. */
     public static final class Milestone {
+        /** The file of the milestones. */
+        public static final String FILE = "milestones.json";
+
         /** The milestones file a fresh install gets. */
         public static final String SAMPLE =
                 """

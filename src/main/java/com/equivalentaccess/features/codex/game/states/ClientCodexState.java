@@ -2,7 +2,7 @@ package com.equivalentaccess.features.codex.game.states;
 
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.codex.domain.states.NewItemsState;
-import com.equivalentaccess.features.codex.domain.states.SaleFloatState;
+import com.equivalentaccess.features.codex.domain.states.SaleFlightState;
 import com.equivalentaccess.features.codex.game.dtos.CatalogEntryDto;
 import com.equivalentaccess.features.codex.game.dtos.ValueLineDto;
 import com.equivalentaccess.features.codex.game.payloads.ConfirmSalePayload;
@@ -31,7 +31,7 @@ public final class ClientCodexState {
     private int revision;
 
     /** The amount shown after selling. */
-    private final SaleFloatState sale = new SaleFloatState();
+    private final SaleFlightState sale = new SaleFlightState();
 
     /** The pinned item ids. */
     private Set<String> favourites = Set.of();
@@ -121,7 +121,7 @@ public final class ClientCodexState {
     }
 
     /** The amount floating after a sale. */
-    public SaleFloatState sale() {
+    public SaleFlightState sale() {
         return sale;
     }
 

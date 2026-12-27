@@ -49,14 +49,28 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - Hovering "Collect all" shows what each holding adds.
 - The Estate works with Tab, Enter and the narrator.
 - Page turns, filters, favourites, locks and refused clicks have sounds.
+- A Compasses page sells a compass for each kind of place, by source, dimension and category.
+- A bought compass is yours alone, kept in the Codex, taken out and returned for free.
+- A compass can hang in an item frame as decoration, its needle still pointing.
+- Selling sends coins flying to the balance, which counts up.
+- Each use searches again, spins the needle and says how far, or that the place is new.
+- Categories, sources and the whole collection earn coins; packs set the copper and silver shares.
+- Packs can set the icons of the Compasses page's source and dimension lists.
+- A place in `compasses.json` can set the dimensions it is listed and used in.
+- Packs set the places and prices, and resource packs replace each compass's art or whole model.
+- Favourite places stay on top of the list.
+- A page per place shows its danger, who is there and what can be found.
+- Packs can sell compasses to places another mod's command finds, such as Steadings landmarks.
 
 ### Removed
 
 - `summon.json`; creature settings replace it.
+- The Surveyor's Compass and `locator.json`; compasses and `compasses.json` replace them.
 - The ProjectE dependency, its Transmutation screen in the Codex and EMC.
 
 ### Changed
 
+- Example configs are written only on a new install, so a deleted file stays deleted.
 - Generators are now holdings, set with their income in `estate.json`.
 - Shops, holdings, vouchers, compasses, scrolls and milestones use coins and our learned items.
 - The server refuses a shop or Estate purchase unless the Codex is open.

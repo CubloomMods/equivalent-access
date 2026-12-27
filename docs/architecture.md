@@ -21,7 +21,7 @@ com/equivalentaccess/
 | `codex` | The Codex window, selling, buying and shops (base) | `economy` |
 | `estate` | Holdings and passive income | `economy`, `codex` |
 | `bestiary` | Creatures and their Summoning Sigils | `economy`, `codex` |
-| `surveyor` | The Surveyor's Compass | `economy` |
+| `surveyor` | Compasses to places | `economy`, `codex` |
 | `milestones` | Once-per-player rewards and FTB Quests progress | `economy` |
 
 ## Inside a feature
@@ -83,6 +83,8 @@ They are in `bestiary/game/mixins` and listed in `equivalent_access.mixins.json`
 | `codex` | `economy` | `PriceListService`, `AccountsService`, and requirements for shops |
 | `milestones` | `economy` | `PlayerStatsService`, `PlayerFactGateway` and `KnowledgeTeacherService` |
 | `surveyor` | `economy` | `AccountsService` |
+| `surveyor` | `codex` | `HubTabsRegistry`, `CodexHostScreen`, `SearchBoxWidget`, `CodexSessionState` and `CreatureFacesGateway` |
+| `bestiary` | `codex` | `CreatureFacesGateway`, which it offers for other tabs |
 | `bestiary` | `economy` | `PriceListService` and `AccountsService`, for sigils and milestone coins |
 | `estate`, `bestiary` | `codex` | `HubTabsRegistry` and `CodexHostScreen`, for their tabs |
 | `bestiary` | `codex` | `CatalogViewCalculator` and `ScrollbarCalculator` for its list, and `ClientFeedbackService` for sounds |

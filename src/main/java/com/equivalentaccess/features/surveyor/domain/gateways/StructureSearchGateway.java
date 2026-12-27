@@ -1,19 +1,25 @@
 package com.equivalentaccess.features.surveyor.domain.gateways;
 
-import com.equivalentaccess.features.surveyor.domain.entities.StructureSpotEntity;
-import java.util.Optional;
+import com.equivalentaccess.features.surveyor.domain.entities.CommandFinderEntity;
+import java.util.List;
 
-/** Looks for structures around one player. */
+/** A search from where one player stands. */
 public interface StructureSearchGateway {
-    /** True when the game has the structure, or the structure tag written "#ns:tag". */
-    boolean knows(String target);
+    /** The dimension the player is in, by id. */
+    public String dimension();
 
-    /** The nearest one within the radius. */
-    Optional<StructureSpotEntity> nearest(String target, int radiusChunks);
+    /** Whether any of the structures can spawn in this dimension. */
+    public boolean spawnsHere(List<String> structures);
 
-    /** The searcher's position, east-west. */
-    double x();
+    /** Starts looking for the nearest of the structures within this many rings. */
+    public RunningSearchGateway nearest(List<String> structures, int rings);
 
-    /** The searcher's position, north-south. */
-    double z();
+    /** Runs a finding command as the player and reads what it left in its storage. */
+    public RunningSearchGateway ask(CommandFinderEntity finder);
+
+    /** Where the player stands, east to west. */
+    public double x();
+
+    /** Where the player stands, north to south. */
+    public double z();
 }

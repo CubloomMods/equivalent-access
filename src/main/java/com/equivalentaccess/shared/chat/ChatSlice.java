@@ -28,8 +28,7 @@ public final class ChatSlice implements FeatureSlice {
         ChatFilterRepository filters =
                 new JsonChatFilterRepository(
                         new JsonFileDataSource<>(
-                                ModPathCalculator.config("chat_filters.json"),
-                                Constants.Chat.SAMPLE,
+                                ModPathCalculator.config(Constants.Chat.FILE),
                                 ChatFilterModel::fromJson),
                         () -> System.nanoTime() / 1_000_000);
         new ChatClientHandler(filters).register();
