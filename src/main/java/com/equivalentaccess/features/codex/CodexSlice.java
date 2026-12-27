@@ -78,6 +78,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
@@ -246,7 +247,9 @@ public final class CodexSlice implements TabSlice {
         COMPONENTS.register(modBus);
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
-        modBus.addListener(BuildCreativeModeTabContentsEvent.class, this::showInCreative);
+        // before the economy's vouchers and scroll, though its slice registers first
+        modBus.addListener(
+                EventPriority.HIGH, BuildCreativeModeTabContentsEvent.class, this::showInCreative);
         NeoForge.EVENT_BUS.addListener(BlockDropsEvent.class, CodexSlice::keepLock);
         modBus.addListener(RegisterPayloadHandlersEvent.class, this::registerMessages);
         NeoForge.EVENT_BUS.addListener(
