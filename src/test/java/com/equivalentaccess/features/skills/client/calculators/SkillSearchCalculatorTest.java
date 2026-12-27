@@ -18,16 +18,7 @@ class SkillSearchCalculatorTest {
     private static SchoolViewEntity school(String id, String name) {
         SkillViewEntity skill =
                 new SkillViewEntity(
-                        name,
-                        name,
-                        "{}",
-                        "",
-                        Enums.SkillState.OPEN,
-                        0,
-                        List.of(),
-                        List.of(),
-                        false,
-                        "");
+                        name, name, "{}", "", Enums.SkillState.OPEN, 0, List.of(), false, "");
         return new SchoolViewEntity(
                 id,
                 id,

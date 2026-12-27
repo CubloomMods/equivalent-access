@@ -2,8 +2,8 @@ package com.equivalentaccess.features.skills.client.calculators;
 
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
-import com.equivalentaccess.features.skills.client.entities.CardLineEntity;
 import com.equivalentaccess.features.skills.client.entities.SkillCardEntity;
+import com.equivalentaccess.features.skills.domain.entities.NeedEntity;
 import com.equivalentaccess.features.skills.domain.entities.RankViewEntity;
 import com.equivalentaccess.features.skills.domain.entities.SchoolViewEntity;
 import com.equivalentaccess.features.skills.domain.entities.SkillViewEntity;
@@ -44,8 +44,7 @@ public final class SkillCardCalculator {
     /** The card of a rank's seal. */
     private static SkillCardEntity seal(
             RankViewEntity rank, String target, OptionalInt closedBelow) {
-        List<CardLineEntity> lines = new ArrayList<>();
-        for (String reason : rank.missing()) lines.add(new CardLineEntity("", reason, false));
+
         Enums.CardButton button;
         if (rank.open()) {
             button = Enums.CardButton.OWNED;
@@ -60,10 +59,11 @@ public final class SkillCardCalculator {
                 Constants.Skills.SEAL_ICON,
                 "",
                 true,
-                lines,
+                rank.needs(),
                 rank.price(),
                 button,
-                closedBelow.isPresent() ? Integer.toString(closedBelow.getAsInt()) : "");
+                closedBelow.isPresent() ? Integer.toString(closedBelow.getAsInt()) : "",
+                "");
     }
 
     /** The card of a skill. */
@@ -73,11 +73,12 @@ public final class SkillCardCalculator {
             long balance,
             OptionalInt closedSeal,
             Optional<SchoolViewEntity> other) {
-        List<CardLineEntity> lines = new ArrayList<>();
+        List<NeedEntity> lines = new ArrayList<>();
         if (s.state() != Enums.SkillState.OWNED) {
-            if (!rank.open()) lines.add(new CardLineEntity("closed", rank.name(), false));
-            s.after().forEach(p -> lines.add(new CardLineEntity("after", p.name(), p.met())));
-            s.missing().forEach(m -> lines.add(new CardLineEntity("", m, false)));
+            if (!rank.open()) {
+                lines.add(new NeedEntity("rank", rank.name(), "", 0, 1, false));
+            }
+            lines.addAll(s.needs());
         }
         Enums.CardButton button =
                 switch (s.state()) {
@@ -90,11 +91,17 @@ public final class SkillCardCalculator {
         if (button == Enums.CardButton.LOCKED && closedSeal.isPresent()) {
             button = Enums.CardButton.GO_SEAL;
             jump = Integer.toString(closedSeal.getAsInt());
-        } else if (button == Enums.CardButton.LOCKED && other.isPresent()) {
-            button = Enums.CardButton.GO_SCHOOL;
-            jump = other.get().id();
         }
         return new SkillCardEntity(
-                s.id(), s.name(), s.iconJson(), s.note(), false, lines, s.price(), button, jump);
+                s.id(),
+                s.name(),
+                s.iconJson(),
+                s.note(),
+                false,
+                lines,
+                s.price(),
+                button,
+                jump,
+                other.map(SchoolViewEntity::id).orElse(""));
     }
 }

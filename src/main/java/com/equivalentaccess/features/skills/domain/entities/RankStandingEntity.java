@@ -6,19 +6,19 @@ import java.util.List;
  * Where one rank stands for one player.
  *
  * @param price what the seal costs now, 0 when there is none
- * @param missing why the seal's conditions are not met, one sentence each
+ * @param needs the seal's conditions while it is closed, met or not
  * @param buyable the seal can be bought now
  */
 public record RankStandingEntity(
         RankEntity rank,
         boolean open,
         long price,
-        List<String> missing,
+        List<NeedEntity> needs,
         boolean buyable,
         List<SkillStandingEntity> skills) {
     /** Keeps its own copies of the lists. */
     public RankStandingEntity {
-        missing = List.copyOf(missing);
+        needs = List.copyOf(needs);
         skills = List.copyOf(skills);
     }
 

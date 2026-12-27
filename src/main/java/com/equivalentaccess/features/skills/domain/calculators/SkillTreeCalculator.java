@@ -3,18 +3,19 @@ package com.equivalentaccess.features.skills.domain.calculators;
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.economy.domain.calculators.RequirementsCalculator;
 import com.equivalentaccess.features.economy.domain.entities.RequirementEntity;
+import com.equivalentaccess.features.economy.domain.entities.RequirementStandingEntity;
 import com.equivalentaccess.features.economy.domain.gateways.FactGateway;
-import com.equivalentaccess.features.skills.domain.entities.PrerequisiteEntity;
+import com.equivalentaccess.features.skills.domain.entities.NeedEntity;
 import com.equivalentaccess.features.skills.domain.entities.RankEntity;
 import com.equivalentaccess.features.skills.domain.entities.RankStandingEntity;
 import com.equivalentaccess.features.skills.domain.entities.SchoolEntity;
 import com.equivalentaccess.features.skills.domain.entities.SchoolStandingEntity;
 import com.equivalentaccess.features.skills.domain.entities.SealEntity;
 import com.equivalentaccess.features.skills.domain.entities.SkillEntity;
+import com.equivalentaccess.features.skills.domain.entities.SkillRequirementEntity;
 import com.equivalentaccess.features.skills.domain.entities.SkillStandingEntity;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.BiPredicate;
 
 /**
@@ -70,7 +71,7 @@ public final class SkillTreeCalculator {
         RankEntity rank = school.ranks().get(index);
         boolean open = true;
         long price = 0;
-        List<String> missing = List.of();
+        List<NeedEntity> needs = List.of();
         boolean buyable = false;
         if (rank.seal().isPresent()) {
             SealEntity seal = rank.seal().get();
@@ -80,15 +81,15 @@ public final class SkillTreeCalculator {
                             : holds(seal.verify(), facts);
             if (!open) {
                 price = seal.price().of(facts);
-                missing = missing(seal.requires(), facts);
-                buyable = belowOpen && missing.isEmpty() && balance >= price;
+                needs = needs(seal.requires(), facts);
+                buyable = belowOpen && needs.stream().allMatch(NeedEntity::met) && balance >= price;
             }
         }
         List<SkillStandingEntity> skills = new ArrayList<>();
         for (SkillEntity skill : rank.skills()) {
             skills.add(skill(school, skill, open, facts, bought, balance));
         }
-        return new RankStandingEntity(rank, open, price, missing, buyable, skills);
+        return new RankStandingEntity(rank, open, price, needs, buyable, skills);
     }
 
     /** One skill of a rank that is open or not. */
@@ -101,24 +102,19 @@ public final class SkillTreeCalculator {
             long balance) {
         long price = skill.price().of(facts);
         if (owns(school, skill, facts, bought)) {
-            return new SkillStandingEntity(
-                    skill, Enums.SkillState.OWNED, price, List.of(), List.of(), false);
+            return new SkillStandingEntity(skill, Enums.SkillState.OWNED, price, List.of(), false);
         }
-        List<PrerequisiteEntity> after = new ArrayList<>();
+        List<NeedEntity> needs = new ArrayList<>();
         for (String id : skill.after()) {
-            Optional<SkillEntity> first = school.skill(id);
-            first.ifPresent(f ->
-                    after.add(new PrerequisiteEntity(f.name(), owns(school, f, facts, bought))));
+            school.skill(id).ifPresent(f -> needs.add(earlier(f, owns(school, f, facts, bought))));
         }
-        List<String> missing = missing(skill.requires(), facts);
-        boolean open =
-                rankOpen && missing.isEmpty() && after.stream().allMatch(PrerequisiteEntity::met);
+        needs.addAll(needs(skill.requires(), facts));
+        boolean open = rankOpen && needs.stream().allMatch(NeedEntity::met);
         return new SkillStandingEntity(
                 skill,
                 open ? Enums.SkillState.OPEN : Enums.SkillState.LOCKED,
                 price,
-                after,
-                missing,
+                needs,
                 open && balance >= price);
     }
 
@@ -127,8 +123,20 @@ public final class SkillTreeCalculator {
         return !verify.isEmpty() && RequirementsCalculator.firstUnmet(verify, facts).isEmpty();
     }
 
-    /** The sentence of every unmet requirement. */
-    private static List<String> missing(List<RequirementEntity> requires, FactGateway facts) {
-        return requires.stream().flatMap(r -> r.unmet(facts).stream()).map(u -> u.full()).toList();
+    /** The line of an earlier skill that must be owned. */
+    private static NeedEntity earlier(SkillEntity skill, boolean owned) {
+        return new NeedEntity("skill", skill.name(), skill.iconJson(), owned ? 1 : 0, 1, owned);
+    }
+
+    /** Where the player stands on every condition. */
+    private static List<NeedEntity> needs(
+            List<SkillRequirementEntity> requires, FactGateway facts) {
+        return requires.stream()
+                .map(r -> {
+                    RequirementStandingEntity s = r.rule().standing(facts);
+                    return new NeedEntity(
+                            s.subject(), s.label(), r.icon(), s.have(), s.need(), s.met());
+                })
+                .toList();
     }
 }

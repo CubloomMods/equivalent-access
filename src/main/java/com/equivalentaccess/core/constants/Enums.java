@@ -50,6 +50,8 @@ public final class Enums {
         NEXT,
         /** The button of the card. */
         BUTTON,
+        /** The second school named on a card. */
+        OTHER_SCHOOL,
         /** What opens or closes the search. */
         SEARCH,
         /** A skill the search found. */
@@ -77,9 +79,7 @@ public final class Enums {
         /** Already the player's. */
         OWNED,
         /** Leads to the first closed seal on the way. */
-        GO_SEAL,
-        /** Leads to the skill's second school. */
-        GO_SCHOOL
+        GO_SEAL
     }
 
     /** The unit a wait is told in. */

@@ -5,23 +5,29 @@ import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.codex.client.screens.CodexHostScreen;
 import com.equivalentaccess.features.codex.data.parsers.ItemStackParser;
 import com.equivalentaccess.features.codex.domain.entities.CodexThemeEntity;
-import com.equivalentaccess.features.economy.domain.formatters.CoinTextFormatter;
+import com.equivalentaccess.features.economy.domain.parsers.KilledStatParser;
+import com.equivalentaccess.features.economy.domain.parsers.MinedStatParser;
 import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter;
+import com.equivalentaccess.features.skills.client.calculators.NeedCalculator;
 import com.equivalentaccess.features.skills.client.calculators.SkillsLayoutCalculator;
-import com.equivalentaccess.features.skills.client.entities.CardLineEntity;
 import com.equivalentaccess.features.skills.client.entities.SearchResultEntity;
 import com.equivalentaccess.features.skills.client.entities.SkillCardEntity;
 import com.equivalentaccess.features.skills.client.entities.SkillTargetEntity;
+import com.equivalentaccess.features.skills.domain.entities.NeedEntity;
 import com.equivalentaccess.features.skills.domain.entities.RankViewEntity;
 import com.equivalentaccess.features.skills.domain.entities.SchoolViewEntity;
 import com.equivalentaccess.features.skills.domain.entities.SkillViewEntity;
 import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
+import com.equivalentaccess.shared.text.formatters.NumberFormatter;
+import com.google.gson.JsonObject;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /** Draws the wheel, a rank's ring, the side rail and the card. */
 public final class SkillsRenderer {
@@ -130,7 +136,7 @@ public final class SkillsRenderer {
                                     icon(host, g, s.iconJson(), target);
                                 });
                 case SEARCH -> magnifier(host, g, target);
-                case SCHOOL, BUTTON, RESULT -> {}
+                case SCHOOL, BUTTON, RESULT, OTHER_SCHOOL -> {}
             }
         }
         if (targets.stream().anyMatch(t -> t.kind() == Enums.SkillTarget.NEXT)) {
@@ -145,29 +151,27 @@ public final class SkillsRenderer {
     /** The card under a ring. */
     public void card(CodexHostScreen host, GuiGraphics g, SkillCardEntity card, String school) {
         CodexThemeEntity theme = host.theme();
-        int lines = lineCount(host, card);
+        int lines = card.lines().size();
         int y = SkillsLayoutCalculator.cardY(lines);
         sprite(host, g, "card", 5, y, 170, 211 - y);
         sprite(host, g, "node_locked", 13, y + 8, 20, 20);
         icon(host, g, card.iconJson(), 15, y + 10);
-        text(host, g, fit(host, card.title(), 130), 37, y + 9, theme.title());
+        int room = 130;
+        if (!card.other().isEmpty()) {
+            Component other = fit(host, "+ " + school, 60);
+            text(host, g, other, 167 - host.font().width(other), y + 9, theme.text());
+            room = 66;
+        }
+        text(host, g, fit(host, card.title(), room), 37, y + 9, theme.title());
         Component sub =
                 card.seal()
                         ? words("seal")
                         : Component.literal(host.font().plainSubstrByWidth(card.note(), 130));
         text(host, g, sub, 37, y + 19, theme.text());
         int line = y + 31;
-        for (CardLineEntity l : card.lines()) {
-            for (FormattedCharSequence part : wrapped(host, l)) {
-                g.drawString(
-                        host.font(),
-                        part,
-                        host.left() + 13,
-                        host.top() + line,
-                        l.met() ? theme.good() : theme.bad(),
-                        false);
-                line += 10;
-            }
+        for (NeedEntity need : card.lines()) {
+            need(host, g, need, line);
+            line += 10;
         }
         int foot = SkillsLayoutCalculator.BUTTON_Y;
         if (card.button() != Enums.CardButton.OWNED) {
@@ -176,10 +180,7 @@ public final class SkillsRenderer {
             text(host, g, price, 13, foot + 4, theme.balance());
         }
         boolean buy = card.button() == Enums.CardButton.BUY;
-        boolean press =
-                buy
-                        || card.button() == Enums.CardButton.GO_SEAL
-                        || card.button() == Enums.CardButton.GO_SCHOOL;
+        boolean press = buy || card.button() == Enums.CardButton.GO_SEAL;
         sprite(host, g, press ? "button" : "button_off", 96, foot, 72, 14);
         Component label =
                 switch (card.button()) {
@@ -187,7 +188,6 @@ public final class SkillsRenderer {
                     case LOCKED -> words("locked");
                     case OWNED -> words("owned");
                     case GO_SEAL -> words("go_seal");
-                    case GO_SCHOOL -> words("go_school", school);
                 };
         centred(
                 host,
@@ -196,11 +196,6 @@ public final class SkillsRenderer {
                 132,
                 foot + 3,
                 press ? theme.text() : theme.tabText());
-    }
-
-    /** How many lines the card's requirements take once long ones are wrapped. */
-    public int lineCount(CodexHostScreen host, SkillCardEntity card) {
-        return card.lines().stream().mapToInt(l -> wrapped(host, l).size()).sum();
     }
 
     /** The news of a rank that just opened, between the arrows. */
@@ -215,15 +210,73 @@ public final class SkillsRenderer {
         g.pose().popPose();
     }
 
-    /** One requirement as the lines it takes on the card. */
-    private static List<FormattedCharSequence> wrapped(CodexHostScreen host, CardLineEntity l) {
-        Component words =
-                l.key().isEmpty()
-                        // the server leaves coin amounts as marks, for this client's wording
-                        ? Component.literal(
-                                CoinTextFormatter.expand(l.text(), CoinLabelsFormatter.formats()))
-                        : words(l.key(), l.text());
-        return host.font().split(words, 154);
+    /** One requirement: its icon, its name cut to the room left and "have / need". */
+    private void need(CodexHostScreen host, GuiGraphics g, NeedEntity need, int y) {
+        int color = need.met() ? host.theme().good() : host.theme().bad();
+        smallIcon(host, g, NeedCalculator.icon(need), 13, y);
+        Component value = value(need);
+        int valueWidth = host.font().width(value);
+        text(host, g, value, 167 - valueWidth, y, color);
+        text(host, g, fit(host, name(need), 167 - valueWidth - 28), 24, y, color);
+    }
+
+    /** "24 / 9,000", with coins written as coins. */
+    private static Component value(NeedEntity need) {
+        if (NeedCalculator.isCoins(need)) {
+            return CoinLabelsFormatter.component(NeedCalculator.have(need))
+                    .copy()
+                    .append(" / ")
+                    .append(CoinLabelsFormatter.component(need.need()));
+        }
+        return Component.literal(
+                NumberFormatter.full(NeedCalculator.have(need))
+                        + " / "
+                        + NumberFormatter.full(need.need()));
+    }
+
+    /** What a requirement is called, in this client's language. */
+    private static String name(NeedEntity need) {
+        String key = NeedCalculator.key(need);
+        if (!key.isEmpty()) return words(key, need.label()).getString();
+        Optional<String> killed = KilledStatParser.entity(need.subject());
+        if (killed.isPresent()) {
+            return Optional.ofNullable(ResourceLocation.tryParse(killed.get()))
+                    .flatMap(BuiltInRegistries.ENTITY_TYPE::getOptional)
+                    .map(type -> type.getDescription().getString())
+                    .orElseGet(() -> KilledStatParser.name(killed.get()));
+        }
+        Optional<String> mined = MinedStatParser.target(need.subject());
+        if (mined.isPresent()) {
+            return Optional.of(mined.get())
+                    .filter(target -> !target.startsWith("#"))
+                    .flatMap(target -> Optional.ofNullable(ResourceLocation.tryParse(target)))
+                    .flatMap(BuiltInRegistries.BLOCK::getOptional)
+                    .map(block -> block.getName().getString())
+                    .orElseGet(() -> MinedStatParser.name(mined.get()));
+        }
+        return need.label();
+    }
+
+    /** An item at half size; a book when the game does not know it, such as a missing egg. */
+    private void smallIcon(CodexHostScreen host, GuiGraphics g, String icon, int x, int y) {
+        ItemStack stack =
+                Optional.ofNullable(host.minecraft().level)
+                        .flatMap(level -> stacks.resolve(level.registryAccess(), stackJson(icon)))
+                        .orElseGet(() -> new ItemStack(Items.BOOK));
+        g.pose().pushPose();
+        g.pose().translate(host.left() + x, host.top() + y - 1, 0);
+        g.pose().scale(0.5625f, 0.5625f, 1);
+        g.renderItem(stack, 0, 0);
+        g.pose().popPose();
+    }
+
+    /** The JSON of a stack for an item id, or the JSON as it is. */
+    private static String stackJson(String icon) {
+        if (icon.startsWith("{")) return icon;
+        JsonObject stack = new JsonObject();
+        stack.addProperty("id", icon);
+        stack.addProperty("count", 1);
+        return stack.toString();
     }
 
     /** The frame around what the keyboard is on. */

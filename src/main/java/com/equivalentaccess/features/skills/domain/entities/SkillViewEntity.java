@@ -16,13 +16,11 @@ public record SkillViewEntity(
         String note,
         Enums.SkillState state,
         long price,
-        List<PrerequisiteEntity> after,
-        List<String> missing,
+        List<NeedEntity> needs,
         boolean buyable,
         String also) {
     /** Keeps its own copies of the lists. */
     public SkillViewEntity {
-        after = List.copyOf(after);
-        missing = List.copyOf(missing);
+        needs = List.copyOf(needs);
     }
 }

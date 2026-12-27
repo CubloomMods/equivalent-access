@@ -128,7 +128,7 @@ public final class SkillsScreen implements CodexPanelScreen {
                 state.cardLines(),
                 all,
                 targets);
-        card.ifPresent(c -> renderer.card(host, g, c, schoolName(c.jump())));
+        card.ifPresent(c -> renderer.card(host, g, c, schoolName(c.other())));
         if (card.isEmpty()) {
             state.opened(Util.getMillis()).ifPresent(rank -> renderer.banner(host, g, rank));
         }
@@ -224,7 +224,7 @@ public final class SkillsScreen implements CodexPanelScreen {
                             .findFirst()
                             .ifPresentOrElse(
                                     t -> focus(host, t), () -> state.focus(Optional.empty()));
-            case BACK, RANK, SEARCH -> {}
+            case BACK, RANK, SEARCH, OTHER_SCHOOL -> {}
         }
         return true;
     }
@@ -251,7 +251,7 @@ public final class SkillsScreen implements CodexPanelScreen {
                 state.cardLines(
                         state.school(schools.get())
                                 .flatMap(school -> card(host, school))
-                                .map(card -> renderer.lineCount(host, card))
+                                .map(card -> card.lines().size())
                                 .orElse(0)));
         return SkillsLayoutCalculator.targets(schools.get(), state);
     }
@@ -305,8 +305,7 @@ public final class SkillsScreen implements CodexPanelScreen {
                                     c.title(),
                                     CoinLabelsFormatter.component(c.price()),
                                     SkillsRenderer.words(
-                                            "state." + c.button().name().toLowerCase(Locale.ROOT),
-                                            schoolName(c.jump()))))
+                                            "state." + c.button().name().toLowerCase(Locale.ROOT))))
                     .orElse(Component.empty());
         }
         Component name = name(all, shown, target).orElse(Component.empty());
@@ -328,6 +327,10 @@ public final class SkillsScreen implements CodexPanelScreen {
     private void press(CodexHostScreen host, SkillTargetEntity target) {
         switch (target.kind()) {
             case SCHOOL, PREVIOUS, NEXT -> open(target.key());
+            case OTHER_SCHOOL ->
+                    state.school(schools.get())
+                            .flatMap(school -> card(host, school))
+                            .ifPresent(c -> open(c.other()));
             case SEARCH -> {
                 // the magnifier and the close button are one target: the keyboard must not stay
                 state.focus(Optional.empty());
@@ -372,7 +375,6 @@ public final class SkillsScreen implements CodexPanelScreen {
                                             state.show(Integer.parseInt(c.jump()));
                                             state.toggle("#" + c.jump());
                                         }
-                                        case GO_SCHOOL -> open(c.jump());
                                         case LOCKED, OWNED -> {}
                                     }
                                 }));
@@ -426,6 +428,7 @@ public final class SkillsScreen implements CodexPanelScreen {
                             .map(s -> Component.literal(s.name()));
             case BACK -> Optional.of(SkillsRenderer.words("back"));
             case SEARCH -> Optional.of(SkillsRenderer.words("search"));
+            case OTHER_SCHOOL -> Optional.empty();
             case SCHOOL, BUTTON, RESULT -> Optional.empty();
         };
     }

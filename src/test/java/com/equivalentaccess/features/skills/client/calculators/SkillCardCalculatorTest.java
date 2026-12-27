@@ -4,8 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.equivalentaccess.core.constants.Enums;
-import com.equivalentaccess.features.skills.client.entities.CardLineEntity;
 import com.equivalentaccess.features.skills.client.entities.SkillCardEntity;
+import com.equivalentaccess.features.skills.domain.entities.NeedEntity;
 import com.equivalentaccess.features.skills.domain.entities.RankViewEntity;
 import com.equivalentaccess.features.skills.domain.entities.SchoolViewEntity;
 import com.equivalentaccess.features.skills.domain.entities.SkillViewEntity;
@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 class SkillCardCalculatorTest {
     /** A skill in this state. */
     private static SkillViewEntity skill(String id, Enums.SkillState state, long price) {
-        return new SkillViewEntity(id, id, "{}", "", state, price, List.of(), List.of(), false, "");
+        return new SkillViewEntity(id, id, "{}", "", state, price, List.of(), false, "");
     }
 
     /** A rank of these skills. */
@@ -56,7 +56,7 @@ class SkillCardCalculatorTest {
                     school("a", rank(true, false, skill("x", Enums.SkillState.LOCKED, 1)));
             SkillCardEntity card =
                     SkillCardCalculator.card(List.of(school), school, 0, "x", 10).orElseThrow();
-            assertEquals(List.of(new CardLineEntity("closed", "r", false)), card.lines());
+            assertEquals(List.of(new NeedEntity("rank", "r", "", 0, 1, false)), card.lines());
         }
 
         @Test
@@ -88,25 +88,16 @@ class SkillCardCalculatorTest {
         }
 
         @Test
-        void cardOfALockedTwoSchoolSkillLeadsToTheOtherSchool() {
+        void cardOfATwoSchoolSkillNamesTheOtherSchool() {
             SkillViewEntity both =
                     new SkillViewEntity(
-                            "x",
-                            "x",
-                            "{}",
-                            "",
-                            Enums.SkillState.LOCKED,
-                            1,
-                            List.of(),
-                            List.of(),
-                            false,
-                            "b");
+                            "x", "x", "{}", "", Enums.SkillState.LOCKED, 1, List.of(), false, "b");
             SchoolViewEntity school = school("a", rank(false, true, both));
             SkillCardEntity card =
                     SkillCardCalculator.card(List.of(school, school("b")), school, 0, "x", 10)
                             .orElseThrow();
-            assertEquals(Enums.CardButton.GO_SCHOOL, card.button());
-            assertEquals("b", card.jump());
+            assertEquals(Enums.CardButton.LOCKED, card.button());
+            assertEquals("b", card.other());
         }
 
         @Test

@@ -50,7 +50,7 @@ public final class SkillFocusCalculator {
             case SCHOOL, SEAL, SKILL, RESULT -> 0;
             case RANK -> 1;
             case PREVIOUS, NEXT -> 2;
-            case BUTTON -> 3;
+            case BUTTON, OTHER_SCHOOL -> 3;
             case SEARCH -> 4;
             case BACK -> -1;
         };

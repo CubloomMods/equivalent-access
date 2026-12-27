@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.skills.game.codecs;
 
 import com.equivalentaccess.core.constants.Enums;
-import com.equivalentaccess.features.skills.domain.entities.PrerequisiteEntity;
+import com.equivalentaccess.features.skills.domain.entities.NeedEntity;
 import com.equivalentaccess.features.skills.domain.entities.RankViewEntity;
 import com.equivalentaccess.features.skills.domain.entities.SchoolViewEntity;
 import com.equivalentaccess.features.skills.domain.entities.SkillViewEntity;
@@ -44,7 +44,7 @@ public final class SchoolViewCodec {
         buf.writeBoolean(r.sealed());
         buf.writeBoolean(r.open());
         buf.writeVarLong(r.price());
-        buf.writeCollection(r.missing(), FriendlyByteBuf::writeUtf);
+        buf.writeCollection(r.needs(), SchoolViewCodec::writeNeed);
         buf.writeBoolean(r.buyable());
         buf.writeCollection(r.skills(), SchoolViewCodec::writeSkill);
     }
@@ -57,7 +57,7 @@ public final class SchoolViewCodec {
                 buf.readBoolean(),
                 buf.readBoolean(),
                 buf.readVarLong(),
-                buf.readList(FriendlyByteBuf::readUtf),
+                buf.readList(SchoolViewCodec::readNeed),
                 buf.readBoolean(),
                 buf.readList(SchoolViewCodec::readSkill));
     }
@@ -70,8 +70,7 @@ public final class SchoolViewCodec {
         buf.writeUtf(s.note());
         buf.writeEnum(s.state());
         buf.writeVarLong(s.price());
-        buf.writeCollection(s.after(), SchoolViewCodec::writeAfter);
-        buf.writeCollection(s.missing(), FriendlyByteBuf::writeUtf);
+        buf.writeCollection(s.needs(), SchoolViewCodec::writeNeed);
         buf.writeBoolean(s.buyable());
         buf.writeUtf(s.also());
     }
@@ -85,20 +84,29 @@ public final class SchoolViewCodec {
                 buf.readUtf(),
                 buf.readEnum(Enums.SkillState.class),
                 buf.readVarLong(),
-                buf.readList(SchoolViewCodec::readAfter),
-                buf.readList(FriendlyByteBuf::readUtf),
+                buf.readList(SchoolViewCodec::readNeed),
                 buf.readBoolean(),
                 buf.readUtf());
     }
 
-    /** Writes a prerequisite. */
-    private static void writeAfter(FriendlyByteBuf buf, PrerequisiteEntity p) {
-        buf.writeUtf(p.name());
-        buf.writeBoolean(p.met());
+    /** Writes one line of a card. */
+    private static void writeNeed(FriendlyByteBuf buf, NeedEntity n) {
+        buf.writeUtf(n.subject());
+        buf.writeUtf(n.label());
+        buf.writeUtf(n.icon());
+        buf.writeVarLong(n.have());
+        buf.writeVarLong(n.need());
+        buf.writeBoolean(n.met());
     }
 
-    /** Reads a prerequisite. */
-    private static PrerequisiteEntity readAfter(FriendlyByteBuf buf) {
-        return new PrerequisiteEntity(buf.readUtf(), buf.readBoolean());
+    /** Reads one line of a card. */
+    private static NeedEntity readNeed(FriendlyByteBuf buf) {
+        return new NeedEntity(
+                buf.readUtf(),
+                buf.readUtf(),
+                buf.readUtf(),
+                buf.readVarLong(),
+                buf.readVarLong(),
+                buf.readBoolean());
     }
 }

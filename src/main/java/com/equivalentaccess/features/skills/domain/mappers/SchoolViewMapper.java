@@ -31,7 +31,7 @@ public final class SchoolViewMapper {
                 r.rank().seal().isPresent(),
                 r.open(),
                 r.price(),
-                r.missing(),
+                r.needs(),
                 r.buyable(),
                 r.skills().stream().map(SchoolViewMapper::skill).toList());
     }
@@ -46,8 +46,7 @@ public final class SchoolViewMapper {
                 skill.note().orElse(""),
                 s.state(),
                 s.price(),
-                s.after(),
-                s.missing(),
+                s.needs(),
                 s.buyable(),
                 skill.also().orElse(""));
     }

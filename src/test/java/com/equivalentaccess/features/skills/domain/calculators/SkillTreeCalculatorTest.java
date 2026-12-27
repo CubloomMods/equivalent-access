@@ -9,12 +9,13 @@ import com.equivalentaccess.features.codex.domain.entities.FixedPriceEntity;
 import com.equivalentaccess.features.economy.domain.entities.NoFacts;
 import com.equivalentaccess.features.economy.domain.entities.RequirementEntity;
 import com.equivalentaccess.features.economy.domain.entities.StatRequirementEntity;
-import com.equivalentaccess.features.skills.domain.entities.PrerequisiteEntity;
+import com.equivalentaccess.features.skills.domain.entities.NeedEntity;
 import com.equivalentaccess.features.skills.domain.entities.RankEntity;
 import com.equivalentaccess.features.skills.domain.entities.SchoolEntity;
 import com.equivalentaccess.features.skills.domain.entities.SchoolStandingEntity;
 import com.equivalentaccess.features.skills.domain.entities.SealEntity;
 import com.equivalentaccess.features.skills.domain.entities.SkillEntity;
+import com.equivalentaccess.features.skills.domain.entities.SkillRequirementEntity;
 import com.equivalentaccess.features.skills.domain.entities.SkillStandingEntity;
 import java.util.List;
 import java.util.Map;
@@ -34,11 +35,16 @@ class SkillTreeCalculatorTest {
     private static final List<RequirementEntity> UNMET =
             List.of(new StatRequirementEntity("coins", 11));
 
+    /** Conditions with the usual icon. */
+    private static List<SkillRequirementEntity> rules(List<RequirementEntity> conditions) {
+        return conditions.stream().map(c -> new SkillRequirementEntity(c, "")).toList();
+    }
+
     /** A skill with these conditions. */
     private static SkillEntity skill(
             String id,
             long price,
-            List<RequirementEntity> requires,
+            List<SkillRequirementEntity> requires,
             List<String> after,
             List<RequirementEntity> verify) {
         return new SkillEntity(
@@ -62,7 +68,7 @@ class SkillTreeCalculatorTest {
 
     /** A seal with these conditions. */
     private static Optional<SealEntity> seal(
-            long price, List<RequirementEntity> requires, List<RequirementEntity> verify) {
+            long price, List<SkillRequirementEntity> requires, List<RequirementEntity> verify) {
         return Optional.of(
                 new SealEntity(new FixedPriceEntity(price), requires, List.of(), verify));
     }
@@ -111,9 +117,9 @@ class SkillTreeCalculatorTest {
                                     Set.of(),
                                     rank(
                                             Optional.empty(),
-                                            skill("a", 1, UNMET, List.of(), List.of()))));
+                                            skill("a", 1, rules(UNMET), List.of(), List.of()))));
             assertEquals(Enums.SkillState.LOCKED, skill.state());
-            assertEquals(1, skill.missing().size());
+            assertEquals(List.of(new NeedEntity("coins", "", "", 10, 11, false)), skill.needs());
         }
 
         @Test
@@ -137,7 +143,7 @@ class SkillTreeCalculatorTest {
                             skill("b", 1, List.of(), List.of("a"), List.of()));
             SkillStandingEntity before = stand(Set.of(), rank).ranks().get(0).skills().get(1);
             SkillStandingEntity after = stand(Set.of("a"), rank).ranks().get(0).skills().get(1);
-            assertEquals(List.of(new PrerequisiteEntity("a", false)), before.after());
+            assertEquals(List.of(new NeedEntity("skill", "a", "{}", 0, 1, false)), before.needs());
             assertEquals(Enums.SkillState.LOCKED, before.state());
             assertEquals(Enums.SkillState.OPEN, after.state());
         }
@@ -173,7 +179,11 @@ class SkillTreeCalculatorTest {
 
         @Test
         void standDoesNotSellASealWithAnUnmetCondition() {
-            assertFalse(stand(Set.of(), rank(seal(5, UNMET, List.of()))).ranks().get(0).buyable());
+            assertFalse(
+                    stand(Set.of(), rank(seal(5, rules(UNMET), List.of())))
+                            .ranks()
+                            .get(0)
+                            .buyable());
         }
     }
 }

@@ -21,7 +21,7 @@ public record SkillEntity(
         String iconJson,
         Optional<String> note,
         PriceEntity price,
-        List<RequirementEntity> requires,
+        List<SkillRequirementEntity> requires,
         List<String> after,
         List<String> commands,
         List<RequirementEntity> verify,

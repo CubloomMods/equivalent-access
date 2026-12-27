@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 class SkillsLayoutCalculatorTest {
     /** A skill in this state. */
     private static SkillViewEntity skill(String id, Enums.SkillState state, long price) {
-        return new SkillViewEntity(id, id, "{}", "", state, price, List.of(), List.of(), false, "");
+        return new SkillViewEntity(id, id, "{}", "", state, price, List.of(), false, "");
     }
 
     /** A rank of these skills. */

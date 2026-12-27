@@ -11,7 +11,7 @@ import java.util.List;
  */
 public record SealEntity(
         PriceEntity price,
-        List<RequirementEntity> requires,
+        List<SkillRequirementEntity> requires,
         List<String> commands,
         List<RequirementEntity> verify) {
     /** Keeps its own copies of the lists. */

@@ -12,6 +12,7 @@ import com.equivalentaccess.features.skills.domain.entities.RankEntity;
 import com.equivalentaccess.features.skills.domain.entities.SchoolEntity;
 import com.equivalentaccess.features.skills.domain.entities.SealEntity;
 import com.equivalentaccess.features.skills.domain.entities.SkillEntity;
+import com.equivalentaccess.features.skills.domain.entities.SkillRequirementEntity;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -90,7 +91,7 @@ public final class SchoolParser {
     private static SealEntity seal(String rank, JsonObject o, Map<String, String> facts) {
         return new SealEntity(
                 price(rank, o, facts),
-                conditions(rank, o, "requires", facts),
+                requirements(rank, o, facts),
                 strings(o, "commands"),
                 conditions(rank, o, "verify", facts));
     }
@@ -104,7 +105,7 @@ public final class SchoolParser {
                 icon(o, Constants.Skills.DEFAULT_ICON),
                 text(o, "note"),
                 price(id, o, facts),
-                conditions(id, o, "requires", facts),
+                requirements(id, o, facts),
                 strings(o, "after"),
                 strings(o, "commands"),
                 conditions(id, o, "verify", facts),
@@ -150,6 +151,19 @@ public final class SchoolParser {
     private static PriceEntity price(String id, JsonObject o, Map<String, String> facts) {
         if (!o.has("price")) return new FixedPriceEntity(0);
         return PriceModel.fromJson(id, o.get("price"), facts).toEntity();
+    }
+
+    /** The conditions of {@code requires}, each with the icon written beside it. */
+    private static List<SkillRequirementEntity> requirements(
+            String id, JsonObject o, Map<String, String> facts) {
+        List<RequirementEntity> rules = conditions(id, o, "requires", facts);
+        JsonArray written = array(o, "requires");
+        List<SkillRequirementEntity> out = new ArrayList<>();
+        for (int i = 0; i < rules.size(); i++) {
+            String icon = text(written.get(i).getAsJsonObject(), "icon").orElse("");
+            out.add(new SkillRequirementEntity(rules.get(i), icon));
+        }
+        return List.copyOf(out);
     }
 
     /** A list of conditions; empty when absent. */

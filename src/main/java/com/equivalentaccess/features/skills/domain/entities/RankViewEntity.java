@@ -13,12 +13,12 @@ public record RankViewEntity(
         boolean sealed,
         boolean open,
         long price,
-        List<String> missing,
+        List<NeedEntity> needs,
         boolean buyable,
         List<SkillViewEntity> skills) {
     /** Keeps its own copies of the lists. */
     public RankViewEntity {
-        missing = List.copyOf(missing);
+        needs = List.copyOf(needs);
         skills = List.copyOf(skills);
     }
 

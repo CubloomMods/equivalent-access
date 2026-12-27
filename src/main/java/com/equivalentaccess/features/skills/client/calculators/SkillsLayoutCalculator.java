@@ -117,7 +117,7 @@ public final class SkillsLayoutCalculator {
         List<SkillTargetEntity> out = new ArrayList<>();
         boolean card = state.card().isPresent();
         int lines = state.cardLines();
-        if (card && !ringShown(lines)) return new ArrayList<>(List.of(button()));
+        if (card && !ringShown(lines)) return cardTargets(school, state, lines);
         int cy = ringY(card, lines);
         int radius = radius(card, lines);
         int index = state.rank(school);
@@ -166,7 +166,29 @@ public final class SkillsLayoutCalculator {
             out.add(arrow(Enums.SkillTarget.PREVIOUS, schools, at - 1, 12));
             out.add(arrow(Enums.SkillTarget.NEXT, schools, at + 1, 126));
         }
-        if (card) out.add(button());
+        if (card) out.addAll(cardTargets(school, state, lines));
+        return out;
+    }
+
+    /** The button of the open card, and the second school of a skill that has one. */
+    private static List<SkillTargetEntity> cardTargets(
+            SchoolViewEntity school, SkillsPageState state, int lines) {
+        List<SkillTargetEntity> out = new ArrayList<>();
+        out.add(button());
+        String open = state.card().orElse("");
+        school.ranks().stream()
+                .flatMap(r -> r.skills().stream())
+                .filter(s -> s.id().equals(open) && !s.also().isEmpty())
+                .findFirst()
+                .ifPresent(s ->
+                        out.add(
+                                new SkillTargetEntity(
+                                        Enums.SkillTarget.OTHER_SCHOOL,
+                                        s.also(),
+                                        107,
+                                        cardY(lines) + 7,
+                                        62,
+                                        11)));
         return out;
     }
 

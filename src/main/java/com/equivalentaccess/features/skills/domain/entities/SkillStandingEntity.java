@@ -6,19 +6,17 @@ import java.util.List;
 /**
  * Where one skill stands for one player.
  *
- * @param missing why its conditions are not met, one sentence each
+ * @param needs the earlier skills and conditions, met or not
  * @param buyable it can be bought now, with the coins the player has
  */
 public record SkillStandingEntity(
         SkillEntity skill,
         Enums.SkillState state,
         long price,
-        List<PrerequisiteEntity> after,
-        List<String> missing,
+        List<NeedEntity> needs,
         boolean buyable) {
     /** Keeps its own copies of the lists. */
     public SkillStandingEntity {
-        after = List.copyOf(after);
-        missing = List.copyOf(missing);
+        needs = List.copyOf(needs);
     }
 }
