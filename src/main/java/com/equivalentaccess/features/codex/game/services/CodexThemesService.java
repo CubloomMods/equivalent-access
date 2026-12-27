@@ -1,6 +1,7 @@
 package com.equivalentaccess.features.codex.game.services;
 
 import com.equivalentaccess.core.constants.Constants;
+import com.equivalentaccess.features.codex.data.models.CodexThemeModel;
 import com.equivalentaccess.features.codex.domain.entities.CodexThemeEntity;
 import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import com.google.gson.JsonParser;
@@ -28,7 +29,7 @@ public final class CodexThemesService implements ResourceManagerReloadListener {
                 .ifPresent(resource -> {
                     try (BufferedReader reader = resource.openAsReader()) {
                         current =
-                                CodexThemeEntity.fromJson(
+                                CodexThemeModel.fromJson(
                                         JsonParser.parseReader(reader).getAsJsonObject());
                     } catch (IOException | RuntimeException ex) {
                         Constants.Mod.LOG.error("Could not read codex_theme.json", ex);

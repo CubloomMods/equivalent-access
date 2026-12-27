@@ -1,17 +1,18 @@
-package com.equivalentaccess.features.codex.domain.entities;
+package com.equivalentaccess.features.codex.data.models;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.equivalentaccess.features.codex.domain.entities.CodexThemeEntity;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-/** Tests of {@link CodexThemeEntity}. */
-class CodexThemeEntityTest {
+/** Tests of {@link CodexThemeModel}. */
+class CodexThemeModelTest {
     /** Reads the text as a theme file. */
     private static CodexThemeEntity read(String json) {
-        return CodexThemeEntity.fromJson(JsonParser.parseString(json).getAsJsonObject());
+        return CodexThemeModel.fromJson(JsonParser.parseString(json).getAsJsonObject());
     }
 
     /** Cases for {@code fromJson()}. */
