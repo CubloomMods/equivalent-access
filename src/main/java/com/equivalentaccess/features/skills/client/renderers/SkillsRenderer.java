@@ -167,6 +167,22 @@ public final class SkillsRenderer {
         centred(host, g, words(key), 137, y + 59, buy ? theme.text() : theme.tabText());
     }
 
+    /** The frame around what the keyboard is on. */
+    public void focus(CodexHostScreen host, GuiGraphics g, SkillTargetEntity at) {
+        g.pose().pushPose();
+        // over the icons, which the game draws raised
+        g.pose().translate(0, 0, 250);
+        for (int out = 1; out <= 2; out++) {
+            g.renderOutline(
+                    host.left() + at.x() - out,
+                    host.top() + at.y() - out,
+                    at.width() + 2 * out,
+                    at.height() + 2 * out,
+                    host.theme().focus());
+        }
+        g.pose().popPose();
+    }
+
     /** A wording of the page. */
     public static Component words(String key, Object... args) {
         return Component.translatable("skills.equivalent_access." + key, args);

@@ -26,7 +26,8 @@ public record CodexThemeEntity(
         int stampTicks,
         int coinTicks,
         int coinsOfAKind,
-        int stampSize) {
+        int stampSize,
+        int focus) {
     /** The fantasy library colours, used for whatever the file leaves out or gets wrong. */
     public static final CodexThemeEntity DEFAULT =
             new CodexThemeEntity(
@@ -54,5 +55,6 @@ public record CodexThemeEntity(
                     14,
                     24,
                     5,
-                    160);
+                    160,
+                    0xFFFFFFFF);
 }

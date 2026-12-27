@@ -52,6 +52,18 @@ public final class Enums {
         BUTTON
     }
 
+    /** How the keyboard moves on the Skills page. */
+    public enum FocusMove {
+        /** To the one before, round the wheel or ring. */
+        LEFT,
+        /** To the one after, round the wheel or ring. */
+        RIGHT,
+        /** To the next part of the page. */
+        ONWARD,
+        /** To the part of the page before. */
+        BACKWARD
+    }
+
     /** What the button of a skill's card offers. */
     public enum CardButton {
         /** Buy it now. */

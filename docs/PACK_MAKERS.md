@@ -394,6 +394,7 @@ The Estate reads these from `codex_theme.json` too:
 | Key | Meaning | Default |
 |---|---|---|
 | `fade` | The wash over the icon of a holding not yet owned | `#A0E9D9B0` |
+| `focus` | The frame around what the keyboard is on, on the Skills page | `#FFFFFF` |
 | `faint` | Writing for what is not yet yours | `#99806850` |
 | `fadedScene` | A tint over a scene before it inks in; its alpha says how much shows | `#66FFFFFF` |
 | `inkTicks` | Ticks a first scene takes to ink in; `0` for none | 24 |

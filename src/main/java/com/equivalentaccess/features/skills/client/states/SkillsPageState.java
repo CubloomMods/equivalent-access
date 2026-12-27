@@ -18,6 +18,19 @@ public final class SkillsPageState {
     /** The skill or seal whose card is open. */
     private Optional<String> card = Optional.empty();
 
+    /** What the keyboard is on, as "kind:key"; empty while the mouse is in use. */
+    private Optional<String> focus = Optional.empty();
+
+    /** What the keyboard is on. */
+    public Optional<String> focus() {
+        return focus;
+    }
+
+    /** Puts the keyboard on something, or takes it off the page. */
+    public void focus(Optional<String> next) {
+        focus = next;
+    }
+
     /** The school shown, when it is still offered. */
     public Optional<SchoolViewEntity> school(List<SchoolViewEntity> schools) {
         return school.flatMap(id -> schools.stream().filter(s -> s.id().equals(id)).findFirst());
