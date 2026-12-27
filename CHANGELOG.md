@@ -50,14 +50,9 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - The Estate works with Tab, Enter and the narrator.
 - Page turns, filters, favourites, locks and refused clicks have sounds.
 - A Compasses page sells a compass for each kind of place, by source, dimension and category.
-- A bought compass is kept in the Codex, taken out and returned for free.
-- A compass vanishes if another player takes it.
+- A bought compass is yours alone, kept in the Codex, taken out and returned for free.
 - A compass can hang in an item frame as decoration, its needle still pointing.
 - Selling sends coins flying to the balance, which counts up.
-- A very large balance hides the page's title instead of overlapping it.
-- A long source or dimension name slides in the Compasses page's pickers.
-- The Compasses list fills its space, showing its last row partly.
-- With a full inventory, the Compasses page says there is no room to take a compass.
 - Each use searches again, spins the needle and says how far, or that the place is new.
 - Categories, sources and the whole collection earn coins; packs set the copper and silver shares.
 - Packs can set the icons of the Compasses page's source and dimension lists.
