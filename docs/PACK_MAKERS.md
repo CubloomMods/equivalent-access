@@ -134,7 +134,8 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 `compasses.json` lists the places a player can buy a compass for. The page shows only while it lists a place the game has.
 
 ```json
-{ "searchRadiusChunks": 100,
+{ "searchRings": 100,
+  "searchSeconds": 60,
   "places": [
     { "structure": "minecraft:village_plains", "price": 2000 },
     { "id": "mypack:portals", "structures": ["minecraft:ruined_portal", "minecraft:ruined_portal_nether"],
@@ -143,7 +144,8 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 
 | Field | Meaning |
 | --- | --- |
-| `searchRadiusChunks` | How far a search reaches. Default 100. |
+| `searchRings` | How far a search looks, in rings of possible spots, as `/locate` counts. Default 100. |
+| `searchSeconds` | When a search is given up, finding nothing. Default 60. |
 | `structure` | The structure the compass leads to. |
 | `structures` | Several structures sold as one compass, which leads to the nearest. Needs `id`. |
 | `id` | What a bought compass is remembered by. Default: the structure. |
@@ -155,7 +157,7 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 - A player buys each compass once, then takes it out of the Codex and returns it for free.
 - Clicking a place's name opens its page; Alt-click marks a favourite.
 - A compass never lies in the world: dropped, lost on death or left in a container, it is back in the Codex.
-- Every use searches from where the player stands, in one go on the server, so a large radius can stutter.
+- Every use searches from where the player stood, a few spots each tick, so the world keeps running.
 - The dimension ribbons come from the biomes a structure spawns in, and the mod ribbons from its id.
 - A datapack sorts structures by adding them to `equivalent_access:compass_category/<category>` structure tags.
 - A heading is named by `category.equivalent_access.<category>`.
@@ -189,9 +191,11 @@ answer hidden, and leaves the position in a command storage, which is only read.
 | `dimensions` | Where the command may be used, such as `["minecraft:overworld"]`. Default: everywhere. |
 
 - The storage is used only when the command reports success.
+- A command that searches over several ticks writes `pending: 1b` at once, and the answer when it has it.
+- Its answer may sit under the player's UUID, `{"<uuid>": {pending: 0b, x: 1, z: 2}}`, so that two players do not collide.
 - The command must write its answer every time it succeeds, or `found: 0b`, or an older position is followed.
 - Any player with the compass runs it with those rights, so name only commands that are safe to repeat.
-- A command that searches slowly stutters the server, as that mod's own command would.
+- A command that searches all at once still stops the server until it returns.
 
 A resource pack draws a look with three square pictures of any size under
 `assets/equivalent_access/textures/item/compass/<look>/`: `case.png`, `dial.png` and `needle.png`, the needle pointing up.
