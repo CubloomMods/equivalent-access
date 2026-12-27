@@ -13,3 +13,4 @@ Every task of Equivalent Access, its status and its pull requests. An ID is neve
 | [0007](tasks/0007.md) | Redesign the Estate page | In review | #18 |
 | [0008](tasks/0008.md) | Follow a compass to a structure or biome | Planned | |
 | [0009](tasks/0009.md) | Buy upgrades from skill trees | Planned | |
+| [0010](tasks/0010.md) | Merge feature parts and fix review findings | In review | #18 |
