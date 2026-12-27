@@ -33,7 +33,7 @@ public final class HoldingStoresService {
     /** What is stored at {@code now}, without saving it. */
     public StoredIncomeEntity at(EstateRepository estate, HoldingEntity holding, long now) {
         return estate.stored(holding.id())
-                .orElseGet(() -> new StoredIncomeEntity(0, now))
+                .orElseGet(() -> new StoredIncomeEntity(0, now, 0))
                 .grownTo(
                         now,
                         holding.incomeOf(estate.owned(holding.id())),

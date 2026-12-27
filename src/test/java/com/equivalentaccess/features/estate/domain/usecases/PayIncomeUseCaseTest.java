@@ -126,18 +126,91 @@ class PayIncomeUseCaseTest {
                     .execute(new PayIncomeParams(20, estate, wallet, 700));
 
             assertEquals(600, estate.carry());
-            assertEquals(new StoredIncomeEntity(0, 700), estate.stores.get("g"));
+            assertEquals(new StoredIncomeEntity(0, 700, 5), estate.stores.get("g"));
         }
 
         /** A cap set later must not pay the uncapped time again. */
         @Test
         void executeKeepsAnUncappedHoldingsClockCurrent() {
             estate.add("g", 1);
-            estate.store("g", new StoredIncomeEntity(0, 5));
+            estate.store("g", new StoredIncomeEntity(0, 5, 0));
 
             tick(40);
 
-            assertEquals(new StoredIncomeEntity(0, 40), estate.stores.get("g"));
+            assertEquals(new StoredIncomeEntity(0, 40, 0), estate.stores.get("g"));
+        }
+
+        /** 60 a minute for the minute before the cap was removed. */
+        @Test
+        void executePaysOutWhatARemovedCapHadStored() {
+            estate.add("g", 1);
+            estate.store("g", new StoredIncomeEntity(0, 0, 5));
+
+            tick(1_200);
+
+            assertEquals(1_061, balance);
+            assertEquals(61, estate.earned());
+            assertEquals(new StoredIncomeEntity(0, 1_200, 0), estate.stores.get("g"));
+        }
+
+        /** The old cap still limits what is paid out, and nothing is paid twice. */
+        @Test
+        void executePaysOutARemovedCapOnlyOnce() {
+            estate.add("g", 1);
+            estate.store("g", new StoredIncomeEntity(0, 0, 2));
+
+            tick(12_000);
+            long paid = balance;
+            tick(12_020);
+
+            assertEquals(1_000 + 120 + 1, paid);
+            assertEquals(paid + 2, balance);
+        }
+
+        /** A refused payment leaves the coins stored for the next try. */
+        @Test
+        void executeKeepsAPayOutTheAccountRefuses() {
+            estate.add("g", 1);
+            estate.store("g", new StoredIncomeEntity(0, 0, 5));
+            WalletGateway closed =
+                    new WalletGateway() {
+                        /** Nothing is charged here. */
+                        @Override
+                        public boolean tryCharge(long copper) {
+                            return false;
+                        }
+
+                        /** Takes nothing. */
+                        @Override
+                        public boolean add(long copper) {
+                            return false;
+                        }
+                    };
+
+            pay.execute(new PayIncomeParams(1_200, estate, closed, 1_200));
+
+            assertEquals(60, estate.stores.get("g").copper());
+            assertEquals(0, estate.earned());
+
+            tick(1_220);
+
+            assertEquals(0, estate.stores.get("g").copper());
+        }
+
+        /** The cap recorded is the one that applies should it be removed. */
+        @Test
+        void executeRecordsAChangedCap() {
+            IncomeSettingsRepository capped = () -> new IncomeSettingsEntity(30, 5);
+            estate.add("g", 1);
+            estate.store("g", new StoredIncomeEntity(0, 700, 2));
+
+            new PayIncomeUseCase(
+                            new IncomeRateService(holdings, capped),
+                            holdings,
+                            new HoldingStoresService(capped))
+                    .execute(new PayIncomeParams(20, estate, wallet, 700));
+
+            assertEquals(new StoredIncomeEntity(0, 700, 5), estate.stores.get("g"));
         }
 
         /** A pack's huge base income pays a large sum instead of wrapping around. */

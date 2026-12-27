@@ -17,7 +17,10 @@ public final class StoredIncomeCodec {
                                             .forGetter(StoredIncomeEntity::copperTicks),
                                     Codec.LONG
                                             .fieldOf("settled_at")
-                                            .forGetter(StoredIncomeEntity::settledAt))
+                                            .forGetter(StoredIncomeEntity::settledAt),
+                                    Codec.INT
+                                            .optionalFieldOf("cap_minutes", 0)
+                                            .forGetter(StoredIncomeEntity::capMinutes))
                             .apply(i, StoredIncomeEntity::new));
 
     /** Every store by holding id, read into a map that can be copied from. */

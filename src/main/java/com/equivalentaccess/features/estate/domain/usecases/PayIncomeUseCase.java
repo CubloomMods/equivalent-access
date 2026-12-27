@@ -2,10 +2,12 @@ package com.equivalentaccess.features.estate.domain.usecases;
 
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.estate.domain.entities.HoldingEntity;
+import com.equivalentaccess.features.estate.domain.entities.StoredIncomeEntity;
 import com.equivalentaccess.features.estate.domain.repositories.EstateRepository;
 import com.equivalentaccess.features.estate.domain.repositories.HoldingRepository;
 import com.equivalentaccess.features.estate.domain.services.HoldingStoresService;
 import com.equivalentaccess.features.estate.domain.services.IncomeRateService;
+import java.util.Optional;
 
 /**
  * Pays passive income once a second. The rate is per minute, so each payout adds rate times the
@@ -33,7 +35,7 @@ public final class PayIncomeUseCase {
     public void execute(PayIncomeParams params) {
         if (params.serverTick() % Constants.Income.TICKS_PER_PAYOUT != 0) return;
         EstateRepository estate = params.estate();
-        stamp(estate, params.now());
+        stamp(params);
         // bounded, so that a huge rate from a pack cannot wrap around
         long perMinute =
                 Math.min(
@@ -46,16 +48,30 @@ public final class PayIncomeUseCase {
     }
 
     /**
-     * Starts the clock of a capped holding that has none, and keeps an uncapped one's current, so
-     * that a cap set later does not pay that time again.
+     * Starts the clock of a capped holding that has none and records a changed cap. A holding that
+     * lost its cap has what it stored paid to the wallet, which is retried while that is refused.
      */
-    private void stamp(EstateRepository estate, long now) {
+    private void stamp(PayIncomeParams params) {
+        EstateRepository estate = params.estate();
         for (HoldingEntity g : holdings.all()) {
             if (estate.owned(g.id()) == 0) continue;
-            boolean counted = estate.stored(g.id()).isPresent();
-            boolean capped = stores.capMinutes(g, estate.owned(g.id())) != 0;
+            Optional<StoredIncomeEntity> stored = estate.stored(g.id());
+            int cap = stores.capMinutes(g, estate.owned(g.id()));
+            if (cap != 0) {
+                if (stored.map(StoredIncomeEntity::capMinutes).orElse(0) != cap) {
+                    stores.settle(estate, g, params.now());
+                }
+                continue;
+            }
             // an uncapped holding that was never stored needs no clock until a cap starts one
-            if (capped ? !counted : counted) stores.settle(estate, g, now);
+            if (stored.isEmpty()) continue;
+            // kept current, so that a cap set later does not pay this time again
+            StoredIncomeEntity counted = stores.at(estate, g, params.now());
+            if (counted.copper() > 0 && params.wallet().add(counted.copper())) {
+                estate.addEarned(counted.copper());
+                counted = counted.collected();
+            }
+            estate.store(g.id(), counted);
         }
     }
 }

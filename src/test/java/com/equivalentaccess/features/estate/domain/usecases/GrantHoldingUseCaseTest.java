@@ -47,7 +47,7 @@ class GrantHoldingUseCaseTest {
             new GrantHoldingUseCase(holdings, stores)
                     .execute(new GrantHoldingParams("g", estate, 1_200));
 
-            assertEquals(new StoredIncomeEntity(0, 1_200), estate.stores.get("g"));
+            assertEquals(new StoredIncomeEntity(0, 1_200, 60), estate.stores.get("g"));
         }
 
         /** The deed must be kept. */

@@ -37,7 +37,7 @@ class HoldingStoresServiceTest {
             assertEquals(Long.MAX_VALUE / Constants.Income.TICKS_PER_MINUTE, capacity);
             assertEquals(
                     capacity,
-                    new StoredIncomeEntity(0, 0)
+                    new StoredIncomeEntity(0, 0, 120)
                             .grownTo(Long.MAX_VALUE, huge.incomeOf(1), 120)
                             .copper());
         }

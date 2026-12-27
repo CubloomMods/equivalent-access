@@ -62,8 +62,8 @@ class CollectIncomeUseCaseTest {
     void ownBoth() {
         estate.add("a", 1);
         estate.add("b", 1);
-        estate.store("a", new StoredIncomeEntity(0, 0));
-        estate.store("b", new StoredIncomeEntity(0, 0));
+        estate.store("a", new StoredIncomeEntity(0, 0, 10));
+        estate.store("b", new StoredIncomeEntity(0, 0, 10));
     }
 
     /** Collects a minute in and says why it was refused. */
@@ -90,7 +90,7 @@ class CollectIncomeUseCaseTest {
             collect(Optional.of("b"));
 
             assertEquals(90, balance);
-            assertEquals(new StoredIncomeEntity(0, 0), estate.stores.get("a"));
+            assertEquals(new StoredIncomeEntity(0, 0, 10), estate.stores.get("a"));
         }
 
         /** A second click right after finds nothing. */
@@ -109,13 +109,27 @@ class CollectIncomeUseCaseTest {
             assertEquals(0, balance);
         }
 
+        /** A click can come before the payment that would pay out a removed cap. */
+        @Test
+        void executeCollectsUpToTheCapThatWasRemoved() {
+            CollectIncomeUseCase uncapped =
+                    new CollectIncomeUseCase(
+                            holdings,
+                            new HoldingStoresService(() -> new IncomeSettingsEntity(0, 0)));
+
+            uncapped.execute(new CollectIncomeParams(Optional.of("a"), estate, wallet, 1_200));
+
+            assertEquals(60, balance);
+            assertEquals(new StoredIncomeEntity(0, 1_200, 0), estate.stores.get("a"));
+        }
+
         /** Coins the balance cannot take stay where they are. */
         @Test
         void executeKeepsTheStoreWhenTheBalanceRefuses() {
             open = false;
 
             assertEquals(Optional.of(Enums.FailureReason.REFUSED), collect(Optional.empty()));
-            assertEquals(new StoredIncomeEntity(0, 0), estate.stores.get("a"));
+            assertEquals(new StoredIncomeEntity(0, 0, 10), estate.stores.get("a"));
             assertEquals(0, estate.earned());
         }
     }

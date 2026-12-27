@@ -90,7 +90,7 @@ class BuyHoldingUseCaseTest {
         @Test
         void executeSettlesTheStoreBeforeTheNumberChanges() {
             estate.add("g", 1);
-            estate.store("g", new StoredIncomeEntity(0, 0));
+            estate.store("g", new StoredIncomeEntity(0, 0, 60));
 
             buy("g");
 
