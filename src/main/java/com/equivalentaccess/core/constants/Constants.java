@@ -447,6 +447,63 @@ public final class Constants {
         private Knowledge() {}
     }
 
+    /** Fixed values of the compasses. */
+    public static final class Compass {
+        /** The compass file a fresh install gets: a compass for each vanilla structure. */
+        public static final String SAMPLE =
+                """
+                {
+                  "searchRadiusChunks": 100,
+                  "places": [
+                    { "structure": "minecraft:village_plains", "price": 2000 },
+                    { "structure": "minecraft:village_desert", "price": 2000 },
+                    { "structure": "minecraft:village_savanna", "price": 2000 },
+                    { "structure": "minecraft:village_snowy", "price": 2000 },
+                    { "structure": "minecraft:village_taiga", "price": 2000 },
+                    { "structure": "minecraft:desert_pyramid", "price": 5000 },
+                    { "structure": "minecraft:jungle_pyramid", "price": 5000 },
+                    { "structure": "minecraft:swamp_hut", "price": 3000 },
+                    { "structure": "minecraft:igloo", "price": 3000 },
+                    { "structure": "minecraft:ocean_ruin_cold", "price": 3000 },
+                    { "structure": "minecraft:ocean_ruin_warm", "price": 3000 },
+                    { "structure": "minecraft:trail_ruins", "price": 5000 },
+                    { "id": "minecraft:ruined_portal", "price": 2000,
+                      "structures": ["minecraft:ruined_portal", "minecraft:ruined_portal_desert", "minecraft:ruined_portal_jungle", "minecraft:ruined_portal_mountain", "minecraft:ruined_portal_nether", "minecraft:ruined_portal_ocean", "minecraft:ruined_portal_swamp"] },
+                    { "structure": "minecraft:monument", "price": 10000 },
+                    { "id": "minecraft:shipwreck", "price": 3000,
+                      "structures": ["minecraft:shipwreck", "minecraft:shipwreck_beached"] },
+                    { "structure": "minecraft:buried_treasure", "price": 5000 },
+                    { "structure": "minecraft:ancient_city", "price": 20000 },
+                    { "structure": "minecraft:stronghold", "price": 20000 },
+                    { "structure": "minecraft:trial_chambers", "price": 10000 },
+                    { "id": "minecraft:mineshaft", "price": 3000,
+                      "structures": ["minecraft:mineshaft", "minecraft:mineshaft_mesa"] },
+                    { "structure": "minecraft:mansion", "price": 30000 },
+                    { "structure": "minecraft:pillager_outpost", "price": 5000 },
+                    { "structure": "minecraft:fortress", "price": 10000 },
+                    { "structure": "minecraft:bastion_remnant", "price": 10000 },
+                    { "structure": "minecraft:nether_fossil", "price": 2000 },
+                    { "structure": "minecraft:end_city", "price": 30000 }
+                  ]
+                }
+                """;
+
+        /** How far a search reaches when the file does not say, in chunks. */
+        public static final int DEFAULT_RADIUS_CHUNKS = 100;
+
+        /** The category of a place no one sorted. */
+        public static final String OTHER_CATEGORY = "other";
+
+        /** The mod an id without a namespace belongs to. */
+        public static final String VANILLA = "minecraft";
+
+        /** The path of the structure tags that sort places into categories. */
+        public static final String CATEGORY_TAGS = "compass_category/";
+
+        /** Holds constants only: never made. */
+        private Compass() {}
+    }
+
     /** Fixed values of the structure locator. */
     public static final class Locator {
         /** The locator file a fresh install gets: searching is free. */
