@@ -1,6 +1,6 @@
-package com.equivalentaccess.features.codex.domain.registries;
+package com.equivalentaccess.features.codex.client.registries;
 
-import com.equivalentaccess.features.codex.domain.entities.HubTabEntity;
+import com.equivalentaccess.features.codex.client.entities.HubTabEntity;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;

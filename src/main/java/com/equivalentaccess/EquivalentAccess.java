@@ -5,7 +5,7 @@ import com.equivalentaccess.app.TabSlice;
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.bestiary.BestiarySlice;
 import com.equivalentaccess.features.codex.CodexSlice;
-import com.equivalentaccess.features.codex.domain.registries.HubTabsRegistry;
+import com.equivalentaccess.features.codex.client.registries.HubTabsRegistry;
 import com.equivalentaccess.features.codex.domain.services.ClientFeedbackService;
 import com.equivalentaccess.features.codex.game.services.CodexThemesService;
 import com.equivalentaccess.features.economy.EconomySlice;

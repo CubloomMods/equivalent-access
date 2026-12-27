@@ -37,7 +37,7 @@ import com.equivalentaccess.features.bestiary.game.services.CreatureCatalogServi
 import com.equivalentaccess.features.bestiary.game.services.JournalFeedService;
 import com.equivalentaccess.features.bestiary.game.services.SigilOffersService;
 import com.equivalentaccess.features.bestiary.game.services.SigilService;
-import com.equivalentaccess.features.codex.domain.registries.HubTabsRegistry;
+import com.equivalentaccess.features.codex.client.registries.HubTabsRegistry;
 import com.equivalentaccess.features.codex.domain.services.ClientFeedbackService;
 import com.equivalentaccess.features.codex.game.states.CodexSessionState;
 import com.equivalentaccess.features.economy.domain.services.PriceListService;

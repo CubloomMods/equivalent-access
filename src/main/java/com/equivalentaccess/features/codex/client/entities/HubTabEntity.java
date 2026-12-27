@@ -1,4 +1,4 @@
-package com.equivalentaccess.features.codex.domain.entities;
+package com.equivalentaccess.features.codex.client.entities;
 
 import com.equivalentaccess.features.codex.client.screens.CodexHostScreen;
 import com.equivalentaccess.features.codex.client.screens.CodexPanelScreen;

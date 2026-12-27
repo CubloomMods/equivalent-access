@@ -1,12 +1,12 @@
 package com.equivalentaccess.features.codex.client.handlers;
 
 import com.equivalentaccess.core.constants.Constants;
+import com.equivalentaccess.features.codex.client.entities.HubTabEntity;
+import com.equivalentaccess.features.codex.client.registries.HubTabsRegistry;
 import com.equivalentaccess.features.codex.client.repositories.CodexSettingsRepository;
 import com.equivalentaccess.features.codex.client.screens.CodexScreen;
 import com.equivalentaccess.features.codex.client.screens.CollectionScreen;
 import com.equivalentaccess.features.codex.client.services.CodexSoundsService;
-import com.equivalentaccess.features.codex.domain.entities.HubTabEntity;
-import com.equivalentaccess.features.codex.domain.registries.HubTabsRegistry;
 import com.equivalentaccess.features.codex.domain.services.ClientFeedbackService;
 import com.equivalentaccess.features.codex.game.menus.CodexMenu;
 import com.equivalentaccess.features.codex.game.services.CodexThemesService;

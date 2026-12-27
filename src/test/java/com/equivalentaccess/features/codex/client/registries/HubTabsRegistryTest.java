@@ -1,8 +1,8 @@
-package com.equivalentaccess.features.codex.domain.registries;
+package com.equivalentaccess.features.codex.client.registries;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.equivalentaccess.features.codex.domain.entities.HubTabEntity;
+import com.equivalentaccess.features.codex.client.entities.HubTabEntity;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.junit.jupiter.api.DisplayName;

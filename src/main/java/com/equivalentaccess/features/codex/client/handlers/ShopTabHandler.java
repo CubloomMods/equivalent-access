@@ -1,10 +1,10 @@
 package com.equivalentaccess.features.codex.client.handlers;
 
+import com.equivalentaccess.features.codex.client.entities.HubTabEntity;
+import com.equivalentaccess.features.codex.client.registries.HubTabsRegistry;
 import com.equivalentaccess.features.codex.client.screens.CodexHostScreen;
 import com.equivalentaccess.features.codex.client.screens.ShopScreen;
-import com.equivalentaccess.features.codex.domain.entities.HubTabEntity;
 import com.equivalentaccess.features.codex.domain.entities.ShopEntity;
-import com.equivalentaccess.features.codex.domain.registries.HubTabsRegistry;
 import com.equivalentaccess.features.codex.domain.repositories.ShopRepository;
 import com.equivalentaccess.features.codex.game.payloads.ShopStatePayload;
 import net.minecraft.client.Minecraft;

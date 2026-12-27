@@ -1,9 +1,9 @@
 package com.equivalentaccess.features.codex.client.widgets;
 
 import com.equivalentaccess.core.constants.Constants;
+import com.equivalentaccess.features.codex.client.entities.HubTabEntity;
+import com.equivalentaccess.features.codex.client.registries.HubTabsRegistry;
 import com.equivalentaccess.features.codex.domain.calculators.TabLayoutCalculator;
-import com.equivalentaccess.features.codex.domain.entities.HubTabEntity;
-import com.equivalentaccess.features.codex.domain.registries.HubTabsRegistry;
 import com.equivalentaccess.features.codex.game.services.CodexThemesService;
 import com.equivalentaccess.features.codex.game.services.IconsService;
 import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;

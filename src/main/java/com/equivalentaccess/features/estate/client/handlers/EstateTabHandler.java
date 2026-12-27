@@ -1,9 +1,9 @@
 package com.equivalentaccess.features.estate.client.handlers;
 
 import com.equivalentaccess.core.constants.Constants;
+import com.equivalentaccess.features.codex.client.entities.HubTabEntity;
+import com.equivalentaccess.features.codex.client.registries.HubTabsRegistry;
 import com.equivalentaccess.features.codex.client.screens.CodexHostScreen;
-import com.equivalentaccess.features.codex.domain.entities.HubTabEntity;
-import com.equivalentaccess.features.codex.domain.registries.HubTabsRegistry;
 import com.equivalentaccess.features.codex.domain.services.ClientFeedbackService;
 import com.equivalentaccess.features.estate.client.renderers.EstateDrawRenderer;
 import com.equivalentaccess.features.estate.client.renderers.EstateEffectsRenderer;

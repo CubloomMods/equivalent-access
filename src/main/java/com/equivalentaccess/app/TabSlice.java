@@ -1,6 +1,6 @@
 package com.equivalentaccess.app;
 
-import com.equivalentaccess.features.codex.domain.registries.HubTabsRegistry;
+import com.equivalentaccess.features.codex.client.registries.HubTabsRegistry;
 import net.neoforged.bus.api.IEventBus;
 
 /** A feature that also puts tabs in the Codex. */

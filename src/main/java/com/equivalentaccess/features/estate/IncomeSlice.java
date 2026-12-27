@@ -2,7 +2,7 @@ package com.equivalentaccess.features.estate;
 
 import com.equivalentaccess.app.TabSlice;
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.features.codex.domain.registries.HubTabsRegistry;
+import com.equivalentaccess.features.codex.client.registries.HubTabsRegistry;
 import com.equivalentaccess.features.codex.domain.services.ClientFeedbackService;
 import com.equivalentaccess.features.codex.game.states.CodexSessionState;
 import com.equivalentaccess.features.economy.domain.gateways.StatGateway;
