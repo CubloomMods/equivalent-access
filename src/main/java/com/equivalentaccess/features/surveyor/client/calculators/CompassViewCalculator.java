@@ -57,6 +57,21 @@ public final class CompassViewCalculator {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * The line at {@code offset} pixels under the list's top, shown from line {@code scroll}. None
+     * outside the {@code height} of the list, so a cut off line counts only where it shows.
+     */
+    public static Optional<CompassLineEntity> lineAt(
+            List<CompassLineEntity> lines, int scroll, double offset, int height) {
+        if (offset < 0 || offset >= height) return Optional.empty();
+        int bottom = 0;
+        for (CompassLineEntity line : lines.subList(Math.min(scroll, lines.size()), lines.size())) {
+            bottom += heightOf(line);
+            if (offset < bottom) return Optional.of(line);
+        }
+        return Optional.empty();
+    }
+
     /** The places of a source and a category; an empty one of the two takes them all. */
     public static List<CompassRowEntity> of(
             List<CompassRowEntity> rows, Optional<String> mod, Optional<String> category) {

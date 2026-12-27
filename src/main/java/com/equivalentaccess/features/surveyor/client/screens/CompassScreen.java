@@ -438,16 +438,18 @@ public final class CompassScreen implements CodexPanelScreen {
         }
         int y = host.top() + Constants.Compass.LIST_TOP;
         int end = y + Constants.Compass.LIST_HEIGHT;
+        // the last line shows as far as it fits, cut at the bottom edge of the list
+        g.enableScissor(host.left(), y, host.left() + host.width(), host.top() + listBottom());
         for (CompassLineEntity line : lines.subList(state.scroll(), lines.size())) {
-            int height = CompassViewCalculator.heightOf(line);
-            if (y + height > end) break;
+            if (y >= end) break;
             if (line.row().isPresent()) {
                 sign(host, g, line.row().get(), y);
             } else {
                 heading(host, g, line, y);
             }
-            y += height;
+            y += CompassViewCalculator.heightOf(line);
         }
+        g.disableScissor();
         scrollbar(host, g, lines);
     }
 
@@ -579,17 +581,16 @@ public final class CompassScreen implements CodexPanelScreen {
     /** The sign or heading under the mouse. */
     private Optional<CompassLineEntity> lineAt(CodexHostScreen host, double mouseX, double mouseY) {
         if (mouseX < host.left() + 12 || mouseX >= host.left() + 162) return Optional.empty();
-        List<CompassLineEntity> lines = lines();
-        int y = host.top() + Constants.Compass.LIST_TOP;
-        int end = y + Constants.Compass.LIST_HEIGHT;
-        for (CompassLineEntity line :
-                lines.subList(Math.min(state.scroll(), lines.size()), lines.size())) {
-            int height = CompassViewCalculator.heightOf(line);
-            if (y + height > end) break;
-            if (mouseY >= y && mouseY < y + height) return Optional.of(line);
-            y += height;
-        }
-        return Optional.empty();
+        return CompassViewCalculator.lineAt(
+                lines(),
+                state.scroll(),
+                mouseY - host.top() - Constants.Compass.LIST_TOP,
+                Constants.Compass.LIST_HEIGHT);
+    }
+
+    /** Where the list ends, from the top of the window. */
+    private static int listBottom() {
+        return Constants.Compass.LIST_TOP + Constants.Compass.LIST_HEIGHT;
     }
 
     /** One of the page's pictures, which a resource pack may replace. */
