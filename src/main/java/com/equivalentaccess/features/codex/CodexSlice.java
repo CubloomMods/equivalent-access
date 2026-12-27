@@ -52,6 +52,7 @@ import com.equivalentaccess.shared.config.datasources.JsonDirectoryDataSource;
 import com.equivalentaccess.shared.config.datasources.JsonFileDataSource;
 import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
 import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
+import com.equivalentaccess.shared.throttles.RequestThrottle;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
@@ -82,6 +83,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -200,6 +202,9 @@ public final class CodexSlice implements TabSlice {
     /** Shows shops and sells from them. */
     private final ShopService shopService;
 
+    /** Keeps a client's shop requests from being answered too often. */
+    private final RequestThrottle shopRequests = new RequestThrottle(Constants.Shop.REQUEST_TICKS);
+
     /** The shop tabs, only on a client. */
     private Optional<ShopTabHandler> shopClient = Optional.empty();
 
@@ -244,6 +249,9 @@ public final class CodexSlice implements TabSlice {
         modBus.addListener(BuildCreativeModeTabContentsEvent.class, this::showInCreative);
         NeoForge.EVENT_BUS.addListener(BlockDropsEvent.class, CodexSlice::keepLock);
         modBus.addListener(RegisterPayloadHandlersEvent.class, this::registerMessages);
+        NeoForge.EVENT_BUS.addListener(
+                PlayerEvent.PlayerLoggedOutEvent.class,
+                e -> shopRequests.forget(e.getEntity().getUUID()));
         ShopDataRegistry.ATTACHMENTS.register(modBus);
         ShopCommand command = new ShopCommand(shops, new CheckShopUseCase(shops), stacks);
         NeoForge.EVENT_BUS.addListener(
@@ -363,7 +371,12 @@ public final class CodexSlice implements TabSlice {
                         GameThreadHandler.run(
                                 ctx,
                                 () -> {
-                                    if (ctx.player() instanceof ServerPlayer sp) {
+                                    // answering checks every entry, so only an open Codex, not
+                                    // often
+                                    if (ctx.player() instanceof ServerPlayer sp
+                                            && CodexSessionState.isOpenFor(sp)
+                                            && shopRequests.allows(
+                                                    sp.getUUID(), sp.server.getTickCount())) {
                                         shopService.sendState(sp, p.shopId());
                                     }
                                 }));

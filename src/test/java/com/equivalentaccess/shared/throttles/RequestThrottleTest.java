@@ -1,4 +1,4 @@
-package com.equivalentaccess.features.estate.domain.throttles;
+package com.equivalentaccess.shared.throttles;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;

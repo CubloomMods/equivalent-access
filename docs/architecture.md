@@ -9,7 +9,7 @@ com/equivalentaccess/
   EquivalentAccess   builds the shared services and composes the features
   app/               FeatureSlice and TabSlice, the contracts features register through
   core/              constants, enums and failures
-  shared/            config reading, a bounded cache, platform helpers, text formatting and the chat filter
+  shared/            config reading, a bounded cache, platform helpers, text formatting, request throttling and the chat filter
   features/          one folder per product area
 ```
 

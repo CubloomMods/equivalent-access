@@ -1,4 +1,4 @@
-package com.equivalentaccess.features.estate.domain.throttles;
+package com.equivalentaccess.shared.throttles;
 
 import java.util.HashMap;
 import java.util.Map;
