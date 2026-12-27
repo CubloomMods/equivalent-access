@@ -43,3 +43,11 @@ The mod does not override these. A review does not report them, unless the owner
 
 - A summoned baby zombie that mounts a chicken already there marks that chicken as summoned, by vanilla's own jockey roll.
 - Items another mod spawns from its own code never pass through the drop event, so `loot` and `keep` do not reach them and the sigil price does not count them.
+
+**EA-008 — Defaults are examples (MUST).**
+
+Everything a player sees as content is an example that a pack can replace or remove entirely, by config, datapack or resource pack.
+
+- The mod writes its example config only on first install, when `config/equivalent_access/` does not exist.
+- After that it never writes an example again: a deleted file stays deleted.
+- A missing file means that its content is empty, and a feature with no content is not shown.
