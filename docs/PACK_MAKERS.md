@@ -160,7 +160,7 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 - A player buys each compass once, then takes it out of the Codex and returns it for free.
 - Two pickers narrow the page: where a place comes from, then its dimension.
 - Categories start closed, one open at a time; a search opens every match.
-- Each category and source earns a copper, silver or gold coin as its compasses are bought.
+- Each category, each source and the whole collection earns a copper, silver or gold coin as compasses are bought.
 - A share is rounded up to whole compasses, so a small group may go straight to gold.
 - Clicking a place's name opens its page; Alt-click marks a favourite.
 - A compass never lies in the world: dropped, lost on death or left in a container, it is back in the Codex.

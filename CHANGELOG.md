@@ -57,7 +57,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - The Compasses list fills its space, showing its last row partly.
 - With a full inventory, the Compasses page says there is no room to take a compass.
 - Each use searches again, spins the needle and says how far, or that the place is new.
-- Categories and sources earn copper, silver and gold coins; packs set the copper and silver shares.
+- Categories, sources and the whole collection earn coins; packs set the copper and silver shares.
 - Packs can set the icons of the Compasses page's source and dimension lists.
 - A place in `compasses.json` can set the dimensions it is listed and used in.
 - Packs set the places and prices, and resource packs replace each compass's art or whole model.

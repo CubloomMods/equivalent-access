@@ -514,9 +514,8 @@ public final class CompassScreen implements CodexPanelScreen {
                 CompassViewCalculator.of(rows.get(), source, category), metals.get());
     }
 
-    /** The picked source's coin and how many more the next one takes. */
+    /** The coin of the picked source, else of every place, and how many more the next one takes. */
     private void footer(CodexHostScreen host, GuiGraphics g) {
-        if (state.mod().isEmpty()) return;
         MetalStandingEntity standing = standing(state.mod(), Optional.empty());
         int y = host.top() + 196;
         MetalRenderer.draw(host, g, standing.metal(), host.left() + 14, y);
