@@ -62,7 +62,7 @@ class PlaceListingCalculatorTest {
     private List<ListedPlaceEntity> list(Optional<String> category, String... structures) {
         PlaceEntity place =
                 new PlaceEntity("p", List.of(structures), Optional.empty(), 1, category, "p");
-        return PlaceListingCalculator.list(new CompassCatalogEntity(List.of(place), 10), game);
+        return PlaceListingCalculator.list(new CompassCatalogEntity(List.of(place), 10, 60), game);
     }
 
     /** A place of one structure, named after it. */
@@ -83,7 +83,7 @@ class PlaceListingCalculatorTest {
                         "church",
                         PlaceFactsEntity.NONE,
                         Optional.of(new CommandFinderEntity(command, "s:locate", List.of())));
-        return PlaceListingCalculator.list(new CompassCatalogEntity(List.of(place), 10), game);
+        return PlaceListingCalculator.list(new CompassCatalogEntity(List.of(place), 10, 60), game);
     }
 
     /** Cases for {@code list()}. */
@@ -140,7 +140,8 @@ class PlaceListingCalculatorTest {
         @Test
         void listKeepsTheOrderOfTheCatalog() {
             CompassCatalogEntity catalog =
-                    new CompassCatalogEntity(List.of(sold("m:b"), sold("gone:x"), sold("m:a")), 10);
+                    new CompassCatalogEntity(
+                            List.of(sold("m:b"), sold("gone:x"), sold("m:a")), 10, 60);
 
             assertEquals(
                     List.of("m:b", "m:a"),

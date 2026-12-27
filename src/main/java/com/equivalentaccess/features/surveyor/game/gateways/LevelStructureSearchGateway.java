@@ -1,10 +1,11 @@
 package com.equivalentaccess.features.surveyor.game.gateways;
 
 import com.equivalentaccess.core.constants.Constants;
+import com.equivalentaccess.features.surveyor.domain.calculators.CommandAnswerCalculator;
 import com.equivalentaccess.features.surveyor.domain.entities.CommandAnswerEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.CommandFinderEntity;
-import com.equivalentaccess.features.surveyor.domain.entities.FoundSpotEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.SearchProgressEntity;
+import com.equivalentaccess.features.surveyor.domain.gateways.RunningSearchGateway;
 import com.equivalentaccess.features.surveyor.domain.gateways.StructureSearchGateway;
 import java.util.List;
 import java.util.Optional;
@@ -48,18 +49,11 @@ public final class LevelStructureSearchGateway implements StructureSearchGateway
                 .anyMatch(each -> biomes.stream().anyMatch(each.value().biomes()::contains));
     }
 
-    /** Runs the step by step search to its end. */
+    /** A search that works a little each tick. */
     @Override
-    public Optional<FoundSpotEntity> nearest(List<String> structures, int radiusChunks) {
-        SlicedStructureSearchGateway search =
-                new SlicedStructureSearchGateway(
-                        player.serverLevel(),
-                        player.blockPosition(),
-                        holders(structures),
-                        radiusChunks);
-        SearchProgressEntity progress = search.step();
-        while (progress.pending()) progress = search.step();
-        return progress.spot();
+    public RunningSearchGateway nearest(List<String> structures, int rings) {
+        return new SlicedStructureSearchGateway(
+                player.serverLevel(), player.blockPosition(), holders(structures), rings);
     }
 
     /**
@@ -67,7 +61,14 @@ public final class LevelStructureSearchGateway implements StructureSearchGateway
      * read.
      */
     @Override
-    public CommandAnswerEntity ask(CommandFinderEntity finder) {
+    public RunningSearchGateway ask(CommandFinderEntity finder) {
+        CommandAnswerEntity answer = run(finder);
+        String here = dimension();
+        return () -> SearchProgressEntity.done(CommandAnswerCalculator.spot(answer, here));
+    }
+
+    /** Runs the command once and reads what its storage holds. */
+    private CommandAnswerEntity run(CommandFinderEntity finder) {
         MinecraftServer server = player.server;
         boolean[] succeeded = {false};
         try {

@@ -1,10 +1,7 @@
 package com.equivalentaccess.features.surveyor.domain.gateways;
 
-import com.equivalentaccess.features.surveyor.domain.entities.CommandAnswerEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.CommandFinderEntity;
-import com.equivalentaccess.features.surveyor.domain.entities.FoundSpotEntity;
 import java.util.List;
-import java.util.Optional;
 
 /** A search from where one player stands. */
 public interface StructureSearchGateway {
@@ -14,11 +11,11 @@ public interface StructureSearchGateway {
     /** Whether any of the structures can spawn in this dimension. */
     public boolean spawnsHere(List<String> structures);
 
-    /** The nearest of the structures within the reach. */
-    public Optional<FoundSpotEntity> nearest(List<String> structures, int radiusChunks);
+    /** Starts looking for the nearest of the structures within this many rings. */
+    public RunningSearchGateway nearest(List<String> structures, int rings);
 
     /** Runs a finding command as the player and reads what it left in its storage. */
-    public CommandAnswerEntity ask(CommandFinderEntity finder);
+    public RunningSearchGateway ask(CommandFinderEntity finder);
 
     /** Where the player stands, east to west. */
     public double x();

@@ -11,6 +11,7 @@ import com.equivalentaccess.features.surveyor.client.handlers.CompassTabHandler;
 import com.equivalentaccess.features.surveyor.data.models.CompassCatalogModel;
 import com.equivalentaccess.features.surveyor.data.repositories.JsonCompassRepository;
 import com.equivalentaccess.features.surveyor.domain.repositories.CompassRepository;
+import com.equivalentaccess.features.surveyor.domain.states.RunningSearchState;
 import com.equivalentaccess.features.surveyor.game.handlers.CompassKeepingHandler;
 import com.equivalentaccess.features.surveyor.game.items.CompassItem;
 import com.equivalentaccess.features.surveyor.game.payloads.CompassActionPayload;
@@ -39,6 +40,9 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class SurveyorSlice implements TabSlice {
     /** Where the compass item is registered. */
     private final DeferredRegister.Items items = DeferredRegister.createItems(Constants.Mod.MOD_ID);
+
+    /** The searches compasses are running. */
+    private final RunningSearchState searches = new RunningSearchState();
 
     /** The compass of every place. */
     private final DeferredItem<CompassItem> compass;
@@ -77,7 +81,9 @@ public final class SurveyorSlice implements TabSlice {
         compass =
                 items.register(
                         "compass",
-                        () -> new CompassItem(new Item.Properties().stacksTo(1), catalog));
+                        () ->
+                                new CompassItem(
+                                        new Item.Properties().stacksTo(1), catalog, searches));
     }
 
     /** Returns "surveyor". */
@@ -105,6 +111,7 @@ public final class SurveyorSlice implements TabSlice {
                 event -> {
                     requests.forget(event.getEntity().getUUID());
                     actions.forget(event.getEntity().getUUID());
+                    searches.forget(event.getEntity().getUUID());
                 });
     }
 

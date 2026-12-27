@@ -3,11 +3,17 @@ package com.equivalentaccess.features.surveyor.game.items;
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.surveyor.domain.entities.CompassCatalogEntity;
+import com.equivalentaccess.features.surveyor.domain.entities.FoundSpotEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.PlaceEntity;
+import com.equivalentaccess.features.surveyor.domain.entities.SearchProgressEntity;
 import com.equivalentaccess.features.surveyor.domain.repositories.CompassRepository;
-import com.equivalentaccess.features.surveyor.domain.usecases.SearchCompassParams;
+import com.equivalentaccess.features.surveyor.domain.states.RunningSearchState;
+import com.equivalentaccess.features.surveyor.domain.usecases.BeginSearchParams;
+import com.equivalentaccess.features.surveyor.domain.usecases.BeginSearchResult;
+import com.equivalentaccess.features.surveyor.domain.usecases.BeginSearchUseCase;
+import com.equivalentaccess.features.surveyor.domain.usecases.FinishSearchParams;
+import com.equivalentaccess.features.surveyor.domain.usecases.FinishSearchUseCase;
 import com.equivalentaccess.features.surveyor.domain.usecases.SearchCompassResult;
-import com.equivalentaccess.features.surveyor.domain.usecases.SearchCompassUseCase;
 import com.equivalentaccess.features.surveyor.game.formatters.PlaceNameFormatter;
 import com.equivalentaccess.features.surveyor.game.gateways.LevelStructureSearchGateway;
 import com.equivalentaccess.features.surveyor.game.registries.CompassItemsRegistry;
@@ -34,12 +40,20 @@ public final class CompassItem extends Item {
     /** The places and the reach. */
     private final CompassRepository catalog;
 
-    /** Searches and remembers. */
-    private final SearchCompassUseCase search = new SearchCompassUseCase();
+    /** Starts a search. */
+    private final BeginSearchUseCase begin = new BeginSearchUseCase();
 
-    /** A compass for the places of {@code catalog}. */
-    public CompassItem(Properties properties, CompassRepository catalog) {
+    /** Remembers what a search found. */
+    private final FinishSearchUseCase end = new FinishSearchUseCase();
+
+    /** The searches running. */
+    private final RunningSearchState searches;
+
+    /** A compass for the places of {@code catalog}, searching in {@code searches}. */
+    public CompassItem(
+            Properties properties, CompassRepository catalog, RunningSearchState searches) {
         super(properties);
+        this.searches = searches;
         this.catalog = catalog;
     }
 
@@ -48,6 +62,10 @@ public final class CompassItem extends Item {
     public InteractionResultHolder<ItemStack> use(
             Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        // a search under way is not started over
+        if (!level.isClientSide() && searches.busy(player.getUUID(), level.getGameTime())) {
+            return InteractionResultHolder.pass(stack);
+        }
         if (!level.isClientSide()) {
             stack.set(
                     CompassItemsRegistry.SEARCHING.get(),
@@ -57,16 +75,21 @@ public final class CompassItem extends Item {
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
     }
 
-    /** Searches once the needle has spun long enough. */
+    /** Once the needle has spun a moment, searches a little each tick until it is over. */
     @Override
     public void inventoryTick(
             ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
         Long until = stack.get(CompassItemsRegistry.SEARCHING.get());
         if (until == null || !(entity instanceof ServerPlayer player)) return;
-        if (until > level.getGameTime()
-                && until - level.getGameTime() <= Constants.Compass.SPIN_TICKS) return;
-        stack.remove(CompassItemsRegistry.SEARCHING.get());
-        finish(stack, player);
+        long now = level.getGameTime();
+        if (until > now && until - now <= Constants.Compass.SPIN_TICKS) return;
+        String id = stack.getOrDefault(CompassItemsRegistry.PLACE.get(), "");
+        Optional<SearchProgressEntity> progress = searches.step(player.getUUID(), id, now);
+        if (progress.isEmpty()) {
+            start(stack, player, id, now);
+        } else if (!progress.get().pending()) {
+            finish(stack, player, id, progress.get().spot());
+        }
     }
 
     /** Keeps the hand still while the needle's data changes. */
@@ -91,19 +114,52 @@ public final class CompassItem extends Item {
                         .withStyle(ChatFormatting.GRAY));
     }
 
-    /** Searches, points the needle and tells the player. */
-    private void finish(ItemStack stack, ServerPlayer player) {
+    /** Starts the search, or says at once why there is none. */
+    private void start(ItemStack stack, ServerPlayer player, String id, long now) {
         CompassCatalogEntity current = catalog.get();
-        String id = stack.getOrDefault(CompassItemsRegistry.PLACE.get(), "");
-        Optional<PlaceEntity> place =
-                current.places().stream().filter(each -> each.id().equals(id)).findFirst();
-        SearchCompassResult result =
-                search.execute(
-                        new SearchCompassParams(
-                                place,
-                                current.searchRadiusChunks(),
-                                new PlayerOwnedCompassRepository(player),
+        BeginSearchResult begun =
+                begin.execute(
+                        new BeginSearchParams(
+                                place(current, id),
+                                current.searchRings(),
                                 new LevelStructureSearchGateway(player)));
+        begun.running()
+                .ifPresent(running ->
+                        searches.start(
+                                player.getUUID(),
+                                id,
+                                now
+                                        + (long) current.searchSeconds()
+                                                * Constants.Compass.TICKS_PER_SECOND,
+                                running));
+        begun.ended()
+                .ifPresent(outcome ->
+                        show(
+                                stack,
+                                player,
+                                id,
+                                new SearchCompassResult(outcome, Optional.empty(), 0)));
+    }
+
+    /** Remembers what the search found and shows it. */
+    private void finish(
+            ItemStack stack, ServerPlayer player, String id, Optional<FoundSpotEntity> found) {
+        show(
+                stack,
+                player,
+                id,
+                end.execute(
+                        new FinishSearchParams(
+                                id,
+                                found,
+                                player.getX(),
+                                player.getZ(),
+                                new PlayerOwnedCompassRepository(player))));
+    }
+
+    /** Stops the spin, points the needle and tells the player. */
+    private void show(ItemStack stack, ServerPlayer player, String id, SearchCompassResult result) {
+        stack.remove(CompassItemsRegistry.SEARCHING.get());
         result.spot()
                 .ifPresentOrElse(
                         spot -> stack.set(CompassItemsRegistry.SPOT.get(), spot),
@@ -112,7 +168,12 @@ public final class CompassItem extends Item {
                                 stack.remove(CompassItemsRegistry.SPOT.get());
                             }
                         });
-        place.ifPresent(found -> tell(player, found, result));
+        place(catalog.get(), id).ifPresent(found -> tell(player, found, result));
+    }
+
+    /** The place of this id, while the pack sells it. */
+    private static Optional<PlaceEntity> place(CompassCatalogEntity catalog, String id) {
+        return catalog.places().stream().filter(each -> each.id().equals(id)).findFirst();
     }
 
     /** The line above the hotbar, and the sound of news. */

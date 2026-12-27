@@ -58,9 +58,9 @@ class CompassCatalogModelTest {
         @Test
         void fromJsonKeepsNumbersInRange() {
             CompassCatalogEntity catalog =
-                    read("{'searchRadiusChunks':0,'places':[{'structure':'m:a','price':-5}]}");
+                    read("{'searchRings':0,'places':[{'structure':'m:a','price':-5}]}");
 
-            assertEquals(1, catalog.searchRadiusChunks());
+            assertEquals(1, catalog.searchRings());
             assertEquals(0, catalog.places().get(0).price());
         }
 
@@ -69,7 +69,7 @@ class CompassCatalogModelTest {
         void fromJsonUsesTheDefaultReachForAnEmptyFile() {
             CompassCatalogEntity catalog = read("{}");
 
-            assertEquals(Constants.Compass.DEFAULT_RADIUS_CHUNKS, catalog.searchRadiusChunks());
+            assertEquals(Constants.Compass.DEFAULT_RINGS, catalog.searchRings());
             assertEquals(List.of(), catalog.places());
         }
 

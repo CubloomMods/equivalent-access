@@ -453,7 +453,7 @@ public final class Constants {
         public static final String SAMPLE =
                 """
                 {
-                  "searchRadiusChunks": 100,
+                  "searchRings": 100,
                   "places": [
                     { "structure": "minecraft:village_plains", "price": 2000,
                      "danger": 0,
@@ -712,8 +712,14 @@ public final class Constants {
         /** The share of a tick one search may use, in nanoseconds. */
         public static final long SEARCH_NANOS_PER_TICK = 3_000_000L;
 
-        /** How far a search reaches when the file does not say, in chunks. */
-        public static final int DEFAULT_RADIUS_CHUNKS = 100;
+        /** How many rings a search looks through when the file does not say. */
+        public static final int DEFAULT_RINGS = 100;
+
+        /** How long a search may take when the file does not say, in seconds. */
+        public static final int DEFAULT_SECONDS = 60;
+
+        /** Ticks in a second. */
+        public static final int TICKS_PER_SECOND = 20;
 
         /** The category of a place no one sorted. */
         public static final String OTHER_CATEGORY = "other";
