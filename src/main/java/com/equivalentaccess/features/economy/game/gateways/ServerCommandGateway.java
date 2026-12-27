@@ -1,14 +1,14 @@
-package com.equivalentaccess.features.codex.game.gateways;
+package com.equivalentaccess.features.economy.game.gateways;
 
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.errors.CommandFailedException;
-import com.equivalentaccess.features.codex.domain.gateways.CommandGateway;
+import com.equivalentaccess.features.economy.domain.gateways.CommandGateway;
 import com.equivalentaccess.shared.text.formatters.PlaceholderFormatter;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerPlayer;
 
-/** Runs a shop entry's commands as the buyer, with full permission: the pack maker wrote them. */
+/** Runs a purchase's commands as the buyer, with full permission: the pack maker wrote them. */
 public final class ServerCommandGateway implements CommandGateway {
     /** The buyer the commands run as. */
     private final ServerPlayer player;
