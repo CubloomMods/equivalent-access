@@ -89,7 +89,8 @@ public final class CompassDeskService {
                                 new PlayerFavouritePlacesRepository(player),
                                 unlearned(player),
                                 id -> known(BuiltInRegistries.ENTITY_TYPE, id),
-                                id -> known(BuiltInRegistries.ITEM, id))));
+                                id -> known(BuiltInRegistries.ITEM, id)),
+                        catalog.get().icons()));
     }
 
     /** Does what was asked, says why not if it could not, and sends the new state. */

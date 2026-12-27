@@ -708,10 +708,28 @@ public final class Constants {
         /** The icon of a dimension this list does not name. */
         public static final String DIMENSION_ICON = "minecraft:ender_pearl";
 
+        /** What a namespaced id looks like. */
+        public static final String ID_PATTERN = "[a-z0-9_.-]+:[a-z0-9_./-]+";
+
+        /** The icon of each source the mod knows. */
+        public static final java.util.Map<String, String> SOURCE_ICONS =
+                java.util.Map.of("minecraft", "minecraft:grass_block");
+
+        /** The icon of the source button while everything is listed. */
+        public static final String EVERYTHING_ICON = "minecraft:book";
+
+        /** The icon of the dimension button while any dimension is listed. */
+        public static final String ANYWHERE_ICON = "minecraft:filled_map";
+
+        /** Colours of the letter badge of a source without an icon, picked by its name. */
+        public static final java.util.List<Integer> BADGE_COLORS =
+                java.util.List.of(
+                        0xFF3F6B3A, 0xFF7A2F24, 0xFF34507A, 0xFF6B4A7A, 0xFF8A6A22, 0xFF2C6C68);
+
         /** The icon of each vanilla dimension. */
         public static final java.util.Map<String, String> DIMENSION_ICONS =
                 java.util.Map.of(
-                        "minecraft:overworld", "minecraft:grass_block",
+                        "minecraft:overworld", "minecraft:oak_sapling",
                         "minecraft:the_nether", "minecraft:netherrack",
                         "minecraft:the_end", "minecraft:end_stone");
 

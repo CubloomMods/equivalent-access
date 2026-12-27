@@ -146,6 +146,7 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 | --- | --- |
 | `searchRings` | How far a search looks, in rings of possible spots, as `/locate` counts. Default 100. |
 | `searchSeconds` | When a search is given up, finding nothing. Default 60. |
+| `icons` | Item icons of the pickers: `{ "sources": { "mypack": "minecraft:bell" }, "dimensions": { "mypack:moon": "minecraft:end_stone" } }`. Without one a source shows its first letter and a dimension an ender pearl. |
 | `structure` | The structure the compass leads to. |
 | `structures` | Several structures sold as one compass, which leads to the nearest. Needs `id`. |
 | `id` | What a bought compass is remembered by. Default: the structure. |

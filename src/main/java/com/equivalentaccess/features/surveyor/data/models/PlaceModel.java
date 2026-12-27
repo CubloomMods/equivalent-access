@@ -25,7 +25,7 @@ public record PlaceModel(
         Optional<CommandFinderEntity> finder,
         List<String> dimensions) {
     /** What an item or creature id looks like. */
-    private static final Pattern ID = Pattern.compile("[a-z0-9_.-]+:[a-z0-9_./-]+");
+    private static final Pattern ID = Pattern.compile(Constants.Compass.ID_PATTERN);
 
     /** Keeps its own copies of the lists. */
     public PlaceModel {

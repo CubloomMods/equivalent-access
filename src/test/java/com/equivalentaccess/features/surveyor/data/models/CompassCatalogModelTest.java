@@ -5,10 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.surveyor.domain.entities.CommandFinderEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.CompassCatalogEntity;
+import com.equivalentaccess.features.surveyor.domain.entities.CompassIconsEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.PlaceEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.PlaceFactsEntity;
 import com.google.gson.JsonParser;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -125,6 +127,26 @@ class CompassCatalogModelTest {
 
             assertEquals(List.of("m:d"), places.get(0).dimensions());
             assertEquals(List.of(), places.get(1).dimensions());
+        }
+
+        /** Icons are item ids by source and dimension; anything else is left out. */
+        @Test
+        void fromJsonReadsTheIconsOfSourcesAndDimensions() {
+            String json =
+                    "{'icons':{'sources':{'steadings':'m:bell','other':'Bad Id','x':{}},"
+                            + "'dimensions':{'m:moon':'m:stone','m:sun':null,'m:sky':4}}}";
+
+            CompassIconsEntity icons = read(json).icons();
+
+            assertEquals(Map.of("steadings", "m:bell"), icons.sources());
+            assertEquals(Map.of("m:moon", "m:stone"), icons.dimensions());
+        }
+
+        /** A file without icons, or with a stray one, has none of its own. */
+        @Test
+        void fromJsonHasNoIconsWhenTheFileNamesNone() {
+            assertEquals(CompassIconsEntity.NONE, read("{}").icons());
+            assertEquals(CompassIconsEntity.NONE, read("{'icons':3}").icons());
         }
 
         /** A null or a stray value costs only itself, and a command may carry a slash. */

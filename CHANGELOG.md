@@ -52,6 +52,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - A Compasses page sells a compass for each kind of place, by source, dimension and category.
 - A bought compass is kept in the Codex, taken out and returned for free.
 - Each use searches again, spins the needle and says how far, or that the place is new.
+- Packs can set the icons of the Compasses page's source and dimension lists.
 - A place in `compasses.json` can set the dimensions it is listed and used in.
 - Packs set the places and prices, and resource packs replace each compass's art or whole model.
 - Favourite places stay on top of the list.

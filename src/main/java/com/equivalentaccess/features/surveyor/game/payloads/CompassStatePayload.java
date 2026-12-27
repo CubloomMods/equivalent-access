@@ -1,17 +1,20 @@
 package com.equivalentaccess.features.surveyor.game.payloads;
 
 import com.equivalentaccess.core.constants.Enums;
+import com.equivalentaccess.features.surveyor.domain.entities.CompassIconsEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.CompassRowEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.PlaceFactsEntity;
 import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-/** Server to client: every place the player's page lists. */
-public record CompassStatePayload(List<CompassRowEntity> rows) implements CustomPacketPayload {
+/** Server to client: every place the player's page lists, and the pack's icons. */
+public record CompassStatePayload(List<CompassRowEntity> rows, CompassIconsEntity icons)
+        implements CustomPacketPayload {
     /** The message's registry name. */
     public static final Type<CompassStatePayload> TYPE =
             new Type<>(ModIdFormatter.id("compass_state"));
@@ -31,7 +34,7 @@ public record CompassStatePayload(List<CompassRowEntity> rows) implements Custom
         return TYPE;
     }
 
-    /** Writes every row. */
+    /** Writes every row and the icons. */
     private static void write(RegistryFriendlyByteBuf buffer, CompassStatePayload state) {
         buffer.writeVarInt(state.rows.size());
         for (CompassRowEntity row : state.rows) {
@@ -51,6 +54,8 @@ public record CompassStatePayload(List<CompassRowEntity> rows) implements Custom
             buffer.writeOptional(row.facts().description(), (out, each) -> out.writeUtf(each));
             writeTexts(buffer, row.toLearn());
         }
+        writeMap(buffer, state.icons.sources());
+        writeMap(buffer, state.icons.dimensions());
     }
 
     /** Reads what was written. */
@@ -77,7 +82,18 @@ public record CompassStatePayload(List<CompassRowEntity> rows) implements Custom
                                     buffer.readOptional(in -> in.readUtf())),
                             readTexts(buffer)));
         }
-        return new CompassStatePayload(rows);
+        return new CompassStatePayload(
+                rows, new CompassIconsEntity(readMap(buffer), readMap(buffer)));
+    }
+
+    /** A map of texts. */
+    private static void writeMap(RegistryFriendlyByteBuf buffer, Map<String, String> map) {
+        buffer.writeMap(map, (out, key) -> out.writeUtf(key), (out, value) -> out.writeUtf(value));
+    }
+
+    /** Reads a map of texts. */
+    private static Map<String, String> readMap(RegistryFriendlyByteBuf buffer) {
+        return buffer.readMap(in -> in.readUtf(), in -> in.readUtf());
     }
 
     /** A list of texts. */

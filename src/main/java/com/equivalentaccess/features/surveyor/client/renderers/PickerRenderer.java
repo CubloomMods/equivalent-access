@@ -2,11 +2,14 @@ package com.equivalentaccess.features.surveyor.client.renderers;
 
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.codex.client.screens.CodexHostScreen;
+import com.equivalentaccess.features.surveyor.client.entities.CompassChoiceEntity;
 import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.List;
 import java.util.OptionalInt;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.network.chat.Component;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 
 /** Draws the two picker buttons and the list one of them opens. */
 public final class PickerRenderer {
@@ -15,7 +18,7 @@ public final class PickerRenderer {
 
     /** A button saying what is picked, lit while its list is open. */
     public static void button(
-            CodexHostScreen host, GuiGraphics g, int x, Component words, boolean open) {
+            CodexHostScreen host, GuiGraphics g, int x, CompassChoiceEntity choice, boolean open) {
         int left = host.left() + x;
         int top = host.top() + Constants.Compass.BUTTON_Y;
         int right = left + Constants.Compass.BUTTON_WIDTH;
@@ -28,11 +31,13 @@ public final class PickerRenderer {
                 Constants.Compass.BUTTON_HEIGHT,
                 host.theme().title());
         int color = open ? host.theme().ink() : host.theme().text();
+        icon(host, g, choice, left + 2, top + 3, 10);
         String name =
                 host.font()
-                        .plainSubstrByWidth(words.getString(), Constants.Compass.BUTTON_WIDTH - 16);
-        g.drawString(host.font(), name, left + 4, top + 4, color, false);
-        g.drawString(host.font(), "v", right - 8, top + 4, color, false);
+                        .plainSubstrByWidth(
+                                choice.name().getString(), Constants.Compass.BUTTON_WIDTH - 22);
+        g.drawString(host.font(), name, left + 14, top + 4, color, false);
+        g.drawString(host.font(), "v", right - 7, top + 4, color, false);
     }
 
     /** Whether the mouse is over the button at this left edge. */
@@ -47,7 +52,11 @@ public final class PickerRenderer {
 
     /** The open list's panel, its search field and the choices from {@code scroll} down. */
     public static void list(
-            CodexHostScreen host, GuiGraphics g, List<Component> names, int picked, int scroll) {
+            CodexHostScreen host,
+            GuiGraphics g,
+            List<CompassChoiceEntity> choices,
+            int picked,
+            int scroll) {
         int left = host.left() + 11;
         int top = host.top() + Constants.Compass.PICKER_TOP;
         g.blitSprite(
@@ -57,7 +66,7 @@ public final class PickerRenderer {
                 158,
                 206 - Constants.Compass.PICKER_TOP);
         g.renderOutline(left, top, 158, 206 - Constants.Compass.PICKER_TOP, host.theme().title());
-        int end = Math.min(names.size(), scroll + Constants.Compass.CHOICES_SHOWN);
+        int end = Math.min(choices.size(), scroll + Constants.Compass.CHOICES_SHOWN);
         for (int i = scroll; i < end; i++) {
             int y = choiceY(host, i - scroll);
             if (i == picked) {
@@ -68,8 +77,10 @@ public final class PickerRenderer {
                         y + Constants.Compass.CHOICE_HEIGHT,
                         host.theme().line());
             }
-            String name = host.font().plainSubstrByWidth(names.get(i).getString(), 136);
-            g.drawString(host.font(), name, left + 9, y + 4, host.theme().text(), false);
+            CompassChoiceEntity choice = choices.get(i);
+            icon(host, g, choice, left + 9, y + 2, 12);
+            String name = host.font().plainSubstrByWidth(choice.name().getString(), 120);
+            g.drawString(host.font(), name, left + 25, y + 4, host.theme().text(), false);
         }
     }
 
@@ -84,6 +95,39 @@ public final class PickerRenderer {
             }
         }
         return OptionalInt.empty();
+    }
+
+    /** A choice's item, or the first letter of its name on a coloured square. */
+    private static void icon(
+            CodexHostScreen host,
+            GuiGraphics g,
+            CompassChoiceEntity choice,
+            int x,
+            int y,
+            int size) {
+        if (choice.item().isPresent()) {
+            ItemStack stack =
+                    new ItemStack(
+                            BuiltInRegistries.ITEM.get(
+                                    ResourceLocation.parse(choice.item().get())));
+            g.pose().pushPose();
+            g.pose().translate(x, y, 0);
+            g.pose().scale(size / 16f, size / 16f, 1f);
+            g.renderItem(stack, 0, 0);
+            g.pose().popPose();
+            return;
+        }
+        String name = choice.name().getString();
+        String letter = name.substring(0, name.offsetByCodePoints(0, Math.min(1, name.length())));
+        List<Integer> colors = Constants.Compass.BADGE_COLORS;
+        g.fill(x, y, x + size, y + size, colors.get(Math.floorMod(name.hashCode(), colors.size())));
+        g.drawString(
+                host.font(),
+                letter,
+                x + (size - host.font().width(letter) + 1) / 2,
+                y + (size - 7) / 2,
+                host.theme().balance(),
+                false);
     }
 
     /** The top of a shown choice. */

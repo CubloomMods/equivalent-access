@@ -7,12 +7,15 @@ import com.equivalentaccess.features.codex.client.screens.CodexHostScreen;
 import com.equivalentaccess.features.codex.client.screens.CodexPanelScreen;
 import com.equivalentaccess.features.codex.client.widgets.SearchBoxWidget;
 import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter;
+import com.equivalentaccess.features.surveyor.client.calculators.CompassIconCalculator;
 import com.equivalentaccess.features.surveyor.client.calculators.CompassViewCalculator;
+import com.equivalentaccess.features.surveyor.client.entities.CompassChoiceEntity;
 import com.equivalentaccess.features.surveyor.client.entities.CompassLineEntity;
 import com.equivalentaccess.features.surveyor.client.formatters.CompassWordsFormatter;
 import com.equivalentaccess.features.surveyor.client.renderers.PickerRenderer;
 import com.equivalentaccess.features.surveyor.client.renderers.PlacePageRenderer;
 import com.equivalentaccess.features.surveyor.client.states.CompassPageState;
+import com.equivalentaccess.features.surveyor.domain.entities.CompassIconsEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.CompassRowEntity;
 import com.equivalentaccess.features.surveyor.game.payloads.CompassActionPayload;
 import com.equivalentaccess.features.surveyor.game.payloads.CompassRequestPayload;
@@ -20,6 +23,7 @@ import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -43,16 +47,21 @@ public final class CompassScreen implements CodexPanelScreen {
     /** Who draws creatures' faces, when a feature does. */
     private final Supplier<Optional<CreatureFacesGateway>> faces;
 
+    /** The pack's icons, as the server last sent them. */
+    private final Supplier<CompassIconsEntity> icons;
+
     /** The window, kept for clicks. */
     private Optional<CodexHostScreen> window = Optional.empty();
 
     /** A page over {@code rows}, keeping its choices in {@code state}. */
     public CompassScreen(
             Supplier<List<CompassRowEntity>> rows,
+            Supplier<CompassIconsEntity> icons,
             CompassPageState state,
             Supplier<Optional<CreatureFacesGateway>> faces) {
         this.faces = faces;
         this.rows = rows;
+        this.icons = icons;
         this.state = state;
     }
 
@@ -133,13 +142,13 @@ public final class CompassScreen implements CodexPanelScreen {
                 host,
                 g,
                 Constants.Compass.SOURCE_X,
-                name(Enums.Picker.SOURCE, state.mod()),
+                choice(Enums.Picker.SOURCE, state.mod()),
                 state.picker().equals(Optional.of(Enums.Picker.SOURCE)));
         PickerRenderer.button(
                 host,
                 g,
                 Constants.Compass.DIMENSION_X,
-                name(Enums.Picker.DIMENSION, state.dimension()),
+                choice(Enums.Picker.DIMENSION, state.dimension()),
                 state.picker().equals(Optional.of(Enums.Picker.DIMENSION)));
         if (state.picker().isPresent()) {
             picker(host, g, state.picker().get(), mouseX, mouseY, partialTick);
@@ -244,6 +253,17 @@ public final class CompassScreen implements CodexPanelScreen {
                 source ? Constants.Compass.FIRST_SOURCES : Constants.Compass.FIRST_DIMENSIONS);
     }
 
+    /** A picker's choice with its icon. */
+    private CompassChoiceEntity choice(Enums.Picker picker, Optional<String> id) {
+        Predicate<String> item =
+                each -> BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(each));
+        Optional<String> icon =
+                picker == Enums.Picker.SOURCE
+                        ? CompassIconCalculator.source(id, icons.get(), item)
+                        : Optional.of(CompassIconCalculator.dimension(id, icons.get(), item));
+        return new CompassChoiceEntity(name(picker, id), icon);
+    }
+
     /** The name of a picker's choice. */
     private static Component name(Enums.Picker picker, Optional<String> choice) {
         if (picker == Enums.Picker.SOURCE) {
@@ -268,7 +288,7 @@ public final class CompassScreen implements CodexPanelScreen {
         PickerRenderer.list(
                 host,
                 g,
-                choices.stream().map(choice -> name(picker, choice)).toList(),
+                choices.stream().map(each -> choice(picker, each)).toList(),
                 choices.indexOf(picked),
                 state.pickerScroll());
         sprite(g, "search", host.left() + 17, host.top() + 68, 146, 14);
