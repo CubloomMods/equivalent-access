@@ -69,20 +69,19 @@ class SkillsLayoutCalculatorTest {
         }
 
         @Test
-        void targetsSwapTheArrowsForTheButtonAndRaiseTheRingUnderACard() {
+        void targetsKeepTheRingWhereItIsWhenACardOpens() {
             SchoolViewEntity water =
                     school("a", rank(false, true, skill("x", Enums.SkillState.OPEN, 1)));
             SkillsPageState state = new SkillsPageState();
             state.open(water);
-            state.toggle("x");
-            List<SkillTargetEntity> targets =
+            List<SkillTargetEntity> closed =
                     SkillsLayoutCalculator.targets(List.of(water, school("b")), state);
-            assertEquals(1, of(targets, Enums.SkillTarget.BUTTON).size());
-            assertEquals(0, of(targets, Enums.SkillTarget.NEXT).size());
-            assertTrue(
-                    of(targets, Enums.SkillTarget.SKILL).get(0).y()
-                            < SkillsLayoutCalculator.ringY(false, 0)
-                                    - SkillsLayoutCalculator.radius(false, 0));
+            state.toggle("x");
+            List<SkillTargetEntity> open =
+                    SkillsLayoutCalculator.targets(List.of(water, school("b")), state);
+            assertEquals(of(closed, Enums.SkillTarget.SKILL), of(open, Enums.SkillTarget.SKILL));
+            assertEquals(1, of(open, Enums.SkillTarget.BUTTON).size());
+            assertEquals(0, of(open, Enums.SkillTarget.NEXT).size());
         }
     }
 
@@ -111,24 +110,27 @@ class SkillsLayoutCalculatorTest {
     @DisplayName("Method cardY() behaves correctly")
     class CardY {
         @Test
-        void cardYGrowsUpwardsPastThreeLines() {
-            assertEquals(131, SkillsLayoutCalculator.cardY(0));
-            assertEquals(131, SkillsLayoutCalculator.cardY(3));
-            assertEquals(101, SkillsLayoutCalculator.cardY(6));
+        void cardYGrowsUpwardsPastFourLines() {
+            assertEquals(128, SkillsLayoutCalculator.cardY(0));
+            assertEquals(128, SkillsLayoutCalculator.cardY(4));
+            assertEquals(110, SkillsLayoutCalculator.cardY(6));
             assertEquals(29, SkillsLayoutCalculator.cardY(30));
         }
 
         @Test
-        void cardYLeavesOnlyTheButtonUnderATallCard() {
+        void cardYLeavesNothingUnderATallCardToPointAt() {
             SchoolViewEntity water =
                     school("a", rank(false, true, skill("x", Enums.SkillState.OPEN, 1)));
             SkillsPageState state = new SkillsPageState();
             state.open(water);
             state.toggle("x");
-            state.cardLines(6);
-            List<SkillTargetEntity> targets = SkillsLayoutCalculator.targets(List.of(water), state);
-            assertEquals(1, targets.size());
-            assertEquals(Enums.SkillTarget.BUTTON, targets.get(0).kind());
+            state.cardLines(10);
+            int card = SkillsLayoutCalculator.cardY(10);
+            assertTrue(
+                    SkillsLayoutCalculator.targets(List.of(water), state).stream()
+                            .allMatch(t ->
+                                    t.kind() == Enums.SkillTarget.BUTTON
+                                            || t.y() + t.height() <= card));
         }
     }
 
@@ -136,10 +138,10 @@ class SkillsLayoutCalculatorTest {
     @DisplayName("Method node() behaves correctly")
     class Node {
         @Test
-        void nodeShrinksOnAFullRingButNotBelowItsIcon() {
-            assertEquals(22, SkillsLayoutCalculator.node(59, 6));
-            assertEquals(20, SkillsLayoutCalculator.node(59, 16));
-            assertEquals(16, SkillsLayoutCalculator.node(40, 16));
+        void nodeIsBigOnABareRingAndShrinksOnAFullOne() {
+            assertEquals(26, SkillsLayoutCalculator.node(1));
+            assertEquals(20, SkillsLayoutCalculator.node(6));
+            assertEquals(16, SkillsLayoutCalculator.node(16));
         }
     }
 }

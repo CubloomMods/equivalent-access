@@ -31,30 +31,30 @@ public final class SkillsLayoutCalculator {
     /** Holds functions only: never made. */
     private SkillsLayoutCalculator() {}
 
-    /** Where a card of this many requirement lines starts; it grows upwards. */
-    public static int cardY(int lines) {
-        return Math.max(29, 131 - 10 * Math.max(0, lines - 3));
-    }
-
-    /** Whether a card of this many lines still leaves room for the ring and the rail. */
-    public static boolean ringShown(int lines) {
-        return lines <= 4;
-    }
-
-    /** The middle of a ring, down: higher while a card is open. */
-    public static int ringY(boolean card, int lines) {
-        return card ? cardY(lines) - 55 : 117;
-    }
+    /** The middle of a ring, down; it stays put whether or not a card is open. */
+    public static final int RING_Y = 76;
 
     /** How far the skills of a ring lie from its middle. */
-    public static int radius(boolean card, int lines) {
-        return card ? 40 - (131 - cardY(lines)) / 2 : 59;
+    public static final int RADIUS = 38;
+
+    /** Where a card of this many requirement lines starts; past four it grows over the ring. */
+    public static int cardY(int lines) {
+        return Math.max(29, 128 - 9 * Math.max(0, lines - 4));
     }
 
-    /** The size of a node, smaller when a ring is full. */
-    public static int node(int radius, int count) {
-        int spacing = (int) (2 * Math.PI * radius / (count + 1));
-        return Math.max(16, Math.min(radius > 50 ? 22 : 20, spacing - 1));
+    /** The size of a node: bigger on a bare ring, smaller on a full one. */
+    public static int node(int count) {
+        if (count <= Constants.Skills.FEW_SKILLS) return 26;
+        int spacing = (int) (2 * Math.PI * RADIUS / (count + 1));
+        return Math.max(16, Math.min(20, spacing - 1));
+    }
+
+    /** Where a skill sits, clockwise from the top; a bare ring is balanced around its middle. */
+    private static double angle(int index, int count, boolean sealed) {
+        if (sealed) return 360.0 * (index + 1) / (count + 1);
+        if (count == 1) return 180;
+        if (count == Constants.Skills.FEW_SKILLS) return 90 + 180.0 * index;
+        return 360.0 * index / count;
     }
 
     /** Everything that can be pointed at right now, in the order the keyboard walks it. */
@@ -66,8 +66,12 @@ public final class SkillsLayoutCalculator {
                         state.school(schools)
                                 .map(school -> ring(schools, school, state))
                                 .orElseGet(() -> wheel(schools)));
-        if (state.card().isEmpty() || ringShown(state.cardLines())) {
-            out.add(new SkillTargetEntity(Enums.SkillTarget.SEARCH, "", 80, 9, 17, 15));
+        out.add(new SkillTargetEntity(Enums.SkillTarget.SEARCH, "", 80, 9, 17, 15));
+        if (state.school(schools).isPresent() && state.card().isPresent()) {
+            // what the card lies over cannot be pointed at
+            int card = cardY(state.cardLines());
+            out.removeIf(t -> t.y() + t.height() > card);
+            out.addAll(cardTargets(state.school(schools).orElseThrow(), state, state.cardLines()));
         }
         return out;
     }
@@ -115,58 +119,44 @@ public final class SkillsLayoutCalculator {
     private static List<SkillTargetEntity> ring(
             List<SchoolViewEntity> schools, SchoolViewEntity school, SkillsPageState state) {
         List<SkillTargetEntity> out = new ArrayList<>();
-        boolean card = state.card().isPresent();
-        int lines = state.cardLines();
-        if (card && !ringShown(lines)) return cardTargets(school, state, lines);
-        int cy = ringY(card, lines);
-        int radius = radius(card, lines);
+
         int index = state.rank(school);
         RankViewEntity rank = school.ranks().get(index);
         List<SkillViewEntity> skills = rank.skills();
-        int places = skills.size() + (rank.sealed() ? 1 : 0);
-        int size = node(radius, skills.size());
-        int first = rank.sealed() ? 1 : 0;
+        int size = node(skills.size());
         if (rank.sealed()) {
-            out.add(
-                    around(
-                            Enums.SkillTarget.SEAL,
-                            "#" + index,
-                            RING_X,
-                            cy,
-                            radius,
-                            0,
-                            card ? 18 : 22));
+            out.add(around(Enums.SkillTarget.SEAL, "#" + index, RING_X, RING_Y, RADIUS, 0, 22));
         }
         for (int i = 0; i < skills.size(); i++) {
-            double angle = 360.0 * (i + first) / Math.max(1, places);
             out.add(
                     around(
                             Enums.SkillTarget.SKILL,
                             skills.get(i).id(),
                             RING_X,
-                            cy,
-                            radius,
-                            angle,
+                            RING_Y,
+                            RADIUS,
+                            angle(i, skills.size(), rank.sealed()),
                             size));
         }
-        out.add(new SkillTargetEntity(Enums.SkillTarget.BACK, "", RING_X - 12, cy - 12, 24, 24));
-        int step = card ? 13 : 24;
+        out.add(
+                new SkillTargetEntity(
+                        Enums.SkillTarget.BACK, "", RING_X - 12, RING_Y - 12, 24, 24));
+
         for (int i = 0; i < school.ranks().size(); i++) {
             out.add(
                     new SkillTargetEntity(
                             Enums.SkillTarget.RANK,
                             Integer.toString(i),
                             i == index ? 147 : 149,
-                            25 + i * step,
+                            25 + i * 14,
                             i == index ? 25 : 23,
-                            step - 2));
+                            12));
         }
-        if (!card && schools.size() > 1) {
+        if (schools.size() > 1) {
             int at = schools.indexOf(school);
             out.add(arrow(Enums.SkillTarget.PREVIOUS, schools, at - 1, 12));
             out.add(arrow(Enums.SkillTarget.NEXT, schools, at + 1, 126));
         }
-        if (card) out.addAll(cardTargets(school, state, lines));
         return out;
     }
 

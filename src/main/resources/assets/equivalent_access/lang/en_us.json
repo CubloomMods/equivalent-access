@@ -196,6 +196,8 @@
   "skills.equivalent_access.need.killed": "Kills",
   "skills.equivalent_access.need.walked": "Blocks walked",
   "skills.equivalent_access.need.seal": "%s seal",
+  "skills.equivalent_access.summary": "%s of %s yours",
+  "skills.equivalent_access.hint": "Click a skill",
   "skills.equivalent_access.title": "Skills",
   "skills.equivalent_access.not_begun": "Not begun",
   "skills.equivalent_access.no_skill": "No skill yet",

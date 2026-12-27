@@ -98,7 +98,6 @@ public final class SkillsRenderer {
             SchoolViewEntity school,
             int index,
             boolean card,
-            int lines,
             List<SchoolViewEntity> schools,
             List<SkillTargetEntity> targets) {
         CodexThemeEntity theme = host.theme();
@@ -108,9 +107,8 @@ public final class SkillsRenderer {
         text(host, g, Component.literal(rank.name()), 12, 22, theme.text());
         money(host, g);
         int cx = SkillsLayoutCalculator.RING_X;
-        if (card && !SkillsLayoutCalculator.ringShown(lines)) return;
-        int cy = SkillsLayoutCalculator.ringY(card, lines);
-        int radius = SkillsLayoutCalculator.radius(card, lines);
+        int cy = SkillsLayoutCalculator.RING_Y;
+        int radius = SkillsLayoutCalculator.RADIUS;
         circle(host, g, cx, cy, radius, rank.open() ? theme.title() : theme.line());
         if (index > 0) below(host, g, school.ranks().get(index - 1), cx, cy, radius * 58 / 100);
         for (SkillTargetEntity target : targets) {
@@ -120,10 +118,15 @@ public final class SkillsRenderer {
                         rank.skills().stream()
                                 .filter(s -> s.id().equals(target.key()))
                                 .findFirst()
-                                .ifPresent(s -> skill(host, g, s, target));
+                                .ifPresent(s -> {
+                                    skill(host, g, s, target);
+                                    if (rank.skills().size() <= Constants.Skills.FEW_SKILLS) {
+                                        name(host, g, s, target);
+                                    }
+                                });
                 case BACK -> {
                     sprite(host, g, "node_open", target);
-                    icon(host, g, school.iconJson(), target);
+                    centred(host, g, owned(school), cx, cy - 3, theme.text());
                 }
                 case RANK ->
                         rankStep(host, g, school, Integer.parseInt(target.key()), index, target);
@@ -139,6 +142,12 @@ public final class SkillsRenderer {
                 case SCHOOL, BUTTON, RESULT, OTHER_SCHOOL -> {}
             }
         }
+        if (!card) {
+            long mine =
+                    rank.skills().stream().filter(s -> s.state() == Enums.SkillState.OWNED).count();
+            centred(host, g, words("summary", mine, rank.skills().size()), cx, 142, theme.text());
+            centred(host, g, words("hint"), cx, 156, theme.muted());
+        }
         if (targets.stream().anyMatch(t -> t.kind() == Enums.SkillTarget.NEXT)) {
             text(host, g, Component.literal("<"), 37, 193, theme.muted());
             text(host, g, Component.literal(">"), 119, 193, theme.muted());
@@ -148,11 +157,34 @@ public final class SkillsRenderer {
         }
     }
 
-    /** The card under a ring. */
+    /** The name under a skill of a bare ring. */
+    private void name(
+            CodexHostScreen host, GuiGraphics g, SkillViewEntity s, SkillTargetEntity at) {
+        centred(
+                host,
+                g,
+                fit(host, s.name(), 64),
+                at.centreX(),
+                at.y() + at.height() + 2,
+                host.theme().text());
+    }
+
+    /** How many skills of the school are the player's, as "1/6". */
+    private static Component owned(SchoolViewEntity school) {
+        List<SkillViewEntity> all =
+                school.ranks().stream().flatMap(r -> r.skills().stream()).toList();
+        long mine = all.stream().filter(s -> s.state() == Enums.SkillState.OWNED).count();
+        return Component.literal(mine + "/" + all.size());
+    }
+
+    /** The card under a ring, drawn above what it covers. */
     public void card(CodexHostScreen host, GuiGraphics g, SkillCardEntity card, String school) {
         CodexThemeEntity theme = host.theme();
         int lines = card.lines().size();
         int y = SkillsLayoutCalculator.cardY(lines);
+        g.pose().pushPose();
+        // the ring's icons are drawn raised, and a long card lies over them
+        g.pose().translate(0, 0, 300);
         sprite(host, g, "card", 5, y, 170, 211 - y);
         sprite(host, g, "node_locked", 13, y + 8, 20, 20);
         icon(host, g, card.iconJson(), 15, y + 10);
@@ -167,11 +199,11 @@ public final class SkillsRenderer {
                 card.seal()
                         ? words("seal")
                         : Component.literal(host.font().plainSubstrByWidth(card.note(), 130));
-        text(host, g, sub, 37, y + 19, theme.text());
-        int line = y + 31;
+        text(host, g, sub, 37, y + 17, theme.text());
+        int line = y + 28;
         for (NeedEntity need : card.lines()) {
             need(host, g, need, line);
-            line += 10;
+            line += 9;
         }
         int foot = SkillsLayoutCalculator.BUTTON_Y;
         if (card.button() != Enums.CardButton.OWNED) {
@@ -196,6 +228,7 @@ public final class SkillsRenderer {
                 132,
                 foot + 3,
                 press ? theme.text() : theme.tabText());
+        g.pose().popPose();
     }
 
     /** The news of a rank that just opened, between the arrows. */
@@ -283,7 +316,7 @@ public final class SkillsRenderer {
     public void focus(CodexHostScreen host, GuiGraphics g, SkillTargetEntity at) {
         g.pose().pushPose();
         // over the icons, which the game draws raised
-        g.pose().translate(0, 0, 250);
+        g.pose().translate(0, 0, 600);
         for (int out = 1; out <= 2; out++) {
             g.renderOutline(
                     host.left() + at.x() - out,

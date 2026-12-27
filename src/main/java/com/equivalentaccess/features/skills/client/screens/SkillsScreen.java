@@ -119,15 +119,7 @@ public final class SkillsScreen implements CodexPanelScreen {
         }
         SchoolViewEntity shown = school.get();
         Optional<SkillCardEntity> card = card(host, shown);
-        renderer.ring(
-                host,
-                g,
-                shown,
-                state.rank(shown),
-                card.isPresent(),
-                state.cardLines(),
-                all,
-                targets);
+        renderer.ring(host, g, shown, state.rank(shown), card.isPresent(), all, targets);
         card.ifPresent(c -> renderer.card(host, g, c, schoolName(c.other())));
         if (card.isEmpty()) {
             state.opened(Util.getMillis()).ifPresent(rank -> renderer.banner(host, g, rank));

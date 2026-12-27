@@ -331,6 +331,9 @@ public final class Constants {
         /** How long the news of an opened rank stays. */
         public static final long BANNER_MILLIS = 2_500;
 
+        /** A ring of no more skills than this draws them bigger, with their names. */
+        public static final int FEW_SKILLS = 2;
+
         /** The results a search shows at once. */
         public static final int RESULTS = 6;
 
