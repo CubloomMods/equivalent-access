@@ -290,6 +290,20 @@ public final class Constants {
         /** The start of the statistic that counts how often a creature was defeated. */
         public static final String KILLED_PREFIX = "killed:";
 
+        /** The statistic of every creature defeated. */
+        public static final String KILLED_STAT = "killed";
+
+        /**
+         * The start of the statistic that counts how often a block, or a tag of blocks, was mined.
+         */
+        public static final String MINED_PREFIX = "mined:";
+
+        /** The statistic of the blocks covered on foot. */
+        public static final String WALKED_STAT = "walked";
+
+        /** The centimetres the game counts in one block of walking. */
+        public static final int CENTIMETRES_A_BLOCK = 100;
+
         /** The key of a player's saved data that holds every mod attachment. */
         public static final String ATTACHMENTS_KEY = "neoforge:attachments";
 
