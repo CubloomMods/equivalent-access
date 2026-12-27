@@ -587,6 +587,12 @@ public final class Constants {
         /** The folder of the compass art, under {@code textures}. */
         public static final String ART_FOLDER = "textures/item/compass/";
 
+        /** The folder of whole models a pack may give a look, under {@code models}. */
+        public static final String MODEL_FOLDER = "item/compass";
+
+        /** The item property a whole model picks its needle's frame by, from 0 to 1. */
+        public static final String ANGLE_PROPERTY = "angle";
+
         /** The art used where a look has none of its own. */
         public static final String DEFAULT_LOOK = "default";
 
