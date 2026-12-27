@@ -4,11 +4,11 @@ import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.surveyor.domain.entities.CommandAnswerEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.CommandFinderEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.FoundSpotEntity;
+import com.equivalentaccess.features.surveyor.domain.entities.SearchProgressEntity;
 import com.equivalentaccess.features.surveyor.domain.gateways.StructureSearchGateway;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -16,7 +16,6 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.levelgen.structure.Structure;
 
@@ -49,27 +48,18 @@ public final class LevelStructureSearchGateway implements StructureSearchGateway
                 .anyMatch(each -> biomes.stream().anyMatch(each.value().biomes()::contains));
     }
 
-    /** Searches in one go, so it takes a while for a large reach. */
+    /** Runs the step by step search to its end. */
     @Override
     public Optional<FoundSpotEntity> nearest(List<String> structures, int radiusChunks) {
-        ServerLevel level = player.serverLevel();
-        try {
-            return Optional.ofNullable(
-                            level.getChunkSource()
-                                    .getGenerator()
-                                    .findNearestMapStructure(
-                                            level,
-                                            HolderSet.direct(holders(structures)),
-                                            player.blockPosition(),
-                                            radiusChunks,
-                                            false))
-                    .map(found ->
-                            new FoundSpotEntity(
-                                    dimension(), found.getFirst().getX(), found.getFirst().getZ()));
-        } catch (RuntimeException ex) {
-            Constants.Mod.LOG.error("Could not search for {}", structures, ex);
-            return Optional.empty();
-        }
+        SlicedStructureSearchGateway search =
+                new SlicedStructureSearchGateway(
+                        player.serverLevel(),
+                        player.blockPosition(),
+                        holders(structures),
+                        radiusChunks);
+        SearchProgressEntity progress = search.step();
+        while (progress.pending()) progress = search.step();
+        return progress.spot();
     }
 
     /**

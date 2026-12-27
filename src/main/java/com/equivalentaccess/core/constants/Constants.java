@@ -709,6 +709,9 @@ public final class Constants {
         /** The rights a finding command runs with, as a shop's commands do. */
         public static final int COMMAND_PERMISSION = 4;
 
+        /** The share of a tick one search may use, in nanoseconds. */
+        public static final long SEARCH_NANOS_PER_TICK = 3_000_000L;
+
         /** How far a search reaches when the file does not say, in chunks. */
         public static final int DEFAULT_RADIUS_CHUNKS = 100;
 
