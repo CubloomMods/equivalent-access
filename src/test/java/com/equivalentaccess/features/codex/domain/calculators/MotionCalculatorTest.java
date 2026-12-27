@@ -1,4 +1,4 @@
-package com.equivalentaccess.features.estate.domain.calculators;
+package com.equivalentaccess.features.codex.domain.calculators;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

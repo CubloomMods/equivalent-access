@@ -2,16 +2,19 @@ package com.equivalentaccess.features.codex.client.screens;
 
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.codex.client.formatters.PriceLinesFormatter;
+import com.equivalentaccess.features.codex.client.renderers.CoinFlightRenderer;
 import com.equivalentaccess.features.codex.client.widgets.SearchBoxWidget;
 import com.equivalentaccess.features.codex.domain.calculators.CatalogViewCalculator;
 import com.equivalentaccess.features.codex.domain.calculators.PriceHintCalculator;
 import com.equivalentaccess.features.codex.domain.calculators.ScrollbarCalculator;
 import com.equivalentaccess.features.codex.domain.entities.CodexThemeEntity;
+import com.equivalentaccess.features.codex.domain.states.SaleFlightState;
 import com.equivalentaccess.features.codex.game.dtos.CatalogEntryDto;
 import com.equivalentaccess.features.codex.game.payloads.BuyPayload;
 import com.equivalentaccess.features.codex.game.payloads.ToggleFavouritePayload;
 import com.equivalentaccess.features.codex.game.services.IconsService;
 import com.equivalentaccess.features.codex.game.states.ClientCodexState;
+import com.equivalentaccess.features.economy.domain.formatters.CoinsFormatter;
 import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter;
 import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.ArrayList;
@@ -46,6 +49,9 @@ public final class CollectionScreen implements CodexPanelScreen {
 
     /** Whether the scrollbar's thumb is held. */
     private boolean dragging;
+
+    /** The flight whose start was noted, and where the mouse was then. */
+    private int flown, flownFromX, flownFromY;
 
     /** The collection tab of this window. */
     public CollectionScreen(CodexScreen screen, ClientCodexState codex) {
@@ -222,22 +228,22 @@ public final class CollectionScreen implements CodexPanelScreen {
         int oy = host.top();
         int right = ox + host.width() - Constants.Codex.GRID_X;
         boolean help = false;
-        if (codex.sale().showing()) {
-            soldAmount(host, g, ox + Constants.Codex.GRID_X, oy + 6);
-        } else {
-            g.drawString(
-                    host.font(),
-                    screen.getTitle(),
-                    ox + Constants.Codex.GRID_X,
-                    oy + 6,
-                    theme.title());
-            help = helpMark(host, g, mx, my);
-        }
-        Component balance = CoinLabelsFormatter.component(host.balance());
         g.drawString(
-                host.font(), balance, right - host.font().width(balance), oy + 6, theme.balance());
+                host.font(), screen.getTitle(), ox + Constants.Codex.GRID_X, oy + 6, theme.title());
+        help = helpMark(host, g, mx, my);
+        SaleFlightState sale = codex.sale();
+        float progress = sale.progress(theme.coinTicks(), pt);
+        Component balance =
+                CoinLabelsFormatter.component(sale.shown(host.balance(), theme.coinTicks(), pt));
+        g.drawString(
+                host.font(),
+                balance,
+                right - host.font().width(balance),
+                oy + 6,
+                progress < 1 ? theme.good() : theme.balance());
         grid(host, g, mx, my);
         scrollbar(host, g);
+        coins(host, g, progress, mx, my, right - 16, oy + 6);
         if (shown.isEmpty()) emptyMessage(host, g);
         codex.notice().ifPresent(notice -> notice(host, g, notice));
         if (help) shortcuts(host, g, mx, my);
@@ -256,11 +262,24 @@ public final class CollectionScreen implements CodexPanelScreen {
         g.fill(left + 1, top + 1, right - 1, bottom - 1, fill);
     }
 
-    /** What the last sales paid, where the title otherwise is. */
-    private void soldAmount(CodexHostScreen host, GuiGraphics g, int x, int y) {
-        Component amount =
-                Component.literal("+").append(CoinLabelsFormatter.component(codex.sale().amount()));
-        g.drawString(host.font(), amount, x, y, host.theme().good());
+    /** The sold coins on their way to the balance, from where the mouse was when they left. */
+    private void coins(
+            CodexHostScreen host, GuiGraphics g, float progress, int mx, int my, int toX, int toY) {
+        SaleFlightState sale = codex.sale();
+        if (flown != sale.flights()) {
+            flown = sale.flights();
+            flownFromX = mx;
+            flownFromY = my;
+        }
+        if (progress >= 1) return;
+        CoinFlightRenderer.draw(
+                g,
+                CoinsFormatter.pieces(sale.amount(), host.theme().coinsOfAKind()),
+                flownFromX,
+                flownFromY,
+                toX,
+                toY,
+                progress);
     }
 
     /** Draws the question mark beside the title and says whether the mouse is on it. */

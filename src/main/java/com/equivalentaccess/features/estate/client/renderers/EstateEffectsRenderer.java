@@ -2,11 +2,11 @@ package com.equivalentaccess.features.estate.client.renderers;
 
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
+import com.equivalentaccess.features.codex.domain.calculators.MotionCalculator;
 import com.equivalentaccess.features.codex.domain.entities.CodexThemeEntity;
 import com.equivalentaccess.features.codex.domain.services.ClientFeedbackService;
 import com.equivalentaccess.features.estate.client.states.CollectionState;
 import com.equivalentaccess.features.estate.client.states.PurchaseState;
-import com.equivalentaccess.features.estate.domain.calculators.MotionCalculator;
 import com.equivalentaccess.features.estate.domain.clocks.AnimationClock;
 import com.equivalentaccess.features.estate.domain.states.PendingAskState;
 import com.equivalentaccess.features.estate.game.dtos.EstateRowDto;

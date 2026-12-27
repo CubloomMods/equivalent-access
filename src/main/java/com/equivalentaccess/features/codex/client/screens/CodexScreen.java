@@ -232,6 +232,7 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu>
         if (heard != codex.sale().sales()) {
             heard = codex.sale().sales();
             sounds.coins();
+            codex.sale().launch(theme().coinTicks());
         }
         panel(currentTab).tick();
     }

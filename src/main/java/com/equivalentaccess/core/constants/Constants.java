@@ -233,9 +233,6 @@ public final class Constants {
         /** The thumb of the scrollbar is never shorter than this. */
         public static final int SMALLEST_THUMB = 8;
 
-        /** Client ticks a sale's amount shows: two seconds. */
-        public static final int FLOAT_TICKS = 40;
-
         /** How loud the Codex plays when the player has not chosen, in percent. */
         public static final int DEFAULT_VOLUME = 60;
 

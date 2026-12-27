@@ -4,7 +4,7 @@ import static com.equivalentaccess.core.constants.Constants.Income.PAGE_LEFT;
 import static com.equivalentaccess.core.constants.Constants.Income.PAGE_RIGHT;
 
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.core.constants.Enums;
+import com.equivalentaccess.features.codex.client.renderers.CoinFlightRenderer;
 import com.equivalentaccess.features.codex.client.screens.CodexHostScreen;
 import com.equivalentaccess.features.codex.domain.entities.CodexThemeEntity;
 import com.equivalentaccess.features.codex.game.services.IconsService;
@@ -188,40 +188,14 @@ public final class EstateDrawRenderer {
 
     /** The collected coins arcing from the button to the balance, one after another. */
     void coins(CollectionState from, float progress) {
-        List<Enums.Coin> pieces = CoinsFormatter.pieces(from.amount(), host.theme().coinsOfAKind());
-        g.pose().pushPose();
-        g.pose().translate(0, 0, 200);
-        // the last coin leaves half way through, so that each has as long to fly
-        float apart = 0.5f / Math.max(1, pieces.size());
-        for (int i = 0; i < pieces.size(); i++) {
-            float own = (progress - i * apart) / 0.5f;
-            if (own <= 0 || own >= 1) continue;
-            int spread = i % 7 - 3;
-            double x =
-                    from.fromX() + spread * 7 * (1 - own) + (PAGE_RIGHT - 16 - from.fromX()) * own;
-            double arc = Math.sin(own * Math.PI) * (30 - Math.abs(spread) * 4);
-            double y = from.fromY() + (10 - from.fromY()) * own - arc;
-            g.blit(
-                    ModIdFormatter.id("textures/font/coins.png"),
-                    host.left() + (int) x,
-                    host.top() + (int) y,
-                    metal(pieces.get(i)),
-                    0,
-                    8,
-                    8,
-                    24,
-                    8);
-        }
-        g.pose().popPose();
-    }
-
-    /** Where a metal's coin starts in the coin picture. */
-    private static int metal(Enums.Coin coin) {
-        return switch (coin) {
-            case GOLD -> 0;
-            case SILVER -> 8;
-            case COPPER -> 16;
-        };
+        CoinFlightRenderer.draw(
+                g,
+                CoinsFormatter.pieces(from.amount(), host.theme().coinsOfAKind()),
+                host.left() + from.fromX(),
+                host.top() + from.fromY(),
+                host.left() + PAGE_RIGHT - 16,
+                host.top() + 10,
+                progress);
     }
 
     /** A button with its words, pale when it cannot be pressed. */

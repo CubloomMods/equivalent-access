@@ -1,4 +1,4 @@
-package com.equivalentaccess.features.estate.domain.calculators;
+package com.equivalentaccess.features.codex.domain.calculators;
 
 /** How far along a short animation is. */
 public final class MotionCalculator {
