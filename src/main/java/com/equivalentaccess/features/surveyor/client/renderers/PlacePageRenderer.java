@@ -78,9 +78,6 @@ public final class PlacePageRenderer {
         PlaceLayoutEntity layout =
                 PlaceLayoutCalculator.layout(row.facts(), description(host, row).size(), faces);
         int button = layout.button();
-        if (creatureAt(host, row, layout, mouseX, mouseY).isPresent()) {
-            return Optional.of(Enums.PlaceSpot.CREATURE);
-        }
         if (x >= 15 && x < 165 && y >= button && y < button + 15) {
             return Optional.of(Enums.PlaceSpot.BUTTON);
         }
@@ -88,7 +85,7 @@ public final class PlacePageRenderer {
     }
 
     /** The creature whose slot is under the mouse. */
-    public static Optional<String> creatureAt(
+    private static Optional<String> creatureAt(
             CodexHostScreen host,
             CompassRowEntity row,
             PlaceLayoutEntity layout,
@@ -106,17 +103,6 @@ public final class PlacePageRenderer {
             }
         }
         return Optional.empty();
-    }
-
-    /** The creature under the mouse on the page, for a click. */
-    public static Optional<String> creature(
-            CodexHostScreen host, CompassRowEntity row, double mouseX, double mouseY) {
-        return creatureAt(
-                host,
-                row,
-                PlaceLayoutCalculator.layout(row.facts(), description(host, row).size(), true),
-                mouseX,
-                mouseY);
     }
 
     /** The faces of who is there, and the name of the one under the mouse. */

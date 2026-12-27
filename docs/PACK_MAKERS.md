@@ -178,7 +178,7 @@ A place's page shows what its entry says, and leaves out what it does not:
 | Field | Meaning |
 | --- | --- |
 | `danger` | 0 to 5 marks. |
-| `residents` | Up to 6 creature ids. Faces and their pages come from the Bestiary, so they show only while it is on. |
+| `residents` | Up to 6 creature ids. Faces come from the Bestiary, so they show only while it is on. |
 | `loot` | Up to 6 item ids. The page counts how many the player has not learned. |
 | `only` | Items of `loot` found nowhere else, framed in gold. |
 | `description` | A line or a language key. Default: `place.equivalent_access.<namespace>.<path>.description`. |

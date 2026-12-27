@@ -160,15 +160,6 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu>
         return currentTab.equals(tabId);
     }
 
-    /** Changes to a tab that has something to show. */
-    @Override
-    public void showTab(String tabId) {
-        tabs.shown().stream()
-                .filter(tab -> tab.id().equals(tabId))
-                .findFirst()
-                .ifPresent(this::select);
-    }
-
     /** Plays a sound of the mod. */
     @Override
     public void play(String sound) {

@@ -338,11 +338,6 @@ public final class CompassScreen implements CodexPanelScreen {
                 state.click(row, PlacePageRenderer.room(host))
                         .ifPresent(asked -> send(row.id(), asked));
             }
-            case CREATURE ->
-                    faces.get()
-                            .ifPresent(gateway ->
-                                    PlacePageRenderer.creature(host, row, mouseX, mouseY)
-                                            .ifPresent(id -> gateway.open(host, id)));
         }
         return true;
     }

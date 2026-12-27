@@ -113,9 +113,7 @@ public final class Enums {
         /** The favourite mark. */
         STAR,
         /** The button that buys, takes or returns. */
-        BUTTON,
-        /** One of the creatures who are there. */
-        CREATURE
+        BUTTON
     }
 
     /** What an item keeps besides what a vanilla container holds, worst last. */
