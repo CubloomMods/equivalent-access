@@ -169,7 +169,7 @@
   "screen.equivalent_access.estate.one": "one",
   "screen.equivalent_access.estate.ten": "ten",
   "screen.equivalent_access.estate.max": "Max",
-  "screen.equivalent_access.estate.bulk": "%s",
+  "screen.equivalent_access.estate.bulk": "+%s",
   "screen.equivalent_access.estate.all": "all (%s)",
   "screen.equivalent_access.estate.all_none": "all",
   "screen.equivalent_access.estate.span.minutes": "%s min",
