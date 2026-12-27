@@ -7,6 +7,7 @@ import com.equivalentaccess.features.surveyor.domain.entities.CompassRowEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.FoundSpotEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.ListedPlaceEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.PlaceEntity;
+import com.equivalentaccess.features.surveyor.domain.entities.PlaceFactsEntity;
 import com.equivalentaccess.features.surveyor.domain.gateways.CompassInventoryGateway;
 import com.equivalentaccess.features.surveyor.domain.repositories.FavouritePlacesRepository;
 import com.equivalentaccess.features.surveyor.domain.repositories.OwnedCompassRepository;
@@ -79,7 +80,19 @@ class CompassRowsCalculatorTest {
     /** A listed place of this id. */
     private static ListedPlaceEntity listed(String id) {
         PlaceEntity place =
-                new PlaceEntity(id, List.of("m:a"), Optional.empty(), 7, Optional.empty(), id);
+                new PlaceEntity(
+                        id,
+                        List.of("m:a"),
+                        Optional.empty(),
+                        7,
+                        Optional.empty(),
+                        id,
+                        new PlaceFactsEntity(
+                                Optional.empty(),
+                                List.of(),
+                                List.of("m:old", "m:new"),
+                                List.of(),
+                                Optional.empty()));
         return new ListedPlaceEntity(place, "m", List.of("x:over"), "ruins");
     }
 
@@ -95,7 +108,8 @@ class CompassRowsCalculatorTest {
                             List.of(listed("new"), listed("kept"), listed("held")),
                             owned,
                             inventory,
-                            favourites);
+                            favourites,
+                            item -> item.equals("m:new"));
 
             assertEquals(
                     List.of(
@@ -104,6 +118,7 @@ class CompassRowsCalculatorTest {
                             Enums.CompassStanding.CARRIED),
                     rows.stream().map(CompassRowEntity::standing).toList());
             assertEquals(7, rows.get(0).price());
+            assertEquals(List.of("m:new"), rows.get(0).toLearn());
             assertEquals(
                     List.of(false, true, false),
                     rows.stream().map(CompassRowEntity::favourite).toList());

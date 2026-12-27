@@ -7,6 +7,7 @@ import com.equivalentaccess.features.surveyor.domain.gateways.CompassInventoryGa
 import com.equivalentaccess.features.surveyor.domain.repositories.FavouritePlacesRepository;
 import com.equivalentaccess.features.surveyor.domain.repositories.OwnedCompassRepository;
 import java.util.List;
+import java.util.function.Predicate;
 
 /** Works out what one player is shown of the listed places. */
 public final class CompassRowsCalculator {
@@ -18,7 +19,8 @@ public final class CompassRowsCalculator {
             List<ListedPlaceEntity> places,
             OwnedCompassRepository owned,
             CompassInventoryGateway inventory,
-            FavouritePlacesRepository favourites) {
+            FavouritePlacesRepository favourites,
+            Predicate<String> unlearned) {
         return places.stream()
                 .map(listed ->
                         new CompassRowEntity(
@@ -29,7 +31,10 @@ public final class CompassRowsCalculator {
                                 listed.mod(),
                                 listed.dimensions(),
                                 standing(listed.place().id(), owned, inventory),
-                                favourites.isFavourite(listed.place().id())))
+                                favourites.isFavourite(listed.place().id()),
+                                listed.place().look(),
+                                listed.place().facts(),
+                                listed.place().facts().loot().stream().filter(unlearned).toList()))
                 .toList();
     }
 

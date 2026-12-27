@@ -13,9 +13,37 @@ public record CompassRowEntity(
         String mod,
         List<String> dimensions,
         Enums.CompassStanding standing,
-        boolean favourite) {
-    /** Keeps its own copy of the dimensions. */
+        boolean favourite,
+        String look,
+        PlaceFactsEntity facts,
+        List<String> toLearn) {
+    /** Keeps its own copies of the lists. */
     public CompassRowEntity {
         dimensions = List.copyOf(dimensions);
+        toLearn = List.copyOf(toLearn);
+    }
+
+    /** A row of a place nothing is said of. */
+    public CompassRowEntity(
+            String id,
+            Optional<String> name,
+            long price,
+            String category,
+            String mod,
+            List<String> dimensions,
+            Enums.CompassStanding standing,
+            boolean favourite) {
+        this(
+                id,
+                name,
+                price,
+                category,
+                mod,
+                dimensions,
+                standing,
+                favourite,
+                id,
+                PlaceFactsEntity.NONE,
+                List.of());
     }
 }

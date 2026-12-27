@@ -61,7 +61,7 @@ public final class EquivalentAccess {
                 income,
                 new MilestoneSlice(stats, economy),
                 bestiary,
-                new SurveyorSlice(accounts),
+                new SurveyorSlice(accounts, economy.prices()),
                 new ChatSlice());
     }
 }

@@ -2,6 +2,7 @@ package com.equivalentaccess.features.surveyor.game.payloads;
 
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.surveyor.domain.entities.CompassRowEntity;
+import com.equivalentaccess.features.surveyor.domain.entities.PlaceFactsEntity;
 import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -42,6 +43,13 @@ public record CompassStatePayload(List<CompassRowEntity> rows) implements Custom
             buffer.writeCollection(row.dimensions(), (out, each) -> out.writeUtf(each));
             buffer.writeEnum(row.standing());
             buffer.writeBoolean(row.favourite());
+            buffer.writeUtf(row.look());
+            buffer.writeOptional(row.facts().danger(), (out, each) -> out.writeVarInt(each));
+            writeTexts(buffer, row.facts().residents());
+            writeTexts(buffer, row.facts().loot());
+            writeTexts(buffer, row.facts().only());
+            buffer.writeOptional(row.facts().description(), (out, each) -> out.writeUtf(each));
+            writeTexts(buffer, row.toLearn());
         }
     }
 
@@ -59,8 +67,26 @@ public record CompassStatePayload(List<CompassRowEntity> rows) implements Custom
                             buffer.readUtf(),
                             buffer.readCollection(ArrayList::new, in -> in.readUtf()),
                             buffer.readEnum(Enums.CompassStanding.class),
-                            buffer.readBoolean()));
+                            buffer.readBoolean(),
+                            buffer.readUtf(),
+                            new PlaceFactsEntity(
+                                    buffer.readOptional(in -> in.readVarInt()),
+                                    readTexts(buffer),
+                                    readTexts(buffer),
+                                    readTexts(buffer),
+                                    buffer.readOptional(in -> in.readUtf())),
+                            readTexts(buffer)));
         }
         return new CompassStatePayload(rows);
+    }
+
+    /** A list of texts. */
+    private static void writeTexts(RegistryFriendlyByteBuf buffer, List<String> texts) {
+        buffer.writeCollection(texts, (out, each) -> out.writeUtf(each));
+    }
+
+    /** Reads a list of texts. */
+    private static List<String> readTexts(RegistryFriendlyByteBuf buffer) {
+        return buffer.readCollection(ArrayList::new, in -> in.readUtf());
     }
 }

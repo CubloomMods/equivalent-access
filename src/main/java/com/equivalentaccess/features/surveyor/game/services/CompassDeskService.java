@@ -2,6 +2,8 @@ package com.equivalentaccess.features.surveyor.game.services;
 
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.errors.Failure;
+import com.equivalentaccess.features.economy.domain.entities.AccountEntity;
+import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import com.equivalentaccess.features.economy.game.services.AccountsService;
 import com.equivalentaccess.features.surveyor.domain.calculators.CompassRowsCalculator;
 import com.equivalentaccess.features.surveyor.domain.calculators.PlaceListingCalculator;
@@ -25,6 +27,7 @@ import com.equivalentaccess.features.surveyor.game.repositories.PlayerFavouriteP
 import com.equivalentaccess.features.surveyor.game.repositories.PlayerOwnedCompassRepository;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
@@ -34,6 +37,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class CompassDeskService {
     /** The places and prices. */
     private final CompassRepository catalog;
+
+    /** What items are worth. */
+    private final PriceListService prices;
 
     /** The players' money. */
     private final AccountsService accounts;
@@ -54,7 +60,12 @@ public final class CompassDeskService {
     private final ToggleFavouriteUseCase mark = new ToggleFavouriteUseCase();
 
     /** Serves the places of {@code catalog} as {@code item}, paid from {@code accounts}. */
-    public CompassDeskService(CompassRepository catalog, AccountsService accounts, Item item) {
+    public CompassDeskService(
+            CompassRepository catalog,
+            AccountsService accounts,
+            PriceListService prices,
+            Item item) {
+        this.prices = prices;
         this.catalog = catalog;
         this.accounts = accounts;
         this.item = item;
@@ -72,7 +83,8 @@ public final class CompassDeskService {
                                 listed(player),
                                 owned,
                                 inventory,
-                                new PlayerFavouritePlacesRepository(player))));
+                                new PlayerFavouritePlacesRepository(player),
+                                unlearned(player))));
     }
 
     /** Does what was asked, says why not if it could not, and sends the new state. */
@@ -109,6 +121,12 @@ public final class CompassDeskService {
                                 Component.translatable("message.equivalent_access.compass.no_room"),
                                 true));
         sendState(player);
+    }
+
+    /** Whether the player could still learn an item by selling it. */
+    private Predicate<String> unlearned(ServerPlayer player) {
+        AccountEntity account = accounts.of(player);
+        return item -> prices.hasValue(item) && !account.knows(prices.soldAs(item));
     }
 
     /** The places the game has a structure for. */

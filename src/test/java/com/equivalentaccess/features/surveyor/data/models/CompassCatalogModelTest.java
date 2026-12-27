@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.surveyor.domain.entities.CompassCatalogEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.PlaceEntity;
+import com.equivalentaccess.features.surveyor.domain.entities.PlaceFactsEntity;
 import com.google.gson.JsonParser;
 import java.util.List;
 import java.util.Optional;
@@ -36,7 +37,8 @@ class CompassCatalogModelTest {
                             Optional.empty(),
                             0,
                             Optional.empty(),
-                            "tower"),
+                            "tower",
+                            PlaceFactsEntity.NONE),
                     place);
         }
 
@@ -68,6 +70,24 @@ class CompassCatalogModelTest {
 
             assertEquals(Constants.Compass.DEFAULT_RADIUS_CHUNKS, catalog.searchRadiusChunks());
             assertEquals(List.of(), catalog.places());
+        }
+
+        /** A page shows what the pack says, within its room. */
+        @Test
+        void fromJsonReadsTheFactsOfAPlace() {
+            String json =
+                    "{'places':[{'structure':'m:a','danger':9,'description':'d',"
+                            + "'residents':['m:r','Bad Id'],"
+                            + "'loot':['m:1','m:2','m:3','m:4','m:5','m:6','m:7'],"
+                            + "'only':['m:1']}]}";
+
+            PlaceFactsEntity facts = read(json).places().get(0).facts();
+
+            assertEquals(Optional.of(Constants.Compass.MOST_DANGER), facts.danger());
+            assertEquals(List.of("m:r"), facts.residents());
+            assertEquals(Constants.Compass.MOST_SHOWN, facts.loot().size());
+            assertEquals(List.of("m:1"), facts.only());
+            assertEquals(Optional.of("d"), facts.description());
         }
 
         /** The example a fresh install gets must read in full. */

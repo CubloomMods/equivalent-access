@@ -4,6 +4,7 @@ import com.equivalentaccess.app.TabSlice;
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.codex.client.registries.HubTabsRegistry;
 import com.equivalentaccess.features.codex.game.states.CodexSessionState;
+import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import com.equivalentaccess.features.economy.game.services.AccountsService;
 import com.equivalentaccess.features.surveyor.client.handlers.CompassClientHandler;
 import com.equivalentaccess.features.surveyor.client.handlers.CompassTabHandler;
@@ -66,8 +67,12 @@ public final class SurveyorSlice implements TabSlice {
     /** Answers about compasses, made once the item is registered. */
     private CompassDeskService desk;
 
+    /** What items are worth. */
+    private final PriceListService prices;
+
     /** Compasses paid from {@code accounts}. */
-    public SurveyorSlice(AccountsService accounts) {
+    public SurveyorSlice(AccountsService accounts, PriceListService prices) {
+        this.prices = prices;
         this.accounts = accounts;
         compass =
                 items.register(
@@ -105,7 +110,7 @@ public final class SurveyorSlice implements TabSlice {
 
     /** The service, made on first use. */
     private CompassDeskService desk() {
-        if (desk == null) desk = new CompassDeskService(catalog, accounts, compass.get());
+        if (desk == null) desk = new CompassDeskService(catalog, accounts, prices, compass.get());
         return desk;
     }
 
