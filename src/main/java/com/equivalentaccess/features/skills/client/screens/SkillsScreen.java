@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Supplier;
+import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -96,7 +97,7 @@ public final class SkillsScreen implements CodexPanelScreen {
             CodexHostScreen host, GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         List<SchoolViewEntity> all = schools.get();
         if (all.isEmpty()) return;
-        List<SkillTargetEntity> targets = SkillsLayoutCalculator.targets(all, state);
+        List<SkillTargetEntity> targets = targets();
         Optional<SkillTargetEntity> under =
                 targets.stream()
                         .filter(t -> t.holds(mouseX - host.left(), mouseY - host.top()))
@@ -118,8 +119,19 @@ public final class SkillsScreen implements CodexPanelScreen {
         }
         SchoolViewEntity shown = school.get();
         Optional<SkillCardEntity> card = card(host, shown);
-        renderer.ring(host, g, shown, state.rank(shown), card.isPresent(), all, targets);
+        renderer.ring(
+                host,
+                g,
+                shown,
+                state.rank(shown),
+                card.isPresent(),
+                state.cardLines(),
+                all,
+                targets);
         card.ifPresent(c -> renderer.card(host, g, c, schoolName(c.jump())));
+        if (card.isEmpty()) {
+            state.opened(Util.getMillis()).ifPresent(rank -> renderer.banner(host, g, rank));
+        }
         focused().ifPresent(t -> renderer.focus(host, g, t));
         under.flatMap(t -> name(all, shown, t))
                 .ifPresent(name -> g.renderTooltip(host.font(), name, mouseX, mouseY));
@@ -131,7 +143,7 @@ public final class SkillsScreen implements CodexPanelScreen {
         if (button != 0 || window.isEmpty()) return false;
         CodexHostScreen host = window.get();
         Optional<SkillTargetEntity> hit =
-                SkillsLayoutCalculator.targets(schools.get(), state).stream()
+                targets().stream()
                         .filter(t -> t.holds(mouseX - host.left(), mouseY - host.top()))
                         .findFirst();
         state.focus(Optional.empty());
@@ -234,6 +246,13 @@ public final class SkillsScreen implements CodexPanelScreen {
 
     /** What can be pointed at now. */
     private List<SkillTargetEntity> targets() {
+        // the card's height, and so what lies where, depends on how its lines wrap
+        window.ifPresent(host ->
+                state.cardLines(
+                        state.school(schools.get())
+                                .flatMap(school -> card(host, school))
+                                .map(card -> renderer.lineCount(host, card))
+                                .orElse(0)));
         return SkillsLayoutCalculator.targets(schools.get(), state);
     }
 

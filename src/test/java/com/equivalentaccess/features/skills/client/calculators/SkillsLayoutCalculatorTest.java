@@ -81,8 +81,8 @@ class SkillsLayoutCalculatorTest {
             assertEquals(0, of(targets, Enums.SkillTarget.NEXT).size());
             assertTrue(
                     of(targets, Enums.SkillTarget.SKILL).get(0).y()
-                            < SkillsLayoutCalculator.ringY(false)
-                                    - SkillsLayoutCalculator.radius(false));
+                            < SkillsLayoutCalculator.ringY(false, 0)
+                                    - SkillsLayoutCalculator.radius(false, 0));
         }
     }
 
@@ -104,6 +104,31 @@ class SkillsLayoutCalculatorTest {
             assertEquals(6, of(targets, Enums.SkillTarget.RESULT).size());
             assertEquals("a/ball 2", targets.get(0).key());
             assertEquals(1, of(targets, Enums.SkillTarget.SEARCH).size());
+        }
+    }
+
+    @Nested
+    @DisplayName("Method cardY() behaves correctly")
+    class CardY {
+        @Test
+        void cardYGrowsUpwardsPastThreeLines() {
+            assertEquals(137, SkillsLayoutCalculator.cardY(0));
+            assertEquals(137, SkillsLayoutCalculator.cardY(3));
+            assertEquals(107, SkillsLayoutCalculator.cardY(6));
+            assertEquals(29, SkillsLayoutCalculator.cardY(30));
+        }
+
+        @Test
+        void cardYLeavesOnlyTheButtonUnderATallCard() {
+            SchoolViewEntity water =
+                    school("a", rank(false, true, skill("x", Enums.SkillState.OPEN, 1)));
+            SkillsPageState state = new SkillsPageState();
+            state.open(water);
+            state.toggle("x");
+            state.cardLines(6);
+            List<SkillTargetEntity> targets = SkillsLayoutCalculator.targets(List.of(water), state);
+            assertEquals(1, targets.size());
+            assertEquals(Enums.SkillTarget.BUTTON, targets.get(0).kind());
         }
     }
 

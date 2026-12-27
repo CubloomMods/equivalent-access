@@ -18,6 +18,39 @@ public final class SkillsPageState {
     /** The skill or seal whose card is open. */
     private Optional<String> card = Optional.empty();
 
+    /** How many lines of requirements the open card shows. */
+    private int cardLines;
+
+    /** The news to show, such as a rank that opened, and until when. */
+    private String banner = "";
+
+    /** When the news goes away, in milliseconds. */
+    private long bannerEnds;
+
+    /** How many lines of requirements the open card shows. */
+    public int cardLines() {
+        return cardLines;
+    }
+
+    /** Takes the number of lines the open card needs. */
+    public void cardLines(int lines) {
+        cardLines = lines;
+    }
+
+    /** Shows that the rank of this number opened, closing its seal's card. */
+    public void announce(int opened, long until) {
+        banner = Integer.toString(opened);
+        bannerEnds = until;
+        if (card.equals(Optional.of("#" + opened))) card = Optional.empty();
+    }
+
+    /** The number of the rank that just opened, while the news is shown. */
+    public Optional<Integer> opened(long now) {
+        return banner.isEmpty() || now >= bannerEnds
+                ? Optional.empty()
+                : Optional.of(Integer.parseInt(banner));
+    }
+
     /** What is being searched for, empty while the search is closed. */
     private Optional<String> query = Optional.empty();
 
@@ -103,6 +136,7 @@ public final class SkillsPageState {
 
     /** Turns to a school, at the highest rank open to the player. */
     public void open(SchoolViewEntity next) {
+        banner = "";
         query = Optional.empty();
         school = Optional.of(next.id());
         pointed = next.id();

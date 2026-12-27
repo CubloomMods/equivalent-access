@@ -22,23 +22,30 @@ public final class SkillsLayoutCalculator {
     /** The middle of the wheel, down. */
     public static final int WHEEL_Y = 115;
 
-    /** Where the card starts. */
-    public static final int CARD_Y = 137;
-
     /** The middle of a ring, across. */
     public static final int RING_X = 80;
 
     /** Holds functions only: never made. */
     private SkillsLayoutCalculator() {}
 
+    /** Where a card of this many requirement lines starts; it grows upwards. */
+    public static int cardY(int lines) {
+        return Math.max(29, 137 - 10 * Math.max(0, lines - 3));
+    }
+
+    /** Whether a card of this many lines still leaves room for the ring and the rail. */
+    public static boolean ringShown(int lines) {
+        return lines <= 4;
+    }
+
     /** The middle of a ring, down: higher while a card is open. */
-    public static int ringY(boolean card) {
-        return card ? 80 : 117;
+    public static int ringY(boolean card, int lines) {
+        return card ? cardY(lines) - 57 : 117;
     }
 
     /** How far the skills of a ring lie from its middle. */
-    public static int radius(boolean card) {
-        return card ? 42 : 59;
+    public static int radius(boolean card, int lines) {
+        return card ? 42 - (137 - cardY(lines)) / 2 : 59;
     }
 
     /** The size of a node, smaller when a ring is full. */
@@ -56,7 +63,9 @@ public final class SkillsLayoutCalculator {
                         state.school(schools)
                                 .map(school -> ring(schools, school, state))
                                 .orElseGet(() -> wheel(schools)));
-        out.add(new SkillTargetEntity(Enums.SkillTarget.SEARCH, "", 80, 9, 17, 15));
+        if (state.card().isEmpty() || ringShown(state.cardLines())) {
+            out.add(new SkillTargetEntity(Enums.SkillTarget.SEARCH, "", 80, 9, 17, 15));
+        }
         return out;
     }
 
@@ -104,8 +113,10 @@ public final class SkillsLayoutCalculator {
             List<SchoolViewEntity> schools, SchoolViewEntity school, SkillsPageState state) {
         List<SkillTargetEntity> out = new ArrayList<>();
         boolean card = state.card().isPresent();
-        int cy = ringY(card);
-        int radius = radius(card);
+        int lines = state.cardLines();
+        if (card && !ringShown(lines)) return new ArrayList<>(List.of(button(lines)));
+        int cy = ringY(card, lines);
+        int radius = radius(card, lines);
         int index = state.rank(school);
         RankViewEntity rank = school.ranks().get(index);
         List<SkillViewEntity> skills = rank.skills();
@@ -152,10 +163,15 @@ public final class SkillsLayoutCalculator {
             out.add(arrow(Enums.SkillTarget.PREVIOUS, schools, at - 1, 12));
             out.add(arrow(Enums.SkillTarget.NEXT, schools, at + 1, 126));
         }
-        if (card) {
-            out.add(new SkillTargetEntity(Enums.SkillTarget.BUTTON, "", 108, CARD_Y + 56, 58, 14));
-        }
+        if (card) out.add(button(lines));
         return out;
+    }
+
+    /** The button of a card of this many lines, at its foot. */
+    private static SkillTargetEntity button(int lines) {
+        int height = 74 + 10 * Math.max(0, lines - 3);
+        return new SkillTargetEntity(
+                Enums.SkillTarget.BUTTON, "", 108, cardY(lines) + height - 18, 58, 14);
     }
 
     /** The button to the school {@code at}, counting round. */

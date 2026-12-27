@@ -43,6 +43,16 @@ class SkillsPageStateTest {
         }
 
         @Test
+        void announceShowsTheOpenedRankForAWhileAndClosesItsSealsCard() {
+            SkillsPageState state = new SkillsPageState();
+            state.toggle("#1");
+            state.announce(1, 100);
+            assertTrue(state.card().isEmpty());
+            assertEquals(Optional.of(1), state.opened(99));
+            assertTrue(state.opened(100).isEmpty());
+        }
+
+        @Test
         void backClosesTheCardThenTheSchoolAndThenNothing() {
             SkillsPageState state = new SkillsPageState();
             state.open(SCHOOL);

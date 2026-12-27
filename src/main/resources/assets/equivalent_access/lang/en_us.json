@@ -190,6 +190,7 @@
   "skills.equivalent_access.state.go_seal": "go to seal",
   "skills.equivalent_access.state.go_school": "go to %s",
   "skills.equivalent_access.state.buy": "buy",
+  "skills.equivalent_access.opened": "Rank %s opened",
   "skills.equivalent_access.title": "Skills",
   "skills.equivalent_access.not_begun": "Not begun",
   "skills.equivalent_access.no_skill": "No skill yet",

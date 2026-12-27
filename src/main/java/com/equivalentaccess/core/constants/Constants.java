@@ -314,6 +314,9 @@ public final class Constants {
         /** The shade over the icon of a locked skill. */
         public static final int LOCKED_VEIL = 0x99140C08;
 
+        /** How long the news of an opened rank stays. */
+        public static final long BANNER_MILLIS = 2_500;
+
         /** The results a search shows at once. */
         public static final int RESULTS = 6;
 

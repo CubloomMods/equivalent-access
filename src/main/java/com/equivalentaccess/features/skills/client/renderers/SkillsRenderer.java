@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 
 /** Draws the wheel, a rank's ring, the side rail and the card. */
@@ -90,6 +91,7 @@ public final class SkillsRenderer {
             SchoolViewEntity school,
             int index,
             boolean card,
+            int lines,
             List<SchoolViewEntity> schools,
             List<SkillTargetEntity> targets) {
         CodexThemeEntity theme = host.theme();
@@ -99,8 +101,9 @@ public final class SkillsRenderer {
         text(host, g, Component.literal(rank.name()), 12, 22, theme.text());
         money(host, g);
         int cx = SkillsLayoutCalculator.RING_X;
-        int cy = SkillsLayoutCalculator.ringY(card);
-        int radius = SkillsLayoutCalculator.radius(card);
+        if (card && !SkillsLayoutCalculator.ringShown(lines)) return;
+        int cy = SkillsLayoutCalculator.ringY(card, lines);
+        int radius = SkillsLayoutCalculator.radius(card, lines);
         circle(host, g, cx, cy, radius, rank.open() ? theme.title() : theme.line());
         if (index > 0) below(host, g, school.ranks().get(index - 1), cx, cy, radius * 58 / 100);
         for (SkillTargetEntity target : targets) {
@@ -129,6 +132,10 @@ public final class SkillsRenderer {
                 case SCHOOL, BUTTON, RESULT -> {}
             }
         }
+        if (targets.stream().anyMatch(t -> t.kind() == Enums.SkillTarget.NEXT)) {
+            text(host, g, Component.literal("<"), 37, 193, theme.muted());
+            text(host, g, Component.literal(">"), 119, 193, theme.muted());
+        }
         if (rank.skills().isEmpty()) {
             centred(host, g, words("no_skill"), cx, cy + 24, theme.muted());
         }
@@ -137,8 +144,10 @@ public final class SkillsRenderer {
     /** The card under a ring. */
     public void card(CodexHostScreen host, GuiGraphics g, SkillCardEntity card, String school) {
         CodexThemeEntity theme = host.theme();
-        int y = SkillsLayoutCalculator.CARD_Y;
-        sprite(host, g, "card", 5, y, 170, 74);
+        int lines = lineCount(host, card);
+        int y = SkillsLayoutCalculator.cardY(lines);
+        int extra = 10 * Math.max(0, lines - 3);
+        sprite(host, g, "card", 5, y, 170, 74 + extra);
         sprite(host, g, "node_locked", 13, y + 8, 20, 20);
         icon(host, g, card.iconJson(), 15, y + 10);
         text(host, g, fit(host, card.title(), 130), 37, y + 9, theme.title());
@@ -148,29 +157,30 @@ public final class SkillsRenderer {
                         : Component.literal(host.font().plainSubstrByWidth(card.note(), 130));
         text(host, g, sub, 37, y + 19, theme.text());
         int line = y + 31;
-        for (CardLineEntity l : card.lines().stream().limit(3).toList()) {
-            Component words =
-                    l.key().isEmpty() ? Component.literal(l.text()) : words(l.key(), l.text());
-            text(
-                    host,
-                    g,
-                    Component.literal(host.font().plainSubstrByWidth(words.getString(), 154)),
-                    13,
-                    line,
-                    l.met() ? theme.good() : theme.bad());
-            line += 10;
+        for (CardLineEntity l : card.lines()) {
+            for (FormattedCharSequence part : wrapped(host, l)) {
+                g.drawString(
+                        host.font(),
+                        part,
+                        host.left() + 13,
+                        host.top() + line,
+                        l.met() ? theme.good() : theme.bad(),
+                        false);
+                line += 10;
+            }
         }
+        int foot = y + extra;
         if (card.button() != Enums.CardButton.OWNED) {
             Component price =
                     card.price() == 0 ? words("free") : CoinLabelsFormatter.component(card.price());
-            text(host, g, price, 13, y + 60, theme.balance());
+            text(host, g, price, 13, foot + 60, theme.balance());
         }
         boolean buy = card.button() == Enums.CardButton.BUY;
         boolean press =
                 buy
                         || card.button() == Enums.CardButton.GO_SEAL
                         || card.button() == Enums.CardButton.GO_SCHOOL;
-        sprite(host, g, press ? "button" : "button_off", 108, y + 56, 58, 14);
+        sprite(host, g, press ? "button" : "button_off", 108, foot + 56, 58, 14);
         Component label =
                 switch (card.button()) {
                     case BUY -> words("buy");
@@ -184,8 +194,32 @@ public final class SkillsRenderer {
                 g,
                 fit(host, label.getString(), 56),
                 137,
-                y + 59,
+                foot + 59,
                 press ? theme.text() : theme.tabText());
+    }
+
+    /** How many lines the card's requirements take once long ones are wrapped. */
+    public int lineCount(CodexHostScreen host, SkillCardEntity card) {
+        return card.lines().stream().mapToInt(l -> wrapped(host, l).size()).sum();
+    }
+
+    /** The news of a rank that just opened, between the arrows. */
+    public void banner(CodexHostScreen host, GuiGraphics g, int rank) {
+        Component news = words("opened", Constants.Skills.NUMERALS.get(rank));
+        int width = host.font().width(news) + 10;
+        int x = SkillsLayoutCalculator.RING_X - width / 2;
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 250);
+        sprite(host, g, "middle", x, 189, width, 16);
+        text(host, g, news, x + 5, 193, host.theme().ink());
+        g.pose().popPose();
+    }
+
+    /** One requirement as the lines it takes on the card. */
+    private static List<FormattedCharSequence> wrapped(CodexHostScreen host, CardLineEntity l) {
+        Component words =
+                l.key().isEmpty() ? Component.literal(l.text()) : words(l.key(), l.text());
+        return host.font().split(words, 154);
     }
 
     /** The frame around what the keyboard is on. */
