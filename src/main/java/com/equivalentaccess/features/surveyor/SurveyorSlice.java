@@ -2,19 +2,33 @@ package com.equivalentaccess.features.surveyor;
 
 import com.equivalentaccess.app.FeatureSlice;
 import com.equivalentaccess.core.constants.Constants;
+import com.equivalentaccess.features.codex.game.states.CodexSessionState;
+import com.equivalentaccess.features.economy.game.services.AccountsService;
 import com.equivalentaccess.features.surveyor.client.handlers.CompassClientHandler;
 import com.equivalentaccess.features.surveyor.data.models.CompassCatalogModel;
 import com.equivalentaccess.features.surveyor.data.repositories.JsonCompassRepository;
 import com.equivalentaccess.features.surveyor.domain.repositories.CompassRepository;
 import com.equivalentaccess.features.surveyor.game.handlers.CompassKeepingHandler;
 import com.equivalentaccess.features.surveyor.game.items.CompassItem;
+import com.equivalentaccess.features.surveyor.game.payloads.CompassActionPayload;
+import com.equivalentaccess.features.surveyor.game.payloads.CompassRequestPayload;
+import com.equivalentaccess.features.surveyor.game.payloads.CompassStatePayload;
 import com.equivalentaccess.features.surveyor.game.registries.CompassDataRegistry;
 import com.equivalentaccess.features.surveyor.game.registries.CompassItemsRegistry;
+import com.equivalentaccess.features.surveyor.game.services.CompassDeskService;
 import com.equivalentaccess.shared.config.datasources.JsonFileDataSource;
 import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
+import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
+import com.equivalentaccess.shared.throttles.RequestThrottle;
+import java.util.Optional;
+import java.util.function.Consumer;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -26,6 +40,9 @@ public final class SurveyorSlice implements FeatureSlice {
     /** The compass of every place. */
     private final DeferredItem<CompassItem> compass;
 
+    /** What the client does with the list, only there. */
+    private Optional<Consumer<CompassStatePayload>> client = Optional.empty();
+
     /** The places the pack sells compasses for. */
     private final CompassRepository catalog =
             new JsonCompassRepository(
@@ -35,8 +52,21 @@ public final class SurveyorSlice implements FeatureSlice {
                             CompassCatalogModel::fromJson),
                     () -> System.nanoTime() / 1_000_000);
 
-    /** Registers the compass. */
-    public SurveyorSlice() {
+    /** The players' money. */
+    private final AccountsService accounts;
+
+    /** Keeps the list from being asked for too often. */
+    private final RequestThrottle requests = new RequestThrottle(Constants.Compass.REQUEST_TICKS);
+
+    /** Keeps purchases, takes and returns apart in time. */
+    private final RequestThrottle actions = new RequestThrottle(Constants.Compass.ACTION_TICKS);
+
+    /** Answers about compasses, made once the item is registered. */
+    private CompassDeskService desk;
+
+    /** Compasses paid from {@code accounts}. */
+    public SurveyorSlice(AccountsService accounts) {
+        this.accounts = accounts;
         compass =
                 items.register(
                         "compass",
@@ -61,6 +91,69 @@ public final class SurveyorSlice implements FeatureSlice {
         NeoForge.EVENT_BUS.addListener(keeping::onEntityUse);
         NeoForge.EVENT_BUS.addListener(keeping::onEntityUseAt);
         NeoForge.EVENT_BUS.addListener(keeping::onBlockUse);
+        modBus.addListener(RegisterPayloadHandlersEvent.class, this::registerMessages);
+        NeoForge.EVENT_BUS.addListener(PlayerContainerEvent.Open.class, this::onCodexOpened);
+        NeoForge.EVENT_BUS.addListener(
+                PlayerEvent.PlayerLoggedOutEvent.class,
+                event -> {
+                    requests.forget(event.getEntity().getUUID());
+                    actions.forget(event.getEntity().getUUID());
+                });
+    }
+
+    /** The service, made on first use. */
+    private CompassDeskService desk() {
+        if (desk == null) desk = new CompassDeskService(catalog, accounts, compass.get());
+        return desk;
+    }
+
+    /** Tells an opening Codex about the places, so that it knows whether to offer the tab. */
+    private void onCodexOpened(PlayerContainerEvent.Open event) {
+        if (event.getContainer() instanceof CodexSessionState
+                && event.getEntity() instanceof ServerPlayer player) {
+            desk().sendState(player);
+        }
+    }
+
+    /** Registers what the client and server say to each other. */
+    private void registerMessages(RegisterPayloadHandlersEvent event) {
+        var registrar = event.registrar("1");
+        registrar.playToServer(
+                CompassRequestPayload.TYPE,
+                CompassRequestPayload.CODEC,
+                (payload, context) ->
+                        GameThreadHandler.run(
+                                context,
+                                () -> {
+                                    if (context.player() instanceof ServerPlayer player
+                                            && CodexSessionState.isOpenFor(player)
+                                            && requests.allows(
+                                                    player.getUUID(),
+                                                    player.server.getTickCount())) {
+                                        desk().sendState(player);
+                                    }
+                                }));
+        registrar.playToServer(
+                CompassActionPayload.TYPE,
+                CompassActionPayload.CODEC,
+                (payload, context) ->
+                        GameThreadHandler.run(
+                                context,
+                                () -> {
+                                    if (context.player() instanceof ServerPlayer player
+                                            && CodexSessionState.isOpenFor(player)
+                                            && actions.allows(
+                                                    player.getUUID(),
+                                                    player.server.getTickCount())) {
+                                        desk().act(player, payload.place(), payload.action());
+                                    }
+                                }));
+        registrar.playToClient(
+                CompassStatePayload.TYPE,
+                CompassStatePayload.CODEC,
+                (payload, context) ->
+                        GameThreadHandler.run(
+                                context, () -> client.ifPresent(c -> c.accept(payload))));
     }
 
     /** Draws the compass with its needle. */

@@ -84,6 +84,26 @@ public final class Enums {
         OTHER_DIMENSION
     }
 
+    /** Where a player stands with the compass of a place. */
+    public enum CompassStanding {
+        /** Not bought yet. */
+        FOR_SALE,
+        /** Bought, and kept in the Codex. */
+        STORED,
+        /** Bought, and on the player. */
+        CARRIED
+    }
+
+    /** What a player asks to do with a compass. */
+    public enum CompassAction {
+        /** Pay for it once. */
+        BUY,
+        /** Put it in the inventory. */
+        TAKE,
+        /** Put it back in the Codex. */
+        RETURN
+    }
+
     /** What an item keeps besides what a vanilla container holds, worst last. */
     public enum Holding {
         /** Nothing that a sale would lose. */

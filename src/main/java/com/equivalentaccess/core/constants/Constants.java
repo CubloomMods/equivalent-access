@@ -521,6 +521,12 @@ public final class Constants {
         /** How much of its speed the needle keeps each tick. */
         public static final float NEEDLE_DAMPING = 0.8f;
 
+        /** The fewest ticks between two answers about the list to one player. */
+        public static final int REQUEST_TICKS = 10;
+
+        /** The fewest ticks between two purchases, takes or returns of one player. */
+        public static final int ACTION_TICKS = 4;
+
         /** How far a search reaches when the file does not say, in chunks. */
         public static final int DEFAULT_RADIUS_CHUNKS = 100;
 

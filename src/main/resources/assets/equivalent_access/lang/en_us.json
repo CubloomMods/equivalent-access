@@ -189,6 +189,7 @@
   "item.equivalent_access.compass": "Compass",
   "item.equivalent_access.compass.named": "%s Compass",
   "tooltip.equivalent_access.compass": "Use to search from where you stand.",
+  "message.equivalent_access.compass.no_room": "No room for the compass",
   "message.equivalent_access.compass.new": "New %s, %s blocks",
   "message.equivalent_access.compass.same": "%s, %s blocks",
   "message.equivalent_access.compass.nothing": "No %s nearby",

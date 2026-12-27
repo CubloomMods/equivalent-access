@@ -5,6 +5,7 @@ import com.equivalentaccess.features.surveyor.domain.gateways.CompassInventoryGa
 import com.equivalentaccess.features.surveyor.domain.repositories.OwnedCompassRepository;
 import com.equivalentaccess.features.surveyor.game.mappers.CompassStackMapper;
 import com.equivalentaccess.features.surveyor.game.registries.CompassItemsRegistry;
+import java.util.Optional;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -17,15 +18,18 @@ public final class PlayerCompassInventoryGateway implements CompassInventoryGate
     /** The compass item. */
     private final Item item;
 
-    /** The place a compass is handed out for. */
-    private final PlaceEntity place;
+    /** The place a compass is handed out for, when one is. */
+    private final Optional<PlaceEntity> place;
 
     /** What the player's compasses found. */
     private final OwnedCompassRepository owned;
 
     /** The inventory of {@code player}, for handing out the compass of {@code place}. */
     public PlayerCompassInventoryGateway(
-            ServerPlayer player, Item item, PlaceEntity place, OwnedCompassRepository owned) {
+            ServerPlayer player,
+            Item item,
+            Optional<PlaceEntity> place,
+            OwnedCompassRepository owned) {
         this.player = player;
         this.item = item;
         this.place = place;
@@ -42,8 +46,9 @@ public final class PlayerCompassInventoryGateway implements CompassInventoryGate
     /** Adds it to the main inventory. */
     @Override
     public boolean give(String id) {
-        if (player.getInventory().getFreeSlot() < 0) return false;
-        return player.getInventory().add(CompassStackMapper.map(item, place, owned.lastFound(id)));
+        if (place.isEmpty() || player.getInventory().getFreeSlot() < 0) return false;
+        return player.getInventory()
+                .add(CompassStackMapper.map(item, place.get(), owned.lastFound(id)));
     }
 
     /** Empties every slot holding one. */
