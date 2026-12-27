@@ -160,6 +160,13 @@ public final class CompassItem extends Item {
     /** Stops the spin, points the needle and tells the player. */
     private void show(ItemStack stack, ServerPlayer player, String id, SearchCompassResult result) {
         stack.remove(CompassItemsRegistry.SEARCHING.get());
+        if (result.outcome() == Enums.SearchOutcome.OTHER_DIMENSION) {
+            stack.set(
+                    CompassItemsRegistry.ASTRAY.get(),
+                    player.serverLevel().dimension().location().toString());
+        } else {
+            stack.remove(CompassItemsRegistry.ASTRAY.get());
+        }
         result.spot()
                 .ifPresentOrElse(
                         spot -> stack.set(CompassItemsRegistry.SPOT.get(), spot),

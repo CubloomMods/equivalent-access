@@ -605,6 +605,27 @@ public final class Constants {
         /** How far it sways while resting, in degrees. */
         public static final float REST_SWAY = 8f;
 
+        /** The fewest and most ticks a searching needle spins before it wiggles. */
+        public static final int SPIN_LEAST = 8;
+
+        /** The longest a searching needle spins before it wiggles. */
+        public static final int SPIN_MOST = 20;
+
+        /** The shortest wiggle, in ticks. */
+        public static final int WIGGLE_LEAST = 6;
+
+        /** The longest wiggle, in ticks. */
+        public static final int WIGGLE_MOST = 10;
+
+        /** The narrowest sway of a wiggle, in degrees. */
+        public static final float SWAY_LEAST = 24f;
+
+        /** The widest sway of a wiggle, in degrees. */
+        public static final float SWAY_MOST = 44f;
+
+        /** The speed a needle is flicked with when its search finds nothing, in degrees a tick. */
+        public static final float DROP_KICK = 30f;
+
         /** How much of the way to its target the needle gains speed for each tick. */
         public static final float NEEDLE_PULL = 0.1f;
 

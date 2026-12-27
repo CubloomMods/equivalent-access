@@ -7,6 +7,7 @@ import com.equivalentaccess.features.surveyor.domain.entities.FoundSpotEntity;
 import com.equivalentaccess.features.surveyor.game.registries.CompassItemsRegistry;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Random;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
@@ -25,20 +26,28 @@ public final class NeedleService {
         NeedleState state =
                 needles.computeIfAbsent(
                         stack.getOrDefault(CompassItemsRegistry.PLACE.get(), ""),
-                        key -> new NeedleState(Constants.Compass.REST_DEGREES));
-        if (stack.has(CompassItemsRegistry.SEARCHING.get())) return state.spin(tick);
+                        key -> new NeedleState(Constants.Compass.REST_DEGREES, new Random()));
+        if (stack.has(CompassItemsRegistry.SEARCHING.get())) return state.search(tick);
+        String here = holder.level().dimension().location().toString();
+        if (here.equals(stack.get(CompassItemsRegistry.ASTRAY.get()))) {
+            return drift(state, tick);
+        }
         FoundSpotEntity spot = stack.get(CompassItemsRegistry.SPOT.get());
         if (spot == null) {
+            if (state.searching()) state.flick();
             float sway = Constants.Compass.REST_SWAY * (float) Math.sin(tick / 9.0);
             return state.toward(Constants.Compass.REST_DEGREES + sway, tick);
         }
-        if (!spot.dimension().equals(holder.level().dimension().location().toString())) {
-            float drift = (float) (tick * 4.0 + 120.0 * Math.sin(tick / 17.0));
-            return state.toward(NeedleAngleCalculator.wrap(drift), tick);
-        }
+        if (!spot.dimension().equals(here)) return drift(state, tick);
         return state.toward(
                 NeedleAngleCalculator.toward(
                         holder.getX(), holder.getZ(), holder.getYRot(), spot.x(), spot.z()),
                 tick);
+    }
+
+    /** Wandering, as a needle does where its place cannot be. */
+    private static float drift(NeedleState state, long tick) {
+        float drift = (float) (tick * 4.0 + 120.0 * Math.sin(tick / 17.0));
+        return state.toward(NeedleAngleCalculator.wrap(drift), tick);
     }
 }

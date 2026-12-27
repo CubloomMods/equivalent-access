@@ -45,6 +45,12 @@ public final class CompassItemsRegistry {
                     "compass_searching",
                     b -> b.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
 
+    /** The dimension the compass was last used in where its place cannot be. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> ASTRAY =
+            COMPONENTS.registerComponentType(
+                    "compass_astray",
+                    b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+
     /** Holds registrations only: never made. */
     private CompassItemsRegistry() {}
 }
