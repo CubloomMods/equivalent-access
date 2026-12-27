@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalLong;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
@@ -30,6 +31,23 @@ public final class JsonDirectoryDataSource<M> implements ConfigDataSource<List<M
     public JsonDirectoryDataSource(Path directory, Function<JsonObject, M> parser) {
         this.directory = directory;
         this.files = file -> new JsonFileDataSource<>(file, parser);
+    }
+
+    /** The same, for a parser that also needs each file's name without {@code .json}. */
+    public static <M> JsonDirectoryDataSource<M> byName(
+            Path directory, BiFunction<String, JsonObject, M> parser) {
+        return new JsonDirectoryDataSource<>(
+                file -> {
+                    String name = String.valueOf(file.getFileName()).replaceFirst("\\.json$", "");
+                    return new JsonFileDataSource<>(file, o -> parser.apply(name, o));
+                },
+                directory);
+    }
+
+    /** Reads {@code directory} with a reader per file. */
+    private JsonDirectoryDataSource(Function<Path, ConfigDataSource<M>> files, Path directory) {
+        this.directory = directory;
+        this.files = files;
     }
 
     /** The folder path. */

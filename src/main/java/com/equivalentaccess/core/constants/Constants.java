@@ -300,6 +300,36 @@ public final class Constants {
         private Condition() {}
     }
 
+    /** Limits and defaults of the skill schools. */
+    public static final class Skills {
+        /** The folder of school files. */
+        public static final String FOLDER = "skills";
+
+        /** The most schools the wheel holds. */
+        public static final int MAX_SCHOOLS = 12;
+
+        /** The most ranks the side rail holds. */
+        public static final int MAX_RANKS = 7;
+
+        /** The most skills one ring holds. */
+        public static final int MAX_SKILLS = 16;
+
+        /** The icon of a school or skill that names none. */
+        public static final String DEFAULT_ICON = "minecraft:book";
+
+        /** The colour of a school or rank that names none. */
+        public static final int DEFAULT_COLOR = 0xFFC89838;
+
+        /** The alpha of a colour written without one. */
+        public static final int OPAQUE = 0xFF000000;
+
+        /** The order of a school that names none. */
+        public static final int DEFAULT_ORDER = 100;
+
+        /** Holds constants only: never made. */
+        private Skills() {}
+    }
+
     /** How config files are watched. */
     public static final class Config {
         /** A config source is looked at no more often than this. */

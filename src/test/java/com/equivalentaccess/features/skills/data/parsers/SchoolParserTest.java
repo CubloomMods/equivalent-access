@@ -1,0 +1,93 @@
+package com.equivalentaccess.features.skills.data.parsers;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.equivalentaccess.core.constants.Constants;
+import com.equivalentaccess.features.skills.data.models.SchoolModel;
+import com.equivalentaccess.features.skills.domain.entities.SkillEntity;
+import com.google.gson.JsonParser;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
+/** Tests of {@link SchoolParser}. */
+class SchoolParserTest {
+    /** Parses the school file "water" of this text. */
+    private static SchoolModel parse(String json) {
+        return SchoolParser.parse("water", JsonParser.parseString(json).getAsJsonObject());
+    }
+
+    @Nested
+    @DisplayName("Method parse() behaves correctly")
+    class Parse {
+        @Test
+        void parseReadsEveryPartOfASchool() {
+            SchoolModel model =
+                    parse(
+                            """
+                            {"name": "Water", "color": "#3C80C8", "order": 2,
+                             "facts": {"know": "a.b"},
+                             "ranks": [{"name": "I",
+                               "seal": {"price": 5, "verify": [{"fact": "know", "min": 10}]},
+                               "skills": [{"id": "ball", "icon": "minecraft:snowball", "price": 7,
+                                 "commands": ["say hi"], "reapply": true, "also": "wind"}]}]}
+                            """);
+            SkillEntity ball = model.entity().ranks().get(0).skills().get(0);
+            assertEquals(List.of(), model.problems());
+            assertEquals("water", model.entity().id());
+            assertEquals(0xFF3C80C8, model.entity().color());
+            assertEquals(1, model.entity().ranks().get(0).seal().orElseThrow().verify().size());
+            assertEquals("{\"id\":\"minecraft:snowball\",\"count\":1}", ball.iconJson());
+            assertEquals(List.of("say hi"), ball.commands());
+            assertTrue(ball.reapply());
+            assertEquals("wind", ball.also().orElseThrow());
+        }
+
+        @Test
+        void parseLeavesOutRanksAndSkillsBeyondTheLimits() {
+            String skills =
+                    IntStream.range(0, 17)
+                            .mapToObj(i -> "{\"id\": \"s" + i + "\"}")
+                            .collect(Collectors.joining(","));
+            String ranks =
+                    "{\"skills\": [" + skills + "]}" + ",{}".repeat(Constants.Skills.MAX_RANKS);
+            SchoolModel model = parse("{\"ranks\": [" + ranks + "]}");
+            assertEquals(Constants.Skills.MAX_RANKS, model.entity().ranks().size());
+            assertEquals(
+                    Constants.Skills.MAX_SKILLS, model.entity().ranks().get(0).skills().size());
+            assertEquals(2, model.problems().size());
+        }
+
+        @Test
+        void parseReportsRepeatedSkillsUnknownPrerequisitesAndBadColours() {
+            SchoolModel model =
+                    parse(
+                            """
+                            {"color": "blue", "ranks": [{"skills": [
+                              {"id": "a", "after": ["nothing"]}, {"id": "a"}]}]}
+                            """);
+            assertEquals(3, model.problems().size());
+            assertEquals(List.of(), model.entity().ranks().get(0).skills().get(0).after());
+        }
+
+        @Test
+        void parseRefusesASkillWithoutAnId() {
+            assertThrows(RuntimeException.class, () -> parse("{\"ranks\": [{\"skills\": [{}]}]}"));
+        }
+
+        @Test
+        void parseRefusesAConditionOnAnUndeclaredFact() {
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () ->
+                            parse(
+                                    "{\"ranks\": [{\"skills\": [{\"id\": \"a\","
+                                            + "\"requires\": [{\"fact\": \"x\", \"min\": 1}]}]}]}"));
+        }
+    }
+}

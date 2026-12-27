@@ -1,0 +1,15 @@
+package com.equivalentaccess.features.skills.data.models;
+
+import com.equivalentaccess.features.skills.domain.entities.SchoolEntity;
+import java.util.List;
+
+/**
+ * One school file, {@code config/equivalent_access/skills/<id>.json}, and what had to be left out
+ * of it. The format is in {@code docs/PACK_MAKERS.md}.
+ */
+public record SchoolModel(SchoolEntity entity, List<String> problems) {
+    /** Keeps its own copy of the problems. */
+    public SchoolModel {
+        problems = List.copyOf(problems);
+    }
+}
