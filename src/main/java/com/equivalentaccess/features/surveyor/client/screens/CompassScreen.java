@@ -16,7 +16,7 @@ import com.equivalentaccess.features.surveyor.client.renderers.MetalRenderer;
 import com.equivalentaccess.features.surveyor.client.renderers.PickerRenderer;
 import com.equivalentaccess.features.surveyor.client.renderers.PlacePageRenderer;
 import com.equivalentaccess.features.surveyor.client.states.CompassPageState;
-import com.equivalentaccess.features.surveyor.domain.calculators.MetalCalculator;
+import com.equivalentaccess.features.surveyor.client.states.CompassViewState;
 import com.equivalentaccess.features.surveyor.domain.entities.CompassIconsEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.CompassMetalsEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.CompassRowEntity;
@@ -56,6 +56,9 @@ public final class CompassScreen implements CodexPanelScreen {
 
     /** The pack's shares for the coins, as the server last sent them. */
     private final Supplier<CompassMetalsEntity> metals;
+
+    /** What was worked out from the rows, kept between frames. */
+    private final CompassViewState view = new CompassViewState();
 
     /** The window, kept for clicks. */
     private Optional<CodexHostScreen> window = Optional.empty();
@@ -255,13 +258,21 @@ public final class CompassScreen implements CodexPanelScreen {
     /** What a picker offers now. */
     private List<Optional<String>> choices(Enums.Picker picker) {
         boolean source = picker == Enums.Picker.SOURCE;
-        return CompassViewCalculator.choices(
-                source
-                        ? CompassViewCalculator.mods(rows.get())
-                        : CompassViewCalculator.dimensions(rows.get(), state.mod()),
+        return view.choices(
+                rows.get(),
+                picker,
                 state.pickerQuery(),
-                id -> name(picker, Optional.of(id)).getString(),
-                source ? Constants.Compass.FIRST_SOURCES : Constants.Compass.FIRST_DIMENSIONS);
+                state.mod(),
+                () ->
+                        CompassViewCalculator.choices(
+                                source
+                                        ? CompassViewCalculator.mods(rows.get())
+                                        : CompassViewCalculator.dimensions(rows.get(), state.mod()),
+                                state.pickerQuery(),
+                                id -> name(picker, Optional.of(id)).getString(),
+                                source
+                                        ? Constants.Compass.FIRST_SOURCES
+                                        : Constants.Compass.FIRST_DIMENSIONS));
     }
 
     /** A picker's choice with its icon. */
@@ -391,8 +402,7 @@ public final class CompassScreen implements CodexPanelScreen {
 
     /** The lines for what the player chose. */
     private List<CompassLineEntity> lines() {
-        return CompassViewCalculator.lines(
-                rows.get(), state, row -> CompassWordsFormatter.place(row).getString());
+        return view.lines(rows.get(), state, row -> CompassWordsFormatter.place(row).getString());
     }
 
     /** The balance, and the page's name while the balance leaves it room. */
@@ -503,8 +513,7 @@ public final class CompassScreen implements CodexPanelScreen {
 
     /** The coin of a source's places, or of one category of them. */
     private MetalStandingEntity standing(Optional<String> source, Optional<String> category) {
-        return MetalCalculator.standing(
-                CompassViewCalculator.of(rows.get(), source, category), metals.get());
+        return view.standing(rows.get(), metals.get(), source, category);
     }
 
     /** The coin of the picked source, else of every place, and how many more the next one takes. */
