@@ -57,6 +57,15 @@ public final class CompassViewCalculator {
                 .collect(Collectors.toList());
     }
 
+    /** The places of a source and a category; an empty one of the two takes them all. */
+    public static List<CompassRowEntity> of(
+            List<CompassRowEntity> rows, Optional<String> mod, Optional<String> category) {
+        return rows.stream()
+                .filter(row -> mod.map(row.mod()::equals).orElse(true))
+                .filter(row -> category.map(row.category()::equals).orElse(true))
+                .toList();
+    }
+
     /** The sources some place is from. */
     public static List<String> mods(List<CompassRowEntity> rows) {
         return rows.stream().map(CompassRowEntity::mod).distinct().collect(Collectors.toList());

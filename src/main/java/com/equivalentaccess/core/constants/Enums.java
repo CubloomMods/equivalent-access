@@ -236,6 +236,18 @@ public final class Enums {
         DIMENSION
     }
 
+    /** The coin a group of compasses has earned. */
+    public enum Metal {
+        /** None yet. */
+        NONE,
+        /** The first share of the group is owned. */
+        COPPER,
+        /** The second share of the group is owned. */
+        SILVER,
+        /** The whole group is owned. */
+        GOLD
+    }
+
     /** Holds constants only: never made. */
     private Enums() {}
 }

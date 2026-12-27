@@ -90,7 +90,8 @@ public final class CompassDeskService {
                                 unlearned(player),
                                 id -> known(BuiltInRegistries.ENTITY_TYPE, id),
                                 id -> known(BuiltInRegistries.ITEM, id)),
-                        catalog.get().icons()));
+                        catalog.get().icons(),
+                        catalog.get().metals()));
     }
 
     /** Does what was asked, says why not if it could not, and sends the new state. */

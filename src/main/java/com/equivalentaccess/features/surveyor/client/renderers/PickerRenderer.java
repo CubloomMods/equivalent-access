@@ -79,7 +79,10 @@ public final class PickerRenderer {
             }
             CompassChoiceEntity choice = choices.get(i);
             icon(host, g, choice, left + 9, y + 2, 12);
-            String name = host.font().plainSubstrByWidth(choice.name().getString(), 120);
+            int coinY = y + 4;
+            choice.metal()
+                    .ifPresent(metal -> MetalRenderer.draw(host, g, metal, left + 139, coinY));
+            String name = host.font().plainSubstrByWidth(choice.name().getString(), 110);
             g.drawString(host.font(), name, left + 25, y + 4, host.theme().text(), false);
         }
     }

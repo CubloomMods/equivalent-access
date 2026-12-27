@@ -711,6 +711,26 @@ public final class Constants {
         /** What a namespaced id looks like. */
         public static final String ID_PATTERN = "[a-z0-9_.-]+:[a-z0-9_./-]+";
 
+        /** The share of a group, in percent, that earns copper unless the pack says. */
+        public static final int DEFAULT_COPPER = 25;
+
+        /** The share of a group, in percent, that earns silver unless the pack says. */
+        public static final int DEFAULT_SILVER = 60;
+
+        /** The coin of each metal in the economy's coin font; none borrows silver's shape. */
+        public static final java.util.Map<Enums.Metal, String> METAL_GLYPHS =
+                java.util.Map.of(
+                        Enums.Metal.NONE, "\uE002",
+                        Enums.Metal.COPPER, "\uE003",
+                        Enums.Metal.SILVER, "\uE002",
+                        Enums.Metal.GOLD, "\uE001");
+
+        /** The tint that leaves a coin as it is drawn. */
+        public static final int METAL_TINT = 0xFFFFFFFF;
+
+        /** The tint that dulls a coin not yet earned. */
+        public static final int NO_METAL_TINT = 0xFF5A4636;
+
         /** The icon of each source the mod knows. */
         public static final java.util.Map<String, String> SOURCE_ICONS =
                 java.util.Map.of("minecraft", "minecraft:grass_block");

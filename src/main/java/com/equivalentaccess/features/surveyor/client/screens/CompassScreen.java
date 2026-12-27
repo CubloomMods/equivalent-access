@@ -12,11 +12,15 @@ import com.equivalentaccess.features.surveyor.client.calculators.CompassViewCalc
 import com.equivalentaccess.features.surveyor.client.entities.CompassChoiceEntity;
 import com.equivalentaccess.features.surveyor.client.entities.CompassLineEntity;
 import com.equivalentaccess.features.surveyor.client.formatters.CompassWordsFormatter;
+import com.equivalentaccess.features.surveyor.client.renderers.MetalRenderer;
 import com.equivalentaccess.features.surveyor.client.renderers.PickerRenderer;
 import com.equivalentaccess.features.surveyor.client.renderers.PlacePageRenderer;
 import com.equivalentaccess.features.surveyor.client.states.CompassPageState;
+import com.equivalentaccess.features.surveyor.domain.calculators.MetalCalculator;
 import com.equivalentaccess.features.surveyor.domain.entities.CompassIconsEntity;
+import com.equivalentaccess.features.surveyor.domain.entities.CompassMetalsEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.CompassRowEntity;
+import com.equivalentaccess.features.surveyor.domain.entities.MetalStandingEntity;
 import com.equivalentaccess.features.surveyor.game.payloads.CompassActionPayload;
 import com.equivalentaccess.features.surveyor.game.payloads.CompassRequestPayload;
 import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
@@ -50,6 +54,9 @@ public final class CompassScreen implements CodexPanelScreen {
     /** The pack's icons, as the server last sent them. */
     private final Supplier<CompassIconsEntity> icons;
 
+    /** The pack's shares for the coins, as the server last sent them. */
+    private final Supplier<CompassMetalsEntity> metals;
+
     /** The window, kept for clicks. */
     private Optional<CodexHostScreen> window = Optional.empty();
 
@@ -57,11 +64,13 @@ public final class CompassScreen implements CodexPanelScreen {
     public CompassScreen(
             Supplier<List<CompassRowEntity>> rows,
             Supplier<CompassIconsEntity> icons,
+            Supplier<CompassMetalsEntity> metals,
             CompassPageState state,
             Supplier<Optional<CreatureFacesGateway>> faces) {
         this.faces = faces;
         this.rows = rows;
         this.icons = icons;
+        this.metals = metals;
         this.state = state;
     }
 
@@ -154,6 +163,8 @@ public final class CompassScreen implements CodexPanelScreen {
             picker(host, g, state.picker().get(), mouseX, mouseY, partialTick);
         } else {
             list(host, g);
+            footer(host, g);
+            headingTooltip(host, g, mouseX, mouseY);
         }
         if (overYours(host, mouseX, mouseY)) {
             g.renderTooltip(host.font(), CompassWordsFormatter.words("yours"), mouseX, mouseY);
@@ -261,7 +272,12 @@ public final class CompassScreen implements CodexPanelScreen {
                 picker == Enums.Picker.SOURCE
                         ? CompassIconCalculator.source(id, icons.get(), item)
                         : Optional.of(CompassIconCalculator.dimension(id, icons.get(), item));
-        return new CompassChoiceEntity(name(picker, id), icon);
+        return new CompassChoiceEntity(
+                name(picker, id),
+                icon,
+                picker == Enums.Picker.SOURCE
+                        ? id.map(source -> standing(Optional.of(source), Optional.empty()).metal())
+                        : Optional.empty());
     }
 
     /** The name of a picker's choice. */
@@ -466,6 +482,10 @@ public final class CompassScreen implements CodexPanelScreen {
                 left + 20,
                 y + 4,
                 host.theme().title());
+        if (!line.category().equals(Constants.Compass.FAVOURITES)) {
+            Enums.Metal metal = standing(state.mod(), Optional.of(line.category())).metal();
+            MetalRenderer.draw(host, g, metal, left + 126, y + 4);
+        }
         g.drawString(
                 host.font(),
                 line.folded() ? ">" : "v",
@@ -473,6 +493,54 @@ public final class CompassScreen implements CodexPanelScreen {
                 y + 4,
                 host.theme().title(),
                 false);
+    }
+
+    /** The coin of a source's places, or of one category of them. */
+    private MetalStandingEntity standing(Optional<String> source, Optional<String> category) {
+        return MetalCalculator.standing(
+                CompassViewCalculator.of(rows.get(), source, category), metals.get());
+    }
+
+    /** The picked source's coin and how many more the next one takes. */
+    private void footer(CodexHostScreen host, GuiGraphics g) {
+        if (state.mod().isEmpty()) return;
+        MetalStandingEntity standing = standing(state.mod(), Optional.empty());
+        int y = host.top() + 196;
+        MetalRenderer.draw(host, g, standing.metal(), host.left() + 14, y);
+        if (standing.metal() != Enums.Metal.NONE) {
+            text(
+                    host,
+                    g,
+                    CompassWordsFormatter.metal("metal", standing.metal()),
+                    host.left() + 26,
+                    y,
+                    host.theme().balance());
+        }
+        if (standing.next() != Enums.Metal.NONE) {
+            Component to = CompassWordsFormatter.metal("to", standing.next(), standing.needed());
+            text(host, g, to, host.left() + 167 - host.font().width(to), y, host.theme().muted());
+        }
+    }
+
+    /** What the next coin of the category under the mouse takes. */
+    private void headingTooltip(CodexHostScreen host, GuiGraphics g, int mouseX, int mouseY) {
+        lineAt(host, mouseX, mouseY)
+                .filter(line -> line.row().isEmpty())
+                .filter(line -> !line.category().equals(Constants.Compass.FAVOURITES))
+                .ifPresent(line -> {
+                    MetalStandingEntity standing =
+                            standing(state.mod(), Optional.of(line.category()));
+                    Component next =
+                            standing.next() == Enums.Metal.NONE
+                                    ? CompassWordsFormatter.words("all_yours")
+                                    : CompassWordsFormatter.metal(
+                                            "more_for", standing.next(), standing.needed());
+                    g.renderComponentTooltip(
+                            host.font(),
+                            List.of(CompassWordsFormatter.category(line.category()), next),
+                            mouseX,
+                            mouseY);
+                });
     }
 
     /** A place's sign: its name and what a click does. */
@@ -506,29 +574,6 @@ public final class CompassScreen implements CodexPanelScreen {
     /** The mark of a favourite, only on favourites. */
     private static void star(GuiGraphics g, int x, int y) {
         g.blitSprite(ModIdFormatter.id("codex/star"), x, y, 9, 9);
-    }
-
-    /** How many places there are, how many are the player's, and the balance. */
-    private void footer(CodexHostScreen host, GuiGraphics g) {
-        long yours =
-                rows.get().stream()
-                        .filter(row -> row.standing() != Enums.CompassStanding.FOR_SALE)
-                        .count();
-        text(
-                host,
-                g,
-                CompassWordsFormatter.words("count", rows.get().size(), yours),
-                host.left() + 13,
-                host.top() + 199,
-                host.theme().muted());
-        Component balance = CoinLabelsFormatter.component(host.balance());
-        text(
-                host,
-                g,
-                balance,
-                host.left() + 167 - host.font().width(balance),
-                host.top() + 199,
-                host.theme().balance());
     }
 
     /** The sign or heading under the mouse. */

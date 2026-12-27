@@ -12,7 +12,11 @@ import java.util.Set;
 
 /** The whole of {@code compasses.json}. */
 public record CompassCatalogModel(
-        List<PlaceModel> places, int searchRings, int searchSeconds, CompassIconsModel icons) {
+        List<PlaceModel> places,
+        int searchRings,
+        int searchSeconds,
+        CompassIconsModel icons,
+        CompassMetalsModel metals) {
     /** Keeps its own copy of the places. */
     public CompassCatalogModel {
         places = List.copyOf(places);
@@ -43,7 +47,12 @@ public record CompassCatalogModel(
                 root.has("searchSeconds")
                         ? Math.max(1, root.get("searchSeconds").getAsInt())
                         : Constants.Compass.DEFAULT_SECONDS;
-        return new CompassCatalogModel(out, radius, seconds, CompassIconsModel.fromJson(root));
+        return new CompassCatalogModel(
+                out,
+                radius,
+                seconds,
+                CompassIconsModel.fromJson(root),
+                CompassMetalsModel.fromJson(root));
     }
 
     /** The catalog the file defines. */
@@ -52,6 +61,7 @@ public record CompassCatalogModel(
                 places.stream().map(PlaceModel::toEntity).toList(),
                 searchRings,
                 searchSeconds,
-                icons.toEntity());
+                icons.toEntity(),
+                metals.toEntity());
     }
 }

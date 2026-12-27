@@ -189,6 +189,18 @@ class CompassViewCalculatorTest {
             assertEquals(List.of("m", "n"), CompassViewCalculator.mods(rows));
         }
 
+        /** A source and a category narrow the places; neither takes them all. */
+        @Test
+        void ofNarrowsBySourceAndCategory() {
+            assertEquals(rows, CompassViewCalculator.of(rows, Optional.empty(), Optional.empty()));
+            assertEquals(
+                    List.of(rows.get(0), rows.get(2)),
+                    CompassViewCalculator.of(rows, Optional.of("m"), Optional.of("villages")));
+            assertEquals(
+                    List.of(),
+                    CompassViewCalculator.of(rows, Optional.of("n"), Optional.of("villages")));
+        }
+
         /** The empty choice leads, then the named ids, then the rest by name. */
         @Test
         void choicesListsTheNamedIdsFirst() {

@@ -6,6 +6,7 @@ import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.surveyor.domain.entities.CommandFinderEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.CompassCatalogEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.CompassIconsEntity;
+import com.equivalentaccess.features.surveyor.domain.entities.CompassMetalsEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.PlaceEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.PlaceFactsEntity;
 import com.google.gson.JsonParser;
@@ -147,6 +148,22 @@ class CompassCatalogModelTest {
         void fromJsonHasNoIconsWhenTheFileNamesNone() {
             assertEquals(CompassIconsEntity.NONE, read("{}").icons());
             assertEquals(CompassIconsEntity.NONE, read("{'icons':3}").icons());
+        }
+
+        /** Shares are percentages; a missing or stray one is the default. */
+        @Test
+        void fromJsonReadsTheSharesOfTheMetals() {
+            assertEquals(CompassMetalsEntity.DEFAULT, read("{}").metals());
+            assertEquals(CompassMetalsEntity.DEFAULT, read("{'metals':3}").metals());
+            assertEquals(
+                    new CompassMetalsEntity(1, 100),
+                    read("{'metals':{'copper':-4,'silver':500}}").metals());
+            assertEquals(
+                    new CompassMetalsEntity(100, 1),
+                    read("{'metals':{'copper':5000000000,'silver':0}}").metals());
+            assertEquals(
+                    new CompassMetalsEntity(40, 60),
+                    read("{'metals':{'copper':40,'silver':'much'}}").metals());
         }
 
         /** A null or a stray value costs only itself, and a command may carry a slash. */

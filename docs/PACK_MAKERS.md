@@ -146,6 +146,7 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 | --- | --- |
 | `searchRings` | How far a search looks, in rings of possible spots, as `/locate` counts. Default 100. |
 | `searchSeconds` | When a search is given up, finding nothing. Default 60. |
+| `metals` | The share of a group, in percent, that earns each coin: `{ "copper": 25, "silver": 60 }`, the default. Gold is always all of it. |
 | `icons` | Item icons of the pickers: `{ "sources": { "mypack": "minecraft:bell" }, "dimensions": { "mypack:moon": "minecraft:end_stone" } }`. Without one a source shows its first letter and a dimension an ender pearl. |
 | `structure` | The structure the compass leads to. |
 | `structures` | Several structures sold as one compass, which leads to the nearest. Needs `id`. |
@@ -159,6 +160,8 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 - A player buys each compass once, then takes it out of the Codex and returns it for free.
 - Two pickers narrow the page: where a place comes from, then its dimension.
 - Categories start closed, one open at a time; a search opens every match.
+- Each category and source earns a copper, silver or gold coin as its compasses are bought.
+- A share is rounded up to whole compasses, so a small group may go straight to gold.
 - Clicking a place's name opens its page; Alt-click marks a favourite.
 - A compass never lies in the world: dropped, lost on death or left in a container, it is back in the Codex.
 - Every use searches from where the player stood, a few spots each tick, so the world keeps running.
