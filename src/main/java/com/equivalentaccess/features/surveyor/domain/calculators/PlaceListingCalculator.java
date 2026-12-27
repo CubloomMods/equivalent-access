@@ -1,6 +1,7 @@
 package com.equivalentaccess.features.surveyor.domain.calculators;
 
 import com.equivalentaccess.core.constants.Constants;
+import com.equivalentaccess.features.surveyor.domain.entities.CommandFinderEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.CompassCatalogEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.ListedPlaceEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.PlaceEntity;
@@ -22,6 +23,10 @@ public final class PlaceListingCalculator {
             CompassCatalogEntity catalog, StructureInfoGateway game) {
         List<ListedPlaceEntity> out = new ArrayList<>();
         for (PlaceEntity place : catalog.places()) {
+            if (place.finder().isPresent()) {
+                commanded(place, place.finder().get(), game).ifPresent(out::add);
+                continue;
+            }
             List<String> present = place.structures().stream().filter(game::exists).toList();
             if (present.isEmpty()) continue;
             out.add(
@@ -32,6 +37,18 @@ public final class PlaceListingCalculator {
                             category(place, present, game)));
         }
         return List.copyOf(out);
+    }
+
+    /** A place a command finds, while the game has that command. */
+    private static Optional<ListedPlaceEntity> commanded(
+            PlaceEntity place, CommandFinderEntity finder, StructureInfoGateway game) {
+        if (!game.hasCommand(finder.command())) return Optional.empty();
+        return Optional.of(
+                new ListedPlaceEntity(
+                        place,
+                        modOf(place.id()),
+                        finder.dimensions().isEmpty() ? game.dimensions() : finder.dimensions(),
+                        place.category().orElse(Constants.Compass.OTHER_CATEGORY)));
     }
 
     /** The namespace of an id. */

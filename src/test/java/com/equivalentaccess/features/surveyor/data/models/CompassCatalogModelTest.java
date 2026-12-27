@@ -3,6 +3,7 @@ package com.equivalentaccess.features.surveyor.data.models;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.equivalentaccess.core.constants.Constants;
+import com.equivalentaccess.features.surveyor.domain.entities.CommandFinderEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.CompassCatalogEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.PlaceEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.PlaceFactsEntity;
@@ -88,6 +89,21 @@ class CompassCatalogModelTest {
             assertEquals(Constants.Compass.MOST_SHOWN, facts.loot().size());
             assertEquals(List.of("m:1"), facts.only());
             assertEquals(Optional.of("d"), facts.description());
+        }
+
+        /** A command place needs an id and where the command answers. */
+        @Test
+        void fromJsonReadsAPlaceACommandFinds() {
+            String json =
+                    "{'places':[{'command':'a','result':'m:r'},{'id':'m:x','command':'a'},"
+                            + "{'id':'m:y','command':'find y','result':'m:r'}]}";
+
+            List<PlaceEntity> places = read(json).places();
+
+            assertEquals(1, places.size());
+            assertEquals(
+                    Optional.of(new CommandFinderEntity("find y", "m:r", List.of())),
+                    places.get(0).finder());
         }
 
         /** The example a fresh install gets must read in full. */

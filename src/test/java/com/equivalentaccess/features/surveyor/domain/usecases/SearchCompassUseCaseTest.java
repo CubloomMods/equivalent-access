@@ -3,8 +3,11 @@ package com.equivalentaccess.features.surveyor.domain.usecases;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.equivalentaccess.core.constants.Enums;
+import com.equivalentaccess.features.surveyor.domain.entities.CommandAnswerEntity;
+import com.equivalentaccess.features.surveyor.domain.entities.CommandFinderEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.FoundSpotEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.PlaceEntity;
+import com.equivalentaccess.features.surveyor.domain.entities.PlaceFactsEntity;
 import com.equivalentaccess.features.surveyor.domain.gateways.StructureSearchGateway;
 import com.equivalentaccess.features.surveyor.domain.repositories.OwnedCompassRepository;
 import java.util.List;
@@ -23,6 +26,9 @@ class SearchCompassUseCaseTest {
 
     /** What the search finds. */
     private Optional<FoundSpotEntity> found = Optional.of(new FoundSpotEntity("x:over", 30, 40));
+
+    /** What a finding command answers. */
+    private CommandAnswerEntity answer = CommandAnswerEntity.FAILED;
 
     /** Owns everything and keeps the last spot. */
     private final OwnedCompassRepository owned =
@@ -71,6 +77,12 @@ class SearchCompassUseCaseTest {
                     return found;
                 }
 
+                /** The answer the test sets. */
+                @Override
+                public CommandAnswerEntity ask(CommandFinderEntity finder) {
+                    return answer;
+                }
+
                 /** The origin. */
                 @Override
                 public double x() {
@@ -88,6 +100,22 @@ class SearchCompassUseCaseTest {
     private SearchCompassResult use() {
         PlaceEntity place =
                 new PlaceEntity("p", List.of("m:a"), Optional.empty(), 1, Optional.empty(), "a");
+        return new SearchCompassUseCase()
+                .execute(new SearchCompassParams(Optional.of(place), 10, owned, search));
+    }
+
+    /** Uses the compass of a place a command finds, sold for these dimensions. */
+    private SearchCompassResult command(String... dimensions) {
+        PlaceEntity place =
+                new PlaceEntity(
+                        "s:church",
+                        List.of(),
+                        Optional.empty(),
+                        1,
+                        Optional.empty(),
+                        "church",
+                        PlaceFactsEntity.NONE,
+                        Optional.of(new CommandFinderEntity("c", "s:locate", List.of(dimensions))));
         return new SearchCompassUseCase()
                 .execute(new SearchCompassParams(Optional.of(place), 10, owned, search));
     }
@@ -134,6 +162,26 @@ class SearchCompassUseCaseTest {
 
             assertEquals(Enums.SearchOutcome.OTHER_DIMENSION, result.outcome());
             assertEquals(Optional.empty(), result.spot());
+        }
+
+        /** A command's answer turns the needle like any search. */
+        @Test
+        void executeUsesTheCommandOfAPlace() {
+            answer =
+                    new CommandAnswerEntity(
+                            true,
+                            Optional.of(true),
+                            Optional.of(3),
+                            Optional.of(4),
+                            Optional.empty());
+
+            assertEquals(5, command().distance());
+        }
+
+        /** A command is not run where its place cannot be. */
+        @Test
+        void executeKeepsACommandPlaceToItsDimensions() {
+            assertEquals(Enums.SearchOutcome.OTHER_DIMENSION, command("x:nether").outcome());
         }
 
         /** A compass of a removed place points nowhere. */

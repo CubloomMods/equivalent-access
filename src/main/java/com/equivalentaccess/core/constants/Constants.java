@@ -700,6 +700,9 @@ public final class Constants {
         /** From one slot to the next. */
         public static final int SLOT_STEP = 23;
 
+        /** The rights a finding command runs with, as a shop's commands do. */
+        public static final int COMMAND_PERMISSION = 4;
+
         /** How far a search reaches when the file does not say, in chunks. */
         public static final int DEFAULT_RADIUS_CHUNKS = 100;
 

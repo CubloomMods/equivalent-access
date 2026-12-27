@@ -29,6 +29,21 @@ public final class LevelStructureInfoGateway implements StructureInfoGateway {
         return holder(structure).isPresent();
     }
 
+    /** Whether a command starts with the same word. */
+    @Override
+    public boolean hasCommand(String command) {
+        String first = command.strip().replaceFirst("^/", "").split(" ", 2)[0];
+        return server.getCommands().getDispatcher().getRoot().getChild(first) != null;
+    }
+
+    /** Every level's id. */
+    @Override
+    public List<String> dimensions() {
+        List<String> out = new ArrayList<>();
+        server.getAllLevels().forEach(level -> out.add(level.dimension().location().toString()));
+        return out;
+    }
+
     /** The levels whose biome source has one of its biomes. */
     @Override
     public List<String> dimensionsOf(String structure) {

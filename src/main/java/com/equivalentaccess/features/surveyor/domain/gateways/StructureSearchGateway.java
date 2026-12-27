@@ -1,5 +1,7 @@
 package com.equivalentaccess.features.surveyor.domain.gateways;
 
+import com.equivalentaccess.features.surveyor.domain.entities.CommandAnswerEntity;
+import com.equivalentaccess.features.surveyor.domain.entities.CommandFinderEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.FoundSpotEntity;
 import java.util.List;
 import java.util.Optional;
@@ -14,6 +16,9 @@ public interface StructureSearchGateway {
 
     /** The nearest of the structures within the reach. */
     public Optional<FoundSpotEntity> nearest(List<String> structures, int radiusChunks);
+
+    /** Runs a finding command as the player and reads what it left in its storage. */
+    public CommandAnswerEntity ask(CommandFinderEntity finder);
 
     /** Where the player stands, east to west. */
     public double x();

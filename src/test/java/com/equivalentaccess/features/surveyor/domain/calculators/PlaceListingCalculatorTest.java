@@ -2,9 +2,11 @@ package com.equivalentaccess.features.surveyor.domain.calculators;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.equivalentaccess.features.surveyor.domain.entities.CommandFinderEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.CompassCatalogEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.ListedPlaceEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.PlaceEntity;
+import com.equivalentaccess.features.surveyor.domain.entities.PlaceFactsEntity;
 import com.equivalentaccess.features.surveyor.domain.gateways.StructureInfoGateway;
 import java.util.List;
 import java.util.Map;
@@ -25,6 +27,18 @@ class PlaceListingCalculatorTest {
     /** A game holding the structures above. */
     private final StructureInfoGateway game =
             new StructureInfoGateway() {
+                /** Only "here" is a command. */
+                @Override
+                public boolean hasCommand(String command) {
+                    return command.startsWith("here");
+                }
+
+                /** Two levels. */
+                @Override
+                public List<String> dimensions() {
+                    return List.of("x:over", "x:nether");
+                }
+
                 /** Whether it has dimensions listed. */
                 @Override
                 public boolean exists(String structure) {
@@ -57,10 +71,32 @@ class PlaceListingCalculatorTest {
                 structure, List.of(structure), Optional.empty(), 1, Optional.empty(), structure);
     }
 
+    /** Lists a place this command finds, in any dimension. */
+    private List<ListedPlaceEntity> commanded(String command) {
+        PlaceEntity place =
+                new PlaceEntity(
+                        "s:church",
+                        List.of(),
+                        Optional.empty(),
+                        1,
+                        Optional.empty(),
+                        "church",
+                        PlaceFactsEntity.NONE,
+                        Optional.of(new CommandFinderEntity(command, "s:locate", List.of())));
+        return PlaceListingCalculator.list(new CompassCatalogEntity(List.of(place), 10), game);
+    }
+
     /** Cases for {@code list()}. */
     @Nested
     @DisplayName("Method list() behaves correctly")
     class Listing {
+        /** A command place shows only while its command exists. */
+        @Test
+        void listTakesACommandPlaceWhileItsCommandExists() {
+            assertEquals(List.of("x:over", "x:nether"), commanded("here now").get(0).dimensions());
+            assertEquals(List.of(), commanded("gone now"));
+        }
+
         /** A place of a mod that is not installed is not sold. */
         @Test
         void listLeavesOutAPlaceWithNoStructureInTheGame() {

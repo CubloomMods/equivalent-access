@@ -1,6 +1,7 @@
 package com.equivalentaccess.features.surveyor.data.models;
 
 import com.equivalentaccess.core.constants.Constants;
+import com.equivalentaccess.features.surveyor.domain.entities.CommandFinderEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.PlaceEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.PlaceFactsEntity;
 import com.google.gson.JsonArray;
@@ -19,7 +20,8 @@ public record PlaceModel(
         long price,
         Optional<String> category,
         String look,
-        PlaceFactsEntity facts) {
+        PlaceFactsEntity facts,
+        Optional<CommandFinderEntity> finder) {
     /** What an item or creature id looks like. */
     private static final Pattern ID = Pattern.compile("[a-z0-9_.-]+:[a-z0-9_./-]+");
 
@@ -29,8 +31,8 @@ public record PlaceModel(
     }
 
     /**
-     * Reads an entry. It names one {@code structure}, or a list of {@code structures} with an
-     * {@code id} of their own; raises when it names neither.
+     * Reads an entry. It names a {@code structure}, or {@code structures} or a {@code command} with
+     * an {@code id} of their own; raises when it names none of them.
      */
     public static PlaceModel fromJson(JsonObject root) {
         List<String> structures = new ArrayList<>();
@@ -38,14 +40,16 @@ public record PlaceModel(
         JsonArray list =
                 root.has("structures") ? root.getAsJsonArray("structures") : new JsonArray();
         for (JsonElement each : list) structures.add(each.getAsString());
-        if (structures.isEmpty()) {
-            throw new IllegalArgumentException("a place names no structure");
+        Optional<CommandFinderEntity> finder = finder(root);
+        if (structures.isEmpty() && finder.isEmpty()) {
+            throw new IllegalArgumentException("a place names no structure and no command");
         }
         Optional<String> given = text(root, "id");
-        if (given.isEmpty() && structures.size() > 1) {
-            throw new IllegalArgumentException("a place of several structures needs an id");
+        if (given.isEmpty() && (finder.isPresent() || structures.size() > 1)) {
+            throw new IllegalArgumentException(
+                    "a place of a command or of several structures needs an id");
         }
-        String id = given.orElse(structures.get(0));
+        String id = given.orElseGet(() -> structures.get(0));
         long price = root.has("price") ? Math.max(0, root.get("price").getAsLong()) : 0;
         String look = text(root, "look").orElse(id.substring(id.indexOf(':') + 1));
         return new PlaceModel(
@@ -55,7 +59,8 @@ public record PlaceModel(
                 price,
                 text(root, "category"),
                 look,
-                facts(root));
+                facts(root),
+                finder);
     }
 
     /** What the entry says of the place; anything it leaves out is simply not shown. */
@@ -84,6 +89,20 @@ public record PlaceModel(
                 .toList();
     }
 
+    /** The command that finds the place, when the entry names one and where it answers. */
+    private static Optional<CommandFinderEntity> finder(JsonObject root) {
+        Optional<String> command = text(root, "command");
+        if (command.isEmpty()) return Optional.empty();
+        String storage =
+                text(root, "result")
+                        .filter(id -> ID.matcher(id).matches())
+                        .orElseThrow(() ->
+                                new IllegalArgumentException(
+                                        "a command needs the storage it answers in as result"));
+        return Optional.of(
+                new CommandFinderEntity(command.get(), storage, ids(root, "dimensions")));
+    }
+
     /** A text of the entry that is there and not blank. */
     private static Optional<String> text(JsonObject root, String key) {
         return Optional.ofNullable(root.get(key))
@@ -93,6 +112,6 @@ public record PlaceModel(
 
     /** The place the entry defines. */
     public PlaceEntity toEntity() {
-        return new PlaceEntity(id, structures, name, price, category, look, facts);
+        return new PlaceEntity(id, structures, name, price, category, look, facts, finder);
     }
 }
