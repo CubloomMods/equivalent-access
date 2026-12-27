@@ -52,7 +52,10 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - A Compasses page sells a compass for each kind of place, by dimension, mod and category.
 - A bought compass is kept in the Codex, taken out and returned for free.
 - Each use searches again, spins the needle and says how far, or that the place is new.
-- Packs set the places and prices, and resource packs replace each compass's case, dial and needle.
+- Packs set the places and prices, and resource packs replace each compass's art or whole model.
+- Favourite places stay on top of the list.
+- A page per place shows its danger, who is there and what can be found.
+- Packs can sell compasses to places another mod's command finds, such as Steadings landmarks.
 
 ### Removed
 

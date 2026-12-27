@@ -83,7 +83,8 @@ They are in `bestiary/game/mixins` and listed in `equivalent_access.mixins.json`
 | `codex` | `economy` | `PriceListService`, `AccountsService`, and requirements for shops |
 | `milestones` | `economy` | `PlayerStatsService`, `PlayerFactGateway` and `KnowledgeTeacherService` |
 | `surveyor` | `economy` | `AccountsService` |
-| `surveyor` | `codex` | `HubTabsRegistry`, `CodexHostScreen`, `SearchBoxWidget` and `CodexSessionState`, for its tab |
+| `surveyor` | `codex` | `HubTabsRegistry`, `CodexHostScreen`, `SearchBoxWidget`, `CodexSessionState` and `CreatureFacesGateway` |
+| `bestiary` | `codex` | `CreatureFacesGateway`, which it offers for other tabs |
 | `bestiary` | `economy` | `PriceListService` and `AccountsService`, for sigils and milestone coins |
 | `estate`, `bestiary` | `codex` | `HubTabsRegistry` and `CodexHostScreen`, for their tabs |
 | `bestiary` | `codex` | `CatalogViewCalculator` and `ScrollbarCalculator` for its list, and `ClientFeedbackService` for sounds |

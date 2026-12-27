@@ -153,16 +153,52 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 | `look` | The art it is drawn with. Default: the id's path. |
 
 - A player buys each compass once, then takes it out of the Codex and returns it for free.
+- Clicking a place's name opens its page; Alt-click marks a favourite.
 - A compass never lies in the world: dropped, lost on death or left in a container, it is back in the Codex.
 - Every use searches from where the player stands, in one go on the server, so a large radius can stutter.
 - The dimension ribbons come from the biomes a structure spawns in, and the mod ribbons from its id.
 - A datapack sorts structures by adding them to `equivalent_access:compass_category/<category>` structure tags.
 - A heading is named by `category.equivalent_access.<category>`.
 
+A place's page shows what its entry says, and leaves out what it does not:
+
+| Field | Meaning |
+| --- | --- |
+| `danger` | 0 to 5 marks. |
+| `residents` | Up to 6 creature ids. Faces and their pages come from the Bestiary, so they show only while it is on. |
+| `loot` | Up to 6 item ids. The page counts how many the player has not learned. |
+| `only` | Items of `loot` found nowhere else, framed in gold. |
+| `description` | A line or a language key. Default: `place.equivalent_access.<namespace>.<path>.description`. |
+
+A `compasses.json` written before these fields existed shows none of them; delete it to get the example again.
+
+### A place another mod finds
+
+A place may name a command in place of a structure. The command runs as the player with permission level 4, its chat
+answer hidden, and leaves the position in a command storage, which is only read.
+
+```json
+{ "id": "steadings:church", "command": "steadings locate steadings:church", "result": "steadings:locate",
+  "price": 5000, "name": "Church", "category": "strongholds" }
+```
+
+| Field | Meaning |
+| --- | --- |
+| `command` | What finds the place. The place is listed while the game has the command's first word. |
+| `result` | The storage it writes `x` and `z` to, and optionally `found` and `dimension`. |
+| `dimensions` | Where the command may be used, such as `["minecraft:overworld"]`. Default: everywhere. |
+
+- The storage is used only when the command reports success.
+- A command that searches slowly stutters the server, as that mod's own command would.
+
 A resource pack draws a look with three square pictures of any size under
 `assets/equivalent_access/textures/item/compass/<look>/`: `case.png`, `dial.png` and `needle.png`, the needle pointing up.
 A look without a picture uses the one of `default`. The page's boards are the sprites under `textures/gui/sprites/compass/`.
 The sounds are `compass.found` and `compass.nothing`.
+
+To replace a whole compass, a resource pack adds `assets/equivalent_access/models/item/compass/<look>.json`, which may be
+3D. It is held as the layered compass is, and draws its own needle with overrides on `equivalent_access:angle`, from 0 to 1
+clockwise from up.
 
 ## Bestiary
 
