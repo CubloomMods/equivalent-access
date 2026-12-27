@@ -81,6 +81,11 @@ public final class BestiaryScreen implements CodexPanelScreen {
         ask();
     }
 
+    /** Opens a creature's page, asked for from another tab. */
+    public void look(String entityId) {
+        openAt(Optional.of(entityId));
+    }
+
     /** Asks the server for the whole journal. */
     private static void ask() {
         PacketDistributor.sendToServer(new BestiaryRequestPayload());

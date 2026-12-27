@@ -51,6 +51,9 @@ public interface CodexHostScreen {
      */
     CodexPanelScreen panel(String tabId);
 
+    /** Changes to another tab, when the Codex offers it. */
+    public void showTab(String tabId);
+
     /** True when this tab is the one on screen. */
     boolean shows(String tabId);
 

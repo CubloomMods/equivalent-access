@@ -237,6 +237,7 @@
   "place.equivalent_access.minecraft.end_city.description": "Purple towers past the outer islands.",
   "screen.equivalent_access.compass.back": "< signs",
   "screen.equivalent_access.compass.danger": "Danger",
+  "screen.equivalent_access.compass.who": "Who is there",
   "screen.equivalent_access.compass.loot": "What you'll find",
   "screen.equivalent_access.compass.to_learn": "%s of %s still to learn",
   "screen.equivalent_access.compass.only": "Gold frame: only found here",

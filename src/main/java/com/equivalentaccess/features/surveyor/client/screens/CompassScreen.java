@@ -2,6 +2,7 @@ package com.equivalentaccess.features.surveyor.client.screens;
 
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
+import com.equivalentaccess.features.codex.client.gateways.CreatureFacesGateway;
 import com.equivalentaccess.features.codex.client.screens.CodexHostScreen;
 import com.equivalentaccess.features.codex.client.screens.CodexPanelScreen;
 import com.equivalentaccess.features.codex.client.widgets.SearchBoxWidget;
@@ -37,6 +38,9 @@ public final class CompassScreen implements CodexPanelScreen {
     /** What the player chose. */
     private final CompassPageState state;
 
+    /** Who draws creatures' faces, when a feature does. */
+    private final Supplier<Optional<CreatureFacesGateway>> faces;
+
     /** The first ribbon shown on the left and on the right. */
     private final int[] ribbonScroll = new int[2];
 
@@ -44,7 +48,11 @@ public final class CompassScreen implements CodexPanelScreen {
     private Optional<CodexHostScreen> window = Optional.empty();
 
     /** A page over {@code rows}, keeping its choices in {@code state}. */
-    public CompassScreen(Supplier<List<CompassRowEntity>> rows, CompassPageState state) {
+    public CompassScreen(
+            Supplier<List<CompassRowEntity>> rows,
+            CompassPageState state,
+            Supplier<Optional<CreatureFacesGateway>> faces) {
+        this.faces = faces;
         this.rows = rows;
         this.state = state;
     }
@@ -84,7 +92,7 @@ public final class CompassScreen implements CodexPanelScreen {
         sprite(g, "board", left + 7, top + 7, 166, 202);
         Optional<CompassRowEntity> page = opened();
         if (page.isPresent()) {
-            PlacePageRenderer.render(host, g, page.get(), state, mouseX, mouseY);
+            PlacePageRenderer.render(host, g, page.get(), state, faces.get(), mouseX, mouseY);
             ribbons(host, g, mouseX, mouseY);
             return;
         }
@@ -138,7 +146,8 @@ public final class CompassScreen implements CodexPanelScreen {
     /** Back, the favourite mark or the button. */
     private boolean clickPage(
             CodexHostScreen host, CompassRowEntity row, double mouseX, double mouseY) {
-        Optional<Enums.PlaceSpot> spot = PlacePageRenderer.spotAt(host, row, mouseX, mouseY);
+        Optional<Enums.PlaceSpot> spot =
+                PlacePageRenderer.spotAt(host, row, faces.get().isPresent(), mouseX, mouseY);
         if (spot.isEmpty()) return false;
         switch (spot.get()) {
             case BACK -> {
@@ -154,9 +163,11 @@ public final class CompassScreen implements CodexPanelScreen {
                 host.play(Constants.Codex.CLICK_SOUND);
                 state.click(row).ifPresent(asked -> send(row.id(), asked));
             }
-            case CREATURE -> {
-                // no creature is drawn yet
-            }
+            case CREATURE ->
+                    faces.get()
+                            .ifPresent(gateway ->
+                                    PlacePageRenderer.creature(host, row, mouseX, mouseY)
+                                            .ifPresent(id -> gateway.open(host, id)));
         }
         return true;
     }

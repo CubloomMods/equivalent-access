@@ -27,7 +27,7 @@ class PlaceLayoutCalculatorTest {
         /** A place nothing is said of shows only its button. */
         @Test
         void layoutLeavesOutEmptyParts() {
-            PlaceLayoutEntity layout = PlaceLayoutCalculator.layout(PlaceFactsEntity.NONE, 0);
+            PlaceLayoutEntity layout = PlaceLayoutCalculator.layout(PlaceFactsEntity.NONE, 0, true);
 
             assertTrue(layout.residents().isEmpty() && layout.loot().isEmpty());
             assertTrue(layout.toLearn().isEmpty() && layout.only().isEmpty());
@@ -38,16 +38,27 @@ class PlaceLayoutCalculatorTest {
         @Test
         void layoutClosesUpOverMissingResidents() {
             int without =
-                    PlaceLayoutCalculator.layout(facts(List.of(), List.of("m:a"), List.of()), 1)
+                    PlaceLayoutCalculator.layout(
+                                    facts(List.of(), List.of("m:a"), List.of()), 1, true)
                             .loot()
                             .orElseThrow();
             int with =
                     PlaceLayoutCalculator.layout(
-                                    facts(List.of("m:r"), List.of("m:a"), List.of()), 1)
+                                    facts(List.of("m:r"), List.of("m:a"), List.of()), 1, true)
                             .loot()
                             .orElseThrow();
 
             assertEquals(Constants.Compass.SECTION_HEIGHT, with - without);
+        }
+
+        /** With nobody to draw them the creatures take no room. */
+        @Test
+        void layoutLeavesOutCreaturesWithoutFaces() {
+            assertTrue(
+                    PlaceLayoutCalculator.layout(
+                                    facts(List.of("m:r"), List.of(), List.of()), 0, false)
+                            .residents()
+                            .isEmpty());
         }
 
         /** The gold frame is explained only when one is drawn. */
@@ -55,12 +66,12 @@ class PlaceLayoutCalculatorTest {
         void layoutExplainsTheGoldFrameOnlyForListedLoot() {
             assertTrue(
                     PlaceLayoutCalculator.layout(
-                                    facts(List.of(), List.of("m:a"), List.of("m:other")), 0)
+                                    facts(List.of(), List.of("m:a"), List.of("m:other")), 0, true)
                             .only()
                             .isEmpty());
             assertTrue(
                     PlaceLayoutCalculator.layout(
-                                    facts(List.of(), List.of("m:a"), List.of("m:a")), 0)
+                                    facts(List.of(), List.of("m:a"), List.of("m:a")), 0, true)
                             .only()
                             .isPresent());
         }
@@ -70,7 +81,7 @@ class PlaceLayoutCalculatorTest {
         void layoutKeepsTheButtonUnderEverything() {
             PlaceLayoutEntity layout =
                     PlaceLayoutCalculator.layout(
-                            facts(List.of("m:r"), List.of("m:a"), List.of("m:a")), 3);
+                            facts(List.of("m:r"), List.of("m:a"), List.of("m:a")), 3, true);
 
             assertTrue(layout.button() > layout.only().orElseThrow());
         }

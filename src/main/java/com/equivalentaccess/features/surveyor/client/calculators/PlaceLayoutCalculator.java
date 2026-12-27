@@ -10,11 +10,14 @@ public final class PlaceLayoutCalculator {
     /** No instances: only static members. */
     private PlaceLayoutCalculator() {}
 
-    /** The page of a place whose description takes {@code lines} lines. */
-    public static PlaceLayoutEntity layout(PlaceFactsEntity facts, int lines) {
+    /**
+     * The page of a place whose description takes {@code lines} lines. Without anyone to draw faces
+     * the creatures are left out.
+     */
+    public static PlaceLayoutEntity layout(PlaceFactsEntity facts, int lines, boolean faces) {
         int y = Constants.Compass.TEXT_TOP + lines * Constants.Compass.LINE_HEIGHT + 2;
         Optional<Integer> residents = Optional.empty();
-        if (!facts.residents().isEmpty()) {
+        if (faces && !facts.residents().isEmpty()) {
             residents = Optional.of(y);
             y += Constants.Compass.SECTION_HEIGHT;
         }

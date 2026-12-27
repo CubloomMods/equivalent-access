@@ -2,6 +2,7 @@ package com.equivalentaccess.features.surveyor.client.renderers;
 
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
+import com.equivalentaccess.features.codex.client.gateways.CreatureFacesGateway;
 import com.equivalentaccess.features.codex.client.screens.CodexHostScreen;
 import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter;
 import com.equivalentaccess.features.surveyor.client.calculators.PlaceLayoutCalculator;
@@ -31,6 +32,7 @@ public final class PlacePageRenderer {
             GuiGraphics g,
             CompassRowEntity row,
             CompassPageState state,
+            Optional<CreatureFacesGateway> faces,
             int mouseX,
             int mouseY) {
         int left = host.left();
@@ -53,25 +55,100 @@ public final class PlacePageRenderer {
                     host.theme().text(),
                     false);
         }
-        PlaceLayoutEntity layout = PlaceLayoutCalculator.layout(row.facts(), lines.size());
+        PlaceLayoutEntity layout =
+                PlaceLayoutCalculator.layout(row.facts(), lines.size(), faces.isPresent());
+        Optional<Component> creature = residents(host, g, row, layout, faces, mouseX, mouseY);
         Optional<Component> hovered = loot(host, g, row, layout, mouseX, mouseY);
         button(host, g, row, state, top + layout.button());
-        hovered.ifPresent(name -> g.renderTooltip(host.font(), name, mouseX, mouseY));
+        creature.or(() -> hovered)
+                .ifPresent(name -> g.renderTooltip(host.font(), name, mouseX, mouseY));
     }
 
     /** What a click at a spot lands on. */
     public static Optional<Enums.PlaceSpot> spotAt(
-            CodexHostScreen host, CompassRowEntity row, double mouseX, double mouseY) {
+            CodexHostScreen host,
+            CompassRowEntity row,
+            boolean faces,
+            double mouseX,
+            double mouseY) {
         double x = mouseX - host.left();
         double y = mouseY - host.top();
         if (x >= 13 && x < 70 && y >= 10 && y < 22) return Optional.of(Enums.PlaceSpot.BACK);
         if (x >= 155 && x < 168 && y >= 9 && y < 22) return Optional.of(Enums.PlaceSpot.STAR);
-        int button =
-                PlaceLayoutCalculator.layout(row.facts(), description(host, row).size()).button();
+        PlaceLayoutEntity layout =
+                PlaceLayoutCalculator.layout(row.facts(), description(host, row).size(), faces);
+        int button = layout.button();
+        if (creatureAt(host, row, layout, mouseX, mouseY).isPresent()) {
+            return Optional.of(Enums.PlaceSpot.CREATURE);
+        }
         if (x >= 15 && x < 165 && y >= button && y < button + 15) {
             return Optional.of(Enums.PlaceSpot.BUTTON);
         }
         return Optional.empty();
+    }
+
+    /** The creature whose slot is under the mouse. */
+    public static Optional<String> creatureAt(
+            CodexHostScreen host,
+            CompassRowEntity row,
+            PlaceLayoutEntity layout,
+            double mouseX,
+            double mouseY) {
+        if (layout.residents().isEmpty()) return Optional.empty();
+        int y = host.top() + layout.residents().get() + 10;
+        for (int i = 0; i < row.facts().residents().size(); i++) {
+            int x = host.left() + 13 + i * Constants.Compass.SLOT_STEP;
+            if (mouseX >= x
+                    && mouseX < x + Constants.Compass.SLOT
+                    && mouseY >= y
+                    && mouseY < y + Constants.Compass.SLOT) {
+                return Optional.of(row.facts().residents().get(i));
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** The creature under the mouse on the page, for a click. */
+    public static Optional<String> creature(
+            CodexHostScreen host, CompassRowEntity row, double mouseX, double mouseY) {
+        return creatureAt(
+                host,
+                row,
+                PlaceLayoutCalculator.layout(row.facts(), description(host, row).size(), true),
+                mouseX,
+                mouseY);
+    }
+
+    /** The faces of who is there, and the name of the one under the mouse. */
+    private static Optional<Component> residents(
+            CodexHostScreen host,
+            GuiGraphics g,
+            CompassRowEntity row,
+            PlaceLayoutEntity layout,
+            Optional<CreatureFacesGateway> faces,
+            int mouseX,
+            int mouseY) {
+        if (layout.residents().isEmpty() || faces.isEmpty()) return Optional.empty();
+        int y = host.top() + layout.residents().get();
+        text(host, g, CompassWordsFormatter.words("who"), host.left() + 13, y);
+        List<String> who = row.facts().residents();
+        for (int i = 0; i < who.size(); i++) {
+            int x = host.left() + 13 + i * Constants.Compass.SLOT_STEP;
+            g.blitSprite(
+                    ModIdFormatter.id("compass/drawer"),
+                    x,
+                    y + 10,
+                    Constants.Compass.SLOT,
+                    Constants.Compass.SLOT);
+            if (BuiltInRegistries.ENTITY_TYPE.containsKey(ResourceLocation.parse(who.get(i)))) {
+                faces.get().draw(g, who.get(i), x + 2, y + 12, 16);
+            }
+        }
+        return creatureAt(host, row, layout, mouseX, mouseY)
+                .map(id ->
+                        BuiltInRegistries.ENTITY_TYPE
+                                .get(ResourceLocation.parse(id))
+                                .getDescription());
     }
 
     /** The compass, the names and the danger marks. */

@@ -27,7 +27,7 @@ public final class CompassTabHandler {
                         "tab.equivalent_access.compasses",
                         Constants.Mod.MOD_ID + ":compass",
                         Constants.Compass.TAB_ORDER,
-                        host -> new CompassScreen(() -> rows, state),
+                        host -> new CompassScreen(() -> rows, state, tabs::faces),
                         () -> !rows.isEmpty()));
     }
 
