@@ -1,5 +1,6 @@
 package com.equivalentaccess.features.surveyor.domain.states;
 
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.surveyor.domain.entities.SearchProgressEntity;
 import com.equivalentaccess.features.surveyor.domain.gateways.RunningSearchGateway;
 import java.util.HashMap;
@@ -12,18 +13,24 @@ public final class RunningSearchState {
     /** The searches by player. */
     private final Map<UUID, Search> searches = new HashMap<>();
 
-    /** One running search: for which place, and the tick it is given up at. */
-    private record Search(String place, long until, RunningSearchGateway running) {}
+    /** One running search: its place, when it is given up and when it last worked. */
+    private record Search(String place, long until, long worked, RunningSearchGateway running) {}
 
     /** Starts a player's search, which is given up at tick {@code until}. */
-    public void start(UUID player, String place, long until, RunningSearchGateway running) {
-        searches.put(player, new Search(place, until, running));
+    public void start(
+            UUID player, String place, long now, long until, RunningSearchGateway running) {
+        searches.put(player, new Search(place, until, now, running));
     }
 
-    /** Whether a search of this player is still within its time. */
+    /**
+     * Whether a search of this player is under way. One whose compass stopped working on it,
+     * because it was put away, does not count.
+     */
     public boolean busy(UUID player, long now) {
         Search search = searches.get(player);
-        return search != null && now < search.until();
+        return search != null
+                && now < search.until()
+                && now - search.worked() <= Constants.Compass.ABANDONED_TICKS;
     }
 
     /**
@@ -37,7 +44,11 @@ public final class RunningSearchState {
                 now >= search.until()
                         ? SearchProgressEntity.done(Optional.empty())
                         : search.running().step();
-        if (!progress.pending()) searches.remove(player);
+        if (progress.pending()) {
+            searches.put(player, new Search(place, search.until(), now, search.running()));
+        } else {
+            searches.remove(player);
+        }
         return Optional.of(progress);
     }
 

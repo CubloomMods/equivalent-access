@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.surveyor.domain.entities.FoundSpotEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.SearchProgressEntity;
 import java.util.Optional;
@@ -31,6 +32,7 @@ class RunningSearchStateTest {
         searches.start(
                 player,
                 "p",
+                0,
                 100,
                 () -> {
                     worked++;
@@ -79,16 +81,26 @@ class RunningSearchStateTest {
     @Nested
     @DisplayName("Class RunningSearchState behaves correctly")
     class Busy {
-        /** Busy only while a search is within its time. */
+        /** Busy only while a search is being worked on, within its time. */
         @Test
         void busyEndsWithTheTimeOrThePlayer() {
             assertFalse(searches.busy(player, 0));
             start();
+            assertTrue(searches.busy(player, 1));
+            searches.step(player, "p", 98);
             assertTrue(searches.busy(player, 99));
             assertFalse(searches.busy(player, 100));
 
             searches.forget(player);
-            assertFalse(searches.busy(player, 0));
+            assertFalse(searches.busy(player, 99));
+        }
+
+        /** A compass put away leaves its search behind. */
+        @Test
+        void busyIgnoresAnAbandonedSearch() {
+            start();
+
+            assertFalse(searches.busy(player, Constants.Compass.ABANDONED_TICKS + 1));
         }
     }
 }

@@ -4,6 +4,7 @@ import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.surveyor.domain.calculators.CommandAnswerCalculator;
 import com.equivalentaccess.features.surveyor.domain.entities.CommandAnswerEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.CommandFinderEntity;
+import com.equivalentaccess.features.surveyor.domain.entities.SearchProgressEntity;
 import com.equivalentaccess.features.surveyor.domain.gateways.RunningSearchGateway;
 import com.equivalentaccess.features.surveyor.domain.gateways.StructureSearchGateway;
 import java.util.List;
@@ -62,6 +63,10 @@ public final class LevelStructureSearchGateway implements StructureSearchGateway
     public RunningSearchGateway ask(CommandFinderEntity finder) {
         boolean succeeded = run(finder);
         String here = dimension();
+        SearchProgressEntity first =
+                CommandAnswerCalculator.progress(answer(finder, succeeded), here);
+        // read in the same tick, before another player's run can overwrite it
+        if (!first.pending()) return () -> first;
         return () -> CommandAnswerCalculator.progress(answer(finder, succeeded), here);
     }
 

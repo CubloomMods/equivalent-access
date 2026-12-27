@@ -730,6 +730,9 @@ public final class Constants {
         /** The rights a finding command runs with, as a shop's commands do. */
         public static final int COMMAND_PERMISSION = 4;
 
+        /** How long a search may go without working before it counts as abandoned. */
+        public static final int ABANDONED_TICKS = 5;
+
         /** The share of a tick one search may use, in nanoseconds. */
         public static final long SEARCH_NANOS_PER_TICK = 3_000_000L;
 

@@ -86,7 +86,8 @@ public final class CompassItem extends Item {
         String id = stack.getOrDefault(CompassItemsRegistry.PLACE.get(), "");
         Optional<SearchProgressEntity> progress = searches.step(player.getUUID(), id, now);
         if (progress.isEmpty()) {
-            start(stack, player, id, now);
+            // another compass's search goes first, so that two cannot restart each other
+            if (!searches.busy(player.getUUID(), now)) start(stack, player, id, now);
         } else if (!progress.get().pending()) {
             finish(stack, player, id, progress.get().spot());
         }
@@ -128,6 +129,7 @@ public final class CompassItem extends Item {
                         searches.start(
                                 player.getUUID(),
                                 id,
+                                now,
                                 now
                                         + (long) current.searchSeconds()
                                                 * Constants.Compass.TICKS_PER_SECOND,
@@ -152,6 +154,7 @@ public final class CompassItem extends Item {
                         new FinishSearchParams(
                                 id,
                                 found,
+                                player.serverLevel().dimension().location().toString(),
                                 player.getX(),
                                 player.getZ(),
                                 new PlayerOwnedCompassRepository(player))));

@@ -8,6 +8,7 @@ import java.util.Optional;
 public record FinishSearchParams(
         String place,
         Optional<FoundSpotEntity> found,
+        String dimension,
         double x,
         double z,
         OwnedCompassRepository owned) {}

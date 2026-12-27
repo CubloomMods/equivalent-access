@@ -43,7 +43,8 @@ class FinishSearchUseCaseTest {
 
     /** Finishes a search from the origin with this. */
     private SearchCompassResult finish(Optional<FoundSpotEntity> found) {
-        return new FinishSearchUseCase().execute(new FinishSearchParams("p", found, 0, 0, owned));
+        return new FinishSearchUseCase()
+                .execute(new FinishSearchParams("p", found, "x:over", 0, 0, owned));
     }
 
     /** Cases for {@code execute()}. */
@@ -60,6 +61,15 @@ class FinishSearchUseCaseTest {
             assertEquals(Enums.SearchOutcome.NEW_PLACE, first.outcome());
             assertEquals(50, first.distance());
             assertEquals(Enums.SearchOutcome.SAME_PLACE, finish(spot).outcome());
+        }
+
+        /** A spot of the dimension the player left is neither kept nor measured. */
+        @Test
+        void executeIgnoresASpotOfAnotherDimension() {
+            SearchCompassResult result = finish(Optional.of(new FoundSpotEntity("x:nether", 1, 1)));
+
+            assertEquals(Enums.SearchOutcome.OTHER_DIMENSION, result.outcome());
+            assertEquals(Optional.empty(), last);
         }
 
         /** Finding nothing keeps what was found before. */

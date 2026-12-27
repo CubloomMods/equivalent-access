@@ -12,6 +12,11 @@ public final class FinishSearchUseCase {
             return new SearchCompassResult(Enums.SearchOutcome.NOTHING, Optional.empty(), 0);
         }
         FoundSpotEntity spot = params.found().get();
+        // the player left while it searched: a distance from here would mean nothing
+        if (!spot.dimension().equals(params.dimension())) {
+            return new SearchCompassResult(
+                    Enums.SearchOutcome.OTHER_DIMENSION, Optional.empty(), 0);
+        }
         boolean same = params.owned().lastFound(params.place()).equals(params.found());
         params.owned().remember(params.place(), spot);
         return new SearchCompassResult(
