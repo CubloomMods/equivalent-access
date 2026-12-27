@@ -7,54 +7,60 @@ How the parts of the mod fit together.
 ```text
 com/equivalentaccess/
   EquivalentAccess   builds the shared services and composes the features
-  app/               FeatureSlice, the contract every feature registers through
+  app/               FeatureSlice and TabSlice, the contracts features register through
   core/              constants, enums and failures
-  shared/            config reading, a bounded cache, Codex tabs and theme, wallet contract, coin and name formatting
-  features/          one folder per capability
+  shared/            config reading, a bounded cache, platform helpers, text formatting, request throttling and the chat filter
+  features/          one folder per product area
 ```
 
-| Feature | Owns |
-| --- | --- |
-| `account` | Each player's balance, learned items, favourites and locked item kinds |
-| `bestiary` | Creature settings, kill counts and the Bestiary tab |
-| `chat` | The client-side chat filter |
-| `codex` | The Codex menu, the ways into it, window, collection page, key and the lock on a single item |
-| `condition` | Requirements on statistics and saved player data |
-| `income` | Generators, passive income, deeds and the Estate tab |
-| `knowledge` | Knowledge sets, scrolls and the learn command |
-| `locator` | The Surveyor's Compass |
-| `milestone` | Once-per-player rewards and FTB Quests progress |
-| `shop` | Shop files, purchases and the shop tabs |
-| `summon` | Summoning Sigils and their drops |
-| `trade` | The rules of selling and buying |
-| `value` | Item values, shipped, changed by the pack and derived from recipes, and the buy and sell percentages |
-| `voucher` | Coin vouchers |
+## Features
+
+| Feature | What it is | Uses |
+| --- | --- | --- |
+| `economy` | What things are worth, balances, coins and requirements (base) | |
+| `codex` | The Codex window, selling, buying and shops (base) | `economy` |
+| `estate` | Holdings and passive income | `economy`, `codex` |
+| `bestiary` | Creatures and their Summoning Sigils | `economy`, `codex` |
+| `surveyor` | The Surveyor's Compass | `economy` |
+| `milestones` | Once-per-player rewards and FTB Quests progress | `economy` |
 
 ## Inside a feature
 
-A small feature is flat. A larger one has these folders:
+Every feature has the same layers and no parts. Its slice sits at its root.
 
 | Folder | Holds |
 | --- | --- |
-| `domain/` | Entities, rules, and interfaces to repositories and the game, without Minecraft |
-| `usecases/` | One class per multi-step operation, with its params |
-| `data/` | JSON models and repositories for config files |
-| `integration/` | Items, registrations, messages and adapters that talk to the game |
-| `client/` | Screens and client-only routing |
+| `domain/` | Entities, logic, use cases and interfaces, without Minecraft |
+| `data/` | JSON models, repositories and data sources |
+| `game/` | Items, messages, event handlers and adapters that talk to the game |
+| `client/` | Screens, widgets and drawing |
+
+Inside a layer, a folder is the plural of the type its files end with, such as `domain/calculators/` (JAVA-007).
 
 ```text
-item or message  ->  use case  ->  domain interfaces  <-  game adapters and repositories
+estate/
+  domain/entities/HoldingEntity.java
+  domain/usecases/BuyHoldingUseCase.java
+  data/repositories/JsonEstateRepository.java
+  game/repositories/PlayerEstateRepository.java
+  client/screens/EstateScreen.java
+  IncomeSlice.java
+```
+
+```text
+item or message  ->  use case  ->  domain interfaces  <-  game and data implementations
 ```
 
 ## Composition
 
-- `EquivalentAccess` creates the value and account features, the player statistics and then each other feature.
-- A feature's `*Slice` creates its repositories and use cases and passes them on.
-- To add a feature, add a folder with a `FeatureSlice` and list it in `EquivalentAccess`.
+- `EquivalentAccess` creates the value and account parts, the player statistics and then each other slice.
+- A `*Slice` creates its repositories and use cases and passes them on.
+- A slice with a tab in the Codex is a `TabSlice`.
+- To add a feature, the owner adds its row above; then add a folder with a slice and list it in `EquivalentAccess`.
 
 ## Mixins
 
-They are in `summon` and listed in `equivalent_access.mixins.json`. `LivingEntityMixin` tells what a creature carried from what its death makes.
+They are in `bestiary/game/mixins` and listed in `equivalent_access.mixins.json`. `LivingEntityMixin` tells what a creature carried from what its death makes.
 
 | Hook on `LivingEntity` | Notes |
 | --- | --- |
@@ -73,43 +79,39 @@ They are in `summon` and listed in `equivalent_access.mixins.json`. `LivingEntit
 
 | From | To | Through |
 | --- | --- | --- |
-| `income` | `condition` | `StatSource`: income, generators and earned |
-| `shop`, `milestone` | `condition` | `PlayerStats` and `PlayerFacts` |
-| `milestone` | `knowledge` | `KnowledgeTeacher` |
-| `shop`, `milestone` | `condition` | `RequirementModel` and `FactsModel`, to read conditions from their files |
-| features with a tab | `codex` | `HubTabs` and `CodexHost` in `shared/codex` |
-| `codex` | `trade`, `value`, `account` | `SellUseCase`, `BuyUseCase`, `PriceList`, `Accounts` |
-| `income`, `locator`, `shop`, `voucher`, `knowledge` | `account` | `Accounts` |
-| `trade` | `value`, `account` | `PriceList` and `Account` |
-| `knowledge` | `value` | `PriceList` |
-| `bestiary` | `summon` | `SummonRules`: which sigils work and what they drop, `SummonMark` and `CarriedItems` |
-| `bestiary` | `value`, `account` | `PriceList` and `Accounts`, for sigils and milestone coins |
-| `bestiary` | `codex` | `CatalogView` and `Scrollbar` for its list, and `ClientFeedback` for sounds |
+| `estate` | `economy` | `StatGateway`: income, holdings and earned; `AccountsService` |
+| `codex` | `economy` | `PriceListService`, `AccountsService`, and requirements for shops |
+| `milestones` | `economy` | `PlayerStatsService`, `PlayerFactGateway` and `KnowledgeTeacherService` |
+| `surveyor` | `economy` | `AccountsService` |
+| `bestiary` | `economy` | `PriceListService` and `AccountsService`, for sigils and milestone coins |
+| `estate`, `bestiary` | `codex` | `HubTabsRegistry` and `CodexHostScreen`, for their tabs |
+| `bestiary` | `codex` | `CatalogViewCalculator` and `ScrollbarCalculator` for its list, and `ClientFeedbackService` for sounds |
 
 ## Config files
 
-A `ReloadingConfig` looks at its source at most once a second. A file that cannot be read is logged and the last good value stays.
+A `ReloadingConfigCache` looks at its source at most once a second. A file that cannot be read is logged and the last good value stays.
 
 ## The Codex window
 
 The key sends `OpenCodexPayload`, or a player right-clicks the table or the tablet, and the server opens `CodexMenu`: the player's inventory and a sell slot.
 
 - The server opens it only by a way that `access.json` leaves on, and closes it when that way no longer holds.
-- A tab's purchase is refused unless `CodexSession` says the sender has the Codex open.
+- A tab's purchase is refused unless `CodexSessionState` says the sender has the Codex open.
 
 - The sell slot never holds an item. A click on it, or a shift-click in the inventory, offers the stack where it is.
 - The client sends what it wants to buy, never a price. The server sends the catalog of learned items with their prices.
 - A sale that loses something is answered with a numbered question, and the answer must carry the same number.
 - A lock on an item that does not stack is a data component on that item; the client sends only the slot. A lock on a stacking item is its id in the player's account.
 
-The other tabs are panels that features add through `HubTabs`. They hide the menu's slots.
+The other tabs are panels that features add through `HubTabsRegistry`. They hide the menu's slots.
 
 The Bestiary tab gets its whole journal when it is shown and only changed lines after that.
 Drops are learned in the background, so a line can arrive before its price.
 
-The client gets the item values when it joins and when they change, to show prices on any item with the same `Appraiser` as a sale. It never decides one.
+The client gets the item values when it joins and when they change, to show prices on any item with the same `AppraiserCalculator` as a sale. It never decides one.
 
 ## Notes worth knowing
 
-- Income is set per minute but paid every `intervalTicks`; a carry counter keeps the fraction.
+- Income is set per minute but paid once a second; a carry counter keeps the fraction.
+- A capped holding's income is not paid on ticks: it is worked out from the game time when read, and saved before the number owned changes.
 - FTB Quests parses ids typed in commands as signed 64-bit numbers, so pack tooling must generate ids below 2^63.

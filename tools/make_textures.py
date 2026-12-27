@@ -35,7 +35,7 @@ compass = [
 os.makedirs(out, exist_ok=True)
 draw(sigil, pal2).save(os.path.join(out, 'summon_sigil.png'))
 draw(compass, pal2).save(os.path.join(out, 'surveyor_compass.png'))
-draw(contract, pal).save(os.path.join(out, 'generator_deed.png'))
+draw(contract, pal).save(os.path.join(out, 'holding_deed.png'))
 TIER = {'bronze': ('#B87333', '#8A5522', '#E8D0A8'), 'silver': ('#C8D0D8', '#8892A0', '#E8ECF0'),
         'gold': ('#E8C060', '#B88830', '#F4E4A8'), 'platinum': ('#8AD8D0', '#4A9890', '#D8F4F0'), 'diamond': ('#5CC8E8', '#2A88B0', '#D0F0FF')}
 for t, (edge, dark, paper) in TIER.items():

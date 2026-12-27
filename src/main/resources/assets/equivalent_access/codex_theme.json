@@ -15,5 +15,13 @@
   "ink": "#382808",
   "inkMuted": "#806850",
   "wax": "#8A2E1E",
-  "paperRow": "#D8C494"
+  "paperRow": "#D8C494",
+  "fade": "#A0E9D9B0",
+  "faint": "#99806850",
+  "fadedScene": "#66FFFFFF",
+  "inkTicks": 24,
+  "stampTicks": 14,
+  "coinTicks": 24,
+  "coinsOfAKind": 5,
+  "stampSize": 160
 }

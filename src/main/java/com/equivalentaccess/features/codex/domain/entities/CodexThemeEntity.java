@@ -1,0 +1,58 @@
+package com.equivalentaccess.features.codex.domain.entities;
+
+/** The colours of the Codex's text and lines, as ARGB. A resource pack changes them. */
+public record CodexThemeEntity(
+        int title,
+        int text,
+        int muted,
+        int disabled,
+        int balance,
+        int good,
+        int bad,
+        int line,
+        int selection,
+        int highlight,
+        int tabText,
+        int selectedTabText,
+        int tooDear,
+        int ink,
+        int inkMuted,
+        int wax,
+        int paperRow,
+        int fade,
+        int faint,
+        int fadedScene,
+        int inkTicks,
+        int stampTicks,
+        int coinTicks,
+        int coinsOfAKind,
+        int stampSize) {
+    /** The fantasy library colours, used for whatever the file leaves out or gets wrong. */
+    public static final CodexThemeEntity DEFAULT =
+            new CodexThemeEntity(
+                    0xFFE8C060,
+                    0xFFE8E0C8,
+                    0xFFA89870,
+                    0xFF806850,
+                    0xFFF0D890,
+                    0xFF78C878,
+                    0xFFC87860,
+                    0xFF5A4020,
+                    0xFF503018,
+                    0x80FFFFFF,
+                    0xFFE8D8B0,
+                    0xFF382808,
+                    0xA0CDB785,
+                    0xFF382808,
+                    0xFF806850,
+                    0xFF8A2E1E,
+                    0xFFD8C494,
+                    0xA0E9D9B0,
+                    0x99806850,
+                    0x66FFFFFF,
+                    24,
+                    14,
+                    24,
+                    5,
+                    160);
+}

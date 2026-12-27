@@ -1,24 +1,20 @@
 package com.equivalentaccess;
 
 import com.equivalentaccess.app.FeatureSlice;
-import com.equivalentaccess.core.constants.ModConstants;
-import com.equivalentaccess.features.account.AccountSlice;
-import com.equivalentaccess.features.account.Accounts;
-import com.equivalentaccess.features.bestiary.integration.BestiarySlice;
-import com.equivalentaccess.features.chat.ChatSlice;
-import com.equivalentaccess.features.codex.integration.CodexSlice;
-import com.equivalentaccess.features.condition.integration.PlayerStats;
-import com.equivalentaccess.features.income.integration.IncomeSlice;
-import com.equivalentaccess.features.knowledge.integration.KnowledgeSlice;
-import com.equivalentaccess.features.locator.integration.LocatorSlice;
-import com.equivalentaccess.features.milestone.integration.MilestoneSlice;
-import com.equivalentaccess.features.shop.integration.ShopSlice;
-import com.equivalentaccess.features.summon.integration.SummonSlice;
-import com.equivalentaccess.features.value.integration.ValueSlice;
-import com.equivalentaccess.features.voucher.VoucherSlice;
-import com.equivalentaccess.shared.codex.ClientFeedback;
-import com.equivalentaccess.shared.codex.CodexThemes;
-import com.equivalentaccess.shared.codex.HubTabs;
+import com.equivalentaccess.app.TabSlice;
+import com.equivalentaccess.core.constants.Constants;
+import com.equivalentaccess.features.bestiary.BestiarySlice;
+import com.equivalentaccess.features.codex.CodexSlice;
+import com.equivalentaccess.features.codex.client.registries.HubTabsRegistry;
+import com.equivalentaccess.features.codex.domain.services.ClientFeedbackService;
+import com.equivalentaccess.features.codex.game.services.CodexThemesService;
+import com.equivalentaccess.features.economy.EconomySlice;
+import com.equivalentaccess.features.economy.game.services.AccountsService;
+import com.equivalentaccess.features.economy.game.services.PlayerStatsService;
+import com.equivalentaccess.features.estate.IncomeSlice;
+import com.equivalentaccess.features.milestones.MilestoneSlice;
+import com.equivalentaccess.features.surveyor.LocatorSlice;
+import com.equivalentaccess.shared.chat.ChatSlice;
 import java.math.BigInteger;
 import java.util.List;
 import net.neoforged.bus.api.IEventBus;
@@ -28,17 +24,20 @@ import net.neoforged.fml.loading.FMLEnvironment;
 /**
  * Mod entry point. Builds the shared services and composes the features; holds no feature logic.
  */
-@Mod(ModConstants.MOD_ID)
+@Mod(Constants.Mod.MOD_ID)
 public final class EquivalentAccess {
     /** Called by NeoForge. */
     public EquivalentAccess(IEventBus modBus) {
         List<FeatureSlice> slices = slices();
         boolean client = FMLEnvironment.dist.isClient();
-        HubTabs tabs = new HubTabs();
+        HubTabsRegistry tabs = new HubTabsRegistry();
         for (FeatureSlice slice : slices) {
-            ModConstants.LOG.debug("Registering slice '{}'", slice.name());
+            Constants.Mod.LOG.debug("Registering slice '{}'", slice.name());
             slice.registerCommon(modBus);
-            if (client) slice.registerClient(modBus, tabs);
+            if (client) {
+                slice.registerClient(modBus);
+                if (slice instanceof TabSlice tabbed) tabbed.registerTabs(modBus, tabs);
+            }
         }
     }
 
@@ -46,32 +45,23 @@ public final class EquivalentAccess {
      * Builds every feature with the services they share; the order is the order they register in.
      */
     private static List<FeatureSlice> slices() {
-        CodexThemes themes = new CodexThemes();
-        ClientFeedback feedback = new ClientFeedback();
-        ValueSlice values = new ValueSlice();
-        AccountSlice account = new AccountSlice();
-        Accounts accounts = account.accounts();
-        IncomeSlice income = new IncomeSlice(accounts);
-        KnowledgeSlice knowledge = new KnowledgeSlice(accounts, values.prices());
-        PlayerStats stats =
-                new PlayerStats(
+        CodexThemesService themes = new CodexThemesService();
+        ClientFeedbackService feedback = new ClientFeedbackService();
+        EconomySlice economy = new EconomySlice();
+        AccountsService accounts = economy.accounts();
+        IncomeSlice income = new IncomeSlice(accounts, feedback);
+        PlayerStatsService stats =
+                new PlayerStatsService(
                         income.statistics(), p -> BigInteger.valueOf(accounts.of(p).balance()));
-        BestiarySlice bestiary = new BestiarySlice(accounts, values.prices(), feedback);
+        BestiarySlice bestiary = new BestiarySlice(accounts, economy.prices(), feedback);
         return List.of(
-                values,
-                account,
-                new CodexSlice(accounts, values.prices(), account.client(), themes, feedback),
-                new VoucherSlice(accounts),
-                knowledge,
+                economy,
+                new CodexSlice(
+                        accounts, economy.prices(), economy.client(), themes, feedback, stats),
                 income,
-                new MilestoneSlice(stats, knowledge),
-                // before the Bestiary: both thin and read drops at the lowest priority, so their
-                // order
-                // here keeps it from noting a drop that a summoned creature did not leave
-                new SummonSlice(bestiary.summonRules()),
+                new MilestoneSlice(stats, economy),
                 bestiary,
                 new LocatorSlice(accounts),
-                new ShopSlice(stats, accounts),
                 new ChatSlice());
     }
 }

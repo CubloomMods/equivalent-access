@@ -1,4 +1,21 @@
 {
+  "estate.full": {
+    "sounds": [{ "name": "minecraft:block.note_block.chime", "type": "event" }]
+  },
+  "estate.deed": {
+    "sounds": [
+      { "name": "minecraft:entity.player.levelup", "type": "event", "volume": 0.6, "pitch": 1.4 }
+    ]
+  },
+  "estate.stamp": {
+    "sounds": [{ "name": "minecraft:block.wood.place", "type": "event" }]
+  },
+  "click": {
+    "sounds": [{ "name": "minecraft:ui.button.click", "type": "event", "volume": 0.5 }]
+  },
+  "refused": {
+    "sounds": [{ "name": "minecraft:block.note_block.bass", "type": "event" }]
+  },
   "coins": {
     "sounds": [{ "name": "minecraft:entity.experience_orb.pickup", "type": "event" }]
   },
