@@ -110,7 +110,7 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 | `shops/<name>.json` | A shop tab: categories and entries, see below. |
 | `chat_filters.json` | `{"hide": ["^Learned spell: "]}`: regular expressions; any system chat line that matches is hidden on the client (messages above the hotbar are never touched). Use it for noisy lines another mod prints, e.g. a raw id after a command your shop ran. Default: nothing hidden. Invalid expressions are skipped and logged. |
 | `bestiary.json`, `bestiary/<mod>/<creature>.json` | Creatures and their Summoning Sigils, see [Bestiary](#bestiary). |
-| `locator.json` | `cost` and `searchRadiusChunks` of the Surveyor's Compass. |
+| `compasses.json` | The places compasses are sold for, see [Compasses](#compasses). |
 
 ## Commands (op level 2)
 
@@ -128,7 +128,41 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 - `equivalent_access:holding_deed[equivalent_access:holding="workshop"]`
 - `equivalent_access:knowledge_scroll[equivalent_access:set="starter"]`
 - `equivalent_access:summon_sigil[equivalent_access:summon="mod:entity"]` (any creature with a sigil; right-click a block to summon it there, one sigil per summon, stacks to 64)
-- `equivalent_access:surveyor_compass[equivalent_access:locate="minecraft:ancient_city"]` (or `"#ns:tag"`)
+
+## Compasses
+
+`compasses.json` lists the places a player can buy a compass for. The page shows only while it lists a place the game has.
+
+```json
+{ "searchRadiusChunks": 100,
+  "places": [
+    { "structure": "minecraft:village_plains", "price": 2000 },
+    { "id": "mypack:portals", "structures": ["minecraft:ruined_portal", "minecraft:ruined_portal_nether"],
+      "price": 2000, "name": "Ruined portal", "category": "ruins", "look": "ruined_portal" } ] }
+```
+
+| Field | Meaning |
+| --- | --- |
+| `searchRadiusChunks` | How far a search reaches. Default 100. |
+| `structure` | The structure the compass leads to. |
+| `structures` | Several structures sold as one compass, which leads to the nearest. Needs `id`. |
+| `id` | What a bought compass is remembered by. Default: the structure. |
+| `price` | Copper, paid once. Default 0. |
+| `name` | A name or language key. Default: `place.equivalent_access.<namespace>.<path>`, else the id's words. |
+| `category` | The heading it sits under. Default: from a structure tag, else `other`. |
+| `look` | The art it is drawn with. Default: the id's path. |
+
+- A player buys each compass once, then takes it out of the Codex and returns it for free.
+- A compass never lies in the world: dropped, lost on death or left in a container, it is back in the Codex.
+- Every use searches from where the player stands, in one go on the server, so a large radius can stutter.
+- The dimension ribbons come from the biomes a structure spawns in, and the mod ribbons from its id.
+- A datapack sorts structures by adding them to `equivalent_access:compass_category/<category>` structure tags.
+- A heading is named by `category.equivalent_access.<category>`.
+
+A resource pack draws a look with three square pictures of any size under
+`assets/equivalent_access/textures/item/compass/<look>/`: `case.png`, `dial.png` and `needle.png`, the needle pointing up.
+A look without a picture uses the one of `default`. The page's boards are the sprites under `textures/gui/sprites/compass/`.
+The sounds are `compass.found` and `compass.nothing`.
 
 ## Bestiary
 

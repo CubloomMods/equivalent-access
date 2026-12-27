@@ -14,6 +14,8 @@ public final class NeedleAngleCalculator {
     /** The same angle within a full turn from 0. */
     public static float wrap(float degrees) {
         float turned = degrees % 360f;
-        return turned < 0 ? turned + 360f : turned;
+        float positive = turned < 0 ? turned + 360f : turned;
+        // a tiny negative turn rounds up to a full one
+        return positive >= 360f ? 0f : positive;
     }
 }
