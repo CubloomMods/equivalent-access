@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.bestiary.game.services;
 
-import com.equivalentaccess.features.bestiary.SummonSlice;
+import com.equivalentaccess.features.bestiary.game.registries.SummonItemsRegistry;
 import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -15,7 +15,7 @@ public final class SigilService {
     public static ItemStack of(ResourceLocation target, int count) {
         ItemStack stack =
                 new ItemStack(BuiltInRegistries.ITEM.get(ModIdFormatter.id("summon_sigil")), count);
-        stack.set(SummonSlice.TARGET.get(), target);
+        stack.set(SummonItemsRegistry.TARGET.get(), target);
         return stack;
     }
 }

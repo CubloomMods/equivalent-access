@@ -11,10 +11,14 @@ import com.equivalentaccess.features.bestiary.domain.repositories.BestiaryReposi
 import com.equivalentaccess.features.bestiary.domain.repositories.SummonRulesRepository;
 import com.equivalentaccess.features.bestiary.domain.usecases.BuySigilParams;
 import com.equivalentaccess.features.bestiary.domain.usecases.BuySigilUseCase;
+import com.equivalentaccess.features.bestiary.domain.usecases.SummonCreatureUseCase;
 import com.equivalentaccess.features.bestiary.game.commands.BestiaryCommand;
 import com.equivalentaccess.features.bestiary.game.handlers.KillCounterHandler;
 import com.equivalentaccess.features.bestiary.game.handlers.ReferenceWriterHandler;
+import com.equivalentaccess.features.bestiary.game.handlers.SummonMarkHandler;
+import com.equivalentaccess.features.bestiary.game.handlers.SummonedLootHandler;
 import com.equivalentaccess.features.bestiary.game.handlers.TrophyDropHandler;
+import com.equivalentaccess.features.bestiary.game.items.SummonSigilItem;
 import com.equivalentaccess.features.bestiary.game.payloads.BestiaryBuyPayload;
 import com.equivalentaccess.features.bestiary.game.payloads.BestiaryRequestPayload;
 import com.equivalentaccess.features.bestiary.game.payloads.BestiaryStatePayload;
@@ -27,6 +31,7 @@ import com.equivalentaccess.features.bestiary.game.payloads.ToggleCreatureFavour
 import com.equivalentaccess.features.bestiary.game.payloads.UnlockedPayload;
 import com.equivalentaccess.features.bestiary.game.registries.BestiaryDataRegistry;
 import com.equivalentaccess.features.bestiary.game.registries.BestiaryItemsRegistry;
+import com.equivalentaccess.features.bestiary.game.registries.SummonItemsRegistry;
 import com.equivalentaccess.features.bestiary.game.repositories.PlayerKillBookRepository;
 import com.equivalentaccess.features.bestiary.game.services.CreatureCatalogService;
 import com.equivalentaccess.features.bestiary.game.services.JournalFeedService;
@@ -46,14 +51,18 @@ import java.util.UUID;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingConversionEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
+import net.neoforged.neoforge.event.entity.living.MobSplitEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -101,6 +110,13 @@ public final class BestiarySlice implements TabSlice {
         this.offers = new SigilOffersService(repository, prices);
         this.reference = new ReferenceWriterHandler(offers, () -> repository.rules().enabled());
         this.feed = new JournalFeedService(repository, offers, prices, reference);
+        SummonCreatureUseCase summon = new SummonCreatureUseCase(summonRules());
+        SummonItemsRegistry.ITEMS.register(
+                "summon_sigil",
+                () ->
+                        new SummonSigilItem(
+                                new Item.Properties().stacksTo(Constants.Summon.MAX_STACK),
+                                summon));
     }
 
     /** Returns "bestiary". */
@@ -112,6 +128,9 @@ public final class BestiarySlice implements TabSlice {
     /** Adds the saved data, the messages and the reference file, and counts kills. */
     @Override
     public void registerCommon(IEventBus modBus) {
+        // before the kill counter: both thin and read drops at the lowest priority, so this order
+        // keeps it from noting a drop that a summoned creature did not leave
+        registerSummons(modBus);
         BestiaryDataRegistry.ATTACHMENTS.register(modBus);
         BestiaryItemsRegistry.ITEMS.register(modBus);
         modBus.addListener(
@@ -150,6 +169,20 @@ public final class BestiarySlice implements TabSlice {
                         reference.restart();
                     }
                 });
+    }
+
+    /** The sigil item and what keeps a summoned creature's drops as the pack says. */
+    private void registerSummons(IEventBus modBus) {
+        SummonItemsRegistry.COMPONENTS.register(modBus);
+        SummonItemsRegistry.ITEMS.register(modBus);
+        SummonedLootHandler loot = new SummonedLootHandler(summonRules());
+        NeoForge.EVENT_BUS.addListener(
+                EventPriority.LOWEST, MobSplitEvent.class, SummonMarkHandler::onSplit);
+        NeoForge.EVENT_BUS.addListener(
+                LivingConversionEvent.Post.class, SummonMarkHandler::onConversion);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, LivingDropsEvent.class, loot::onDrops);
+        NeoForge.EVENT_BUS.addListener(
+                EventPriority.LOWEST, LivingExperienceDropEvent.class, loot::onExperience);
     }
 
     /** Adds the Bestiary tab, unless the pack turns the page off. */
@@ -249,7 +282,7 @@ public final class BestiarySlice implements TabSlice {
     }
 
     /** What sigils may do, by these settings. */
-    public SummonRulesRepository summonRules() {
+    private SummonRulesRepository summonRules() {
         return new SummonRulesRepository() {
             /** Whether the creature has a sigil. */
             @Override

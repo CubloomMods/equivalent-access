@@ -4,14 +4,23 @@ import com.equivalentaccess.app.TabSlice;
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums.CodexWay;
 import com.equivalentaccess.features.codex.client.handlers.CodexWindowHandler;
+import com.equivalentaccess.features.codex.client.handlers.ShopTabHandler;
 import com.equivalentaccess.features.codex.data.models.AccessModel;
+import com.equivalentaccess.features.codex.data.models.ShopModel;
+import com.equivalentaccess.features.codex.data.parsers.ItemStackParser;
 import com.equivalentaccess.features.codex.data.repositories.JsonAccessRepository;
+import com.equivalentaccess.features.codex.data.repositories.JsonShopRepository;
 import com.equivalentaccess.features.codex.domain.registries.HubTabsRegistry;
 import com.equivalentaccess.features.codex.domain.repositories.AccessRepository;
+import com.equivalentaccess.features.codex.domain.repositories.ShopRepository;
 import com.equivalentaccess.features.codex.domain.services.ClientFeedbackService;
+import com.equivalentaccess.features.codex.domain.usecases.BuyShopEntryUseCase;
 import com.equivalentaccess.features.codex.domain.usecases.BuyUseCase;
+import com.equivalentaccess.features.codex.domain.usecases.CheckShopUseCase;
+import com.equivalentaccess.features.codex.domain.usecases.DescribeShopUseCase;
 import com.equivalentaccess.features.codex.domain.usecases.SellUseCase;
 import com.equivalentaccess.features.codex.game.blocks.CodexTableBlock;
+import com.equivalentaccess.features.codex.game.commands.ShopCommand;
 import com.equivalentaccess.features.codex.game.handlers.ValueSyncHandler;
 import com.equivalentaccess.features.codex.game.items.CodexTabletItem;
 import com.equivalentaccess.features.codex.game.menus.CodexMenu;
@@ -22,16 +31,24 @@ import com.equivalentaccess.features.codex.game.payloads.ConfirmSalePayload;
 import com.equivalentaccess.features.codex.game.payloads.MarksPayload;
 import com.equivalentaccess.features.codex.game.payloads.NoticePayload;
 import com.equivalentaccess.features.codex.game.payloads.OpenCodexPayload;
+import com.equivalentaccess.features.codex.game.payloads.ShopBuyPayload;
+import com.equivalentaccess.features.codex.game.payloads.ShopRequestPayload;
+import com.equivalentaccess.features.codex.game.payloads.ShopStatePayload;
 import com.equivalentaccess.features.codex.game.payloads.SoldPayload;
 import com.equivalentaccess.features.codex.game.payloads.ToggleFavouritePayload;
 import com.equivalentaccess.features.codex.game.payloads.ToggleLockPayload;
 import com.equivalentaccess.features.codex.game.payloads.ValuesPayload;
+import com.equivalentaccess.features.codex.game.registries.ShopDataRegistry;
 import com.equivalentaccess.features.codex.game.services.CodexThemesService;
 import com.equivalentaccess.features.codex.game.services.CodexTradingService;
+import com.equivalentaccess.features.codex.game.services.ShopService;
 import com.equivalentaccess.features.codex.game.states.ClientCodexState;
+import com.equivalentaccess.features.codex.game.states.CodexSessionState;
 import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import com.equivalentaccess.features.economy.domain.states.ClientAccountState;
 import com.equivalentaccess.features.economy.game.services.AccountsService;
+import com.equivalentaccess.features.economy.game.services.PlayerStatsService;
+import com.equivalentaccess.shared.config.datasources.JsonDirectoryDataSource;
 import com.equivalentaccess.shared.config.datasources.JsonFileDataSource;
 import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
 import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
@@ -64,6 +81,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -71,7 +89,10 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** The Codex: its menu, the messages of trading, and on a client its key and window. */
+/**
+ * The Codex: its menu, the messages of trading, the shops and on a client its key and window. Every
+ * file in {@code config/equivalent_access/shops/} becomes a tab that sells item stacks for coins.
+ */
 public final class CodexSlice implements TabSlice {
     /** Where the Codex menu type is registered. */
     private static final DeferredRegister<MenuType<?>> MENUS =
@@ -166,13 +187,30 @@ public final class CodexSlice implements TabSlice {
     /** The colours of the window. */
     private final CodexThemesService themes;
 
+    /** The pack's shops. */
+    private final ShopRepository shops =
+            new JsonShopRepository(
+                    new JsonDirectoryDataSource<>(
+                            ModPathCalculator.config("shops"), ShopModel::fromJson),
+                    () -> System.nanoTime() / 1_000_000);
+
+    /** Parses the stacks entries name. */
+    private final ItemStackParser stacks = new ItemStackParser();
+
+    /** Shows shops and sells from them. */
+    private final ShopService shopService;
+
+    /** The shop tabs, only on a client. */
+    private Optional<ShopTabHandler> shopClient = Optional.empty();
+
     /** A Codex that trades at {@code prices} with the players' {@code accounts}. */
     public CodexSlice(
             AccountsService accounts,
             PriceListService prices,
             ClientAccountState account,
             CodexThemesService themes,
-            ClientFeedbackService feedback) {
+            ClientFeedbackService feedback,
+            PlayerStatsService stats) {
         this.feedback = feedback;
         this.account = account;
         this.themes = themes;
@@ -180,6 +218,13 @@ public final class CodexSlice implements TabSlice {
         this.trading =
                 new CodexTradingService(
                         accounts, prices, new SellUseCase(prices), new BuyUseCase(prices));
+        this.shopService =
+                new ShopService(
+                        new DescribeShopUseCase(shops),
+                        new BuyShopEntryUseCase(shops),
+                        stats,
+                        accounts,
+                        stacks);
     }
 
     /** Returns "codex". */
@@ -199,12 +244,19 @@ public final class CodexSlice implements TabSlice {
         modBus.addListener(BuildCreativeModeTabContentsEvent.class, this::showInCreative);
         NeoForge.EVENT_BUS.addListener(BlockDropsEvent.class, CodexSlice::keepLock);
         modBus.addListener(RegisterPayloadHandlersEvent.class, this::registerMessages);
+        ShopDataRegistry.ATTACHMENTS.register(modBus);
+        ShopCommand command = new ShopCommand(shops, new CheckShopUseCase(shops), stacks);
+        NeoForge.EVENT_BUS.addListener(
+                RegisterCommandsEvent.class, e -> command.register(e.getDispatcher()));
     }
 
     /** Adds the key, the window and the theme. */
     @Override
     public void registerTabs(IEventBus modBus, HubTabsRegistry tabs) {
         CodexWindowHandler.register(modBus, tabs, themes, MENU, account, client, feedback);
+        ShopTabHandler handler = new ShopTabHandler(shops, tabs);
+        handler.register();
+        shopClient = Optional.of(handler);
     }
 
     /** Registers what the client and server say to each other. */
@@ -304,6 +356,34 @@ public final class CodexSlice implements TabSlice {
                 ConfirmSalePayload.TYPE,
                 ConfirmSalePayload.CODEC,
                 (p, ctx) -> GameThreadHandler.run(ctx, () -> client.ask(p)));
+        registrar.playToServer(
+                ShopRequestPayload.TYPE,
+                ShopRequestPayload.CODEC,
+                (p, ctx) ->
+                        GameThreadHandler.run(
+                                ctx,
+                                () -> {
+                                    if (ctx.player() instanceof ServerPlayer sp) {
+                                        shopService.sendState(sp, p.shopId());
+                                    }
+                                }));
+        registrar.playToServer(
+                ShopBuyPayload.TYPE,
+                ShopBuyPayload.CODEC,
+                (p, ctx) ->
+                        GameThreadHandler.run(
+                                ctx,
+                                () -> {
+                                    if (ctx.player() instanceof ServerPlayer sp
+                                            && CodexSessionState.isOpenFor(sp)) {
+                                        shopService.buy(sp, p.shopId(), p.entryId());
+                                    }
+                                }));
+        registrar.playToClient(
+                ShopStatePayload.TYPE,
+                ShopStatePayload.CODEC,
+                (p, ctx) ->
+                        GameThreadHandler.run(ctx, () -> shopClient.ifPresent(c -> c.handle(p))));
     }
 
     /** Runs {@code work} only while the player has that very Codex menu open. */

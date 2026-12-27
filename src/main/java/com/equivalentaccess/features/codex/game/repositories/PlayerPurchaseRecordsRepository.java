@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.codex.game.repositories;
 
-import com.equivalentaccess.features.codex.ShopSlice;
 import com.equivalentaccess.features.codex.domain.repositories.PurchaseRecordsRepository;
+import com.equivalentaccess.features.codex.game.registries.ShopDataRegistry;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,14 +19,16 @@ public final class PlayerPurchaseRecordsRepository implements PurchaseRecordsRep
     /** 0 when the entry was never bought. */
     @Override
     public int bought(String shopId, String entryId) {
-        return player.getData(ShopSlice.PURCHASES.get()).getOrDefault(shopId + "/" + entryId, 0);
+        return player.getData(ShopDataRegistry.PURCHASES.get())
+                .getOrDefault(shopId + "/" + entryId, 0);
     }
 
     /** Stores a new map so the attachment is replaced. */
     @Override
     public void record(String shopId, String entryId) {
-        Map<String, Integer> counts = new HashMap<>(player.getData(ShopSlice.PURCHASES.get()));
+        Map<String, Integer> counts =
+                new HashMap<>(player.getData(ShopDataRegistry.PURCHASES.get()));
         counts.merge(shopId + "/" + entryId, 1, Integer::sum);
-        player.setData(ShopSlice.PURCHASES.get(), counts);
+        player.setData(ShopDataRegistry.PURCHASES.get(), counts);
     }
 }

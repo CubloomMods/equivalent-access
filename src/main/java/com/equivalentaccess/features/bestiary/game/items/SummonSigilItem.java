@@ -1,11 +1,11 @@
 package com.equivalentaccess.features.bestiary.game.items;
 
 import com.equivalentaccess.core.errors.Failure;
-import com.equivalentaccess.features.bestiary.SummonSlice;
 import com.equivalentaccess.features.bestiary.domain.entities.SummonPlacementEntity;
 import com.equivalentaccess.features.bestiary.domain.usecases.SummonCreatureParams;
 import com.equivalentaccess.features.bestiary.domain.usecases.SummonCreatureUseCase;
 import com.equivalentaccess.features.bestiary.game.gateways.LevelSummonWorldGateway;
+import com.equivalentaccess.features.bestiary.game.registries.SummonItemsRegistry;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
@@ -45,7 +45,7 @@ public final class SummonSigilItem extends Item {
 
     /** The creature on the stack. */
     static Optional<ResourceLocation> targetOf(ItemStack stack) {
-        return Optional.ofNullable(stack.get(SummonSlice.TARGET.get()));
+        return Optional.ofNullable(stack.get(SummonItemsRegistry.TARGET.get()));
     }
 
     /** Summons at the clicked block; the sigil is used up only on success. */

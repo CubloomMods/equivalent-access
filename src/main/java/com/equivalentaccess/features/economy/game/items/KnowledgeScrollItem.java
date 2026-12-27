@@ -1,11 +1,11 @@
 package com.equivalentaccess.features.economy.game.items;
 
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.features.economy.KnowledgeSlice;
 import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import com.equivalentaccess.features.economy.domain.usecases.LearnKnowledgeSetParams;
 import com.equivalentaccess.features.economy.domain.usecases.LearnKnowledgeSetUseCase;
 import com.equivalentaccess.features.economy.game.gateways.PlayerLearnerGateway;
+import com.equivalentaccess.features.economy.game.registries.KnowledgeItemsRegistry;
 import com.equivalentaccess.features.economy.game.services.AccountsService;
 import com.equivalentaccess.shared.text.formatters.NameFormatter;
 import java.util.List;
@@ -48,7 +48,8 @@ public final class KnowledgeScrollItem extends Item {
 
     /** The set the stack teaches, the starter set when it names none. */
     static String setOf(ItemStack stack) {
-        return stack.getOrDefault(KnowledgeSlice.SET.get(), Constants.Knowledge.DEFAULT_SET);
+        return stack.getOrDefault(
+                KnowledgeItemsRegistry.SET.get(), Constants.Knowledge.DEFAULT_SET);
     }
 
     /** Teaches the set and uses up the scroll; a scroll with nothing new is kept. */

@@ -1,0 +1,265 @@
+package com.equivalentaccess.features.economy;
+
+import com.equivalentaccess.app.FeatureSlice;
+import com.equivalentaccess.core.constants.Constants;
+import com.equivalentaccess.features.economy.data.datasources.ValuesFileDataSource;
+import com.equivalentaccess.features.economy.data.models.DefaultValuesModel;
+import com.equivalentaccess.features.economy.data.models.EconomyModel;
+import com.equivalentaccess.features.economy.data.models.KnowledgeSetsModel;
+import com.equivalentaccess.features.economy.data.models.ValuesModel;
+import com.equivalentaccess.features.economy.data.repositories.JsonEconomyRepository;
+import com.equivalentaccess.features.economy.data.repositories.JsonKnowledgeSetRepository;
+import com.equivalentaccess.features.economy.data.repositories.JsonOverrideRepository;
+import com.equivalentaccess.features.economy.domain.entities.ShippedValuesEntity;
+import com.equivalentaccess.features.economy.domain.repositories.KnowledgeSetRepository;
+import com.equivalentaccess.features.economy.domain.services.ItemValuesService;
+import com.equivalentaccess.features.economy.domain.services.PriceListService;
+import com.equivalentaccess.features.economy.domain.states.ClientAccountState;
+import com.equivalentaccess.features.economy.domain.usecases.ChangeValueUseCase;
+import com.equivalentaccess.features.economy.domain.usecases.LearnKnowledgeSetParams;
+import com.equivalentaccess.features.economy.domain.usecases.LearnKnowledgeSetUseCase;
+import com.equivalentaccess.features.economy.game.commands.KnowledgeCommand;
+import com.equivalentaccess.features.economy.game.commands.ValueCommand;
+import com.equivalentaccess.features.economy.game.gateways.PlayerLearnerGateway;
+import com.equivalentaccess.features.economy.game.gateways.RegistryGameItemsGateway;
+import com.equivalentaccess.features.economy.game.items.CoinVoucherItem;
+import com.equivalentaccess.features.economy.game.items.KnowledgeScrollItem;
+import com.equivalentaccess.features.economy.game.payloads.BalancePayload;
+import com.equivalentaccess.features.economy.game.registries.AccountDataRegistry;
+import com.equivalentaccess.features.economy.game.registries.KnowledgeItemsRegistry;
+import com.equivalentaccess.features.economy.game.registries.VoucherItemsRegistry;
+import com.equivalentaccess.features.economy.game.services.AccountsService;
+import com.equivalentaccess.features.economy.game.services.KnowledgeTeacherService;
+import com.equivalentaccess.shared.config.datasources.JsonFileDataSource;
+import com.equivalentaccess.shared.config.datasources.JsonResourceDataSource;
+import com.equivalentaccess.shared.config.exceptions.ConfigException;
+import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
+import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Optional;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.TagsUpdatedEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+
+/**
+ * The economy: item values and the percentages they are traded at, every player's account, coin
+ * vouchers, Knowledge Scrolls and the learn command.
+ */
+public final class EconomySlice implements FeatureSlice, KnowledgeTeacherService {
+    /** The game's items and recipes. */
+    private final RegistryGameItemsGateway game = new RegistryGameItemsGateway();
+
+    /** The values the mod ships. */
+    private final ShippedValuesEntity shipped = shipped();
+
+    /** The pack's changes to values. */
+    private final JsonOverrideRepository overrides =
+            new JsonOverrideRepository(
+                    new JsonFileDataSource<>(
+                            ModPathCalculator.config(Constants.Value.VALUES_FILE),
+                            Constants.Value.SAMPLE_VALUES,
+                            ValuesModel::fromJson),
+                    new ValuesFileDataSource(ModPathCalculator.config(Constants.Value.VALUES_FILE)),
+                    () -> System.nanoTime() / 1_000_000);
+
+    /** What everything costs and pays. */
+    private final PriceListService prices =
+            new PriceListService(
+                    new ItemValuesService(shipped, overrides, game),
+                    new JsonEconomyRepository(
+                            new JsonFileDataSource<>(
+                                    ModPathCalculator.config(Constants.Value.ECONOMY_FILE),
+                                    Constants.Value.SAMPLE_ECONOMY,
+                                    EconomyModel::fromJson),
+                            () -> System.nanoTime() / 1_000_000));
+
+    /** The value commands. */
+    private final ValueCommand command = new ValueCommand(new ChangeValueUseCase(overrides));
+
+    /** Loads the shipped values; the mod cannot run without them. */
+    private static ShippedValuesEntity shipped() {
+        try {
+            return new JsonResourceDataSource<>(
+                            Constants.Value.DEFAULT_VALUES, DefaultValuesModel::fromJson)
+                    .read();
+        } catch (ConfigException ex) {
+            // the file is part of the jar, so this is a broken build and not something to survive
+            throw new IllegalStateException(ex);
+        }
+    }
+
+    /** Every player's account, handed to the features that charge or pay. */
+    private final AccountsService accounts = new AccountsService();
+
+    /** What this client was last told about its own account. */
+    private final ClientAccountState client = new ClientAccountState();
+
+    /** The pack's knowledge sets. */
+    private final KnowledgeSetRepository sets =
+            new JsonKnowledgeSetRepository(
+                    new JsonFileDataSource<>(
+                            ModPathCalculator.config("knowledge_sets.json"),
+                            Constants.Knowledge.SAMPLE,
+                            KnowledgeSetsModel::fromJson),
+                    () -> System.nanoTime() / 1_000_000);
+
+    /** Teaches a set. */
+    private final LearnKnowledgeSetUseCase learn = new LearnKnowledgeSetUseCase(sets);
+
+    /** The Knowledge Scroll. */
+    private final DeferredHolder<Item, KnowledgeScrollItem> scroll;
+
+    /** The voucher item of each tier, in order. */
+    private final Map<String, DeferredHolder<Item, CoinVoucherItem>> vouchers =
+            new LinkedHashMap<>();
+
+    /** Builds the economy and registers its items. */
+    public EconomySlice() {
+        this.scroll =
+                KnowledgeItemsRegistry.ITEMS.register(
+                        "knowledge_scroll",
+                        () ->
+                                new KnowledgeScrollItem(
+                                        new Item.Properties()
+                                                .stacksTo(16)
+                                                .component(
+                                                        KnowledgeItemsRegistry.SET.get(),
+                                                        Constants.Knowledge.DEFAULT_SET),
+                                        learn,
+                                        accounts,
+                                        prices));
+        for (Map.Entry<String, Long> entry : Constants.Voucher.TIERS) {
+            String tier = entry.getKey();
+            long amount = entry.getValue();
+            vouchers.put(
+                    tier,
+                    VoucherItemsRegistry.ITEMS.register(
+                            "coin_voucher_" + tier,
+                            () ->
+                                    new CoinVoucherItem(
+                                            new Item.Properties()
+                                                    .stacksTo(16)
+                                                    .component(
+                                                            VoucherItemsRegistry.COINS.get(),
+                                                            amount),
+                                            tier,
+                                            accounts)));
+        }
+    }
+
+    /** What items cost and pay. */
+    public PriceListService prices() {
+        return prices;
+    }
+
+    /** The accounts on the server. */
+    public AccountsService accounts() {
+        return accounts;
+    }
+
+    /** What this client knows of its own account. */
+    public ClientAccountState client() {
+        return client;
+    }
+
+    /** Teaches a set to a player; empty when there is no such set. */
+    @Override
+    public Optional<Integer> learn(ServerPlayer player, String setId) {
+        return learn.execute(
+                new LearnKnowledgeSetParams(
+                        setId, new PlayerLearnerGateway(accounts, prices, player)));
+    }
+
+    /** Returns "economy". */
+    @Override
+    public String name() {
+        return "economy";
+    }
+
+    /** Adds the values, the accounts, the vouchers and the scrolls. */
+    @Override
+    public void registerCommon(IEventBus modBus) {
+        registerValues();
+        registerAccounts(modBus);
+        registerVouchers(modBus);
+        registerKnowledge(modBus);
+    }
+
+    /** Reads recipes and files once a server runs. */
+    private void registerValues() {
+        NeoForge.EVENT_BUS.addListener(TagsUpdatedEvent.class, e -> game.reloaded());
+        NeoForge.EVENT_BUS.addListener(
+                RegisterCommandsEvent.class,
+                e -> command.register(e.getDispatcher(), e.getBuildContext()));
+        NeoForge.EVENT_BUS.addListener(
+                ServerAboutToStartEvent.class, e -> game.serving(Optional.of(e.getServer())));
+        NeoForge.EVENT_BUS.addListener(
+                ServerStoppedEvent.class, e -> game.serving(Optional.empty()));
+    }
+
+    /** The saved data, the messages and the sync when a player joins. */
+    private void registerAccounts(IEventBus modBus) {
+        AccountDataRegistry.ATTACHMENTS.register(modBus);
+        modBus.addListener(
+                RegisterPayloadHandlersEvent.class,
+                event -> {
+                    var registrar = event.registrar("1");
+                    registrar.playToClient(
+                            BalancePayload.TYPE,
+                            BalancePayload.CODEC,
+                            (p, ctx) ->
+                                    GameThreadHandler.run(
+                                            ctx, () -> client.setBalance(p.balance())));
+                });
+        NeoForge.EVENT_BUS.addListener(
+                PlayerEvent.PlayerLoggedInEvent.class,
+                event -> {
+                    if (!(event.getEntity() instanceof ServerPlayer player)) return;
+                    long balance = accounts.of(player).balance();
+                    PacketDistributor.sendToPlayer(player, new BalancePayload(balance));
+                });
+    }
+
+    /** The voucher items. */
+    private void registerVouchers(IEventBus modBus) {
+        VoucherItemsRegistry.COMPONENTS.register(modBus);
+        VoucherItemsRegistry.ITEMS.register(modBus);
+        modBus.addListener(
+                BuildCreativeModeTabContentsEvent.class,
+                event -> {
+                    if (event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)) {
+                        vouchers.values().forEach(v -> event.accept(new ItemStack(v.get())));
+                    }
+                });
+    }
+
+    /** The scroll, and the command that teaches a set. */
+    private void registerKnowledge(IEventBus modBus) {
+        KnowledgeItemsRegistry.COMPONENTS.register(modBus);
+        KnowledgeItemsRegistry.ITEMS.register(modBus);
+        modBus.addListener(
+                BuildCreativeModeTabContentsEvent.class,
+                event -> {
+                    if (!event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)) return;
+                    ItemStack stack = new ItemStack(scroll.get());
+                    stack.set(KnowledgeItemsRegistry.SET.get(), Constants.Knowledge.DEFAULT_SET);
+                    event.accept(stack);
+                });
+        KnowledgeCommand command = new KnowledgeCommand(sets, learn, accounts, prices);
+        NeoForge.EVENT_BUS.addListener(
+                RegisterCommandsEvent.class, e -> command.register(e.getDispatcher()));
+    }
+}

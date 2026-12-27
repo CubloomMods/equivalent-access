@@ -4,16 +4,11 @@ import com.equivalentaccess.app.FeatureSlice;
 import com.equivalentaccess.app.TabSlice;
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.bestiary.BestiarySlice;
-import com.equivalentaccess.features.bestiary.SummonSlice;
 import com.equivalentaccess.features.codex.CodexSlice;
-import com.equivalentaccess.features.codex.ShopSlice;
 import com.equivalentaccess.features.codex.domain.registries.HubTabsRegistry;
 import com.equivalentaccess.features.codex.domain.services.ClientFeedbackService;
 import com.equivalentaccess.features.codex.game.services.CodexThemesService;
-import com.equivalentaccess.features.economy.AccountSlice;
-import com.equivalentaccess.features.economy.KnowledgeSlice;
-import com.equivalentaccess.features.economy.ValueSlice;
-import com.equivalentaccess.features.economy.VoucherSlice;
+import com.equivalentaccess.features.economy.EconomySlice;
 import com.equivalentaccess.features.economy.game.services.AccountsService;
 import com.equivalentaccess.features.economy.game.services.PlayerStatsService;
 import com.equivalentaccess.features.estate.IncomeSlice;
@@ -52,30 +47,21 @@ public final class EquivalentAccess {
     private static List<FeatureSlice> slices() {
         CodexThemesService themes = new CodexThemesService();
         ClientFeedbackService feedback = new ClientFeedbackService();
-        ValueSlice values = new ValueSlice();
-        AccountSlice account = new AccountSlice();
-        AccountsService accounts = account.accounts();
+        EconomySlice economy = new EconomySlice();
+        AccountsService accounts = economy.accounts();
         IncomeSlice income = new IncomeSlice(accounts, feedback);
-        KnowledgeSlice knowledge = new KnowledgeSlice(accounts, values.prices());
         PlayerStatsService stats =
                 new PlayerStatsService(
                         income.statistics(), p -> BigInteger.valueOf(accounts.of(p).balance()));
-        BestiarySlice bestiary = new BestiarySlice(accounts, values.prices(), feedback);
+        BestiarySlice bestiary = new BestiarySlice(accounts, economy.prices(), feedback);
         return List.of(
-                values,
-                account,
-                new CodexSlice(accounts, values.prices(), account.client(), themes, feedback),
-                new VoucherSlice(accounts),
-                knowledge,
+                economy,
+                new CodexSlice(
+                        accounts, economy.prices(), economy.client(), themes, feedback, stats),
                 income,
-                new MilestoneSlice(stats, knowledge),
-                // before the Bestiary: both thin and read drops at the lowest priority, so their
-                // order
-                // here keeps it from noting a drop that a summoned creature did not leave
-                new SummonSlice(bestiary.summonRules()),
+                new MilestoneSlice(stats, economy),
                 bestiary,
                 new LocatorSlice(accounts),
-                new ShopSlice(stats, accounts),
                 new ChatSlice());
     }
 }

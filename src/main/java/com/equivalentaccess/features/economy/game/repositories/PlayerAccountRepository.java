@@ -1,8 +1,8 @@
 package com.equivalentaccess.features.economy.game.repositories;
 
-import com.equivalentaccess.features.economy.AccountSlice;
 import com.equivalentaccess.features.economy.domain.repositories.AccountRepository;
 import com.equivalentaccess.features.economy.game.payloads.BalancePayload;
+import com.equivalentaccess.features.economy.game.registries.AccountDataRegistry;
 import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.server.level.ServerPlayer;
@@ -21,51 +21,51 @@ public final class PlayerAccountRepository implements AccountRepository {
     /** The player's saved copper. */
     @Override
     public long balance() {
-        return player.getData(AccountSlice.BALANCE.get());
+        return player.getData(AccountDataRegistry.BALANCE.get());
     }
 
     /** Saves a new balance. */
     @Override
     public void setBalance(long copper) {
-        player.setData(AccountSlice.BALANCE.get(), copper);
+        player.setData(AccountDataRegistry.BALANCE.get(), copper);
         PacketDistributor.sendToPlayer(player, new BalancePayload(copper));
     }
 
     /** The saved ids of learned items. */
     @Override
     public Set<String> learned() {
-        return Set.copyOf(player.getData(AccountSlice.LEARNED.get()));
+        return Set.copyOf(player.getData(AccountDataRegistry.LEARNED.get()));
     }
 
     /** Saves more learned items. */
     @Override
     public void addLearned(Set<String> itemIds) {
-        Set<String> all = new HashSet<>(player.getData(AccountSlice.LEARNED.get()));
+        Set<String> all = new HashSet<>(player.getData(AccountDataRegistry.LEARNED.get()));
         all.addAll(itemIds);
-        player.setData(AccountSlice.LEARNED.get(), all);
+        player.setData(AccountDataRegistry.LEARNED.get(), all);
     }
 
     /** The saved pinned ids. */
     @Override
     public Set<String> favourites() {
-        return Set.copyOf(player.getData(AccountSlice.FAVOURITES.get()));
+        return Set.copyOf(player.getData(AccountDataRegistry.FAVOURITES.get()));
     }
 
     /** Saves the pinned ids. */
     @Override
     public void setFavourites(Set<String> itemIds) {
-        player.setData(AccountSlice.FAVOURITES.get(), new HashSet<>(itemIds));
+        player.setData(AccountDataRegistry.FAVOURITES.get(), new HashSet<>(itemIds));
     }
 
     /** The saved locked ids. */
     @Override
     public Set<String> locked() {
-        return Set.copyOf(player.getData(AccountSlice.LOCKED.get()));
+        return Set.copyOf(player.getData(AccountDataRegistry.LOCKED.get()));
     }
 
     /** Saves the locked ids. */
     @Override
     public void setLocked(Set<String> itemIds) {
-        player.setData(AccountSlice.LOCKED.get(), new HashSet<>(itemIds));
+        player.setData(AccountDataRegistry.LOCKED.get(), new HashSet<>(itemIds));
     }
 }

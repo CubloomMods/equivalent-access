@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.economy.game.items;
 
-import com.equivalentaccess.features.economy.VoucherSlice;
 import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter;
+import com.equivalentaccess.features.economy.game.registries.VoucherItemsRegistry;
 import com.equivalentaccess.features.economy.game.services.AccountsService;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -37,7 +37,7 @@ public final class CoinVoucherItem extends Item {
 
     /** The copper on the stack, 0 when it has none. */
     static long amountOf(ItemStack stack) {
-        return stack.getOrDefault(VoucherSlice.COINS.get(), 0L);
+        return stack.getOrDefault(VoucherItemsRegistry.COINS.get(), 0L);
     }
 
     /** Banks the coins and uses up one voucher. */
