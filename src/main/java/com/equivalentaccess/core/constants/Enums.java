@@ -44,10 +44,8 @@ public final class Enums {
         SKILL,
         /** A rank on the side rail. */
         RANK,
-        /** The school before this one. */
-        PREVIOUS,
-        /** The school after this one. */
-        NEXT,
+        /** A school on the bar under a ring. */
+        JUMP,
         /** The button of the card. */
         BUTTON,
         /** The second school named on a card. */

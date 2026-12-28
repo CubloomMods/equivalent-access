@@ -12,6 +12,7 @@ import com.equivalentaccess.features.skills.domain.entities.RankViewEntity;
 import com.equivalentaccess.features.skills.domain.entities.SchoolViewEntity;
 import com.equivalentaccess.features.skills.domain.entities.SkillViewEntity;
 import java.util.List;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -53,7 +54,7 @@ class SkillsLayoutCalculatorTest {
         }
 
         @Test
-        void targetsOfARingHoldItsSealSkillsRailAndArrows() {
+        void targetsOfARingHoldItsSealSkillsRailAndSchoolBar() {
             SchoolViewEntity water =
                     school(
                             "a",
@@ -66,7 +67,7 @@ class SkillsLayoutCalculatorTest {
             assertEquals("#0", of(targets, Enums.SkillTarget.SEAL).get(0).key());
             assertEquals("x", of(targets, Enums.SkillTarget.SKILL).get(0).key());
             assertEquals(2, of(targets, Enums.SkillTarget.RANK).size());
-            assertEquals("b", of(targets, Enums.SkillTarget.NEXT).get(0).key());
+            assertEquals("b", of(targets, Enums.SkillTarget.JUMP).get(1).key());
             assertEquals(0, of(targets, Enums.SkillTarget.BUTTON).size());
         }
 
@@ -83,7 +84,7 @@ class SkillsLayoutCalculatorTest {
                     SkillsLayoutCalculator.targets(List.of(water, school("b")), state);
             assertEquals(of(closed, Enums.SkillTarget.SKILL), of(open, Enums.SkillTarget.SKILL));
             assertEquals(1, of(open, Enums.SkillTarget.BUTTON).size());
-            assertEquals(0, of(open, Enums.SkillTarget.NEXT).size());
+            assertEquals(0, of(open, Enums.SkillTarget.JUMP).size());
         }
     }
 
@@ -183,6 +184,46 @@ class SkillsLayoutCalculatorTest {
                     }
                 }
             }
+        }
+    }
+
+    @Nested
+    @DisplayName("Method targets() of the school bar behaves correctly")
+    class Bar {
+        /** The bar's places when the pack has this many schools and the first is shown. */
+        private List<SkillTargetEntity> bar(int count) {
+            List<SchoolViewEntity> schools =
+                    IntStream.range(0, count)
+                            .mapToObj(i -> school("s" + i, rank(false, true)))
+                            .toList();
+            SkillsPageState state = new SkillsPageState();
+            state.open(schools.get(0));
+            return of(SkillsLayoutCalculator.targets(schools, state), Enums.SkillTarget.JUMP);
+        }
+
+        @Test
+        void targetsHoldNoBarForOneSchool() {
+            assertEquals(0, bar(1).size());
+        }
+
+        @Test
+        void targetsFitEverySchoolSideBySideInsideTheWindow() {
+            for (int count : new int[] {2, 9, Constants.Skills.MAX_SCHOOLS}) {
+                List<SkillTargetEntity> places = bar(count);
+                assertEquals(count, places.size());
+                assertTrue(places.get(0).x() >= 8);
+                assertTrue(places.get(count - 1).x() + places.get(count - 1).width() <= 172);
+                for (int i = 1; i < count; i++) {
+                    assertTrue(
+                            places.get(i - 1).x() + places.get(i - 1).width() <= places.get(i).x());
+                }
+            }
+        }
+
+        @Test
+        void targetsStandTheShownSchoolHigher() {
+            List<SkillTargetEntity> places = bar(3);
+            assertTrue(places.get(0).y() < places.get(1).y());
         }
     }
 

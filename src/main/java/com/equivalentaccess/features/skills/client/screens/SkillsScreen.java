@@ -201,7 +201,7 @@ public final class SkillsScreen implements CodexPanelScreen {
         SkillTargetEntity target = on.get();
         press(host, target);
         switch (target.kind()) {
-            case SCHOOL, PREVIOUS, NEXT -> {
+            case SCHOOL -> {
                 state.focus(Optional.empty());
                 walk(host, Enums.FocusMove.RIGHT);
             }
@@ -218,7 +218,7 @@ public final class SkillsScreen implements CodexPanelScreen {
                             .findFirst()
                             .ifPresentOrElse(
                                     t -> focus(host, t), () -> state.focus(Optional.empty()));
-            case BACK, RANK, SEARCH, OTHER_SCHOOL, EXTRA -> {}
+            case BACK, RANK, JUMP, SEARCH, OTHER_SCHOOL, EXTRA -> {}
         }
         return true;
     }
@@ -320,7 +320,7 @@ public final class SkillsScreen implements CodexPanelScreen {
     /** Does what a target is for. */
     private void press(CodexHostScreen host, SkillTargetEntity target) {
         switch (target.kind()) {
-            case SCHOOL, PREVIOUS, NEXT -> open(target.key());
+            case SCHOOL, JUMP -> open(target.key());
             case OTHER_SCHOOL ->
                     state.school(schools.get())
                             .flatMap(school -> card(host, school))
@@ -428,7 +428,7 @@ public final class SkillsScreen implements CodexPanelScreen {
                     Optional.of(
                             Component.literal(
                                     school.ranks().get(Integer.parseInt(target.key())).name()));
-            case PREVIOUS, NEXT ->
+            case JUMP ->
                     all.stream()
                             .filter(s -> s.id().equals(target.key()))
                             .findFirst()

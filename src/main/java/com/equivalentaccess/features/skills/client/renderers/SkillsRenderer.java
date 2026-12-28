@@ -125,22 +125,38 @@ public final class SkillsRenderer {
                 }
                 case RANK ->
                         rankStep(host, g, school, Integer.parseInt(target.key()), index, target);
-                case PREVIOUS, NEXT ->
+                case JUMP ->
                         schools.stream()
                                 .filter(s -> s.id().equals(target.key()))
                                 .findFirst()
-                                .ifPresent(s -> {
-                                    sprite(host, g, "node_open", target);
-                                    icon(host, g, s.iconJson(), target);
-                                });
+                                .ifPresent(
+                                        s -> jump(host, g, s, s.id().equals(school.id()), target));
                 case SEARCH -> magnifier(host, g, target);
                 case SCHOOL, BUTTON, RESULT, OTHER_SCHOOL, EXTRA -> {}
             }
         }
-        if (targets.stream().anyMatch(t -> t.kind() == Enums.SkillTarget.NEXT)) {
-            text(host, g, Component.literal("<"), 37, 193, theme.muted());
-            text(host, g, Component.literal(">"), 119, 193, theme.muted());
+        if (targets.stream().anyMatch(t -> t.kind() == Enums.SkillTarget.JUMP)) {
+            fill(host, g, 8, 181, 164, 1, theme.line());
         }
+    }
+
+    /** One school of the bar: its icon, made smaller when the bar is full, over its colour. */
+    private void jump(
+            CodexHostScreen host,
+            GuiGraphics g,
+            SchoolViewEntity school,
+            boolean on,
+            SkillTargetEntity at) {
+        sprite(host, g, on ? "node_owned" : "node_open", at);
+        int size = Math.min(16, at.width() - 2);
+        g.pose().pushPose();
+        g.pose().translate(host.left() + at.centreX() - size / 2f, host.top() + at.y() + 1, 0);
+        g.pose().scale(size / 16f, size / 16f, 1);
+        Optional.ofNullable(host.minecraft().level)
+                .flatMap(level -> stacks.resolve(level.registryAccess(), school.iconJson()))
+                .ifPresent(stack -> g.renderItem(stack, 0, 0));
+        g.pose().popPose();
+        fill(host, g, at.x() + 1, 209, at.width() - 2, 2, school.color());
     }
 
     /** A line from the middle to each skill, in the school's colour once it is the player's. */
@@ -239,15 +255,16 @@ public final class SkillsRenderer {
         g.pose().popPose();
     }
 
-    /** The news of a rank that just opened, between the arrows. */
+    /** The news of a rank that just opened, under the middle of the ring. */
     public void banner(CodexHostScreen host, GuiGraphics g, int rank) {
         Component news = words("opened", Constants.Skills.NUMERALS.get(rank));
         int width = host.font().width(news) + 10;
         int x = SkillsLayoutCalculator.RING_X - width / 2;
+        int y = SkillsLayoutCalculator.RING_Y + SkillsLayoutCalculator.HUB + 4;
         g.pose().pushPose();
         g.pose().translate(0, 0, 250);
-        sprite(host, g, "middle", x, 189, width, 16);
-        text(host, g, news, x + 5, 193, host.theme().ink());
+        sprite(host, g, "middle", x, y, width, 16);
+        text(host, g, news, x + 5, y + 4, host.theme().ink());
         g.pose().popPose();
     }
 

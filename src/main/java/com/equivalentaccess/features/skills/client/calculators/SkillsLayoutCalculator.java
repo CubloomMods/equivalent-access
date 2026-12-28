@@ -25,6 +25,9 @@ public final class SkillsLayoutCalculator {
     /** Where the card's button lies, whatever the card's height. */
     public static final int BUTTON_Y = 193;
 
+    /** How wide the bar of schools may be. */
+    private static final int BAR_WIDTH = 164;
+
     /** The middle of a ring, across. */
     public static final int RING_X = 74;
 
@@ -121,7 +124,7 @@ public final class SkillsLayoutCalculator {
         return out;
     }
 
-    /** The seal, the skills, the middle, the rail and the arrows of one rank. */
+    /** The seal, the skills, the middle, the rail and the school bar of one rank. */
     private static List<SkillTargetEntity> ring(
             List<SchoolViewEntity> schools, SchoolViewEntity school, SkillsPageState state) {
         List<SkillTargetEntity> out = new ArrayList<>();
@@ -158,11 +161,7 @@ public final class SkillsLayoutCalculator {
                             i == index ? 25 : 23,
                             12));
         }
-        if (schools.size() > 1) {
-            int at = schools.indexOf(school);
-            out.add(arrow(Enums.SkillTarget.PREVIOUS, schools, at - 1, 12));
-            out.add(arrow(Enums.SkillTarget.NEXT, schools, at + 1, 126));
-        }
+        if (schools.size() > 1) out.addAll(bar(schools, school));
         return out;
     }
 
@@ -210,11 +209,24 @@ public final class SkillsLayoutCalculator {
         return new SkillTargetEntity(Enums.SkillTarget.BUTTON, "", 92, BUTTON_Y, 76, 14);
     }
 
-    /** The button to the school {@code at}, counting round. */
-    private static SkillTargetEntity arrow(
-            Enums.SkillTarget kind, List<SchoolViewEntity> schools, int at, int x) {
-        String id = schools.get(Math.floorMod(at, schools.size())).id();
-        return new SkillTargetEntity(kind, id, x, 186, 22, 22);
+    /** Every school side by side under the ring, the one shown standing a little higher. */
+    private static List<SkillTargetEntity> bar(
+            List<SchoolViewEntity> schools, SchoolViewEntity shown) {
+        int slot = Math.min(Constants.Skills.BAR_SLOT, BAR_WIDTH / schools.size());
+        int left = WHEEL_X - slot * schools.size() / 2;
+        List<SkillTargetEntity> out = new ArrayList<>();
+        for (int i = 0; i < schools.size(); i++) {
+            boolean on = schools.get(i).id().equals(shown.id());
+            out.add(
+                    new SkillTargetEntity(
+                            Enums.SkillTarget.JUMP,
+                            schools.get(i).id(),
+                            left + i * slot,
+                            on ? 187 : 190,
+                            slot,
+                            on ? 21 : 18));
+        }
+        return out;
     }
 
     /** A square of {@code size} at {@code degrees} clockwise from the top. */

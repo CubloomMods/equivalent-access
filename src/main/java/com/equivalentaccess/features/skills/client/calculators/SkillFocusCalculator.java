@@ -49,7 +49,7 @@ public final class SkillFocusCalculator {
         return switch (kind) {
             case SCHOOL, SEAL, SKILL, RESULT -> 0;
             case RANK -> 1;
-            case PREVIOUS, NEXT -> 2;
+            case JUMP -> 2;
             case BUTTON, OTHER_SCHOOL, EXTRA -> 3;
             case SEARCH -> 4;
             case BACK -> -1;

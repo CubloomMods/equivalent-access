@@ -83,7 +83,7 @@ A button of your own, beside **Buy**, opens a school or runs commands:
 - A seal without `verify` is sold only while the rank below is open.
 - Attribute bonuses given by command are lost on death, so give them `reapply`.
 - A pack that removes a bought skill keeps its bonus until the player's next death.
-- At most 12 schools, 7 ranks a school and 13 skills a rank; more are logged and left out. A rank of more than 10 skills is drawn as a wider oval.
+- At most 12 schools, 7 ranks a school and 13 skills a rank; more are logged and left out.
 - A green dot marks a school or rank where something can be bought now.
 - Search finds skills by name in every school.
 

@@ -334,6 +334,9 @@ public final class Constants {
         /** The biggest a skill is drawn on a ring. */
         public static final int NODE = 22;
 
+        /** The room one school has on the bar under a ring, when few enough to have it all. */
+        public static final int BAR_SLOT = 18;
+
         /** The results a search shows at once. */
         public static final int RESULTS = 6;
 
