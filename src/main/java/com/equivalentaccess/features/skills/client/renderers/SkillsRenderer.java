@@ -65,11 +65,30 @@ public final class SkillsRenderer {
             boolean on = school.id().equals(pointed.id());
             sprite(host, g, on ? "node_owned" : "node_open", target);
             icon(host, g, school.iconJson(), target);
+            school.tierShare().ifPresent(share -> sides(host, g, school.color(), share, target));
             if (school.hasSomethingToBuy(host.balance())) {
                 dot(host, g, target.x() + target.width(), target.y());
             }
         }
         hub(host, g, pointed);
+    }
+
+    /**
+     * Both sides of a school's box, lit from the foot by the share of ranks reached. A light edge
+     * on top keeps a dark colour visible.
+     */
+    private void sides(
+            CodexHostScreen host, GuiGraphics g, int color, double share, SkillTargetEntity at) {
+        int height = (int) Math.round((at.height() - 4) * share);
+        if (height <= 0) return;
+        int top = at.y() + at.height() - 2 - height;
+        for (int x : new int[] {at.x() + 1, at.x() + at.width() - 3}) {
+            g.setColor(
+                    (color >> 16 & 255) / 255f, (color >> 8 & 255) / 255f, (color & 255) / 255f, 1);
+            sprite(host, g, "tier", x, top, 2, height);
+            g.setColor(1, 1, 1, 1);
+            fill(host, g, x, top, 2, 1, host.theme().text());
+        }
     }
 
     /** A school's line from the middle, filled with its colour by the share of skills owned. */

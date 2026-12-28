@@ -2,6 +2,7 @@ package com.equivalentaccess.features.skills.domain.entities;
 
 import com.equivalentaccess.core.constants.Enums;
 import java.util.List;
+import java.util.OptionalDouble;
 
 /** One school as a player is shown it. */
 public record SchoolViewEntity(
@@ -35,6 +36,12 @@ public record SchoolViewEntity(
     /** The part of its skills the player owns, from 0 to 1; 0 for a school without skills. */
     public double share() {
         return total() == 0 ? 0 : (double) owned() / total();
+    }
+
+    /** The part of its ranks reached, from 0 to 1; empty for a school that has no seal. */
+    public OptionalDouble tierShare() {
+        if (ranks.stream().noneMatch(RankViewEntity::sealed)) return OptionalDouble.empty();
+        return OptionalDouble.of((double) reached() / ranks.size());
     }
 
     /** True when something in any rank can be bought with this many coins. */

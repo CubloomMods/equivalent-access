@@ -87,8 +87,48 @@ class SchoolViewEntityTest {
         }
 
         @Test
+        void shareCountsTheSkillsOfEveryRank() {
+            SchoolViewEntity one = school(Enums.SkillState.OWNED);
+            SchoolViewEntity two = school(Enums.SkillState.OPEN, Enums.SkillState.OPEN);
+            SchoolViewEntity both =
+                    new SchoolViewEntity(
+                            "a", "a", "{}", 0, List.of(one.ranks().get(0), two.ranks().get(0)));
+            assertEquals(1, both.owned());
+            assertEquals(3, both.total());
+            assertEquals(1.0 / 3, both.share());
+        }
+
+        @Test
         void shareIsZeroForASchoolWithoutSkills() {
             assertEquals(0.0, school().share());
+        }
+    }
+
+    @Nested
+    @DisplayName("Method tierShare() behaves correctly")
+    class TierShare {
+        /** A rank with a seal or not, open or not. */
+        private RankViewEntity tier(boolean sealed, boolean open) {
+            return new RankViewEntity("r", 0, sealed, open, 0, List.of(), false, List.of());
+        }
+
+        /** A school of these ranks. */
+        private SchoolViewEntity school(RankViewEntity... ranks) {
+            return new SchoolViewEntity("a", "a", "{}", 0, List.of(ranks));
+        }
+
+        @Test
+        void tierShareIsThePartOfTheRanksReachedInOrder() {
+            assertEquals(
+                    0.5, school(tier(false, true), tier(true, false)).tierShare().orElseThrow());
+            assertEquals(
+                    0.0, school(tier(true, false), tier(true, true)).tierShare().orElseThrow());
+            assertEquals(1.0, school(tier(true, true), tier(true, true)).tierShare().orElseThrow());
+        }
+
+        @Test
+        void tierShareIsEmptyForASchoolWithoutSeals() {
+            assertTrue(school(tier(false, true)).tierShare().isEmpty());
         }
     }
 
@@ -101,6 +141,13 @@ class SchoolViewEntityTest {
                     new SchoolViewEntity(
                             "a", "a", "{}", 0, List.of(rank(true), rank(false), rank(true)));
             assertEquals(1, school.reached());
+        }
+
+        @Test
+        void reachedCountsEveryRankWhenAllAreOpen() {
+            SchoolViewEntity school =
+                    new SchoolViewEntity("a", "a", "{}", 0, List.of(rank(true), rank(true)));
+            assertEquals(2, school.reached());
         }
 
         @Test

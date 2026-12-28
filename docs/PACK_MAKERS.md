@@ -87,10 +87,12 @@ A button of your own, beside **Buy**, opens a school or runs commands:
 - A bonus to maximum health comes back with full health after a death, and with the health held after the End.
 - A pack that removes a bought skill keeps its bonus until the player's next death.
 - At most 12 schools, 7 ranks a school and 13 skills a rank; more are logged and left out.
+- On the front page a school's line fills with its colour by the share of its skills owned.
+- The sides of its box light by the share of ranks reached; a school without seals has none.
 - A green dot marks a school or rank where something can be bought now.
 - Search finds skills by name in every school.
 
-A resource pack changes the sprites under `textures/gui/sprites/skills/`, the colours of `codex_theme.json` and the words starting `skills.equivalent_access` in the language files.
+A resource pack changes the sprites under `textures/gui/sprites/skills/` (`tier.png` is the lit box side, tinted with the school\'s colour), the colours of `codex_theme.json` and the words starting `skills.equivalent_access` in the language files.
 
 ## Money
 The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. Prices in every file are in copper.
