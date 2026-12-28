@@ -35,6 +35,18 @@ class SkillCardCalculatorTest {
     @DisplayName("Method card() behaves correctly")
     class Card {
         @Test
+        void cardSaysAnEarnedSealIsToBeEarnedEvenWithARankClosedBelow() {
+            RankViewEntity earned =
+                    new RankViewEntity("r", 0, true, false, 0, List.of(), false, List.of(), true);
+            SchoolViewEntity water = school("a", rank(true, false), earned);
+            assertEquals(
+                    Enums.CardButton.EARN,
+                    SkillCardCalculator.card(List.of(water), water, 1, "#1", 100)
+                            .orElseThrow()
+                            .button());
+        }
+
+        @Test
         void cardOffersToBuyAnOpenSkillThePlayerCanPay() {
             SchoolViewEntity school =
                     school("a", rank(false, true, skill("x", Enums.SkillState.OPEN, 10)));

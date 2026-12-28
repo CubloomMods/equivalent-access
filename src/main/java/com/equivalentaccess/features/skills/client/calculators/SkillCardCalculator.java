@@ -53,6 +53,8 @@ public final class SkillCardCalculator {
         Enums.CardButton button;
         if (rank.open()) {
             button = Enums.CardButton.OWNED;
+        } else if (rank.earned()) {
+            button = Enums.CardButton.EARN;
         } else if (rank.buyable()) {
             button = Enums.CardButton.BUY;
         } else {

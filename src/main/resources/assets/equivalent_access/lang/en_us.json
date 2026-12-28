@@ -203,6 +203,8 @@
   "skills.equivalent_access.buy": "Buy",
   "skills.equivalent_access.locked": "Locked",
   "skills.equivalent_access.owned": "Yours",
+  "skills.equivalent_access.earn": "Earn it",
+  "skills.equivalent_access.state.earn": "earn it",
   "skills.equivalent_access.back": "All schools",
   "message.equivalent_access.skill_button_failed": "That did not work.",
   "message.equivalent_access.skill_bought": "Bought %s",

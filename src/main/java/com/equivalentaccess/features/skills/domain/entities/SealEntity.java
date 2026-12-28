@@ -20,4 +20,9 @@ public record SealEntity(
         commands = List.copyOf(commands);
         verify = List.copyOf(verify);
     }
+
+    /** A check without commands: buying could not make it hold, so the seal is not sold. */
+    public boolean earnedOnly() {
+        return commands.isEmpty() && !verify.isEmpty();
+    }
 }

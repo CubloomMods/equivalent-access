@@ -46,6 +46,7 @@ One file per school in `config/equivalent_access/skills/`; the file name is the 
 | `ranks[].name`, `color` | The rank on the side rail |
 | `ranks[].seal` | Optional. What opens the rank; without it the rank is open |
 | `seal.verify` | While it holds the rank is open, however it came to hold. Without it, the seal is open once bought |
+| `seal.commands` | Run when the seal is bought. A seal with `verify` and no `commands` is not sold: it only opens by itself |
 | `skills[].id` | Unique in the school; purchases are saved under it |
 | `price`, `requires`, `commands`, `verify` | As in a shop file, see [A shop file](#a-shop-file) |
 | `skills[].after` | Ids of skills of the same school that must be owned first |

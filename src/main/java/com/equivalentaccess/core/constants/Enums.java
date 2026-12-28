@@ -78,6 +78,8 @@ public final class Enums {
         LOCKED,
         /** Already the player's. */
         OWNED,
+        /** A seal that opens by itself and is not sold. */
+        EARN,
         /** Leads to the first closed seal on the way. */
         GO_SEAL
     }

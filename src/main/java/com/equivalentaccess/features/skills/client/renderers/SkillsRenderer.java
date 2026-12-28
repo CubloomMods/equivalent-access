@@ -233,7 +233,7 @@ public final class SkillsRenderer {
         icon(host, g, card.iconJson(), 15, y + 10);
         // the price sits beside the title, so that the foot is free for two buttons
         Component price =
-                card.button() == Enums.CardButton.OWNED
+                card.button() == Enums.CardButton.OWNED || card.button() == Enums.CardButton.EARN
                         ? Component.empty()
                         : card.price() == 0
                                 ? words("free")
@@ -270,6 +270,7 @@ public final class SkillsRenderer {
                     case BUY -> words("buy");
                     case LOCKED -> words("locked");
                     case OWNED -> words("owned");
+                    case EARN -> words("earn");
                     case GO_SEAL -> words("go_seal");
                 };
         centred(

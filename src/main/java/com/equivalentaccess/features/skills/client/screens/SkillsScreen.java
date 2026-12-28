@@ -373,7 +373,7 @@ public final class SkillsScreen implements CodexPanelScreen {
                                             state.show(Integer.parseInt(c.jump()));
                                             state.toggle("#" + c.jump());
                                         }
-                                        case LOCKED, OWNED -> {}
+                                        case LOCKED, OWNED, EARN -> {}
                                     }
                                 }));
     }

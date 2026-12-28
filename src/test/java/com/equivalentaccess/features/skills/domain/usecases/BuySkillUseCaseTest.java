@@ -9,6 +9,7 @@ import com.equivalentaccess.core.errors.Failure;
 import com.equivalentaccess.features.codex.domain.entities.FixedPriceEntity;
 import com.equivalentaccess.features.codex.domain.repositories.PurchaseRecordsRepository;
 import com.equivalentaccess.features.economy.domain.entities.NoFacts;
+import com.equivalentaccess.features.economy.domain.entities.StatRequirementEntity;
 import com.equivalentaccess.features.economy.domain.gateways.WalletGateway;
 import com.equivalentaccess.features.skills.domain.entities.RankEntity;
 import com.equivalentaccess.features.skills.domain.entities.SchoolEntity;
@@ -77,6 +78,33 @@ class BuySkillUseCaseTest {
                                                     List.of())),
                                     List.of(skill("b", 1)))));
 
+    /** A school whose second seal has a check and no commands. */
+    private static final SchoolEntity EARNED =
+            new SchoolEntity(
+                    "s",
+                    "S",
+                    "{}",
+                    0,
+                    0,
+                    Map.of(),
+                    List.of(
+                            new RankEntity("one", 0, Optional.empty(), List.of()),
+                            new RankEntity(
+                                    "two",
+                                    0,
+                                    Optional.of(
+                                            new SealEntity(
+                                                    new FixedPriceEntity(30),
+                                                    List.of(),
+                                                    List.of(),
+                                                    List.of(
+                                                            new StatRequirementEntity(
+                                                                    "coins", 11)))),
+                                    List.of())));
+
+    /** The school on sale. */
+    private SchoolEntity school = SCHOOL;
+
     /** Buys the target and says why it was refused. */
     private Optional<Enums.FailureReason> buy(String target) {
         WalletGateway wallet =
@@ -110,7 +138,7 @@ class BuySkillUseCaseTest {
                         records.add(school + "/" + key);
                     }
                 };
-        return new BuySkillUseCase(() -> List.of(SCHOOL))
+        return new BuySkillUseCase(() -> List.of(school))
                 .execute(
                         new BuySkillParams(
                                 "s",
@@ -131,6 +159,14 @@ class BuySkillUseCaseTest {
     @Nested
     @DisplayName("Method execute() behaves correctly")
     class Execute {
+        @Test
+        void executeNeverSellsASealThatHasACheckAndNoCommands() {
+            school = EARNED;
+            assertEquals(Optional.of(Enums.FailureReason.LOCKED), buy("#1"));
+            assertEquals(100, balance);
+            assertEquals(Set.of(), records);
+        }
+
         @Test
         void executeSellsAnOpenSkillOnceAndRunsItsCommands() {
             assertEquals(Optional.empty(), buy("a"));

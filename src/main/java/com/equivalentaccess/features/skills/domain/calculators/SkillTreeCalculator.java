@@ -20,7 +20,8 @@ import java.util.function.BiPredicate;
 
 /**
  * Works out what a player owns, what is open and what can be bought. A seal can be bought only
- * while the rank below is open; a check that holds opens it in any order.
+ * while the rank below is open; a check that holds opens it in any order, and a seal with a check
+ * but no commands is never sold.
  */
 public final class SkillTreeCalculator {
     /** Holds functions only: never made. */
@@ -79,7 +80,9 @@ public final class SkillTreeCalculator {
                     seal.verify().isEmpty()
                             ? bought.test(school.id(), sealKey(index))
                             : holds(seal.verify(), facts);
-            if (!open) {
+            if (!open && seal.earnedOnly()) {
+                needs = needs(checks(seal.verify()), facts);
+            } else if (!open) {
                 price = seal.price().of(facts);
                 needs = needs(seal.requires(), facts);
                 buyable = belowOpen && needs.stream().allMatch(NeedEntity::met) && balance >= price;
@@ -121,6 +124,11 @@ public final class SkillTreeCalculator {
     /** True when there is something to check and all of it is met. */
     private static boolean holds(List<RequirementEntity> verify, FactGateway facts) {
         return !verify.isEmpty() && RequirementsCalculator.firstUnmet(verify, facts).isEmpty();
+    }
+
+    /** A seal's checks as conditions to show, with the usual icons. */
+    private static List<SkillRequirementEntity> checks(List<RequirementEntity> verify) {
+        return verify.stream().map(rule -> new SkillRequirementEntity(rule, "")).toList();
     }
 
     /** The line of an earlier skill that must be owned. */

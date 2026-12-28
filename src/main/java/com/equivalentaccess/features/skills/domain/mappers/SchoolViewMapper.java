@@ -4,6 +4,7 @@ import com.equivalentaccess.features.skills.domain.entities.RankStandingEntity;
 import com.equivalentaccess.features.skills.domain.entities.RankViewEntity;
 import com.equivalentaccess.features.skills.domain.entities.SchoolStandingEntity;
 import com.equivalentaccess.features.skills.domain.entities.SchoolViewEntity;
+import com.equivalentaccess.features.skills.domain.entities.SealEntity;
 import com.equivalentaccess.features.skills.domain.entities.SkillEntity;
 import com.equivalentaccess.features.skills.domain.entities.SkillStandingEntity;
 import com.equivalentaccess.features.skills.domain.entities.SkillViewEntity;
@@ -33,7 +34,8 @@ public final class SchoolViewMapper {
                 r.price(),
                 r.needs(),
                 r.buyable(),
-                r.skills().stream().map(SchoolViewMapper::skill).toList());
+                r.skills().stream().map(SchoolViewMapper::skill).toList(),
+                r.rank().seal().map(SealEntity::earnedOnly).orElse(false));
     }
 
     /** One skill as it is shown. */

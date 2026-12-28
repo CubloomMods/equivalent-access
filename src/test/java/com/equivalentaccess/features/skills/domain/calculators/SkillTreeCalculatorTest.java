@@ -94,6 +94,34 @@ class SkillTreeCalculatorTest {
     @DisplayName("Method stand() behaves correctly")
     class Stand {
         @Test
+        void standShowsTheProgressOfASealThatIsOnlyEarned() {
+            SchoolStandingEntity school =
+                    stand(Set.of(), rank(Optional.empty()), rank(seal(5, List.of(), UNMET)));
+            assertFalse(school.ranks().get(1).buyable());
+            assertEquals(0, school.ranks().get(1).price());
+            assertEquals(10, school.ranks().get(1).needs().get(0).have());
+            assertEquals(11, school.ranks().get(1).needs().get(0).need());
+        }
+
+        @Test
+        void standKeepsASealThatIsOnlyEarnedClosedWhateverWasRecorded() {
+            SchoolStandingEntity school =
+                    stand(Set.of("#1"), rank(Optional.empty()), rank(seal(5, List.of(), UNMET)));
+            assertFalse(school.ranks().get(1).open());
+        }
+
+        @Test
+        void standSellsACheckedSealThatHasCommands() {
+            Optional<SealEntity> sold =
+                    Optional.of(
+                            new SealEntity(
+                                    new FixedPriceEntity(5), List.of(), List.of("c"), UNMET));
+            SchoolStandingEntity school = stand(Set.of(), rank(Optional.empty()), rank(sold));
+            assertTrue(school.ranks().get(1).buyable());
+            assertEquals(5, school.ranks().get(1).price());
+        }
+
+        @Test
         void standOffersASkillOfAnOpenRankThePlayerCanPay() {
             SkillStandingEntity skill =
                     first(stand(Set.of(), rank(Optional.empty(), plain("a", 100))));

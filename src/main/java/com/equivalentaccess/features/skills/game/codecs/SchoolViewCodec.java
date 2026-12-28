@@ -47,6 +47,7 @@ public final class SchoolViewCodec {
         buf.writeCollection(r.needs(), SchoolViewCodec::writeNeed);
         buf.writeBoolean(r.buyable());
         buf.writeCollection(r.skills(), SchoolViewCodec::writeSkill);
+        buf.writeBoolean(r.earned());
     }
 
     /** Reads a rank. */
@@ -59,7 +60,8 @@ public final class SchoolViewCodec {
                 buf.readVarLong(),
                 buf.readList(SchoolViewCodec::readNeed),
                 buf.readBoolean(),
-                buf.readList(SchoolViewCodec::readSkill));
+                buf.readList(SchoolViewCodec::readSkill),
+                buf.readBoolean());
     }
 
     /** Writes a skill. */
