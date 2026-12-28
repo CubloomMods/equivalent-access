@@ -1,6 +1,7 @@
 package com.equivalentaccess.shared.chat.data.models;
 
 import com.equivalentaccess.shared.chat.domain.services.ChatFilterService;
+import com.equivalentaccess.shared.config.calculators.JsonMergeCalculator;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.ArrayList;
@@ -20,6 +21,15 @@ public record ChatFilterModel(List<String> hide) {
             for (JsonElement e : root.getAsJsonArray("hide")) out.add(e.getAsString());
         }
         return new ChatFilterModel(out);
+    }
+
+    /**
+     * Reads the layers the datapacks hold, lowest first.
+     *
+     * @throws RuntimeException when an entry is not text
+     */
+    public static ChatFilterModel fromLayers(List<JsonObject> layers) {
+        return fromJson(JsonMergeCalculator.merge(layers).orElseGet(JsonObject::new));
     }
 
     /** The filter, with entries that do not compile set aside. */

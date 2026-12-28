@@ -5,6 +5,7 @@ import com.equivalentaccess.shared.config.datasources.LayeredFileDataSource;
 import com.equivalentaccess.shared.config.states.DatapackState;
 import com.google.gson.JsonObject;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
@@ -31,6 +32,11 @@ public final class ConfigSourcesService {
     public <M> LayeredFileDataSource<M> file(
             String name, String absent, Function<JsonObject, M> parser) {
         return new LayeredFileDataSource<>(datapacks, name, root.resolve(name), absent, parser);
+    }
+
+    /** What the datapacks alone hold of this file, lowest first. */
+    public List<JsonObject> datapackLayers(String name) {
+        return datapacks.files().getOrDefault(name, List.of());
     }
 
     /** Every file of the folder of this name. */

@@ -95,6 +95,6 @@ public final class EquivalentAccess {
                 bestiary,
                 new SurveyorSlice(accounts, economy.prices(), sources),
                 new SkillsSlice(accounts, stats, sources),
-                new ChatSlice());
+                new ChatSlice(sources));
     }
 }

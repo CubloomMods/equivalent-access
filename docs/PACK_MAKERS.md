@@ -7,7 +7,7 @@ Equivalent Access needs only NeoForge 21.1 for Minecraft 1.21.1. Everything belo
 ## Datapacks
 A datapack can ship any file of the config folder that the server reads, at the same path under `data/<namespace>/equivalent_access/`, such as `shops/library.json` or `bestiary/minecraft/blaze.json`. The config folder is laid over them, and `/reload` reads them again.
 
-`chat_filters.json` is read by each player's game and comes only from the config folder.
+For `chat_filters.json`, a line is hidden when the datapacks or the player's own config file say so.
 
 - Files of the same name become one, and the config folder wins.
 - Entries with an `id` (compasses also `structure`) merge one by one: the upper entry replaces the lower one.
@@ -333,7 +333,7 @@ A creature's file wins over `mods` in `bestiary.json`, and that wins over the re
 
 The mod writes every creature's current settings to `bestiary/reference.json` when the server starts. While `enabled` is `false` it leaves out the prices and learns no loot.
 
-Ship the same `bestiary.json` to players: their game reads `enabled` to decide whether the tab exists.
+The server tells each player whether the page exists.
 
 A resource pack replaces a head on the contents page with `assets/equivalent_access/textures/gui/sprites/heads/<mod>/<creature>.png`.
 

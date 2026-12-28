@@ -21,6 +21,7 @@ import com.equivalentaccess.features.bestiary.game.handlers.SummonedLootHandler;
 import com.equivalentaccess.features.bestiary.game.handlers.TrophyDropHandler;
 import com.equivalentaccess.features.bestiary.game.items.SummonSigilItem;
 import com.equivalentaccess.features.bestiary.game.payloads.BestiaryBuyPayload;
+import com.equivalentaccess.features.bestiary.game.payloads.BestiaryOfferedPayload;
 import com.equivalentaccess.features.bestiary.game.payloads.BestiaryRequestPayload;
 import com.equivalentaccess.features.bestiary.game.payloads.BestiaryStatePayload;
 import com.equivalentaccess.features.bestiary.game.payloads.FavouritePayload;
@@ -65,6 +66,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
 import net.neoforged.neoforge.event.entity.living.MobSplitEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -174,6 +176,17 @@ public final class BestiarySlice implements TabSlice {
                         offers.reload();
                         reference.restart();
                     }
+                    // on joining and after a reload
+                    e.getRelevantPlayers().forEach(this::sayWhetherOffered);
+                });
+        NeoForge.EVENT_BUS.addListener(
+                PlayerContainerEvent.Open.class,
+                e -> {
+                    // an opening Codex hears of a config file edited since
+                    if (e.getContainer() instanceof CodexSessionState
+                            && e.getEntity() instanceof ServerPlayer player) {
+                        sayWhetherOffered(player);
+                    }
                 });
     }
 
@@ -191,14 +204,19 @@ public final class BestiarySlice implements TabSlice {
                 EventPriority.LOWEST, LivingExperienceDropEvent.class, loot::onExperience);
     }
 
-    /** Adds the Bestiary tab, unless the pack turns the page off. */
+    /** Adds the Bestiary tab, shown while the server says the pack has the page. */
     @Override
     public void registerTabs(IEventBus modBus, HubTabsRegistry tabs) {
-        if (!repository.rules().enabled()) return;
         BestiaryTabHandler bestiary = new BestiaryTabHandler(feedback);
         bestiary.register(tabs);
-        tabs.offerFaces(new BestiaryFacesGateway());
+        tabs.offerFaces(new BestiaryFacesGateway(), bestiary::offered);
         client = Optional.of(bestiary);
+    }
+
+    /** Tells a player's game whether to show the Bestiary. */
+    private void sayWhetherOffered(ServerPlayer player) {
+        PacketDistributor.sendToPlayer(
+                player, new BestiaryOfferedPayload(repository.rules().enabled()));
     }
 
     /** Registers what the client and server say to each other. */
@@ -253,6 +271,10 @@ public final class BestiarySlice implements TabSlice {
                                         pin(player, p.entityId());
                                     }
                                 }));
+        registrar.playToClient(
+                BestiaryOfferedPayload.TYPE,
+                BestiaryOfferedPayload.CODEC,
+                (p, ctx) -> GameThreadHandler.run(ctx, () -> client.ifPresent(c -> c.handle(p))));
         registrar.playToClient(
                 RowPayload.TYPE,
                 RowPayload.CODEC,
