@@ -1,4 +1,8 @@
 {
+  "screen.equivalent_access.bestiary.buy_one": "Buy",
+  "screen.equivalent_access.bestiary.help_title": "Buying sigils",
+  "screen.equivalent_access.bestiary.help_one": "Click: 1",
+  "screen.equivalent_access.bestiary.help_many": "Shift-click: %s",
   "screen.equivalent_access.estate.buy": "Buy",
   "screen.equivalent_access.estate.buy_many": "Buy %s",
   "screen.equivalent_access.estate.help_title": "Buying",
@@ -78,7 +82,6 @@
   "screen.equivalent_access.bestiary.drops": "Drops",
   "screen.equivalent_access.bestiary.from_sigils": "From sigils",
   "screen.equivalent_access.bestiary.defeated": "Defeated  %s",
-  "screen.equivalent_access.bestiary.unlocked": "Sigil unlocked",
   "screen.equivalent_access.bestiary.to_go": "%s more to seal",
   "screen.equivalent_access.bestiary.no_sigil": "No sigil for this one.",
   "screen.equivalent_access.bestiary.unseen": "Not seen yet",

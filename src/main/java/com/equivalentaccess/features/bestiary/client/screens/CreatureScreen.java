@@ -4,7 +4,6 @@ import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.bestiary.client.formatters.CreatureNameFormatter;
 import com.equivalentaccess.features.bestiary.client.renderers.JournalTextRenderer;
 import com.equivalentaccess.features.bestiary.client.renderers.PortraitRenderer;
-import com.equivalentaccess.features.bestiary.client.renderers.SealRenderer;
 import com.equivalentaccess.features.bestiary.client.widgets.DropGridWidget;
 import com.equivalentaccess.features.bestiary.domain.calculators.MilestoneCalculator;
 import com.equivalentaccess.features.bestiary.domain.entities.JournalRowEntity;
@@ -15,11 +14,13 @@ import com.equivalentaccess.features.codex.client.screens.CodexHostScreen;
 import com.equivalentaccess.features.codex.domain.entities.CodexThemeEntity;
 import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter;
 import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.Holder;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
@@ -54,11 +55,17 @@ final class CreatureScreen {
     /** The most tally marks drawn, whatever the kills. */
     private static final int TALLY_SHOWN = 20;
 
-    /** The left edge of the buy buttons. */
-    private static final int BUTTON_LEFT = 122;
+    /** The top of the Buy button. */
+    private static final int BUY_Y = 188;
 
-    /** The widest a price is drawn before it is shrunk. */
-    private static final int PRICE_WIDTH = 68;
+    /** How wide the button is. */
+    private static final int BUY_WIDTH = 138;
+
+    /** How tall the button is. */
+    private static final int BUY_HEIGHT = 17;
+
+    /** Where the question mark beside it stands. */
+    private static final int HELP_X = 158;
 
     /** The size of the pin star. */
     private static final int STAR = 9;
@@ -113,7 +120,7 @@ final class CreatureScreen {
                 ox + LEFT,
                 oy + 32,
                 60,
-                98,
+                116,
                 theme.ink());
         g.blitSprite(
                 ModIdFormatter.id(row.favourite() ? "codex/star" : "codex/star_empty"),
@@ -131,12 +138,12 @@ final class CreatureScreen {
                 theme.inkMuted(),
                 false);
         Optional<List<Component>> hovered = grid.render(host, g, row.drops(), mx, my);
-        line(host, g, "from_sigils", Integer.toString(row.progress().fromSigils()), 116);
+        line(host, g, "from_sigils", Integer.toString(row.progress().fromSigils()), 138);
         g.drawString(
                 host.font(),
                 Component.translatable(KEY + "defeated", row.progress().defeated()),
                 ox + LEFT + 2,
-                oy + 138,
+                oy + 156,
                 theme.ink(),
                 false);
         Component balance = CoinLabelsFormatter.component(host.balance());
@@ -144,18 +151,18 @@ final class CreatureScreen {
                 host.font(),
                 balance,
                 ox + RIGHT - host.font().width(balance),
-                oy + 138,
+                oy + 156,
                 theme.ink(),
                 false);
         tally(host, g, row.progress().defeated());
         nextMilestone(host, g, row);
-        g.fill(ox + LEFT, oy + 167, ox + RIGHT, oy + 168, theme.inkMuted());
-        seal(host, g, row);
+        g.fill(ox + LEFT, oy + 182, ox + RIGHT, oy + 183, theme.inkMuted());
+        buyRow(host, g, row);
         hovered.ifPresent(lines -> g.renderComponentTooltip(host.font(), lines, mx, my));
-        total(host, g, row, mx, my);
+        hover(host, g, row, mx, my);
         double x = mx - ox - LEFT;
         double y = my - oy - 32;
-        if (x >= 0 && x < 60 && y >= 0 && y < 98) description(host, g, row.id(), mx, my);
+        if (x >= 0 && x < 60 && y >= 0 && y < 116) description(host, g, row.id(), mx, my);
     }
 
     /** What a pack wrote about the creature, shown over its picture; nothing without it. */
@@ -183,7 +190,7 @@ final class CreatureScreen {
         int ink = host.theme().ink();
         for (int i = 0; i < Math.min(kills, TALLY_SHOWN); i++) {
             int x = host.left() + LEFT + 3 + i / 5 * 24 + i % 5 * 4;
-            int y = host.top() + 150;
+            int y = host.top() + 168;
             if (i % 5 < 4) {
                 g.fill(x, y, x + 2, y + 11, ink);
             } else {
@@ -205,7 +212,7 @@ final class CreatureScreen {
         StandingEntity standing = row.standing();
         if (standing.nextKills() <= 0) return;
         String words = name(standing.next()).getString() + " " + standing.nextKills();
-        JournalTextRenderer.right(host, g, words, 153, host.theme().inkMuted());
+        JournalTextRenderer.right(host, g, words, 171, host.theme().inkMuted());
     }
 
     /** A milestone's name, which a pack may give as a language key. */
@@ -213,98 +220,86 @@ final class CreatureScreen {
         return Component.translatableWithFallback(name, name);
     }
 
-    /** Draws the seal and, once unlocked, the rank, price and buy buttons. */
-    private static void seal(CodexHostScreen host, GuiGraphics g, JournalRowEntity row) {
-        int x = host.left() + 52;
-        int y = host.top() + 175;
+    /**
+     * The Buy button, for one sigil or many with Shift held, and the mark that explains it; before
+     * the creature is unlocked, how far off that is.
+     */
+    private static void buyRow(CodexHostScreen host, GuiGraphics g, JournalRowEntity row) {
         CodexThemeEntity theme = host.theme();
+        int left = host.left() + LEFT;
+        int top = host.top() + BUY_Y;
+        Optional<Component> instead = Optional.empty();
         if (!row.sigil()) {
-            g.drawString(
-                    host.font(),
-                    Component.translatable(KEY + "no_sigil"),
-                    host.left() + LEFT + 2,
-                    y + 8,
-                    theme.inkMuted(),
-                    false);
-            return;
+            instead = Optional.of(Component.translatable(KEY + "no_sigil"));
+        } else if (!row.sealed()) {
+            instead =
+                    Optional.of(
+                            Component.translatable(
+                                    KEY + "to_go", row.needed() - row.progress().defeated()));
+        } else if (row.price() == Constants.Bestiary.PRICE_PENDING) {
+            instead = Optional.of(Component.translatable(KEY + "pricing"));
         }
-        SealRenderer.draw(g, row, host.left() + 17, host.top() + 173, 28);
-        if (!row.sealed()) {
-            Component toGo =
-                    Component.translatable(KEY + "to_go", row.needed() - row.progress().defeated());
-            g.drawString(host.font(), toGo, x, y + 6, theme.ink(), false);
+        if (instead.isPresent()) {
+            g.drawString(host.font(), instead.get(), left + 2, top + 5, theme.inkMuted(), false);
             return;
-        }
-        StandingEntity standing = row.standing();
-        Component rank =
-                standing.title().isEmpty()
-                        ? Component.translatable(KEY + "unlocked")
-                        : name(standing.title());
-        g.drawString(host.font(), rank, x, y, theme.ink(), false);
-        if (row.price() == Constants.Bestiary.PRICE_PENDING) {
-            Component soon = Component.translatable(KEY + "pricing");
-            g.drawString(host.font(), soon, x, y + 11, theme.inkMuted(), false);
         }
         if (row.price() <= 0) return;
-        Component price =
-                CoinLabelsFormatter.component(
-                        MilestoneCalculator.cost(row.price(), 1, standing.discount()));
-        Component off =
-                standing.discount() > 0
-                        ? Component.literal(" -" + standing.discount() + "%")
-                                .withColor(theme.wax() & 0xFFFFFF)
-                        : Component.empty();
-        // the buttons start to the right, so a long price is drawn smaller
-        Component line = Component.empty().append(price).append(off);
-        float shrink = Math.min(1f, PRICE_WIDTH / (float) host.font().width(line));
-        g.pose().pushPose();
-        g.pose().translate(x, y + 11, 0);
-        g.pose().scale(shrink, shrink, 1);
-        g.drawString(host.font(), line, 0, 0, theme.ink(), false);
-        g.pose().popPose();
+        int count = asked();
+        long cost = MilestoneCalculator.cost(row.price(), count, row.standing().discount());
+        boolean affordable = host.balance() >= cost;
+        g.blitSprite(
+                ModIdFormatter.id(affordable ? "codex/button" : "codex/button_off"),
+                left,
+                top,
+                BUY_WIDTH,
+                BUY_HEIGHT);
+        int colour = affordable ? theme.tabText() : theme.inkMuted();
+        Component label =
+                count == 1
+                        ? Component.translatable(KEY + "buy_one")
+                        : Component.translatable(KEY + "buy", count);
+        g.drawString(host.font(), label, left + 6, top + 5, colour, false);
+        Component price = CoinLabelsFormatter.component(cost);
         g.drawString(
                 host.font(),
-                Component.translatable(KEY + "held", held(row.id())),
-                x,
-                y + 22,
-                theme.inkMuted(),
+                price,
+                left + BUY_WIDTH - 6 - host.font().width(price),
+                top + 5,
+                colour,
                 false);
-        for (int count : new int[] {1, Constants.Bestiary.MANY}) {
-            int top = host.top() + buttonTop(count);
-            boolean affordable =
-                    host.balance()
-                            >= MilestoneCalculator.cost(row.price(), count, standing.discount());
-            int left = host.left() + BUTTON_LEFT;
-            g.fill(
-                    left,
-                    top,
-                    host.left() + RIGHT,
-                    top + 14,
-                    affordable ? theme.wax() : theme.paperRow());
-            Component label = Component.translatable(KEY + "buy", count);
-            g.drawString(
-                    host.font(),
-                    label,
-                    left + (RIGHT - BUTTON_LEFT - host.font().width(label)) / 2,
-                    top + 3,
-                    affordable ? theme.paperRow() : theme.inkMuted(),
-                    false);
-        }
+        g.drawString(host.font(), "?", host.left() + HELP_X, top + 5, theme.inkMuted(), false);
     }
 
-    /** The top of the button that buys this many. */
-    private static int buttonTop(int count) {
-        return count == 1 ? 171 : 188;
+    /** How many a press of Buy asks for, by whether Shift is held. */
+    private static int asked() {
+        return Screen.hasShiftDown() ? Constants.Bestiary.MANY : 1;
     }
 
-    /** What a button charges, shown while the mouse is over it. */
-    private static void total(
+    /** What the button under the mouse charges, or what the question mark explains. */
+    private static void hover(
             CodexHostScreen host, GuiGraphics g, JournalRowEntity row, int mx, int my) {
-        OptionalInt count = buyAt(row, mx - host.left(), my - host.top());
-        if (count.isEmpty()) return;
-        long cost =
-                MilestoneCalculator.cost(row.price(), count.getAsInt(), row.standing().discount());
-        g.renderTooltip(host.font(), CoinLabelsFormatter.component(cost), mx, my);
+        if (!row.sealed() || row.price() <= 0) return;
+        double x = mx - host.left();
+        double y = my - host.top();
+        if (y < BUY_Y || y >= BUY_Y + BUY_HEIGHT) return;
+        if (x >= HELP_X - 2 && x < RIGHT) {
+            g.renderComponentTooltip(
+                    host.font(),
+                    List.of(
+                            Component.translatable(KEY + "help_title"),
+                            Component.translatable(KEY + "help_one"),
+                            Component.translatable(KEY + "help_many", Constants.Bestiary.MANY)),
+                    mx,
+                    my);
+            return;
+        }
+        if (buyAt(row, x, y).isEmpty()) return;
+        List<Component> lines = new ArrayList<>();
+        lines.add(Component.translatable(KEY + "held", held(row.id())));
+        if (row.standing().discount() > 0) {
+            lines.add(Component.literal("-" + row.standing().discount() + "%"));
+        }
+        g.renderComponentTooltip(host.font(), lines, mx, my);
     }
 
     /** Whether the point is on the star that pins the creature. */
@@ -312,15 +307,11 @@ final class CreatureScreen {
         return STAR_AREA.contains(x, y);
     }
 
-    /** How many sigils the button under the point buys, on a page that sells them. */
+    /** How many sigils a press at this point buys, on a page that sells them. */
     static OptionalInt buyAt(JournalRowEntity row, double x, double y) {
-        if (!row.sealed() || row.price() <= 0 || x < BUTTON_LEFT || x >= RIGHT) {
-            return OptionalInt.empty();
-        }
-        for (int count : new int[] {1, Constants.Bestiary.MANY}) {
-            if (y >= buttonTop(count) && y < buttonTop(count) + 14) return OptionalInt.of(count);
-        }
-        return OptionalInt.empty();
+        boolean sold = row.sealed() && row.price() > 0;
+        boolean on = x >= LEFT && x < LEFT + BUY_WIDTH && y >= BUY_Y && y < BUY_Y + BUY_HEIGHT;
+        return sold && on ? OptionalInt.of(asked()) : OptionalInt.empty();
     }
 
     /** How many sigils of this creature the player carries. */
