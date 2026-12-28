@@ -5,6 +5,7 @@ import com.equivalentaccess.features.codex.CodexSlice;
 import com.equivalentaccess.features.codex.client.entities.HubTabEntity;
 import com.equivalentaccess.features.codex.client.handlers.CodexKeyHandler;
 import com.equivalentaccess.features.codex.client.registries.HubTabsRegistry;
+import com.equivalentaccess.features.codex.client.renderers.SellIconRenderer;
 import com.equivalentaccess.features.codex.client.services.CodexSoundsService;
 import com.equivalentaccess.features.codex.client.widgets.SaleQuestionWidget;
 import com.equivalentaccess.features.codex.client.widgets.TabBarWidget;
@@ -322,6 +323,9 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu>
                     slot.index == Constants.Codex.SELL_SLOT ? "codex/sell_slot" : "codex/slot";
             g.blitSprite(
                     ModIdFormatter.id(sprite), leftPos + slot.x - 1, topPos + slot.y - 1, 18, 18);
+            if (slot.index == Constants.Codex.SELL_SLOT && !slot.hasItem()) {
+                SellIconRenderer.draw(g, font, theme(), leftPos + slot.x, topPos + slot.y);
+            }
         }
     }
 

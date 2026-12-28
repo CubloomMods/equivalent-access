@@ -490,7 +490,7 @@ The Estate reads these from `codex_theme.json` too:
 | `coinTicks` | Ticks collected coins fly; `0` for none | 24 |
 | `coinsOfAKind` | The most coins of one metal that fly, up to 20 | 5 |
 
-The keys of `icons` are `tab.<id>` (`collection`, `bestiary`, `skills`, `estate`, `compasses` or a shop's id) and `need.<kind>` for a requirement line (`coins`, `earned`, `income`, `holdings`, `killed`, `walked`, `rank`, `mined_tag`), `seal` for a rank seal's card, and `compass.stored` and `compass.carried` for the dye that says where a compass is (grey and lime by default).
+The keys of `icons` are `tab.<id>` (`collection`, `bestiary`, `skills`, `estate`, `compasses` or a shop's id) and `need.<kind>` for a requirement line (`coins`, `earned`, `income`, `holdings`, `killed`, `walked`, `rank`, `mined_tag`), `seal` for a rank seal's card, and `compass.stored` and `compass.carried` for the dye that says where a compass is (grey and lime by default). `sell` is the faded item in the empty sell slot; without it the lowest coin shows there.
 
 Buttons and the search box are Minecraft's own, so a pack restyles them the vanilla way.
 

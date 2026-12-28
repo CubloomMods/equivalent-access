@@ -210,6 +210,9 @@ public final class Constants {
         /** The menu's sell slot. */
         public static final int SELL_SLOT = INVENTORY_SLOTS;
 
+        /** The key under the theme's {@code icons} for the item shown in the empty sell slot. */
+        public static final String SELL_ICON = "sell";
+
         /** Stands for the cursor where a slot index is expected. */
         public static final int CURSOR = -1;
 

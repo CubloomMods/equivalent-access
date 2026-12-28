@@ -39,8 +39,9 @@ public final class PickerRenderer {
                     host.theme().title());
         }
         int color = host.theme().tabText();
-        icon(host, g, choice, left + 2, top + 3, 10);
-        name(host, g, choice, left + 14, top, Constants.Compass.BUTTON_WIDTH - 22, color);
+        icon(host, g, choice, left + 2, top + 4, 8);
+        // ends clear of the arrow; a longer name slides
+        name(host, g, choice, left + 12, top, Constants.Compass.BUTTON_WIDTH - 22, color);
         g.drawString(host.font(), "v", right - 7, top + 4, color, false);
     }
 

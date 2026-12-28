@@ -30,18 +30,23 @@ public final class CoinFlightRenderer {
             double x = fromX + spread * 7 * (1 - own) + (toX - fromX) * own;
             double arc = Math.sin(own * Math.PI) * (30 - Math.abs(spread) * 4);
             double y = fromY + (toY - fromY) * own - arc;
-            g.blit(
-                    ModIdFormatter.id("textures/font/coins.png"),
-                    (int) x,
-                    (int) y,
-                    start(pieces.get(i)),
-                    0,
-                    8,
-                    8,
-                    8 * Constants.Money.ICONS.size(),
-                    8);
+            still(g, pieces.get(i), (int) x, (int) y);
         }
         g.pose().popPose();
+    }
+
+    /** One coin's picture, 8 by 8. */
+    static void still(GuiGraphics g, String icon, int x, int y) {
+        g.blit(
+                ModIdFormatter.id("textures/font/coins.png"),
+                x,
+                y,
+                start(icon),
+                0,
+                8,
+                8,
+                8 * Constants.Money.ICONS.size(),
+                8);
     }
 
     /** Where a coin starts in the coin picture. */
