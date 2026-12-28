@@ -2,7 +2,13 @@ package com.equivalentaccess.features.codex.data.models;
 
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.codex.domain.entities.CodexThemeEntity;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 /** The theme as {@code codex_theme.json} holds it. */
 public final class CodexThemeModel {
@@ -38,7 +44,43 @@ public final class CodexThemeModel {
                 number(root, "coinTicks", base.coinTicks(), 200),
                 number(root, "coinsOfAKind", base.coinsOfAKind(), 20),
                 Math.max(100, number(root, "stampSize", base.stampSize(), 600)),
-                colour(root, "focus", base.focus()));
+                colour(root, "focus", base.focus()),
+                colour(root, "lockedVeil", base.lockedVeil()),
+                colour(root, "noMetal", base.noMetal()),
+                colours(root, "badges", base.badges()),
+                icons(root));
+    }
+
+    /** A list of colours, or the fallback when absent, empty or wrong. */
+    private static List<Integer> colours(JsonObject root, String key, List<Integer> otherwise) {
+        if (!root.has(key)) return otherwise;
+        List<Integer> read = new ArrayList<>();
+        try {
+            for (JsonElement element : root.getAsJsonArray(key)) {
+                JsonObject one = new JsonObject();
+                one.add(key, element);
+                read.add(colour(one, key, otherwise.get(0)));
+            }
+        } catch (RuntimeException ex) {
+            Constants.Mod.LOG.warn("Codex theme: '{}' is not a list of colours", key);
+        }
+        return read.isEmpty() ? otherwise : read;
+    }
+
+    /** The item ids under {@code icons}; an entry that is not one is left out. */
+    private static Map<String, String> icons(JsonObject root) {
+        Map<String, String> read = new LinkedHashMap<>();
+        if (root.get("icons") instanceof JsonObject icons) {
+            for (var entry : icons.entrySet()) {
+                if (entry.getValue() instanceof JsonPrimitive item
+                        && item.getAsString().matches(Constants.Compass.ID_PATTERN)) {
+                    read.put(entry.getKey(), item.getAsString());
+                } else {
+                    Constants.Mod.LOG.warn("Codex theme: '{}' is not an item id", entry.getKey());
+                }
+            }
+        }
+        return read;
     }
 
     /** A count setting from 0 to {@code most}, or the fallback when absent or wrong. */

@@ -228,6 +228,7 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 | --- | --- |
 | `searchRings` | How far a search looks, in rings of possible spots, as `/locate` counts. Default 100. |
 | `searchSeconds` | When a search is given up, finding nothing. Default 60. |
+| `icons.categories` | Item icons of the headings, `{ "categories": { "ruins": "minecraft:mossy_cobblestone" } }`. |
 | `metals` | The share of a group, in percent, that earns each coin: `{ "copper": 25, "silver": 60 }`, the default. Gold is always all of it. |
 | `icons` | Item icons of the pickers: `{ "sources": { "mypack": "minecraft:bell" }, "dimensions": { "mypack:moon": "minecraft:end_stone" } }`. Without one a source shows its first letter and a dimension an ender pearl. |
 | `structure` | The structure the compass leads to. |
@@ -441,6 +442,10 @@ The Estate reads these from `codex_theme.json` too:
 | Key | Meaning | Default |
 |---|---|---|
 | `fade` | The wash over the icon of a holding not yet owned | `#A0E9D9B0` |
+| `icons` | Item icons the mod picks by itself: `{ "tab.collection": "minecraft:book" }`, see below. | none |
+| `badges` | The colors of a source drawn as its first letter | six |
+| `lockedVeil` | The shade over a locked skill | `#99140C08` |
+| `noMetal` | The coin of a group that has earned none | `#5A4636` |
 | `focus` | The frame around what the keyboard is on, on the Skills page | `#FFFFFF` |
 | `faint` | Writing for what is not yet yours | `#99806850` |
 | `fadedScene` | A tint over a scene before it inks in; its alpha says how much shows | `#66FFFFFF` |
@@ -449,6 +454,8 @@ The Estate reads these from `codex_theme.json` too:
 | `stampSize` | How large the seal starts, in percent of its size, from 100 to 600 | 160 |
 | `coinTicks` | Ticks collected coins fly; `0` for none | 24 |
 | `coinsOfAKind` | The most coins of one metal that fly, up to 20 | 5 |
+
+The keys of `icons` are `tab.<id>` (`collection`, `bestiary`, `skills`, `estate`, `compasses` or a shop's id) and `need.<kind>` for a requirement line (`coins`, `earned`, `income`, `holdings`, `killed`, `walked`, `rank`, `mined_tag`), and `seal` for a rank seal's card.
 
 Buttons and the search box are Minecraft's own, so a pack restyles them the vanilla way.
 

@@ -19,6 +19,16 @@ public final class CompassIconCalculator {
                 .or(() -> Optional.ofNullable(Constants.Compass.SOURCE_ICONS.get(source.get())));
     }
 
+    /** A category's icon: the pack's, else the mod's own. */
+    public static String category(
+            String category, CompassIconsEntity icons, Predicate<String> item) {
+        return Optional.ofNullable(icons.categories().get(category))
+                .filter(item)
+                .orElseGet(() ->
+                        Constants.Compass.CATEGORY_ICONS.getOrDefault(
+                                category, Constants.Compass.CATEGORY_ICON));
+    }
+
     /** A dimension's icon, or any dimension's. */
     public static String dimension(
             Optional<String> dimension, CompassIconsEntity icons, Predicate<String> item) {

@@ -8,17 +8,22 @@ import java.util.HashMap;
 import java.util.Map;
 
 /** The {@code icons} of {@code compasses.json}. */
-public record CompassIconsModel(Map<String, String> sources, Map<String, String> dimensions) {
+public record CompassIconsModel(
+        Map<String, String> sources,
+        Map<String, String> dimensions,
+        Map<String, String> categories) {
     /** Keeps its own copies of the maps. */
     public CompassIconsModel {
         sources = Map.copyOf(sources);
         dimensions = Map.copyOf(dimensions);
+        categories = Map.copyOf(categories);
     }
 
     /** Reads {@code icons} of the file; an entry that is not an item id is left out. */
     public static CompassIconsModel fromJson(JsonObject root) {
         JsonObject icons = object(root, "icons");
-        return new CompassIconsModel(items(icons, "sources"), items(icons, "dimensions"));
+        return new CompassIconsModel(
+                items(icons, "sources"), items(icons, "dimensions"), items(icons, "categories"));
     }
 
     /** The object under a key; empty when there is none. */
@@ -44,6 +49,6 @@ public record CompassIconsModel(Map<String, String> sources, Map<String, String>
 
     /** The icons the file defines. */
     public CompassIconsEntity toEntity() {
-        return new CompassIconsEntity(sources, dimensions);
+        return new CompassIconsEntity(sources, dimensions, categories);
     }
 }

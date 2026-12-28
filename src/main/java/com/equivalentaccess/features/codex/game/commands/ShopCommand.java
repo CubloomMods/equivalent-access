@@ -74,7 +74,8 @@ public final class ShopCommand {
                 check.execute(
                         new CheckShopParams(shopId, new GameShopInspectorGateway(source, stacks)));
         if (found.isEmpty()) {
-            source.sendFailure(Component.literal("Unknown shop '" + shopId + "'"));
+            source.sendFailure(
+                    Component.translatable("command.equivalent_access.unknown_shop", shopId));
             return 0;
         }
         List<String> problems = found.get().problems();

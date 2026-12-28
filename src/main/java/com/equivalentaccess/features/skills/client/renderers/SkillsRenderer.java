@@ -240,7 +240,11 @@ public final class SkillsRenderer {
         g.pose().translate(0, 0, 300);
         sprite(host, g, "card", 5, y, 170, 211 - y);
         sprite(host, g, "node_locked", 13, y + 8, 20, 20);
-        icon(host, g, card.iconJson(), 15, y + 10);
+        String drawn =
+                card.iconJson().equals(Constants.Skills.SEAL_ICON)
+                        ? stackJson(host.theme().icon("seal", Constants.Skills.SEAL_ICON))
+                        : card.iconJson();
+        icon(host, g, drawn, 15, y + 10);
         // the price sits beside the title, so that the foot is free for two buttons
         Component price =
                 card.button() == Enums.CardButton.OWNED || card.button() == Enums.CardButton.EARN
@@ -309,7 +313,7 @@ public final class SkillsRenderer {
     /** One requirement: its icon, its name cut to the room left and "have / need". */
     private void need(CodexHostScreen host, GuiGraphics g, NeedEntity need, int y) {
         int color = need.met() ? host.theme().good() : host.theme().bad();
-        smallIcon(host, g, NeedCalculator.icon(need), 13, y);
+        smallIcon(host, g, NeedCalculator.icon(need, host.theme()), 13, y);
         Component value = value(need);
         int valueWidth = host.font().width(value);
         text(host, g, value, 167 - valueWidth, y, color);
@@ -475,7 +479,7 @@ public final class SkillsRenderer {
         if (s.state() == Enums.SkillState.LOCKED) {
             g.pose().pushPose();
             g.pose().translate(0, 0, 200);
-            fill(host, g, at.centreX() - 8, at.centreY() - 8, 16, 16, Constants.Skills.LOCKED_VEIL);
+            fill(host, g, at.centreX() - 8, at.centreY() - 8, 16, 16, host.theme().lockedVeil());
             g.pose().popPose();
         }
     }

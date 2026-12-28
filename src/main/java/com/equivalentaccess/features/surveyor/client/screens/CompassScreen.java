@@ -486,8 +486,10 @@ public final class CompassScreen implements CodexPanelScreen {
         sprite(g, line.folded() ? "drawer" : "drawer_open", left, y, 150, 16);
         icon(
                 g,
-                Constants.Compass.CATEGORY_ICONS.getOrDefault(
-                        line.category(), Constants.Compass.CATEGORY_ICON),
+                CompassIconCalculator.category(
+                        line.category(),
+                        icons.get(),
+                        each -> BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(each))),
                 left + 4,
                 y + 2,
                 0.75f);

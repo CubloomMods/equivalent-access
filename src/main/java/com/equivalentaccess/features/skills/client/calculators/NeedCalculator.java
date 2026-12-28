@@ -1,5 +1,6 @@
 package com.equivalentaccess.features.skills.client.calculators;
 
+import com.equivalentaccess.features.codex.domain.entities.CodexThemeEntity;
 import com.equivalentaccess.features.economy.domain.parsers.KilledStatParser;
 import com.equivalentaccess.features.economy.domain.parsers.MinedStatParser;
 import com.equivalentaccess.features.skills.domain.entities.NeedEntity;
@@ -33,7 +34,20 @@ public final class NeedCalculator {
         return NAMED.contains(need.subject()) ? "need." + need.subject() : "";
     }
 
-    /** The item of the line, as an id or a stack's JSON. */
+    /** The item of the line, as an id or a stack's JSON, with the theme's picks. */
+    public static String icon(NeedEntity need, CodexThemeEntity theme) {
+        String own = icon(need);
+        if (!need.icon().isEmpty()) return own;
+        String subject = need.subject();
+        if (KilledStatParser.entity(subject).isPresent()) return own;
+        if (MinedStatParser.target(subject).isPresent()) {
+            boolean tag = MinedStatParser.target(subject).get().startsWith("#");
+            return tag ? theme.icon("need.mined_tag", own) : own;
+        }
+        return theme.icon("need." + subject, own);
+    }
+
+    /** The item of the line when no theme says otherwise. */
     public static String icon(NeedEntity need) {
         if (!need.icon().isEmpty()) return need.icon();
         String subject = need.subject();

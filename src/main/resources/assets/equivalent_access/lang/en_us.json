@@ -1,4 +1,7 @@
 {
+  "shop.equivalent_access.page": "Page %s / %s",
+  "command.equivalent_access.unknown_shop": "Unknown shop '%s'",
+  "command.equivalent_access.bestiary_file": "Could not make the file; see the log.",
   "key.categories.equivalent_access": "Equivalent Access",
   "block.equivalent_access.codex_table": "Codex Table",
   "item.equivalent_access.codex_tablet": "Codex Tablet",

@@ -81,7 +81,7 @@ public final class TabBarWidget extends AbstractWidget {
             g.blitSprite(
                     ModIdFormatter.id(sprite), x, getY(), tabWidth - 2, Constants.Codex.TAB_HEIGHT);
             int iconX = iconOnly ? x + (tabWidth - 18) / 2 : x + 4;
-            IconsService.of(tab.iconItem())
+            IconsService.of(themes.current().icon("tab." + tab.id(), tab.iconItem()))
                     .ifPresent(icon -> g.renderItem(icon, iconX, getY() + 2));
             badge(g, tab.badge().getAsInt(), x + tabWidth - 3);
             if (!iconOnly)

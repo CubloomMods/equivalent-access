@@ -200,7 +200,7 @@ public final class ShopScreen implements CodexPanelScreen {
         }
         g.drawString(
                 host.font(),
-                Component.literal("Page " + (page + 1) + " / " + pageCount()),
+                Component.translatable("shop.equivalent_access.page", page + 1, pageCount()),
                 ox + Constants.Shop.MARGIN + 56,
                 oy + rowY(Constants.Shop.ROWS_PER_PAGE) + 8,
                 host.theme().muted(),

@@ -1,6 +1,12 @@
 package com.equivalentaccess.features.codex.domain.entities;
 
-/** The colours of the Codex's text and lines, as ARGB. A resource pack changes them. */
+import java.util.List;
+import java.util.Map;
+
+/**
+ * The colours of the Codex, as ARGB, and the icons the mod picks by itself. A resource pack changes
+ * them.
+ */
 public record CodexThemeEntity(
         int title,
         int text,
@@ -27,7 +33,22 @@ public record CodexThemeEntity(
         int coinTicks,
         int coinsOfAKind,
         int stampSize,
-        int focus) {
+        int focus,
+        int lockedVeil,
+        int noMetal,
+        List<Integer> badges,
+        Map<String, String> icons) {
+    /** Keeps its own copies. */
+    public CodexThemeEntity {
+        badges = List.copyOf(badges);
+        icons = Map.copyOf(icons);
+    }
+
+    /** The item of this place in the menus: the pack's, else {@code otherwise}. */
+    public String icon(String place, String otherwise) {
+        return icons.getOrDefault(place, otherwise);
+    }
+
     /** The fantasy library colours, used for whatever the file leaves out or gets wrong. */
     public static final CodexThemeEntity DEFAULT =
             new CodexThemeEntity(
@@ -56,5 +77,9 @@ public record CodexThemeEntity(
                     24,
                     5,
                     160,
-                    0xFFFFFFFF);
+                    0xFFFFFFFF,
+                    0x99140C08,
+                    0xFF5A4636,
+                    List.of(0xFF3F6B3A, 0xFF7A2F24, 0xFF34507A, 0xFF6B4A7A, 0xFF8A6A22, 0xFF2C6C68),
+                    Map.of());
 }

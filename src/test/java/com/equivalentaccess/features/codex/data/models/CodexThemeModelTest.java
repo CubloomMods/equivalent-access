@@ -25,6 +25,25 @@ class CodexThemeModelTest {
             assertEquals(CodexThemeEntity.DEFAULT, read("{}"));
         }
 
+        /** Icons and badge colours are the pack's where it gives good ones. */
+        @Test
+        void fromJsonReadsIconsAndBadges() {
+            CodexThemeEntity theme =
+                    read(
+                            "{\"icons\":{\"tab.bestiary\":\"a:b\",\"seal\":\"not an id\"},"
+                                    + "\"badges\":[\"#102030\"]}");
+
+            assertEquals("a:b", theme.icon("tab.bestiary", "x:y"));
+            assertEquals("x:y", theme.icon("seal", "x:y"));
+            assertEquals(java.util.List.of(0xFF102030), theme.badges());
+        }
+
+        /** No colour to draw a badge with is no list at all. */
+        @Test
+        void fromJsonKeepsTheBadgesUnderAnEmptyList() {
+            assertEquals(CodexThemeEntity.DEFAULT.badges(), read("{\"badges\":[]}").badges());
+        }
+
         /** A colour may carry its own alpha or be opaque. */
         @Test
         void fromJsonReadsColoursWithAndWithoutAlpha() {

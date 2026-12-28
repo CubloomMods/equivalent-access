@@ -135,7 +135,7 @@ public final class PickerRenderer {
         }
         String name = choice.name().getString();
         String letter = name.substring(0, name.offsetByCodePoints(0, Math.min(1, name.length())));
-        List<Integer> colors = Constants.Compass.BADGE_COLORS;
+        List<Integer> colors = host.theme().badges();
         g.fill(x, y, x + size, y + size, colors.get(Math.floorMod(name.hashCode(), colors.size())));
         g.drawString(
                 host.font(),
