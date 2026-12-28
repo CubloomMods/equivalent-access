@@ -476,6 +476,7 @@ The Estate reads these from `codex_theme.json` too:
 | `fade` | The wash over the icon of a holding not yet owned | `#A0E9D9B0` |
 | `icons` | Item icons the mod picks by itself: `{ "tab.collection": "minecraft:book" }`, see below. | none |
 | `badges` | The colors of a source drawn as its first letter | six |
+| `tabJoin` | How far the open tab reaches down over the window's frame, 0 to 8 | 2 |
 | `lockedVeil` | The shade over a locked skill | `#99140C08` |
 | `noMetal` | The coin of a group that has earned none | `#5A4636` |
 | `card`, `cardOff`, `cardLine` | A row's card, one not yet yours, and its edge | parchment tones |

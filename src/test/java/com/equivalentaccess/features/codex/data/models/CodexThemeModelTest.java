@@ -44,6 +44,13 @@ class CodexThemeModelTest {
             assertEquals(CodexThemeEntity.DEFAULT.badges(), read("{\"badges\":[]}").badges());
         }
 
+        /** A pack's frame may be thicker, within what a tab can cover. */
+        @Test
+        void fromJsonReadsTabJoin() {
+            assertEquals(5, read("{\"tabJoin\":5}").tabJoin());
+            assertEquals(8, read("{\"tabJoin\":40}").tabJoin());
+        }
+
         /** A colour may carry its own alpha or be opaque. */
         @Test
         void fromJsonReadsColoursWithAndWithoutAlpha() {

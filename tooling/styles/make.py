@@ -172,6 +172,8 @@ def theme(style, c):
         "cardOff": hexed(c["cardoff"]), "cardLine": hexed(c["line"]), "track": hexed(c["track"]),
         "barFill": hexed(c["fill"]), "barFull": hexed(c["full"]), "barNext": hexed(c["next"]),
         "barSilver": hexed(c["silver"]), "barCopper": hexed(c["copper"]),
+        # how far the open tab reaches down to cover the window's frame
+        "tabJoin": 5 if style in ("archive", "brass") else 2,
     }
 
 

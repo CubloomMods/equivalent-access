@@ -5,7 +5,7 @@ import java.util.Map;
 
 /**
  * The colours of the Codex, as ARGB, and the icons the mod picks by itself. A resource pack changes
- * them.
+ * them. {@code tabJoin} is how far the open tab reaches down over the window's frame.
  */
 public record CodexThemeEntity(
         int title,
@@ -45,7 +45,8 @@ public record CodexThemeEntity(
         int barFull,
         int barNext,
         int barSilver,
-        int barCopper) {
+        int barCopper,
+        int tabJoin) {
     /** Keeps its own copies. */
     public CodexThemeEntity {
         badges = List.copyOf(badges);
@@ -97,5 +98,6 @@ public record CodexThemeEntity(
                     0xFFE8B028,
                     0xFF427EC4,
                     0xFFE4E8F0,
-                    0xFFBE6E38);
+                    0xFFBE6E38,
+                    2);
 }

@@ -170,14 +170,20 @@ public final class Constants {
         /** Window height in pixels. */
         public static final int HEIGHT = 216;
 
-        /** Height of the tab row in pixels. */
-        public static final int TAB_HEIGHT = 20;
+        /** Height of the tab row, which is the open tab's. */
+        public static final int TAB_HEIGHT = 22;
 
-        /** The widest a tab gets, in pixels. */
-        public static final int TAB_WIDTH = 82;
+        /** Height of a closed tab, which sits lower than the open one. */
+        public static final int CLOSED_TAB_HEIGHT = 18;
 
-        /** A tab narrower than this shows only its icon. */
-        public static final int ICON_ONLY_BELOW = 70;
+        /** The widest and the narrowest a closed tab gets while there is room. */
+        public static final int CLOSED_TAB_WIDEST = 40, CLOSED_TAB_NARROWEST = 18;
+
+        /** Between two tabs. */
+        public static final int TAB_GAP = 1;
+
+        /** In the open tab: the icon, the space after it, and both sides together. */
+        public static final int TAB_ICON = 16, TAB_ICON_GAP = 3, TAB_PADDING = 10;
 
         /** The folders of the looks shipped as resource packs, besides the mod's own. */
         public static final java.util.List<String> STYLES =

@@ -54,7 +54,7 @@ public final class CodexWindowHandler {
                 new HubTabEntity(
                         Constants.Codex.COLLECTION_TAB,
                         "tab.equivalent_access.collection",
-                        "minecraft:book",
+                        "equivalent_access:codex_tablet",
                         0,
                         host -> new CollectionScreen((CodexScreen) host, codex)));
         modBus.addListener(RegisterKeyMappingsEvent.class, e -> e.register(CodexKeyHandler.KEY));

@@ -32,5 +32,6 @@
   "barFull": "#FFBE46",
   "barNext": "#5A96FF",
   "barSilver": "#E2E8F4",
-  "barCopper": "#E08042"
+  "barCopper": "#E08042",
+  "tabJoin": 2
 }

@@ -85,7 +85,7 @@ public final class BestiaryTabHandler {
                 new HubTabEntity(
                         Constants.Bestiary.TAB,
                         "tab.equivalent_access.bestiary",
-                        "minecraft:skeleton_skull",
+                        "minecraft:creeper_head",
                         Constants.Bestiary.TAB_ORDER,
                         host -> new BestiaryScreen(),
                         this::offered));

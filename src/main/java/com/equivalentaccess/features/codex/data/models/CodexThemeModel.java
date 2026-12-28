@@ -56,7 +56,8 @@ public final class CodexThemeModel {
                 colour(root, "barFull", base.barFull()),
                 colour(root, "barNext", base.barNext()),
                 colour(root, "barSilver", base.barSilver()),
-                colour(root, "barCopper", base.barCopper()));
+                colour(root, "barCopper", base.barCopper()),
+                number(root, "tabJoin", base.tabJoin(), 8));
     }
 
     /** A list of colours, or the fallback when absent, empty or wrong. */
