@@ -14,7 +14,8 @@ import java.util.Map;
  * @param values the entries that are a number
  * @param sellsAs the entries that name what an item trades as
  */
-public record ValuesModel(Map<String, Long> values, Map<String, String> sellsAs) {
+public record ValuesModel(
+        Map<String, Long> values, Map<String, String> sellsAs, boolean builtInValues) {
     /** Keeps its own copies. */
     public ValuesModel {
         values = Map.copyOf(values);
@@ -25,7 +26,13 @@ public record ValuesModel(Map<String, Long> values, Map<String, String> sellsAs)
     public static ValuesModel fromJson(JsonObject root) {
         Map<String, Long> numbers = new LinkedHashMap<>();
         Map<String, String> sellsAs = new LinkedHashMap<>();
-        for (Map.Entry<String, JsonElement> entry : root.getAsJsonObject("values").entrySet()) {
+        boolean builtIn = !root.has("builtInValues") || root.get("builtInValues").getAsBoolean();
+        // a file that only turns the built-in values off needs no list
+        JsonObject listed =
+                root.has("values") || !root.has("builtInValues")
+                        ? root.getAsJsonObject("values")
+                        : new JsonObject();
+        for (Map.Entry<String, JsonElement> entry : listed.entrySet()) {
             String key = entry.getKey();
             try {
                 JsonElement value = entry.getValue();
@@ -42,7 +49,7 @@ public record ValuesModel(Map<String, Long> values, Map<String, String> sellsAs)
                         key);
             }
         }
-        return new ValuesModel(numbers, sellsAs);
+        return new ValuesModel(numbers, sellsAs, builtIn);
     }
 
     /** The entries split into items, tags and what sells as something else. */
@@ -56,6 +63,6 @@ public record ValuesModel(Map<String, Long> values, Map<String, String> sellsAs)
                 items.put(key, value);
             }
         });
-        return new ValueOverridesEntity(items, tags, sellsAs);
+        return new ValueOverridesEntity(items, tags, sellsAs, builtInValues);
     }
 }

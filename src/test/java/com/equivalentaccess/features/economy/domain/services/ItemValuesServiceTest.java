@@ -74,6 +74,16 @@ class ItemValuesServiceTest {
     @Nested
     @DisplayName("Method all() behaves correctly")
     class All {
+        /** A pack can price everything itself. */
+        @Test
+        void allWithoutBuiltInValuesHasOnlyThePacksAndTheirRecipes() {
+            changes = new ValueOverridesEntity(Map.of("a:log", 8L), Map.of(), Map.of(), false);
+
+            assertEquals(CopperEntity.of(8), values.all().get("a:log"));
+            assertEquals(CopperEntity.of(2), values.all().get("a:plank"));
+            assertFalse(values.all().containsKey("a:gem"));
+        }
+
         /** With no changes, the shipped values stand. */
         @Test
         void allWithoutChangesReturnsTheDefaults() {

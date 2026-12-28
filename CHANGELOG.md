@@ -6,6 +6,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 
 ### Added
 
+- `builtInValues` in `values.json` turns the mod's own item values off.
 - Datapacks can ship the server's config files, and the config folder wins over them.
 - A Codex of our own: sell an item to learn it, then buy it back with coins.
 - A craftable Codex Table that opens the Codex.

@@ -164,6 +164,7 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 - A crafted item is worth what its cheapest recipe uses up, shared over how many it makes, and may be a fraction of a copper.
 - Crafting, smelting, stonecutting and smithing recipes count, those of mods and datapacks included.
 - Your `values.json` entries replace both, and everything made from them follows.
+- `"builtInValues": false` in `values.json` drops the mod's own values: only yours count, and what recipes make of them.
 
 ## Selling rules
 - A potion, a tipped arrow and an enchanted book sell as the glass bottle, the arrow and the book: the player learns that item.

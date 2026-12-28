@@ -83,7 +83,8 @@ public final class ItemValuesService implements ValueRepository {
                 .forEach((tag, value) -> game.tagged(tag).forEach(id -> chosen.put(id, value)));
         chosen.putAll(changes.items());
 
-        Map<String, CopperEntity> fixed = new HashMap<>(shipped.values());
+        Map<String, CopperEntity> fixed =
+                new HashMap<>(changes.builtInValues() ? shipped.values() : Map.of());
         Set<String> removed = new HashSet<>();
         chosen.forEach((id, value) -> {
             if (value > 0) {
