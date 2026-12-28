@@ -446,7 +446,7 @@ public final class CompassScreen implements CodexPanelScreen {
         host.balanceAt(host.balance(), host.left() + 167, host.top() + 13);
         Component title = CompassWordsFormatter.words("title");
         // the title gives way, as the money matters more
-        if (host.font().width(title) + 12 + host.font().width(balance) <= 154) {
+        if (titled(host)) {
             text(host, g, title, host.left() + 13, host.top() + 13, host.theme().title());
             g.drawString(
                     host.font(),
@@ -465,10 +465,18 @@ public final class CompassScreen implements CodexPanelScreen {
                 host.theme().balance());
     }
 
+    /** Whether the balance leaves room for the page's name and its question mark. */
+    private boolean titled(CodexHostScreen host) {
+        int title = host.font().width(CompassWordsFormatter.words("title"));
+        int balance = host.font().width(CoinLabelsFormatter.component(host.balance()));
+        return title + 12 + balance <= 154;
+    }
+
     /** Says what each click does, while the mouse is over the question mark. */
     private void help(CodexHostScreen host, GuiGraphics g, int mouseX, int mouseY) {
         int x = host.left() + 17 + host.font().width(CompassWordsFormatter.words("title"));
         int y = host.top() + 13;
+        if (!titled(host)) return;
         if (mouseX < x - 2 || mouseX >= x + 8 || mouseY < y - 2 || mouseY >= y + 10) return;
         g.renderComponentTooltip(
                 host.font(),

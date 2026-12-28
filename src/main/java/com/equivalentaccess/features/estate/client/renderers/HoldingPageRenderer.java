@@ -159,7 +159,8 @@ public final class HoldingPageRenderer {
                     case ALL -> row.allCount() == 0 ? row.cost() : row.allCost();
                 };
         Component label =
-                count == 1
+                // with nothing to buy all of, the button stays a plain greyed Buy
+                count <= 1
                         ? EstateDrawRenderer.words("buy")
                         : EstateDrawRenderer.words("buy_many", count);
         draw.buy(

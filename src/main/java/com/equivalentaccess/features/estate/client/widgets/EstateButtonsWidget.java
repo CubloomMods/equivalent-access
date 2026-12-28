@@ -6,6 +6,7 @@ import static com.equivalentaccess.core.constants.Constants.Income.PAGE_RIGHT;
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.codex.client.screens.CodexHostScreen;
+import com.equivalentaccess.features.estate.client.calculators.BuyAmountCalculator;
 import com.equivalentaccess.features.estate.client.formatters.SpokenFormatter;
 import com.equivalentaccess.features.estate.client.renderers.HoldingPageRenderer;
 import com.equivalentaccess.features.estate.client.renderers.IndexPageRenderer;
@@ -17,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 /**
@@ -113,7 +115,10 @@ public final class EstateButtonsWidget {
         collect.offer(
                 row.capacity() > 0 || row.stored() > 0,
                 SpokenFormatter.words("collect", SpokenFormatter.coins(row.stored())));
-        buy.offer(row.bulkCount() > 0, spokenSeal(row, Enums.BuyAmount.ONE, balance));
+        // read out as what a press would buy with the keys now held
+        Enums.BuyAmount held =
+                BuyAmountCalculator.of(Screen.hasShiftDown(), Screen.hasControlDown());
+        buy.offer(row.bulkCount() > 0, spokenSeal(row, held, balance));
     }
 
     /** Hides every button, while there is nothing to show. */
@@ -134,7 +139,7 @@ public final class EstateButtonsWidget {
                         "too_dear", row.name(), SpokenFormatter.coins(row.cost() - balance));
     }
 
-    /** A seal as the narrator reads it. */
+    /** A purchase as the narrator reads it. */
     private static Component spokenSeal(EstateRowDto row, Enums.BuyAmount amount, long balance) {
         Component spoken =
                 switch (amount) {
