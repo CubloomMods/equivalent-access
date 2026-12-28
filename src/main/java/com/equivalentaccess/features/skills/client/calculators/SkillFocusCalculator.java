@@ -6,8 +6,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Where the keyboard goes next. The page has parts: the wheel or ring, the rail, the school bar and
- * the card's buttons. Left and Right walk within a part, Tab goes from part to part.
+ * Where the keyboard goes next. The page has parts: the wheel or ring, the rail, the arrows and the
+ * card's buttons. Left and Right walk within a part, Tab goes from part to part.
  */
 public final class SkillFocusCalculator {
     /** Holds functions only: never made. */
@@ -49,9 +49,9 @@ public final class SkillFocusCalculator {
         return switch (kind) {
             case SCHOOL, SEAL, SKILL, RESULT -> 0;
             case RANK -> 1;
-            case JUMP -> 2;
+            case PREVIOUS, NEXT -> 2;
             case BUTTON, OTHER_SCHOOL, EXTRA -> 3;
-            case SEARCH -> 4;
+            case SEARCH, HOME -> 4;
             case BACK -> -1;
         };
     }

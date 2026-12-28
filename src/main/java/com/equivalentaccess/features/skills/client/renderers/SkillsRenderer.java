@@ -29,7 +29,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-/** Draws the wheel, a rank's ring, the side rail, the school bar and the card. */
+/** Draws the wheel, a rank's ring, the side rail, the arrows and the card. */
 public final class SkillsRenderer {
     /** Turns a pack's icons into stacks. */
     private final ItemStackParser stacks = new ItemStackParser();
@@ -118,7 +118,7 @@ public final class SkillsRenderer {
         text(host, g, count, countAt, 203, host.theme().muted());
     }
 
-    /** One rank: its ring with a line to each skill, the rail and the school bar. */
+    /** One rank: its ring with a line to each skill, the rail and the arrows. */
     public void ring(
             CodexHostScreen host,
             GuiGraphics g,
@@ -129,7 +129,7 @@ public final class SkillsRenderer {
         CodexThemeEntity theme = host.theme();
         RankViewEntity rank = school.ranks().get(index);
         sprite(host, g, "window", 0, 0, 180, 216);
-        text(host, g, fit(host, school.name(), 80), 12, 10, theme.title());
+        text(host, g, fit(host, school.name(), 66), 31, 10, theme.title());
         text(host, g, fit(host, rank.name(), 100), 12, 20, theme.text());
         money(host, g);
         int cx = SkillsLayoutCalculator.RING_X;
@@ -152,38 +152,41 @@ public final class SkillsRenderer {
                 }
                 case RANK ->
                         rankStep(host, g, school, Integer.parseInt(target.key()), index, target);
-                case JUMP ->
+                case PREVIOUS, NEXT ->
                         schools.stream()
                                 .filter(s -> s.id().equals(target.key()))
                                 .findFirst()
-                                .ifPresent(
-                                        s -> jump(host, g, s, s.id().equals(school.id()), target));
+                                .ifPresent(s -> arrow(host, g, s, target));
+                case HOME -> home(host, g, target);
                 case SEARCH -> magnifier(host, g, target);
                 case SCHOOL, BUTTON, RESULT, OTHER_SCHOOL, EXTRA -> {}
             }
         }
-        if (targets.stream().anyMatch(t -> t.kind() == Enums.SkillTarget.JUMP)) {
-            fill(host, g, 8, 181, 164, 1, theme.line());
-        }
     }
 
-    /** One school of the bar: its icon, made smaller when the bar is full, over its colour. */
-    private void jump(
-            CodexHostScreen host,
-            GuiGraphics g,
-            SchoolViewEntity school,
-            boolean on,
-            SkillTargetEntity at) {
-        sprite(host, g, on ? "node_owned" : "node_open", at);
-        int size = Math.min(16, at.width() - 2);
-        g.pose().pushPose();
-        g.pose().translate(host.left() + at.centreX() - size / 2f, host.top() + at.y() + 1, 0);
-        g.pose().scale(size / 16f, size / 16f, 1);
-        Optional.ofNullable(host.minecraft().level)
-                .flatMap(level -> stacks.resolve(level.registryAccess(), school.iconJson()))
-                .ifPresent(stack -> g.renderItem(stack, 0, 0));
-        g.pose().popPose();
-        fill(host, g, at.x() + 1, 209, at.width() - 2, 2, school.color());
+    /** An arrow to another school: its icon, on the side of the arrow that points to it. */
+    private void arrow(
+            CodexHostScreen host, GuiGraphics g, SchoolViewEntity school, SkillTargetEntity at) {
+        boolean before = at.kind() == Enums.SkillTarget.PREVIOUS;
+        sprite(host, g, "button", at);
+        icon(host, g, school.iconJson(), before ? at.x() + 11 : at.x() + 3, at.y() + 3);
+        int tip = before ? at.x() + 4 : at.x() + at.width() - 8;
+        text(host, g, Component.literal(before ? "<" : ">"), tip, at.y() + 7, host.theme().text());
+    }
+
+    /** The button back to every school, drawn as a small wheel. */
+    private void home(CodexHostScreen host, GuiGraphics g, SkillTargetEntity at) {
+        sprite(host, g, "button", at);
+        int color = host.theme().text();
+        circle(host, g, at.centreX(), at.centreY(), 4, color);
+        for (int i = 0; i < 6; i++) {
+            double angle = Math.PI / 3 * i;
+            for (int reach = 0; reach < 4; reach++) {
+                int x = (int) Math.round(at.centreX() + reach * Math.sin(angle));
+                int y = (int) Math.round(at.centreY() + reach * Math.cos(angle));
+                fill(host, g, x, y, 1, 1, color);
+            }
+        }
     }
 
     /** A line from the middle to each skill, in the school's colour once it is the player's. */

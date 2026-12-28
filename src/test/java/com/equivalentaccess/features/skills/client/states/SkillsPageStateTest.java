@@ -24,6 +24,21 @@ class SkillsPageStateTest {
             new SchoolViewEntity("a", "A", "{}", 0, List.of(rank(true), rank(true), rank(false)));
 
     @Nested
+    @DisplayName("Method home() behaves correctly")
+    class Home {
+        @Test
+        void homeReturnsToTheWheelFromAnOpenCard() {
+            SchoolViewEntity water = new SchoolViewEntity("a", "a", "{}", 0, List.of());
+            SkillsPageState state = new SkillsPageState();
+            state.open(water);
+            state.toggle("x");
+            state.home();
+            assertEquals(Optional.empty(), state.school(List.of(water)));
+            assertEquals(Optional.empty(), state.card());
+        }
+    }
+
+    @Nested
     @DisplayName("Class SkillsPageState behaves correctly")
     class Place {
         @Test

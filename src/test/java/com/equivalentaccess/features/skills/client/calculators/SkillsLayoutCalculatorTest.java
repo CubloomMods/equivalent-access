@@ -54,7 +54,7 @@ class SkillsLayoutCalculatorTest {
         }
 
         @Test
-        void targetsOfARingHoldItsSealSkillsRailAndSchoolBar() {
+        void targetsOfARingHoldItsSealSkillsRailArrowsAndHome() {
             SchoolViewEntity water =
                     school(
                             "a",
@@ -67,7 +67,8 @@ class SkillsLayoutCalculatorTest {
             assertEquals("#0", of(targets, Enums.SkillTarget.SEAL).get(0).key());
             assertEquals("x", of(targets, Enums.SkillTarget.SKILL).get(0).key());
             assertEquals(2, of(targets, Enums.SkillTarget.RANK).size());
-            assertEquals("b", of(targets, Enums.SkillTarget.JUMP).get(1).key());
+            assertEquals("b", of(targets, Enums.SkillTarget.NEXT).get(0).key());
+            assertEquals(1, of(targets, Enums.SkillTarget.HOME).size());
             assertEquals(0, of(targets, Enums.SkillTarget.BUTTON).size());
         }
 
@@ -84,7 +85,7 @@ class SkillsLayoutCalculatorTest {
                     SkillsLayoutCalculator.targets(List.of(water, school("b")), state);
             assertEquals(of(closed, Enums.SkillTarget.SKILL), of(open, Enums.SkillTarget.SKILL));
             assertEquals(1, of(open, Enums.SkillTarget.BUTTON).size());
-            assertEquals(0, of(open, Enums.SkillTarget.JUMP).size());
+            assertEquals(0, of(open, Enums.SkillTarget.NEXT).size());
         }
     }
 
@@ -214,42 +215,29 @@ class SkillsLayoutCalculatorTest {
     }
 
     @Nested
-    @DisplayName("Method targets() of the school bar behaves correctly")
-    class Bar {
-        /** The bar's places when the pack has this many schools and the first is shown. */
-        private List<SkillTargetEntity> bar(int count) {
+    @DisplayName("Method targets() of the school arrows behaves correctly")
+    class Arrows {
+        /** A ring's places of this kind, the first of this many schools shown. */
+        private List<SkillTargetEntity> places(int count, Enums.SkillTarget kind) {
             List<SchoolViewEntity> schools =
                     IntStream.range(0, count)
                             .mapToObj(i -> school("s" + i, rank(false, true)))
                             .toList();
             SkillsPageState state = new SkillsPageState();
             state.open(schools.get(0));
-            return of(SkillsLayoutCalculator.targets(schools, state), Enums.SkillTarget.JUMP);
+            return of(SkillsLayoutCalculator.targets(schools, state), kind);
         }
 
         @Test
-        void targetsHoldNoBarForOneSchool() {
-            assertEquals(0, bar(1).size());
+        void targetsHoldNoArrowsForOneSchoolButStillTheWayHome() {
+            assertEquals(0, places(1, Enums.SkillTarget.NEXT).size());
+            assertEquals(1, places(1, Enums.SkillTarget.HOME).size());
         }
 
         @Test
-        void targetsFitEverySchoolSideBySideInsideTheWindow() {
-            for (int count : new int[] {2, 9, Constants.Skills.MAX_SCHOOLS}) {
-                List<SkillTargetEntity> places = bar(count);
-                assertEquals(count, places.size());
-                assertTrue(places.get(0).x() >= 8);
-                assertTrue(places.get(count - 1).x() + places.get(count - 1).width() <= 172);
-                for (int i = 1; i < count; i++) {
-                    assertTrue(
-                            places.get(i - 1).x() + places.get(i - 1).width() <= places.get(i).x());
-                }
-            }
-        }
-
-        @Test
-        void targetsStandTheShownSchoolHigher() {
-            List<SkillTargetEntity> places = bar(3);
-            assertTrue(places.get(0).y() < places.get(1).y());
+        void targetsPointTheArrowsAtTheNeighboursCountingRound() {
+            assertEquals("s2", places(3, Enums.SkillTarget.PREVIOUS).get(0).key());
+            assertEquals("s1", places(3, Enums.SkillTarget.NEXT).get(0).key());
         }
     }
 
