@@ -48,6 +48,7 @@ class ReapplyCommandsCalculatorTest {
                             List.of(
                                     new RankEntity(
                                             "r",
+                                            "r",
                                             0,
                                             Optional.empty(),
                                             List.of(

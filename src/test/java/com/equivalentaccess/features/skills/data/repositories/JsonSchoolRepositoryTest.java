@@ -31,8 +31,10 @@ class JsonSchoolRepositoryTest {
     class All {
         @Test
         void allListsSchoolsByOrderAndKeepsThemWhenOneFileIsBroken() throws IOException {
-            Files.writeString(folder.resolve("b.json"), "{\"order\": 1, \"ranks\": [{}]}");
-            Files.writeString(folder.resolve("a.json"), "{\"order\": 2, \"ranks\": [{}]}");
+            Files.writeString(
+                    folder.resolve("b.json"), "{\"order\": 1, \"ranks\": [{\"id\": \"r\"}]}");
+            Files.writeString(
+                    folder.resolve("a.json"), "{\"order\": 2, \"ranks\": [{\"id\": \"r\"}]}");
             Files.writeString(folder.resolve("broken.json"), "{");
             Files.writeString(folder.resolve("empty.json"), "{}");
             assertEquals(List.of("b", "a"), ids(folder));

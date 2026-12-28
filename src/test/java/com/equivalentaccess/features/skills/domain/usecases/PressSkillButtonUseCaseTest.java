@@ -47,7 +47,7 @@ class PressSkillButtonUseCaseTest {
                         0,
                         0,
                         Map.of(),
-                        List.of(new RankEntity("r", 0, Optional.empty(), List.of(skill))));
+                        List.of(new RankEntity("r", "r", 0, Optional.empty(), List.of(skill))));
         return new PressSkillButtonUseCase(() -> List.of(school))
                 .execute(
                         new PressSkillButtonParams(

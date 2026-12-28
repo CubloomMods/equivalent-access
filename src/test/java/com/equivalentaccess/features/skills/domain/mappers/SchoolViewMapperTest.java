@@ -47,7 +47,7 @@ class SchoolViewMapperTest {
                             3,
                             0,
                             Map.of(),
-                            List.of(new RankEntity("r", 4, Optional.empty(), List.of(skill))));
+                            List.of(new RankEntity("r", "r", 4, Optional.empty(), List.of(skill))));
             SchoolViewEntity view =
                     SchoolViewMapper.view(
                             SkillTreeCalculator.stand(school, new NoFacts(), (i, k) -> false, 7));
@@ -74,7 +74,7 @@ class SchoolViewMapperTest {
                             3,
                             0,
                             Map.of(),
-                            List.of(new RankEntity("r", 4, Optional.of(earned), List.of())));
+                            List.of(new RankEntity("r", "r", 4, Optional.of(earned), List.of())));
             SchoolViewEntity view =
                     SchoolViewMapper.view(
                             SkillTreeCalculator.stand(school, new NoFacts(), (i, k) -> false, 7));

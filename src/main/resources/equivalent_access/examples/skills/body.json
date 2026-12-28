@@ -1,17 +1,17 @@
 {
   "name": "Body", "icon": "minecraft:apple", "color": "#C04838", "order": 10,
   "ranks": [
-    { "name": "Novice", "color": "#5C9C4C",
+    { "id": "novice", "name": "Novice", "color": "#5C9C4C",
       "skills": [
         {"id": "hearty_1", "name": "Hearty I", "icon": "minecraft:apple", "note": "+1 heart", "price": 1000, "commands": ["attribute %player% minecraft:generic.max_health modifier add equivalent_access:hearty_1 2 add_value"], "reapply": true}
       ] },
-    { "name": "Adept", "color": "#3C74C8", "seal": {"price": 5000},
+    { "id": "adept", "name": "Adept", "color": "#3C74C8", "seal": {"price": 5000},
       "skills": [
         {"id": "hearty_2", "name": "Hearty II", "icon": "minecraft:golden_apple", "note": "+1 heart", "price": 4000, "after": ["hearty_1"], "requires": [{"stat": "killed:minecraft:zombie", "min": 20}], "commands": ["attribute %player% minecraft:generic.max_health modifier add equivalent_access:hearty_2 2 add_value"], "reapply": true},
         {"id": "tough", "name": "Tough", "icon": "minecraft:iron_chestplate", "note": "+2 armor", "price": 4000, "after": ["hearty_1"], "commands": ["attribute %player% minecraft:generic.armor modifier add equivalent_access:tough 2 add_value"], "reapply": true},
         {"id": "vanguard", "name": "Vanguard", "icon": "minecraft:diamond_chestplate", "note": "+2 armor toughness", "price": 8000, "after": ["tough"], "commands": ["attribute %player% minecraft:generic.armor_toughness modifier add equivalent_access:vanguard 2 add_value"], "reapply": true}
       ] },
-    { "name": "Master", "color": "#C89428", "seal": {"price": 20000},
+    { "id": "master", "name": "Master", "color": "#C89428", "seal": {"price": 20000},
       "skills": [
         {"id": "hearty_3", "name": "Hearty III", "icon": "minecraft:golden_carrot", "note": "+2 hearts", "price": 20000, "after": ["hearty_2"], "commands": ["attribute %player% minecraft:generic.max_health modifier add equivalent_access:hearty_3 4 add_value"], "reapply": true},
         {"id": "steady", "name": "Steady", "icon": "minecraft:netherite_ingot", "note": "Less knockback", "price": 15000, "after": ["tough"], "commands": ["attribute %player% minecraft:generic.knockback_resistance modifier add equivalent_access:steady 0.2 add_value"], "reapply": true}

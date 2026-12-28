@@ -39,7 +39,7 @@ public final class BuySkillUseCase {
                         school.get(), params.facts().apply(school.get()), bought, Long.MAX_VALUE);
         for (int i = 0; i < standing.ranks().size(); i++) {
             RankStandingEntity rank = standing.ranks().get(i);
-            if (params.target().equals(SkillTreeCalculator.sealKey(i))) {
+            if (params.target().equals(SkillTreeCalculator.sealTarget(i))) {
                 return seal(params, school.get(), rank);
             }
             for (SkillStandingEntity skill : rank.skills()) {
@@ -66,7 +66,14 @@ public final class BuySkillUseCase {
         // the calculator was told of unlimited coins: only the rules can make it not buyable
         if (!rank.buyable()) return result(name, Failure.of(Enums.FailureReason.LOCKED));
         SealEntity seal = rank.rank().seal().get();
-        return charge(params, school, name, rank.price(), seal.commands(), seal.verify());
+        return charge(
+                params,
+                school,
+                name,
+                SkillTreeCalculator.sealKey(rank.rank().id()),
+                rank.price(),
+                seal.commands(),
+                seal.verify());
     }
 
     /** Buys a skill that is open. */
@@ -83,6 +90,7 @@ public final class BuySkillUseCase {
                 params,
                 school,
                 name,
+                skill.skill().id(),
                 skill.price(),
                 skill.skill().commands(),
                 skill.skill().verify());
@@ -93,6 +101,7 @@ public final class BuySkillUseCase {
             BuySkillParams params,
             SchoolEntity school,
             String name,
+            String key,
             long price,
             List<String> commands,
             List<RequirementEntity> verify) {
@@ -119,7 +128,7 @@ public final class BuySkillUseCase {
                                                                                         .apply(
                                                                                                 school)))));
         if (failure.isEmpty()) {
-            params.records().record(recordId(school.id()), params.target());
+            params.records().record(recordId(school.id()), key);
         }
         return result(name, failure);
     }

@@ -64,10 +64,12 @@ class BuySkillUseCaseTest {
                     List.of(
                             new RankEntity(
                                     "one",
+                                    "one",
                                     0,
                                     Optional.empty(),
                                     List.of(skill("a", 40), skill("bad", 10), skill("dear", 500))),
                             new RankEntity(
+                                    "two",
                                     "two",
                                     0,
                                     Optional.of(
@@ -78,29 +80,25 @@ class BuySkillUseCaseTest {
                                                     List.of())),
                                     List.of(skill("b", 1)))));
 
-    /** A school whose second seal has a check and no commands. */
-    private static final SchoolEntity EARNED =
-            new SchoolEntity(
-                    "s",
-                    "S",
-                    "{}",
-                    0,
-                    0,
-                    Map.of(),
-                    List.of(
-                            new RankEntity("one", 0, Optional.empty(), List.of()),
-                            new RankEntity(
-                                    "two",
-                                    0,
-                                    Optional.of(
-                                            new SealEntity(
-                                                    new FixedPriceEntity(30),
-                                                    List.of(),
-                                                    List.of(),
-                                                    List.of(
-                                                            new StatRequirementEntity(
-                                                                    "coins", 11)))),
-                                    List.of())));
+    /** A school whose second seal has no commands and a check of this many coins. */
+    private static SchoolEntity earned(long coins) {
+        SealEntity seal =
+                new SealEntity(
+                        new FixedPriceEntity(30),
+                        List.of(),
+                        List.of(),
+                        List.of(new StatRequirementEntity("coins", coins)));
+        return new SchoolEntity(
+                "s",
+                "S",
+                "{}",
+                0,
+                0,
+                Map.of(),
+                List.of(
+                        new RankEntity("one", "one", 0, Optional.empty(), List.of()),
+                        new RankEntity("two", "two", 0, Optional.of(seal), List.of())));
+    }
 
     /** The school on sale. */
     private SchoolEntity school = SCHOOL;
@@ -160,8 +158,21 @@ class BuySkillUseCaseTest {
     @DisplayName("Method execute() behaves correctly")
     class Execute {
         @Test
+        void executeSavesASealUnderItsRanksId() {
+            assertEquals(Optional.empty(), buy("#1"));
+            assertEquals(Set.of("skill:s/#two"), records);
+        }
+
+        @Test
+        void executeRefusesAnEarnedSealThatIsAlreadyOpenWithoutCharging() {
+            school = earned(10);
+            assertEquals(Optional.of(Enums.FailureReason.LIMIT_REACHED), buy("#1"));
+            assertEquals(100, balance);
+        }
+
+        @Test
         void executeNeverSellsASealThatHasACheckAndNoCommands() {
-            school = EARNED;
+            school = earned(11);
             assertEquals(Optional.of(Enums.FailureReason.LOCKED), buy("#1"));
             assertEquals(100, balance);
             assertEquals(Set.of(), records);

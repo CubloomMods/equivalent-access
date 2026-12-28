@@ -1,15 +1,15 @@
 {
   "name": "Blade", "icon": "minecraft:iron_sword", "color": "#D08828", "order": 20,
   "ranks": [
-    { "name": "Novice", "color": "#5C9C4C",
+    { "id": "novice", "name": "Novice", "color": "#5C9C4C",
       "skills": [
         {"id": "strength", "name": "Strength", "icon": "minecraft:iron_sword", "note": "+1 attack damage", "price": 1500, "commands": ["attribute %player% minecraft:generic.attack_damage modifier add equivalent_access:strength 1 add_value"], "reapply": true}
       ] },
-    { "name": "Adept", "color": "#3C74C8", "seal": {"price": 5000},
+    { "id": "adept", "name": "Adept", "color": "#3C74C8", "seal": {"price": 5000},
       "skills": [
         {"id": "swift_blows", "name": "Swift blows", "icon": "minecraft:golden_sword", "note": "+10% attack speed", "price": 5000, "after": ["strength"], "requires": [{"stat": "killed", "min": 100}], "commands": ["attribute %player% minecraft:generic.attack_speed modifier add equivalent_access:swift_blows 0.1 add_multiplied_base"], "reapply": true}
       ] },
-    { "name": "Master", "color": "#C89428", "seal": {"price": 20000},
+    { "id": "master", "name": "Master", "color": "#C89428", "seal": {"price": 20000},
       "skills": [
         {"id": "wide_sweep", "name": "Wide sweep", "icon": "minecraft:diamond_sword", "note": "Stronger sweeps", "price": 20000, "after": ["swift_blows"], "commands": ["attribute %player% minecraft:player.sweeping_damage_ratio modifier add equivalent_access:wide_sweep 0.25 add_value"], "reapply": true}
       ] }

@@ -47,9 +47,14 @@ public final class SkillTreeCalculator {
         return new SchoolStandingEntity(school, ranks);
     }
 
-    /** The key a bought seal is recorded under. */
-    public static String sealKey(int rank) {
-        return "#" + rank;
+    /** How a purchase names the seal of the rank at this position. */
+    public static String sealTarget(int position) {
+        return "#" + position;
+    }
+
+    /** The key a bought seal is saved under, which stays when ranks are added or moved. */
+    public static String sealKey(String rankId) {
+        return "#" + rankId;
     }
 
     /** Whether the player owns the skill: bought, or its check holds. */
@@ -78,7 +83,7 @@ public final class SkillTreeCalculator {
             SealEntity seal = rank.seal().get();
             open =
                     seal.verify().isEmpty()
-                            ? bought.test(school.id(), sealKey(index))
+                            ? bought.test(school.id(), sealKey(rank.id()))
                             : holds(seal.verify(), facts);
             if (!open && seal.earnedOnly()) {
                 needs = needs(checks(seal.verify()), facts);

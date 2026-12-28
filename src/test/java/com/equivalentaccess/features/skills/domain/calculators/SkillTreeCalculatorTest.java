@@ -82,7 +82,7 @@ class SkillTreeCalculatorTest {
 
     /** A rank of these skills. */
     private static RankEntity rank(Optional<SealEntity> seal, SkillEntity... skills) {
-        return new RankEntity("r", 0, seal, List.of(skills));
+        return new RankEntity("r", "r", 0, seal, List.of(skills));
     }
 
     /** The first skill of the first rank. */
@@ -106,7 +106,7 @@ class SkillTreeCalculatorTest {
         @Test
         void standKeepsASealThatIsOnlyEarnedClosedWhateverWasRecorded() {
             SchoolStandingEntity school =
-                    stand(Set.of("#1"), rank(Optional.empty()), rank(seal(5, List.of(), UNMET)));
+                    stand(Set.of("#r"), rank(Optional.empty()), rank(seal(5, List.of(), UNMET)));
             assertFalse(school.ranks().get(1).open());
         }
 
@@ -119,6 +119,16 @@ class SkillTreeCalculatorTest {
             SchoolStandingEntity school = stand(Set.of(), rank(Optional.empty()), rank(sold));
             assertTrue(school.ranks().get(1).buyable());
             assertEquals(5, school.ranks().get(1).price());
+        }
+
+        @Test
+        void standKeepsABoughtSealOpenWhereverItsRankMoves() {
+            RankEntity bought =
+                    new RankEntity("kept", "r", 0, seal(5, List.of(), List.of()), List.of());
+            SchoolStandingEntity moved =
+                    stand(Set.of("#kept"), rank(Optional.empty()), rank(Optional.empty()), bought);
+            assertTrue(moved.ranks().get(2).open());
+            assertFalse(stand(Set.of("#0"), bought).ranks().get(0).open());
         }
 
         @Test
@@ -181,7 +191,7 @@ class SkillTreeCalculatorTest {
             RankEntity rank = rank(seal(5, List.of(), List.of()), plain("a", 1));
             assertEquals(Enums.SkillState.LOCKED, first(stand(Set.of(), rank)).state());
             assertTrue(stand(Set.of(), rank).ranks().get(0).buyable());
-            assertTrue(stand(Set.of("#0"), rank).ranks().get(0).open());
+            assertTrue(stand(Set.of("#r"), rank).ranks().get(0).open());
         }
 
         @Test

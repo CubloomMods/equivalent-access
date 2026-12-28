@@ -32,7 +32,7 @@ One file per school in `config/equivalent_access/skills/`; the file name is the 
 { "name": "Water", "icon": "minecraft:water_bucket", "color": "#3C80C8", "order": 1,
   "facts": { "know": "neoforge:attachments.\"mod:magic\".knowledge.water" },
   "ranks": [
-    { "name": "Elementary", "color": "#5C9C4C",
+    { "id": "elementary", "name": "Elementary", "color": "#5C9C4C",
       "seal": { "price": { "perMissing": 60, "fact": "know", "target": 10 },
                 "commands": ["mod knowledge water set 10"], "verify": [{ "fact": "know", "min": 10 }] },
       "skills": [ { "id": "ball", "name": "Water Ball", "icon": "minecraft:snowball", "price": 1200,
@@ -43,6 +43,7 @@ One file per school in `config/equivalent_access/skills/`; the file name is the 
 |---|---|
 | `name`, `icon`, `color`, `order` | How the school looks and where it sits. `icon` is an item id or a whole item stack |
 | `facts` | Names for places in the player's saved data, as in a shop file |
+| `ranks[].id` | Required and unique in the school; a bought seal is saved under it |
 | `ranks[].name`, `color` | The rank on the side rail |
 | `ranks[].seal` | Optional. What opens the rank; without it the rank is open |
 | `seal.verify` | While it holds the rank is open, however it came to hold. Without it, the seal is open once bought |

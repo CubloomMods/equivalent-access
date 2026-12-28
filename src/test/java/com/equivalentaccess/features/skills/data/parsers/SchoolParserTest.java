@@ -9,6 +9,7 @@ import com.equivalentaccess.features.skills.data.models.SchoolModel;
 import com.equivalentaccess.features.skills.domain.entities.SkillEntity;
 import com.google.gson.JsonParser;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.DisplayName;
@@ -32,7 +33,7 @@ class SchoolParserTest {
                             """
                             {"name": "Water", "color": "#3C80C8", "order": 2,
                              "facts": {"know": "a.b"},
-                             "ranks": [{"name": "I",
+                             "ranks": [{"id": "one", "name": "I",
                                "seal": {"price": 5, "verify": [{"fact": "know", "min": 10}]},
                                "skills": [{"id": "ball", "icon": "minecraft:snowball", "price": 7,
                                  "commands": ["say hi"], "reapply": true, "also": "wind"}]}]}
@@ -55,7 +56,12 @@ class SchoolParserTest {
                             .mapToObj(i -> "{\"id\": \"s" + i + "\"}")
                             .collect(Collectors.joining(","));
             String ranks =
-                    "{\"skills\": [" + skills + "]}" + ",{}".repeat(Constants.Skills.MAX_RANKS);
+                    "{\"id\": \"r\", \"skills\": ["
+                            + skills
+                            + "]}"
+                            + IntStream.range(0, Constants.Skills.MAX_RANKS)
+                                    .mapToObj(i -> ",{\"id\": \"r" + i + "\"}")
+                                    .collect(Collectors.joining());
             SchoolModel model = parse("{\"ranks\": [" + ranks + "]}");
             assertEquals(Constants.Skills.MAX_RANKS, model.entity().ranks().size());
             assertEquals(
@@ -64,11 +70,31 @@ class SchoolParserTest {
         }
 
         @Test
+        void parseKeepsTheFirstOfTwoRanksWithOneId() {
+            SchoolModel model =
+                    parse(
+                            """
+                            {"ranks": [{"id": "a", "name": "first"},
+                              {"id": "a", "name": "second", "skills": [{"id": "s"}]}]}
+                            """);
+            assertEquals(1, model.entity().ranks().size());
+            assertEquals("a", model.entity().ranks().get(0).id());
+            assertEquals("first", model.entity().ranks().get(0).name());
+            assertEquals(Optional.empty(), model.entity().skill("s"));
+            assertEquals(1, model.problems().size());
+        }
+
+        @Test
+        void parseRefusesARankWithoutAnId() {
+            assertThrows(RuntimeException.class, () -> parse("{\"ranks\": [{}]}"));
+        }
+
+        @Test
         void parseReportsRepeatedSkillsUnknownPrerequisitesAndBadColours() {
             SchoolModel model =
                     parse(
                             """
-                            {"color": "blue", "ranks": [{"skills": [
+                            {"color": "blue", "ranks": [{"id": "one", "skills": [
                               {"id": "a", "after": ["nothing"]}, {"id": "a"}]}]}
                             """);
             assertEquals(3, model.problems().size());
@@ -80,7 +106,7 @@ class SchoolParserTest {
             SchoolModel model =
                     parse(
                             """
-                            {"ranks": [{"skills": [
+                            {"ranks": [{"id": "one", "skills": [
                               {"id": "a", "button": {"label": "Go", "school": "b"}},
                               {"id": "b", "button": {"label": "Say", "commands": ["say hi"]}},
                               {"id": "c", "button": {"label": "Nothing"}}]}]}
@@ -97,7 +123,7 @@ class SchoolParserTest {
             SchoolModel model =
                     parse(
                             """
-                            {"ranks": [{"skills": [{"id": "a",
+                            {"ranks": [{"id": "one", "skills": [{"id": "a",
                               "button": {"label": "Go", "school": "b", "commands": ["x"]}}]}]}
                             """);
             assertEquals(
@@ -124,7 +150,7 @@ class SchoolParserTest {
                     IllegalArgumentException.class,
                     () ->
                             parse(
-                                    "{\"ranks\": [{\"skills\": [{\"id\": \"a\","
+                                    "{\"ranks\": [{\"id\": \"r\", \"skills\": [{\"id\": \"a\","
                                             + "\"requires\": [{\"fact\": \"x\", \"min\": 1}]}]}]}"));
         }
     }

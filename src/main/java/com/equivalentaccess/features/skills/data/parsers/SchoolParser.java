@@ -38,12 +38,19 @@ public final class SchoolParser {
         Map<String, String> facts = FactsModel.fromJson(o);
         Set<String> seen = new HashSet<>();
         List<RankEntity> ranks = new ArrayList<>();
+        Set<String> rankIds = new HashSet<>();
         for (JsonElement element : array(o, "ranks")) {
             if (ranks.size() == Constants.Skills.MAX_RANKS) {
                 problems.add("only " + Constants.Skills.MAX_RANKS + " ranks are shown");
                 break;
             }
-            ranks.add(rank(element.getAsJsonObject(), ranks.size(), facts, seen, problems));
+            JsonObject written = element.getAsJsonObject();
+            String rankId = written.get("id").getAsString();
+            if (rankIds.add(rankId)) {
+                ranks.add(rank(written, rankId, ranks.size(), facts, seen, problems));
+            } else {
+                problems.add("the rank '" + rankId + "' is listed twice");
+            }
         }
         ranks = knownAfter(ranks, seen, problems);
         SchoolEntity school =
@@ -61,6 +68,7 @@ public final class SchoolParser {
     /** One rank; {@code seen} collects the skill ids of the whole school. */
     private static RankEntity rank(
             JsonObject o,
+            String id,
             int index,
             Map<String, String> facts,
             Set<String> seen,
@@ -85,7 +93,11 @@ public final class SchoolParser {
                         ? Optional.of(seal(name, o.getAsJsonObject("seal"), facts))
                         : Optional.empty();
         return new RankEntity(
-                name, colour(o, "color", Constants.Skills.DEFAULT_COLOR, problems), seal, skills);
+                id,
+                name,
+                colour(o, "color", Constants.Skills.DEFAULT_COLOR, problems),
+                seal,
+                skills);
     }
 
     /** The seal of the rank called {@code rank}. */
@@ -141,6 +153,7 @@ public final class SchoolParser {
         return ranks.stream()
                 .map(r ->
                         new RankEntity(
+                                r.id(),
                                 r.name(),
                                 r.color(),
                                 r.seal(),
