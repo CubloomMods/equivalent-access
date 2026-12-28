@@ -4,6 +4,7 @@ import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.codex.client.screens.CodexHostScreen;
 import com.equivalentaccess.features.codex.client.screens.CodexPanelScreen;
+import com.equivalentaccess.features.estate.client.calculators.BuyAmountCalculator;
 import com.equivalentaccess.features.estate.client.renderers.EstateDrawRenderer;
 import com.equivalentaccess.features.estate.client.renderers.EstateEffectsRenderer;
 import com.equivalentaccess.features.estate.client.renderers.HoldingPageRenderer;
@@ -20,6 +21,7 @@ import com.equivalentaccess.features.estate.game.payloads.EstateStatePayload;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
@@ -103,6 +105,7 @@ public final class EstateScreen implements CodexPanelScreen {
                                     effects.reveal(row.id(), current.theme()));
                             effects.draw(draw, row.id());
                             HoldingPageRenderer.hover(draw, row, mx, my);
+                            HoldingPageRenderer.help(draw, row, mx, my);
                         },
                         () -> {
                             index.render(
@@ -208,8 +211,13 @@ public final class EstateScreen implements CodexPanelScreen {
                         row.get().stored(),
                         host.get().balance(),
                         48,
-                        140));
+                        167));
         PacketDistributor.sendToServer(new EstateCollectPayload(Optional.of(row.get().id())));
+    }
+
+    /** Buys as many of the open holding as the held keys ask. */
+    public void buyHeld() {
+        buy(BuyAmountCalculator.of(Screen.hasShiftDown(), Screen.hasControlDown()));
     }
 
     /** Buys more of the open holding, when the balance covers it. */

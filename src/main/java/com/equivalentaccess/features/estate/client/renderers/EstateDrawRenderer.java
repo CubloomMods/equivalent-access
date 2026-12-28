@@ -192,37 +192,18 @@ public final class EstateDrawRenderer {
         fill(PAGE_RIGHT, y - 1, 1, 5, ink());
     }
 
-    /** A wax seal, or only its ring when it cannot be pressed. */
-    void seal(int x, int y, boolean ready) {
-        g.blitSprite(
-                ModIdFormatter.id(ready ? "codex/seal" : "codex/seal_empty"),
-                host.left() + x,
-                host.top() + y,
-                9,
-                9);
-    }
-
-    /** The seal of a line coming down large, then scattering its ink. */
-    void stamp(int y, float progress) {
-        float centre = PAGE_LEFT + 4.5f;
-        float middle = y + 4.5f;
+    /** Ink scattering from the Buy button after a purchase, {@code progress} of 0 to 1. */
+    void burst(int y, float progress) {
+        float centre = PAGE_LEFT + 6;
+        float middle = y + 8;
         g.pose().pushPose();
         g.pose().translate(0, 0, 200);
-        if (progress < 0.5f) {
-            float largest = host.theme().stampSize() / 100f;
-            float scale = 1 + (largest - 1) * (1 - progress * 2);
-            g.pose().translate(host.left() + centre, host.top() + middle, 0);
-            g.pose().scale(scale, scale, 1);
-            g.pose().translate(-4.5f, -4.5f, 0);
-            g.blitSprite(ModIdFormatter.id("codex/seal"), 0, 0, 9, 9);
-        } else {
-            double reach = 6 + 14 * (progress - 0.5) * 2;
-            for (int i = 0; i < 8; i++) {
-                double angle = Math.PI * i / 4;
-                int x = (int) Math.round(centre + Math.cos(angle) * reach);
-                int dot = (int) Math.round(middle + Math.sin(angle) * reach);
-                fill(x, dot, 2, 2, wax());
-            }
+        double reach = 4 + 18 * progress;
+        for (int i = 0; i < 8; i++) {
+            double angle = Math.PI * i / 4;
+            int x = (int) Math.round(centre + Math.cos(angle) * reach);
+            int dot = (int) Math.round(middle + Math.sin(angle) * reach);
+            fill(x, dot, 2, 2, wax());
         }
         g.pose().popPose();
     }
@@ -238,6 +219,19 @@ public final class EstateDrawRenderer {
                 host.left() + PAGE_RIGHT - 16,
                 host.top() + 10,
                 progress);
+    }
+
+    /** A button that names what it buys on the left and its price on the right. */
+    void buy(Component label, Component price, int x, int y, int width, boolean ready) {
+        g.blitSprite(
+                ModIdFormatter.id(ready ? "codex/button" : "codex/button_off"),
+                host.left() + x,
+                host.top() + y,
+                width,
+                17);
+        int colour = ready ? host.theme().tabText() : muted();
+        text(label, x + 6, y + 5, colour);
+        right(price, x + width - 6, y + 5, colour);
     }
 
     /** A button with its words, pale when it cannot be pressed. */

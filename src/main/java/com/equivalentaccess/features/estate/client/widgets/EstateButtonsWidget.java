@@ -42,8 +42,8 @@ public final class EstateButtonsWidget {
     /** Collects from the open holding. */
     private final HitButtonWidget collect;
 
-    /** One for each amount to buy. */
-    private final List<HitButtonWidget> seals = new ArrayList<>();
+    /** Buys as many as the held keys ask. */
+    private final HitButtonWidget buy;
 
     /** Adds them to the window, in the order Tab visits them; presses go to {@code panel}. */
     public EstateButtonsWidget(CodexHostScreen host, EstateScreen panel) {
@@ -63,17 +63,15 @@ public final class EstateButtonsWidget {
         int arrows = host.font().width("<  >");
         previous = add(host, PAGE_RIGHT - arrows - 2, 9, arrows / 2 + 2, 12, () -> panel.step(-1));
         next = add(host, PAGE_RIGHT - arrows / 2, 9, arrows / 2 + 2, 12, () -> panel.step(1));
-        collect = add(host, PAGE_LEFT, 136, 68, 17, panel::collectOpen);
-        for (Enums.BuyAmount amount : Enums.BuyAmount.values()) {
-            seals.add(
-                    add(
-                            host,
-                            PAGE_LEFT,
-                            HoldingPageRenderer.sealY(amount) - 3,
-                            PAGE_RIGHT - PAGE_LEFT,
-                            15,
-                            () -> panel.buy(amount)));
-        }
+        collect = add(host, PAGE_LEFT, 163, 68, 17, panel::collectOpen);
+        buy =
+                add(
+                        host,
+                        PAGE_LEFT,
+                        Constants.Income.BUY_Y,
+                        Constants.Income.BUY_WIDTH,
+                        17,
+                        panel::buyHeld);
     }
 
     /** One button at a place inside the window. */
@@ -98,7 +96,7 @@ public final class EstateButtonsWidget {
         collectAll.offer(
                 IndexPageRenderer.collects(state),
                 SpokenFormatter.words("collect_all", SpokenFormatter.coins(state.waiting())));
-        Stream.concat(Stream.of(back, previous, next, collect), seals.stream())
+        Stream.of(back, previous, next, collect, buy)
                 .forEach(b -> b.offer(false, Component.empty()));
     }
 
@@ -115,24 +113,12 @@ public final class EstateButtonsWidget {
         collect.offer(
                 row.capacity() > 0 || row.stored() > 0,
                 SpokenFormatter.words("collect", SpokenFormatter.coins(row.stored())));
-        for (Enums.BuyAmount amount : Enums.BuyAmount.values()) {
-            seals.get(sealIndex(amount))
-                    .offer(row.bulkCount() > 0, spokenSeal(row, amount, balance));
-        }
+        buy.offer(row.bulkCount() > 0, spokenSeal(row, Enums.BuyAmount.ONE, balance));
     }
 
     /** Hides every button, while there is nothing to show. */
     public void none() {
         all().forEach(b -> b.offer(false, Component.empty()));
-    }
-
-    /** Which button of the seals is for an amount. */
-    private static int sealIndex(Enums.BuyAmount amount) {
-        return switch (amount) {
-            case ONE -> 0;
-            case BULK -> 1;
-            case ALL -> 2;
-        };
     }
 
     /** A holding's line as the narrator reads it. */
@@ -182,10 +168,7 @@ public final class EstateButtonsWidget {
 
     /** Every button. */
     private Stream<HitButtonWidget> all() {
-        return Stream.of(
-                        lines.stream(),
-                        Stream.of(collectAll, back, previous, next, collect),
-                        seals.stream())
-                .flatMap(s -> s);
+        return Stream.concat(
+                lines.stream(), Stream.of(collectAll, back, previous, next, collect, buy));
     }
 }

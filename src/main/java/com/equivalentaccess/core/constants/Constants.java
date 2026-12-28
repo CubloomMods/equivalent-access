@@ -529,6 +529,15 @@ public final class Constants {
         /** The middle of the window. */
         public static final int PAGE_MIDDLE = 90;
 
+        /** The top of the Buy button at the foot of a holding's page. */
+        public static final int BUY_Y = 188;
+
+        /** How wide that button is. */
+        public static final int BUY_WIDTH = 138;
+
+        /** Where the question mark beside it stands. */
+        public static final int HELP_X = 158;
+
         /** Holds constants only: never made. */
         private Income() {}
     }

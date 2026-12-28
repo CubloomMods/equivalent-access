@@ -159,10 +159,10 @@ public final class EstateEffectsRenderer {
         if (!purchase.id().equals(holdingId) || purchase.owned() == 0) return;
         float progress = MotionCalculator.progress(boughtAt, now, draw.theme().stampTicks());
         if (progress >= 1) return;
-        draw.stamp(HoldingPageRenderer.sealY(purchase.amount()), progress);
+        draw.burst(Constants.Income.BUY_Y, progress);
         draw.note(
                 EstateDrawRenderer.words("rate", EstateDrawRenderer.coins(gained)),
                 Constants.Income.PAGE_RIGHT,
-                69);
+                80);
     }
 }
