@@ -25,7 +25,9 @@ class SchoolExamplesTest {
                     ExampleFilesDataSource.withShipped(
                             Map.of(),
                             Constants.Config.SHIPPED_EXAMPLES_ROOT,
-                            Constants.Config.SHIPPED_EXAMPLES);
+                            Constants.Config.SHIPPED_EXAMPLES.stream()
+                                    .filter(name -> name.startsWith("skills/"))
+                                    .toList());
             assertEquals(4, examples.size());
             examples.forEach((name, json) -> {
                 SchoolModel model =

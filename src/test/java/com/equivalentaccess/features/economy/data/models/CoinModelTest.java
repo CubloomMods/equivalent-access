@@ -58,7 +58,7 @@ class CoinModelTest {
                             first + ",{\"name\":\"b\",\"symbol\":\"b\"}",
                             first + ",{\"name\":\"b\",\"symbol\":\"b\",\"worth\":1}",
                             first + ",{\"name\":\"b\",\"symbol\":\"b\",\"worth\":10001}",
-                            first + (",{\"name\":\"b\",\"symbol\":\"b\",\"worth\":2}").repeat(4))) {
+                            first + ",{\"name\":\"b\",\"symbol\":\"b\",\"worth\":2}".repeat(4))) {
                 assertEquals(MoneyEntity.DEFAULT, coins(wrong), wrong);
             }
         }

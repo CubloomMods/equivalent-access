@@ -393,8 +393,6 @@ public final class Constants {
                         Value.VALUES_FILE, Value.SAMPLE_VALUES,
                         Value.ECONOMY_FILE, Value.SAMPLE_ECONOMY,
                         Knowledge.FILE, Knowledge.SAMPLE,
-                        Income.FILE, Income.ESTATE_SAMPLE,
-                        Reward.FILE, Reward.SAMPLE,
                         Bestiary.RULES_FILE, Bestiary.SAMPLE_RULES,
                         Chat.FILE, Chat.SAMPLE,
                         Compass.FILE, Compass.SAMPLE);
@@ -405,6 +403,9 @@ public final class Constants {
         /** The examples shipped as files, by their name in the config folder. */
         public static final java.util.List<String> SHIPPED_EXAMPLES =
                 java.util.List.of(
+                        "estate.json",
+                        "rewards.json",
+                        "shops/general.json",
                         "skills/body.json",
                         "skills/blade.json",
                         "skills/craft.json",
@@ -418,21 +419,6 @@ public final class Constants {
     public static final class Income {
         /** The file of the holdings. */
         public static final String FILE = "estate.json";
-
-        /**
-         * The estate file a fresh install gets: no base income and no holdings, so packs opt in.
-         */
-        public static final String ESTATE_SAMPLE =
-                """
-                {
-                  "baseIncome": 0,
-                  "capMinutes": 120,
-                  "bulkAmount": 10,
-                  "mostPerPurchase": 1000,
-                  "listedInHover": 8,
-                  "holdings": []
-                }
-                """;
 
         /** The icon of a holding that names none. */
         public static final String DEFAULT_ICON = "minecraft:gold_ingot";
@@ -935,15 +921,6 @@ public final class Constants {
     public static final class Reward {
         /** The file of the rewards. */
         public static final String FILE = "rewards.json";
-
-        /** The rewards file a fresh install gets. */
-        public static final String SAMPLE =
-                """
-                {
-                  "facts": {},
-                  "rewards": []
-                }
-                """;
 
         /** Ticks between checks of statistics, which are cheap. */
         public static final int STATISTICS_TICKS = 40;

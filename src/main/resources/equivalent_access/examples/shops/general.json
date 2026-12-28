@@ -1,0 +1,24 @@
+{
+  "id": "general",
+  "title": "General Goods",
+  "icon": "minecraft:barrel",
+  "order": 30,
+  "categories": [
+    { "id": "supplies", "name": "Supplies", "icon": "minecraft:torch" },
+    { "id": "rare", "name": "Rare finds", "icon": "minecraft:name_tag" }
+  ],
+  "entries": [
+    { "id": "torches", "category": "supplies", "name": "Torches", "price": 100,
+      "stack": { "id": "minecraft:torch", "count": 16 } },
+    { "id": "bread", "category": "supplies", "name": "Bread", "price": 150,
+      "stack": { "id": "minecraft:bread", "count": 8 } },
+    { "id": "arrows", "category": "supplies", "name": "Arrows", "price": 200,
+      "stack": { "id": "minecraft:arrow", "count": 16 } },
+    { "id": "lead", "category": "rare", "name": "Lead", "price": 500,
+      "stack": { "id": "minecraft:lead", "count": 1 } },
+    { "id": "name_tag", "category": "rare", "name": "Name Tag", "price": 5000,
+      "stack": { "id": "minecraft:name_tag", "count": 1 } },
+    { "id": "saddle", "category": "rare", "name": "Saddle", "price": 8000,
+      "stack": { "id": "minecraft:saddle", "count": 1 } }
+  ]
+}

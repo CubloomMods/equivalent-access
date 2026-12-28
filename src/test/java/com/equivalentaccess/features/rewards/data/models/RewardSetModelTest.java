@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.economy.domain.entities.StatRequirementEntity;
 import com.equivalentaccess.features.rewards.domain.entities.RewardEntity;
 import com.equivalentaccess.features.rewards.domain.entities.RewardSetEntity;
@@ -75,11 +74,25 @@ class RewardSetModelTest {
                                     "{\"rewards\":[{\"id\":\"a\",\"requires\":[{\"fact\":\"ghost\",\"min\":1}]}]}"));
         }
 
-        /** An empty or sample file parses to nothing. */
+        /** An empty file parses to nothing. */
         @Test
-        void fromJsonReadsTheSampleAsNoRewards() {
+        void fromJsonOfNothingHasNoRewards() {
             assertTrue(RewardSetModel.fromJson(new JsonObject()).toEntity().rewards().isEmpty());
-            assertTrue(set(Constants.Reward.SAMPLE).rewards().isEmpty());
+        }
+
+        /** What a new config folder gets must load. */
+        @Test
+        void fromJsonReadsTheShippedExample() throws Exception {
+            String example =
+                    com.equivalentaccess.shared.config.datasources.ExampleFilesDataSource
+                            .withShipped(
+                                    Map.of(),
+                                    com.equivalentaccess.core.constants.Constants.Config
+                                            .SHIPPED_EXAMPLES_ROOT,
+                                    java.util.List.of("rewards.json"))
+                            .get("rewards.json");
+
+            assertEquals(3, set(example).rewards().size());
         }
 
         /** The facts are shared by every reward of the file. */
