@@ -331,8 +331,8 @@ public final class Constants {
         /** How long the news of an opened rank stays. */
         public static final long BANNER_MILLIS = 2_500;
 
-        /** A ring of no more skills than this draws them bigger, with their names. */
-        public static final int FEW_SKILLS = 2;
+        /** The biggest a skill is drawn on a ring. */
+        public static final int NODE = 22;
 
         /** The results a search shows at once. */
         public static final int RESULTS = 6;
@@ -360,7 +360,7 @@ public final class Constants {
         public static final int MAX_RANKS = 7;
 
         /** The most skills one ring holds. */
-        public static final int MAX_SKILLS = 16;
+        public static final int MAX_SKILLS = 13;
 
         /** The icon of a school or skill that names none. */
         public static final String DEFAULT_ICON = "minecraft:book";

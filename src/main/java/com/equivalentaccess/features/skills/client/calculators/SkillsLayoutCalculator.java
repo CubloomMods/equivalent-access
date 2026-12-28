@@ -26,35 +26,34 @@ public final class SkillsLayoutCalculator {
     public static final int BUTTON_Y = 193;
 
     /** The middle of a ring, across. */
-    public static final int RING_X = 80;
+    public static final int RING_X = 74;
 
     /** Holds functions only: never made. */
     private SkillsLayoutCalculator() {}
 
     /** The middle of a ring, down; it stays put whether or not a card is open. */
-    public static final int RING_Y = 76;
+    public static final int RING_Y = 109;
 
     /** How far the skills of a ring lie from its middle. */
-    public static final int RADIUS = 38;
+    public static final int RADIUS = 55;
+
+    /** Half the side of the tile in the middle of a ring. */
+    public static final int HUB = 18;
 
     /** Where a card of this many requirement lines starts; past four it grows over the ring. */
     public static int cardY(int lines) {
         return Math.max(29, 128 - 9 * Math.max(0, lines - 4));
     }
 
-    /** The size of a node: bigger on a bare ring, smaller on a full one. */
+    /** The size of a node, a little smaller on the fullest rings so that none overlap. */
     public static int node(int count) {
-        if (count <= Constants.Skills.FEW_SKILLS) return 26;
-        int spacing = (int) (2 * Math.PI * RADIUS / (count + 1));
-        return Math.max(16, Math.min(20, spacing - 1));
+        if (count <= 10) return Constants.Skills.NODE;
+        return count == 11 ? 20 : 18;
     }
 
-    /** Where a skill sits, clockwise from the top; a bare ring is balanced around its middle. */
+    /** Where a skill sits, clockwise from the top, leaving the top to a seal. */
     private static double angle(int index, int count, boolean sealed) {
-        if (sealed) return 360.0 * (index + 1) / (count + 1);
-        if (count == 1) return 180;
-        if (count == Constants.Skills.FEW_SKILLS) return 90 + 180.0 * index;
-        return 360.0 * index / count;
+        return sealed ? 360.0 * (index + 1) / (count + 1) : 360.0 * index / count;
     }
 
     /** Everything that can be pointed at right now, in the order the keyboard walks it. */
@@ -79,7 +78,7 @@ public final class SkillsLayoutCalculator {
                         state.school(schools)
                                 .map(school -> ring(schools, school, state))
                                 .orElseGet(() -> wheel(schools)));
-        out.add(new SkillTargetEntity(Enums.SkillTarget.SEARCH, "", 80, 9, 17, 15));
+        out.add(new SkillTargetEntity(Enums.SkillTarget.SEARCH, "", 155, 7, 15, 14));
         return out;
     }
 
@@ -147,7 +146,7 @@ public final class SkillsLayoutCalculator {
         }
         out.add(
                 new SkillTargetEntity(
-                        Enums.SkillTarget.BACK, "", RING_X - 12, RING_Y - 12, 24, 24));
+                        Enums.SkillTarget.BACK, "", RING_X - HUB, RING_Y - HUB, 2 * HUB, 2 * HUB));
 
         for (int i = 0; i < school.ranks().size(); i++) {
             out.add(
@@ -155,7 +154,7 @@ public final class SkillsLayoutCalculator {
                             Enums.SkillTarget.RANK,
                             Integer.toString(i),
                             i == index ? 147 : 149,
-                            25 + i * 14,
+                            28 + i * 14,
                             i == index ? 25 : 23,
                             12));
         }

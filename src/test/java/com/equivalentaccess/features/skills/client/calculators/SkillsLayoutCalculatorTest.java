@@ -1,8 +1,10 @@
 package com.equivalentaccess.features.skills.client.calculators;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.skills.client.entities.SkillTargetEntity;
 import com.equivalentaccess.features.skills.client.states.SkillsPageState;
@@ -141,6 +143,50 @@ class SkillsLayoutCalculatorTest {
     }
 
     @Nested
+    @DisplayName("Method targets() of a full ring behaves correctly")
+    class FullRing {
+        /** Whether two places share a pixel. */
+        private boolean overlap(SkillTargetEntity a, SkillTargetEntity b) {
+            return a.x() < b.x() + b.width()
+                    && b.x() < a.x() + a.width()
+                    && a.y() < b.y() + b.height()
+                    && b.y() < a.y() + a.height();
+        }
+
+        @Test
+        void targetsOfARingOfAnySizeNeverLieOverEachOther() {
+            for (int count = 1; count <= Constants.Skills.MAX_SKILLS; count++) {
+                for (boolean sealed : new boolean[] {false, true}) {
+                    SkillViewEntity[] skills = new SkillViewEntity[count];
+                    for (int i = 0; i < count; i++) {
+                        skills[i] = skill("s" + i, Enums.SkillState.OPEN, 1);
+                    }
+                    RankViewEntity[] ranks = new RankViewEntity[Constants.Skills.MAX_RANKS];
+                    for (int i = 0; i < ranks.length; i++) {
+                        ranks[i] = rank(sealed, true, skills);
+                    }
+                    SchoolViewEntity full = school("a", ranks);
+                    SkillsPageState state = new SkillsPageState();
+                    state.open(full);
+                    List<SkillTargetEntity> targets =
+                            SkillsLayoutCalculator.targets(List.of(full, school("b")), state);
+                    for (int i = 0; i < targets.size(); i++) {
+                        for (int j = 0; j < i; j++) {
+                            assertFalse(
+                                    overlap(targets.get(i), targets.get(j)),
+                                    count
+                                            + (sealed ? " sealed: " : " open: ")
+                                            + targets.get(i)
+                                            + " over "
+                                            + targets.get(j));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Nested
     @DisplayName("Method cardY() behaves correctly")
     class CardY {
         @Test
@@ -172,10 +218,11 @@ class SkillsLayoutCalculatorTest {
     @DisplayName("Method node() behaves correctly")
     class Node {
         @Test
-        void nodeIsBigOnABareRingAndShrinksOnAFullOne() {
-            assertEquals(26, SkillsLayoutCalculator.node(1));
-            assertEquals(20, SkillsLayoutCalculator.node(6));
-            assertEquals(16, SkillsLayoutCalculator.node(16));
+        void nodeShrinksOnlyOnTheFullestRings() {
+            assertEquals(22, SkillsLayoutCalculator.node(1));
+            assertEquals(22, SkillsLayoutCalculator.node(10));
+            assertEquals(20, SkillsLayoutCalculator.node(11));
+            assertEquals(18, SkillsLayoutCalculator.node(13));
         }
     }
 }
