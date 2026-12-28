@@ -48,8 +48,8 @@ public final class SkillsRenderer {
         Component reached = fit(host, reachedRank(pointed), 160);
         int cx = SkillsLayoutCalculator.WHEEL_X;
         int cy = SkillsLayoutCalculator.WHEEL_Y;
-        centred(host, g, fit(host, pointed.name(), 160), cx, 27, theme.title());
-        centred(host, g, reached, cx, 39, theme.muted());
+        centred(host, g, fit(host, pointed.name(), 160), cx, 25, theme.title());
+        centred(host, g, reached, cx, 36, theme.muted());
         circle(host, g, cx, cy, SkillsLayoutCalculator.WHEEL_RADIUS, theme.title());
         for (int i = 0; i < schools.size(); i++) spoke(host, g, schools, i);
         for (SkillTargetEntity target : targets) {
@@ -175,13 +175,19 @@ public final class SkillsRenderer {
         sprite(host, g, "button", at);
         icon(host, g, school.iconJson(), before ? at.x() + 11 : at.x() + 3, at.y() + 3);
         int tip = before ? at.x() + 4 : at.x() + at.width() - 8;
-        text(host, g, Component.literal(before ? "<" : ">"), tip, at.y() + 7, host.theme().text());
+        text(
+                host,
+                g,
+                Component.literal(before ? "<" : ">"),
+                tip,
+                at.y() + 7,
+                host.theme().tabText());
     }
 
     /** The button back to every school, drawn as a small wheel. */
     private void home(CodexHostScreen host, GuiGraphics g, SkillTargetEntity at) {
         sprite(host, g, "button", at);
-        int color = host.theme().text();
+        int color = host.theme().tabText();
         circle(host, g, at.centreX(), at.centreY(), 4, color);
         for (int i = 0; i < 6; i++) {
             double angle = Math.PI / 3 * i;
@@ -274,7 +280,7 @@ public final class SkillsRenderer {
         int foot = SkillsLayoutCalculator.BUTTON_Y;
         if (!card.extra().isEmpty()) {
             sprite(host, g, "button", 12, foot, 76, 14);
-            centred(host, g, fit(host, card.extra(), 70), 50, foot + 3, theme.text());
+            centred(host, g, fit(host, card.extra(), 70), 50, foot + 3, theme.tabText());
         }
         boolean buy = card.button() == Enums.CardButton.BUY;
         boolean press = buy || card.button() == Enums.CardButton.GO_SEAL;
@@ -293,7 +299,7 @@ public final class SkillsRenderer {
                 fit(host, label.getString(), 70),
                 130,
                 foot + 3,
-                press ? theme.text() : theme.tabText());
+                press ? theme.tabText() : theme.muted());
         g.pose().popPose();
     }
 
@@ -407,7 +413,7 @@ public final class SkillsRenderer {
         for (SkillTargetEntity target : targets) {
             if (target.kind() == Enums.SkillTarget.SEARCH) {
                 sprite(host, g, "button", target);
-                centred(host, g, Component.literal("x"), target.centreX(), 13, theme.text());
+                centred(host, g, Component.literal("x"), target.centreX(), 13, theme.tabText());
                 continue;
             }
             found.stream()
@@ -442,7 +448,7 @@ public final class SkillsRenderer {
     /** The button that opens the search. */
     private void magnifier(CodexHostScreen host, GuiGraphics g, SkillTargetEntity at) {
         sprite(host, g, "button", at);
-        int color = host.theme().text();
+        int color = host.theme().tabText();
         circle(host, g, at.x() + 6, at.y() + 6, 3, color);
         for (int i = 0; i < 4; i++) fill(host, g, at.x() + 9 + i, at.y() + 8 + i, 2, 1, color);
     }

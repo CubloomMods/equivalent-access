@@ -241,7 +241,8 @@ public final class CollectionScreen implements CodexPanelScreen {
                     screen.getTitle(),
                     ox + Constants.Codex.GRID_X,
                     oy + 6,
-                    theme.title());
+                    theme.title(),
+                    false);
             help = helpMark(host, g, mx, my);
         }
         g.drawString(
@@ -249,7 +250,8 @@ public final class CollectionScreen implements CodexPanelScreen {
                 balance,
                 right - host.font().width(balance),
                 oy + 6,
-                progress < 1 ? theme.good() : theme.balance());
+                progress < 1 ? theme.good() : theme.balance(),
+                false);
         grid(host, g, mx, my);
         scrollbar(host, g);
         coins(host, g, progress, mx, my, right - 16, oy + 6);
