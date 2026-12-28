@@ -17,3 +17,4 @@ Every task of Equivalent Access, its status and its pull requests. An ID is neve
 | [0011](tasks/0011.md) | Redesign the default look | Done | #22 |
 | [0012](tasks/0012.md) | Make every default an example a pack can remove | Done | #22 |
 | [0013](tasks/0013.md) | Balance the content the mod ships | Done | #22 |
+| [0014](tasks/0014.md) | Make the documents ready for 0.2.0 | Done | #23 |

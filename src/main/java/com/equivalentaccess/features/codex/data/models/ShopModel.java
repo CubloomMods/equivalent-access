@@ -13,7 +13,7 @@ import java.util.Map;
 
 /**
  * One shop file, {@code config/equivalent_access/shops/<name>.json}. The format is in {@code
- * docs/PACK_MAKERS.md}.
+ * docs/guide/shops.md}.
  */
 public record ShopModel(
         String id,
