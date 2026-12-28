@@ -43,7 +43,9 @@ public record CodexThemeEntity(
         int track,
         int barFill,
         int barFull,
-        int barNext) {
+        int barNext,
+        int barSilver,
+        int barCopper) {
     /** Keeps its own copies. */
     public CodexThemeEntity {
         badges = List.copyOf(badges);
@@ -93,5 +95,7 @@ public record CodexThemeEntity(
                     0xFF382808,
                     0xFF78AA50,
                     0xFFE2B242,
-                    0xFF5A8CBE);
+                    0xFF5A8CBE,
+                    0xFFC8CDD7,
+                    0xFFC87838);
 }

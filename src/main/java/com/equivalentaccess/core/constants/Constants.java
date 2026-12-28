@@ -776,10 +776,10 @@ public final class Constants {
         public static final int TAB_ORDER = 15;
 
         /** Height of a category heading in the list, with the gap under it. */
-        public static final int HEADING_HEIGHT = 17;
+        public static final int HEADING_HEIGHT = 26;
 
         /** Height of a place's sign, with the gap under it. */
-        public static final int SIGN_HEIGHT = 12;
+        public static final int SIGN_HEIGHT = 25;
 
         /** Top of the list, from the top of the window. */
         public static final int LIST_TOP = 65;
@@ -800,10 +800,10 @@ public final class Constants {
         public static final int SOURCE_X = 13, DIMENSION_X = 91;
 
         /** Top of an open picker, from the top of the window. */
-        public static final int PICKER_TOP = 64;
+        public static final int PICKER_TOP = 63;
 
-        /** Top of an open picker's choices. */
-        public static final int CHOICES_TOP = 85;
+        /** How wide a picker's list is. */
+        public static final int PICKER_WIDTH = 118;
 
         /** Height of one choice. */
         public static final int CHOICE_HEIGHT = 16;
@@ -900,7 +900,7 @@ public final class Constants {
         public static final int SECTION_HEIGHT = 33;
 
         /** The least height the button of a place's page sits at. */
-        public static final int BUTTON_LOWEST = 188;
+        public static final int BUTTON_LOWEST = 190;
 
         /** Width and height of a picture's slot on a place's page. */
         public static final int SLOT = 20;

@@ -54,7 +54,9 @@ public final class CodexThemeModel {
                 colour(root, "track", base.track()),
                 colour(root, "barFill", base.barFill()),
                 colour(root, "barFull", base.barFull()),
-                colour(root, "barNext", base.barNext()));
+                colour(root, "barNext", base.barNext()),
+                colour(root, "barSilver", base.barSilver()),
+                colour(root, "barCopper", base.barCopper()));
     }
 
     /** A list of colours, or the fallback when absent, empty or wrong. */

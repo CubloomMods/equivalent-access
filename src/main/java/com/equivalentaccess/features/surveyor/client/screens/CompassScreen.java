@@ -3,14 +3,17 @@ package com.equivalentaccess.features.surveyor.client.screens;
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.codex.client.gateways.CreatureFacesGateway;
+import com.equivalentaccess.features.codex.client.renderers.CardRenderer;
 import com.equivalentaccess.features.codex.client.screens.CodexHostScreen;
 import com.equivalentaccess.features.codex.client.screens.CodexPanelScreen;
 import com.equivalentaccess.features.codex.client.widgets.SearchBoxWidget;
 import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter;
 import com.equivalentaccess.features.surveyor.client.calculators.CompassIconCalculator;
 import com.equivalentaccess.features.surveyor.client.calculators.CompassViewCalculator;
+import com.equivalentaccess.features.surveyor.client.calculators.PickerLayoutCalculator;
 import com.equivalentaccess.features.surveyor.client.entities.CompassChoiceEntity;
 import com.equivalentaccess.features.surveyor.client.entities.CompassLineEntity;
+import com.equivalentaccess.features.surveyor.client.entities.PickerLayoutEntity;
 import com.equivalentaccess.features.surveyor.client.formatters.CompassWordsFormatter;
 import com.equivalentaccess.features.surveyor.client.renderers.MetalRenderer;
 import com.equivalentaccess.features.surveyor.client.renderers.PickerRenderer;
@@ -23,6 +26,7 @@ import com.equivalentaccess.features.surveyor.domain.entities.CompassRowEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.MetalStandingEntity;
 import com.equivalentaccess.features.surveyor.game.payloads.CompassActionPayload;
 import com.equivalentaccess.features.surveyor.game.payloads.CompassRequestPayload;
+import com.equivalentaccess.features.surveyor.game.registries.CompassItemsRegistry;
 import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.List;
 import java.util.Optional;
@@ -56,6 +60,12 @@ public final class CompassScreen implements CodexPanelScreen {
 
     /** The pack's shares for the coins, as the server last sent them. */
     private final Supplier<CompassMetalsEntity> metals;
+
+    /** The left edge of the dye button on a sign, from the window's left. */
+    private static final int DYE_X = 142;
+
+    /** The right edge of a price's button. */
+    private static final int PRICE_RIGHT = 160;
 
     /** What was worked out from the rows, kept between frames. */
     private final CompassViewState view = new CompassViewState();
@@ -94,13 +104,15 @@ public final class CompassScreen implements CodexPanelScreen {
         searchBox = Optional.of(box);
         pickerBox = Optional.empty();
         state.picker()
+                .filter(picker -> layout(picker).search())
                 .ifPresent(picker -> {
+                    PickerLayoutEntity at = layout(picker);
                     SearchBoxWidget find =
                             box(
                                     host,
-                                    21,
-                                    71,
-                                    138,
+                                    at.left() + 8,
+                                    at.top() + 7,
+                                    at.width() - 16,
                                     CompassWordsFormatter.words(
                                             picker == Enums.Picker.SOURCE
                                                     ? "find"
@@ -162,12 +174,18 @@ public final class CompassScreen implements CodexPanelScreen {
                 Constants.Compass.DIMENSION_X,
                 choice(Enums.Picker.DIMENSION, state.dimension()),
                 state.picker().equals(Optional.of(Enums.Picker.DIMENSION)));
+        list(host, g);
+        footer(host, g);
         if (state.picker().isPresent()) {
+            // over the list, whose icons the game draws raised
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 400);
             picker(host, g, state.picker().get(), mouseX, mouseY, partialTick);
+            g.pose().popPose();
         } else {
-            list(host, g);
-            footer(host, g);
             headingTooltip(host, g, mouseX, mouseY);
+            signTooltip(host, g, mouseX, mouseY);
+            help(host, g, mouseX, mouseY);
         }
         if (overYours(host, mouseX, mouseY)) {
             g.renderTooltip(host.font(), CompassWordsFormatter.words("yours"), mouseX, mouseY);
@@ -234,14 +252,12 @@ public final class CompassScreen implements CodexPanelScreen {
             CodexHostScreen host, Enums.Picker picker, double mouseX, double mouseY) {
         if (pickerBox.map(box -> box.isMouseOver(mouseX, mouseY)).orElse(false)) return false;
         List<Optional<String>> choices = choices(picker);
+        PickerLayoutEntity list = layout(picker);
         OptionalInt at =
-                PickerRenderer.choiceAt(host, mouseX, mouseY, state.pickerScroll(), choices.size());
+                PickerRenderer.choiceAt(
+                        host, list, mouseX, mouseY, state.pickerScroll(), choices.size());
         if (at.isEmpty()) {
-            boolean inside =
-                    mouseX >= host.left() + 11
-                            && mouseX < host.left() + 169
-                            && mouseY >= host.top() + Constants.Compass.PICKER_TOP
-                            && mouseY < host.top() + 206;
+            boolean inside = list.contains(mouseX - host.left(), mouseY - host.top());
             if (inside) return true;
             state.closePicker();
             return rebuilt(host, Constants.Codex.PAGE_SOUND);
@@ -312,14 +328,29 @@ public final class CompassScreen implements CodexPanelScreen {
         List<Optional<String>> choices = choices(picker);
         state.scrollPickerBy(0, Math.max(0, choices.size() - Constants.Compass.CHOICES_SHOWN));
         Optional<String> picked = picker == Enums.Picker.SOURCE ? state.mod() : state.dimension();
+        PickerLayoutEntity at = layout(picker);
         PickerRenderer.list(
                 host,
                 g,
+                at,
                 choices.stream().map(each -> choice(picker, each)).toList(),
                 choices.indexOf(picked),
                 state.pickerScroll());
-        sprite(g, "search", host.left() + 17, host.top() + 68, 146, 14);
-        pickerBox.ifPresent(box -> box.render(g, mouseX, mouseY, partialTick));
+        pickerBox.ifPresent(box -> {
+            sprite(
+                    g,
+                    "search",
+                    host.left() + at.left() + 4,
+                    host.top() + at.top() + 3,
+                    at.width() - 8,
+                    14);
+            box.render(g, mouseX, mouseY, partialTick);
+        });
+    }
+
+    /** Where the open list of a picker lies. */
+    private PickerLayoutEntity layout(Enums.Picker picker) {
+        return PickerLayoutCalculator.layout(picker, choices(picker).size(), state.pickerQuery());
     }
 
     /** The place whose page is open, while the server still lists it. */
@@ -360,18 +391,20 @@ public final class CompassScreen implements CodexPanelScreen {
 
     /** Where the part of a sign that acts starts; left of it opens the page. */
     private int actionLeft(CodexHostScreen host, CompassRowEntity row) {
-        int width = host.font().width(action(host, row));
-        if (row.standing() == Enums.CompassStanding.FOR_SALE) {
-            // the price and "buy?" take each other's place, so the wider one counts
-            width =
-                    Math.max(
-                            host.font().width(CompassWordsFormatter.words("buy")),
-                            host.font().width(CoinLabelsFormatter.component(row.price())));
-        }
-        return host.left() + 18 + 138 - width - 4;
+        if (row.standing() != Enums.CompassStanding.FOR_SALE) return host.left() + DYE_X;
+        return host.left() + PRICE_RIGHT - priceWidth(host, row);
     }
 
-    /** What a sign says a click does, or why it cannot take. */
+    /** How wide a price's button is: the price and "buy?" take each other's place. */
+    private int priceWidth(CodexHostScreen host, CompassRowEntity row) {
+        int words =
+                Math.max(
+                        host.font().width(CompassWordsFormatter.words("buy")),
+                        host.font().width(CoinLabelsFormatter.component(row.price())));
+        return Math.max(32, words + 8);
+    }
+
+    /** What a click on a sign's button does, or why it cannot take. */
     private Component action(CodexHostScreen host, CompassRowEntity row) {
         return switch (row.standing()) {
             case STORED ->
@@ -405,13 +438,22 @@ public final class CompassScreen implements CodexPanelScreen {
         return view.lines(rows.get(), state, row -> CompassWordsFormatter.place(row).getString());
     }
 
-    /** The balance, and the page's name while the balance leaves it room. */
+    /**
+     * The balance, and the page's name and its question mark while the balance leaves them room.
+     */
     private void header(CodexHostScreen host, GuiGraphics g) {
         Component balance = CoinLabelsFormatter.component(host.balance());
         Component title = CompassWordsFormatter.words("title");
         // the title gives way, as the money matters more
-        if (host.font().width(title) + 4 + host.font().width(balance) <= 154) {
+        if (host.font().width(title) + 12 + host.font().width(balance) <= 154) {
             text(host, g, title, host.left() + 13, host.top() + 13, host.theme().title());
+            g.drawString(
+                    host.font(),
+                    "?",
+                    host.left() + 17 + host.font().width(title),
+                    host.top() + 13,
+                    host.theme().muted(),
+                    false);
         }
         text(
                 host,
@@ -420,6 +462,31 @@ public final class CompassScreen implements CodexPanelScreen {
                 host.left() + 167 - host.font().width(balance),
                 host.top() + 13,
                 host.theme().balance());
+    }
+
+    /** Says what each click does, while the mouse is over the question mark. */
+    private void help(CodexHostScreen host, GuiGraphics g, int mouseX, int mouseY) {
+        int x = host.left() + 17 + host.font().width(CompassWordsFormatter.words("title"));
+        int y = host.top() + 13;
+        if (mouseX < x - 2 || mouseX >= x + 8 || mouseY < y - 2 || mouseY >= y + 10) return;
+        g.renderComponentTooltip(
+                host.font(),
+                List.of(
+                        CompassWordsFormatter.words("title"),
+                        CompassWordsFormatter.words("help_click"),
+                        CompassWordsFormatter.words("help_name"),
+                        CompassWordsFormatter.words("help_favourite")),
+                mouseX,
+                mouseY);
+    }
+
+    /** Names what the dye under the mouse does. */
+    private void signTooltip(CodexHostScreen host, GuiGraphics g, int mouseX, int mouseY) {
+        lineAt(host, mouseX, mouseY)
+                .flatMap(CompassLineEntity::row)
+                .filter(row -> row.standing() != Enums.CompassStanding.FOR_SALE)
+                .filter(row -> mouseX >= host.left() + DYE_X)
+                .ifPresent(row -> g.renderTooltip(host.font(), action(host, row), mouseX, mouseY));
     }
 
     /** The button that lists only the player's compasses, lit while it does. */
@@ -480,10 +547,11 @@ public final class CompassScreen implements CodexPanelScreen {
         g.fill(x, at, x + 3, at + thumb, host.theme().title());
     }
 
-    /** A category's board with its icon, count and arrow. */
+    /** A category's card: its icon, how many are owned, its coin and a bar. */
     private void heading(CodexHostScreen host, GuiGraphics g, CompassLineEntity line, int y) {
         int left = host.left() + 12;
-        sprite(g, line.folded() ? "drawer" : "drawer_open", left, y, 150, 16);
+        sprite(g, line.folded() ? "drawer" : "drawer_open", left, y, 150, 24);
+        CardRenderer.slot(g, left + 2, y + 2, 20);
         icon(
                 g,
                 CompassIconCalculator.category(
@@ -491,26 +559,58 @@ public final class CompassScreen implements CodexPanelScreen {
                         icons.get(),
                         each -> BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(each))),
                 left + 4,
-                y + 2,
-                0.75f);
+                y + 4,
+                1f);
         text(
                 host,
                 g,
                 CompassWordsFormatter.category(line.category()),
-                left + 20,
-                y + 4,
+                left + 26,
+                y + 3,
                 host.theme().title());
-        if (!line.category().equals(Constants.Compass.FAVOURITES)) {
-            Enums.Metal metal = standing(state.mod(), Optional.of(line.category())).metal();
-            MetalRenderer.draw(host, g, metal, left + 126, y + 4);
-        }
         g.drawString(
                 host.font(),
                 line.folded() ? ">" : "v",
                 left + 139,
-                y + 4,
+                y + 8,
                 host.theme().title(),
                 false);
+        if (line.category().equals(Constants.Compass.FAVOURITES)) {
+            Component pinned = CompassWordsFormatter.words("pinned", line.places());
+            text(host, g, pinned, left + 26, y + 13, host.theme().muted());
+            return;
+        }
+        List<CompassRowEntity> places =
+                CompassViewCalculator.of(rows.get(), state.mod(), Optional.of(line.category()));
+        Enums.Metal metal = standing(state.mod(), Optional.of(line.category())).metal();
+        int owned = CompassViewCalculator.owned(places);
+        String count = owned + "/" + places.size();
+        int end = left + 134;
+        if (metal != Enums.Metal.NONE) {
+            MetalRenderer.draw(host, g, metal, end - 8, y + 3);
+            end -= 11;
+        }
+        g.drawString(
+                host.font(),
+                count,
+                end - host.font().width(count),
+                y + 3,
+                host.theme().muted(),
+                false);
+        CardRenderer.bar(
+                g,
+                host.theme(),
+                left + 26,
+                y + 14,
+                108,
+                6,
+                owned,
+                places.size(),
+                switch (metal) {
+                    case GOLD -> host.theme().barFull();
+                    case SILVER -> host.theme().barSilver();
+                    case COPPER, NONE -> host.theme().barCopper();
+                });
     }
 
     /** The coin of a source's places, or of one category of them. */
@@ -559,31 +659,95 @@ public final class CompassScreen implements CodexPanelScreen {
                 });
     }
 
-    /** A place's sign: its name and what a click does. */
+    /** A place's row: its compass, its name, and the dye that takes or puts back, or its price. */
     private void sign(CodexHostScreen host, GuiGraphics g, CompassRowEntity row, int y) {
-        int left = host.left() + 18;
+        int left = host.left() + 15;
         boolean owned = row.standing() != Enums.CompassStanding.FOR_SALE;
-        sprite(g, owned ? "plank_owned" : "plank", left, y, 144, 11);
-        Component action = action(host, row);
-        int actionWidth = host.font().width(action);
+        boolean carried = row.standing() == Enums.CompassStanding.CARRIED;
+        sprite(g, owned ? "plank_owned" : "plank", left, y, 148, 23);
+        CardRenderer.slot(g, left + 2, y + 2, 19);
+        ItemStack compass = compass(row);
+        g.renderItem(compass, left + 3, y + 3);
+        // a carried one leaves only its shadow behind
+        if (carried) veil(g, left + 3, y + 3, 16, host.theme().lockedVeil());
+        if (row.favourite()) star(g, left + 14, y + 1);
+        int room = actionLeft(host, row) - left - 29;
         String name =
-                host.font()
-                        .plainSubstrByWidth(
-                                CompassWordsFormatter.place(row).getString(), 115 - actionWidth);
-        g.drawString(host.font(), name, left + 5, y + 2, host.theme().text(), false);
-        if (row.favourite()) star(g, left + 7 + host.font().width(name), y + 1);
-        boolean full =
-                row.standing() == Enums.CompassStanding.STORED && !PlacePageRenderer.room(host);
-        int color =
-                !full && (owned || host.balance() >= row.price())
-                        ? host.theme().balance()
-                        : host.theme().disabled();
-        text(host, g, action, left + 138 - actionWidth, y + 2, color);
+                host.font().plainSubstrByWidth(CompassWordsFormatter.place(row).getString(), room);
+        g.drawString(
+                host.font(),
+                name,
+                left + 25,
+                y + 8,
+                carried ? host.theme().muted() : host.theme().text(),
+                false);
+        if (!owned) {
+            price(host, g, row, y);
+            return;
+        }
+        int x = host.left() + DYE_X;
+        CardRenderer.slot(g, x, y + 2, 18);
+        dye(host, g, carried, x + 1, y + 3);
+        if (!carried && !PlacePageRenderer.room(host)) {
+            veil(g, x + 1, y + 3, 16, host.theme().lockedVeil());
+        }
     }
 
-    /** The mark of a favourite, only on favourites. */
+    /** The button with a place's price, or the question before buying. */
+    private void price(CodexHostScreen host, GuiGraphics g, CompassRowEntity row, int y) {
+        int width = priceWidth(host, row);
+        int x = host.left() + PRICE_RIGHT - width;
+        boolean affordable = host.balance() >= row.price();
+        g.blitSprite(
+                ModIdFormatter.id(affordable ? "codex/button" : "codex/button_off"),
+                x,
+                y + 3,
+                width,
+                17);
+        Component words = action(host, row);
+        g.drawString(
+                host.font(),
+                words,
+                x + (width - host.font().width(words)) / 2,
+                y + 8,
+                affordable ? host.theme().tabText() : host.theme().muted(),
+                false);
+    }
+
+    /** The dye that says where a compass is; a resource pack picks the items. */
+    private void dye(CodexHostScreen host, GuiGraphics g, boolean carried, int x, int y) {
+        String item =
+                carried
+                        ? host.theme().icon("compass.carried", "minecraft:lime_dye")
+                        : host.theme().icon("compass.stored", "minecraft:gray_dye");
+        icon(g, item, x, y, 1f);
+    }
+
+    /** The compass of a place, as the item looks. */
+    private static ItemStack compass(CompassRowEntity row) {
+        ItemStack compass =
+                new ItemStack(
+                        BuiltInRegistries.ITEM.get(
+                                ResourceLocation.parse(Constants.Mod.MOD_ID + ":compass")));
+        compass.set(CompassItemsRegistry.PLACE.get(), row.id());
+        compass.set(CompassItemsRegistry.LOOK.get(), row.look());
+        return compass;
+    }
+
+    /** A shade over an icon, above how the game draws it. */
+    private static void veil(GuiGraphics g, int x, int y, int size, int colour) {
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 200);
+        g.fill(x, y, x + size, y + size, colour);
+        g.pose().popPose();
+    }
+
+    /** The mark of a favourite, on the corner of its compass. */
     private static void star(GuiGraphics g, int x, int y) {
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 250);
         g.blitSprite(ModIdFormatter.id("codex/star"), x, y, 9, 9);
+        g.pose().popPose();
     }
 
     /** The sign or heading under the mouse. */

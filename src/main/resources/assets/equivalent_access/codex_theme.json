@@ -30,5 +30,7 @@
   "track": "#382808",
   "barFill": "#78AA50",
   "barFull": "#E2B242",
-  "barNext": "#5A8CBE"
+  "barNext": "#5A8CBE",
+  "barSilver": "#C8CDD7",
+  "barCopper": "#C87838"
 }

@@ -476,6 +476,10 @@ The Estate reads these from `codex_theme.json` too:
 | `badges` | The colors of a source drawn as its first letter | six |
 | `lockedVeil` | The shade over a locked skill | `#99140C08` |
 | `noMetal` | The coin of a group that has earned none | `#5A4636` |
+| `card`, `cardOff`, `cardLine` | A row's card, one not yet yours, and its edge | parchment tones |
+| `track` | The empty part of a bar | `#382808` |
+| `barFill`, `barNext` | Bars toward a sigil or a full store, and toward a kill milestone | green, blue |
+| `barFull`, `barSilver`, `barCopper` | A full store or a gold group, and silver and copper groups | gold, silver, copper |
 | `focus` | The frame around what the keyboard is on, on the Skills page | `#FFFFFF` |
 | `faint` | Writing for what is not yet yours | `#99806850` |
 | `fadedScene` | A tint over a scene before it inks in; its alpha says how much shows | `#66FFFFFF` |
@@ -484,7 +488,7 @@ The Estate reads these from `codex_theme.json` too:
 | `coinTicks` | Ticks collected coins fly; `0` for none | 24 |
 | `coinsOfAKind` | The most coins of one metal that fly, up to 20 | 5 |
 
-The keys of `icons` are `tab.<id>` (`collection`, `bestiary`, `skills`, `estate`, `compasses` or a shop's id) and `need.<kind>` for a requirement line (`coins`, `earned`, `income`, `holdings`, `killed`, `walked`, `rank`, `mined_tag`), and `seal` for a rank seal's card.
+The keys of `icons` are `tab.<id>` (`collection`, `bestiary`, `skills`, `estate`, `compasses` or a shop's id) and `need.<kind>` for a requirement line (`coins`, `earned`, `income`, `holdings`, `killed`, `walked`, `rank`, `mined_tag`), `seal` for a rank seal's card, and `compass.stored` and `compass.carried` for the dye that says where a compass is (grey and lime by default).
 
 Buttons and the search box are Minecraft's own, so a pack restyles them the vanilla way.
 
