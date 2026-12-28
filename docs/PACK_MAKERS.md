@@ -180,7 +180,7 @@ A single coin written as text:
 - A scene `mod:name` is four 152x52 sprites, `assets/mod/textures/gui/sprites/estate/name_1.png` to `name_4.png`.
 - To make one move, stack its frames top to bottom in the PNG and add `name_1.png.mcmeta` beside it, as below.
 - It grows to the next picture at each tier, or at 10, 25 and 50 owned without tiers.
-- The mod brings `equivalent_access:workshop` and `equivalent_access:mine`.
+- The mod brings `equivalent_access:` `farm`, `lumber_camp`, `fishery`, `mine`, `trading_post` and `workshop`.
 
 ```json
 { "animation": { "width": 152, "height": 52, "frametime": 3 } }
