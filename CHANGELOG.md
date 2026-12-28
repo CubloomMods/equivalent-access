@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 - 2026-12-28
 
 Nothing from earlier versions is carried over: saves, ids, commands and config files changed.
 
