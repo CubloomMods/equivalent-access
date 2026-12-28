@@ -20,7 +20,10 @@ public final class SkillsLayoutCalculator {
     public static final int WHEEL_X = 90;
 
     /** The middle of the wheel, down. */
-    public static final int WHEEL_Y = 115;
+    public static final int WHEEL_Y = 112;
+
+    /** How far the schools lie from the middle of the wheel. */
+    public static final int WHEEL_RADIUS = 72;
 
     /** Where the card's button lies, whatever the card's height. */
     public static final int BUTTON_Y = 193;
@@ -109,7 +112,6 @@ public final class SkillsLayoutCalculator {
     /** The schools around the wheel. */
     private static List<SkillTargetEntity> wheel(List<SchoolViewEntity> schools) {
         List<SkillTargetEntity> out = new ArrayList<>();
-        int radius = schools.size() > 6 ? 68 : 58;
         for (int i = 0; i < schools.size(); i++) {
             out.add(
                     around(
@@ -117,9 +119,9 @@ public final class SkillsLayoutCalculator {
                             schools.get(i).id(),
                             WHEEL_X,
                             WHEEL_Y,
-                            radius,
+                            WHEEL_RADIUS,
                             360.0 * i / schools.size(),
-                            22));
+                            24));
         }
         return out;
     }

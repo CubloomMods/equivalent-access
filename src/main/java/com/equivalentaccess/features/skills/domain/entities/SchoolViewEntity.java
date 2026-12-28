@@ -10,6 +10,13 @@ public record SchoolViewEntity(
         ranks = List.copyOf(ranks);
     }
 
+    /** How many ranks are open counting from the first, without a gap. */
+    public int reached() {
+        int count = 0;
+        while (count < ranks.size() && ranks.get(count).open()) count++;
+        return count;
+    }
+
     /** True when something in any rank can be bought now. */
     public boolean hasSomethingToBuy() {
         return ranks.stream().anyMatch(RankViewEntity::hasSomethingToBuy);

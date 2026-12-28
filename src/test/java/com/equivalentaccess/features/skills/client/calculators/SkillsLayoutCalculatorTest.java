@@ -188,6 +188,32 @@ class SkillsLayoutCalculatorTest {
     }
 
     @Nested
+    @DisplayName("Method targets() of the wheel behaves correctly")
+    class Wheel {
+        @Test
+        void targetsOfAFullWheelNeverLieOverEachOtherOrTheNameLine() {
+            List<SchoolViewEntity> schools =
+                    IntStream.range(0, Constants.Skills.MAX_SCHOOLS)
+                            .mapToObj(i -> school("s" + i))
+                            .toList();
+            List<SkillTargetEntity> targets =
+                    SkillsLayoutCalculator.targets(schools, new SkillsPageState());
+            for (int i = 0; i < targets.size(); i++) {
+                assertTrue(targets.get(i).y() + targets.get(i).height() <= 198);
+                for (int j = 0; j < i; j++) {
+                    SkillTargetEntity a = targets.get(i);
+                    SkillTargetEntity b = targets.get(j);
+                    assertFalse(
+                            a.x() < b.x() + b.width()
+                                    && b.x() < a.x() + a.width()
+                                    && a.y() < b.y() + b.height()
+                                    && b.y() < a.y() + a.height());
+                }
+            }
+        }
+    }
+
+    @Nested
     @DisplayName("Method targets() of the school bar behaves correctly")
     class Bar {
         /** The bar's places when the pack has this many schools and the first is shown. */

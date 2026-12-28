@@ -34,7 +34,7 @@ public final class SkillsRenderer {
     /** Turns a pack's icons into stacks. */
     private final ItemStackParser stacks = new ItemStackParser();
 
-    /** The wheel: each school with its colour, and the pointed one told of in the middle. */
+    /** The wheel: a spoke a school showing its ranks reached, and the pointed one named below. */
     public void wheel(
             CodexHostScreen host,
             GuiGraphics g,
@@ -43,16 +43,9 @@ public final class SkillsRenderer {
             List<SkillTargetEntity> targets) {
         CodexThemeEntity theme = host.theme();
         sprite(host, g, "window", 0, 0, 180, 216);
-        text(host, g, words("title"), 12, 11, theme.title());
+        text(host, g, words("title"), 12, 10, theme.title());
         money(host, g);
-        int radius = schools.size() > 6 ? 68 : 58;
-        circle(
-                host,
-                g,
-                SkillsLayoutCalculator.WHEEL_X,
-                SkillsLayoutCalculator.WHEEL_Y,
-                radius,
-                theme.line());
+        for (int i = 0; i < schools.size(); i++) rankMarks(host, g, schools, i);
         for (SkillTargetEntity target : targets) {
             if (target.kind() == Enums.SkillTarget.SEARCH) {
                 magnifier(host, g, target);
@@ -66,29 +59,63 @@ public final class SkillsRenderer {
             boolean on = school.id().equals(pointed.id());
             sprite(host, g, on ? "node_owned" : "node_open", target);
             icon(host, g, school.iconJson(), target);
-            fill(host, g, target.x() + 2, target.y() + target.height() + 1, 18, 2, school.color());
             if (school.hasSomethingToBuy()) {
                 dot(host, g, target.x() + target.width(), target.y());
             }
         }
-        sprite(host, g, "middle", 60, 92, 60, 46);
-        int cx = SkillsLayoutCalculator.WHEEL_X;
-        centred(host, g, Component.literal(pointed.name()), cx, 97, theme.ink());
-        int reached = 0;
-        while (reached < pointed.ranks().size() && pointed.ranks().get(reached).open()) reached++;
-        centred(
+        hub(host, g, pointed);
+        fill(host, g, 10, 198, 160, 1, theme.line());
+        told(host, g, pointed);
+    }
+
+    /** The marks of one school's spoke, filled in its colour up to the rank reached. */
+    private void rankMarks(
+            CodexHostScreen host, GuiGraphics g, List<SchoolViewEntity> schools, int index) {
+        SchoolViewEntity school = schools.get(index);
+        double angle = 2 * Math.PI * index / schools.size() - Math.PI / 2;
+        for (int k = 0; k < school.ranks().size(); k++) {
+            int distance = 23 + 5 * k;
+            int x = (int) Math.round(SkillsLayoutCalculator.WHEEL_X + distance * Math.cos(angle));
+            int y = (int) Math.round(SkillsLayoutCalculator.WHEEL_Y + distance * Math.sin(angle));
+            int color = k < school.reached() ? school.color() : host.theme().line();
+            fill(host, g, x - 2, y - 2, 4, 4, color);
+        }
+    }
+
+    /** The pointed school's icon, twice as big, in the middle of the wheel. */
+    private void hub(CodexHostScreen host, GuiGraphics g, SchoolViewEntity pointed) {
+        int x = SkillsLayoutCalculator.WHEEL_X - 16;
+        int y = SkillsLayoutCalculator.WHEEL_Y - 16;
+        sprite(host, g, "node_open", x, y, 32, 32);
+        g.pose().pushPose();
+        g.pose().translate(host.left() + x + 4, host.top() + y + 4, 0);
+        g.pose().scale(1.5f, 1.5f, 1);
+        Optional.ofNullable(host.minecraft().level)
+                .flatMap(level -> stacks.resolve(level.registryAccess(), pointed.iconJson()))
+                .ifPresent(stack -> g.renderItem(stack, 0, 0));
+        g.pose().popPose();
+    }
+
+    /** The pointed school's name, the rank reached and how many of its skills are owned. */
+    private void told(CodexHostScreen host, GuiGraphics g, SchoolViewEntity pointed) {
+        int reached = pointed.reached();
+        String rank =
+                reached == 0
+                        ? words("not_begun").getString()
+                        : pointed.ranks().get(reached - 1).name();
+        Component count = owned(pointed);
+        int countAt = 168 - host.font().width(count);
+        Component name = fit(host, pointed.name(), 70);
+        Component reachedName = fit(host, rank, countAt - 92);
+        text(host, g, name, 12, 203, host.theme().title());
+        text(
                 host,
                 g,
-                reached == 0
-                        ? words("not_begun")
-                        : Component.literal(pointed.ranks().get(reached - 1).name()),
-                cx,
-                110,
-                theme.ink());
-        List<SkillViewEntity> all =
-                pointed.ranks().stream().flatMap(r -> r.skills().stream()).toList();
-        long owned = all.stream().filter(s -> s.state() == Enums.SkillState.OWNED).count();
-        centred(host, g, Component.literal(owned + "/" + all.size()), cx, 123, theme.inkMuted());
+                reachedName,
+                countAt - 6 - host.font().width(reachedName),
+                203,
+                host.theme().text());
+        text(host, g, count, countAt, 203, host.theme().muted());
     }
 
     /** One rank: its ring, the rank below inside it, the rail and the arrows. */
