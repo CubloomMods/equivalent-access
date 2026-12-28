@@ -69,11 +69,11 @@ public final class Constants {
                     "notices": true,
                     "unseenDrops": "chance",
                     "milestones": [
-                        { "kills": 50, "name": "Hunter", "discount": 10 },
-                        { "kills": 100, "name": "Slayer", "discount": 20 }
+                        { "kills": 50, "name": "Hunter", "coins": 500 },
+                        { "kills": 100, "name": "Slayer", "coins": 1000 }
                     ],
                     "bossMilestones": [
-                        { "kills": 10, "name": "Champion", "discount": 10 }
+                        { "kills": 10, "name": "Champion", "coins": 5000 }
                     ],
                     "mods": {}
                 }
