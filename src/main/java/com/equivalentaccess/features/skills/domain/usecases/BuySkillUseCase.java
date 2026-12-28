@@ -35,8 +35,7 @@ public final class BuySkillUseCase {
         BiPredicate<String, String> bought =
                 (id, key) -> params.records().bought(recordId(id), key) > 0;
         SchoolStandingEntity standing =
-                SkillTreeCalculator.stand(
-                        school.get(), params.facts().apply(school.get()), bought, Long.MAX_VALUE);
+                SkillTreeCalculator.stand(school.get(), params.facts().apply(school.get()), bought);
         for (int i = 0; i < standing.ranks().size(); i++) {
             RankStandingEntity rank = standing.ranks().get(i);
             if (params.target().equals(SkillTreeCalculator.sealTarget(i))) {
@@ -63,8 +62,8 @@ public final class BuySkillUseCase {
         if (rank.rank().seal().isEmpty() || rank.open()) {
             return result(name, Failure.of(Enums.FailureReason.LIMIT_REACHED));
         }
-        // the calculator was told of unlimited coins: only the rules can make it not buyable
-        if (!rank.buyable()) return result(name, Failure.of(Enums.FailureReason.LOCKED));
+        // coins are not asked about here: the charge refuses a buyer who has too few
+        if (!rank.ready()) return result(name, Failure.of(Enums.FailureReason.LOCKED));
         SealEntity seal = rank.rank().seal().get();
         return charge(
                 params,

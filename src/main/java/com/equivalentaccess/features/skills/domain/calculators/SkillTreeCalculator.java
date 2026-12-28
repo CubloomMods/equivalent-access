@@ -33,14 +33,11 @@ public final class SkillTreeCalculator {
      * @param bought whether the player bought the skill id, or the seal key, of this school
      */
     public static SchoolStandingEntity stand(
-            SchoolEntity school,
-            FactGateway facts,
-            BiPredicate<String, String> bought,
-            long balance) {
+            SchoolEntity school, FactGateway facts, BiPredicate<String, String> bought) {
         List<RankStandingEntity> ranks = new ArrayList<>();
         boolean belowOpen = true;
         for (int i = 0; i < school.ranks().size(); i++) {
-            RankStandingEntity rank = rank(school, i, facts, bought, balance, belowOpen);
+            RankStandingEntity rank = rank(school, i, facts, bought, belowOpen);
             ranks.add(rank);
             belowOpen = rank.open();
         }
@@ -72,13 +69,12 @@ public final class SkillTreeCalculator {
             int index,
             FactGateway facts,
             BiPredicate<String, String> bought,
-            long balance,
             boolean belowOpen) {
         RankEntity rank = school.ranks().get(index);
         boolean open = true;
         long price = 0;
         List<NeedEntity> needs = List.of();
-        boolean buyable = false;
+        boolean ready = false;
         if (rank.seal().isPresent()) {
             SealEntity seal = rank.seal().get();
             open =
@@ -90,14 +86,14 @@ public final class SkillTreeCalculator {
             } else if (!open) {
                 price = seal.price().of(facts);
                 needs = needs(seal.requires(), facts);
-                buyable = belowOpen && needs.stream().allMatch(NeedEntity::met) && balance >= price;
+                ready = belowOpen && needs.stream().allMatch(NeedEntity::met);
             }
         }
         List<SkillStandingEntity> skills = new ArrayList<>();
         for (SkillEntity skill : rank.skills()) {
-            skills.add(skill(school, skill, open, facts, bought, balance));
+            skills.add(skill(school, skill, open, facts, bought));
         }
-        return new RankStandingEntity(rank, open, price, needs, buyable, skills);
+        return new RankStandingEntity(rank, open, price, needs, ready, skills);
     }
 
     /** One skill of a rank that is open or not. */
@@ -106,8 +102,7 @@ public final class SkillTreeCalculator {
             SkillEntity skill,
             boolean rankOpen,
             FactGateway facts,
-            BiPredicate<String, String> bought,
-            long balance) {
+            BiPredicate<String, String> bought) {
         long price = skill.price().of(facts);
         if (owns(school, skill, facts, bought)) {
             return new SkillStandingEntity(skill, Enums.SkillState.OWNED, price, List.of(), false);
@@ -119,11 +114,7 @@ public final class SkillTreeCalculator {
         needs.addAll(needs(skill.requires(), facts));
         boolean open = rankOpen && needs.stream().allMatch(NeedEntity::met);
         return new SkillStandingEntity(
-                skill,
-                open ? Enums.SkillState.OPEN : Enums.SkillState.LOCKED,
-                price,
-                needs,
-                open && balance >= price);
+                skill, open ? Enums.SkillState.OPEN : Enums.SkillState.LOCKED, price, needs, open);
     }
 
     /** True when there is something to check and all of it is met. */

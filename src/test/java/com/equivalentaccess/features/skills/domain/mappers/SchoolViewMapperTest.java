@@ -50,7 +50,7 @@ class SchoolViewMapperTest {
                             List.of(new RankEntity("r", "r", 4, Optional.empty(), List.of(skill))));
             SchoolViewEntity view =
                     SchoolViewMapper.view(
-                            SkillTreeCalculator.stand(school, new NoFacts(), (i, k) -> false, 7));
+                            SkillTreeCalculator.stand(school, new NoFacts(), (i, k) -> false));
             assertEquals("S", view.name());
             assertEquals(4, view.ranks().get(0).color());
             assertEquals("other", view.ranks().get(0).skills().get(0).also());
@@ -77,7 +77,7 @@ class SchoolViewMapperTest {
                             List.of(new RankEntity("r", "r", 4, Optional.of(earned), List.of())));
             SchoolViewEntity view =
                     SchoolViewMapper.view(
-                            SkillTreeCalculator.stand(school, new NoFacts(), (i, k) -> false, 7));
+                            SkillTreeCalculator.stand(school, new NoFacts(), (i, k) -> false));
             assertTrue(view.ranks().get(0).sealed());
             assertTrue(view.ranks().get(0).earned());
         }

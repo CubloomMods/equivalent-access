@@ -73,11 +73,11 @@ class SkillTreeCalculatorTest {
                 new SealEntity(new FixedPriceEntity(price), requires, List.of(), verify));
     }
 
-    /** The school of these ranks, as a player with these purchases and 100 coins stands. */
+    /** The school of these ranks, as a player with these purchases stands. */
     private static SchoolStandingEntity stand(Set<String> bought, RankEntity... ranks) {
         SchoolEntity school = new SchoolEntity("s", "S", "{}", 0, 0, Map.of(), List.of(ranks));
         return SkillTreeCalculator.stand(
-                school, new NoFacts(), (schoolId, key) -> bought.contains(key), 100);
+                school, new NoFacts(), (schoolId, key) -> bought.contains(key));
     }
 
     /** A rank of these skills. */
@@ -97,7 +97,7 @@ class SkillTreeCalculatorTest {
         void standShowsTheProgressOfASealThatIsOnlyEarned() {
             SchoolStandingEntity school =
                     stand(Set.of(), rank(Optional.empty()), rank(seal(5, List.of(), UNMET)));
-            assertFalse(school.ranks().get(1).buyable());
+            assertFalse(school.ranks().get(1).ready());
             assertEquals(0, school.ranks().get(1).price());
             assertEquals(10, school.ranks().get(1).needs().get(0).have());
             assertEquals(11, school.ranks().get(1).needs().get(0).need());
@@ -117,7 +117,7 @@ class SkillTreeCalculatorTest {
                             new SealEntity(
                                     new FixedPriceEntity(5), List.of(), List.of("c"), UNMET));
             SchoolStandingEntity school = stand(Set.of(), rank(Optional.empty()), rank(sold));
-            assertTrue(school.ranks().get(1).buyable());
+            assertTrue(school.ranks().get(1).ready());
             assertEquals(5, school.ranks().get(1).price());
         }
 
@@ -136,15 +136,7 @@ class SkillTreeCalculatorTest {
             SkillStandingEntity skill =
                     first(stand(Set.of(), rank(Optional.empty(), plain("a", 100))));
             assertEquals(Enums.SkillState.OPEN, skill.state());
-            assertTrue(skill.buyable());
-        }
-
-        @Test
-        void standDoesNotOfferWhatCostsMoreThanThePlayerHas() {
-            SkillStandingEntity skill =
-                    first(stand(Set.of(), rank(Optional.empty(), plain("a", 101))));
-            assertEquals(Enums.SkillState.OPEN, skill.state());
-            assertFalse(skill.buyable());
+            assertTrue(skill.ready());
         }
 
         @Test
@@ -190,7 +182,7 @@ class SkillTreeCalculatorTest {
         void standKeepsASealedRankLockedUntilItsSealIsBought() {
             RankEntity rank = rank(seal(5, List.of(), List.of()), plain("a", 1));
             assertEquals(Enums.SkillState.LOCKED, first(stand(Set.of(), rank)).state());
-            assertTrue(stand(Set.of(), rank).ranks().get(0).buyable());
+            assertTrue(stand(Set.of(), rank).ranks().get(0).ready());
             assertTrue(stand(Set.of("#r"), rank).ranks().get(0).open());
         }
 
@@ -210,18 +202,15 @@ class SkillTreeCalculatorTest {
                             Set.of(),
                             rank(seal(5, List.of(), List.of())),
                             rank(seal(5, List.of(), List.of())));
-            assertTrue(school.ranks().get(0).buyable());
-            assertFalse(school.ranks().get(1).buyable());
+            assertTrue(school.ranks().get(0).ready());
+            assertFalse(school.ranks().get(1).ready());
             assertFalse(school.ranks().get(1).hasSomethingToBuy());
         }
 
         @Test
         void standDoesNotSellASealWithAnUnmetCondition() {
             assertFalse(
-                    stand(Set.of(), rank(seal(5, rules(UNMET), List.of())))
-                            .ranks()
-                            .get(0)
-                            .buyable());
+                    stand(Set.of(), rank(seal(5, rules(UNMET), List.of()))).ranks().get(0).ready());
         }
     }
 }

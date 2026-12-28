@@ -17,8 +17,8 @@ public record SchoolViewEntity(
         return count;
     }
 
-    /** True when something in any rank can be bought now. */
-    public boolean hasSomethingToBuy() {
-        return ranks.stream().anyMatch(RankViewEntity::hasSomethingToBuy);
+    /** True when something in any rank can be bought with this many coins. */
+    public boolean hasSomethingToBuy(long balance) {
+        return ranks.stream().anyMatch(r -> r.hasSomethingToBuy(balance));
     }
 }

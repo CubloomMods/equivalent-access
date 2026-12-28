@@ -90,6 +90,19 @@ class SkillCardCalculatorTest {
         }
 
         @Test
+        void cardOfASealFollowsTheCoinsThePlayerHasNow() {
+            SchoolViewEntity school =
+                    school(
+                            "a",
+                            new RankViewEntity("r", 0, true, false, 5, List.of(), true, List.of()));
+            assertEquals(
+                    Enums.CardButton.LOCKED,
+                    SkillCardCalculator.card(List.of(school), school, 0, "#0", 4)
+                            .orElseThrow()
+                            .button());
+        }
+
+        @Test
         void cardOfASkillBehindAClosedSealLeadsToIt() {
             SchoolViewEntity school =
                     school("a", rank(true, false, skill("x", Enums.SkillState.LOCKED, 1)));

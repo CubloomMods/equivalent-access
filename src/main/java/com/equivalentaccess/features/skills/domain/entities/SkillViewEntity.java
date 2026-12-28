@@ -19,13 +19,18 @@ public record SkillViewEntity(
         Enums.SkillState state,
         long price,
         List<NeedEntity> needs,
-        boolean buyable,
+        boolean ready,
         String also,
         String buttonLabel,
         String buttonSchool) {
     /** Keeps its own copies of the lists. */
     public SkillViewEntity {
         needs = List.copyOf(needs);
+    }
+
+    /** Whether the skill can be bought with this many coins. */
+    public boolean buyable(long balance) {
+        return ready && balance >= price;
     }
 
     /** A skill without a button of the pack. */
@@ -37,8 +42,8 @@ public record SkillViewEntity(
             Enums.SkillState state,
             long price,
             List<NeedEntity> needs,
-            boolean buyable,
+            boolean ready,
             String also) {
-        this(id, name, iconJson, note, state, price, needs, buyable, also, "", "");
+        this(id, name, iconJson, note, state, price, needs, ready, also, "", "");
     }
 }

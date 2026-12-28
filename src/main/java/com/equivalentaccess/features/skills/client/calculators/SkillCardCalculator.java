@@ -30,7 +30,8 @@ public final class SkillCardCalculator {
         RankViewEntity rank = school.ranks().get(index);
         if (target.equals("#" + index)) {
             boolean blocked = index > 0 && !school.ranks().get(index - 1).open();
-            return Optional.of(seal(rank, target, blocked ? wayIn(school, index - 1) : NONE));
+            return Optional.of(
+                    seal(rank, target, balance, blocked ? wayIn(school, index - 1) : NONE));
         }
         return rank.skills().stream()
                 .filter(s -> s.id().equals(target))
@@ -57,14 +58,14 @@ public final class SkillCardCalculator {
 
     /** The card of a rank's seal. */
     private static SkillCardEntity seal(
-            RankViewEntity rank, String target, OptionalInt closedBelow) {
+            RankViewEntity rank, String target, long balance, OptionalInt closedBelow) {
 
         Enums.CardButton button;
         if (rank.open()) {
             button = Enums.CardButton.OWNED;
         } else if (rank.earned()) {
             button = Enums.CardButton.EARN;
-        } else if (rank.buyable()) {
+        } else if (rank.buyable(balance)) {
             button = Enums.CardButton.BUY;
         } else {
             button = closedBelow.isPresent() ? Enums.CardButton.GO_SEAL : Enums.CardButton.LOCKED;

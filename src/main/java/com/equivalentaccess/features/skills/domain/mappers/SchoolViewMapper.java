@@ -33,7 +33,7 @@ public final class SchoolViewMapper {
                 r.open(),
                 r.price(),
                 r.needs(),
-                r.buyable(),
+                r.ready(),
                 r.skills().stream().map(SchoolViewMapper::skill).toList(),
                 r.rank().seal().map(SealEntity::earnedOnly).orElse(false));
     }
@@ -49,7 +49,7 @@ public final class SchoolViewMapper {
                 s.state(),
                 s.price(),
                 s.needs(),
-                s.buyable(),
+                s.ready(),
                 skill.also().orElse(""),
                 skill.button().map(b -> b.label()).orElse(""),
                 skill.button().map(b -> b.school()).orElse(""));

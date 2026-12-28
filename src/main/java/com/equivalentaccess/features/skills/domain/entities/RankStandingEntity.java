@@ -7,14 +7,14 @@ import java.util.List;
  *
  * @param price what the seal costs now, 0 when there is none
  * @param needs the seal's conditions while it is closed, met or not
- * @param buyable the seal can be bought now
+ * @param ready the seal can be bought by a player with the coins
  */
 public record RankStandingEntity(
         RankEntity rank,
         boolean open,
         long price,
         List<NeedEntity> needs,
-        boolean buyable,
+        boolean ready,
         List<SkillStandingEntity> skills) {
     /** Keeps its own copies of the lists. */
     public RankStandingEntity {
@@ -24,6 +24,6 @@ public record RankStandingEntity(
 
     /** True when the seal or a skill of this rank can be bought now. */
     public boolean hasSomethingToBuy() {
-        return buyable || skills.stream().anyMatch(SkillStandingEntity::buyable);
+        return ready || skills.stream().anyMatch(SkillStandingEntity::ready);
     }
 }

@@ -41,6 +41,9 @@ public final class SkillsScreen implements CodexPanelScreen {
     /** Draws the page. */
     private final SkillsRenderer renderer = new SkillsRenderer();
 
+    /** Ticks since the schools were last asked for. */
+    private int waited;
+
     /** The box of the open search. */
     private Optional<SearchBoxWidget> searchBox = Optional.empty();
 
@@ -89,6 +92,14 @@ public final class SkillsScreen implements CodexPanelScreen {
     /** Asks for the schools, as what the player has may have changed. */
     @Override
     public void onShow() {
+        PacketDistributor.sendToServer(new SkillsRequestPayload());
+    }
+
+    /** Asks again now and then, as progress changes while the page is open. */
+    @Override
+    public void tick() {
+        if (++waited < Constants.Skills.REFRESH_TICKS) return;
+        waited = 0;
         PacketDistributor.sendToServer(new SkillsRequestPayload());
     }
 

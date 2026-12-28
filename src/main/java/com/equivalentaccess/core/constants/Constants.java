@@ -337,6 +337,9 @@ public final class Constants {
         /** The room one school has on the bar under a ring, when few enough to have it all. */
         public static final int BAR_SLOT = 18;
 
+        /** Client ticks between two askings for the schools while the page is shown. */
+        public static final int REFRESH_TICKS = 20;
+
         /** The results a search shows at once. */
         public static final int RESULTS = 6;
 

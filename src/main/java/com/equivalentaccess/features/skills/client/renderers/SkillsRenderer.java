@@ -59,7 +59,7 @@ public final class SkillsRenderer {
             boolean on = school.id().equals(pointed.id());
             sprite(host, g, on ? "node_owned" : "node_open", target);
             icon(host, g, school.iconJson(), target);
-            if (school.hasSomethingToBuy()) {
+            if (school.hasSomethingToBuy(host.balance())) {
                 dot(host, g, target.x() + target.width(), target.y());
             }
         }
@@ -444,7 +444,9 @@ public final class SkillsRenderer {
         sprite(
                 host,
                 g,
-                rank.open() ? "seal_open" : rank.buyable() ? "seal_ready" : "seal_closed",
+                rank.open()
+                        ? "seal_open"
+                        : rank.buyable(host.balance()) ? "seal_ready" : "seal_closed",
                 at);
         if (!rank.open()) sprite(host, g, "lock", at.x() + at.width() - 3, at.centreY() - 1, 6, 8);
     }
@@ -479,7 +481,7 @@ public final class SkillsRenderer {
         RankViewEntity rank = school.ranks().get(index);
         String sprite = index == shown ? "rank_shown" : rank.open() ? "rank" : "rank_closed";
         sprite(host, g, sprite, at);
-        if (rank.hasSomethingToBuy()) dot(host, g, at.x(), at.y() + 3);
+        if (rank.hasSomethingToBuy(host.balance())) dot(host, g, at.x(), at.y() + 3);
         fill(host, g, at.x() + 2, at.y() + 2, 2, at.height() - 4, rank.color());
         int color =
                 index == shown

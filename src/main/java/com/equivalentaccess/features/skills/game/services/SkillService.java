@@ -63,13 +63,12 @@ public final class SkillService {
                                 school.facts(),
                                 paths -> new PlayerFactGateway(player, paths, stats));
         BiPredicate<String, String> bought = bought(player);
-        long balance = accounts.of(player).balance();
         List<SchoolViewEntity> views =
                 schools.all().stream()
                         .map(school ->
                                 SchoolViewMapper.view(
                                         SkillTreeCalculator.stand(
-                                                school, factsOf.apply(school), bought, balance)))
+                                                school, factsOf.apply(school), bought)))
                         .toList();
         PacketDistributor.sendToPlayer(player, new SkillsStatePayload(views));
     }

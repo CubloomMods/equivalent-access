@@ -45,7 +45,7 @@ public final class SchoolViewCodec {
         buf.writeBoolean(r.open());
         buf.writeVarLong(r.price());
         buf.writeCollection(r.needs(), SchoolViewCodec::writeNeed);
-        buf.writeBoolean(r.buyable());
+        buf.writeBoolean(r.ready());
         buf.writeCollection(r.skills(), SchoolViewCodec::writeSkill);
         buf.writeBoolean(r.earned());
     }
@@ -73,7 +73,7 @@ public final class SchoolViewCodec {
         buf.writeEnum(s.state());
         buf.writeVarLong(s.price());
         buf.writeCollection(s.needs(), SchoolViewCodec::writeNeed);
-        buf.writeBoolean(s.buyable());
+        buf.writeBoolean(s.ready());
         buf.writeUtf(s.also());
         buf.writeUtf(s.buttonLabel());
         buf.writeUtf(s.buttonSchool());
