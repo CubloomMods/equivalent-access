@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Reads conditions as shop and milestone files write them. All forms are optional:
+ * Reads conditions as shop and reward files write them. All forms are optional:
  *
  * <pre>{@code
  * "unlock":   {"stat": "income", "value": 100}            (older form, still supported)

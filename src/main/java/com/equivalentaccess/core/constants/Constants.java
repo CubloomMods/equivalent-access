@@ -285,7 +285,7 @@ public final class Constants {
         private Codex() {}
     }
 
-    /** Fixed names of the conditions shops and milestones use. */
+    /** Fixed names of the conditions shops and rewards use. */
     public static final class Condition {
         /** The start of the statistic that counts how often a creature was defeated. */
         public static final String KILLED_PREFIX = "killed:";
@@ -394,7 +394,7 @@ public final class Constants {
                         Value.ECONOMY_FILE, Value.SAMPLE_ECONOMY,
                         Knowledge.FILE, Knowledge.SAMPLE,
                         Income.FILE, Income.ESTATE_SAMPLE,
-                        Milestone.FILE, Milestone.SAMPLE,
+                        Reward.FILE, Reward.SAMPLE,
                         Bestiary.RULES_FILE, Bestiary.SAMPLE_RULES,
                         Chat.FILE, Chat.SAMPLE,
                         Compass.FILE, Compass.SAMPLE);
@@ -931,17 +931,17 @@ public final class Constants {
         private Compass() {}
     }
 
-    /** Fixed values of milestones. */
-    public static final class Milestone {
-        /** The file of the milestones. */
-        public static final String FILE = "milestones.json";
+    /** Fixed values of rewards. */
+    public static final class Reward {
+        /** The file of the rewards. */
+        public static final String FILE = "rewards.json";
 
-        /** The milestones file a fresh install gets. */
+        /** The rewards file a fresh install gets. */
         public static final String SAMPLE =
                 """
                 {
                   "facts": {},
-                  "milestones": []
+                  "rewards": []
                 }
                 """;
 
@@ -954,14 +954,14 @@ public final class Constants {
         /** Ticks between passes; both intervals are multiples of it. */
         public static final int PASS_TICKS = 20;
 
-        /** The mod whose quests show milestone progress. */
+        /** The mod whose quests show reward progress. */
         public static final String QUEST_MOD = "ftbquests";
 
         /** Ticks between checks of one quest task. */
         public static final int QUEST_CHECK_TICKS = 100;
 
         /** Holds constants only: never made. */
-        private Milestone() {}
+        private Reward() {}
     }
 
     /** Names the whole mod shares. */

@@ -22,7 +22,7 @@ com/equivalentaccess/
 | `estate` | Holdings and passive income | `economy`, `codex` |
 | `bestiary` | Creatures and their Summoning Sigils | `economy`, `codex` |
 | `surveyor` | Compasses to places | `economy`, `codex` |
-| `milestones` | Once-per-player rewards and FTB Quests progress | `economy` |
+| `rewards` | Once-per-player rewards and FTB Quests progress | `economy` |
 | `skills` | Schools of skills and their rank seals | `economy`, `codex` |
 
 ## Inside a feature
@@ -82,7 +82,7 @@ They are in `bestiary/game/mixins` and listed in `equivalent_access.mixins.json`
 | --- | --- | --- |
 | `estate` | `economy` | `StatGateway`: income, holdings and earned; `AccountsService` |
 | `codex` | `economy` | `PriceListService`, `AccountsService`, and requirements for shops |
-| `milestones` | `economy` | `PlayerStatsService`, `PlayerFactGateway` and `KnowledgeTeacherService` |
+| `rewards` | `economy` | `PlayerStatsService`, `PlayerFactGateway` and `KnowledgeTeacherService` |
 | `surveyor` | `economy` | `AccountsService` |
 | `surveyor` | `codex` | `HubTabsRegistry`, `CodexHostScreen`, `SearchBoxWidget`, `CodexSessionState` and `CreatureFacesGateway` |
 | `bestiary` | `codex` | `CreatureFacesGateway`, which it offers for other tabs |

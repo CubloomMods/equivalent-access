@@ -66,7 +66,7 @@ The card shows one line for each requirement: an icon, a name and `have / need`.
 | `{"stat": "mined:#minecraft:logs", "min": 64}` | any block of a tag mined |
 | `{"stat": "walked", "min": 5000}` | blocks walked, sprinted or sneaked |
 
-- These count the player's whole history in the world, and shops and milestones can use them too.
+- These count the player's whole history in the world, and shops and rewards can use them too.
 - A block that is placed and mined again counts again.
 - Any requirement of a skill or seal may set `"icon"`, an item id, for its line.
 - A name that does not fit its line is cut off: keep `label` short.
@@ -175,8 +175,8 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 | `access.json` | `table`, `tablet` and `key`, each `true` (default) or `false`: the ways into the Codex. The server refuses one that is off, and an open Codex closes when its way is turned off. Shop and Estate purchases need an open Codex. |
 | `economy.json` | `buyPercent` (default 100, at least 1) and `sellPercent` (default 75, at least 0). Selling above buying is allowed and logged as a warning, since players can then earn by trading back and forth. |
 | `estate.json` | The Estate: base income, the cap and the holdings, see [Estate](#estate). |
-| `milestones.json` | `{"facts": {...}, "milestones": [...]}`. A milestone is `{id, stat, coins (threshold), requires, knowledge (set id, optional), commands, message}`: `stat` is `coins`, `income`, `holdings` or `earned` (checked every 2 seconds); `requires` is a list of the same conditions shops use (see Requirements below) that may read the player's saved data through the file's `facts` (checked every 5 seconds). All conditions must hold. Runs once per player; `%player%` is replaced in commands. `task` (optional) is the code of an FTB Quests custom task that this milestone completes and whose bar shows its progress. A path that does not exist (yet) reads as missing data. |
-| `knowledge_sets.json` | Named lists of items a Knowledge Scroll or milestone teaches (`#tag` entries allowed; items without a value are skipped). |
+| `rewards.json` | `{"facts": {...}, "rewards": [...]}`. A reward is `{id, stat, coins (threshold), requires, knowledge (set id, optional), commands, message}`: `stat` is `coins`, `income`, `holdings` or `earned` (checked every 2 seconds); `requires` is a list of the same conditions shops use (see Requirements below) that may read the player's saved data through the file's `facts` (checked every 5 seconds). All conditions must hold. Runs once per player; `%player%` is replaced in commands. `task` (optional) is the code of an FTB Quests custom task that this reward completes and whose bar shows its progress. A path that does not exist (yet) reads as missing data. |
+| `knowledge_sets.json` | Named lists of items a Knowledge Scroll or reward teaches (`#tag` entries allowed; items without a value are skipped). |
 | `shops/<name>.json` | A shop tab: categories and entries, see below. |
 | `chat_filters.json` | `{"hide": ["^Learned spell: "]}`: regular expressions; any system chat line that matches is hidden on the client (messages above the hotbar are never touched). Use it for noisy lines another mod prints, e.g. a raw id after a command your shop ran. Default: nothing hidden. Invalid expressions are skipped and logged. |
 | `bestiary.json`, `bestiary/<mod>/<creature>.json` | Creatures and their Summoning Sigils, see [Bestiary](#bestiary). |
@@ -365,7 +365,7 @@ The ender dragon has no sigil.
                  "stack": {"id": "mod:item", "count": 1, "components": {"mod:component": "value"}},
                  "unlock": {"stat": "income", "value": 100}, "limit": 1 } ] }
 ```
-`stack` is a full item stack with data components, so one item id can be sold as many different things (spell tomes, enchanted books...). `unlock` is optional (same stats as milestones). `limit` is optional (max purchases per player). Check a file from the console or in game: `/equivalentaccess shop check <id>` lists entries that do not resolve, commands that do not parse and facts with invalid data paths.
+`stack` is a full item stack with data components, so one item id can be sold as many different things (spell tomes, enchanted books...). `unlock` is optional (same stats as rewards). `limit` is optional (max purchases per player). Check a file from the console or in game: `/equivalentaccess shop check <id>` lists entries that do not resolve, commands that do not parse and facts with invalid data paths.
 
 ### Teaching instead of giving: `commands`
 An entry with `commands` runs them as the buyer (permission level 4, `%player%` = their name) instead of handing over its stack, which then serves only as the icon. Their replies are not shown in chat, and what a command says on purpose, such as `say`, still is:

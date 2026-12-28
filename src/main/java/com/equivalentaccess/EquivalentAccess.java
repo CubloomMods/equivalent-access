@@ -12,7 +12,7 @@ import com.equivalentaccess.features.economy.EconomySlice;
 import com.equivalentaccess.features.economy.game.services.AccountsService;
 import com.equivalentaccess.features.economy.game.services.PlayerStatsService;
 import com.equivalentaccess.features.estate.IncomeSlice;
-import com.equivalentaccess.features.milestones.MilestoneSlice;
+import com.equivalentaccess.features.rewards.RewardSlice;
 import com.equivalentaccess.features.skills.SkillsSlice;
 import com.equivalentaccess.features.surveyor.SurveyorSlice;
 import com.equivalentaccess.shared.chat.ChatSlice;
@@ -79,7 +79,7 @@ public final class EquivalentAccess {
                 new CodexSlice(
                         accounts, economy.prices(), economy.client(), themes, feedback, stats),
                 income,
-                new MilestoneSlice(stats, economy),
+                new RewardSlice(stats, economy),
                 bestiary,
                 new SurveyorSlice(accounts, economy.prices()),
                 new SkillsSlice(accounts, stats),

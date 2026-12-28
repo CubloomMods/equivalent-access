@@ -13,7 +13,7 @@ It depends only on **NeoForge**. Everything is configured with plain JSON, hot-r
 - **Values**: `values.json` sets what each item is worth, and `economy.json` what buying costs and selling pays.
 - **Items for rewards**: Coin Vouchers (five tiers, any amount), Holding Deeds, Knowledge Scrolls, one-time Summoning Sigils.
 - **Compasses**: buy one for a kind of place, such as a village or a stronghold, and follow its needle.
-- **Milestones**: when a player's coins, income, holdings or lifetime earnings reach a threshold, grant a knowledge set, run commands, show a message. Great for completing quests automatically.
+- **Rewards**: when a player's coins, income, holdings or lifetime earnings reach a threshold, grant a knowledge set, run commands, show a message. Great for completing quests automatically.
 - **Chat filter**: `chat_filters.json` hides chat lines other mods print that a pack does not want to see.
 - **Commands**: `/equivalentaccess value set|reset|remove <item>`, `/equivalentaccess learn <set> [players]`, `/equivalentaccess shop check <shop>`, `/equivalentaccess bestiary edit|info|check`.
 

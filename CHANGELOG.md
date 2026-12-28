@@ -79,11 +79,13 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 
 - Example configs are written only on a new install, so a deleted file stays deleted.
 - Generators are now holdings, set with their income in `estate.json`.
-- Shops, holdings, vouchers, compasses, scrolls and milestones use coins and our learned items.
+- Shops, holdings, vouchers, compasses, scrolls and rewards use coins and our learned items.
 - The server refuses a shop or Estate purchase unless the Codex is open.
 - `emc_voucher_*` items are now `coin_voucher_*`, with the `coins` component.
 - Summoned creatures drop what they picked up or were given, but not ordinary spawn gear.
-- Config fields: `baseEmcPerMinute` is `baseIncome` in `estate.json`, and a milestone's `emc` is `coins`.
+- Config fields: `baseEmcPerMinute` is `baseIncome` in `estate.json`, and a reward's `emc` is `coins`.
+- `milestones.json` is now `rewards.json`, with its list named `rewards`.
+- `milestones.json` is now `rewards.json`, with its list named `rewards`.
 - The locator's `emcCost` is `cost`.
 - The `generators` statistic is now `holdings`.
 - The Generator Deed is now `holding_deed`, with the `holding` component.
@@ -95,7 +97,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 ### Fixed
 
 - An error from a modded creature or a command no longer breaks the whole action.
-- The server log no longer names the player who reaches a milestone.
+- The server log no longer names the player who earns a reward.
 - A failed purchase whose refund is refused now says your payment was not returned.
 
 ## 0.1.0 - 2026-12-22
