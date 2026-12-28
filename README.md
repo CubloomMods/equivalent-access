@@ -1,34 +1,68 @@
 # Equivalent Access
 
-A small, pack-friendly **economy mod** for Minecraft 1.21.1 (NeoForge). It gives players one window, the **Codex**, to sell items for coins and buy back what they have learned, and gives pack makers data-driven tools to hand out coins, knowledge and rewards.
+An **economy mod** for Minecraft 1.21.1 (NeoForge), made for modpack creators. Players get one window, the **Codex**: they sell items for coins, buy back what they have learned, and spend the rest on skills, holdings, creatures and compasses.
 
-It depends only on **NeoForge**. Everything is configured with plain JSON, hot-reloaded while the game runs.
+It depends only on NeoForge. Everything is configured with plain JSON, and a new install comes with examples that a pack can change or remove.
 
-## What it adds
-- **The Codex** (a table, a tablet or one key, default apostrophe): a window with tabs, in the Minecraft look or three others from Resource Packs.
-  - **Collection**: sell an item to learn it, then buy it back whenever you like. Favourites, locks against selling and prices on every item.
-  - **Bestiary**: a journal of every creature you have defeated, modded ones included. Ten kills unlock a sigil to farm it with, and further kills earn ranks that pay coins.
-  - **Skills**: schools of skills bought with coins, opened rank by rank.
-  - **Estate**: virtual holdings bought with coins. They exist only in your account and store coins until you collect them. The next one of a kind costs `baseCost * growth^owned`.
-  - **Shop tabs**: every file in `config/equivalent_access/shops/` becomes a tab that sells item stacks (including data components), with unlock conditions, requirements read from the player's data, purchase limits, and entries that run commands (e.g. teach a skill) instead of giving an item.
-- **Values**: `values.json` sets what each item is worth, and `economy.json` what buying costs and selling pays.
-- **Items for rewards**: Coin Vouchers (five tiers, any amount), Holding Deeds, Knowledge Scrolls, one-time Summoning Sigils.
-- **Compasses**: buy one for a kind of place, such as a village or a stronghold, and follow its needle.
-- **Rewards**: when a player's coins, income, holdings or lifetime earnings reach a threshold, grant a knowledge set, run commands, show a message. Great for completing quests automatically.
-- **Chat filter**: `chat_filters.json` hides chat lines other mods print that a pack does not want to see.
-- **Commands**: `/equivalentaccess value set|reset|remove <item>`, `/equivalentaccess learn <set> [players]`, `/equivalentaccess shop check <shop>`, `/equivalentaccess bestiary edit|info|check`.
+## What players get
 
-## For pack makers
-See [docs/PACK_MAKERS.md](docs/PACK_MAKERS.md): every config file, every item, and a worked shop example.
+**Collection.** Sell an item to learn it, then buy it back whenever you like.
+
+![The Codex showing learned items and their prices](docs/images/collection.png)
+
+**Bestiary.** Every creature you have defeated. Enough kills unlock a sigil to farm it with.
+
+![A Bestiary page for one creature, with its drops](docs/images/bestiary.png)
+
+**Skills.** Schools of skills bought with coins and opened rank by rank.
+
+![The wheel of skill schools](docs/images/skills.png)
+
+**Estate.** Holdings that earn coins over time and store them until you collect.
+
+![An Estate page for one holding, with its animated scene](docs/images/estate.png)
+
+**Compasses.** Buy a compass to a kind of place and follow its needle.
+
+![The list of places to buy a compass for](docs/images/compasses.png)
+
+## What a pack can configure
+
+- **Shops:** your own tabs of items or commands, with requirements and purchase limits.
+- **Rewards:** commands, knowledge and messages when a player reaches a goal, also as FTB Quests tasks.
+- **Values:** what every item is worth, what buying costs and what selling pays.
+- **Coins:** one to four, with your names and symbols.
+- **Look:** four built-in looks, and resource packs for the rest.
+
+## Start configuring
+
+1. Start the game once. The examples are written to `config/equivalent_access/`.
+2. Change a file, for example the price of an item in `values.json`:
+
+   ```json
+   { "values": { "minecraft:diamond": 800 } }
+   ```
+
+3. The change applies while the game runs. Check your files with `/equivalentaccess check`.
+
+## Guide
+
+| You want to | Read |
+| --- | --- |
+| Know where the files are, or ship them in a datapack | [Config files and datapacks](docs/guide/files-and-datapacks.md) |
+| Set coins, item values and selling | [Money and values](docs/guide/money-and-values.md) |
+| Change how the Codex is opened | [The Codex](docs/guide/codex.md) |
+| Set up holdings | [Estate](docs/guide/estate.md) |
+| Write schools of skills | [Skills](docs/guide/skills.md) |
+| List places for compasses | [Compasses](docs/guide/compasses.md) |
+| Change creatures and sigils | [Bestiary](docs/guide/bestiary.md) |
+| Add a shop tab | [Shops](docs/guide/shops.md) |
+| Give rewards and items | [Rewards and items](docs/guide/rewards-and-items.md) |
+| Restyle the Codex | [Changing the look](docs/guide/look.md) |
+| Check what does not work | [Commands](docs/guide/commands.md) |
 
 ## For developers
-
-- [Development](docs/development.md): build, run and release.
-- [Architecture](docs/architecture.md): how the parts fit together.
-- [Tasks](docs/tasks.md): what is being worked on.
+`./gradlew build` builds and tests the mod, with Java 21. See [Development](docs/development.md), [Architecture](docs/architecture.md) and [Tasks](docs/tasks.md).
 
 ## Status
-Beta. Used by the *Mineshoku: Equivalent Reincarnation* modpack, which is where it is play-tested. A new install gets example generators, skills, compasses and rewards, which a pack can replace or remove.
-
-## License
-MIT. See [LICENSE](LICENSE).
+Beta. MIT license, see [LICENSE](LICENSE).

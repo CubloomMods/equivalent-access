@@ -1,0 +1,30 @@
+# The Codex
+
+How players open the Codex and use its Collection, and how to turn ways in off.
+
+## Opening it
+
+Press the Codex key (default apostrophe), or right-click a Codex Table or a Codex Tablet.
+
+- The table is crafted from 2 iron ingots, 1 book and 5 planks.
+- A datapack recipe at `equivalent_access:codex_table` replaces that one.
+- The tablet is crafted from 4 gold ingots, 1 ender pearl and 1 table, replaced by a recipe at `equivalent_access:codex_tablet`.
+- Their values come from their recipes, like any crafted item.
+
+
+`access.json` turns each way in on or off with `table`, `tablet` and `key`, each `true` (default) or `false`.
+
+- The server refuses a way that is off, and an open Codex closes when its way is turned off.
+- Shop and Estate purchases need an open Codex.
+- Each shop file adds a tab, see [Shops](shops.md). The other tabs show only when they have content.
+
+## Collection
+
+- Click buys one onto the cursor, and shift-click buys a full stack. Items you cannot afford are greyed.
+- Shift-click an inventory item, or put it on the sell slot, to sell it. Right-click on the sell slot sells one.
+- Selling one item learns it.
+- Every item shows what it sells for, in any inventory; the collection shows what one costs. Shift adds the other prices.
+- The **?** beside the title explains locking.
+- Search by name, or by mod with `@modid`.
+- Alt-click a learned item to make it a favourite.
+- Alt-click an inventory item to lock it against selling. An item that does not stack (tools, armour, shulker boxes) is locked on its own, and the lock travels with it; a stacking item (diamonds) locks every one of its kind. A box holding a locked item cannot be sold.

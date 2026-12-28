@@ -1,0 +1,85 @@
+# Money and values
+
+The coins, what each item is worth and what selling it pays.
+
+## Coins
+
+The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. Prices in every file are in the lowest coin.
+
+A pack can set its own coins in `economy.json`, one to four, lowest first:
+
+```json
+{ "money": { "coins": [
+  { "name": "Copper", "icon": "copper" },
+  { "name": "Silver", "icon": "silver", "worth": 100 },
+  { "name": "Gold", "icon": "gold", "worth": 100 },
+  { "name": "Emerald", "icon": "emerald", "worth": 1000 } ] } }
+```
+
+A single coin written as text:
+
+```json
+{ "money": { "coins": [ { "name": "Dollar", "symbol": "$", "before": true } ] } }
+```
+
+| Field | Meaning |
+| --- | --- |
+| `name` | A name or language key, read out by the narrator |
+| `icon` | A picture: `copper`, `silver`, `gold`, `platinum`, `emerald` or `diamond` |
+| `symbol` | Text beside the number, in place of `icon` |
+| `before` | `true` writes the symbol before the number |
+| `worth` | How many of the coin before make one, from 2 to 10000; not on the first |
+
+- The highest coin's number is shortened past 9999, such as `12.3k`.
+- Only coins with a picture fly when money comes in.
+- A balance keeps its number of lowest coins when a pack changes the coins.
+- Coins that cannot be used are logged, and the mod's three stay.
+
+## Buying and selling
+
+`economy.json` also sets the percentages of an item's value.
+
+| Field | Meaning |
+| --- | --- |
+| `buyPercent` | What buying costs. Default 100, at least 1. |
+| `sellPercent` | What selling pays. Default 75, at least 0. |
+
+Selling above buying is allowed and logged as a warning, since players can then earn by trading back and forth.
+
+## Item values
+
+- The mod sets the value of what is dug, gathered or looted.
+- A crafted item is worth what its cheapest recipe uses up, shared over how many it makes, and may be a fraction of a copper.
+- Crafting, smelting, stonecutting and smithing recipes count, those of mods and datapacks included.
+- Your `values.json` entries replace both, and everything made from them follows.
+- `"builtInValues": false` in `values.json` drops the mod's own values: only yours count, and what recipes make of them.
+
+`values.json` holds only your changes:
+
+```json
+{ "values": { "minecraft:diamond": 800, "minecraft:elytra": 0, "#minecraft:logs": 6 } }
+```
+
+- A number is the price in copper, and `0` means the item cannot be traded.
+- `#` names an item tag, and an item beats its tag.
+- `{"sells_as": "minecraft:book"}` makes an item trade as another one.
+
+## Selling rules
+
+- A potion, a tipped arrow and an enchanted book sell as the glass bottle, the arrow and the book: the player learns that item.
+- They are worth what it is, until you give them a number of their own, which changes only them.
+- A price above the glass bottle's for `minecraft:potion` lets players earn by filling bottles with water.
+- A price is the item's value times the buy or sell percentage. A purchase or sale is rounded **up** to a whole copper once, on its total.
+- A damaged item pays by the durability left.
+- A loaded crossbow pays for the arrows it used; the two extra arrows of multishot pay nothing.
+- A modded item that has things inside is not sold. It is asked through NeoForge's item capability and the items named in its data, with nothing made for a particular mod.
+- A modded item that carries a storage id, and reports nothing inside or cannot say, is sold only after a warning that anything inside is destroyed.
+- The tablet in use cannot be moved, dropped or sold while its Codex is open.
+- A locked item, or a container holding one, is not sold. A locked shulker box keeps its lock when placed and broken.
+- A filled container pays for itself and its contents and teaches both. It cannot be sold while anything inside has no value.
+- Filled, damaged, enchanted and renamed items are sold only after a confirmation. Buying back gives a plain new item. What a mod writes on an item merely for having it does not count as a change.
+
+## Pricing tips
+
+- Size prices with a simulation of an efficient player (cumulative coins earned per hour), not by feel. A cost growth of about 1.25x per unit owned gave a calm curve in the reference pack.
+- Keep `sellPercent` at or below `buyPercent` unless trading for profit is the point.

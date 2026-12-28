@@ -57,7 +57,7 @@ item or message  ->  use case  ->  domain interfaces  <-  game and data implemen
 - `EquivalentAccess` creates the value and account parts, the player statistics and then each other slice.
 - A `*Slice` creates its repositories and use cases and passes them on.
 - A slice with a tab in the Codex is a `TabSlice`.
-- To add a feature, the owner adds its row above; then add a folder with a slice and list it in `EquivalentAccess`.
+- To add a feature: the owner approves its row in [Features](#features), then add its folder and slice and list it in `EquivalentAccess`.
 
 ## Mixins
 
@@ -87,6 +87,8 @@ They are in `bestiary/game/mixins` and listed in `equivalent_access.mixins.json`
 | `surveyor` | `codex` | `HubTabsRegistry`, `CodexHostScreen`, `SearchBoxWidget`, `CodexSessionState` and `CreatureFacesGateway` |
 | `bestiary` | `codex` | `CreatureFacesGateway`, which it offers for other tabs |
 | `bestiary` | `economy` | `PriceListService` and `AccountsService`, for sigils and milestone coins |
+| `skills` | `economy` | `AccountsService`, player facts and requirements |
+| `skills` | `codex` | `HubTabsRegistry` and `CodexHostScreen`, for its tab |
 | `estate`, `bestiary` | `codex` | `HubTabsRegistry` and `CodexHostScreen`, for their tabs |
 | `bestiary` | `codex` | `CatalogViewCalculator` and `ScrollbarCalculator` for its list, and `ClientFeedbackService` for sounds |
 

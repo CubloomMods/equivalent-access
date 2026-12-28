@@ -23,4 +23,4 @@ The full list for this mod is the [NeoForge profile](ai/standards/profiles/java-
 ## This project
 
 - [Project rules](ai/project/rules.md).
-- [Architecture](docs/architecture.md), [Development](docs/development.md), [Tasks](docs/tasks.md), [Pack makers](docs/PACK_MAKERS.md).
+- [Architecture](docs/architecture.md), [Development](docs/development.md), [Tasks](docs/tasks.md), [Guide for pack makers](docs/guide/README.md), [Product](docs/product.md).
