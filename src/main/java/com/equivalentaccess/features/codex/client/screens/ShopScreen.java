@@ -10,8 +10,6 @@ import com.equivalentaccess.features.codex.game.payloads.ShopCategoryPayload;
 import com.equivalentaccess.features.codex.game.payloads.ShopEntryPayload;
 import com.equivalentaccess.features.codex.game.payloads.ShopRequestPayload;
 import com.equivalentaccess.features.codex.game.payloads.ShopStatePayload;
-import com.equivalentaccess.features.economy.domain.formatters.CoinTextFormatter;
-import com.equivalentaccess.features.economy.domain.formatters.CoinsFormatter;
 import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter;
 import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.ArrayList;
@@ -340,12 +338,12 @@ public final class ShopScreen implements CodexPanelScreen {
                 e.teaches(),
                 e.lockBrief().map(ShopScreen::coins),
                 e.note().map(ShopScreen::coins),
-                CoinsFormatter.split(e.price(), CoinLabelsFormatter.formats()));
+                CoinLabelsFormatter.text(e.price()));
     }
 
     /** Writes the coin amounts the server left as marks. */
     private static String coins(String text) {
-        return CoinTextFormatter.expand(text, CoinLabelsFormatter.formats());
+        return CoinLabelsFormatter.expand(text);
     }
 
     /** Whether its purchase limit is reached. */

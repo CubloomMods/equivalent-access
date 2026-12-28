@@ -9,6 +9,7 @@ import com.equivalentaccess.features.codex.client.screens.CodexHostScreen;
 import com.equivalentaccess.features.codex.domain.entities.CodexThemeEntity;
 import com.equivalentaccess.features.codex.game.services.IconsService;
 import com.equivalentaccess.features.economy.domain.formatters.CoinsFormatter;
+import com.equivalentaccess.features.economy.domain.states.MoneyState;
 import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter;
 import com.equivalentaccess.features.estate.client.states.CollectionState;
 import com.equivalentaccess.features.estate.client.states.PictureState;
@@ -190,7 +191,8 @@ public final class EstateDrawRenderer {
     void coins(CollectionState from, float progress) {
         CoinFlightRenderer.draw(
                 g,
-                CoinsFormatter.pieces(from.amount(), host.theme().coinsOfAKind()),
+                CoinsFormatter.pieces(
+                        from.amount(), host.theme().coinsOfAKind(), MoneyState.current()),
                 host.left() + from.fromX(),
                 host.top() + from.fromY(),
                 host.left() + PAGE_RIGHT - 16,

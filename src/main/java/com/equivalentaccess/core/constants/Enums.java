@@ -220,16 +220,6 @@ public final class Enums {
         FULL
     }
 
-    /** The coins of the one balance, highest first. */
-    public enum Coin {
-        /** Worth a hundred silver. */
-        GOLD,
-        /** Worth a hundred copper. */
-        SILVER,
-        /** The unit the balance is kept in. */
-        COPPER
-    }
-
     /** What a creature a sigil summoned leaves behind. */
     public enum LootMode {
         /** Its drops, thinned only where a chance says so. */

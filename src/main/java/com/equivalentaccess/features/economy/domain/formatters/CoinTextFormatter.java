@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.economy.domain.formatters;
 
-import com.equivalentaccess.features.economy.domain.entities.CoinFormatsEntity;
+import com.equivalentaccess.features.economy.domain.entities.MoneyEntity;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -23,12 +23,12 @@ public final class CoinTextFormatter {
     /**
      * The text with every mark written as coins; a number too large for a long is left as it is.
      */
-    public static String expand(String text, CoinFormatsEntity formats) {
+    public static String expand(String text, MoneyEntity money) {
         return MARK.matcher(text)
                 .replaceAll(found -> {
                     try {
                         long copper = Long.parseLong(found.group(1));
-                        return Matcher.quoteReplacement(CoinsFormatter.split(copper, formats));
+                        return Matcher.quoteReplacement(CoinsFormatter.split(copper, money));
                     } catch (NumberFormatException ex) {
                         return Matcher.quoteReplacement(found.group());
                     }

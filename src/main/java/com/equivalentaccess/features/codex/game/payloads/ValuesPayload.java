@@ -1,6 +1,7 @@
 package com.equivalentaccess.features.codex.game.payloads;
 
 import com.equivalentaccess.features.codex.game.dtos.ValueLineDto;
+import com.equivalentaccess.features.economy.domain.entities.MoneyEntity;
 import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.HashMap;
 import java.util.List;
@@ -12,7 +13,11 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /** Server to client: every item value and the percentages, so that hovering can show prices. */
 public record ValuesPayload(
-        List<ValueLineDto> values, Map<String, String> sellsAs, int buyPercent, int sellPercent)
+        List<ValueLineDto> values,
+        Map<String, String> sellsAs,
+        int buyPercent,
+        int sellPercent,
+        MoneyEntity money)
         implements CustomPacketPayload {
     /** Keeps its own copy. */
     public ValuesPayload {
@@ -35,6 +40,8 @@ public record ValuesPayload(
                     ValuesPayload::buyPercent,
                     ByteBufCodecs.VAR_INT,
                     ValuesPayload::sellPercent,
+                    CoinDto.MONEY,
+                    ValuesPayload::money,
                     ValuesPayload::new);
 
     /** Which message this is. */

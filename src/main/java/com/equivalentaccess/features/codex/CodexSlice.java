@@ -46,6 +46,7 @@ import com.equivalentaccess.features.codex.game.states.ClientCodexState;
 import com.equivalentaccess.features.codex.game.states.CodexSessionState;
 import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import com.equivalentaccess.features.economy.domain.states.ClientAccountState;
+import com.equivalentaccess.features.economy.domain.states.MoneyState;
 import com.equivalentaccess.features.economy.game.services.AccountsService;
 import com.equivalentaccess.features.economy.game.services.PlayerStatsService;
 import com.equivalentaccess.shared.config.services.ConfigSourcesService;
@@ -347,7 +348,13 @@ public final class CodexSlice implements TabSlice {
         registrar.playToClient(
                 ValuesPayload.TYPE,
                 ValuesPayload.CODEC,
-                (p, ctx) -> GameThreadHandler.run(ctx, () -> client.setValues(p)));
+                (p, ctx) ->
+                        GameThreadHandler.run(
+                                ctx,
+                                () -> {
+                                    MoneyState.replace(p.money());
+                                    client.setValues(p);
+                                }));
         registrar.playToClient(
                 CatalogPayload.TYPE,
                 CatalogPayload.CODEC,

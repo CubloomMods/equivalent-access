@@ -6,6 +6,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 
 ### Added
 
+- A pack can set one to four coins in `economy.json`, as pictures or symbols.
 - Resource packs can change tab and requirement icons, badge colors and the locked shade.
 - Compass headings take their icons from `compasses.json`.
 - `builtInValues` in `values.json` turns the mod's own item values off.

@@ -2,16 +2,18 @@ package com.equivalentaccess.features.economy.data.models;
 
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.economy.domain.entities.EconomySettingsEntity;
+import com.equivalentaccess.features.economy.domain.entities.MoneyEntity;
 import com.google.gson.JsonObject;
 
 /** {@code economy.json}. */
-public record EconomyModel(int buyPercent, int sellPercent) {
+public record EconomyModel(int buyPercent, int sellPercent, MoneyEntity money) {
     /** Reads the file, filling in what it leaves out. */
     public static EconomyModel fromJson(JsonObject root) {
         EconomyModel model =
                 new EconomyModel(
                         percent(root, "buyPercent", Constants.Value.DEFAULT_BUY_PERCENT),
-                        percent(root, "sellPercent", Constants.Value.DEFAULT_SELL_PERCENT));
+                        percent(root, "sellPercent", Constants.Value.DEFAULT_SELL_PERCENT),
+                        CoinModel.money(root));
         if (model.toEntity().sellsAboveBuying()) { // toEntity rejects a wrong number here
             Constants.Mod.LOG.warn("economy.json sells above buying: trading back and forth earns");
         }
@@ -30,6 +32,6 @@ public record EconomyModel(int buyPercent, int sellPercent) {
 
     /** The settings the file defines; a number out of range is rejected. */
     public EconomySettingsEntity toEntity() {
-        return new EconomySettingsEntity(buyPercent, sellPercent);
+        return new EconomySettingsEntity(buyPercent, sellPercent, money);
     }
 }

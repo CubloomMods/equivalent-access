@@ -15,6 +15,7 @@ import com.equivalentaccess.features.codex.game.payloads.ToggleFavouritePayload;
 import com.equivalentaccess.features.codex.game.services.IconsService;
 import com.equivalentaccess.features.codex.game.states.ClientCodexState;
 import com.equivalentaccess.features.economy.domain.formatters.CoinsFormatter;
+import com.equivalentaccess.features.economy.domain.states.MoneyState;
 import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter;
 import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.ArrayList;
@@ -282,7 +283,8 @@ public final class CollectionScreen implements CodexPanelScreen {
         if (progress >= 1) return;
         CoinFlightRenderer.draw(
                 g,
-                CoinsFormatter.pieces(sale.amount(), host.theme().coinsOfAKind()),
+                CoinsFormatter.pieces(
+                        sale.amount(), host.theme().coinsOfAKind(), MoneyState.current()),
                 flownFromX,
                 flownFromY,
                 toX,

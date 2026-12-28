@@ -984,6 +984,29 @@ public final class Constants {
         /** Copper in one gold. */
         public static final long COPPER_PER_GOLD = 10_000;
 
+        /** The most coins a pack's money has. */
+        public static final int MOST_COINS = 4;
+
+        /** The most of one coin that may make the next. */
+        public static final int MOST_WORTH = 10_000;
+
+        /** The highest coin's number is shortened past this. */
+        public static final long SHORTEN_ABOVE = 9_999;
+
+        /** The coin pictures in the order they lie in the coin picture. */
+        public static final java.util.List<String> ICONS =
+                java.util.List.of("gold", "silver", "copper", "platinum", "emerald", "diamond");
+
+        /** The character of each coin picture in the coin font. */
+        public static final java.util.Map<String, String> GLYPHS =
+                java.util.Map.of(
+                        "gold", "\uE001",
+                        "silver", "\uE002",
+                        "copper", "\uE003",
+                        "platinum", "\uE004",
+                        "emerald", "\uE005",
+                        "diamond", "\uE006");
+
         /** Holds constants only: never made. */
         private Money() {}
     }

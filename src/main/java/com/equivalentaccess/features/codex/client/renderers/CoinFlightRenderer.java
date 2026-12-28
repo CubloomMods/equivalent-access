@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.codex.client.renderers;
 
-import com.equivalentaccess.core.constants.Enums;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
@@ -13,7 +13,7 @@ public final class CoinFlightRenderer {
     /** The coins at {@code progress}, from 0 to 1, of their way between two spots on the screen. */
     public static void draw(
             GuiGraphics g,
-            List<Enums.Coin> pieces,
+            List<String> pieces,
             int fromX,
             int fromY,
             int toX,
@@ -38,18 +38,14 @@ public final class CoinFlightRenderer {
                     0,
                     8,
                     8,
-                    24,
+                    8 * Constants.Money.ICONS.size(),
                     8);
         }
         g.pose().popPose();
     }
 
-    /** Where a metal's coin starts in the coin picture. */
-    private static int start(Enums.Coin coin) {
-        return switch (coin) {
-            case GOLD -> 0;
-            case SILVER -> 8;
-            case COPPER -> 16;
-        };
+    /** Where a coin starts in the coin picture. */
+    private static int start(String icon) {
+        return 8 * Constants.Money.ICONS.indexOf(icon);
     }
 }

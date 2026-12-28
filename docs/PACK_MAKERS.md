@@ -106,7 +106,36 @@ A button of your own, beside **Buy**, opens a school or runs commands:
 A resource pack changes the sprites under `textures/gui/sprites/skills/` (`tier.png` is the lit box side, tinted with the school\'s colour), the colours of `codex_theme.json` and the words starting `skills.equivalent_access` in the language files.
 
 ## Money
-The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. Prices in every file are in copper.
+The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. Prices in every file are in the lowest coin.
+
+A pack can set its own coins in `economy.json`, one to four, lowest first:
+
+```json
+{ "money": { "coins": [
+  { "name": "Copper", "icon": "copper" },
+  { "name": "Silver", "icon": "silver", "worth": 100 },
+  { "name": "Gold", "icon": "gold", "worth": 100 },
+  { "name": "Emerald", "icon": "emerald", "worth": 1000 } ] } }
+```
+
+A single coin written as text:
+
+```json
+{ "money": { "coins": [ { "name": "Dollar", "symbol": "$", "before": true } ] } }
+```
+
+| Field | Meaning |
+| --- | --- |
+| `name` | A name or language key, read out by the narrator |
+| `icon` | A picture: `copper`, `silver`, `gold`, `platinum`, `emerald` or `diamond` |
+| `symbol` | Text beside the number, in place of `icon` |
+| `before` | `true` writes the symbol before the number |
+| `worth` | How many of the coin before make one, from 2 to 10000; not on the first |
+
+- The highest coin's number is shortened past 9999, such as `12.3k`.
+- Only coins with a picture fly when money comes in.
+- A balance keeps its number of lowest coins when a pack changes the coins.
+- Coins that cannot be used are logged, and the mod's three stay.
 
 ## Estate
 
@@ -431,10 +460,10 @@ A resource pack replaces any of these, with no change to the mod:
 |---|---|
 | `equivalent_access/textures/gui/sprites/codex/*.png` | Window, slots, sell slot, search box, tabs, scrollbar, star, padlock and sparkle |
 | `equivalent_access/codex_theme.json` | Text and line colours, as `#RRGGBB` or `#AARRGGBB`, and the Estate's fades and animations, below |
-| `equivalent_access/textures/font/coins.png` | The gold, silver and copper coin icons, 8x8 each |
+| `equivalent_access/textures/font/coins.png` | The coin pictures, 8x8 each, in a row: gold, silver, copper, platinum, emerald, diamond |
 | `equivalent_access/textures/item/*.png` | Item icons |
 | `equivalent_access/textures/gui/sprites/estate/*.png` | The Estate's scenes, see [Estate](#estate) |
-| `equivalent_access/lang/*.json` | All wording, including how each coin is written (`coin.equivalent_access.*`) |
+| `equivalent_access/lang/*.json` | All wording |
 | `equivalent_access/sounds.json` | The coin and page-turn sounds |
 
 The Estate reads these from `codex_theme.json` too:
