@@ -215,6 +215,33 @@ class SkillsLayoutCalculatorTest {
     }
 
     @Nested
+    @DisplayName("Method targets() of the rank tabs behaves correctly")
+    class Tabs {
+        /** The tabs of a school of this many ranks. */
+        private List<SkillTargetEntity> tabs(int ranks) {
+            RankViewEntity[] all = new RankViewEntity[ranks];
+            for (int i = 0; i < ranks; i++) all[i] = rank(false, true);
+            SchoolViewEntity school = school("a", all);
+            SkillsPageState state = new SkillsPageState();
+            state.open(school);
+            return of(
+                    SkillsLayoutCalculator.targets(List.of(school), state), Enums.SkillTarget.RANK);
+        }
+
+        @Test
+        void targetsShareTheSameWidthAmongAnyNumberOfRankTabs() {
+            for (int ranks = 1; ranks <= Constants.Skills.MAX_RANKS; ranks++) {
+                List<SkillTargetEntity> tabs = tabs(ranks);
+                SkillTargetEntity last = tabs.get(ranks - 1);
+                assertEquals(ranks, tabs.size());
+                assertEquals(8, tabs.get(0).x());
+                assertTrue(last.x() + last.width() <= 172);
+                assertTrue(last.x() + last.width() > 164);
+            }
+        }
+    }
+
+    @Nested
     @DisplayName("Method targets() of the school arrows behaves correctly")
     class Arrows {
         /** A ring's places of this kind, the first of this many schools shown. */

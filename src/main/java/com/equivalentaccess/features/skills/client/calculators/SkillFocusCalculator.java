@@ -6,8 +6,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Where the keyboard goes next. The page has parts: the wheel or ring, the rail, the arrows and the
- * card's buttons. Left and Right walk within a part, Tab goes from part to part.
+ * Where the keyboard goes next. The page has parts: the wheel or ring, the rank tabs, the arrows
+ * and the card's buttons. Left and Right walk within a part, Tab goes from part to part.
  */
 public final class SkillFocusCalculator {
     /** Holds functions only: never made. */

@@ -29,7 +29,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-/** Draws the wheel, a rank's ring, the side rail, the arrows and the card. */
+/** Draws the wheel, a rank's ring, the rank tabs, the arrows and the card. */
 public final class SkillsRenderer {
     /** Turns a pack's icons into stacks. */
     private final ItemStackParser stacks = new ItemStackParser();
@@ -118,7 +118,7 @@ public final class SkillsRenderer {
         text(host, g, count, countAt, 203, host.theme().muted());
     }
 
-    /** One rank: its ring with a line to each skill, the rail and the arrows. */
+    /** One rank: its ring with a line to each skill, the rank tabs and the arrows. */
     public void ring(
             CodexHostScreen host,
             GuiGraphics g,
@@ -130,12 +130,12 @@ public final class SkillsRenderer {
         RankViewEntity rank = school.ranks().get(index);
         sprite(host, g, "window", 0, 0, 180, 216);
         text(host, g, fit(host, school.name(), 66), 31, 10, theme.title());
-        text(host, g, fit(host, rank.name(), 100), 12, 20, theme.text());
         money(host, g);
         int cx = SkillsLayoutCalculator.RING_X;
         int cy = SkillsLayoutCalculator.RING_Y;
         int radius = SkillsLayoutCalculator.RADIUS;
-        circle(host, g, cx, cy, radius, rank.open() ? theme.title() : theme.line());
+        centred(host, g, fit(host, rank.name(), 160), cx, 40, theme.muted());
+        circle(host, g, cx, cy, radius, rank.open() ? rank.color() : theme.line());
         spokes(host, g, school, rank, targets);
         for (SkillTargetEntity target : targets) {
             switch (target.kind()) {
@@ -148,10 +148,9 @@ public final class SkillsRenderer {
                 case BACK -> {
                     sprite(host, g, "node_open", target);
                     icon(host, g, school.iconJson(), target.centreX() - 8, target.y() + 6);
-                    centred(host, g, owned(school), cx, target.y() + 24, theme.text());
+                    centred(host, g, owned(rank), cx, target.y() + 24, theme.text());
                 }
-                case RANK ->
-                        rankStep(host, g, school, Integer.parseInt(target.key()), index, target);
+                case RANK -> tab(host, g, school, Integer.parseInt(target.key()), index, target);
                 case PREVIOUS, NEXT ->
                         schools.stream()
                                 .filter(s -> s.id().equals(target.key()))
@@ -213,6 +212,12 @@ public final class SkillsRenderer {
                 fill(host, g, x, y, width, width, mine ? school.color() : host.theme().line());
             }
         }
+    }
+
+    /** How many skills of one rank are the player's, as "4/11". */
+    private static Component owned(RankViewEntity rank) {
+        long mine = rank.skills().stream().filter(s -> s.state() == Enums.SkillState.OWNED).count();
+        return Component.literal(mine + "/" + rank.skills().size());
     }
 
     /** How many skills of the school are the player's, as "1/6". */
@@ -473,8 +478,8 @@ public final class SkillsRenderer {
         }
     }
 
-    /** One rank of the side rail, with its colour. */
-    private void rankStep(
+    /** The tab of one rank, underlined with its colour. */
+    private void tab(
             CodexHostScreen host,
             GuiGraphics g,
             SchoolViewEntity school,
@@ -484,20 +489,14 @@ public final class SkillsRenderer {
         RankViewEntity rank = school.ranks().get(index);
         String sprite = index == shown ? "rank_shown" : rank.open() ? "rank" : "rank_closed";
         sprite(host, g, sprite, at);
-        if (rank.hasSomethingToBuy(host.balance())) dot(host, g, at.x(), at.y() + 3);
-        fill(host, g, at.x() + 2, at.y() + 2, 2, at.height() - 4, rank.color());
+        if (rank.hasSomethingToBuy(host.balance())) dot(host, g, at.x() + at.width(), at.y() + 2);
+        fill(host, g, at.x() + 2, at.y() + at.height() - 3, at.width() - 4, 2, rank.color());
         int color =
                 index == shown
                         ? host.theme().selectedTabText()
                         : rank.open() ? host.theme().text() : host.theme().disabled();
         Component numeral = Component.literal(Constants.Skills.NUMERALS.get(index));
-        g.drawString(
-                host.font(),
-                numeral,
-                host.left() + at.x() + 14 - host.font().width(numeral) / 2,
-                host.top() + at.y() + (at.height() - 7) / 2,
-                color,
-                false);
+        centred(host, g, numeral, at.centreX(), at.y() + 3, color);
     }
 
     /** The balance, at the top right. */

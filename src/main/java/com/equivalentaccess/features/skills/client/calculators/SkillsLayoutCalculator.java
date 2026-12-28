@@ -29,16 +29,19 @@ public final class SkillsLayoutCalculator {
     public static final int BUTTON_Y = 193;
 
     /** The middle of a ring, across. */
-    public static final int RING_X = 74;
+    public static final int RING_X = 90;
 
     /** Holds functions only: never made. */
     private SkillsLayoutCalculator() {}
 
     /** The middle of a ring, down; it stays put whether or not a card is open. */
-    public static final int RING_Y = 109;
+    public static final int RING_Y = 126;
 
     /** How far the skills of a ring lie from its middle. */
-    public static final int RADIUS = 55;
+    public static final int RADIUS = 62;
+
+    /** The room the rank tabs share across the page. */
+    private static final int TABS_WIDTH = 164;
 
     /** Half the side of the tile in the middle of a ring. */
     public static final int HUB = 18;
@@ -123,7 +126,7 @@ public final class SkillsLayoutCalculator {
         return out;
     }
 
-    /** The seal, the skills, the middle, the rail and the buttons to other schools of one rank. */
+    /** The seal, the skills, the middle, the rank tabs and the buttons to other schools. */
     private static List<SkillTargetEntity> ring(
             List<SchoolViewEntity> schools, SchoolViewEntity school, SkillsPageState state) {
         List<SkillTargetEntity> out = new ArrayList<>();
@@ -150,16 +153,7 @@ public final class SkillsLayoutCalculator {
                 new SkillTargetEntity(
                         Enums.SkillTarget.BACK, "", RING_X - HUB, RING_Y - HUB, 2 * HUB, 2 * HUB));
 
-        for (int i = 0; i < school.ranks().size(); i++) {
-            out.add(
-                    new SkillTargetEntity(
-                            Enums.SkillTarget.RANK,
-                            Integer.toString(i),
-                            i == index ? 147 : 149,
-                            28 + i * 14,
-                            i == index ? 25 : 23,
-                            12));
-        }
+        out.addAll(tabs(school.ranks().size()));
         out.add(new SkillTargetEntity(Enums.SkillTarget.HOME, "", 8, 6, 18, 16));
         if (schools.size() > 1) {
             int at = schools.indexOf(school);
@@ -211,6 +205,23 @@ public final class SkillsLayoutCalculator {
     /** The button at the foot of a card. */
     private static SkillTargetEntity button() {
         return new SkillTargetEntity(Enums.SkillTarget.BUTTON, "", 92, BUTTON_Y, 76, 14);
+    }
+
+    /** A tab a rank, side by side, sharing the same width however many there are. */
+    private static List<SkillTargetEntity> tabs(int ranks) {
+        int width = (TABS_WIDTH - (ranks - 1) * 2) / ranks;
+        List<SkillTargetEntity> out = new ArrayList<>();
+        for (int i = 0; i < ranks; i++) {
+            out.add(
+                    new SkillTargetEntity(
+                            Enums.SkillTarget.RANK,
+                            Integer.toString(i),
+                            8 + i * (width + 2),
+                            23,
+                            width,
+                            14));
+        }
+        return out;
     }
 
     /** The arrow in a bottom corner to the school {@code at}, counting round. */
