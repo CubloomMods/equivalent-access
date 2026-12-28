@@ -369,7 +369,7 @@ The server tells each player whether the page exists.
 
 A resource pack replaces a head on the contents page with `assets/equivalent_access/textures/gui/sprites/heads/<mod>/<creature>.png`.
 
-A resource pack describes a creature with a language key, shown over its picture: `bestiary.equivalent_access.minecraft.blaze`. It replaces the sprites `codex/paper`, `codex/seal` and `codex/seal_empty`, and the colours `ink`, `inkMuted`, `wax` and `paperRow` in `codex_theme.json`.
+A resource pack describes a creature with a language key, shown over its picture: `bestiary.equivalent_access.minecraft.blaze`. It replaces the sprite `codex/paper`, and the colours `ink`, `inkMuted`, `wax` and `paperRow` in `codex_theme.json`.
 
 `milestones` and `bossMilestones` list what further kills of a creature earn. A mod's or creature's own `milestones` replaces the list, and `[]` turns them off.
 
@@ -382,7 +382,7 @@ A resource pack describes a creature with a language key, shown over its picture
 | `commands` | Run once by the server; `{player}` and `{creature}` are filled in |
 | `sound` | Sound event of its notice |
 
-A resource pack changes the seals `codex/seal_1` to `seal_3`, may add more, and changes the sounds `bestiary.buy`, `bestiary.refused`, `bestiary.unlock` and `bestiary.milestone`.
+A resource pack changes the sounds `bestiary.buy`, `bestiary.refused`, `bestiary.unlock` and `bestiary.milestone`.
 
 ```json
 { "price": 500, "keep": { "minecraft:blaze_rod": 0.5 } }

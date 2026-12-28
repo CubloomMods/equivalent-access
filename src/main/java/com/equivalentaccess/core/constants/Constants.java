@@ -89,7 +89,7 @@ public final class Constants {
         public static final String REFERENCE_FILE = "reference.json";
 
         /** Lines of the contents page shown at once. */
-        public static final int ROWS = 10;
+        public static final int ROWS = 5;
 
         /** Client ticks before an unanswered request for the journal is sent again. */
         public static final int RETRY_TICKS = 20;

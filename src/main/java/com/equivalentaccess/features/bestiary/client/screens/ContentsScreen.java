@@ -5,10 +5,12 @@ import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.bestiary.client.formatters.CreatureNameFormatter;
 import com.equivalentaccess.features.bestiary.client.renderers.HeadIconRenderer;
 import com.equivalentaccess.features.bestiary.client.renderers.JournalTextRenderer;
-import com.equivalentaccess.features.bestiary.client.renderers.SealRenderer;
 import com.equivalentaccess.features.bestiary.client.states.JournalBookState;
 import com.equivalentaccess.features.bestiary.domain.calculators.JournalViewCalculator;
+import com.equivalentaccess.features.bestiary.domain.calculators.RowBarCalculator;
 import com.equivalentaccess.features.bestiary.domain.entities.JournalRowEntity;
+import com.equivalentaccess.features.bestiary.domain.entities.RowBarEntity;
+import com.equivalentaccess.features.codex.client.renderers.CardRenderer;
 import com.equivalentaccess.features.codex.client.screens.CodexHostScreen;
 import com.equivalentaccess.features.codex.client.widgets.SearchBoxWidget;
 import com.equivalentaccess.features.codex.domain.calculators.ScrollbarCalculator;
@@ -43,14 +45,17 @@ final class ContentsScreen {
     /** The top of the first creature line. */
     private static final int ROW_TOP = 62;
 
-    /** The height of one creature line. */
-    private static final int ROW_HEIGHT = 13;
+    /** The height of one creature line, the gap under its card included. */
+    private static final int ROW_HEIGHT = 26;
 
     /** How wide and high a creature's head is drawn. */
-    private static final int HEAD = 11;
+    private static final int HEAD = 16;
 
     /** Where a creature's name starts, past its head. */
-    private static final int NAME = 15;
+    private static final int NAME = 23;
+
+    /** The right edge of a line's card. */
+    private static final int CARD_RIGHT = 164;
 
     /** The height the scrollbar runs over. */
     private static final int TRACK = Constants.Bestiary.ROWS * ROW_HEIGHT;
@@ -171,9 +176,7 @@ final class ContentsScreen {
             if (index < rows.size()) {
                 drawRow(host, g, rows.get(index), y, index == rowAt(host, mx, my, rows.size()));
             } else {
-                g.drawString(host.font(), "?", ox + LEFT + 4, y + 2, theme.inkMuted(), false);
-                g.drawString(
-                        host.font(), "- - - - -", ox + LEFT + NAME, y + 2, theme.inkMuted(), false);
+                unknownRow(host, g, y);
             }
         }
         if (lines > Constants.Bestiary.ROWS) scrollbar(host, g, lines);
@@ -192,39 +195,74 @@ final class ContentsScreen {
                 false);
     }
 
-    /** Draws one creature's line: head, name, dots, kills and seal. */
+    /** A creature's card: its head, name and kills, and the bar of what comes next. */
     private void drawRow(
             CodexHostScreen host, GuiGraphics g, JournalRowEntity row, int y, boolean hovered) {
         int ox = host.left();
         var theme = host.theme();
-        if (hovered) g.fill(ox + LEFT, y, ox + RIGHT - 1, y + ROW_HEIGHT, theme.paperRow());
-        String value =
-                row.sealed() || !row.sigil()
-                        ? "x" + row.progress().defeated()
-                        : row.progress().defeated() + "/" + row.needed();
-        int valueX = ox + RIGHT - 14 - host.font().width(value);
+        card(host, g, y, false);
+        if (hovered)
+            g.renderOutline(ox + LEFT - 3, y, CARD_RIGHT - LEFT + 3, ROW_HEIGHT - 2, theme.ink());
+        CardRenderer.slot(g, ox + LEFT - 1, y + 2, 20);
+        heads.draw(g, row.id(), ox + LEFT + 1, y + 4, HEAD);
+        RowBarEntity bar = RowBarCalculator.of(row);
+        String value = bar.whole() > 0 ? bar.done() + "/" + bar.whole() : "x" + bar.done();
+        int valueX = ox + CARD_RIGHT - 4 - host.font().width(value);
+        int nameX = ox + LEFT + NAME;
         String name =
                 host.font()
                         .plainSubstrByWidth(
-                                CreatureNameFormatter.of(row.id()), valueX - ox - LEFT - 32);
-        heads.draw(g, row.id(), ox + LEFT + 1, y + 1, HEAD);
-        g.drawString(host.font(), name, ox + LEFT + NAME, y + 2, theme.ink(), false);
-        int after = ox + LEFT + NAME + host.font().width(name);
+                                CreatureNameFormatter.of(row.id()), valueX - nameX - 12);
+        g.drawString(host.font(), name, nameX, y + 3, theme.ink(), false);
         if (row.favourite()) {
-            g.blitSprite(ModIdFormatter.id("codex/star"), after + 2, y + 3, 7, 7);
-            after += 9;
+            int after = nameX + host.font().width(name) + 2;
+            g.blitSprite(ModIdFormatter.id("codex/star"), after, y + 3, 7, 7);
         }
-        for (int dot = after + 4; dot < valueX - 4; dot += 4) {
-            g.fill(dot, y + 8, dot + 1, y + 9, theme.inkMuted());
+        g.drawString(host.font(), value, valueX, y + 3, theme.inkMuted(), false);
+        int barX = nameX;
+        if (!bar.title().isEmpty()) {
+            Component title = Component.translatableWithFallback(bar.title(), bar.title());
+            g.drawString(host.font(), title, nameX, y + 14, theme.wax(), false);
+            barX += host.font().width(title) + 4;
         }
+        int room = ox + CARD_RIGHT - 4 - barX;
+        if (bar.whole() == 0 || room < 8) return;
+        CardRenderer.bar(
+                g,
+                theme,
+                barX,
+                y + 13,
+                room,
+                bar.unlocking() ? 9 : 8,
+                bar.done(),
+                bar.whole(),
+                bar.unlocking() ? theme.barFill() : theme.barNext());
+    }
+
+    /** The card of a line; {@code off} for a creature not yet met. */
+    private void card(CodexHostScreen host, GuiGraphics g, int y, boolean off) {
+        CardRenderer.card(
+                g,
+                host.theme(),
+                host.left() + LEFT - 3,
+                y,
+                CARD_RIGHT - LEFT + 3,
+                ROW_HEIGHT - 2,
+                off);
+    }
+
+    /** The card of a creature not yet met. */
+    private void unknownRow(CodexHostScreen host, GuiGraphics g, int y) {
+        var theme = host.theme();
+        card(host, g, y, true);
+        g.drawString(host.font(), "?", host.left() + LEFT + 6, y + 8, theme.inkMuted(), false);
         g.drawString(
                 host.font(),
-                value,
-                valueX,
-                y + 2,
-                row.sealed() ? theme.ink() : theme.inkMuted(),
+                "- - - - -",
+                host.left() + LEFT + NAME,
+                y + 8,
+                theme.inkMuted(),
                 false);
-        SealRenderer.draw(g, row, ox + RIGHT - 11, y + 1, 9);
     }
 
     /** Draws the thumb where the list stands. */
