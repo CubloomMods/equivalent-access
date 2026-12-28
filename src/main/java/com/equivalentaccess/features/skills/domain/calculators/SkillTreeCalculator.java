@@ -19,9 +19,9 @@ import java.util.List;
 import java.util.function.BiPredicate;
 
 /**
- * Works out what a player owns, what is open and what can be bought. A seal can be bought only
- * while the rank below is open; a check that holds opens it in any order, and a seal with a check
- * but no commands is never sold.
+ * Works out what a player owns, what is open and what could be bought with the coins. A seal is
+ * sold only while the rank below is open; a check that holds opens it in any order, and a seal with
+ * a check but no commands is never sold.
  */
 public final class SkillTreeCalculator {
     /** Holds functions only: never made. */

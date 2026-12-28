@@ -30,12 +30,4 @@ public record SchoolEntity(
                 .filter(s -> s.id().equals(skillId))
                 .findFirst();
     }
-
-    /** The index of the rank that holds the skill, or -1. */
-    public int rankOf(String skillId) {
-        for (int i = 0; i < ranks.size(); i++) {
-            if (ranks.get(i).skills().stream().anyMatch(s -> s.id().equals(skillId))) return i;
-        }
-        return -1;
-    }
 }

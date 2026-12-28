@@ -29,7 +29,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-/** Draws the wheel, a rank's ring, the side rail and the card. */
+/** Draws the wheel, a rank's ring, the side rail, the school bar and the card. */
 public final class SkillsRenderer {
     /** Turns a pack's icons into stacks. */
     private final ItemStackParser stacks = new ItemStackParser();
@@ -118,7 +118,7 @@ public final class SkillsRenderer {
         text(host, g, count, countAt, 203, host.theme().muted());
     }
 
-    /** One rank: its ring, the rank below inside it, the rail and the arrows. */
+    /** One rank: its ring with a line to each skill, the rail and the school bar. */
     public void ring(
             CodexHostScreen host,
             GuiGraphics g,

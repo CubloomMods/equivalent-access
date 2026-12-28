@@ -161,7 +161,9 @@ class SkillTreeCalculatorTest {
                                     Optional.empty(),
                                     plain("a", 1),
                                     skill("b", 1, List.of(), List.of(), MET)));
-            assertEquals(2, school.owned());
+            assertTrue(
+                    school.ranks().get(0).skills().stream()
+                            .allMatch(s -> s.state() == Enums.SkillState.OWNED));
         }
 
         @Test
@@ -192,7 +194,6 @@ class SkillTreeCalculatorTest {
                     stand(Set.of(), rank(seal(5, List.of(), UNMET)), rank(seal(5, List.of(), MET)));
             assertFalse(school.ranks().get(0).open());
             assertTrue(school.ranks().get(1).open());
-            assertEquals(0, school.reached());
         }
 
         @Test

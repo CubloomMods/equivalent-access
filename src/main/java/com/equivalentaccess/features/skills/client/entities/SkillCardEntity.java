@@ -7,7 +7,7 @@ import java.util.List;
 /**
  * What the card says of a skill or a seal.
  *
- * @param jump where the button leads: a rank's number or a school's id
+ * @param jump the number of the rank whose seal the button leads to, empty when it leads nowhere
  * @param other the id of the skill's second school, empty when it has none
  * @param extra the words of the pack's button, empty when there is none
  * @param extraSchool the school that button opens, empty when it runs commands
