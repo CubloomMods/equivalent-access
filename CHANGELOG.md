@@ -6,12 +6,11 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 
 ### Added
 
-- Three more looks in the Resource Packs menu: Archive, Brass workshop and Tech panel, each with its own items.
+- A Minecraft look, and Archive, Brass workshop and Tech panel in Resource Packs, each with items.
 - Compasses show on their rows, with a grey or lime dye to take or put back.
 - A question mark on the Compasses, creature and Estate pages explains the clicks.
 - `/equivalentaccess check` lists what does not work in the config files and datapacks.
 - A new install gets five generators with animated scenes, six skill schools and three rewards.
-- Kill milestones pay coins once and leave sigil prices alone.
 - A pack can set one to four coins in `economy.json`, as pictures or symbols.
 - Pointing at a shortened balance shows the full amount.
 - The open Codex tab joins the window and shows its name.
@@ -35,8 +34,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - Sigils of unlocked creatures can be bought, priced from what the creature drops.
 - The warden and the elder guardian drop trophies worth 8 and 3 gold.
 - Arrow keys, right-click and a draggable scrollbar move around the Bestiary.
-- Kill milestones make a creature's sigils cheaper, and packs set them.
-- Milestones can pay coins and run commands.
+- Kill milestones pay coins once; packs set them, with commands or sigil discounts.
 - Drops show their chance and value, and packs set what unseen ones reveal.
 - A notice says when a sigil unlocks.
 - Buying a sigil sounds and says how many, or why not.
@@ -49,7 +47,6 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - Modded containers with things inside cannot be sold; uncheckable ones warn first.
 - A confirmation before selling a filled, damaged, enchanted or renamed item.
 - Coin and page-turn sounds, with a client setting.
-- A Minecraft look that a resource pack can replace.
 - An Estate journal: a page per holding with what it yields and when it pays back.
 - Holdings store coins up to a set number of minutes, until collected one or all.
 - Buy one, ten or all affordable holdings at once.
@@ -66,7 +63,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - Rank seals that open a rank's skills, bought or earned.
 - Skill cards show each requirement with its progress, and packs can add their own button.
 - Requirements can count mined blocks, defeated creatures and blocks walked.
-- Packs write one file per school; a new install gets four vanilla schools.
+- Packs write one file per school.
 - Buying a skill or shop entry shows no command replies in chat.
 - Skills can be searched, used by keyboard and narrator, and restyled by resource pack.
 - A Compasses page sells a compass for each kind of place, by source, dimension and category.

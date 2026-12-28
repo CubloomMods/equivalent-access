@@ -373,6 +373,8 @@ A resource pack describes a creature with a language key, shown over its picture
 
 `milestones` and `bossMilestones` list what further kills of a creature earn. A mod's or creature's own `milestones` replaces the list, and `[]` turns them off.
 
+Built in: Hunter at 50 kills pays 5 silver, Slayer at 100 pays 10, and a boss's Champion at 10 pays 50 silver.
+
 | Setting of a milestone | Meaning |
 | --- | --- |
 | `kills` | Kills that reach it; summoned creatures do not count |
