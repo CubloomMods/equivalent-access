@@ -5,6 +5,7 @@ import com.equivalentaccess.features.codex.domain.entities.CodexThemeEntity;
 import com.equivalentaccess.features.codex.game.services.IconsService;
 import com.equivalentaccess.features.economy.domain.entities.CoinEntity;
 import com.equivalentaccess.features.economy.domain.states.MoneyState;
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.Optional;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -28,7 +29,9 @@ public final class SellIconRenderer {
             return;
         }
         CoinEntity coin = MoneyState.current().coins().get(0);
-        g.setColor(1f, 1f, 1f, 0.5f);
+        // without blending the faint colour would be ignored
+        RenderSystem.enableBlend();
+        g.setColor(1f, 1f, 1f, 0.35f);
         if (coin.icon().isPresent()) {
             g.pose().pushPose();
             g.pose().translate(x, y, 0);
@@ -39,5 +42,6 @@ public final class SellIconRenderer {
             g.drawCenteredString(font, coin.symbol(), x + 8, y + 4, theme.balance());
         }
         g.setColor(1f, 1f, 1f, 1f);
+        RenderSystem.disableBlend();
     }
 }
