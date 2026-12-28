@@ -1,5 +1,8 @@
 package com.equivalentaccess.features.estate.client.renderers;
 
+import static com.equivalentaccess.core.constants.Constants.Income.CARD_LEFT;
+import static com.equivalentaccess.core.constants.Constants.Income.CARD_WIDTH;
+import static com.equivalentaccess.core.constants.Constants.Income.NAME_LEFT;
 import static com.equivalentaccess.core.constants.Constants.Income.PAGE_LEFT;
 import static com.equivalentaccess.core.constants.Constants.Income.PAGE_RIGHT;
 
@@ -30,7 +33,7 @@ public final class IndexPageRenderer {
         draw.text(
                 EstateDrawRenderer.words("rate", EstateDrawRenderer.coins(state.ratePerMinute())),
                 PAGE_LEFT,
-                27,
+                26,
                 draw.muted());
         List<EstateRowDto> rows = state.rows();
         scroll(0, rows.size());
@@ -48,21 +51,28 @@ public final class IndexPageRenderer {
         draw.button(EstateDrawRenderer.words("collect_all"), 30, 182, 120, state.waiting() > 0);
     }
 
-    /** One holding's line. */
+    /** One holding's card: what it is, how many are held and how full its store is. */
     private static void row(EstateDrawRenderer draw, EstateRowDto row, int y) {
         boolean owned = row.owned() > 0;
-        draw.icon(row.icon(), PAGE_LEFT, y, 1, owned);
-        Component count =
-                owned ? Component.literal("x" + row.owned()) : EstateDrawRenderer.coins(row.cost());
-        boolean full = EstateViewCalculator.full(row.stored(), row.capacity());
-        draw.right(count, PAGE_RIGHT, y + 4, owned ? draw.ink() : draw.faint());
-        if (full) draw.right(EstateDrawRenderer.words("full"), PAGE_RIGHT - 34, y + 4, draw.wax());
-        int room = PAGE_RIGHT - (PAGE_LEFT + 20) - draw.width(count) - (full ? 34 : 4);
+        draw.card(CARD_LEFT, y, CARD_WIDTH, Constants.Income.ROW_HEIGHT - 2, !owned);
+        draw.slot(PAGE_LEFT - 1, y + 2, 19);
+        draw.icon(row.icon(), PAGE_LEFT, y + 3, 1, owned);
+        Component value = EstateDrawRenderer.coins(owned ? row.income() : row.cost());
+        draw.right(value, PAGE_RIGHT, owned ? y + 3 : y + 8, owned ? draw.ink() : draw.muted());
+        int room = PAGE_RIGHT - NAME_LEFT - draw.width(value) - 4;
         draw.text(
                 Component.literal(draw.cut(row.name(), room)),
-                PAGE_LEFT + 20,
-                y + 4,
-                owned ? draw.ink() : draw.faint());
+                NAME_LEFT,
+                y + 3,
+                owned ? draw.ink() : draw.muted());
+        if (!owned) {
+            draw.text(EstateDrawRenderer.words("buy_first"), NAME_LEFT, y + 13, draw.muted());
+            return;
+        }
+        draw.count(row.owned(), PAGE_LEFT + 17, y + 13);
+        if (row.capacity() > 0) {
+            draw.store(NAME_LEFT, y + 13, PAGE_RIGHT - NAME_LEFT, row.stored(), row.capacity());
+        }
     }
 
     /** A mark beside the rows when there are more than fit. */
@@ -72,7 +82,7 @@ public final class IndexPageRenderer {
         int height = Constants.Income.ROWS_PER_PAGE * Constants.Income.ROW_HEIGHT;
         int thumb = Math.max(8, height * Constants.Income.ROWS_PER_PAGE / rows);
         int y = Constants.Income.FIRST_ROW_Y + (height - thumb) * first / hidden;
-        draw.fill(PAGE_RIGHT + 2, y, 2, thumb, draw.muted());
+        draw.fill(CARD_LEFT + CARD_WIDTH + 1, y, 1, thumb, draw.muted());
     }
 
     /** Whether anything in this estate is collected rather than paid straight out. */
@@ -92,7 +102,7 @@ public final class IndexPageRenderer {
 
     /** The holding whose line is at this point. */
     Optional<EstateRowDto> rowAt(double x, double y, List<EstateRowDto> rows) {
-        if (x < PAGE_LEFT || x >= PAGE_RIGHT || y < Constants.Income.FIRST_ROW_Y)
+        if (x < CARD_LEFT || x >= CARD_LEFT + CARD_WIDTH || y < Constants.Income.FIRST_ROW_Y)
             return Optional.empty();
         int line = (int) (y - Constants.Income.FIRST_ROW_Y) / Constants.Income.ROW_HEIGHT;
         if (line >= Constants.Income.ROWS_PER_PAGE || first + line >= rows.size()) {

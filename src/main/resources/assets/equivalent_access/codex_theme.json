@@ -24,5 +24,12 @@
   "stampTicks": 14,
   "coinTicks": 24,
   "coinsOfAKind": 5,
-  "stampSize": 160
+  "stampSize": 160,
+  "card": "#D8C496",
+  "cardOff": "#C8B892",
+  "cardLine": "#967C5A",
+  "track": "#382808",
+  "barFill": "#78AA50",
+  "barFull": "#E2B242",
+  "barNext": "#5A8CBE"
 }

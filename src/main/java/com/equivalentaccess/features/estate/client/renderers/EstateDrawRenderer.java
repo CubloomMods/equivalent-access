@@ -4,6 +4,7 @@ import static com.equivalentaccess.core.constants.Constants.Income.PAGE_LEFT;
 import static com.equivalentaccess.core.constants.Constants.Income.PAGE_RIGHT;
 
 import com.equivalentaccess.core.constants.Constants;
+import com.equivalentaccess.features.codex.client.renderers.CardRenderer;
 import com.equivalentaccess.features.codex.client.renderers.CoinFlightRenderer;
 import com.equivalentaccess.features.codex.client.screens.CodexHostScreen;
 import com.equivalentaccess.features.codex.domain.entities.CodexThemeEntity;
@@ -141,6 +142,45 @@ public final class EstateDrawRenderer {
         int ox = host.left() + x;
         int oy = host.top() + y;
         g.fill(ox, oy, ox + width, oy + height, colour);
+    }
+
+    /** The card of a row of the index. */
+    void card(int x, int y, int width, int height, boolean off) {
+        CardRenderer.card(g, host.theme(), host.left() + x, host.top() + y, width, height, off);
+    }
+
+    /** The slot of a row's icon. */
+    void slot(int x, int y, int size) {
+        CardRenderer.slot(g, host.left() + x, host.top() + y, size);
+    }
+
+    /** How full a holding's store is, gold once it is full. */
+    void store(int x, int y, int width, long stored, long capacity) {
+        CardRenderer.bar(
+                g,
+                host.theme(),
+                host.left() + x,
+                host.top() + y,
+                width,
+                7,
+                stored,
+                capacity,
+                stored >= capacity ? host.theme().barFull() : host.theme().barFill());
+    }
+
+    /** A count over the corner of an icon, ending at {@code x}, as on a stack of items. */
+    void count(int count, int x, int y) {
+        String words = Integer.toString(count);
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 250);
+        g.drawString(
+                host.font(),
+                words,
+                host.left() + x - host.font().width(words),
+                host.top() + y,
+                0xFFFFFFFF,
+                true);
+        g.pose().popPose();
     }
 
     /** A thin bar filled by {@code done} of {@code whole}. */

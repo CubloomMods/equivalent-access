@@ -52,9 +52,9 @@ public final class EstateButtonsWidget {
             lines.add(
                     add(
                             host,
-                            PAGE_LEFT,
-                            Constants.Income.FIRST_ROW_Y + i * Constants.Income.ROW_HEIGHT - 2,
-                            PAGE_RIGHT - PAGE_LEFT,
+                            Constants.Income.CARD_LEFT,
+                            Constants.Income.FIRST_ROW_Y + i * Constants.Income.ROW_HEIGHT,
+                            Constants.Income.CARD_WIDTH,
                             Constants.Income.ROW_HEIGHT,
                             () -> panel.line(line)));
         }

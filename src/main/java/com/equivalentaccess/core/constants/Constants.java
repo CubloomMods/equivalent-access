@@ -463,14 +463,23 @@ public final class Constants {
         /** Where the Estate tab goes in the tab row. */
         public static final int ESTATE_TAB_ORDER = 10;
 
-        /** The height of one holding on the index. */
-        public static final int ROW_HEIGHT = 20;
+        /** The height of one holding on the index, the gap under its card included. */
+        public static final int ROW_HEIGHT = 25;
+
+        /** The left edge of a holding's card on the index. */
+        public static final int CARD_LEFT = 10;
+
+        /** How wide that card is. */
+        public static final int CARD_WIDTH = 160;
+
+        /** Where a holding's name starts on its card. */
+        public static final int NAME_LEFT = 35;
 
         /** Holding rows on one page. */
-        public static final int ROWS_PER_PAGE = 6;
+        public static final int ROWS_PER_PAGE = 5;
 
         /** Pixels from the top of the window to the first row. */
-        public static final int FIRST_ROW_Y = 39;
+        public static final int FIRST_ROW_Y = 36;
 
         /** How long a purchase or collection is waited for; a refused one is forgotten after it. */
         public static final int ANSWER_TICKS = 40;

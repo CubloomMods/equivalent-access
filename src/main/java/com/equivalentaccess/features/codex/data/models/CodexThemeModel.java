@@ -48,7 +48,14 @@ public final class CodexThemeModel {
                 colour(root, "lockedVeil", base.lockedVeil()),
                 colour(root, "noMetal", base.noMetal()),
                 colours(root, "badges", base.badges()),
-                icons(root));
+                icons(root),
+                colour(root, "card", base.card()),
+                colour(root, "cardOff", base.cardOff()),
+                colour(root, "cardLine", base.cardLine()),
+                colour(root, "track", base.track()),
+                colour(root, "barFill", base.barFill()),
+                colour(root, "barFull", base.barFull()),
+                colour(root, "barNext", base.barNext()));
     }
 
     /** A list of colours, or the fallback when absent, empty or wrong. */

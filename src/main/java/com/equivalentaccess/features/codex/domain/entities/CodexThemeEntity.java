@@ -37,7 +37,14 @@ public record CodexThemeEntity(
         int lockedVeil,
         int noMetal,
         List<Integer> badges,
-        Map<String, String> icons) {
+        Map<String, String> icons,
+        int card,
+        int cardOff,
+        int cardLine,
+        int track,
+        int barFill,
+        int barFull,
+        int barNext) {
     /** Keeps its own copies. */
     public CodexThemeEntity {
         badges = List.copyOf(badges);
@@ -81,5 +88,12 @@ public record CodexThemeEntity(
                     0x99140C08,
                     0xFF5A4636,
                     List.of(0xFF3F6B3A, 0xFF7A2F24, 0xFF34507A, 0xFF6B4A7A, 0xFF8A6A22, 0xFF2C6C68),
-                    Map.of());
+                    Map.of(),
+                    0xFFD8C496,
+                    0xFFC8B892,
+                    0xFF967C5A,
+                    0xFF382808,
+                    0xFF78AA50,
+                    0xFFE2B242,
+                    0xFF5A8CBE);
 }
