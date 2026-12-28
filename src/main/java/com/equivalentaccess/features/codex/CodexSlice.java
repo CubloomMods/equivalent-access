@@ -48,9 +48,7 @@ import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import com.equivalentaccess.features.economy.domain.states.ClientAccountState;
 import com.equivalentaccess.features.economy.game.services.AccountsService;
 import com.equivalentaccess.features.economy.game.services.PlayerStatsService;
-import com.equivalentaccess.shared.config.datasources.JsonFileDataSource;
 import com.equivalentaccess.shared.config.services.ConfigSourcesService;
-import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
 import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
 import com.equivalentaccess.shared.throttles.RequestThrottle;
 import java.util.Optional;
@@ -164,12 +162,7 @@ public final class CodexSlice implements TabSlice {
                                     new Item.Properties().stacksTo(1), this::openWithTablet));
 
     /** Which ways of opening the pack allows. */
-    private final AccessRepository access =
-            new JsonAccessRepository(
-                    new JsonFileDataSource<>(
-                            ModPathCalculator.config(Constants.Codex.ACCESS_FILE),
-                            AccessModel::fromJson),
-                    System::currentTimeMillis);
+    private final AccessRepository access;
 
     /** Sells, buys and marks for a player. */
     private final CodexTradingService trading;
@@ -213,6 +206,10 @@ public final class CodexSlice implements TabSlice {
             ClientFeedbackService feedback,
             PlayerStatsService stats,
             ConfigSourcesService sources) {
+        this.access =
+                new JsonAccessRepository(
+                        sources.file(Constants.Codex.ACCESS_FILE, AccessModel::fromJson),
+                        System::currentTimeMillis);
         this.shops =
                 new JsonShopRepository(
                         sources.directory("shops", (file, json) -> ShopModel.fromJson(json)),

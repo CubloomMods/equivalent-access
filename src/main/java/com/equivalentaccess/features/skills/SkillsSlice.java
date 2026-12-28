@@ -14,8 +14,7 @@ import com.equivalentaccess.features.skills.game.payloads.SkillsBuyPayload;
 import com.equivalentaccess.features.skills.game.payloads.SkillsRequestPayload;
 import com.equivalentaccess.features.skills.game.payloads.SkillsStatePayload;
 import com.equivalentaccess.features.skills.game.services.SkillService;
-import com.equivalentaccess.shared.config.datasources.JsonDirectoryDataSource;
-import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
+import com.equivalentaccess.shared.config.services.ConfigSourcesService;
 import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
 import com.equivalentaccess.shared.throttles.RequestThrottle;
 import java.util.Optional;
@@ -45,13 +44,12 @@ public final class SkillsSlice implements TabSlice {
     private Optional<Consumer<SkillsStatePayload>> client = Optional.empty();
 
     /** Skills paid from {@code accounts}, whose conditions may read {@code stats}. */
-    public SkillsSlice(AccountsService accounts, PlayerStatsService stats) {
+    public SkillsSlice(
+            AccountsService accounts, PlayerStatsService stats, ConfigSourcesService sources) {
         this.service =
                 new SkillService(
                         new JsonSchoolRepository(
-                                JsonDirectoryDataSource.byName(
-                                        ModPathCalculator.config(Constants.Skills.FOLDER),
-                                        SchoolParser::parse),
+                                sources.directory(Constants.Skills.FOLDER, SchoolParser::parse),
                                 () -> System.nanoTime() / 1_000_000),
                         accounts,
                         stats);

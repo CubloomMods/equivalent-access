@@ -92,7 +92,9 @@ They are in `bestiary/game/mixins` and listed in `equivalent_access.mixins.json`
 
 ## Config files
 
-A `ReloadingConfigCache` looks at its source at most once a second. A file that cannot be read is logged and the last good value stays.
+Each server file has two layers: the datapacks' `data/<namespace>/equivalent_access/`, then the config folder. `JsonMergeCalculator` puts them together, the config folder winning.
+
+A `ReloadingConfigCache` looks at its source at most once a second, and at once after a datapack load. A file that cannot be read is logged and the last good value stays.
 
 ## The Codex window
 

@@ -29,8 +29,7 @@ import com.equivalentaccess.features.estate.game.payloads.EstateRequestPayload;
 import com.equivalentaccess.features.estate.game.payloads.EstateStatePayload;
 import com.equivalentaccess.features.estate.game.repositories.PlayerEstateRepository;
 import com.equivalentaccess.features.estate.game.services.EstateService;
-import com.equivalentaccess.shared.config.datasources.JsonFileDataSource;
-import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
+import com.equivalentaccess.shared.config.services.ConfigSourcesService;
 import com.equivalentaccess.shared.platform.codecs.CountCodec;
 import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
 import com.equivalentaccess.shared.throttles.RequestThrottle;
@@ -129,17 +128,13 @@ public final class IncomeSlice implements TabSlice {
     private final DeferredRegister.Items items = DeferredRegister.createItems(Constants.Mod.MOD_ID);
 
     /** The pack's estate file: its holdings and settings. */
-    private final JsonEstateRepository holdings =
-            new JsonEstateRepository(
-                    new JsonFileDataSource<>(
-                            ModPathCalculator.config(Constants.Income.FILE), EstateModel::fromJson),
-                    () -> System.nanoTime() / 1_000_000);
+    private final JsonEstateRepository holdings;
 
     /** What an estate earns. */
-    private final IncomeRateService rate = new IncomeRateService(holdings, holdings);
+    private final IncomeRateService rate;
 
     /** What each holding holds. */
-    private final HoldingStoresService stores = new HoldingStoresService(holdings);
+    private final HoldingStoresService stores;
 
     /** Keeps a client's requests from being answered too often. */
     private final RequestThrottle requests = new RequestThrottle(Constants.Income.REQUEST_TICKS);
@@ -148,10 +143,10 @@ public final class IncomeSlice implements TabSlice {
     private final RequestThrottle actions = new RequestThrottle(Constants.Income.ACTION_TICKS);
 
     /** Says when a holding fills. */
-    private final FullNoticesHandler notices = new FullNoticesHandler(holdings, stores);
+    private final FullNoticesHandler notices;
 
     /** Pays what is due. */
-    private final PayIncomeUseCase pay = new PayIncomeUseCase(rate, holdings, stores);
+    private final PayIncomeUseCase pay;
 
     /** The player's sounds, on a client. */
     private final ClientFeedbackService feedback;
@@ -169,7 +164,18 @@ public final class IncomeSlice implements TabSlice {
     private Optional<EstateTabHandler> client = Optional.empty();
 
     /** Income paid into and charged from {@code accounts}. */
-    public IncomeSlice(AccountsService accounts, ClientFeedbackService feedback) {
+    public IncomeSlice(
+            AccountsService accounts,
+            ClientFeedbackService feedback,
+            ConfigSourcesService sources) {
+        this.holdings =
+                new JsonEstateRepository(
+                        sources.file(Constants.Income.FILE, EstateModel::fromJson),
+                        () -> System.nanoTime() / 1_000_000);
+        this.rate = new IncomeRateService(holdings, holdings);
+        this.stores = new HoldingStoresService(holdings);
+        this.notices = new FullNoticesHandler(holdings, stores);
+        this.pay = new PayIncomeUseCase(rate, holdings, stores);
         this.accounts = accounts;
         this.feedback = feedback;
         this.service =

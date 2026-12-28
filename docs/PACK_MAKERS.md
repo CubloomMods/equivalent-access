@@ -5,7 +5,9 @@ Every config file, item and command a pack maker uses.
 Equivalent Access needs only NeoForge 21.1 for Minecraft 1.21.1. Everything below is plain JSON under `config/equivalent_access/`, hot-reloaded while the game runs. A new install gets the example files; a deleted file stays deleted and counts as empty. To get the examples again, move the whole folder away.
 
 ## Datapacks
-A datapack can ship shop files at `data/<namespace>/equivalent_access/shops/<name>.json`, read again on `/reload`. The config folder is laid over them.
+A datapack can ship any file of the config folder that the server reads, at the same path under `data/<namespace>/equivalent_access/`, such as `shops/library.json` or `bestiary/minecraft/blaze.json`. The config folder is laid over them, and `/reload` reads them again.
+
+`chat_filters.json` is read by each player's game and comes only from the config folder.
 
 - Files of the same name become one, and the config folder wins.
 - Entries with an `id` (compasses also `structure`) merge one by one: the upper entry replaces the lower one.

@@ -26,6 +26,11 @@ public interface ConfigDataSource<M> {
      */
     M read() throws ConfigException;
 
+    /** A number that costs nothing to ask; when it changes the source is looked at at once. */
+    default long generation() {
+        return 0;
+    }
+
     /** Whether reading it is worth a log line; not while it is only allowed to be there. */
     default boolean announces() {
         return true;

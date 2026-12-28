@@ -43,6 +43,7 @@ import com.equivalentaccess.features.codex.domain.services.ClientFeedbackService
 import com.equivalentaccess.features.codex.game.states.CodexSessionState;
 import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import com.equivalentaccess.features.economy.game.services.AccountsService;
+import com.equivalentaccess.shared.config.services.ConfigSourcesService;
 import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
 import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
 import java.util.HashMap;
@@ -74,9 +75,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 /** The Bestiary: what the pack says about each creature. */
 public final class BestiarySlice implements TabSlice {
     /** The pack's rules and creature files. */
-    private final BestiaryRepository repository =
-            new JsonBestiaryRepository(
-                    ModPathCalculator.config(""), () -> System.nanoTime() / 1_000_000);
+    private final BestiaryRepository repository;
 
     /** Checks and charges a purchase. */
     private final BuySigilUseCase buy = new BuySigilUseCase();
@@ -105,7 +104,13 @@ public final class BestiarySlice implements TabSlice {
 
     /** Prices from {@code prices}, paid from {@code accounts}, heard through {@code feedback}. */
     public BestiarySlice(
-            AccountsService accounts, PriceListService prices, ClientFeedbackService feedback) {
+            AccountsService accounts,
+            PriceListService prices,
+            ClientFeedbackService feedback,
+            ConfigSourcesService sources) {
+        this.repository =
+                new JsonBestiaryRepository(
+                        ModPathCalculator.config(""), sources, () -> System.nanoTime() / 1_000_000);
         this.feedback = feedback;
         this.accounts = accounts;
         this.offers = new SigilOffersService(repository, prices);

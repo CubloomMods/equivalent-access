@@ -73,13 +73,13 @@ public final class EquivalentAccess {
     private static List<FeatureSlice> slices(ConfigSourcesService sources) {
         CodexThemesService themes = new CodexThemesService();
         ClientFeedbackService feedback = new ClientFeedbackService();
-        EconomySlice economy = new EconomySlice();
+        EconomySlice economy = new EconomySlice(sources);
         AccountsService accounts = economy.accounts();
-        IncomeSlice income = new IncomeSlice(accounts, feedback);
+        IncomeSlice income = new IncomeSlice(accounts, feedback, sources);
         PlayerStatsService stats =
                 new PlayerStatsService(
                         income.statistics(), p -> BigInteger.valueOf(accounts.of(p).balance()));
-        BestiarySlice bestiary = new BestiarySlice(accounts, economy.prices(), feedback);
+        BestiarySlice bestiary = new BestiarySlice(accounts, economy.prices(), feedback, sources);
         return List.of(
                 economy,
                 new CodexSlice(
@@ -91,10 +91,10 @@ public final class EquivalentAccess {
                         stats,
                         sources),
                 income,
-                new RewardSlice(stats, economy),
+                new RewardSlice(stats, economy, sources),
                 bestiary,
-                new SurveyorSlice(accounts, economy.prices()),
-                new SkillsSlice(accounts, stats),
+                new SurveyorSlice(accounts, economy.prices(), sources),
+                new SkillsSlice(accounts, stats, sources),
                 new ChatSlice());
     }
 }

@@ -58,6 +58,12 @@ public final class LayeredDirectoryDataSource<M> implements ConfigDataSource<Lis
         return directory.toString();
     }
 
+    /** The number of the last datapack load. */
+    @Override
+    public long generation() {
+        return datapacks.generation();
+    }
+
     /** Changes when a config file changes, comes or goes, and with every datapack load. */
     @Override
     public OptionalLong stamp() throws ConfigException {

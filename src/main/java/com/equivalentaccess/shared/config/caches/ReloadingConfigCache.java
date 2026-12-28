@@ -24,6 +24,9 @@ public final class ReloadingConfigCache<M, E> {
     /** Milliseconds, to limit how often the source is looked at. */
     private final LongSupplier clock;
 
+    /** The source's generation when it was last looked at. */
+    private long generation;
+
     /** The last good value. */
     private E value;
 
@@ -45,8 +48,11 @@ public final class ReloadingConfigCache<M, E> {
     /** The current value; a source that cannot be read leaves the previous one in place. */
     public synchronized E get() {
         long now = clock.getAsLong();
-        if (lookedAt != Long.MIN_VALUE && now - lookedAt < Constants.Config.LOOK_MILLIS)
-            return value;
+        long loaded = source.generation();
+        if (lookedAt != Long.MIN_VALUE
+                && now - lookedAt < Constants.Config.LOOK_MILLIS
+                && loaded == generation) return value;
+        generation = loaded;
         lookedAt = now;
         try {
             OptionalLong current = source.stamp();

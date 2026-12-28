@@ -17,10 +17,19 @@ public final class FakeSource implements ConfigDataSource<String> {
     /** How often the stamp was asked for. */
     public int looks;
 
+    /** The load number reported. */
+    public long generation;
+
     /** Test double name. */
     @Override
     public String name() {
         return "fake";
+    }
+
+    /** Test double: the load number. */
+    @Override
+    public long generation() {
+        return generation;
     }
 
     /** Test double: counts each look. */

@@ -24,7 +24,13 @@ public final class ConfigSourcesService {
 
     /** The file of this name. */
     public <M> LayeredFileDataSource<M> file(String name, Function<JsonObject, M> parser) {
-        return new LayeredFileDataSource<>(datapacks, name, root.resolve(name), parser);
+        return file(name, "{}", parser);
+    }
+
+    /** The same, for a file whose empty content is not {@code {}} but {@code absent}. */
+    public <M> LayeredFileDataSource<M> file(
+            String name, String absent, Function<JsonObject, M> parser) {
+        return new LayeredFileDataSource<>(datapacks, name, root.resolve(name), absent, parser);
     }
 
     /** Every file of the folder of this name. */

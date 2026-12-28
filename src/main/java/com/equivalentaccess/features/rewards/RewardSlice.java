@@ -11,8 +11,7 @@ import com.equivalentaccess.features.rewards.domain.usecases.AwardRewardsUseCase
 import com.equivalentaccess.features.rewards.domain.usecases.QuestProgressUseCase;
 import com.equivalentaccess.features.rewards.game.gateways.QuestProgressGateway;
 import com.equivalentaccess.features.rewards.game.services.RewardService;
-import com.equivalentaccess.shared.config.datasources.JsonFileDataSource;
-import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
+import com.equivalentaccess.shared.config.services.ConfigSourcesService;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -51,12 +50,7 @@ public final class RewardSlice implements FeatureSlice {
                                     .build());
 
     /** The pack's rewards. */
-    private final RewardRepository rewards =
-            new JsonRewardRepository(
-                    new JsonFileDataSource<>(
-                            ModPathCalculator.config(Constants.Reward.FILE),
-                            RewardSetModel::fromJson),
-                    () -> System.nanoTime() / 1_000_000);
+    private final RewardRepository rewards;
 
     /** Checks players for new rewards. */
     private final RewardService service;
@@ -65,7 +59,14 @@ public final class RewardSlice implements FeatureSlice {
     private final QuestProgressGateway quests;
 
     /** Rewards that read {@code stats} and teach through {@code knowledge}. */
-    public RewardSlice(PlayerStatsService stats, KnowledgeTeacherService knowledge) {
+    public RewardSlice(
+            PlayerStatsService stats,
+            KnowledgeTeacherService knowledge,
+            ConfigSourcesService sources) {
+        this.rewards =
+                new JsonRewardRepository(
+                        sources.file(Constants.Reward.FILE, RewardSetModel::fromJson),
+                        () -> System.nanoTime() / 1_000_000);
         this.service =
                 new RewardService(rewards, new AwardRewardsUseCase(rewards), stats, knowledge);
         this.quests = new QuestProgressGateway(rewards, new QuestProgressUseCase(rewards), stats);

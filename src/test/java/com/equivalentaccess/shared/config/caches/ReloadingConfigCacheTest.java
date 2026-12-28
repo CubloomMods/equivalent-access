@@ -55,6 +55,17 @@ class ReloadingConfigCacheTest {
             assertEquals("SECOND", config.get());
         }
 
+        /** Prices are worked out right after a datapack load, within the second. */
+        @Test
+        void getLooksAtOnceAfterANewGeneration() {
+            config.get();
+            source.generation = 1;
+            source.stamp = 2;
+            source.content = "second";
+
+            assertEquals("SECOND", config.get());
+        }
+
         /** A half-saved file must not empty the pack. */
         @Test
         void getKeepsThePreviousValueWhenTheSourceBreaks() {

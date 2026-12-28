@@ -4,6 +4,7 @@ import com.equivalentaccess.shared.config.calculators.JsonMergeCalculator;
 import com.equivalentaccess.shared.config.exceptions.ConfigException;
 import com.equivalentaccess.shared.config.states.DatapackState;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -28,12 +29,20 @@ public final class LayeredFileDataSource<M> implements ConfigDataSource<M> {
     /** The file in the config folder. */
     private final Path file;
 
+    /** The JSON that no layer at all stands for. */
+    private final String absent;
+
     /** Turns the merged JSON into a model. */
     private final Function<JsonObject, M> parser;
 
     /** Reads {@code path} of the datapacks and {@code file} over it with {@code parser}. */
     public LayeredFileDataSource(
-            DatapackState datapacks, String path, Path file, Function<JsonObject, M> parser) {
+            DatapackState datapacks,
+            String path,
+            Path file,
+            String absent,
+            Function<JsonObject, M> parser) {
+        this.absent = absent;
         this.datapacks = datapacks;
         this.path = path;
         this.file = file;
@@ -44,6 +53,12 @@ public final class LayeredFileDataSource<M> implements ConfigDataSource<M> {
     @Override
     public String name() {
         return file.toString();
+    }
+
+    /** The number of the last datapack load. */
+    @Override
+    public long generation() {
+        return datapacks.generation();
     }
 
     /** Changes with the config file and with every datapack load. */
@@ -71,7 +86,9 @@ public final class LayeredFileDataSource<M> implements ConfigDataSource<M> {
             layers.add(new JsonFileDataSource<>(file, Function.identity()).read());
         }
         try {
-            return parser.apply(JsonMergeCalculator.merge(layers).orElseGet(JsonObject::new));
+            return parser.apply(
+                    JsonMergeCalculator.merge(layers)
+                            .orElseGet(() -> JsonParser.parseString(absent).getAsJsonObject()));
         } catch (RuntimeException ex) {
             throw new ConfigException("Could not read " + file, ex);
         }

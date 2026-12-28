@@ -29,7 +29,7 @@ class LayeredFileDataSourceTest {
     /** The file {@code a.json}, read as text. */
     private LayeredFileDataSource<String> source() {
         return new LayeredFileDataSource<>(
-                datapacks, "a.json", folder.resolve("a.json"), JsonObject::toString);
+                datapacks, "a.json", folder.resolve("a.json"), "{}", JsonObject::toString);
     }
 
     /** Puts a layer into the datapacks. */
@@ -46,6 +46,20 @@ class LayeredFileDataSourceTest {
         @Test
         void readGivesEmptyContentWithoutLayers() throws ConfigException {
             assertEquals("{}", source().read());
+        }
+
+        /** A file may need more than an empty object to mean nothing. */
+        @Test
+        void readGivesTheAbsentContentWithoutLayers() throws ConfigException {
+            LayeredFileDataSource<String> values =
+                    new LayeredFileDataSource<>(
+                            datapacks,
+                            "v.json",
+                            folder.resolve("v.json"),
+                            "{\"values\":{}}",
+                            JsonObject::toString);
+
+            assertEquals("{\"values\":{}}", values.read());
         }
 
         /** The config file wins. */
