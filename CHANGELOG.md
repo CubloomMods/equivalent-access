@@ -6,7 +6,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 
 ### Added
 
-- Three more looks in the Resource Packs menu: Archive, Brass workshop and Tech panel.
+- Three more looks in the Resource Packs menu: Archive, Brass workshop and Tech panel, each with its own items.
 - Compasses show on their rows, with a grey or lime dye to take or put back.
 - A question mark on the Compasses, creature and Estate pages explains the clicks.
 - `/equivalentaccess check` lists what does not work in the config files and datapacks.
@@ -51,7 +51,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - Holdings store coins up to a set number of minutes, until collected one or all.
 - Buy one, ten or all affordable holdings at once.
 - Packs set tiers for owning many of a holding: more yield, storage and cheaper growth.
-- Ink scenes that grow and move with a holding, replaceable by resource packs.
+- Animated scenes that grow with a holding, replaceable by resource packs.
 - A count on the Estate tab says how many holdings are full.
 - A notice says when a holding fills.
 - Packs can limit how many of a holding a player owns.

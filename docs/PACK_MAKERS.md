@@ -464,7 +464,7 @@ A resource pack replaces any of these, with no change to the mod:
 | `equivalent_access/textures/gui/sprites/codex/*.png` | Window, slots, sell slot, search box, tabs, scrollbar, star, padlock and sparkle |
 | `equivalent_access/codex_theme.json` | Text and line colours, as `#RRGGBB` or `#AARRGGBB`, and the Estate's fades and animations, below |
 | `equivalent_access/textures/font/coins.png` | The coin pictures, 8x8 each, in a row: gold, silver, copper, platinum, emerald, diamond |
-| `equivalent_access/textures/item/*.png` | Item icons |
+| `equivalent_access/textures/item/*.png` and `textures/block/codex_table_*.png` | Item icons and the Codex Table; each look brings its own |
 | `equivalent_access/textures/gui/sprites/estate/*.png` | The Estate's scenes, see [Estate](#estate) |
 | `equivalent_access/lang/*.json` | All wording |
 | `equivalent_access/sounds.json` | The coin and page-turn sounds |
