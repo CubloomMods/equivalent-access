@@ -443,6 +443,7 @@ public final class CompassScreen implements CodexPanelScreen {
      */
     private void header(CodexHostScreen host, GuiGraphics g) {
         Component balance = CoinLabelsFormatter.component(host.balance());
+        host.balanceAt(host.balance(), host.left() + 167, host.top() + 13);
         Component title = CompassWordsFormatter.words("title");
         // the title gives way, as the money matters more
         if (host.font().width(title) + 12 + host.font().width(balance) <= 154) {

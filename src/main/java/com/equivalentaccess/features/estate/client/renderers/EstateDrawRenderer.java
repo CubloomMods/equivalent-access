@@ -102,6 +102,12 @@ public final class EstateDrawRenderer {
         text(text, x - host.font().width(text), y, colour);
     }
 
+    /** The balance, ending at {@code x}; pointing at it shows all of a shortened one. */
+    void balance(long amount, int x, int y) {
+        right(coins(amount), x, y, ink());
+        host.balanceAt(amount, host.left() + x, host.top() + y);
+    }
+
     /** A line of writing centred on {@code x}. */
     void centred(Component text, int x, int y, int colour) {
         text(text, x - host.font().width(text) / 2, y, colour);

@@ -28,7 +28,7 @@ public final class IndexPageRenderer {
     /** Draws the income, the holdings and the button that collects everything. */
     public void render(EstateDrawRenderer draw, EstateStatePayload state, long balance) {
         draw.text(EstateDrawRenderer.words("title"), PAGE_LEFT, 11, draw.ink());
-        draw.right(EstateDrawRenderer.coins(balance), PAGE_RIGHT, 11, draw.ink());
+        draw.balance(balance, PAGE_RIGHT, 11);
         draw.rule(22);
         draw.text(
                 EstateDrawRenderer.words("rate", EstateDrawRenderer.coins(state.ratePerMinute())),

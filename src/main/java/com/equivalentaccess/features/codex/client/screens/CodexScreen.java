@@ -2,6 +2,7 @@ package com.equivalentaccess.features.codex.client.screens;
 
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.codex.CodexSlice;
+import com.equivalentaccess.features.codex.client.entities.BalanceSpotEntity;
 import com.equivalentaccess.features.codex.client.entities.HubTabEntity;
 import com.equivalentaccess.features.codex.client.handlers.CodexKeyHandler;
 import com.equivalentaccess.features.codex.client.registries.HubTabsRegistry;
@@ -17,6 +18,7 @@ import com.equivalentaccess.features.codex.game.payloads.ToggleLockPayload;
 import com.equivalentaccess.features.codex.game.services.CodexThemesService;
 import com.equivalentaccess.features.codex.game.states.ClientCodexState;
 import com.equivalentaccess.features.economy.domain.states.ClientAccountState;
+import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter;
 import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -63,6 +65,9 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu>
 
     /** The id of the tab shown. */
     private String currentTab = Constants.Codex.COLLECTION_TAB;
+
+    /** Where the page wrote the balance, forgotten every frame. */
+    private Optional<BalanceSpotEntity> balanceSpot = Optional.empty();
 
     /** Whether letting go of the button must not reach the container. */
     private boolean swallowRelease;
@@ -124,6 +129,13 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu>
     @Override
     public long balance() {
         return account.balance();
+    }
+
+    /** Keeps the balance's place for the hover of this frame. */
+    @Override
+    public void balanceAt(long amount, int right, int top) {
+        int width = font.width(CoinLabelsFormatter.component(amount));
+        balanceSpot = Optional.of(new BalanceSpotEntity(amount, right - width, top, width));
     }
 
     /** The colours in use. */
@@ -236,6 +248,7 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu>
     public void render(GuiGraphics g, int mx, int my, float pt) {
         super.render(g, mx, my, pt);
         padlocks(g);
+        balanceSpot = Optional.empty();
         panel(currentTab).render(this, g, mx, my, pt);
         Optional<ConfirmSalePayload> asked = codex.question(menu.containerId);
         if (asked.isPresent()) {
@@ -243,7 +256,17 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu>
         } else {
             renderTooltip(g, mx, my);
             sellHint(g, mx, my);
+            balanceHint(g, mx, my);
         }
+    }
+
+    /** Every digit of a shortened balance, while the mouse is on it. */
+    private void balanceHint(GuiGraphics g, int mx, int my) {
+        balanceSpot
+                .filter(at -> mx >= at.left() && mx < at.left() + at.width())
+                .filter(at -> my >= at.top() - 1 && my < at.top() + font.lineHeight)
+                .flatMap(at -> CoinLabelsFormatter.full(at.amount()))
+                .ifPresent(full -> g.renderTooltip(font, full, mx, my));
     }
 
     /** The id of a stack's item. */

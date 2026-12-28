@@ -514,6 +514,7 @@ public final class SkillsRenderer {
     /** The balance, at the top right. */
     private void money(CodexHostScreen host, GuiGraphics g) {
         Component balance = CoinLabelsFormatter.component(host.balance());
+        host.balanceAt(host.balance(), host.left() + 152, host.top() + 10);
         text(host, g, balance, 152 - host.font().width(balance), 10, host.theme().balance());
     }
 

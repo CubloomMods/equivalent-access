@@ -12,6 +12,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - `/equivalentaccess check` lists what does not work in the config files and datapacks.
 - A new install gets five generators with animated scenes, six skill schools and three rewards.
 - A pack can set one to four coins in `economy.json`, as pictures or symbols.
+- Pointing at a shortened balance shows the full amount.
 - The open Codex tab joins the window and shows its name.
 - Resource packs can change tab, requirement and sell slot icons, badge colors and the locked shade.
 - Compass headings take their icons from `compasses.json`.

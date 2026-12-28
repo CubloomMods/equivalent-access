@@ -231,8 +231,9 @@ public final class CollectionScreen implements CodexPanelScreen {
         boolean help = false;
         SaleFlightState sale = codex.sale();
         float progress = sale.progress(theme.coinTicks(), pt);
-        Component balance =
-                CoinLabelsFormatter.component(sale.shown(host.balance(), theme.coinTicks(), pt));
+        long counted = sale.shown(host.balance(), theme.coinTicks(), pt);
+        Component balance = CoinLabelsFormatter.component(counted);
+        host.balanceAt(counted, right, oy + 6);
         // the title and its question mark give way, as the money matters more
         int titled = host.font().width(screen.getTitle()) + 16;
         if (ox + Constants.Codex.GRID_X + titled + host.font().width(balance) <= right) {

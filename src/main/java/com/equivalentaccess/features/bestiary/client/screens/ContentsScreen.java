@@ -186,6 +186,7 @@ final class ContentsScreen {
                         KEY + "found", book.known().size(), book.known().size() + book.unknown());
         g.drawString(host.font(), found, ox + LEFT + 2, oy + 197, theme.inkMuted(), false);
         Component balance = CoinLabelsFormatter.component(host.balance());
+        host.balanceAt(host.balance(), ox + RIGHT, oy + 197);
         g.drawString(
                 host.font(),
                 balance,

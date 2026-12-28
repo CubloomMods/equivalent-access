@@ -27,6 +27,12 @@ public interface CodexHostScreen {
     /** The copper the player holds, as the server last said. */
     long balance();
 
+    /**
+     * A page wrote {@code amount} ending at {@code right}, on the screen; pointing at it then shows
+     * all of a shortened one.
+     */
+    void balanceAt(long amount, int right, int top);
+
     /** The colours to draw with. */
     CodexThemeEntity theme();
 

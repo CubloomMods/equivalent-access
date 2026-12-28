@@ -4,6 +4,8 @@ import com.equivalentaccess.features.economy.domain.entities.CoinAmountEntity;
 import com.equivalentaccess.features.economy.domain.formatters.CoinTextFormatter;
 import com.equivalentaccess.features.economy.domain.formatters.CoinsFormatter;
 import com.equivalentaccess.features.economy.domain.states.MoneyState;
+import java.util.Optional;
+import java.util.StringJoiner;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
@@ -25,6 +27,16 @@ public final class CoinLabelsFormatter {
     /** A text with its coin marks written out. */
     public static String expand(String text) {
         return CoinTextFormatter.expand(text, MoneyState.current());
+    }
+
+    /** Every digit of an amount with the coins' pictures, only when the screen's text cuts some. */
+    public static Optional<Component> full(long amount) {
+        if (!CoinsFormatter.shortens(amount, MoneyState.current())) return Optional.empty();
+        StringJoiner text = new StringJoiner(" ");
+        for (CoinAmountEntity part : CoinsFormatter.exact(amount, MoneyState.current())) {
+            text.add(CoinsFormatter.text(part));
+        }
+        return Optional.of(Component.literal(text.toString()));
     }
 
     /** An amount for the narrator: every digit, and the coins by name. */

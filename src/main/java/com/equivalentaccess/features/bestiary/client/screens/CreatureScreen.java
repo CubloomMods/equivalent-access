@@ -147,6 +147,7 @@ final class CreatureScreen {
                 theme.ink(),
                 false);
         Component balance = CoinLabelsFormatter.component(host.balance());
+        host.balanceAt(host.balance(), ox + RIGHT, oy + 156);
         g.drawString(
                 host.font(),
                 balance,

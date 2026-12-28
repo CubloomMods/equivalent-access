@@ -1,6 +1,8 @@
 package com.equivalentaccess.features.economy.domain.formatters;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.equivalentaccess.features.economy.domain.entities.CoinEntity;
 import com.equivalentaccess.features.economy.domain.entities.MoneyEntity;
@@ -23,6 +25,26 @@ class CoinsFormatterTest {
     /** A coin written as a letter after the number. */
     private static CoinEntity letter(String symbol, long value) {
         return new CoinEntity(symbol, Optional.empty(), symbol, false, value);
+    }
+
+    /** Cases for {@code shortens()}. */
+    @Nested
+    @DisplayName("Method shortens() behaves correctly")
+    class Shortens {
+        /** Up to four digits of the highest coin are written whole. */
+        @Test
+        void shortensNothingUpToFourDigitsOfTheHighestCoin() {
+            assertFalse(CoinsFormatter.shortens(9_999, DOLLARS));
+            assertFalse(CoinsFormatter.shortens(99_999_999, LETTERS));
+            assertFalse(CoinsFormatter.shortens(-20_000, DOLLARS));
+        }
+
+        /** Past four digits of the highest coin the screen no longer says it all. */
+        @Test
+        void shortensPastFourDigitsOfTheHighestCoin() {
+            assertTrue(CoinsFormatter.shortens(10_000, DOLLARS));
+            assertTrue(CoinsFormatter.shortens(100_000_000, LETTERS));
+        }
     }
 
     /** Cases for {@code split()}. */

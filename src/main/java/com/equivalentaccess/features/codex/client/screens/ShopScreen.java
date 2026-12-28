@@ -161,6 +161,7 @@ public final class ShopScreen implements CodexPanelScreen {
                 host.theme().title(),
                 false);
         Component balance = CoinLabelsFormatter.component(host.balance());
+        host.balanceAt(host.balance(), ox + host.width() - Constants.Shop.MARGIN, oy + 6);
         g.drawString(
                 host.font(),
                 balance,

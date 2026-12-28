@@ -52,6 +52,13 @@ public final class CoinsFormatter {
         return parts;
     }
 
+    /** Whether {@link #parts} shortens this amount, so that it no longer says all of it. */
+    public static boolean shortens(long amount, MoneyEntity money) {
+        List<CoinEntity> coins = money.coins();
+        return Math.max(0, amount) / coins.get(coins.size() - 1).value()
+                > Constants.Money.SHORTEN_ABOVE;
+    }
+
     /** A large number as {@code 12.3k}, cut off so that it never says more than there is. */
     private static String shortened(long count) {
         String[] letters = {"k", "M", "B", "T", "Qa", "Qi"};
