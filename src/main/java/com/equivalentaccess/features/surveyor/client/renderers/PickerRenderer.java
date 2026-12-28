@@ -24,15 +24,21 @@ public final class PickerRenderer {
         int left = host.left() + x;
         int top = host.top() + Constants.Compass.BUTTON_Y;
         int right = left + Constants.Compass.BUTTON_WIDTH;
-        int bottom = top + Constants.Compass.BUTTON_HEIGHT;
-        g.fill(left, top, right, bottom, open ? host.theme().title() : host.theme().line());
-        g.renderOutline(
+        g.blitSprite(
+                ModIdFormatter.id("codex/button"),
                 left,
                 top,
                 Constants.Compass.BUTTON_WIDTH,
-                Constants.Compass.BUTTON_HEIGHT,
-                host.theme().title());
-        int color = open ? host.theme().ink() : host.theme().text();
+                Constants.Compass.BUTTON_HEIGHT);
+        if (open) {
+            g.renderOutline(
+                    left,
+                    top,
+                    Constants.Compass.BUTTON_WIDTH,
+                    Constants.Compass.BUTTON_HEIGHT,
+                    host.theme().title());
+        }
+        int color = host.theme().tabText();
         icon(host, g, choice, left + 2, top + 3, 10);
         name(host, g, choice, left + 14, top, Constants.Compass.BUTTON_WIDTH - 22, color);
         g.drawString(host.font(), "v", right - 7, top + 4, color, false);

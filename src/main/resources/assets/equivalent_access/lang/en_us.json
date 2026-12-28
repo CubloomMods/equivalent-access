@@ -1,4 +1,7 @@
 {
+  "pack.equivalent_access.archive": "Codex look: Archive",
+  "pack.equivalent_access.brass": "Codex look: Brass workshop",
+  "pack.equivalent_access.tech": "Codex look: Tech panel",
   "screen.equivalent_access.compass.pinned": "%s pinned",
   "screen.equivalent_access.compass.help_click": "Click the dye: take or put back",
   "screen.equivalent_access.compass.help_name": "Name: see the place",

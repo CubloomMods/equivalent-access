@@ -6,6 +6,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 
 ### Added
 
+- Three more looks in the Resource Packs menu: Archive, Brass workshop and Tech panel.
 - Compasses show on their rows, with a grey or lime dye to take or put back.
 - A question mark on the Compasses, creature and Estate pages explains the clicks.
 - `/equivalentaccess check` lists what does not work in the config files and datapacks.
@@ -45,7 +46,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - Modded containers with things inside cannot be sold; uncheckable ones warn first.
 - A confirmation before selling a filled, damaged, enchanted or renamed item.
 - Coin and page-turn sounds, with a client setting.
-- A fantasy library look that a resource pack can replace.
+- A Minecraft look that a resource pack can replace.
 - An Estate journal: a page per holding with what it yields and when it pays back.
 - Holdings store coins up to a set number of minutes, until collected one or all.
 - Buy one, ten or all affordable holdings at once.

@@ -179,6 +179,10 @@ public final class Constants {
         /** A tab narrower than this shows only its icon. */
         public static final int ICON_ONLY_BELOW = 70;
 
+        /** The folders of the looks shipped as resource packs, besides the mod's own. */
+        public static final java.util.List<String> STYLES =
+                java.util.List.of("archive", "brass", "tech");
+
         /** The tab id of the collection, the first page. */
         public static final String COLLECTION_TAB = "collection";
 

@@ -3,6 +3,7 @@ package com.equivalentaccess.features.codex;
 import com.equivalentaccess.app.TabSlice;
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums.CodexWay;
+import com.equivalentaccess.features.codex.client.handlers.BuiltInStylesHandler;
 import com.equivalentaccess.features.codex.client.handlers.CodexWindowHandler;
 import com.equivalentaccess.features.codex.client.handlers.ShopTabHandler;
 import com.equivalentaccess.features.codex.client.registries.HubTabsRegistry;
@@ -81,6 +82,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
+import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -263,6 +265,7 @@ public final class CodexSlice implements TabSlice {
     @Override
     public void registerTabs(IEventBus modBus, HubTabsRegistry tabs) {
         CodexWindowHandler.register(modBus, tabs, themes, MENU, account, client, feedback);
+        modBus.addListener(AddPackFindersEvent.class, BuiltInStylesHandler::add);
         ShopTabHandler handler = new ShopTabHandler(shops, tabs);
         handler.register();
         shopClient = Optional.of(handler);

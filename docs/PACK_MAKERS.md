@@ -455,6 +455,8 @@ The server computes `ceil((target - value) * perMissing)` (at least 1 while anyt
 Use it for commands that report success without doing anything. An entry with `verify` must have `commands`.
 
 ## Changing the look
+The mod comes in the Minecraft look, with three more in the game's **Resource Packs** menu: Archive, Brass workshop and Tech panel. A modpack can turn one on for its players the usual way.
+
 A resource pack replaces any of these, with no change to the mod:
 
 | File under `assets/` | What it is |
