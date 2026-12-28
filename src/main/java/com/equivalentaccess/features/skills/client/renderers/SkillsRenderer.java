@@ -45,7 +45,13 @@ public final class SkillsRenderer {
         sprite(host, g, "window", 0, 0, 180, 216);
         text(host, g, words("title"), 12, 10, theme.title());
         money(host, g);
-        for (int i = 0; i < schools.size(); i++) rankMarks(host, g, schools, i);
+        Component reached = fit(host, reachedRank(pointed), 160);
+        int cx = SkillsLayoutCalculator.WHEEL_X;
+        int cy = SkillsLayoutCalculator.WHEEL_Y;
+        centred(host, g, fit(host, pointed.name(), 160), cx, 27, theme.title());
+        centred(host, g, reached, cx, 39, theme.muted());
+        circle(host, g, cx, cy, SkillsLayoutCalculator.WHEEL_RADIUS, theme.title());
+        for (int i = 0; i < schools.size(); i++) spoke(host, g, schools, i);
         for (SkillTargetEntity target : targets) {
             if (target.kind() == Enums.SkillTarget.SEARCH) {
                 magnifier(host, g, target);
@@ -64,58 +70,38 @@ public final class SkillsRenderer {
             }
         }
         hub(host, g, pointed);
-        fill(host, g, 10, 198, 160, 1, theme.line());
-        told(host, g, pointed);
     }
 
-    /** The marks of one school's spoke, filled in its colour up to the rank reached. */
-    private void rankMarks(
+    /** A school's line from the middle, filled with its colour by the share of skills owned. */
+    private void spoke(
             CodexHostScreen host, GuiGraphics g, List<SchoolViewEntity> schools, int index) {
         SchoolViewEntity school = schools.get(index);
         double angle = 2 * Math.PI * index / schools.size() - Math.PI / 2;
-        for (int k = 0; k < school.ranks().size(); k++) {
-            int distance = 23 + 5 * k;
-            int x = (int) Math.round(SkillsLayoutCalculator.WHEEL_X + distance * Math.cos(angle));
-            int y = (int) Math.round(SkillsLayoutCalculator.WHEEL_Y + distance * Math.sin(angle));
-            int color = k < school.reached() ? school.color() : host.theme().line();
-            fill(host, g, x - 2, y - 2, 4, 4, color);
+        int from = 23;
+        int to = SkillsLayoutCalculator.WHEEL_RADIUS - 12;
+        double owned = from + (to - from) * school.share();
+        for (int at = from; at < to; at++) {
+            int x = (int) Math.round(SkillsLayoutCalculator.WHEEL_X + at * Math.cos(angle));
+            int y = (int) Math.round(SkillsLayoutCalculator.WHEEL_Y + at * Math.sin(angle));
+            fill(host, g, x - 1, y - 1, 3, 3, at < owned ? school.color() : host.theme().line());
         }
     }
 
-    /** The pointed school's icon, twice as big, in the middle of the wheel. */
+    /** The pointed school's icon and owned count, in the middle of the wheel. */
     private void hub(CodexHostScreen host, GuiGraphics g, SchoolViewEntity pointed) {
-        int x = SkillsLayoutCalculator.WHEEL_X - 16;
-        int y = SkillsLayoutCalculator.WHEEL_Y - 16;
-        sprite(host, g, "node_open", x, y, 32, 32);
-        g.pose().pushPose();
-        g.pose().translate(host.left() + x + 4, host.top() + y + 4, 0);
-        g.pose().scale(1.5f, 1.5f, 1);
-        Optional.ofNullable(host.minecraft().level)
-                .flatMap(level -> stacks.resolve(level.registryAccess(), pointed.iconJson()))
-                .ifPresent(stack -> g.renderItem(stack, 0, 0));
-        g.pose().popPose();
+        int cx = SkillsLayoutCalculator.WHEEL_X;
+        int y = SkillsLayoutCalculator.WHEEL_Y - 20;
+        sprite(host, g, "node_open", cx - 20, y, 40, 40);
+        icon(host, g, pointed.iconJson(), cx - 8, y + 6);
+        centred(host, g, owned(pointed), cx, y + 26, host.theme().text());
     }
 
-    /** The pointed school's name, the rank reached and how many of its skills are owned. */
-    private void told(CodexHostScreen host, GuiGraphics g, SchoolViewEntity pointed) {
-        int reached = pointed.reached();
-        String rank =
-                reached == 0
-                        ? words("not_begun").getString()
-                        : pointed.ranks().get(reached - 1).name();
-        Component count = owned(pointed);
-        int countAt = 168 - host.font().width(count);
-        Component name = fit(host, pointed.name(), 70);
-        Component reachedName = fit(host, rank, countAt - 92);
-        text(host, g, name, 12, 203, host.theme().title());
-        text(
-                host,
-                g,
-                reachedName,
-                countAt - 6 - host.font().width(reachedName),
-                203,
-                host.theme().text());
-        text(host, g, count, countAt, 203, host.theme().muted());
+    /** The name of the highest rank reached in order, or that the school is not begun. */
+    private static String reachedRank(SchoolViewEntity school) {
+        int reached = school.reached();
+        return reached == 0
+                ? words("not_begun").getString()
+                : school.ranks().get(reached - 1).name();
     }
 
     /** One rank: its ring with a line to each skill, the rank tabs and the arrows. */
@@ -222,10 +208,7 @@ public final class SkillsRenderer {
 
     /** How many skills of the school are the player's, as "1/6". */
     private static Component owned(SchoolViewEntity school) {
-        List<SkillViewEntity> all =
-                school.ranks().stream().flatMap(r -> r.skills().stream()).toList();
-        long mine = all.stream().filter(s -> s.state() == Enums.SkillState.OWNED).count();
-        return Component.literal(mine + "/" + all.size());
+        return Component.literal(school.owned() + "/" + school.total());
     }
 
     /** The card under a ring, drawn above what it covers. */

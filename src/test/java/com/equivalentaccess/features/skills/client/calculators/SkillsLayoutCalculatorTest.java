@@ -192,7 +192,7 @@ class SkillsLayoutCalculatorTest {
     @DisplayName("Method targets() of the wheel behaves correctly")
     class Wheel {
         @Test
-        void targetsOfAFullWheelNeverLieOverEachOtherOrTheNameLine() {
+        void targetsOfAFullWheelNeverLieOverEachOtherAndStayInTheWindow() {
             List<SchoolViewEntity> schools =
                     IntStream.range(0, Constants.Skills.MAX_SCHOOLS)
                             .mapToObj(i -> school("s" + i))
@@ -200,7 +200,7 @@ class SkillsLayoutCalculatorTest {
             List<SkillTargetEntity> targets =
                     SkillsLayoutCalculator.targets(schools, new SkillsPageState());
             for (int i = 0; i < targets.size(); i++) {
-                assertTrue(targets.get(i).y() + targets.get(i).height() <= 198);
+                assertTrue(targets.get(i).y() + targets.get(i).height() <= 212);
                 for (int j = 0; j < i; j++) {
                     SkillTargetEntity a = targets.get(i);
                     SkillTargetEntity b = targets.get(j);

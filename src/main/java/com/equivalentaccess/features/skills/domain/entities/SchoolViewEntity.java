@@ -1,5 +1,6 @@
 package com.equivalentaccess.features.skills.domain.entities;
 
+import com.equivalentaccess.core.constants.Enums;
 import java.util.List;
 
 /** One school as a player is shown it. */
@@ -15,6 +16,25 @@ public record SchoolViewEntity(
         int count = 0;
         while (count < ranks.size() && ranks.get(count).open()) count++;
         return count;
+    }
+
+    /** How many skills of all ranks are the player's. */
+    public int owned() {
+        return (int)
+                ranks.stream()
+                        .flatMap(r -> r.skills().stream())
+                        .filter(s -> s.state() == Enums.SkillState.OWNED)
+                        .count();
+    }
+
+    /** How many skills the school has. */
+    public int total() {
+        return ranks.stream().mapToInt(r -> r.skills().size()).sum();
+    }
+
+    /** The part of its skills the player owns, from 0 to 1; 0 for a school without skills. */
+    public double share() {
+        return total() == 0 ? 0 : (double) owned() / total();
     }
 
     /** True when something in any rank can be bought with this many coins. */
