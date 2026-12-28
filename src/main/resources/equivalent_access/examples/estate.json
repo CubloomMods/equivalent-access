@@ -1,15 +1,29 @@
 {
   "baseIncome": 0,
-  "capMinutes": 120,
-  "bulkAmount": 10,
-  "mostPerPurchase": 1000,
+  "capMinutes": 240,
+  "bulkAmount": 5,
+  "mostPerPurchase": 20,
   "listedInHover": 8,
   "holdings": [
-    { "id": "workshop", "name": "Workshop", "icon": "minecraft:crafting_table",
-      "baseCost": 5000, "incomePerMinute": 50, "costGrowth": 1.25, "scene": "equivalent_access:workshop",
-      "tiers": [ { "at": 10, "percent": 25 }, { "at": 25, "percent": 25, "capMinutes": 240 } ] },
-    { "id": "mine", "name": "Iron Mine", "icon": "minecraft:iron_pickaxe",
-      "baseCost": 30000, "incomePerMinute": 240, "costGrowth": 1.25, "scene": "equivalent_access:mine",
-      "tiers": [ { "at": 10, "percent": 25 }, { "at": 25, "percent": 25, "capMinutes": 240 } ] }
+    { "id": "farm", "name": "Farm", "icon": "minecraft:wheat",
+      "baseCost": 100, "incomePerMinute": 1, "costGrowth": 1.15, "maxOwned": 20,
+      "scene": "equivalent_access:workshop",
+      "tiers": [ { "at": 10, "percent": 25 }, { "at": 20, "percent": 25 } ] },
+    { "id": "lumber_camp", "name": "Lumber Camp", "icon": "minecraft:iron_axe",
+      "baseCost": 500, "incomePerMinute": 2, "costGrowth": 1.15, "maxOwned": 20,
+      "scene": "equivalent_access:workshop",
+      "tiers": [ { "at": 10, "percent": 25 }, { "at": 20, "percent": 25 } ] },
+    { "id": "fishery", "name": "Fishery", "icon": "minecraft:fishing_rod",
+      "baseCost": 2000, "incomePerMinute": 4, "costGrowth": 1.15, "maxOwned": 20,
+      "scene": "equivalent_access:workshop",
+      "tiers": [ { "at": 10, "percent": 25 }, { "at": 20, "percent": 25 } ] },
+    { "id": "iron_mine", "name": "Iron Mine", "icon": "minecraft:iron_pickaxe",
+      "baseCost": 6000, "incomePerMinute": 7, "costGrowth": 1.15, "maxOwned": 20,
+      "scene": "equivalent_access:mine",
+      "tiers": [ { "at": 10, "percent": 25 }, { "at": 20, "percent": 25 } ] },
+    { "id": "trading_post", "name": "Trading Post", "icon": "minecraft:emerald",
+      "baseCost": 20000, "incomePerMinute": 12, "costGrowth": 1.15, "maxOwned": 20,
+      "scene": "equivalent_access:workshop",
+      "tiers": [ { "at": 10, "percent": 25 }, { "at": 20, "percent": 25 } ] }
   ]
 }

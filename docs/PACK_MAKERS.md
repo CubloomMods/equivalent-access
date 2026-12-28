@@ -37,7 +37,7 @@ Press the Codex key (default apostrophe), or right-click a Codex Table or a Code
 
 ## Skills
 
-One file per school in `config/equivalent_access/skills/`; the file name is the school's id. A new install gets four vanilla schools, and a deleted file stays deleted. Without a school there is no Skills page.
+One file per school in `config/equivalent_access/skills/`; the file name is the school's id. A new install gets six vanilla schools, and a deleted file stays deleted. Without a school there is no Skills page.
 
 ```json
 { "name": "Water", "icon": "minecraft:water_bucket", "color": "#3C80C8", "order": 1,

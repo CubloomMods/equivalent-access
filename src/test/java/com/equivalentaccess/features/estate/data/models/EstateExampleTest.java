@@ -30,10 +30,13 @@ class EstateExampleTest {
     @Nested
     @DisplayName("Method fromJson() behaves correctly")
     class FromJson {
-        /** Both holdings of the example read. */
+        /** The five generators read, none without a limit. */
         @Test
         void fromJsonReadsTheShippedEstate() throws ConfigException {
-            assertEquals(2, EstateModel.fromJson(example()).holdings().size());
+            var holdings = EstateModel.fromJson(example()).holdings();
+
+            assertEquals(5, holdings.size());
+            assertEquals(List.of(), holdings.stream().filter(h -> h.maxOwned().isEmpty()).toList());
         }
     }
 }

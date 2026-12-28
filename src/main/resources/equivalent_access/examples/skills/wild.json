@@ -1,0 +1,22 @@
+{
+  "name": "Wild", "icon": "minecraft:oak_sapling", "color": "#8C5CA8", "order": 60,
+  "ranks": [
+    { "id": "novice", "name": "Novice", "color": "#5C9C4C",
+      "skills": [
+        {"id": "lucky_1", "name": "Lucky I", "icon": "minecraft:rabbit_foot", "note": "+1 luck", "price": 2000, "commands": ["attribute %player% minecraft:generic.luck modifier add equivalent_access:lucky_1 1 add_value"], "reapply": true},
+        {"id": "quick_douse", "name": "Quick douse", "icon": "minecraft:water_bucket", "note": "Burn for less time", "price": 1500, "commands": ["attribute %player% minecraft:generic.burning_time modifier add equivalent_access:quick_douse -0.4 add_multiplied_base"], "reapply": true},
+        {"id": "braced", "name": "Braced", "icon": "minecraft:tnt", "note": "Blasts push you less", "price": 1500, "commands": ["attribute %player% minecraft:generic.explosion_knockback_resistance modifier add equivalent_access:braced 0.4 add_value"], "reapply": true}
+      ] },
+    { "id": "adept", "name": "Adept", "color": "#3C74C8", "seal": {"price": 10000},
+      "skills": [
+        {"id": "lucky_2", "name": "Lucky II", "icon": "minecraft:emerald", "note": "+2 luck", "price": 10000, "after": ["lucky_1"], "requires": [{"stat": "mined:#minecraft:emerald_ores", "min": 8}], "commands": ["attribute %player% minecraft:generic.luck modifier add equivalent_access:lucky_2 2 add_value"], "reapply": true},
+        {"id": "far_grasp", "name": "Far grasp", "icon": "minecraft:fishing_rod", "note": "+1 reach to creatures", "price": 10000, "after": ["braced"], "requires": [{"stat": "killed", "min": 250}], "commands": ["attribute %player% minecraft:player.entity_interaction_range modifier add equivalent_access:far_grasp 1 add_value"], "reapply": true},
+        {"id": "bargainer", "name": "Bargainer", "icon": "minecraft:bell", "note": "Villagers trade cheaper", "price": 15000, "after": ["lucky_1"], "requires": [{"stat": "killed:minecraft:pillager", "min": 25}], "commands": ["effect give %player% minecraft:hero_of_the_village infinite 0 true"], "reapply": true}
+      ] },
+    { "id": "master", "name": "Master", "color": "#C89428", "seal": {"price": 50000},
+      "skills": [
+        {"id": "night_eyes", "name": "Night eyes", "icon": "minecraft:ender_eye", "note": "See in the dark", "price": 35000, "after": ["far_grasp"], "requires": [{"stat": "mined:#minecraft:diamond_ores", "min": 16}], "commands": ["effect give %player% minecraft:night_vision infinite 0 true"], "reapply": true},
+        {"id": "drifter", "name": "Drifter", "icon": "minecraft:elytra", "note": "Fall slowly", "price": 35000, "after": ["lucky_2"], "requires": [{"stat": "killed:minecraft:phantom", "min": 20}], "commands": ["effect give %player% minecraft:slow_falling infinite 0 true"], "reapply": true}
+      ] }
+  ]
+}
