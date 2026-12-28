@@ -3,6 +3,7 @@ package com.equivalentaccess.shared.config.datasources;
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.shared.config.calculators.JsonMergeCalculator;
 import com.equivalentaccess.shared.config.exceptions.ConfigException;
+import com.equivalentaccess.shared.config.models.ReportingModel;
 import com.equivalentaccess.shared.config.states.DatapackState;
 import com.google.gson.JsonObject;
 import java.io.IOException;
@@ -11,6 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.SortedSet;
 import java.util.TreeSet;
@@ -82,6 +84,37 @@ public final class LayeredDirectoryDataSource<M> implements ConfigDataSource<Lis
     /** One model per file name that is readable and not removed. */
     @Override
     public List<M> read() throws ConfigException {
+        List<M> models = new ArrayList<>();
+        for (String name : names()) {
+            readOne(name, models);
+        }
+        return models;
+    }
+
+    /** What is wrong with each file of the folder. */
+    @Override
+    public List<String> problems() {
+        List<String> problems = new ArrayList<>();
+        try {
+            for (String name : names()) {
+                Path file = directory.resolve(name);
+                try {
+                    Optional<M> model = model(name);
+                    if (model.orElse(null) instanceof ReportingModel reporting) {
+                        reporting.problems().forEach(p -> problems.add(file + ": " + p));
+                    }
+                } catch (ConfigException | RuntimeException ex) {
+                    problems.add(file + ": " + ConfigDataSource.reason(ex));
+                }
+            }
+        } catch (ConfigException ex) {
+            problems.add(directory + ": " + ConfigDataSource.reason(ex));
+        }
+        return problems;
+    }
+
+    /** The file names of the config folder and the datapacks together, in name order. */
+    private SortedSet<String> names() throws ConfigException {
         SortedSet<String> names = new TreeSet<>();
         for (Path file : list()) names.add(file.getFileName().toString());
         String prefix = folder + "/";
@@ -90,31 +123,31 @@ public final class LayeredDirectoryDataSource<M> implements ConfigDataSource<Lis
                 names.add(path.substring(prefix.length()));
             }
         }
-        List<M> models = new ArrayList<>();
-        for (String name : names) {
-            readOne(name, models);
-        }
-        return models;
+        return names;
     }
 
     /** Adds the model of one file name, if it has one. */
     private void readOne(String name, List<M> models) throws ConfigException {
+        try {
+            model(name).ifPresent(models::add);
+        } catch (ConfigException ex) {
+            if (ex.getCause() instanceof IOException) throw ex; // keep the previous files
+            Constants.Mod.LOG.error("Could not read {}", directory.resolve(name), ex);
+        } catch (RuntimeException ex) {
+            Constants.Mod.LOG.error("Could not read {}", directory.resolve(name), ex);
+        }
+    }
+
+    /** The model of one file name; empty when it is removed. */
+    private Optional<M> model(String name) throws ConfigException {
         Path file = directory.resolve(name);
         List<JsonObject> layers =
                 new ArrayList<>(datapacks.files().getOrDefault(folder + "/" + name, List.of()));
-        try {
-            if (Files.exists(file)) {
-                layers.add(new JsonFileDataSource<>(file, Function.identity()).read());
-            }
-            String id = name.substring(0, name.length() - SUFFIX.length());
-            JsonMergeCalculator.merge(layers)
-                    .ifPresent(merged -> models.add(parser.apply(id, merged)));
-        } catch (ConfigException ex) {
-            if (ex.getCause() instanceof IOException) throw ex; // keep the previous files
-            Constants.Mod.LOG.error("Could not read {}", file, ex);
-        } catch (RuntimeException ex) {
-            Constants.Mod.LOG.error("Could not read {}", file, ex);
+        if (Files.exists(file)) {
+            layers.add(new JsonFileDataSource<>(file, Function.identity()).read());
         }
+        String id = name.substring(0, name.length() - SUFFIX.length());
+        return JsonMergeCalculator.merge(layers).map(merged -> parser.apply(id, merged));
     }
 
     /** The config folder's files; none without the folder. */

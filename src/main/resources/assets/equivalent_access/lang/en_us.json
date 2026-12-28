@@ -1,4 +1,6 @@
 {
+  "command.equivalent_access.check_more": "%s more are not shown; the log has them all.",
+  "command.equivalent_access.check_done": "Checked the config files and datapacks: %s problem(s). Shops and the Bestiary have their own deeper checks.",
   "coin.equivalent_access.name.copper": "copper",
   "coin.equivalent_access.name.silver": "silver",
   "coin.equivalent_access.name.gold": "gold",

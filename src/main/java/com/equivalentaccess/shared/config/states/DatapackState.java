@@ -12,18 +12,27 @@ public final class DatapackState {
     /** The files of the last load. */
     private volatile Map<String, List<JsonObject>> files = Map.of();
 
+    /** The datapack files the last load could not read. */
+    private volatile List<String> unreadable = List.of();
+
     /** Counts the loads, so that readers notice one. */
     private volatile long generation;
 
     /** Takes what was just loaded. */
-    public synchronized void replace(Map<String, List<JsonObject>> loaded) {
+    public synchronized void replace(Map<String, List<JsonObject>> loaded, List<String> failed) {
         files = Map.copyOf(loaded);
+        unreadable = List.copyOf(failed);
         generation++;
     }
 
     /** The files of the last load. */
     public Map<String, List<JsonObject>> files() {
         return files;
+    }
+
+    /** What the last load could not read, one line each. */
+    public List<String> unreadable() {
+        return unreadable;
     }
 
     /** The number of the last load. */

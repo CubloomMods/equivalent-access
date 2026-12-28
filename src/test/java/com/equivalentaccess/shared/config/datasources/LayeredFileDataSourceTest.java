@@ -35,7 +35,8 @@ class LayeredFileDataSourceTest {
     /** Puts a layer into the datapacks. */
     private void pack(String json) {
         datapacks.replace(
-                Map.of("a.json", List.of(JsonParser.parseString(json).getAsJsonObject())));
+                Map.of("a.json", List.of(JsonParser.parseString(json).getAsJsonObject())),
+                List.of());
     }
 
     /** Cases for {@code read()}. */

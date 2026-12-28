@@ -16,6 +16,7 @@ import com.equivalentaccess.features.rewards.RewardSlice;
 import com.equivalentaccess.features.skills.SkillsSlice;
 import com.equivalentaccess.features.surveyor.SurveyorSlice;
 import com.equivalentaccess.shared.chat.ChatSlice;
+import com.equivalentaccess.shared.config.commands.ConfigCheckCommand;
 import com.equivalentaccess.shared.config.datasources.ExampleFilesDataSource;
 import com.equivalentaccess.shared.config.exceptions.ConfigException;
 import com.equivalentaccess.shared.config.handlers.DatapackReloadHandler;
@@ -39,8 +40,10 @@ public final class EquivalentAccess {
         installExamples();
         DatapackState datapacks = new DatapackState();
         new DatapackReloadHandler(datapacks).register();
-        List<FeatureSlice> slices =
-                slices(new ConfigSourcesService(datapacks, ModPathCalculator.config("")));
+        ConfigSourcesService sources =
+                new ConfigSourcesService(datapacks, ModPathCalculator.config(""));
+        new ConfigCheckCommand(sources).register();
+        List<FeatureSlice> slices = slices(sources);
         boolean client = FMLEnvironment.dist.isClient();
         HubTabsRegistry tabs = new HubTabsRegistry();
         for (FeatureSlice slice : slices) {

@@ -225,6 +225,7 @@ A single coin written as text:
 
 ## Commands (op level 2)
 
+- `/equivalentaccess check` lists the files and datapack files that do not work, and what values, coins, skills and `bestiary.json` leave out. Other left-out entries are in the log.
 - `/equivalentaccess value set <item> <copper>` gives an item a value, written to `values.json`.
 - `/equivalentaccess value reset <item>` takes that entry out again.
 - `/equivalentaccess value remove <item>` stops the item being traded.

@@ -48,7 +48,8 @@ class LayeredDirectoryDataSourceTest {
                             "d/b.json", layer("{\"x\":1}"),
                             "d/c.json", layer("{}"),
                             "d/deep/e.json", layer("{}"),
-                            "other.json", layer("{}")));
+                            "other.json", layer("{}")),
+                    List.of());
             Files.writeString(folder.resolve("b.json"), "{\"x\":2}");
             Files.writeString(folder.resolve("a.json"), "{}");
 
@@ -58,7 +59,7 @@ class LayeredDirectoryDataSourceTest {
         /** The config folder can take a datapack's file away. */
         @Test
         void readLeavesOutARemovedFile() throws ConfigException, IOException {
-            datapacks.replace(Map.of("d/a.json", layer("{}")));
+            datapacks.replace(Map.of("d/a.json", layer("{}")), List.of());
             Files.writeString(folder.resolve("a.json"), "{\"remove\":true}");
 
             assertEquals(List.of(), source().read());

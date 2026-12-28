@@ -6,6 +6,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 
 ### Added
 
+- `/equivalentaccess check` lists what does not work in the config files and datapacks.
 - A new install gets an example Estate, shop and rewards.
 - A pack can set one to four coins in `economy.json`, as pictures or symbols.
 - Resource packs can change tab and requirement icons, badge colors and the locked shade.

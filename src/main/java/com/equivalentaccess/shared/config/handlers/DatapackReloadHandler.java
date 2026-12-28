@@ -34,7 +34,8 @@ public final class DatapackReloadHandler {
         NeoForge.EVENT_BUS.addListener(
                 AddReloadListenerEvent.class,
                 e -> e.addListener((ResourceManagerReloadListener) this::load));
-        NeoForge.EVENT_BUS.addListener(ServerStoppedEvent.class, e -> state.replace(Map.of()));
+        NeoForge.EVENT_BUS.addListener(
+                ServerStoppedEvent.class, e -> state.replace(Map.of(), List.of()));
     }
 
     /** Reads every file; namespaces come in name order, and packs from the lowest up. */
@@ -44,6 +45,7 @@ public final class DatapackReloadHandler {
                         manager.listResourceStacks(
                                 Constants.Mod.MOD_ID, id -> id.getPath().endsWith(".json")));
         Map<String, List<JsonObject>> files = new LinkedHashMap<>();
+        List<String> failed = new ArrayList<>();
         found.forEach((id, stack) -> {
             String path = id.getPath().substring(Constants.Mod.MOD_ID.length() + 1);
             for (Resource resource : stack) {
@@ -53,9 +55,10 @@ public final class DatapackReloadHandler {
                 } catch (IOException | RuntimeException ex) {
                     Constants.Mod.LOG.error(
                             "Could not read {} of {}", id, resource.sourcePackId(), ex);
+                    failed.add(id + " of " + resource.sourcePackId() + ": not valid JSON");
                 }
             }
         });
-        state.replace(files);
+        state.replace(files, failed);
     }
 }

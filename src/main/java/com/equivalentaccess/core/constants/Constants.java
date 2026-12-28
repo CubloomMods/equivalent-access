@@ -386,6 +386,9 @@ public final class Constants {
         /** A config source is looked at no more often than this. */
         public static final long LOOK_MILLIS = 1_000;
 
+        /** The most problems the check command writes out. */
+        public static final int MOST_PROBLEMS_SHOWN = 20;
+
         /** Each example a new config folder gets, by file name. */
         public static final java.util.Map<String, String> EXAMPLES =
                 java.util.Map.of(

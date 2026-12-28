@@ -4,6 +4,7 @@ import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.bestiary.domain.entities.BestiaryRulesEntity;
 import com.equivalentaccess.features.bestiary.domain.entities.CreatureOverrideEntity;
 import com.equivalentaccess.features.bestiary.domain.entities.MilestoneEntity;
+import com.equivalentaccess.shared.config.models.ReportingModel;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.ArrayList;
@@ -15,7 +16,8 @@ import java.util.Optional;
 import java.util.function.Function;
 
 /** {@code bestiary.json}. A wrong setting keeps its default and is listed in the problems. */
-public record RulesModel(BestiaryRulesEntity rules, List<String> problems) {
+public record RulesModel(BestiaryRulesEntity rules, List<String> problems)
+        implements ReportingModel {
     /** Keeps its own copy of the problems. */
     public RulesModel {
         problems = List.copyOf(problems);

@@ -21,23 +21,39 @@ public final class CoinModel {
     public static MoneyEntity money(JsonObject root) {
         if (!root.has("money")) return MoneyEntity.DEFAULT;
         try {
-            List<CoinEntity> coins = new ArrayList<>();
-            long value = 1;
-            for (JsonElement element : root.getAsJsonObject("money").getAsJsonArray("coins")) {
-                JsonObject coin = element.getAsJsonObject();
-                if (!coins.isEmpty()) value *= worth(coin);
-                coins.add(coin(coin, value));
-            }
-            if (coins.size() > Constants.Money.MOST_COINS) {
-                throw new IllegalArgumentException("more than 4 coins");
-            }
-            return new MoneyEntity(coins);
+            return read(root);
         } catch (RuntimeException ex) {
             Constants.Mod.LOG.error(
                     "economy.json: the money cannot be used, so the mod's coins are: {}",
                     ex.getMessage());
             return MoneyEntity.DEFAULT;
         }
+    }
+
+    /** Why the file's coins cannot be used; nothing when they can or there are none. */
+    public static List<String> problems(JsonObject root) {
+        if (!root.has("money")) return List.of();
+        try {
+            read(root);
+            return List.of();
+        } catch (RuntimeException ex) {
+            return List.of("the money cannot be used: " + ex.getMessage());
+        }
+    }
+
+    /** The coins of {@code money}; anything that does not add up throws. */
+    private static MoneyEntity read(JsonObject root) {
+        List<CoinEntity> coins = new ArrayList<>();
+        long value = 1;
+        for (JsonElement element : root.getAsJsonObject("money").getAsJsonArray("coins")) {
+            JsonObject coin = element.getAsJsonObject();
+            if (!coins.isEmpty()) value *= worth(coin);
+            coins.add(coin(coin, value));
+        }
+        if (coins.size() > Constants.Money.MOST_COINS) {
+            throw new IllegalArgumentException("more than 4 coins");
+        }
+        return new MoneyEntity(coins);
     }
 
     /** How many of the coin before make one of this. */

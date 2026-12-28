@@ -2,9 +2,12 @@ package com.equivalentaccess.features.economy.data.models;
 
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.economy.domain.entities.ValueOverridesEntity;
+import com.equivalentaccess.shared.config.models.ReportingModel;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -15,17 +18,23 @@ import java.util.Map;
  * @param sellsAs the entries that name what an item trades as
  */
 public record ValuesModel(
-        Map<String, Long> values, Map<String, String> sellsAs, boolean builtInValues) {
+        Map<String, Long> values,
+        Map<String, String> sellsAs,
+        boolean builtInValues,
+        List<String> problems)
+        implements ReportingModel {
     /** Keeps its own copies. */
     public ValuesModel {
         values = Map.copyOf(values);
         sellsAs = Map.copyOf(sellsAs);
+        problems = List.copyOf(problems);
     }
 
     /** Reads the file; an entry of no known form is logged and left out. */
     public static ValuesModel fromJson(JsonObject root) {
         Map<String, Long> numbers = new LinkedHashMap<>();
         Map<String, String> sellsAs = new LinkedHashMap<>();
+        List<String> problems = new ArrayList<>();
         boolean builtIn = !root.has("builtInValues") || root.get("builtInValues").getAsBoolean();
         // a file that only turns the built-in values off needs no list
         JsonObject listed =
@@ -44,12 +53,13 @@ public record ValuesModel(
                 if (copper < 0) throw new ArithmeticException("below 0");
                 numbers.put(key, copper);
             } catch (RuntimeException ex) {
+                problems.add("left out the value of '" + key + "'");
                 Constants.Mod.LOG.warn(
                         "Left out the value of '{}': not a whole number of 0 or more, or sells_as",
                         key);
             }
         }
-        return new ValuesModel(numbers, sellsAs, builtIn);
+        return new ValuesModel(numbers, sellsAs, builtIn, problems);
     }
 
     /** The entries split into items, tags and what sells as something else. */
