@@ -54,6 +54,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - Skill cards show each requirement with its progress, and packs can add their own button.
 - Requirements can count mined blocks, defeated creatures and blocks walked.
 - Packs write one file per school; a new install gets four vanilla schools.
+- Buying a skill or shop entry shows no command replies in chat.
 - Skills can be searched, used by keyboard and narrator, and restyled by resource pack.
 - A Compasses page sells a compass for each kind of place, by source, dimension and category.
 - A bought compass is yours alone, kept in the Codex, taken out and returned for free.

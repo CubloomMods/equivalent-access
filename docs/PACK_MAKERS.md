@@ -363,7 +363,7 @@ The ender dragon has no sigil.
 `stack` is a full item stack with data components, so one item id can be sold as many different things (spell tomes, enchanted books...). `unlock` is optional (same stats as milestones). `limit` is optional (max purchases per player). Check a file from the console or in game: `/equivalentaccess shop check <id>` lists entries that do not resolve, commands that do not parse and facts with invalid data paths.
 
 ### Teaching instead of giving: `commands`
-An entry with `commands` runs them as the buyer (permission level 4, `%player%` = their name) instead of handing over its stack, which then serves only as the icon:
+An entry with `commands` runs them as the buyer (permission level 4, `%player%` = their name) instead of handing over its stack, which then serves only as the icon. Their replies are not shown in chat, and what a command says on purpose, such as `say`, still is:
 ```json
 { "id": "water_ball", "category": "water", "name": "Water Ball", "note": "Elementary", "price": 3000, "limit": 1,
   "stack": {"id": "mod:tome", "count": 1},

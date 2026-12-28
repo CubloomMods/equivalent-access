@@ -21,7 +21,9 @@ public final class ServerCommandGateway implements CommandGateway {
     /** A syntax error, a result of 0 or a throwing command all count as failure. */
     @Override
     public void run(String command) throws CommandFailedException {
-        CommandSourceStack source = player.createCommandSourceStack().withPermission(4);
+        // quiet: the mod says what was bought; a command's own messages, such as say, still show
+        CommandSourceStack source =
+                player.createCommandSourceStack().withPermission(4).withSuppressedOutput();
         String filled = PlaceholderFormatter.fill(command, player.getGameProfile().getName());
         try {
             int result = player.server.getCommands().getDispatcher().execute(filled, source);
