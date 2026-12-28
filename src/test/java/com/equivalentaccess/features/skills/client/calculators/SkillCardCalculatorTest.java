@@ -100,6 +100,41 @@ class SkillCardCalculatorTest {
         }
 
         @Test
+        void cardOffersNoSealWhenTheRankShownIsOpen() {
+            SchoolViewEntity school =
+                    school(
+                            "a",
+                            rank(true, false),
+                            rank(true, true, skill("x", Enums.SkillState.OPEN, 10)));
+            assertEquals(
+                    Enums.CardButton.LOCKED,
+                    SkillCardCalculator.card(List.of(school), school, 1, "x", 9)
+                            .orElseThrow()
+                            .button());
+        }
+
+        @Test
+        void cardLeadsToTheLowestSealOfTheClosedRanksInTheWay() {
+            SchoolViewEntity school =
+                    school("a", rank(false, true), rank(true, false), rank(true, false));
+            SkillCardEntity card =
+                    SkillCardCalculator.card(List.of(school), school, 2, "#2", 100).orElseThrow();
+            assertEquals(Enums.CardButton.GO_SEAL, card.button());
+            assertEquals("1", card.jump());
+        }
+
+        @Test
+        void cardOfASealIgnoresARankClosedFurtherDown() {
+            SchoolViewEntity school =
+                    school("a", rank(true, false), rank(false, true), rank(true, false));
+            assertEquals(
+                    Enums.CardButton.LOCKED,
+                    SkillCardCalculator.card(List.of(school), school, 2, "#2", 100)
+                            .orElseThrow()
+                            .button());
+        }
+
+        @Test
         void cardOfATwoSchoolSkillNamesTheOtherSchool() {
             SkillViewEntity both =
                     new SkillViewEntity(

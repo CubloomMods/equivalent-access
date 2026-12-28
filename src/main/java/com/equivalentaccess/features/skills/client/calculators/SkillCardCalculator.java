@@ -11,12 +11,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
-import java.util.stream.IntStream;
 
 /** What the card says of a skill or a seal of one rank. */
 public final class SkillCardCalculator {
     /** Holds functions only: never made. */
     private SkillCardCalculator() {}
+
+    /** No seal stands in the way. */
+    private static final OptionalInt NONE = OptionalInt.empty();
 
     /** The card of {@code target} in this rank; empty when the rank no longer has it. */
     public static Optional<SkillCardEntity> card(
@@ -26,15 +28,14 @@ public final class SkillCardCalculator {
             String target,
             long balance) {
         RankViewEntity rank = school.ranks().get(index);
-        OptionalInt closed =
-                IntStream.range(0, index).filter(i -> !school.ranks().get(i).open()).findFirst();
-        if (target.equals("#" + index)) return Optional.of(seal(rank, target, closed));
+        if (target.equals("#" + index)) {
+            boolean blocked = index > 0 && !school.ranks().get(index - 1).open();
+            return Optional.of(seal(rank, target, blocked ? wayIn(school, index - 1) : NONE));
+        }
         return rank.skills().stream()
                 .filter(s -> s.id().equals(target))
                 .findFirst()
                 .map(s -> {
-                    OptionalInt seal =
-                            closed.isEmpty() && !rank.open() ? OptionalInt.of(index) : closed;
                     Optional<SchoolViewEntity> other =
                             schools.stream().filter(o -> o.id().equals(s.also())).findFirst();
                     // a button to a school the pack does not have is not offered
@@ -42,8 +43,16 @@ public final class SkillCardCalculator {
                             s.buttonSchool().isEmpty()
                                     || schools.stream()
                                             .anyMatch(o -> o.id().equals(s.buttonSchool()));
-                    return skill(rank, s, balance, seal, other, offered);
+                    OptionalInt closed = rank.open() ? NONE : wayIn(school, index);
+                    return skill(rank, s, balance, closed, other, offered);
                 });
+    }
+
+    /** The lowest rank of the closed run that reaches up to this closed rank. */
+    private static OptionalInt wayIn(SchoolViewEntity school, int closed) {
+        int rank = closed;
+        while (rank > 0 && !school.ranks().get(rank - 1).open()) rank--;
+        return OptionalInt.of(rank);
     }
 
     /** The card of a rank's seal. */
