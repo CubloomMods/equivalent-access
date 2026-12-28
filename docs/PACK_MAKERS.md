@@ -83,7 +83,8 @@ A button of your own, beside **Buy**, opens a school or runs commands:
 
 - A skill is owned once bought, or while its `verify` holds.
 - A seal without `verify` is sold only while the rank below is open.
-- Attribute bonuses given by command are lost on death, so give them `reapply`.
+- Attribute bonuses given by command are lost on death and on a return from the End, so give them `reapply`.
+- A bonus to maximum health comes back with full health after a death, and with the health held after the End.
 - A pack that removes a bought skill keeps its bonus until the player's next death.
 - At most 12 schools, 7 ranks a school and 13 skills a rank; more are logged and left out.
 - A green dot marks a school or rank where something can be bought now.

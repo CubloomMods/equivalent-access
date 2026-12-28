@@ -10,6 +10,7 @@ import com.equivalentaccess.features.economy.game.gateways.ServerCommandGateway;
 import com.equivalentaccess.features.economy.game.services.AccountsService;
 import com.equivalentaccess.features.economy.game.services.PlayerStatsService;
 import com.equivalentaccess.features.skills.domain.calculators.ReapplyCommandsCalculator;
+import com.equivalentaccess.features.skills.domain.calculators.RespawnHealthCalculator;
 import com.equivalentaccess.features.skills.domain.calculators.SkillTreeCalculator;
 import com.equivalentaccess.features.skills.domain.entities.SchoolEntity;
 import com.equivalentaccess.features.skills.domain.entities.SchoolViewEntity;
@@ -24,6 +25,8 @@ import com.equivalentaccess.features.skills.game.payloads.SkillsStatePayload;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalDouble;
+import java.util.UUID;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
 import net.minecraft.network.chat.Component;
@@ -43,6 +46,9 @@ public final class SkillService {
 
     /** The players' statistics. */
     private final PlayerStatsService stats;
+
+    /** The health of players on their way back from the End. */
+    private final Map<UUID, Float> kept = new HashMap<>();
 
     /** Sells from {@code schools}, paid from {@code accounts}. */
     public SkillService(
@@ -103,8 +109,20 @@ public final class SkillService {
         sendState(player);
     }
 
-    /** Runs again what the player's bought skills need after a respawn. */
+    /** Remembers the health held on leaving the End, before the new body is capped. */
+    public void keepHealth(ServerPlayer original) {
+        kept.put(original.getUUID(), original.getHealth());
+    }
+
+    /** Drops what is remembered of a player who left. */
+    public void forget(UUID player) {
+        kept.remove(player);
+    }
+
+    /** Runs again what the player's bought skills need after a respawn, then mends the health. */
     public void reapply(ServerPlayer player) {
+        float maxBefore = player.getMaxHealth();
+        Float held = kept.remove(player.getUUID());
         CommandGateway runner = new ServerCommandGateway(player);
         for (String command : ReapplyCommandsCalculator.commands(schools.all(), bought(player))) {
             try {
@@ -113,6 +131,12 @@ public final class SkillService {
                 Constants.Mod.LOG.warn("Could not reapply a skill: {}", ex.getMessage());
             }
         }
+        player.setHealth(
+                RespawnHealthCalculator.health(
+                        player.getHealth(),
+                        maxBefore,
+                        player.getMaxHealth(),
+                        held == null ? OptionalDouble.empty() : OptionalDouble.of(held)));
     }
 
     /** Whether the player bought a skill or seal of a school. */

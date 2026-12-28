@@ -69,6 +69,14 @@ public final class SkillsSlice implements TabSlice {
         modBus.addListener(RegisterPayloadHandlersEvent.class, this::registerMessages);
         NeoForge.EVENT_BUS.addListener(PlayerContainerEvent.Open.class, this::onCodexOpened);
         NeoForge.EVENT_BUS.addListener(
+                PlayerEvent.Clone.class,
+                event -> {
+                    if (!event.isWasDeath()
+                            && event.getOriginal() instanceof ServerPlayer original) {
+                        service.keepHealth(original);
+                    }
+                });
+        NeoForge.EVENT_BUS.addListener(
                 PlayerEvent.PlayerRespawnEvent.class,
                 event -> {
                     if (event.getEntity() instanceof ServerPlayer player) service.reapply(player);
@@ -76,6 +84,7 @@ public final class SkillsSlice implements TabSlice {
         NeoForge.EVENT_BUS.addListener(
                 PlayerEvent.PlayerLoggedOutEvent.class,
                 event -> {
+                    service.forget(event.getEntity().getUUID());
                     requests.forget(event.getEntity().getUUID());
                     purchases.forget(event.getEntity().getUUID());
                 });
