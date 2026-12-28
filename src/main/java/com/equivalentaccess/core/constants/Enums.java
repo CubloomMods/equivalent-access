@@ -22,6 +22,72 @@ public final class Enums {
         NOTHING
     }
 
+    /** Where a skill stands for a player. */
+    public enum SkillState {
+        /** Already theirs. */
+        OWNED,
+        /** May be bought, if the coins reach. */
+        OPEN,
+        /** Something else is needed first. */
+        LOCKED
+    }
+
+    /** What a place on the Skills page is. */
+    public enum SkillTarget {
+        /** A school on the wheel. */
+        SCHOOL,
+        /** The middle of a ring, which leads back to the wheel. */
+        BACK,
+        /** The seal of the rank shown. */
+        SEAL,
+        /** A skill of the rank shown. */
+        SKILL,
+        /** A rank on the side rail. */
+        RANK,
+        /** The arrow to the school before this one. */
+        PREVIOUS,
+        /** The arrow to the school after this one. */
+        NEXT,
+        /** The button back to every school. */
+        HOME,
+        /** The button of the card. */
+        BUTTON,
+        /** The second school named on a card. */
+        OTHER_SCHOOL,
+        /** The pack's own button on a card. */
+        EXTRA,
+        /** What opens or closes the search. */
+        SEARCH,
+        /** A skill the search found. */
+        RESULT
+    }
+
+    /** How the keyboard moves on the Skills page. */
+    public enum FocusMove {
+        /** To the one before, round the wheel or ring. */
+        LEFT,
+        /** To the one after, round the wheel or ring. */
+        RIGHT,
+        /** To the next part of the page. */
+        ONWARD,
+        /** To the part of the page before. */
+        BACKWARD
+    }
+
+    /** What the button of a skill's card offers. */
+    public enum CardButton {
+        /** Buy it now. */
+        BUY,
+        /** Something else is needed first. */
+        LOCKED,
+        /** Already the player's. */
+        OWNED,
+        /** A seal that opens by itself and is not sold. */
+        EARN,
+        /** Leads to the first closed seal on the way. */
+        GO_SEAL
+    }
+
     /** The unit a wait is told in. */
     public enum SpanUnit {
         /** Under an hour and a half. */

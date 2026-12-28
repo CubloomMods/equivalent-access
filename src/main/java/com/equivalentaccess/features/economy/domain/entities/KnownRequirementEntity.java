@@ -33,4 +33,11 @@ public record KnownRequirementEntity(
         String sentence = "Needs " + needed() + " " + label + " (you know " + have + ")";
         return Optional.of(new UnmetRequirementEntity(sentence, brief));
     }
+
+    /** How far the player is, as two whole numbers. */
+    @Override
+    public RequirementStandingEntity standing(FactGateway facts) {
+        return new RequirementStandingEntity(
+                "fact", label, have(facts), needed(), unmet(facts).isEmpty());
+    }
 }

@@ -405,6 +405,13 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu>
                 box.setFocused(false);
                 return true;
             }
+            // Enter is for the page, such as to move from a search to what it found
+            if ((key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER)
+                    && panel(currentTab).keyPressed(key)) {
+                box.setFocused(false);
+                setFocused(null);
+                return true;
+            }
             return box.keyPressed(key, scan, mods) || box.canConsumeInput();
         }
         if (panel(currentTab).keyPressed(key)) return true;

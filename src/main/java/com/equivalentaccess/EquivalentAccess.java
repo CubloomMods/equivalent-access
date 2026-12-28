@@ -13,6 +13,7 @@ import com.equivalentaccess.features.economy.game.services.AccountsService;
 import com.equivalentaccess.features.economy.game.services.PlayerStatsService;
 import com.equivalentaccess.features.estate.IncomeSlice;
 import com.equivalentaccess.features.milestones.MilestoneSlice;
+import com.equivalentaccess.features.skills.SkillsSlice;
 import com.equivalentaccess.features.surveyor.SurveyorSlice;
 import com.equivalentaccess.shared.chat.ChatSlice;
 import com.equivalentaccess.shared.config.datasources.ExampleFilesDataSource;
@@ -50,7 +51,11 @@ public final class EquivalentAccess {
     private static void installExamples() {
         try {
             new ExampleFilesDataSource(ModPathCalculator.config(""))
-                    .install(Constants.Config.EXAMPLES);
+                    .install(
+                            ExampleFilesDataSource.withShipped(
+                                    Constants.Config.EXAMPLES,
+                                    Constants.Config.SHIPPED_EXAMPLES_ROOT,
+                                    Constants.Config.SHIPPED_EXAMPLES));
         } catch (ConfigException ex) {
             Constants.Mod.LOG.error("Could not write the example config files", ex);
         }
@@ -77,6 +82,7 @@ public final class EquivalentAccess {
                 new MilestoneSlice(stats, economy),
                 bestiary,
                 new SurveyorSlice(accounts, economy.prices()),
+                new SkillsSlice(accounts, stats),
                 new ChatSlice());
     }
 }

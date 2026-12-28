@@ -1,4 +1,4 @@
-package com.equivalentaccess.features.codex.domain.gateways;
+package com.equivalentaccess.features.economy.domain.gateways;
 
 import com.equivalentaccess.core.errors.CommandFailedException;
 

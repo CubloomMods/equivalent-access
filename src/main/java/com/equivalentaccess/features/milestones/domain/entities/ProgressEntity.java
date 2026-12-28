@@ -7,7 +7,6 @@ import com.equivalentaccess.features.economy.domain.entities.MinimumRequirementE
 import com.equivalentaccess.features.economy.domain.entities.RequirementEntity;
 import com.equivalentaccess.features.economy.domain.entities.StatRequirementEntity;
 import com.equivalentaccess.features.economy.domain.gateways.FactGateway;
-import java.math.BigInteger;
 import java.util.List;
 
 /**
@@ -32,15 +31,7 @@ public record ProgressEntity(long value, long max) {
     public static ProgressEntity of(List<RequirementEntity> requires, FactGateway facts) {
         long max = maxOf(requires);
         if (requires.isEmpty()) return new ProgressEntity(0, max);
-        long value =
-                switch (requires.get(0)) {
-                    case StatRequirementEntity s -> clampToLong(facts.stat(s.stat()));
-                    case MinimumRequirementEntity m ->
-                            (long) Math.floor(facts.number(m.fact()).orElse(0));
-                    case KnownRequirementEntity k -> k.have(facts);
-                    case BelowRequirementEntity b -> b.unmet(facts).isEmpty() ? 1 : 0;
-                    case LacksRequirementEntity l -> l.unmet(facts).isEmpty() ? 1 : 0;
-                };
+        long value = requires.get(0).standing(facts).have();
         return new ProgressEntity(Math.max(0, Math.min(value, max)), max);
     }
 
@@ -57,12 +48,5 @@ public record ProgressEntity(long value, long max) {
     /** How far along, from 0 to 1. */
     private static double ratio(ProgressEntity p) {
         return (double) p.value / p.max;
-    }
-
-    /** A big number held within what a long can show. */
-    private static long clampToLong(BigInteger value) {
-        return value.bitLength() > 62
-                ? (value.signum() < 0 ? 0 : Long.MAX_VALUE)
-                : Math.max(0, value.longValue());
     }
 }

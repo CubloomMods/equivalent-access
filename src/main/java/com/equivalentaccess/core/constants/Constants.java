@@ -290,6 +290,20 @@ public final class Constants {
         /** The start of the statistic that counts how often a creature was defeated. */
         public static final String KILLED_PREFIX = "killed:";
 
+        /** The statistic of every creature defeated. */
+        public static final String KILLED_STAT = "killed";
+
+        /**
+         * The start of the statistic that counts how often a block, or a tag of blocks, was mined.
+         */
+        public static final String MINED_PREFIX = "mined:";
+
+        /** The statistic of the blocks covered on foot. */
+        public static final String WALKED_STAT = "walked";
+
+        /** The centimetres the game counts in one block of walking. */
+        public static final int CENTIMETRES_A_BLOCK = 100;
+
         /** The key of a player's saved data that holds every mod attachment. */
         public static final String ATTACHMENTS_KEY = "neoforge:attachments";
 
@@ -298,6 +312,73 @@ public final class Constants {
 
         /** Holds constants only: never made. */
         private Condition() {}
+    }
+
+    /** Limits and defaults of the skill schools. */
+    public static final class Skills {
+        /** Server ticks before a player's next request for the schools is answered. */
+        public static final int REQUEST_TICKS = 10;
+
+        /** Server ticks between two purchases of a player that are answered. */
+        public static final int ACTION_TICKS = 4;
+
+        /** The stack drawn on a seal's card. */
+        public static final String SEAL_ICON = "{\"id\":\"minecraft:writable_book\",\"count\":1}";
+
+        /** The shade over the icon of a locked skill. */
+        public static final int LOCKED_VEIL = 0x99140C08;
+
+        /** How long the news of an opened rank stays. */
+        public static final long BANNER_MILLIS = 2_500;
+
+        /** The biggest a skill is drawn on a ring. */
+        public static final int NODE = 22;
+
+        /** Client ticks between two askings for the schools while the page is shown. */
+        public static final int REFRESH_TICKS = 20;
+
+        /** The results a search shows at once. */
+        public static final int RESULTS = 6;
+
+        /** The longest a search may be. */
+        public static final int LONGEST_QUERY = 32;
+
+        /** The id of the Skills tab. */
+        public static final String TAB = "skills";
+
+        /** Where the Skills tab stands, between the compasses and the shops. */
+        public static final int TAB_ORDER = 20;
+
+        /** The rank numbers on the tabs. */
+        public static final java.util.List<String> NUMERALS =
+                java.util.List.of("I", "II", "III", "IV", "V", "VI", "VII");
+
+        /** The folder of school files. */
+        public static final String FOLDER = "skills";
+
+        /** The most schools the wheel holds. */
+        public static final int MAX_SCHOOLS = 12;
+
+        /** The most ranks the tabs hold. */
+        public static final int MAX_RANKS = 7;
+
+        /** The most skills one ring holds. */
+        public static final int MAX_SKILLS = 13;
+
+        /** The icon of a school or skill that names none. */
+        public static final String DEFAULT_ICON = "minecraft:book";
+
+        /** The colour of a school or rank that names none. */
+        public static final int DEFAULT_COLOR = 0xFFC89838;
+
+        /** The alpha of a colour written without one. */
+        public static final int OPAQUE = 0xFF000000;
+
+        /** The order of a school that names none. */
+        public static final int DEFAULT_ORDER = 100;
+
+        /** Holds constants only: never made. */
+        private Skills() {}
     }
 
     /** How config files are watched. */
@@ -317,6 +398,17 @@ public final class Constants {
                         Bestiary.RULES_FILE, Bestiary.SAMPLE_RULES,
                         Chat.FILE, Chat.SAMPLE,
                         Compass.FILE, Compass.SAMPLE);
+
+        /** Where the longer examples lie inside the mod. */
+        public static final String SHIPPED_EXAMPLES_ROOT = "/equivalent_access/examples/";
+
+        /** The examples shipped as files, by their name in the config folder. */
+        public static final java.util.List<String> SHIPPED_EXAMPLES =
+                java.util.List.of(
+                        "skills/body.json",
+                        "skills/blade.json",
+                        "skills/craft.json",
+                        "skills/road.json");
 
         /** Holds constants only: never made. */
         private Config() {}

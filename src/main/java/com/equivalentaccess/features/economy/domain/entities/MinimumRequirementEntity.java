@@ -28,4 +28,16 @@ public record MinimumRequirementEntity(String fact, double min, String label, St
                 new UnmetRequirementEntity(
                         sentence, brief + " " + RequirementNumberFormatter.plain(min)));
     }
+
+    /** How far the player is, as two whole numbers. */
+    @Override
+    public RequirementStandingEntity standing(FactGateway facts) {
+        double have = facts.number(fact).orElse(0);
+        return new RequirementStandingEntity(
+                "fact",
+                label,
+                (long) Math.floor(have),
+                (long) Math.ceil(min),
+                unmet(facts).isEmpty());
+    }
 }

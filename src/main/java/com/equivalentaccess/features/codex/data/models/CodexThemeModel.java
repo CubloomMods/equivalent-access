@@ -37,7 +37,8 @@ public final class CodexThemeModel {
                 number(root, "stampTicks", base.stampTicks(), 200),
                 number(root, "coinTicks", base.coinTicks(), 200),
                 number(root, "coinsOfAKind", base.coinsOfAKind(), 20),
-                Math.max(100, number(root, "stampSize", base.stampSize(), 600)));
+                Math.max(100, number(root, "stampSize", base.stampSize(), 600)),
+                colour(root, "focus", base.focus()));
     }
 
     /** A count setting from 0 to {@code most}, or the fallback when absent or wrong. */

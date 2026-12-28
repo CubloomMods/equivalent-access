@@ -1,14 +1,14 @@
-package com.equivalentaccess.features.codex.game.gateways;
+package com.equivalentaccess.features.economy.game.gateways;
 
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.errors.CommandFailedException;
-import com.equivalentaccess.features.codex.domain.gateways.CommandGateway;
+import com.equivalentaccess.features.economy.domain.gateways.CommandGateway;
 import com.equivalentaccess.shared.text.formatters.PlaceholderFormatter;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerPlayer;
 
-/** Runs a shop entry's commands as the buyer, with full permission: the pack maker wrote them. */
+/** Runs a purchase's commands as the buyer, with full permission: the pack maker wrote them. */
 public final class ServerCommandGateway implements CommandGateway {
     /** The buyer the commands run as. */
     private final ServerPlayer player;
@@ -21,7 +21,9 @@ public final class ServerCommandGateway implements CommandGateway {
     /** A syntax error, a result of 0 or a throwing command all count as failure. */
     @Override
     public void run(String command) throws CommandFailedException {
-        CommandSourceStack source = player.createCommandSourceStack().withPermission(4);
+        // quiet: the mod says what was bought; a command's own messages, such as say, still show
+        CommandSourceStack source =
+                player.createCommandSourceStack().withPermission(4).withSuppressedOutput();
         String filled = PlaceholderFormatter.fill(command, player.getGameProfile().getName());
         try {
             int result = player.server.getCommands().getDispatcher().execute(filled, source);

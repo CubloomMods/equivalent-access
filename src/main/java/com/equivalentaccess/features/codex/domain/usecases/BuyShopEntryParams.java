@@ -1,9 +1,9 @@
 package com.equivalentaccess.features.codex.domain.usecases;
 
 import com.equivalentaccess.features.codex.domain.entities.ShopEntity;
-import com.equivalentaccess.features.codex.domain.gateways.CommandGateway;
 import com.equivalentaccess.features.codex.domain.gateways.GoodsGateway;
 import com.equivalentaccess.features.codex.domain.repositories.PurchaseRecordsRepository;
+import com.equivalentaccess.features.economy.domain.gateways.CommandGateway;
 import com.equivalentaccess.features.economy.domain.gateways.FactGateway;
 import com.equivalentaccess.features.economy.domain.gateways.WalletGateway;
 import java.util.function.Function;

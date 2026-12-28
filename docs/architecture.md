@@ -23,6 +23,7 @@ com/equivalentaccess/
 | `bestiary` | Creatures and their Summoning Sigils | `economy`, `codex` |
 | `surveyor` | Compasses to places | `economy`, `codex` |
 | `milestones` | Once-per-player rewards and FTB Quests progress | `economy` |
+| `skills` | Schools of skills and their rank seals | `economy`, `codex` |
 
 ## Inside a feature
 
