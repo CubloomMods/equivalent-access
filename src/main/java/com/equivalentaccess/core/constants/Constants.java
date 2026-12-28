@@ -349,7 +349,7 @@ public final class Constants {
         /** Where the Skills tab stands, between the compasses and the shops. */
         public static final int TAB_ORDER = 20;
 
-        /** The rank numbers on the side rail. */
+        /** The rank numbers on the tabs. */
         public static final java.util.List<String> NUMERALS =
                 java.util.List.of("I", "II", "III", "IV", "V", "VI", "VII");
 
@@ -359,7 +359,7 @@ public final class Constants {
         /** The most schools the wheel holds. */
         public static final int MAX_SCHOOLS = 12;
 
-        /** The most ranks the side rail holds. */
+        /** The most ranks the tabs hold. */
         public static final int MAX_RANKS = 7;
 
         /** The most skills one ring holds. */
