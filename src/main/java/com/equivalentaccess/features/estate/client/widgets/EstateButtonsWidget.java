@@ -6,6 +6,7 @@ import static com.equivalentaccess.core.constants.Constants.Income.PAGE_RIGHT;
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.codex.client.screens.CodexHostScreen;
+import com.equivalentaccess.features.estate.client.calculators.BuyAmountCalculator;
 import com.equivalentaccess.features.estate.client.formatters.SpokenFormatter;
 import com.equivalentaccess.features.estate.client.renderers.HoldingPageRenderer;
 import com.equivalentaccess.features.estate.client.renderers.IndexPageRenderer;
@@ -17,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 /**
@@ -42,8 +44,8 @@ public final class EstateButtonsWidget {
     /** Collects from the open holding. */
     private final HitButtonWidget collect;
 
-    /** One for each amount to buy. */
-    private final List<HitButtonWidget> seals = new ArrayList<>();
+    /** Buys as many as the held keys ask. */
+    private final HitButtonWidget buy;
 
     /** Adds them to the window, in the order Tab visits them; presses go to {@code panel}. */
     public EstateButtonsWidget(CodexHostScreen host, EstateScreen panel) {
@@ -52,9 +54,9 @@ public final class EstateButtonsWidget {
             lines.add(
                     add(
                             host,
-                            PAGE_LEFT,
-                            Constants.Income.FIRST_ROW_Y + i * Constants.Income.ROW_HEIGHT - 2,
-                            PAGE_RIGHT - PAGE_LEFT,
+                            Constants.Income.CARD_LEFT,
+                            Constants.Income.FIRST_ROW_Y + i * Constants.Income.ROW_HEIGHT,
+                            Constants.Income.CARD_WIDTH,
                             Constants.Income.ROW_HEIGHT,
                             () -> panel.line(line)));
         }
@@ -63,17 +65,15 @@ public final class EstateButtonsWidget {
         int arrows = host.font().width("<  >");
         previous = add(host, PAGE_RIGHT - arrows - 2, 9, arrows / 2 + 2, 12, () -> panel.step(-1));
         next = add(host, PAGE_RIGHT - arrows / 2, 9, arrows / 2 + 2, 12, () -> panel.step(1));
-        collect = add(host, PAGE_LEFT, 136, 68, 17, panel::collectOpen);
-        for (Enums.BuyAmount amount : Enums.BuyAmount.values()) {
-            seals.add(
-                    add(
-                            host,
-                            PAGE_LEFT,
-                            HoldingPageRenderer.sealY(amount) - 3,
-                            PAGE_RIGHT - PAGE_LEFT,
-                            15,
-                            () -> panel.buy(amount)));
-        }
+        collect = add(host, PAGE_LEFT, 163, 68, 17, panel::collectOpen);
+        buy =
+                add(
+                        host,
+                        PAGE_LEFT,
+                        Constants.Income.BUY_Y,
+                        Constants.Income.BUY_WIDTH,
+                        17,
+                        panel::buyHeld);
     }
 
     /** One button at a place inside the window. */
@@ -98,7 +98,7 @@ public final class EstateButtonsWidget {
         collectAll.offer(
                 IndexPageRenderer.collects(state),
                 SpokenFormatter.words("collect_all", SpokenFormatter.coins(state.waiting())));
-        Stream.concat(Stream.of(back, previous, next, collect), seals.stream())
+        Stream.of(back, previous, next, collect, buy)
                 .forEach(b -> b.offer(false, Component.empty()));
     }
 
@@ -115,24 +115,15 @@ public final class EstateButtonsWidget {
         collect.offer(
                 row.capacity() > 0 || row.stored() > 0,
                 SpokenFormatter.words("collect", SpokenFormatter.coins(row.stored())));
-        for (Enums.BuyAmount amount : Enums.BuyAmount.values()) {
-            seals.get(sealIndex(amount))
-                    .offer(row.bulkCount() > 0, spokenSeal(row, amount, balance));
-        }
+        // read out as what a press would buy with the keys now held
+        Enums.BuyAmount held =
+                BuyAmountCalculator.of(Screen.hasShiftDown(), Screen.hasControlDown());
+        buy.offer(row.bulkCount() > 0, spokenSeal(row, held, balance));
     }
 
     /** Hides every button, while there is nothing to show. */
     public void none() {
         all().forEach(b -> b.offer(false, Component.empty()));
-    }
-
-    /** Which button of the seals is for an amount. */
-    private static int sealIndex(Enums.BuyAmount amount) {
-        return switch (amount) {
-            case ONE -> 0;
-            case BULK -> 1;
-            case ALL -> 2;
-        };
     }
 
     /** A holding's line as the narrator reads it. */
@@ -148,7 +139,7 @@ public final class EstateButtonsWidget {
                         "too_dear", row.name(), SpokenFormatter.coins(row.cost() - balance));
     }
 
-    /** A seal as the narrator reads it. */
+    /** A purchase as the narrator reads it. */
     private static Component spokenSeal(EstateRowDto row, Enums.BuyAmount amount, long balance) {
         Component spoken =
                 switch (amount) {
@@ -182,10 +173,7 @@ public final class EstateButtonsWidget {
 
     /** Every button. */
     private Stream<HitButtonWidget> all() {
-        return Stream.of(
-                        lines.stream(),
-                        Stream.of(collectAll, back, previous, next, collect),
-                        seals.stream())
-                .flatMap(s -> s);
+        return Stream.concat(
+                lines.stream(), Stream.of(collectAll, back, previous, next, collect, buy));
     }
 }

@@ -69,11 +69,11 @@ public final class Constants {
                     "notices": true,
                     "unseenDrops": "chance",
                     "milestones": [
-                        { "kills": 50, "name": "Hunter", "discount": 10 },
-                        { "kills": 100, "name": "Slayer", "discount": 20 }
+                        { "kills": 50, "name": "Hunter", "coins": 500 },
+                        { "kills": 100, "name": "Slayer", "coins": 1000 }
                     ],
                     "bossMilestones": [
-                        { "kills": 10, "name": "Champion", "discount": 10 }
+                        { "kills": 10, "name": "Champion", "coins": 5000 }
                     ],
                     "mods": {}
                 }
@@ -89,7 +89,7 @@ public final class Constants {
         public static final String REFERENCE_FILE = "reference.json";
 
         /** Lines of the contents page shown at once. */
-        public static final int ROWS = 10;
+        public static final int ROWS = 5;
 
         /** Client ticks before an unanswered request for the journal is sent again. */
         public static final int RETRY_TICKS = 20;
@@ -170,14 +170,24 @@ public final class Constants {
         /** Window height in pixels. */
         public static final int HEIGHT = 216;
 
-        /** Height of the tab row in pixels. */
-        public static final int TAB_HEIGHT = 20;
+        /** Height of the tab row, which is the open tab's. */
+        public static final int TAB_HEIGHT = 22;
 
-        /** The widest a tab gets, in pixels. */
-        public static final int TAB_WIDTH = 82;
+        /** Height of a closed tab, which sits lower than the open one. */
+        public static final int CLOSED_TAB_HEIGHT = 18;
 
-        /** A tab narrower than this shows only its icon. */
-        public static final int ICON_ONLY_BELOW = 70;
+        /** The widest and the narrowest a closed tab gets while there is room. */
+        public static final int CLOSED_TAB_WIDEST = 40, CLOSED_TAB_NARROWEST = 18;
+
+        /** Between two tabs. */
+        public static final int TAB_GAP = 1;
+
+        /** In the open tab: the icon, the space after it, and both sides together. */
+        public static final int TAB_ICON = 16, TAB_ICON_GAP = 3, TAB_PADDING = 10;
+
+        /** The folders of the looks shipped as resource packs, besides the mod's own. */
+        public static final java.util.List<String> STYLES =
+                java.util.List.of("archive", "brass", "tech");
 
         /** The tab id of the collection, the first page. */
         public static final String COLLECTION_TAB = "collection";
@@ -205,6 +215,9 @@ public final class Constants {
 
         /** The menu's sell slot. */
         public static final int SELL_SLOT = INVENTORY_SLOTS;
+
+        /** The key under the theme's {@code icons} for the item shown in the empty sell slot. */
+        public static final String SELL_ICON = "sell";
 
         /** Stands for the cursor where a slot index is expected. */
         public static final int CURSOR = -1;
@@ -285,7 +298,7 @@ public final class Constants {
         private Codex() {}
     }
 
-    /** Fixed names of the conditions shops and milestones use. */
+    /** Fixed names of the conditions shops and rewards use. */
     public static final class Condition {
         /** The start of the statistic that counts how often a creature was defeated. */
         public static final String KILLED_PREFIX = "killed:";
@@ -386,6 +399,9 @@ public final class Constants {
         /** A config source is looked at no more often than this. */
         public static final long LOOK_MILLIS = 1_000;
 
+        /** The most problems the check command writes out. */
+        public static final int MOST_PROBLEMS_SHOWN = 20;
+
         /** Each example a new config folder gets, by file name. */
         public static final java.util.Map<String, String> EXAMPLES =
                 java.util.Map.of(
@@ -393,8 +409,6 @@ public final class Constants {
                         Value.VALUES_FILE, Value.SAMPLE_VALUES,
                         Value.ECONOMY_FILE, Value.SAMPLE_ECONOMY,
                         Knowledge.FILE, Knowledge.SAMPLE,
-                        Income.FILE, Income.ESTATE_SAMPLE,
-                        Milestone.FILE, Milestone.SAMPLE,
                         Bestiary.RULES_FILE, Bestiary.SAMPLE_RULES,
                         Chat.FILE, Chat.SAMPLE,
                         Compass.FILE, Compass.SAMPLE);
@@ -405,10 +419,14 @@ public final class Constants {
         /** The examples shipped as files, by their name in the config folder. */
         public static final java.util.List<String> SHIPPED_EXAMPLES =
                 java.util.List.of(
+                        "estate.json",
+                        "rewards.json",
                         "skills/body.json",
                         "skills/blade.json",
                         "skills/craft.json",
-                        "skills/road.json");
+                        "skills/road.json",
+                        "skills/sea.json",
+                        "skills/wild.json");
 
         /** Holds constants only: never made. */
         private Config() {}
@@ -418,21 +436,6 @@ public final class Constants {
     public static final class Income {
         /** The file of the holdings. */
         public static final String FILE = "estate.json";
-
-        /**
-         * The estate file a fresh install gets: no base income and no holdings, so packs opt in.
-         */
-        public static final String ESTATE_SAMPLE =
-                """
-                {
-                  "baseIncome": 0,
-                  "capMinutes": 120,
-                  "bulkAmount": 10,
-                  "mostPerPurchase": 1000,
-                  "listedInHover": 8,
-                  "holdings": []
-                }
-                """;
 
         /** The icon of a holding that names none. */
         public static final String DEFAULT_ICON = "minecraft:gold_ingot";
@@ -473,14 +476,23 @@ public final class Constants {
         /** Where the Estate tab goes in the tab row. */
         public static final int ESTATE_TAB_ORDER = 10;
 
-        /** The height of one holding on the index. */
-        public static final int ROW_HEIGHT = 20;
+        /** The height of one holding on the index, the gap under its card included. */
+        public static final int ROW_HEIGHT = 25;
+
+        /** The left edge of a holding's card on the index. */
+        public static final int CARD_LEFT = 10;
+
+        /** How wide that card is. */
+        public static final int CARD_WIDTH = 160;
+
+        /** Where a holding's name starts on its card. */
+        public static final int NAME_LEFT = 35;
 
         /** Holding rows on one page. */
-        public static final int ROWS_PER_PAGE = 6;
+        public static final int ROWS_PER_PAGE = 5;
 
         /** Pixels from the top of the window to the first row. */
-        public static final int FIRST_ROW_Y = 39;
+        public static final int FIRST_ROW_Y = 36;
 
         /** How long a purchase or collection is waited for; a refused one is forgotten after it. */
         public static final int ANSWER_TICKS = 40;
@@ -530,6 +542,15 @@ public final class Constants {
         /** The middle of the window. */
         public static final int PAGE_MIDDLE = 90;
 
+        /** The top of the Buy button at the foot of a holding's page. */
+        public static final int BUY_Y = 188;
+
+        /** How wide that button is. */
+        public static final int BUY_WIDTH = 138;
+
+        /** Where the question mark beside it stands. */
+        public static final int HELP_X = 158;
+
         /** Holds constants only: never made. */
         private Income() {}
     }
@@ -569,23 +590,23 @@ public final class Constants {
                 {
                   "searchRings": 100,
                   "places": [
-                    { "structure": "minecraft:village_plains", "price": 2000,
+                    { "structure": "minecraft:village_plains", "price": 2500,
                      "danger": 0,
                      "residents": ["minecraft:villager", "minecraft:iron_golem", "minecraft:cat"],
                      "loot": ["minecraft:emerald", "minecraft:bread", "minecraft:wheat", "minecraft:iron_ingot", "minecraft:apple"] },
-                    { "structure": "minecraft:village_desert", "price": 2000,
+                    { "structure": "minecraft:village_desert", "price": 2500,
                      "danger": 0,
                      "residents": ["minecraft:villager", "minecraft:iron_golem", "minecraft:cat"],
                      "loot": ["minecraft:emerald", "minecraft:bread", "minecraft:cactus", "minecraft:green_dye"] },
-                    { "structure": "minecraft:village_savanna", "price": 2000,
+                    { "structure": "minecraft:village_savanna", "price": 2500,
                      "danger": 0,
                      "residents": ["minecraft:villager", "minecraft:iron_golem", "minecraft:cat"],
                      "loot": ["minecraft:emerald", "minecraft:bread", "minecraft:wheat_seeds", "minecraft:acacia_sapling"] },
-                    { "structure": "minecraft:village_snowy", "price": 2000,
+                    { "structure": "minecraft:village_snowy", "price": 2500,
                      "danger": 0,
                      "residents": ["minecraft:villager", "minecraft:iron_golem", "minecraft:cat"],
                      "loot": ["minecraft:emerald", "minecraft:bread", "minecraft:beetroot", "minecraft:snowball", "minecraft:blue_ice"] },
-                    { "structure": "minecraft:village_taiga", "price": 2000,
+                    { "structure": "minecraft:village_taiga", "price": 2500,
                      "danger": 0,
                      "residents": ["minecraft:villager", "minecraft:iron_golem", "minecraft:cat"],
                      "loot": ["minecraft:emerald", "minecraft:bread", "minecraft:sweet_berries", "minecraft:spruce_log"] },
@@ -595,19 +616,19 @@ public final class Constants {
                     { "structure": "minecraft:jungle_pyramid", "price": 5000,
                      "danger": 2,
                      "loot": ["minecraft:diamond", "minecraft:emerald", "minecraft:gold_ingot", "minecraft:bamboo", "minecraft:bone"] },
-                    { "structure": "minecraft:swamp_hut", "price": 3000,
+                    { "structure": "minecraft:swamp_hut", "price": 2500,
                      "danger": 2,
                      "residents": ["minecraft:witch", "minecraft:cat"],
                      "loot": ["minecraft:redstone", "minecraft:glowstone_dust", "minecraft:glass_bottle"] },
-                    { "structure": "minecraft:igloo", "price": 3000,
+                    { "structure": "minecraft:igloo", "price": 2500,
                      "danger": 1,
                      "residents": ["minecraft:villager", "minecraft:zombie_villager"],
                      "loot": ["minecraft:golden_apple", "minecraft:emerald", "minecraft:wheat", "minecraft:coal"] },
-                    { "structure": "minecraft:ocean_ruin_cold", "price": 3000,
+                    { "structure": "minecraft:ocean_ruin_cold", "price": 2500,
                      "danger": 2,
                      "residents": ["minecraft:drowned"],
                      "loot": ["minecraft:emerald", "minecraft:fishing_rod", "minecraft:map", "minecraft:coal"] },
-                    { "structure": "minecraft:ocean_ruin_warm", "price": 3000,
+                    { "structure": "minecraft:ocean_ruin_warm", "price": 2500,
                      "danger": 2,
                      "residents": ["minecraft:drowned"],
                      "loot": ["minecraft:sniffer_egg", "minecraft:emerald", "minecraft:fishing_rod", "minecraft:wheat"],
@@ -615,7 +636,7 @@ public final class Constants {
                     { "structure": "minecraft:trail_ruins", "price": 5000,
                      "danger": 1,
                      "loot": ["minecraft:emerald", "minecraft:clay_ball", "minecraft:brick", "minecraft:candle", "minecraft:gold_nugget"] },
-                    { "id": "minecraft:ruined_portal", "price": 2000,
+                    { "id": "minecraft:ruined_portal", "price": 2500,
                      "danger": 1,
                      "loot": ["minecraft:obsidian", "minecraft:flint_and_steel", "minecraft:golden_apple", "minecraft:gold_ingot", "minecraft:clock"],
                       "structures": ["minecraft:ruined_portal", "minecraft:ruined_portal_desert", "minecraft:ruined_portal_jungle", "minecraft:ruined_portal_mountain", "minecraft:ruined_portal_nether", "minecraft:ruined_portal_ocean", "minecraft:ruined_portal_swamp"] },
@@ -624,7 +645,7 @@ public final class Constants {
                      "residents": ["minecraft:guardian", "minecraft:elder_guardian"],
                      "loot": ["minecraft:sponge", "minecraft:prismarine_shard", "minecraft:prismarine_crystals", "minecraft:gold_block", "minecraft:cod"],
                      "only": ["minecraft:sponge"] },
-                    { "id": "minecraft:shipwreck", "price": 3000,
+                    { "id": "minecraft:shipwreck", "price": 2500,
                      "danger": 1,
                      "residents": ["minecraft:drowned"],
                      "loot": ["minecraft:emerald", "minecraft:iron_ingot", "minecraft:paper", "minecraft:compass", "minecraft:tnt"],
@@ -639,7 +660,7 @@ public final class Constants {
                      "residents": ["minecraft:warden"],
                      "loot": ["minecraft:echo_shard", "minecraft:enchanted_golden_apple", "minecraft:diamond_leggings", "minecraft:sculk_catalyst", "minecraft:music_disc_otherside"],
                      "only": ["minecraft:echo_shard"] },
-                    { "structure": "minecraft:stronghold", "price": 20000,
+                    { "structure": "minecraft:stronghold", "price": 10000,
                      "danger": 3,
                      "residents": ["minecraft:silverfish"],
                      "loot": ["minecraft:ender_pearl", "minecraft:book", "minecraft:iron_ingot", "minecraft:apple", "minecraft:diamond"] },
@@ -648,12 +669,12 @@ public final class Constants {
                      "residents": ["minecraft:breeze", "minecraft:bogged"],
                      "loot": ["minecraft:trial_key", "minecraft:heavy_core", "minecraft:emerald", "minecraft:diamond", "minecraft:wind_charge"],
                      "only": ["minecraft:heavy_core"] },
-                    { "id": "minecraft:mineshaft", "price": 3000,
+                    { "id": "minecraft:mineshaft", "price": 2500,
                      "danger": 2,
                      "residents": ["minecraft:cave_spider"],
                      "loot": ["minecraft:rail", "minecraft:iron_ingot", "minecraft:golden_apple", "minecraft:name_tag", "minecraft:torch"],
                       "structures": ["minecraft:mineshaft", "minecraft:mineshaft_mesa"] },
-                    { "structure": "minecraft:mansion", "price": 30000,
+                    { "structure": "minecraft:mansion", "price": 10000,
                      "danger": 4,
                      "residents": ["minecraft:evoker", "minecraft:vindicator", "minecraft:allay"],
                      "loot": ["minecraft:totem_of_undying", "minecraft:diamond_hoe", "minecraft:golden_apple", "minecraft:emerald", "minecraft:bread"],
@@ -673,11 +694,11 @@ public final class Constants {
                      "residents": ["minecraft:piglin", "minecraft:piglin_brute", "minecraft:hoglin"],
                      "loot": ["minecraft:netherite_upgrade_smithing_template", "minecraft:ancient_debris", "minecraft:gold_block", "minecraft:crossbow", "minecraft:magma_cream"],
                      "only": ["minecraft:netherite_upgrade_smithing_template"] },
-                    { "structure": "minecraft:nether_fossil", "price": 2000,
+                    { "structure": "minecraft:nether_fossil", "price": 2500,
                      "danger": 2,
                      "residents": ["minecraft:skeleton"],
                      "loot": ["minecraft:bone_block"] },
-                    { "structure": "minecraft:end_city", "price": 30000,
+                    { "structure": "minecraft:end_city", "price": 20000,
                      "danger": 5,
                      "residents": ["minecraft:shulker"],
                      "loot": ["minecraft:elytra", "minecraft:shulker_shell", "minecraft:diamond", "minecraft:emerald", "minecraft:gold_ingot"],
@@ -768,10 +789,10 @@ public final class Constants {
         public static final int TAB_ORDER = 15;
 
         /** Height of a category heading in the list, with the gap under it. */
-        public static final int HEADING_HEIGHT = 17;
+        public static final int HEADING_HEIGHT = 26;
 
         /** Height of a place's sign, with the gap under it. */
-        public static final int SIGN_HEIGHT = 12;
+        public static final int SIGN_HEIGHT = 25;
 
         /** Top of the list, from the top of the window. */
         public static final int LIST_TOP = 65;
@@ -792,10 +813,10 @@ public final class Constants {
         public static final int SOURCE_X = 13, DIMENSION_X = 91;
 
         /** Top of an open picker, from the top of the window. */
-        public static final int PICKER_TOP = 64;
+        public static final int PICKER_TOP = 63;
 
-        /** Top of an open picker's choices. */
-        public static final int CHOICES_TOP = 85;
+        /** How wide a picker's list is. */
+        public static final int PICKER_WIDTH = 118;
 
         /** Height of one choice. */
         public static final int CHOICE_HEIGHT = 16;
@@ -892,7 +913,7 @@ public final class Constants {
         public static final int SECTION_HEIGHT = 33;
 
         /** The least height the button of a place's page sits at. */
-        public static final int BUTTON_LOWEST = 188;
+        public static final int BUTTON_LOWEST = 190;
 
         /** Width and height of a picture's slot on a place's page. */
         public static final int SLOT = 20;
@@ -931,19 +952,10 @@ public final class Constants {
         private Compass() {}
     }
 
-    /** Fixed values of milestones. */
-    public static final class Milestone {
-        /** The file of the milestones. */
-        public static final String FILE = "milestones.json";
-
-        /** The milestones file a fresh install gets. */
-        public static final String SAMPLE =
-                """
-                {
-                  "facts": {},
-                  "milestones": []
-                }
-                """;
+    /** Fixed values of rewards. */
+    public static final class Reward {
+        /** The file of the rewards. */
+        public static final String FILE = "rewards.json";
 
         /** Ticks between checks of statistics, which are cheap. */
         public static final int STATISTICS_TICKS = 40;
@@ -954,14 +966,14 @@ public final class Constants {
         /** Ticks between passes; both intervals are multiples of it. */
         public static final int PASS_TICKS = 20;
 
-        /** The mod whose quests show milestone progress. */
+        /** The mod whose quests show reward progress. */
         public static final String QUEST_MOD = "ftbquests";
 
         /** Ticks between checks of one quest task. */
         public static final int QUEST_CHECK_TICKS = 100;
 
         /** Holds constants only: never made. */
-        private Milestone() {}
+        private Reward() {}
     }
 
     /** Names the whole mod shares. */
@@ -983,6 +995,29 @@ public final class Constants {
 
         /** Copper in one gold. */
         public static final long COPPER_PER_GOLD = 10_000;
+
+        /** The most coins a pack's money has. */
+        public static final int MOST_COINS = 4;
+
+        /** The most of one coin that may make the next. */
+        public static final int MOST_WORTH = 10_000;
+
+        /** The highest coin's number is shortened past this. */
+        public static final long SHORTEN_ABOVE = 9_999;
+
+        /** The coin pictures in the order they lie in the coin picture. */
+        public static final java.util.List<String> ICONS =
+                java.util.List.of("gold", "silver", "copper", "platinum", "emerald", "diamond");
+
+        /** The character of each coin picture in the coin font. */
+        public static final java.util.Map<String, String> GLYPHS =
+                java.util.Map.of(
+                        "gold", "\uE001",
+                        "silver", "\uE002",
+                        "copper", "\uE003",
+                        "platinum", "\uE004",
+                        "emerald", "\uE005",
+                        "diamond", "\uE006");
 
         /** Holds constants only: never made. */
         private Money() {}

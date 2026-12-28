@@ -16,7 +16,8 @@ class CompassIconCalculatorTest {
     private final CompassIconsEntity icons =
             new CompassIconsEntity(
                     Map.of("s", "m:bell", "minecraft", "m:gone"),
-                    Map.of("x:moon", "m:stone", "minecraft:the_end", "m:gone"));
+                    Map.of("x:moon", "m:stone", "minecraft:the_end", "m:gone"),
+                    Map.of("ruins", "m:brick"));
 
     /** Cases for {@code source()}. */
     @Nested
@@ -38,7 +39,9 @@ class CompassIconCalculatorTest {
         void sourceAndDimensionPreferThePackOverTheModsOwn() {
             CompassIconsEntity own =
                     new CompassIconsEntity(
-                            Map.of("minecraft", "m:bell"), Map.of("minecraft:the_end", "m:stone"));
+                            Map.of("minecraft", "m:bell"),
+                            Map.of("minecraft:the_end", "m:stone"),
+                            Map.of());
 
             assertEquals(
                     Optional.of("m:bell"),
@@ -59,6 +62,24 @@ class CompassIconCalculatorTest {
             assertEquals(
                     Optional.empty(),
                     CompassIconCalculator.source(Optional.of("other"), icons, id -> true));
+        }
+    }
+
+    /** Cases for {@code category()}. */
+    @Nested
+    @DisplayName("Method category() behaves correctly")
+    class Category {
+        /** The pack's item wins; without it, or without that item, the mod's own stays. */
+        @Test
+        void categoryTakesThePacksItemElseTheModsOwn() {
+            assertEquals("m:brick", CompassIconCalculator.category("ruins", icons, id -> true));
+            assertEquals(
+                    Constants.Compass.CATEGORY_ICON,
+                    CompassIconCalculator.category("mine", icons, id -> true));
+            assertEquals(
+                    Constants.Compass.CATEGORY_ICONS.getOrDefault(
+                            "ruins", Constants.Compass.CATEGORY_ICON),
+                    CompassIconCalculator.category("ruins", icons, id -> false));
         }
     }
 

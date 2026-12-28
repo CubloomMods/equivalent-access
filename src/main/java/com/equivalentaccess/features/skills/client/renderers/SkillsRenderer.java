@@ -48,8 +48,8 @@ public final class SkillsRenderer {
         Component reached = fit(host, reachedRank(pointed), 160);
         int cx = SkillsLayoutCalculator.WHEEL_X;
         int cy = SkillsLayoutCalculator.WHEEL_Y;
-        centred(host, g, fit(host, pointed.name(), 160), cx, 27, theme.title());
-        centred(host, g, reached, cx, 39, theme.muted());
+        centred(host, g, fit(host, pointed.name(), 160), cx, 25, theme.title());
+        centred(host, g, reached, cx, 36, theme.muted());
         circle(host, g, cx, cy, SkillsLayoutCalculator.WHEEL_RADIUS, theme.title());
         for (int i = 0; i < schools.size(); i++) spoke(host, g, schools, i);
         for (SkillTargetEntity target : targets) {
@@ -175,13 +175,19 @@ public final class SkillsRenderer {
         sprite(host, g, "button", at);
         icon(host, g, school.iconJson(), before ? at.x() + 11 : at.x() + 3, at.y() + 3);
         int tip = before ? at.x() + 4 : at.x() + at.width() - 8;
-        text(host, g, Component.literal(before ? "<" : ">"), tip, at.y() + 7, host.theme().text());
+        text(
+                host,
+                g,
+                Component.literal(before ? "<" : ">"),
+                tip,
+                at.y() + 7,
+                host.theme().tabText());
     }
 
     /** The button back to every school, drawn as a small wheel. */
     private void home(CodexHostScreen host, GuiGraphics g, SkillTargetEntity at) {
         sprite(host, g, "button", at);
-        int color = host.theme().text();
+        int color = host.theme().tabText();
         circle(host, g, at.centreX(), at.centreY(), 4, color);
         for (int i = 0; i < 6; i++) {
             double angle = Math.PI / 3 * i;
@@ -240,7 +246,11 @@ public final class SkillsRenderer {
         g.pose().translate(0, 0, 300);
         sprite(host, g, "card", 5, y, 170, 211 - y);
         sprite(host, g, "node_locked", 13, y + 8, 20, 20);
-        icon(host, g, card.iconJson(), 15, y + 10);
+        String drawn =
+                card.iconJson().equals(Constants.Skills.SEAL_ICON)
+                        ? stackJson(host.theme().icon("seal", Constants.Skills.SEAL_ICON))
+                        : card.iconJson();
+        icon(host, g, drawn, 15, y + 10);
         // the price sits beside the title, so that the foot is free for two buttons
         Component price =
                 card.button() == Enums.CardButton.OWNED || card.button() == Enums.CardButton.EARN
@@ -270,7 +280,7 @@ public final class SkillsRenderer {
         int foot = SkillsLayoutCalculator.BUTTON_Y;
         if (!card.extra().isEmpty()) {
             sprite(host, g, "button", 12, foot, 76, 14);
-            centred(host, g, fit(host, card.extra(), 70), 50, foot + 3, theme.text());
+            centred(host, g, fit(host, card.extra(), 70), 50, foot + 3, theme.tabText());
         }
         boolean buy = card.button() == Enums.CardButton.BUY;
         boolean press = buy || card.button() == Enums.CardButton.GO_SEAL;
@@ -289,7 +299,7 @@ public final class SkillsRenderer {
                 fit(host, label.getString(), 70),
                 130,
                 foot + 3,
-                press ? theme.text() : theme.tabText());
+                press ? theme.tabText() : theme.muted());
         g.pose().popPose();
     }
 
@@ -309,7 +319,7 @@ public final class SkillsRenderer {
     /** One requirement: its icon, its name cut to the room left and "have / need". */
     private void need(CodexHostScreen host, GuiGraphics g, NeedEntity need, int y) {
         int color = need.met() ? host.theme().good() : host.theme().bad();
-        smallIcon(host, g, NeedCalculator.icon(need), 13, y);
+        smallIcon(host, g, NeedCalculator.icon(need, host.theme()), 13, y);
         Component value = value(need);
         int valueWidth = host.font().width(value);
         text(host, g, value, 167 - valueWidth, y, color);
@@ -403,7 +413,7 @@ public final class SkillsRenderer {
         for (SkillTargetEntity target : targets) {
             if (target.kind() == Enums.SkillTarget.SEARCH) {
                 sprite(host, g, "button", target);
-                centred(host, g, Component.literal("x"), target.centreX(), 13, theme.text());
+                centred(host, g, Component.literal("x"), target.centreX(), 13, theme.tabText());
                 continue;
             }
             found.stream()
@@ -438,7 +448,7 @@ public final class SkillsRenderer {
     /** The button that opens the search. */
     private void magnifier(CodexHostScreen host, GuiGraphics g, SkillTargetEntity at) {
         sprite(host, g, "button", at);
-        int color = host.theme().text();
+        int color = host.theme().tabText();
         circle(host, g, at.x() + 6, at.y() + 6, 3, color);
         for (int i = 0; i < 4; i++) fill(host, g, at.x() + 9 + i, at.y() + 8 + i, 2, 1, color);
     }
@@ -475,7 +485,7 @@ public final class SkillsRenderer {
         if (s.state() == Enums.SkillState.LOCKED) {
             g.pose().pushPose();
             g.pose().translate(0, 0, 200);
-            fill(host, g, at.centreX() - 8, at.centreY() - 8, 16, 16, Constants.Skills.LOCKED_VEIL);
+            fill(host, g, at.centreX() - 8, at.centreY() - 8, 16, 16, host.theme().lockedVeil());
             g.pose().popPose();
         }
     }
@@ -504,6 +514,7 @@ public final class SkillsRenderer {
     /** The balance, at the top right. */
     private void money(CodexHostScreen host, GuiGraphics g) {
         Component balance = CoinLabelsFormatter.component(host.balance());
+        host.balanceAt(host.balance(), host.left() + 152, host.top() + 10);
         text(host, g, balance, 152 - host.font().width(balance), 10, host.theme().balance());
     }
 

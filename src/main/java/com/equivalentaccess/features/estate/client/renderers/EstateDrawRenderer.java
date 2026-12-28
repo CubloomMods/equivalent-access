@@ -4,11 +4,13 @@ import static com.equivalentaccess.core.constants.Constants.Income.PAGE_LEFT;
 import static com.equivalentaccess.core.constants.Constants.Income.PAGE_RIGHT;
 
 import com.equivalentaccess.core.constants.Constants;
+import com.equivalentaccess.features.codex.client.renderers.CardRenderer;
 import com.equivalentaccess.features.codex.client.renderers.CoinFlightRenderer;
 import com.equivalentaccess.features.codex.client.screens.CodexHostScreen;
 import com.equivalentaccess.features.codex.domain.entities.CodexThemeEntity;
 import com.equivalentaccess.features.codex.game.services.IconsService;
 import com.equivalentaccess.features.economy.domain.formatters.CoinsFormatter;
+import com.equivalentaccess.features.economy.domain.states.MoneyState;
 import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter;
 import com.equivalentaccess.features.estate.client.states.CollectionState;
 import com.equivalentaccess.features.estate.client.states.PictureState;
@@ -100,6 +102,12 @@ public final class EstateDrawRenderer {
         text(text, x - host.font().width(text), y, colour);
     }
 
+    /** The balance, ending at {@code x}; pointing at it shows all of a shortened one. */
+    void balance(long amount, int x, int y) {
+        right(coins(amount), x, y, ink());
+        host.balanceAt(amount, host.left() + x, host.top() + y);
+    }
+
     /** A line of writing centred on {@code x}. */
     void centred(Component text, int x, int y, int colour) {
         text(text, x - host.font().width(text) / 2, y, colour);
@@ -142,6 +150,45 @@ public final class EstateDrawRenderer {
         g.fill(ox, oy, ox + width, oy + height, colour);
     }
 
+    /** The card of a row of the index. */
+    void card(int x, int y, int width, int height, boolean off) {
+        CardRenderer.card(g, host.theme(), host.left() + x, host.top() + y, width, height, off);
+    }
+
+    /** The slot of a row's icon. */
+    void slot(int x, int y, int size) {
+        CardRenderer.slot(g, host.left() + x, host.top() + y, size);
+    }
+
+    /** How full a holding's store is, gold once it is full. */
+    void store(int x, int y, int width, long stored, long capacity) {
+        CardRenderer.bar(
+                g,
+                host.theme(),
+                host.left() + x,
+                host.top() + y,
+                width,
+                7,
+                stored,
+                capacity,
+                stored >= capacity ? host.theme().barFull() : host.theme().barFill());
+    }
+
+    /** A count over the corner of an icon, ending at {@code x}, as on a stack of items. */
+    void count(int count, int x, int y) {
+        String words = Integer.toString(count);
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 250);
+        g.drawString(
+                host.font(),
+                words,
+                host.left() + x - host.font().width(words),
+                host.top() + y,
+                0xFFFFFFFF,
+                true);
+        g.pose().popPose();
+    }
+
     /** A thin bar filled by {@code done} of {@code whole}. */
     void bar(int y, long done, long whole) {
         int width = PAGE_RIGHT - PAGE_LEFT;
@@ -151,37 +198,18 @@ public final class EstateDrawRenderer {
         fill(PAGE_RIGHT, y - 1, 1, 5, ink());
     }
 
-    /** A wax seal, or only its ring when it cannot be pressed. */
-    void seal(int x, int y, boolean ready) {
-        g.blitSprite(
-                ModIdFormatter.id(ready ? "codex/seal" : "codex/seal_empty"),
-                host.left() + x,
-                host.top() + y,
-                9,
-                9);
-    }
-
-    /** The seal of a line coming down large, then scattering its ink. */
-    void stamp(int y, float progress) {
-        float centre = PAGE_LEFT + 4.5f;
-        float middle = y + 4.5f;
+    /** Ink scattering from the Buy button after a purchase, {@code progress} of 0 to 1. */
+    void burst(int y, float progress) {
+        float centre = PAGE_LEFT + 6;
+        float middle = y + 8;
         g.pose().pushPose();
         g.pose().translate(0, 0, 200);
-        if (progress < 0.5f) {
-            float largest = host.theme().stampSize() / 100f;
-            float scale = 1 + (largest - 1) * (1 - progress * 2);
-            g.pose().translate(host.left() + centre, host.top() + middle, 0);
-            g.pose().scale(scale, scale, 1);
-            g.pose().translate(-4.5f, -4.5f, 0);
-            g.blitSprite(ModIdFormatter.id("codex/seal"), 0, 0, 9, 9);
-        } else {
-            double reach = 6 + 14 * (progress - 0.5) * 2;
-            for (int i = 0; i < 8; i++) {
-                double angle = Math.PI * i / 4;
-                int x = (int) Math.round(centre + Math.cos(angle) * reach);
-                int dot = (int) Math.round(middle + Math.sin(angle) * reach);
-                fill(x, dot, 2, 2, wax());
-            }
+        double reach = 4 + 18 * progress;
+        for (int i = 0; i < 8; i++) {
+            double angle = Math.PI * i / 4;
+            int x = (int) Math.round(centre + Math.cos(angle) * reach);
+            int dot = (int) Math.round(middle + Math.sin(angle) * reach);
+            fill(x, dot, 2, 2, wax());
         }
         g.pose().popPose();
     }
@@ -190,12 +218,26 @@ public final class EstateDrawRenderer {
     void coins(CollectionState from, float progress) {
         CoinFlightRenderer.draw(
                 g,
-                CoinsFormatter.pieces(from.amount(), host.theme().coinsOfAKind()),
+                CoinsFormatter.pieces(
+                        from.amount(), host.theme().coinsOfAKind(), MoneyState.current()),
                 host.left() + from.fromX(),
                 host.top() + from.fromY(),
                 host.left() + PAGE_RIGHT - 16,
                 host.top() + 10,
                 progress);
+    }
+
+    /** A button that names what it buys on the left and its price on the right. */
+    void buy(Component label, Component price, int x, int y, int width, boolean ready) {
+        g.blitSprite(
+                ModIdFormatter.id(ready ? "codex/button" : "codex/button_off"),
+                host.left() + x,
+                host.top() + y,
+                width,
+                17);
+        int colour = ready ? host.theme().tabText() : muted();
+        text(label, x + 6, y + 5, colour);
+        right(price, x + width - 6, y + 5, colour);
     }
 
     /** A button with its words, pale when it cannot be pressed. */

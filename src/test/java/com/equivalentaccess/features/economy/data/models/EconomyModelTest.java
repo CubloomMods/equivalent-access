@@ -23,14 +23,25 @@ class EconomyModelTest {
         /** An empty file sells at 75 and buys at 100. */
         @Test
         void fromJsonWithoutKeysUsesTheDefaults() {
-            assertEquals(new EconomyModel(100, 75), read("{}"));
+            assertEquals(
+                    new EconomyModel(
+                            100,
+                            75,
+                            com.equivalentaccess.features.economy.domain.entities.MoneyEntity
+                                    .DEFAULT),
+                    read("{}"));
         }
 
         /** Both percentages are taken from the file. */
         @Test
         void fromJsonReadsBothPercentages() {
             assertEquals(
-                    new EconomyModel(120, 60), read("{\"buyPercent\":120,\"sellPercent\":60}"));
+                    new EconomyModel(
+                            120,
+                            60,
+                            com.equivalentaccess.features.economy.domain.entities.MoneyEntity
+                                    .DEFAULT),
+                    read("{\"buyPercent\":120,\"sellPercent\":60}"));
         }
 
         /** A fraction or an absurdly large percentage is refused. */

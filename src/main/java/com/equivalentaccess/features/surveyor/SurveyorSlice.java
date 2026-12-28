@@ -20,8 +20,7 @@ import com.equivalentaccess.features.surveyor.game.payloads.CompassStatePayload;
 import com.equivalentaccess.features.surveyor.game.registries.CompassDataRegistry;
 import com.equivalentaccess.features.surveyor.game.registries.CompassItemsRegistry;
 import com.equivalentaccess.features.surveyor.game.services.CompassDeskService;
-import com.equivalentaccess.shared.config.datasources.JsonFileDataSource;
-import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
+import com.equivalentaccess.shared.config.services.ConfigSourcesService;
 import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
 import com.equivalentaccess.shared.throttles.RequestThrottle;
 import java.util.Optional;
@@ -51,12 +50,7 @@ public final class SurveyorSlice implements TabSlice {
     private Optional<Consumer<CompassStatePayload>> client = Optional.empty();
 
     /** The places the pack sells compasses for. */
-    private final CompassRepository catalog =
-            new JsonCompassRepository(
-                    new JsonFileDataSource<>(
-                            ModPathCalculator.config(Constants.Compass.FILE),
-                            CompassCatalogModel::fromJson),
-                    () -> System.nanoTime() / 1_000_000);
+    private final CompassRepository catalog;
 
     /** The players' money. */
     private final AccountsService accounts;
@@ -74,7 +68,12 @@ public final class SurveyorSlice implements TabSlice {
     private final PriceListService prices;
 
     /** Compasses paid from {@code accounts}. */
-    public SurveyorSlice(AccountsService accounts, PriceListService prices) {
+    public SurveyorSlice(
+            AccountsService accounts, PriceListService prices, ConfigSourcesService sources) {
+        this.catalog =
+                new JsonCompassRepository(
+                        sources.file(Constants.Compass.FILE, CompassCatalogModel::fromJson),
+                        () -> System.nanoTime() / 1_000_000);
         this.prices = prices;
         this.accounts = accounts;
         compass =

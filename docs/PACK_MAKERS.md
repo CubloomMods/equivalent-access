@@ -4,6 +4,17 @@ Every config file, item and command a pack maker uses.
 
 Equivalent Access needs only NeoForge 21.1 for Minecraft 1.21.1. Everything below is plain JSON under `config/equivalent_access/`, hot-reloaded while the game runs. A new install gets the example files; a deleted file stays deleted and counts as empty. To get the examples again, move the whole folder away.
 
+## Datapacks
+A datapack can ship any file of the config folder that the server reads, at the same path under `data/<namespace>/equivalent_access/`, such as `shops/library.json` or `bestiary/minecraft/blaze.json`. The config folder is laid over them, and `/reload` reads them again.
+
+For `chat_filters.json`, a line is hidden when the datapacks or the player's own config file say so.
+
+- Files of the same name become one, and the config folder wins.
+- Entries with an `id` (compasses also `structure`) merge one by one: the upper entry replaces the lower one.
+- An entry that holds such a list, like a rank with its skills, is merged field by field.
+- Other lists are replaced, and objects merge key by key.
+- `"remove": true` takes out an entry, a key or a whole file.
+
 ## The Codex (one key, tabs)
 Press the Codex key (default apostrophe), or right-click a Codex Table or a Codex Tablet.
 
@@ -26,7 +37,7 @@ Press the Codex key (default apostrophe), or right-click a Codex Table or a Code
 
 ## Skills
 
-One file per school in `config/equivalent_access/skills/`; the file name is the school's id. A new install gets four vanilla schools, and a deleted file stays deleted. Without a school there is no Skills page.
+One file per school in `config/equivalent_access/skills/`; the file name is the school's id. A new install gets six vanilla schools, and a deleted file stays deleted. Without a school there is no Skills page.
 
 ```json
 { "name": "Water", "icon": "minecraft:water_bucket", "color": "#3C80C8", "order": 1,
@@ -66,7 +77,7 @@ The card shows one line for each requirement: an icon, a name and `have / need`.
 | `{"stat": "mined:#minecraft:logs", "min": 64}` | any block of a tag mined |
 | `{"stat": "walked", "min": 5000}` | blocks walked, sprinted or sneaked |
 
-- These count the player's whole history in the world, and shops and milestones can use them too.
+- These count the player's whole history in the world, and shops and rewards can use them too.
 - A block that is placed and mined again counts again.
 - Any requirement of a skill or seal may set `"icon"`, an item id, for its line.
 - A name that does not fit its line is cut off: keep `label` short.
@@ -95,7 +106,36 @@ A button of your own, beside **Buy**, opens a school or runs commands:
 A resource pack changes the sprites under `textures/gui/sprites/skills/` (`tier.png` is the lit box side, tinted with the school\'s colour), the colours of `codex_theme.json` and the words starting `skills.equivalent_access` in the language files.
 
 ## Money
-The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. Prices in every file are in copper.
+The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. Prices in every file are in the lowest coin.
+
+A pack can set its own coins in `economy.json`, one to four, lowest first:
+
+```json
+{ "money": { "coins": [
+  { "name": "Copper", "icon": "copper" },
+  { "name": "Silver", "icon": "silver", "worth": 100 },
+  { "name": "Gold", "icon": "gold", "worth": 100 },
+  { "name": "Emerald", "icon": "emerald", "worth": 1000 } ] } }
+```
+
+A single coin written as text:
+
+```json
+{ "money": { "coins": [ { "name": "Dollar", "symbol": "$", "before": true } ] } }
+```
+
+| Field | Meaning |
+| --- | --- |
+| `name` | A name or language key, read out by the narrator |
+| `icon` | A picture: `copper`, `silver`, `gold`, `platinum`, `emerald` or `diamond` |
+| `symbol` | Text beside the number, in place of `icon` |
+| `before` | `true` writes the symbol before the number |
+| `worth` | How many of the coin before make one, from 2 to 10000; not on the first |
+
+- The highest coin's number is shortened past 9999, such as `12.3k`.
+- Only coins with a picture fly when money comes in.
+- A balance keeps its number of lowest coins when a pack changes the coins.
+- Coins that cannot be used are logged, and the mod's three stay.
 
 ## Estate
 
@@ -140,7 +180,7 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 - A scene `mod:name` is four 152x52 sprites, `assets/mod/textures/gui/sprites/estate/name_1.png` to `name_4.png`.
 - To make one move, stack its frames top to bottom in the PNG and add `name_1.png.mcmeta` beside it, as below.
 - It grows to the next picture at each tier, or at 10, 25 and 50 owned without tiers.
-- The mod brings `equivalent_access:workshop` and `equivalent_access:mine`.
+- The mod brings `equivalent_access:` `farm`, `lumber_camp`, `fishery`, `mine`, `trading_post` and `workshop`.
 
 ```json
 { "animation": { "width": 152, "height": 52, "frametime": 3 } }
@@ -153,6 +193,7 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 - A crafted item is worth what its cheapest recipe uses up, shared over how many it makes, and may be a fraction of a copper.
 - Crafting, smelting, stonecutting and smithing recipes count, those of mods and datapacks included.
 - Your `values.json` entries replace both, and everything made from them follows.
+- `"builtInValues": false` in `values.json` drops the mod's own values: only yours count, and what recipes make of them.
 
 ## Selling rules
 - A potion, a tipped arrow and an enchanted book sell as the glass bottle, the arrow and the book: the player learns that item.
@@ -175,8 +216,8 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 | `access.json` | `table`, `tablet` and `key`, each `true` (default) or `false`: the ways into the Codex. The server refuses one that is off, and an open Codex closes when its way is turned off. Shop and Estate purchases need an open Codex. |
 | `economy.json` | `buyPercent` (default 100, at least 1) and `sellPercent` (default 75, at least 0). Selling above buying is allowed and logged as a warning, since players can then earn by trading back and forth. |
 | `estate.json` | The Estate: base income, the cap and the holdings, see [Estate](#estate). |
-| `milestones.json` | `{"facts": {...}, "milestones": [...]}`. A milestone is `{id, stat, coins (threshold), requires, knowledge (set id, optional), commands, message}`: `stat` is `coins`, `income`, `holdings` or `earned` (checked every 2 seconds); `requires` is a list of the same conditions shops use (see Requirements below) that may read the player's saved data through the file's `facts` (checked every 5 seconds). All conditions must hold. Runs once per player; `%player%` is replaced in commands. `task` (optional) is the code of an FTB Quests custom task that this milestone completes and whose bar shows its progress. A path that does not exist (yet) reads as missing data. |
-| `knowledge_sets.json` | Named lists of items a Knowledge Scroll or milestone teaches (`#tag` entries allowed; items without a value are skipped). |
+| `rewards.json` | `{"facts": {...}, "rewards": [...]}`. A reward is `{id, stat, coins (threshold), requires, knowledge (set id, optional), commands, message}`: `stat` is `coins`, `income`, `holdings` or `earned` (checked every 2 seconds); `requires` is a list of the same conditions shops use (see Requirements below) that may read the player's saved data through the file's `facts` (checked every 5 seconds). All conditions must hold. Runs once per player; `%player%` is replaced in commands. `task` (optional) is the code of an FTB Quests custom task that this reward completes and whose bar shows its progress. A path that does not exist (yet) reads as missing data. |
+| `knowledge_sets.json` | Named lists of items a Knowledge Scroll or reward teaches (`#tag` entries allowed; items without a value are skipped). |
 | `shops/<name>.json` | A shop tab: categories and entries, see below. |
 | `chat_filters.json` | `{"hide": ["^Learned spell: "]}`: regular expressions; any system chat line that matches is hidden on the client (messages above the hotbar are never touched). Use it for noisy lines another mod prints, e.g. a raw id after a command your shop ran. Default: nothing hidden. Invalid expressions are skipped and logged. |
 | `bestiary.json`, `bestiary/<mod>/<creature>.json` | Creatures and their Summoning Sigils, see [Bestiary](#bestiary). |
@@ -184,6 +225,7 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 
 ## Commands (op level 2)
 
+- `/equivalentaccess check` lists the files and datapack files that do not work, and what values, coins, skills and `bestiary.json` leave out. Other left-out entries are in the log.
 - `/equivalentaccess value set <item> <copper>` gives an item a value, written to `values.json`.
 - `/equivalentaccess value reset <item>` takes that entry out again.
 - `/equivalentaccess value remove <item>` stops the item being traded.
@@ -216,6 +258,7 @@ The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. 
 | --- | --- |
 | `searchRings` | How far a search looks, in rings of possible spots, as `/locate` counts. Default 100. |
 | `searchSeconds` | When a search is given up, finding nothing. Default 60. |
+| `icons.categories` | Item icons of the headings, `{ "categories": { "ruins": "minecraft:mossy_cobblestone" } }`. |
 | `metals` | The share of a group, in percent, that earns each coin: `{ "copper": 25, "silver": 60 }`, the default. Gold is always all of it. |
 | `icons` | Item icons of the pickers: `{ "sources": { "mypack": "minecraft:bell" }, "dimensions": { "mypack:moon": "minecraft:end_stone" } }`. Without one a source shows its first letter and a dimension an ender pearl. |
 | `structure` | The structure the compass leads to. |
@@ -322,13 +365,15 @@ A creature's file wins over `mods` in `bestiary.json`, and that wins over the re
 
 The mod writes every creature's current settings to `bestiary/reference.json` when the server starts. While `enabled` is `false` it leaves out the prices and learns no loot.
 
-Ship the same `bestiary.json` to players: their game reads `enabled` to decide whether the tab exists.
+The server tells each player whether the page exists.
 
 A resource pack replaces a head on the contents page with `assets/equivalent_access/textures/gui/sprites/heads/<mod>/<creature>.png`.
 
-A resource pack describes a creature with a language key, shown over its picture: `bestiary.equivalent_access.minecraft.blaze`. It replaces the sprites `codex/paper`, `codex/seal` and `codex/seal_empty`, and the colours `ink`, `inkMuted`, `wax` and `paperRow` in `codex_theme.json`.
+A resource pack describes a creature with a language key, shown over its picture: `bestiary.equivalent_access.minecraft.blaze`. It replaces the sprite `codex/paper`, and the colours `ink`, `inkMuted`, `wax` and `paperRow` in `codex_theme.json`.
 
 `milestones` and `bossMilestones` list what further kills of a creature earn. A mod's or creature's own `milestones` replaces the list, and `[]` turns them off.
+
+Built in: Hunter at 50 kills pays 5 silver, Slayer at 100 pays 10, and a boss's Champion at 10 pays 50 silver.
 
 | Setting of a milestone | Meaning |
 | --- | --- |
@@ -339,7 +384,7 @@ A resource pack describes a creature with a language key, shown over its picture
 | `commands` | Run once by the server; `{player}` and `{creature}` are filled in |
 | `sound` | Sound event of its notice |
 
-A resource pack changes the seals `codex/seal_1` to `seal_3`, may add more, and changes the sounds `bestiary.buy`, `bestiary.refused`, `bestiary.unlock` and `bestiary.milestone`.
+A resource pack changes the sounds `bestiary.buy`, `bestiary.refused`, `bestiary.unlock` and `bestiary.milestone`.
 
 ```json
 { "price": 500, "keep": { "minecraft:blaze_rod": 0.5 } }
@@ -365,7 +410,7 @@ The ender dragon has no sigil.
                  "stack": {"id": "mod:item", "count": 1, "components": {"mod:component": "value"}},
                  "unlock": {"stat": "income", "value": 100}, "limit": 1 } ] }
 ```
-`stack` is a full item stack with data components, so one item id can be sold as many different things (spell tomes, enchanted books...). `unlock` is optional (same stats as milestones). `limit` is optional (max purchases per player). Check a file from the console or in game: `/equivalentaccess shop check <id>` lists entries that do not resolve, commands that do not parse and facts with invalid data paths.
+`stack` is a full item stack with data components, so one item id can be sold as many different things (spell tomes, enchanted books...). `unlock` is optional (same stats as rewards). `limit` is optional (max purchases per player). Check a file from the console or in game: `/equivalentaccess shop check <id>` lists entries that do not resolve, commands that do not parse and facts with invalid data paths.
 
 ### Teaching instead of giving: `commands`
 An entry with `commands` runs them as the buyer (permission level 4, `%player%` = their name) instead of handing over its stack, which then serves only as the icon. Their replies are not shown in chat, and what a command says on purpose, such as `say`, still is:
@@ -412,16 +457,18 @@ The server computes `ceil((target - value) * perMissing)` (at least 1 while anyt
 Use it for commands that report success without doing anything. An entry with `verify` must have `commands`.
 
 ## Changing the look
+The mod comes in the Minecraft look, with three more in the game's **Resource Packs** menu: Archive, Brass workshop and Tech panel. A modpack can turn one on for its players the usual way.
+
 A resource pack replaces any of these, with no change to the mod:
 
 | File under `assets/` | What it is |
 |---|---|
 | `equivalent_access/textures/gui/sprites/codex/*.png` | Window, slots, sell slot, search box, tabs, scrollbar, star, padlock and sparkle |
 | `equivalent_access/codex_theme.json` | Text and line colours, as `#RRGGBB` or `#AARRGGBB`, and the Estate's fades and animations, below |
-| `equivalent_access/textures/font/coins.png` | The gold, silver and copper coin icons, 8x8 each |
-| `equivalent_access/textures/item/*.png` | Item icons |
+| `equivalent_access/textures/font/coins.png` | The coin pictures, 8x8 each, in a row: gold, silver, copper, platinum, emerald, diamond |
+| `equivalent_access/textures/item/*.png` and `textures/block/codex_table_*.png` | Item icons and the Codex Table; each look brings its own |
 | `equivalent_access/textures/gui/sprites/estate/*.png` | The Estate's scenes, see [Estate](#estate) |
-| `equivalent_access/lang/*.json` | All wording, including how each coin is written (`coin.equivalent_access.*`) |
+| `equivalent_access/lang/*.json` | All wording |
 | `equivalent_access/sounds.json` | The coin and page-turn sounds |
 
 The Estate reads these from `codex_theme.json` too:
@@ -429,14 +476,24 @@ The Estate reads these from `codex_theme.json` too:
 | Key | Meaning | Default |
 |---|---|---|
 | `fade` | The wash over the icon of a holding not yet owned | `#A0E9D9B0` |
+| `icons` | Item icons the mod picks by itself: `{ "tab.collection": "minecraft:book" }`, see below. | none |
+| `badges` | The colors of a source drawn as its first letter | six |
+| `tabJoin` | How far the open tab reaches down over the window's frame, 0 to 8 | 2 |
+| `lockedVeil` | The shade over a locked skill | `#99140C08` |
+| `noMetal` | The coin of a group that has earned none | `#5A4636` |
+| `card`, `cardOff`, `cardLine` | A row's card, one not yet yours, and its edge | parchment tones |
+| `track` | The empty part of a bar | `#382808` |
+| `barFill`, `barNext` | Bars toward a sigil or a full store, and toward a kill milestone | green, blue |
+| `barFull`, `barSilver`, `barCopper` | A full store or a gold group, and silver and copper groups | gold, silver, copper |
 | `focus` | The frame around what the keyboard is on, on the Skills page | `#FFFFFF` |
 | `faint` | Writing for what is not yet yours | `#99806850` |
 | `fadedScene` | A tint over a scene before it inks in; its alpha says how much shows | `#66FFFFFF` |
 | `inkTicks` | Ticks a first scene takes to ink in; `0` for none | 24 |
-| `stampTicks` | Ticks the seal takes to come down; `0` for none | 14 |
-| `stampSize` | How large the seal starts, in percent of its size, from 100 to 600 | 160 |
+| `stampTicks` | Ticks the ink scatters after a purchase; `0` for none | 14 |
 | `coinTicks` | Ticks collected coins fly; `0` for none | 24 |
 | `coinsOfAKind` | The most coins of one metal that fly, up to 20 | 5 |
+
+The keys of `icons` are `tab.<id>` (`collection`, `bestiary`, `skills`, `estate`, `compasses` or a shop's id) and `need.<kind>` for a requirement line (`coins`, `earned`, `income`, `holdings`, `killed`, `walked`, `rank`, `mined_tag`), `seal` for a rank seal's card, and `compass.stored` and `compass.carried` for the dye that says where a compass is (grey and lime by default). `sell` is the faded item in the empty sell slot; without it the lowest coin shows there.
 
 Buttons and the search box are Minecraft's own, so a pack restyles them the vanilla way.
 

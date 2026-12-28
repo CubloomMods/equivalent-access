@@ -2,15 +2,23 @@ package com.equivalentaccess.features.economy.domain.formatters;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.equivalentaccess.features.economy.domain.entities.CoinFormatsEntity;
+import com.equivalentaccess.features.economy.domain.entities.CoinEntity;
+import com.equivalentaccess.features.economy.domain.entities.MoneyEntity;
+import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 /** Tests of {@link CoinTextFormatter}. */
 class CoinTextFormatterTest {
-    /** One letter for each coin. */
-    private static final CoinFormatsEntity FORMATS = new CoinFormatsEntity("%sg", "%ss", "%sc");
+    /** Silver and gold written as letters. */
+    private static final MoneyEntity FORMATS =
+            new MoneyEntity(
+                    List.of(
+                            new CoinEntity("c", Optional.empty(), "c", false, 1),
+                            new CoinEntity("s", Optional.empty(), "s", false, 100),
+                            new CoinEntity("g", Optional.empty(), "g", false, 10_000)));
 
     /** Cases for {@code mark()}. */
     @Nested

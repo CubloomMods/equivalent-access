@@ -21,6 +21,7 @@ import com.equivalentaccess.features.bestiary.game.handlers.SummonedLootHandler;
 import com.equivalentaccess.features.bestiary.game.handlers.TrophyDropHandler;
 import com.equivalentaccess.features.bestiary.game.items.SummonSigilItem;
 import com.equivalentaccess.features.bestiary.game.payloads.BestiaryBuyPayload;
+import com.equivalentaccess.features.bestiary.game.payloads.BestiaryOfferedPayload;
 import com.equivalentaccess.features.bestiary.game.payloads.BestiaryRequestPayload;
 import com.equivalentaccess.features.bestiary.game.payloads.BestiaryStatePayload;
 import com.equivalentaccess.features.bestiary.game.payloads.FavouritePayload;
@@ -43,6 +44,7 @@ import com.equivalentaccess.features.codex.domain.services.ClientFeedbackService
 import com.equivalentaccess.features.codex.game.states.CodexSessionState;
 import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import com.equivalentaccess.features.economy.game.services.AccountsService;
+import com.equivalentaccess.shared.config.services.ConfigSourcesService;
 import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
 import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
 import java.util.HashMap;
@@ -64,6 +66,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
 import net.neoforged.neoforge.event.entity.living.MobSplitEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -74,9 +77,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 /** The Bestiary: what the pack says about each creature. */
 public final class BestiarySlice implements TabSlice {
     /** The pack's rules and creature files. */
-    private final BestiaryRepository repository =
-            new JsonBestiaryRepository(
-                    ModPathCalculator.config(""), () -> System.nanoTime() / 1_000_000);
+    private final BestiaryRepository repository;
 
     /** Checks and charges a purchase. */
     private final BuySigilUseCase buy = new BuySigilUseCase();
@@ -105,7 +106,13 @@ public final class BestiarySlice implements TabSlice {
 
     /** Prices from {@code prices}, paid from {@code accounts}, heard through {@code feedback}. */
     public BestiarySlice(
-            AccountsService accounts, PriceListService prices, ClientFeedbackService feedback) {
+            AccountsService accounts,
+            PriceListService prices,
+            ClientFeedbackService feedback,
+            ConfigSourcesService sources) {
+        this.repository =
+                new JsonBestiaryRepository(
+                        ModPathCalculator.config(""), sources, () -> System.nanoTime() / 1_000_000);
         this.feedback = feedback;
         this.accounts = accounts;
         this.offers = new SigilOffersService(repository, prices);
@@ -169,6 +176,17 @@ public final class BestiarySlice implements TabSlice {
                         offers.reload();
                         reference.restart();
                     }
+                    // on joining and after a reload
+                    e.getRelevantPlayers().forEach(this::sayWhetherOffered);
+                });
+        NeoForge.EVENT_BUS.addListener(
+                PlayerContainerEvent.Open.class,
+                e -> {
+                    // an opening Codex hears of a config file edited since
+                    if (e.getContainer() instanceof CodexSessionState
+                            && e.getEntity() instanceof ServerPlayer player) {
+                        sayWhetherOffered(player);
+                    }
                 });
     }
 
@@ -186,14 +204,19 @@ public final class BestiarySlice implements TabSlice {
                 EventPriority.LOWEST, LivingExperienceDropEvent.class, loot::onExperience);
     }
 
-    /** Adds the Bestiary tab, unless the pack turns the page off. */
+    /** Adds the Bestiary tab, shown while the server says the pack has the page. */
     @Override
     public void registerTabs(IEventBus modBus, HubTabsRegistry tabs) {
-        if (!repository.rules().enabled()) return;
         BestiaryTabHandler bestiary = new BestiaryTabHandler(feedback);
         bestiary.register(tabs);
-        tabs.offerFaces(new BestiaryFacesGateway());
+        tabs.offerFaces(new BestiaryFacesGateway(), bestiary::offered);
         client = Optional.of(bestiary);
+    }
+
+    /** Tells a player's game whether to show the Bestiary. */
+    private void sayWhetherOffered(ServerPlayer player) {
+        PacketDistributor.sendToPlayer(
+                player, new BestiaryOfferedPayload(repository.rules().enabled()));
     }
 
     /** Registers what the client and server say to each other. */
@@ -248,6 +271,10 @@ public final class BestiarySlice implements TabSlice {
                                         pin(player, p.entityId());
                                     }
                                 }));
+        registrar.playToClient(
+                BestiaryOfferedPayload.TYPE,
+                BestiaryOfferedPayload.CODEC,
+                (p, ctx) -> GameThreadHandler.run(ctx, () -> client.ifPresent(c -> c.handle(p))));
         registrar.playToClient(
                 RowPayload.TYPE,
                 RowPayload.CODEC,

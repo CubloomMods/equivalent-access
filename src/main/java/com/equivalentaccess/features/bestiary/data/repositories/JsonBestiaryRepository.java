@@ -1,7 +1,6 @@
 package com.equivalentaccess.features.bestiary.data.repositories;
 
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.features.bestiary.data.datasources.CreatureFileDataSource;
 import com.equivalentaccess.features.bestiary.data.models.OverrideModel;
 import com.equivalentaccess.features.bestiary.data.models.RulesModel;
 import com.equivalentaccess.features.bestiary.domain.entities.BestiaryRulesEntity;
@@ -11,6 +10,7 @@ import com.equivalentaccess.features.bestiary.domain.repositories.BestiaryReposi
 import com.equivalentaccess.shared.config.caches.ReloadingConfigCache;
 import com.equivalentaccess.shared.config.datasources.JsonFileDataSource;
 import com.equivalentaccess.shared.config.exceptions.ConfigException;
+import com.equivalentaccess.shared.config.services.ConfigSourcesService;
 import com.google.gson.JsonObject;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -31,6 +31,9 @@ public final class JsonBestiaryRepository implements BestiaryRepository {
     /** The mod's config folder. */
     private final Path folder;
 
+    /** Makes the source of each file, with what datapacks hold. */
+    private final ConfigSourcesService sources;
+
     /** Milliseconds, to limit how often files are looked at. */
     private final LongSupplier clock;
 
@@ -43,14 +46,13 @@ public final class JsonBestiaryRepository implements BestiaryRepository {
             creatures = new HashMap<>();
 
     /** Reads below {@code folder}, looking no more often than {@code clock} allows. */
-    public JsonBestiaryRepository(Path folder, LongSupplier clock) {
+    public JsonBestiaryRepository(Path folder, ConfigSourcesService sources, LongSupplier clock) {
+        this.sources = sources;
         this.folder = folder;
         this.clock = clock;
         this.rules =
                 new ReloadingConfigCache<>(
-                        new JsonFileDataSource<>(
-                                folder.resolve(Constants.Bestiary.RULES_FILE),
-                                RulesModel::fromJson),
+                        sources.file(Constants.Bestiary.RULES_FILE, RulesModel::fromJson),
                         model -> {
                             log(Constants.Bestiary.RULES_FILE, model.problems());
                             return model.rules();
@@ -115,7 +117,7 @@ public final class JsonBestiaryRepository implements BestiaryRepository {
                                 + ":"
                                 + path.substring(slash + 1, path.length() - ".json".length()));
         try {
-            OverrideModel model = new CreatureFileDataSource(file).read();
+            OverrideModel model = new JsonFileDataSource<>(file, OverrideModel::fromJson).read();
             return new ConfigReportEntity(name, id, model.problems(), itemsOf(model.override()));
         } catch (ConfigException ex) {
             return broken(name, id);
@@ -168,7 +170,11 @@ public final class JsonBestiaryRepository implements BestiaryRepository {
                         entityId,
                         id ->
                                 new ReloadingConfigCache<>(
-                                        new CreatureFileDataSource(file),
+                                        sources.file(
+                                                folder.relativize(file)
+                                                        .toString()
+                                                        .replace('\\', '/'),
+                                                OverrideModel::fromJson),
                                         model -> {
                                             log(file.toString(), model.problems());
                                             return model.override();

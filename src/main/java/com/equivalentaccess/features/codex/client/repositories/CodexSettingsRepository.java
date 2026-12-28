@@ -14,7 +14,7 @@ public final class CodexSettingsRepository {
     /** Whether items outside the Codex show prices. */
     private final ModConfigSpec.BooleanValue priceTooltips;
 
-    /** Whether unlocks and milestones show a toast. */
+    /** Whether unlocks and rewards show a toast. */
     private final ModConfigSpec.BooleanValue notices;
 
     /** What the game reads and saves these from. */
@@ -32,7 +32,7 @@ public final class CodexSettingsRepository {
                         .define("priceTooltips", true);
         notices =
                 builder.comment(
-                                "Show a notice when a sigil unlocks, a milestone is reached or a holding fills")
+                                "Show a notice when a sigil unlocks, a reward is given or a holding fills")
                         .define("notices", true);
         spec = builder.build();
     }

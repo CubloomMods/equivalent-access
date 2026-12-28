@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.codex.client.renderers;
 
-import com.equivalentaccess.core.constants.Enums;
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
@@ -13,7 +13,7 @@ public final class CoinFlightRenderer {
     /** The coins at {@code progress}, from 0 to 1, of their way between two spots on the screen. */
     public static void draw(
             GuiGraphics g,
-            List<Enums.Coin> pieces,
+            List<String> pieces,
             int fromX,
             int fromY,
             int toX,
@@ -30,26 +30,27 @@ public final class CoinFlightRenderer {
             double x = fromX + spread * 7 * (1 - own) + (toX - fromX) * own;
             double arc = Math.sin(own * Math.PI) * (30 - Math.abs(spread) * 4);
             double y = fromY + (toY - fromY) * own - arc;
-            g.blit(
-                    ModIdFormatter.id("textures/font/coins.png"),
-                    (int) x,
-                    (int) y,
-                    start(pieces.get(i)),
-                    0,
-                    8,
-                    8,
-                    24,
-                    8);
+            still(g, pieces.get(i), (int) x, (int) y);
         }
         g.pose().popPose();
     }
 
-    /** Where a metal's coin starts in the coin picture. */
-    private static int start(Enums.Coin coin) {
-        return switch (coin) {
-            case GOLD -> 0;
-            case SILVER -> 8;
-            case COPPER -> 16;
-        };
+    /** One coin's picture, 8 by 8. */
+    static void still(GuiGraphics g, String icon, int x, int y) {
+        g.blit(
+                ModIdFormatter.id("textures/font/coins.png"),
+                x,
+                y,
+                start(icon),
+                0,
+                8,
+                8,
+                8 * Constants.Money.ICONS.size(),
+                8);
+    }
+
+    /** Where a coin starts in the coin picture. */
+    private static int start(String icon) {
+        return 8 * Constants.Money.ICONS.indexOf(icon);
     }
 }

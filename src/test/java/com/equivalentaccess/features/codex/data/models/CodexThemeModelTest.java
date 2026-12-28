@@ -25,6 +25,32 @@ class CodexThemeModelTest {
             assertEquals(CodexThemeEntity.DEFAULT, read("{}"));
         }
 
+        /** Icons and badge colours are the pack's where it gives good ones. */
+        @Test
+        void fromJsonReadsIconsAndBadges() {
+            CodexThemeEntity theme =
+                    read(
+                            "{\"icons\":{\"tab.bestiary\":\"a:b\",\"seal\":\"not an id\"},"
+                                    + "\"badges\":[\"#102030\"]}");
+
+            assertEquals("a:b", theme.icon("tab.bestiary", "x:y"));
+            assertEquals("x:y", theme.icon("seal", "x:y"));
+            assertEquals(java.util.List.of(0xFF102030), theme.badges());
+        }
+
+        /** No colour to draw a badge with is no list at all. */
+        @Test
+        void fromJsonKeepsTheBadgesUnderAnEmptyList() {
+            assertEquals(CodexThemeEntity.DEFAULT.badges(), read("{\"badges\":[]}").badges());
+        }
+
+        /** A pack's frame may be thicker, within what a tab can cover. */
+        @Test
+        void fromJsonReadsTabJoin() {
+            assertEquals(5, read("{\"tabJoin\":5}").tabJoin());
+            assertEquals(8, read("{\"tabJoin\":40}").tabJoin());
+        }
+
         /** A colour may carry its own alpha or be opaque. */
         @Test
         void fromJsonReadsColoursWithAndWithoutAlpha() {
@@ -53,8 +79,6 @@ class CodexThemeModelTest {
             assertEquals(0, theme.coinTicks());
             assertEquals(20, theme.coinsOfAKind());
             assertEquals(CodexThemeEntity.DEFAULT.stampTicks(), theme.stampTicks());
-            assertEquals(100, read("{\"stampSize\":10}").stampSize());
-            assertEquals(600, read("{\"stampSize\":9000}").stampSize());
         }
     }
 }

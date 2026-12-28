@@ -93,10 +93,33 @@ class BuySigilUseCaseTest {
             }
         }
 
-        /** At fifty normal kills the purchase is a tenth cheaper. */
+        /** A pack's milestone discount makes the whole purchase cheaper. */
         @Test
         void executeTakesTheMilestoneDiscountOffTheTotal() {
-            assertEquals(Optional.empty(), buy("m:x", 50, 6, 16));
+            CreatureSettingsEntity discounted =
+                    BestiaryRulesEntity.DEFAULT.resolve(
+                            "m:x",
+                            false,
+                            OverrideModel.fromJson(
+                                            JsonParser.parseString(
+                                                            "{\"milestones\": [{\"kills\": 50,"
+                                                                    + " \"name\": \"Hunter\","
+                                                                    + " \"discount\": 10}]}")
+                                                    .getAsJsonObject())
+                                    .override());
+
+            var failure =
+                    new BuySigilUseCase()
+                            .execute(
+                                    new BuySigilParams(
+                                            discounted,
+                                            new ProgressEntity(50, 0),
+                                            6,
+                                            16,
+                                            wallet,
+                                            handed::add));
+
+            assertEquals(Optional.empty(), failure.map(Failure::reason));
             assertEquals(100 - 87, balance);
         }
 

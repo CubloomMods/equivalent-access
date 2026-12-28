@@ -15,6 +15,7 @@ import com.equivalentaccess.features.codex.game.payloads.ToggleFavouritePayload;
 import com.equivalentaccess.features.codex.game.services.IconsService;
 import com.equivalentaccess.features.codex.game.states.ClientCodexState;
 import com.equivalentaccess.features.economy.domain.formatters.CoinsFormatter;
+import com.equivalentaccess.features.economy.domain.states.MoneyState;
 import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter;
 import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.ArrayList;
@@ -230,8 +231,9 @@ public final class CollectionScreen implements CodexPanelScreen {
         boolean help = false;
         SaleFlightState sale = codex.sale();
         float progress = sale.progress(theme.coinTicks(), pt);
-        Component balance =
-                CoinLabelsFormatter.component(sale.shown(host.balance(), theme.coinTicks(), pt));
+        long counted = sale.shown(host.balance(), theme.coinTicks(), pt);
+        Component balance = CoinLabelsFormatter.component(counted);
+        host.balanceAt(counted, right, oy + 6);
         // the title and its question mark give way, as the money matters more
         int titled = host.font().width(screen.getTitle()) + 16;
         if (ox + Constants.Codex.GRID_X + titled + host.font().width(balance) <= right) {
@@ -240,7 +242,8 @@ public final class CollectionScreen implements CodexPanelScreen {
                     screen.getTitle(),
                     ox + Constants.Codex.GRID_X,
                     oy + 6,
-                    theme.title());
+                    theme.title(),
+                    false);
             help = helpMark(host, g, mx, my);
         }
         g.drawString(
@@ -248,7 +251,8 @@ public final class CollectionScreen implements CodexPanelScreen {
                 balance,
                 right - host.font().width(balance),
                 oy + 6,
-                progress < 1 ? theme.good() : theme.balance());
+                progress < 1 ? theme.good() : theme.balance(),
+                false);
         grid(host, g, mx, my);
         scrollbar(host, g);
         coins(host, g, progress, mx, my, right - 16, oy + 6);
@@ -282,7 +286,8 @@ public final class CollectionScreen implements CodexPanelScreen {
         if (progress >= 1) return;
         CoinFlightRenderer.draw(
                 g,
-                CoinsFormatter.pieces(sale.amount(), host.theme().coinsOfAKind()),
+                CoinsFormatter.pieces(
+                        sale.amount(), host.theme().coinsOfAKind(), MoneyState.current()),
                 flownFromX,
                 flownFromY,
                 toX,

@@ -93,7 +93,7 @@ public final class BestiaryCommand {
             return 1;
         } catch (IOException ex) {
             Constants.Mod.LOG.error("Could not make a file for {}", creature, ex);
-            source.sendFailure(Component.literal("Could not make the file; see the log."));
+            source.sendFailure(Component.translatable("command.equivalent_access.bestiary_file"));
             return 0;
         }
     }

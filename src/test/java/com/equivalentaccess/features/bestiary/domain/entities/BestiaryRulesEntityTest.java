@@ -149,6 +149,18 @@ class BestiaryRulesEntityTest {
                     rules.resolve("m:x", true, own("{\"milestones\": []}")).milestones());
         }
 
+        /** Out of the box a milestone pays once and the sigil's price stays. */
+        @Test
+        void resolvePaysCoinsWithoutADiscountByDefault() {
+            var milestones =
+                    BestiaryRulesEntity.DEFAULT
+                            .resolve("m:x", false, CreatureOverrideEntity.NOTHING)
+                            .milestones();
+
+            assertEquals(List.of(500L, 1_000L), milestones.stream().map(m -> m.coins()).toList());
+            assertTrue(milestones.stream().allMatch(m -> m.discount() == 0));
+        }
+
         /** Turning sigils off leaves the ones a mod or creature asks for. */
         @Test
         void resolveLetsACreatureKeepItsSigilWhenSigilsAreOff() {

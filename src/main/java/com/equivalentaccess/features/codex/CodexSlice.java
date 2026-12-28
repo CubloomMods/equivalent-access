@@ -3,6 +3,7 @@ package com.equivalentaccess.features.codex;
 import com.equivalentaccess.app.TabSlice;
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums.CodexWay;
+import com.equivalentaccess.features.codex.client.handlers.BuiltInStylesHandler;
 import com.equivalentaccess.features.codex.client.handlers.CodexWindowHandler;
 import com.equivalentaccess.features.codex.client.handlers.ShopTabHandler;
 import com.equivalentaccess.features.codex.client.registries.HubTabsRegistry;
@@ -46,11 +47,10 @@ import com.equivalentaccess.features.codex.game.states.ClientCodexState;
 import com.equivalentaccess.features.codex.game.states.CodexSessionState;
 import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import com.equivalentaccess.features.economy.domain.states.ClientAccountState;
+import com.equivalentaccess.features.economy.domain.states.MoneyState;
 import com.equivalentaccess.features.economy.game.services.AccountsService;
 import com.equivalentaccess.features.economy.game.services.PlayerStatsService;
-import com.equivalentaccess.shared.config.datasources.JsonDirectoryDataSource;
-import com.equivalentaccess.shared.config.datasources.JsonFileDataSource;
-import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
+import com.equivalentaccess.shared.config.services.ConfigSourcesService;
 import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
 import com.equivalentaccess.shared.throttles.RequestThrottle;
 import java.util.Optional;
@@ -82,6 +82,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
+import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -164,12 +165,7 @@ public final class CodexSlice implements TabSlice {
                                     new Item.Properties().stacksTo(1), this::openWithTablet));
 
     /** Which ways of opening the pack allows. */
-    private final AccessRepository access =
-            new JsonAccessRepository(
-                    new JsonFileDataSource<>(
-                            ModPathCalculator.config(Constants.Codex.ACCESS_FILE),
-                            AccessModel::fromJson),
-                    System::currentTimeMillis);
+    private final AccessRepository access;
 
     /** Sells, buys and marks for a player. */
     private final CodexTradingService trading;
@@ -190,11 +186,7 @@ public final class CodexSlice implements TabSlice {
     private final CodexThemesService themes;
 
     /** The pack's shops. */
-    private final ShopRepository shops =
-            new JsonShopRepository(
-                    new JsonDirectoryDataSource<>(
-                            ModPathCalculator.config("shops"), ShopModel::fromJson),
-                    () -> System.nanoTime() / 1_000_000);
+    private final ShopRepository shops;
 
     /** Parses the stacks entries name. */
     private final ItemStackParser stacks = new ItemStackParser();
@@ -215,7 +207,16 @@ public final class CodexSlice implements TabSlice {
             ClientAccountState account,
             CodexThemesService themes,
             ClientFeedbackService feedback,
-            PlayerStatsService stats) {
+            PlayerStatsService stats,
+            ConfigSourcesService sources) {
+        this.access =
+                new JsonAccessRepository(
+                        sources.file(Constants.Codex.ACCESS_FILE, AccessModel::fromJson),
+                        System::currentTimeMillis);
+        this.shops =
+                new JsonShopRepository(
+                        sources.directory("shops", (file, json) -> ShopModel.fromJson(json)),
+                        () -> System.nanoTime() / 1_000_000);
         this.feedback = feedback;
         this.account = account;
         this.themes = themes;
@@ -264,6 +265,7 @@ public final class CodexSlice implements TabSlice {
     @Override
     public void registerTabs(IEventBus modBus, HubTabsRegistry tabs) {
         CodexWindowHandler.register(modBus, tabs, themes, MENU, account, client, feedback);
+        modBus.addListener(AddPackFindersEvent.class, BuiltInStylesHandler::add);
         ShopTabHandler handler = new ShopTabHandler(shops, tabs);
         handler.register();
         shopClient = Optional.of(handler);
@@ -349,7 +351,13 @@ public final class CodexSlice implements TabSlice {
         registrar.playToClient(
                 ValuesPayload.TYPE,
                 ValuesPayload.CODEC,
-                (p, ctx) -> GameThreadHandler.run(ctx, () -> client.setValues(p)));
+                (p, ctx) ->
+                        GameThreadHandler.run(
+                                ctx,
+                                () -> {
+                                    MoneyState.replace(p.money());
+                                    client.setValues(p);
+                                }));
         registrar.playToClient(
                 CatalogPayload.TYPE,
                 CatalogPayload.CODEC,

@@ -4,7 +4,7 @@ import com.google.gson.JsonObject;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** The {@code facts} object of shop and milestone files: names for places in saved data. */
+/** The {@code facts} object of shop and reward files: names for places in saved data. */
 public final class FactsModel {
     /** Holds functions only: never made. */
     private FactsModel() {}

@@ -6,6 +6,18 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 
 ### Added
 
+- A Minecraft look, and Archive, Brass workshop and Tech panel in Resource Packs, each with items.
+- Compasses show on their rows, with a grey or lime dye to take or put back.
+- A question mark on the Compasses, creature and Estate pages explains the clicks.
+- `/equivalentaccess check` lists what does not work in the config files and datapacks.
+- A new install gets five generators with animated scenes, six skill schools and three rewards.
+- A pack can set one to four coins in `economy.json`, as pictures or symbols.
+- Pointing at a shortened balance shows the full amount.
+- The open Codex tab joins the window and shows its name.
+- Resource packs can change tab, requirement and sell slot icons, badge colors and the locked shade.
+- Compass headings take their icons from `compasses.json`.
+- `builtInValues` in `values.json` turns the mod's own item values off.
+- Datapacks can ship the server's config files, and the config folder wins over them.
 - A Codex of our own: sell an item to learn it, then buy it back with coins.
 - A craftable Codex Table that opens the Codex.
 - A Codex Tablet, crafted from a table, that opens the Codex anywhere.
@@ -22,8 +34,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - Sigils of unlocked creatures can be bought, priced from what the creature drops.
 - The warden and the elder guardian drop trophies worth 8 and 3 gold.
 - Arrow keys, right-click and a draggable scrollbar move around the Bestiary.
-- Kill milestones make a creature's sigils cheaper, and packs set them.
-- Milestones can pay coins, run commands and show a new seal.
+- Kill milestones pay coins once; packs set them, with commands or sigil discounts.
 - Drops show their chance and value, and packs set what unseen ones reveal.
 - A notice says when a sigil unlocks.
 - Buying a sigil sounds and says how many, or why not.
@@ -36,12 +47,11 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - Modded containers with things inside cannot be sold; uncheckable ones warn first.
 - A confirmation before selling a filled, damaged, enchanted or renamed item.
 - Coin and page-turn sounds, with a client setting.
-- A fantasy library look that a resource pack can replace.
 - An Estate journal: a page per holding with what it yields and when it pays back.
 - Holdings store coins up to a set number of minutes, until collected one or all.
 - Buy one, ten or all affordable holdings at once.
 - Packs set tiers for owning many of a holding: more yield, storage and cheaper growth.
-- Ink scenes that grow and move with a holding, replaceable by resource packs.
+- Animated scenes that grow with a holding, replaceable by resource packs.
 - A count on the Estate tab says how many holdings are full.
 - A notice says when a holding fills.
 - Packs can limit how many of a holding a player owns.
@@ -53,7 +63,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 - Rank seals that open a rank's skills, bought or earned.
 - Skill cards show each requirement with its progress, and packs can add their own button.
 - Requirements can count mined blocks, defeated creatures and blocks walked.
-- Packs write one file per school; a new install gets four vanilla schools.
+- Packs write one file per school.
 - Buying a skill or shop entry shows no command replies in chat.
 - Skills can be searched, used by keyboard and narrator, and restyled by resource pack.
 - A Compasses page sells a compass for each kind of place, by source, dimension and category.
@@ -79,11 +89,13 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 
 - Example configs are written only on a new install, so a deleted file stays deleted.
 - Generators are now holdings, set with their income in `estate.json`.
-- Shops, holdings, vouchers, compasses, scrolls and milestones use coins and our learned items.
+- Shops, holdings, vouchers, compasses, scrolls and rewards use coins and our learned items.
 - The server refuses a shop or Estate purchase unless the Codex is open.
 - `emc_voucher_*` items are now `coin_voucher_*`, with the `coins` component.
 - Summoned creatures drop what they picked up or were given, but not ordinary spawn gear.
-- Config fields: `baseEmcPerMinute` is `baseIncome` in `estate.json`, and a milestone's `emc` is `coins`.
+- Config fields: `baseEmcPerMinute` is `baseIncome` in `estate.json`, and a reward's `emc` is `coins`.
+- `milestones.json` is now `rewards.json`, with its list named `rewards`.
+- `milestones.json` is now `rewards.json`, with its list named `rewards`.
 - The locator's `emcCost` is `cost`.
 - The `generators` statistic is now `holdings`.
 - The Generator Deed is now `holding_deed`, with the `holding` component.
@@ -95,7 +107,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 ### Fixed
 
 - An error from a modded creature or a command no longer breaks the whole action.
-- The server log no longer names the player who reaches a milestone.
+- The server log no longer names the player who earns a reward.
 - A failed purchase whose refund is refused now says your payment was not returned.
 
 ## 0.1.0 - 2026-12-22

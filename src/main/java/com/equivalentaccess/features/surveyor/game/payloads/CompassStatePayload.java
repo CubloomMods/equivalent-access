@@ -58,6 +58,7 @@ public record CompassStatePayload(
         }
         writeMap(buffer, state.icons.sources());
         writeMap(buffer, state.icons.dimensions());
+        writeMap(buffer, state.icons.categories());
         buffer.writeVarInt(state.metals.copper());
         buffer.writeVarInt(state.metals.silver());
     }
@@ -88,7 +89,7 @@ public record CompassStatePayload(
         }
         return new CompassStatePayload(
                 rows,
-                new CompassIconsEntity(readMap(buffer), readMap(buffer)),
+                new CompassIconsEntity(readMap(buffer), readMap(buffer), readMap(buffer)),
                 new CompassMetalsEntity(buffer.readVarInt(), buffer.readVarInt()));
     }
 

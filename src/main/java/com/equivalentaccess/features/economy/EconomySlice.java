@@ -30,9 +30,9 @@ import com.equivalentaccess.features.economy.game.registries.KnowledgeItemsRegis
 import com.equivalentaccess.features.economy.game.registries.VoucherItemsRegistry;
 import com.equivalentaccess.features.economy.game.services.AccountsService;
 import com.equivalentaccess.features.economy.game.services.KnowledgeTeacherService;
-import com.equivalentaccess.shared.config.datasources.JsonFileDataSource;
 import com.equivalentaccess.shared.config.datasources.JsonResourceDataSource;
 import com.equivalentaccess.shared.config.exceptions.ConfigException;
+import com.equivalentaccess.shared.config.services.ConfigSourcesService;
 import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
 import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
 import java.util.LinkedHashMap;
@@ -66,27 +66,13 @@ public final class EconomySlice implements FeatureSlice, KnowledgeTeacherService
     private final ShippedValuesEntity shipped = shipped();
 
     /** The pack's changes to values. */
-    private final JsonOverrideRepository overrides =
-            new JsonOverrideRepository(
-                    new JsonFileDataSource<>(
-                            ModPathCalculator.config(Constants.Value.VALUES_FILE),
-                            Constants.Value.SAMPLE_VALUES,
-                            ValuesModel::fromJson),
-                    new ValuesFileDataSource(ModPathCalculator.config(Constants.Value.VALUES_FILE)),
-                    () -> System.nanoTime() / 1_000_000);
+    private final JsonOverrideRepository overrides;
 
     /** What everything costs and pays. */
-    private final PriceListService prices =
-            new PriceListService(
-                    new ItemValuesService(shipped, overrides, game),
-                    new JsonEconomyRepository(
-                            new JsonFileDataSource<>(
-                                    ModPathCalculator.config(Constants.Value.ECONOMY_FILE),
-                                    EconomyModel::fromJson),
-                            () -> System.nanoTime() / 1_000_000));
+    private final PriceListService prices;
 
     /** The value commands. */
-    private final ValueCommand command = new ValueCommand(new ChangeValueUseCase(overrides));
+    private final ValueCommand command;
 
     /** Loads the shipped values; the mod cannot run without them. */
     private static ShippedValuesEntity shipped() {
@@ -107,15 +93,10 @@ public final class EconomySlice implements FeatureSlice, KnowledgeTeacherService
     private final ClientAccountState client = new ClientAccountState();
 
     /** The pack's knowledge sets. */
-    private final KnowledgeSetRepository sets =
-            new JsonKnowledgeSetRepository(
-                    new JsonFileDataSource<>(
-                            ModPathCalculator.config(Constants.Knowledge.FILE),
-                            KnowledgeSetsModel::fromJson),
-                    () -> System.nanoTime() / 1_000_000);
+    private final KnowledgeSetRepository sets;
 
     /** Teaches a set. */
-    private final LearnKnowledgeSetUseCase learn = new LearnKnowledgeSetUseCase(sets);
+    private final LearnKnowledgeSetUseCase learn;
 
     /** The Knowledge Scroll. */
     private final DeferredHolder<Item, KnowledgeScrollItem> scroll;
@@ -125,7 +106,28 @@ public final class EconomySlice implements FeatureSlice, KnowledgeTeacherService
             new LinkedHashMap<>();
 
     /** Builds the economy and registers its items. */
-    public EconomySlice() {
+    public EconomySlice(ConfigSourcesService sources) {
+        this.overrides =
+                new JsonOverrideRepository(
+                        sources.file(
+                                Constants.Value.VALUES_FILE,
+                                Constants.Value.SAMPLE_VALUES,
+                                ValuesModel::fromJson),
+                        new ValuesFileDataSource(
+                                ModPathCalculator.config(Constants.Value.VALUES_FILE)),
+                        () -> System.nanoTime() / 1_000_000);
+        this.prices =
+                new PriceListService(
+                        new ItemValuesService(shipped, overrides, game),
+                        new JsonEconomyRepository(
+                                sources.file(Constants.Value.ECONOMY_FILE, EconomyModel::fromJson),
+                                () -> System.nanoTime() / 1_000_000));
+        this.command = new ValueCommand(new ChangeValueUseCase(overrides));
+        this.sets =
+                new JsonKnowledgeSetRepository(
+                        sources.file(Constants.Knowledge.FILE, KnowledgeSetsModel::fromJson),
+                        () -> System.nanoTime() / 1_000_000);
+        this.learn = new LearnKnowledgeSetUseCase(sets);
         this.scroll =
                 KnowledgeItemsRegistry.ITEMS.register(
                         "knowledge_scroll",

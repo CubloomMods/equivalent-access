@@ -17,9 +17,7 @@ public final class MetalRenderer {
                 Constants.Compass.METAL_GLYPHS.get(metal),
                 x,
                 y,
-                metal == Enums.Metal.NONE
-                        ? Constants.Compass.NO_METAL_TINT
-                        : Constants.Compass.METAL_TINT,
+                metal == Enums.Metal.NONE ? host.theme().noMetal() : Constants.Compass.METAL_TINT,
                 false);
     }
 }

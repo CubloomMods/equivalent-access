@@ -4,7 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.equivalentaccess.features.skills.data.parsers.SchoolParser;
 import com.equivalentaccess.features.skills.domain.entities.SchoolEntity;
-import com.equivalentaccess.shared.config.datasources.JsonDirectoryDataSource;
+import com.equivalentaccess.shared.config.datasources.LayeredDirectoryDataSource;
+import com.equivalentaccess.shared.config.states.DatapackState;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -22,7 +23,9 @@ class JsonSchoolRepositoryTest {
     /** The ids of the schools read from the folder. */
     private List<String> ids(Path schools) {
         return new JsonSchoolRepository(
-                        JsonDirectoryDataSource.byName(schools, SchoolParser::parse), () -> 0)
+                        new LayeredDirectoryDataSource<>(
+                                new DatapackState(), "skills", schools, SchoolParser::parse),
+                        () -> 0)
                 .all().stream().map(SchoolEntity::id).toList();
     }
 

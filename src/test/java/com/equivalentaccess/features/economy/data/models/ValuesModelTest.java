@@ -1,7 +1,9 @@
 package com.equivalentaccess.features.economy.data.models;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.equivalentaccess.features.economy.domain.entities.ValueOverridesEntity;
 import com.google.gson.JsonParser;
@@ -42,6 +44,14 @@ class ValuesModelTest {
         @Test
         void fromJsonWithoutValuesThrows() {
             assertThrows(RuntimeException.class, () -> read("{}"));
+        }
+
+        /** The built-in values count unless the file says no, which needs no list. */
+        @Test
+        void fromJsonReadsTheBuiltInSwitch() {
+            assertTrue(read("{\"values\":{}}").builtInValues());
+            assertFalse(read("{\"builtInValues\":false}").builtInValues());
+            assertFalse(read("{\"builtInValues\":false}").toOverrides().builtInValues());
         }
 
         /** The sample written for new packs changes nothing. */

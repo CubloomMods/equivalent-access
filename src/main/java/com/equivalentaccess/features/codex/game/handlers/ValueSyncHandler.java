@@ -6,6 +6,7 @@ import com.equivalentaccess.features.codex.game.payloads.ValuesPayload;
 import com.equivalentaccess.features.economy.domain.entities.CopperEntity;
 import com.equivalentaccess.features.economy.domain.entities.EconomySettingsEntity;
 import com.equivalentaccess.features.economy.domain.services.PriceListService;
+import com.equivalentaccess.features.economy.domain.states.MoneyState;
 import java.util.Map;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.common.NeoForge;
@@ -58,6 +59,7 @@ public final class ValueSyncHandler {
                             && settings.equals(sentSettings)) {
                         return;
                     }
+                    MoneyState.replace(settings.money());
                     sentSellsAs = sellsAs;
                     sent = values;
                     sentSettings = settings;
@@ -68,12 +70,15 @@ public final class ValueSyncHandler {
     /** Everything a client needs to show prices. */
     private ValuesPayload payload() {
         EconomySettingsEntity settings = prices.settings();
+        // the server writes its own messages in these coins too
+        MoneyState.replace(settings.money());
         return new ValuesPayload(
                 prices.values().entrySet().stream()
                         .map(e -> new ValueLineDto(e.getKey(), e.getValue()))
                         .toList(),
                 prices.sellsAs(),
                 settings.buyPercent(),
-                settings.sellPercent());
+                settings.sellPercent(),
+                settings.money());
     }
 }

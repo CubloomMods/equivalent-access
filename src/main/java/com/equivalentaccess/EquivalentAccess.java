@@ -12,12 +12,16 @@ import com.equivalentaccess.features.economy.EconomySlice;
 import com.equivalentaccess.features.economy.game.services.AccountsService;
 import com.equivalentaccess.features.economy.game.services.PlayerStatsService;
 import com.equivalentaccess.features.estate.IncomeSlice;
-import com.equivalentaccess.features.milestones.MilestoneSlice;
+import com.equivalentaccess.features.rewards.RewardSlice;
 import com.equivalentaccess.features.skills.SkillsSlice;
 import com.equivalentaccess.features.surveyor.SurveyorSlice;
 import com.equivalentaccess.shared.chat.ChatSlice;
+import com.equivalentaccess.shared.config.commands.ConfigCheckCommand;
 import com.equivalentaccess.shared.config.datasources.ExampleFilesDataSource;
 import com.equivalentaccess.shared.config.exceptions.ConfigException;
+import com.equivalentaccess.shared.config.handlers.DatapackReloadHandler;
+import com.equivalentaccess.shared.config.services.ConfigSourcesService;
+import com.equivalentaccess.shared.config.states.DatapackState;
 import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
 import java.math.BigInteger;
 import java.util.List;
@@ -34,7 +38,12 @@ public final class EquivalentAccess {
     public EquivalentAccess(IEventBus modBus) {
         // before any feature reads or writes there, which would make the folder look used
         installExamples();
-        List<FeatureSlice> slices = slices();
+        DatapackState datapacks = new DatapackState();
+        new DatapackReloadHandler(datapacks).register();
+        ConfigSourcesService sources =
+                new ConfigSourcesService(datapacks, ModPathCalculator.config(""));
+        new ConfigCheckCommand(sources).register();
+        List<FeatureSlice> slices = slices(sources);
         boolean client = FMLEnvironment.dist.isClient();
         HubTabsRegistry tabs = new HubTabsRegistry();
         for (FeatureSlice slice : slices) {
@@ -64,25 +73,31 @@ public final class EquivalentAccess {
     /**
      * Builds every feature with the services they share; the order is the order they register in.
      */
-    private static List<FeatureSlice> slices() {
+    private static List<FeatureSlice> slices(ConfigSourcesService sources) {
         CodexThemesService themes = new CodexThemesService();
         ClientFeedbackService feedback = new ClientFeedbackService();
-        EconomySlice economy = new EconomySlice();
+        EconomySlice economy = new EconomySlice(sources);
         AccountsService accounts = economy.accounts();
-        IncomeSlice income = new IncomeSlice(accounts, feedback);
+        IncomeSlice income = new IncomeSlice(accounts, feedback, sources);
         PlayerStatsService stats =
                 new PlayerStatsService(
                         income.statistics(), p -> BigInteger.valueOf(accounts.of(p).balance()));
-        BestiarySlice bestiary = new BestiarySlice(accounts, economy.prices(), feedback);
+        BestiarySlice bestiary = new BestiarySlice(accounts, economy.prices(), feedback, sources);
         return List.of(
                 economy,
                 new CodexSlice(
-                        accounts, economy.prices(), economy.client(), themes, feedback, stats),
+                        accounts,
+                        economy.prices(),
+                        economy.client(),
+                        themes,
+                        feedback,
+                        stats,
+                        sources),
                 income,
-                new MilestoneSlice(stats, economy),
+                new RewardSlice(stats, economy, sources),
                 bestiary,
-                new SurveyorSlice(accounts, economy.prices()),
-                new SkillsSlice(accounts, stats),
-                new ChatSlice());
+                new SurveyorSlice(accounts, economy.prices(), sources),
+                new SkillsSlice(accounts, stats, sources),
+                new ChatSlice(sources));
     }
 }

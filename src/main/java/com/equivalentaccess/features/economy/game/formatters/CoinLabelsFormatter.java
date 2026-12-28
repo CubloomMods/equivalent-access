@@ -1,43 +1,52 @@
 package com.equivalentaccess.features.economy.game.formatters;
 
-import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.economy.domain.entities.CoinAmountEntity;
-import com.equivalentaccess.features.economy.domain.entities.CoinFormatsEntity;
+import com.equivalentaccess.features.economy.domain.formatters.CoinTextFormatter;
 import com.equivalentaccess.features.economy.domain.formatters.CoinsFormatter;
-import java.util.Locale;
-import net.minecraft.locale.Language;
+import com.equivalentaccess.features.economy.domain.states.MoneyState;
+import java.util.Optional;
+import java.util.StringJoiner;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
-/** Coin amounts written with the language files, which a resource pack can change. */
+/** Amounts written in the pack's coins. */
 public final class CoinLabelsFormatter {
-    /** The start of every coin's text key. */
-    private static final String KEY = "coin.equivalent_access.";
-
     /** Holds functions only: never made. */
     private CoinLabelsFormatter() {}
 
-    /** For text sent to a player: the client writes the coins in its own language. */
-    public static MutableComponent component(long copper) {
+    /** An amount for a screen or a message. */
+    public static MutableComponent component(long amount) {
+        return Component.literal(text(amount));
+    }
+
+    /** The same as plain text, such as for measuring a line. */
+    public static String text(long amount) {
+        return CoinsFormatter.split(amount, MoneyState.current());
+    }
+
+    /** A text with its coin marks written out. */
+    public static String expand(String text) {
+        return CoinTextFormatter.expand(text, MoneyState.current());
+    }
+
+    /** Every digit of an amount with the coins' pictures, only when the screen's text cuts some. */
+    public static Optional<Component> full(long amount) {
+        if (!CoinsFormatter.shortens(amount, MoneyState.current())) return Optional.empty();
+        StringJoiner text = new StringJoiner(" ");
+        for (CoinAmountEntity part : CoinsFormatter.exact(amount, MoneyState.current())) {
+            text.add(CoinsFormatter.text(part));
+        }
+        return Optional.of(Component.literal(text.toString()));
+    }
+
+    /** An amount for the narrator: every digit, and the coins by name. */
+    public static MutableComponent spoken(long amount) {
         MutableComponent text = Component.empty();
-        for (CoinAmountEntity part : CoinsFormatter.parts(copper)) {
+        for (CoinAmountEntity part : CoinsFormatter.exact(amount, MoneyState.current())) {
             if (!text.getSiblings().isEmpty()) text.append(" ");
-            text.append(Component.translatable(key(part.coin()), part.number()));
+            String name = part.coin().name();
+            text.append(part.number() + " ").append(Component.translatableWithFallback(name, name));
         }
         return text;
-    }
-
-    /** The formats of the current language, for text that is drawn on the client. */
-    public static CoinFormatsEntity formats() {
-        Language language = Language.getInstance();
-        return new CoinFormatsEntity(
-                language.getOrDefault(key(Enums.Coin.GOLD)),
-                language.getOrDefault(key(Enums.Coin.SILVER)),
-                language.getOrDefault(key(Enums.Coin.COPPER)));
-    }
-
-    /** The text key of one coin. */
-    private static String key(Enums.Coin coin) {
-        return KEY + coin.name().toLowerCase(Locale.ROOT);
     }
 }

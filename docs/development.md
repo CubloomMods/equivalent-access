@@ -10,6 +10,15 @@ Java 21, Minecraft 1.21.1, NeoForge; exact versions are in `gradle.properties`. 
 | `./gradlew build` | Checks formatting, compiles with Error Prone, tests and builds `build/libs/equivalent_access-<version>.jar` |
 | `./gradlew runClient` | Starts a development client |
 
+The shipped art is drawn by scripts; run one again after changing it, from the repository root.
+
+| Command | Draws | Needs |
+| --- | --- | --- |
+| `python tools/make_scenes.py` | The generator scenes | Python |
+| `python tools/make_textures.py` | Items and the Codex Table, for every look | Python |
+| `python tools/make_compass_textures.py` | Compasses | Python |
+| `python tooling/styles/make.py` | Window sprites and `codex_theme.json` of every look | Python, Pillow |
+
 Install the commit hook once per clone with `tooling/hooks/install.py --repo PATH`, from a clone of engineering-standards.
 
 Use disposable worlds for runtime checks. Check dedicated-server loading when you change common or server code.

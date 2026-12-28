@@ -46,6 +46,7 @@ public final class JsonOverrideRepository implements OverrideRepository, Overrid
     public Optional<Failure> change(String itemId, Optional<Long> value) {
         try {
             JsonObject root = file.read();
+            if (!root.has("values")) root.add("values", new JsonObject());
             JsonObject values = root.getAsJsonObject("values");
             value.ifPresentOrElse(
                     copper -> values.addProperty(itemId, copper), () -> values.remove(itemId));

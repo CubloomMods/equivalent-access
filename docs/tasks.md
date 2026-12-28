@@ -14,5 +14,6 @@ Every task of Equivalent Access, its status and its pull requests. An ID is neve
 | [0008](tasks/0008.md) | Follow a compass to a structure or biome | Done | #20 |
 | [0009](tasks/0009.md) | Buy upgrades from skill trees | Done | #21 |
 | [0010](tasks/0010.md) | Merge feature parts and fix review findings | Done | #18 |
-| [0011](tasks/0011.md) | Redesign the default look | Planned | |
-| [0012](tasks/0012.md) | Make every default an example a pack can remove | In progress | |
+| [0011](tasks/0011.md) | Redesign the default look | Done | #22 |
+| [0012](tasks/0012.md) | Make every default an example a pack can remove | Done | #22 |
+| [0013](tasks/0013.md) | Balance the content the mod ships | Done | #22 |

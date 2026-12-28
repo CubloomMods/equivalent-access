@@ -45,11 +45,11 @@ public final class AnswerRenderer {
     /** Draws the strip over the page, when there is something to say. */
     public void render(CodexHostScreen host, GuiGraphics g) {
         words.ifPresent(text -> {
-            int y = host.top() + 150;
+            int y = host.top() + 165;
             g.pose().pushPose();
             g.pose().translate(0, 0, 200); // above the portrait and the drops
             g.fill(host.left() + 14, y, host.left() + 166, y + 13, host.theme().wax());
-            JournalTextRenderer.centred(host, g, text, 153, host.theme().paperRow());
+            JournalTextRenderer.centred(host, g, text, 168, host.theme().paperRow());
             g.pose().popPose();
         });
     }

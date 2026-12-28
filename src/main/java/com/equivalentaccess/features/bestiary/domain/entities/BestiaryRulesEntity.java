@@ -55,11 +55,14 @@ public record BestiaryRulesEntity(
                     Optional.empty(),
                     true,
                     Enums.UnseenDrops.CHANCE,
-                    List.of(
-                            MilestoneEntity.of(50, "Hunter", 10),
-                            MilestoneEntity.of(100, "Slayer", 20)),
-                    List.of(MilestoneEntity.of(10, "Champion", 10)),
+                    List.of(prize(50, "Hunter", 500), prize(100, "Slayer", 1_000)),
+                    List.of(prize(10, "Champion", 5_000)),
                     Map.of());
+
+    /** A built-in milestone: a rank and copper paid once, with the sigil's price left alone. */
+    private static MilestoneEntity prize(int kills, String name, long coins) {
+        return new MilestoneEntity(kills, name, 0, coins, List.of(), Optional.empty());
+    }
 
     /** Keeps its own copy of the mod rules. */
     public BestiaryRulesEntity {

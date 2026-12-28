@@ -6,8 +6,14 @@ package com.equivalentaccess.features.economy.domain.entities;
  *
  * @param buyPercent at least 1
  * @param sellPercent at least 0
+ * @param money the coins amounts are written in
  */
-public record EconomySettingsEntity(int buyPercent, int sellPercent) {
+public record EconomySettingsEntity(int buyPercent, int sellPercent, MoneyEntity money) {
+    /** Percentages with the mod's own coins. */
+    public EconomySettingsEntity(int buyPercent, int sellPercent) {
+        this(buyPercent, sellPercent, MoneyEntity.DEFAULT);
+    }
+
     /** Rejects percentages that would give items away or take money for a sale. */
     public EconomySettingsEntity {
         if (buyPercent < 1 || sellPercent < 0) {

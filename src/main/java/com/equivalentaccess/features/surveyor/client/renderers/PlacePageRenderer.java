@@ -260,7 +260,7 @@ public final class PlacePageRenderer {
             CompassRowEntity row,
             CompassPageState state,
             int y) {
-        g.blitSprite(ModIdFormatter.id("compass/plank_owned"), host.left() + 15, y, 150, 15);
+        g.blitSprite(ModIdFormatter.id("codex/button"), host.left() + 15, y, 150, 15);
         Component words =
                 switch (row.standing()) {
                     case STORED ->
@@ -280,7 +280,7 @@ public final class PlacePageRenderer {
                 y + 4,
                 row.standing() == Enums.CompassStanding.STORED && !room(host)
                         ? host.theme().disabled()
-                        : host.theme().balance(),
+                        : host.theme().tabText(),
                 false);
     }
 

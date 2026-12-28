@@ -136,4 +136,12 @@ public final class CompassViewCalculator {
         if (query.startsWith("@")) return row.mod().contains(query.substring(1));
         return names.apply(row).toLowerCase(Locale.ROOT).contains(query);
     }
+
+    /** How many of these places the player has bought the compass of. */
+    public static int owned(List<CompassRowEntity> rows) {
+        return (int)
+                rows.stream()
+                        .filter(row -> row.standing() != Enums.CompassStanding.FOR_SALE)
+                        .count();
+    }
 }

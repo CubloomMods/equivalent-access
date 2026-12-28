@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.BooleanSupplier;
 
 /** The tabs of the Codex. Slices register theirs on the client. */
 public final class HubTabsRegistry {
@@ -15,14 +16,18 @@ public final class HubTabsRegistry {
     /** Who draws creatures' faces, when a feature does. */
     private Optional<CreatureFacesGateway> faces = Optional.empty();
 
-    /** Offers creatures' faces to every tab. */
-    public void offerFaces(CreatureFacesGateway gateway) {
+    /** Whether the faces may be asked for right now. */
+    private BooleanSupplier facesOffered = () -> true;
+
+    /** Offers creatures' faces to every tab, while {@code offered} holds. */
+    public void offerFaces(CreatureFacesGateway gateway, BooleanSupplier offered) {
         faces = Optional.of(gateway);
+        facesOffered = offered;
     }
 
     /** Who draws faces, empty when no feature does. */
     public Optional<CreatureFacesGateway> faces() {
-        return faces;
+        return faces.filter(f -> facesOffered.getAsBoolean());
     }
 
     /** Adds a tab, replacing one with the same id. */

@@ -10,8 +10,6 @@ import com.equivalentaccess.features.codex.game.payloads.ShopCategoryPayload;
 import com.equivalentaccess.features.codex.game.payloads.ShopEntryPayload;
 import com.equivalentaccess.features.codex.game.payloads.ShopRequestPayload;
 import com.equivalentaccess.features.codex.game.payloads.ShopStatePayload;
-import com.equivalentaccess.features.economy.domain.formatters.CoinTextFormatter;
-import com.equivalentaccess.features.economy.domain.formatters.CoinsFormatter;
 import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter;
 import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.ArrayList;
@@ -163,6 +161,7 @@ public final class ShopScreen implements CodexPanelScreen {
                 host.theme().title(),
                 false);
         Component balance = CoinLabelsFormatter.component(host.balance());
+        host.balanceAt(host.balance(), ox + host.width() - Constants.Shop.MARGIN, oy + 6);
         g.drawString(
                 host.font(),
                 balance,
@@ -200,7 +199,7 @@ public final class ShopScreen implements CodexPanelScreen {
         }
         g.drawString(
                 host.font(),
-                Component.literal("Page " + (page + 1) + " / " + pageCount()),
+                Component.translatable("shop.equivalent_access.page", page + 1, pageCount()),
                 ox + Constants.Shop.MARGIN + 56,
                 oy + rowY(Constants.Shop.ROWS_PER_PAGE) + 8,
                 host.theme().muted(),
@@ -340,12 +339,12 @@ public final class ShopScreen implements CodexPanelScreen {
                 e.teaches(),
                 e.lockBrief().map(ShopScreen::coins),
                 e.note().map(ShopScreen::coins),
-                CoinsFormatter.split(e.price(), CoinLabelsFormatter.formats()));
+                CoinLabelsFormatter.text(e.price()));
     }
 
     /** Writes the coin amounts the server left as marks. */
     private static String coins(String text) {
-        return CoinTextFormatter.expand(text, CoinLabelsFormatter.formats());
+        return CoinLabelsFormatter.expand(text);
     }
 
     /** Whether its purchase limit is reached. */

@@ -22,7 +22,7 @@ com/equivalentaccess/
 | `estate` | Holdings and passive income | `economy`, `codex` |
 | `bestiary` | Creatures and their Summoning Sigils | `economy`, `codex` |
 | `surveyor` | Compasses to places | `economy`, `codex` |
-| `milestones` | Once-per-player rewards and FTB Quests progress | `economy` |
+| `rewards` | Once-per-player rewards and FTB Quests progress | `economy` |
 | `skills` | Schools of skills and their rank seals | `economy`, `codex` |
 
 ## Inside a feature
@@ -82,7 +82,7 @@ They are in `bestiary/game/mixins` and listed in `equivalent_access.mixins.json`
 | --- | --- | --- |
 | `estate` | `economy` | `StatGateway`: income, holdings and earned; `AccountsService` |
 | `codex` | `economy` | `PriceListService`, `AccountsService`, and requirements for shops |
-| `milestones` | `economy` | `PlayerStatsService`, `PlayerFactGateway` and `KnowledgeTeacherService` |
+| `rewards` | `economy` | `PlayerStatsService`, `PlayerFactGateway` and `KnowledgeTeacherService` |
 | `surveyor` | `economy` | `AccountsService` |
 | `surveyor` | `codex` | `HubTabsRegistry`, `CodexHostScreen`, `SearchBoxWidget`, `CodexSessionState` and `CreatureFacesGateway` |
 | `bestiary` | `codex` | `CreatureFacesGateway`, which it offers for other tabs |
@@ -92,7 +92,9 @@ They are in `bestiary/game/mixins` and listed in `equivalent_access.mixins.json`
 
 ## Config files
 
-A `ReloadingConfigCache` looks at its source at most once a second. A file that cannot be read is logged and the last good value stays.
+Each server file has two layers: the datapacks' `data/<namespace>/equivalent_access/`, then the config folder. `JsonMergeCalculator` puts them together, the config folder winning.
+
+A `ReloadingConfigCache` looks at its source at most once a second, and at once after a datapack load. A file that cannot be read is logged and the last good value stays.
 
 ## The Codex window
 
@@ -107,6 +109,8 @@ The key sends `OpenCodexPayload`, or a player right-clicks the table or the tabl
 - A lock on an item that does not stack is a data component on that item; the client sends only the slot. A lock on a stacking item is its id in the player's account.
 
 The other tabs are panels that features add through `HubTabsRegistry`. They hide the menu's slots.
+
+A player's game has no datapacks, so the server tells it what it needs: whether the Bestiary is on, and the datapacks' chat filters.
 
 The Bestiary tab gets its whole journal when it is shown and only changed lines after that.
 Drops are learned in the background, so a line can arrive before its price.

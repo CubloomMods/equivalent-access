@@ -29,7 +29,7 @@ public final class SkillsTabHandler {
                 new HubTabEntity(
                         Constants.Skills.TAB,
                         "tab.equivalent_access.skills",
-                        "minecraft:experience_bottle",
+                        "minecraft:nether_star",
                         Constants.Skills.TAB_ORDER,
                         host -> new SkillsScreen(() -> schools, state),
                         () -> !schools.isEmpty()));

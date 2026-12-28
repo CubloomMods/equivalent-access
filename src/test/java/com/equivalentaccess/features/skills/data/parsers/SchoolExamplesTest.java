@@ -25,13 +25,19 @@ class SchoolExamplesTest {
                     ExampleFilesDataSource.withShipped(
                             Map.of(),
                             Constants.Config.SHIPPED_EXAMPLES_ROOT,
-                            Constants.Config.SHIPPED_EXAMPLES);
-            assertEquals(4, examples.size());
+                            Constants.Config.SHIPPED_EXAMPLES.stream()
+                                    .filter(name -> name.startsWith("skills/"))
+                                    .toList());
+            assertEquals(6, examples.size());
             examples.forEach((name, json) -> {
                 SchoolModel model =
                         SchoolParser.parse(name, JsonParser.parseString(json).getAsJsonObject());
                 assertEquals(List.of(), model.problems(), name);
                 assertEquals(3, model.entity().ranks().size(), name);
+                var skills =
+                        model.entity().ranks().stream().flatMap(r -> r.skills().stream()).toList();
+                assertEquals(8, skills.size(), name);
+                assertEquals(8, skills.stream().map(s -> s.id()).distinct().count(), name);
                 assertTrue(
                         model.entity().ranks().stream()
                                 .flatMap(r -> r.skills().stream())
