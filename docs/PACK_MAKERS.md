@@ -4,6 +4,15 @@ Every config file, item and command a pack maker uses.
 
 Equivalent Access needs only NeoForge 21.1 for Minecraft 1.21.1. Everything below is plain JSON under `config/equivalent_access/`, hot-reloaded while the game runs. A new install gets the example files; a deleted file stays deleted and counts as empty. To get the examples again, move the whole folder away.
 
+## Datapacks
+A datapack can ship shop files at `data/<namespace>/equivalent_access/shops/<name>.json`, read again on `/reload`. The config folder is laid over them.
+
+- Files of the same name become one, and the config folder wins.
+- Entries with an `id` (compasses also `structure`) merge one by one: the upper entry replaces the lower one.
+- An entry that holds such a list, like a rank with its skills, is merged field by field.
+- Other lists are replaced, and objects merge key by key.
+- `"remove": true` takes out an entry, a key or a whole file.
+
 ## The Codex (one key, tabs)
 Press the Codex key (default apostrophe), or right-click a Codex Table or a Codex Tablet.
 

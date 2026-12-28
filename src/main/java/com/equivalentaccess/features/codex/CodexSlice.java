@@ -48,8 +48,8 @@ import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import com.equivalentaccess.features.economy.domain.states.ClientAccountState;
 import com.equivalentaccess.features.economy.game.services.AccountsService;
 import com.equivalentaccess.features.economy.game.services.PlayerStatsService;
-import com.equivalentaccess.shared.config.datasources.JsonDirectoryDataSource;
 import com.equivalentaccess.shared.config.datasources.JsonFileDataSource;
+import com.equivalentaccess.shared.config.services.ConfigSourcesService;
 import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
 import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
 import com.equivalentaccess.shared.throttles.RequestThrottle;
@@ -190,11 +190,7 @@ public final class CodexSlice implements TabSlice {
     private final CodexThemesService themes;
 
     /** The pack's shops. */
-    private final ShopRepository shops =
-            new JsonShopRepository(
-                    new JsonDirectoryDataSource<>(
-                            ModPathCalculator.config("shops"), ShopModel::fromJson),
-                    () -> System.nanoTime() / 1_000_000);
+    private final ShopRepository shops;
 
     /** Parses the stacks entries name. */
     private final ItemStackParser stacks = new ItemStackParser();
@@ -215,7 +211,12 @@ public final class CodexSlice implements TabSlice {
             ClientAccountState account,
             CodexThemesService themes,
             ClientFeedbackService feedback,
-            PlayerStatsService stats) {
+            PlayerStatsService stats,
+            ConfigSourcesService sources) {
+        this.shops =
+                new JsonShopRepository(
+                        sources.directory("shops", (file, json) -> ShopModel.fromJson(json)),
+                        () -> System.nanoTime() / 1_000_000);
         this.feedback = feedback;
         this.account = account;
         this.themes = themes;

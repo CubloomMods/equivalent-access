@@ -18,6 +18,9 @@ import com.equivalentaccess.features.surveyor.SurveyorSlice;
 import com.equivalentaccess.shared.chat.ChatSlice;
 import com.equivalentaccess.shared.config.datasources.ExampleFilesDataSource;
 import com.equivalentaccess.shared.config.exceptions.ConfigException;
+import com.equivalentaccess.shared.config.handlers.DatapackReloadHandler;
+import com.equivalentaccess.shared.config.services.ConfigSourcesService;
+import com.equivalentaccess.shared.config.states.DatapackState;
 import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
 import java.math.BigInteger;
 import java.util.List;
@@ -34,7 +37,10 @@ public final class EquivalentAccess {
     public EquivalentAccess(IEventBus modBus) {
         // before any feature reads or writes there, which would make the folder look used
         installExamples();
-        List<FeatureSlice> slices = slices();
+        DatapackState datapacks = new DatapackState();
+        new DatapackReloadHandler(datapacks).register();
+        List<FeatureSlice> slices =
+                slices(new ConfigSourcesService(datapacks, ModPathCalculator.config("")));
         boolean client = FMLEnvironment.dist.isClient();
         HubTabsRegistry tabs = new HubTabsRegistry();
         for (FeatureSlice slice : slices) {
@@ -64,7 +70,7 @@ public final class EquivalentAccess {
     /**
      * Builds every feature with the services they share; the order is the order they register in.
      */
-    private static List<FeatureSlice> slices() {
+    private static List<FeatureSlice> slices(ConfigSourcesService sources) {
         CodexThemesService themes = new CodexThemesService();
         ClientFeedbackService feedback = new ClientFeedbackService();
         EconomySlice economy = new EconomySlice();
@@ -77,7 +83,13 @@ public final class EquivalentAccess {
         return List.of(
                 economy,
                 new CodexSlice(
-                        accounts, economy.prices(), economy.client(), themes, feedback, stats),
+                        accounts,
+                        economy.prices(),
+                        economy.client(),
+                        themes,
+                        feedback,
+                        stats,
+                        sources),
                 income,
                 new RewardSlice(stats, economy),
                 bestiary,

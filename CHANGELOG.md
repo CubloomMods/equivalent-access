@@ -6,6 +6,7 @@ Nothing from earlier versions is carried over: saves, ids, commands and config f
 
 ### Added
 
+- Datapacks can ship shops, and the config folder wins over them.
 - A Codex of our own: sell an item to learn it, then buy it back with coins.
 - A craftable Codex Table that opens the Codex.
 - A Codex Tablet, crafted from a table, that opens the Codex anywhere.
