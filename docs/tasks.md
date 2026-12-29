@@ -19,3 +19,4 @@ Every task of Equivalent Access, its status and its pull requests. An ID is neve
 | [0013](tasks/0013.md) | Balance the content the mod ships | Done | #22 |
 | [0014](tasks/0014.md) | Make the documents ready for 0.2.0 | Done | #23 |
 | [0015](tasks/0015.md) | Release 0.2.0 | Done | #24 |
+| [0016](tasks/0016.md) | Call prices values, not copper | In review | #33 |

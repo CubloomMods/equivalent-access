@@ -6,7 +6,7 @@ import com.equivalentaccess.features.bestiary.domain.entities.CreatureSettingsEn
 import com.equivalentaccess.features.bestiary.domain.entities.DropSurveyEntity;
 import com.equivalentaccess.features.bestiary.domain.entities.SigilOfferEntity;
 import com.equivalentaccess.features.bestiary.domain.repositories.BestiaryRepository;
-import com.equivalentaccess.features.economy.domain.entities.CopperEntity;
+import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import java.util.Map;
 import java.util.Optional;
@@ -95,15 +95,17 @@ public final class SigilOffersService {
         return new SigilOfferEntity(price, dropped.shares(), dropped.counts());
     }
 
-    /** What selling one of an item pays in whole copper; empty for an item without value. */
+    /**
+     * What selling one of an item pays, rounded to a whole number; empty for an item without value.
+     */
     Optional<Long> sells(String item) {
         return prices.hasValue(item) ? Optional.of(prices.sellPrice(item, 0, 0)) : Optional.empty();
     }
 
-    /** What selling one item pays in copper, fractions included; empty without a value. */
+    /** What selling one item pays, fractions included; empty without a value. */
     private Optional<Double> saleValue(String item) {
         if (!prices.hasValue(item)) return Optional.empty();
-        CopperEntity value = prices.sellValue(item, 0, 0);
+        AmountEntity value = prices.sellValue(item, 0, 0);
         return Optional.of(value.numerator().doubleValue() / value.denominator().doubleValue());
     }
 }

@@ -4,7 +4,9 @@ The coins, what each item is worth and what selling it pays.
 
 ## Coins
 
-The balance is kept in copper: 100 copper is 1 silver and 100 silver is 1 gold. Prices in every file are in the lowest coin.
+Every value and price in every file is a plain number. Coins only decide how that number is shown.
+
+With the mod's own coins, 100 copper is 1 silver and 100 silver is 1 gold, so `25000` shows as 2 gold 50 silver.
 
 A pack can set its own coins in `economy.json`, one to four, lowest first:
 
@@ -49,7 +51,7 @@ Selling above buying is allowed and logged as a warning, since players can then 
 ## Item values
 
 - The mod sets the value of what is dug, gathered or looted.
-- A crafted item is worth what its cheapest recipe uses up, shared over how many it makes, and may be a fraction of a copper.
+- A crafted item is worth what its cheapest recipe uses up, shared over how many it makes, and may have a fraction.
 - Crafting, smelting, stonecutting and smithing recipes count, those of mods and datapacks included.
 - Your `values.json` entries replace both, and everything made from them follows.
 - `"builtInValues": false` in `values.json` drops the mod's own values: only yours count, and what recipes make of them.
@@ -60,7 +62,7 @@ Selling above buying is allowed and logged as a warning, since players can then 
 { "values": { "minecraft:diamond": 800, "minecraft:elytra": 0, "#minecraft:logs": 6 } }
 ```
 
-- A number is the price in copper, and `0` means the item cannot be traded.
+- A number is the item's value, and `0` means the item cannot be traded.
 - `#` names an item tag, and an item beats its tag.
 - `{"sells_as": "minecraft:book"}` makes an item trade as another one.
 
@@ -69,7 +71,7 @@ Selling above buying is allowed and logged as a warning, since players can then 
 - A potion, a tipped arrow and an enchanted book sell as the glass bottle, the arrow and the book: the player learns that item.
 - They are worth what it is, until you give them a number of their own, which changes only them.
 - A price above the glass bottle's for `minecraft:potion` lets players earn by filling bottles with water.
-- A price is the item's value times the buy or sell percentage. A purchase or sale is rounded **up** to a whole copper once, on its total.
+- A price is the item's value times the buy or sell percentage. A purchase or sale is rounded **up** to a whole number once, on its total.
 - A damaged item pays by the durability left.
 - A loaded crossbow pays for the arrows it used; the two extra arrows of multishot pay nothing.
 - A modded item that has things inside is not sold. It is asked through NeoForge's item capability and the items named in its data, with nothing made for a particular mod.

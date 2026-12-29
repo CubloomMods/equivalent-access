@@ -9,7 +9,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 /**
  * Server to client: a kill just reached a milestone of this creature.
  *
- * @param coins copper it paid
+ * @param coins money it paid
  * @param sound the sound event the pack named, empty for the usual one
  */
 public record MilestonePayload(String entityId, String name, int discount, long coins, String sound)

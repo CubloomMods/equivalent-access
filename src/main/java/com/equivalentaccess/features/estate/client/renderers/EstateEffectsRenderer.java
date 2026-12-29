@@ -5,6 +5,7 @@ import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.codex.domain.calculators.MotionCalculator;
 import com.equivalentaccess.features.codex.domain.entities.CodexThemeEntity;
 import com.equivalentaccess.features.codex.domain.services.ClientFeedbackService;
+import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter;
 import com.equivalentaccess.features.estate.client.states.CollectionState;
 import com.equivalentaccess.features.estate.client.states.PurchaseState;
 import com.equivalentaccess.features.estate.domain.clocks.AnimationClock;
@@ -161,7 +162,7 @@ public final class EstateEffectsRenderer {
         if (progress >= 1) return;
         draw.burst(Constants.Income.BUY_Y, progress);
         draw.note(
-                EstateDrawRenderer.words("rate", EstateDrawRenderer.coins(gained)),
+                EstateDrawRenderer.words("rate", CoinLabelsFormatter.component(gained)),
                 Constants.Income.PAGE_RIGHT,
                 80);
     }

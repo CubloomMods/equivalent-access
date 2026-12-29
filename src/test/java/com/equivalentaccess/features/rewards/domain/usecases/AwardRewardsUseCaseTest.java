@@ -68,10 +68,10 @@ class AwardRewardsUseCaseTest {
             };
 
     /** A reward at this many coins that teaches and runs a command. */
-    private static RewardEntity reward(String id, long copper) {
+    private static RewardEntity reward(String id, long amount) {
         return new RewardEntity(
                 id,
-                List.of(new StatRequirementEntity("coins", copper)),
+                List.of(new StatRequirementEntity("coins", amount)),
                 Optional.of("k"),
                 List.of("c"),
                 Optional.of("m"),

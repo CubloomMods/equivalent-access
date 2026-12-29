@@ -3,7 +3,7 @@ package com.equivalentaccess.features.codex.game.handlers;
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.codex.game.dtos.ValueLineDto;
 import com.equivalentaccess.features.codex.game.payloads.ValuesPayload;
-import com.equivalentaccess.features.economy.domain.entities.CopperEntity;
+import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.entities.EconomySettingsEntity;
 import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import com.equivalentaccess.features.economy.domain.states.MoneyState;
@@ -23,7 +23,7 @@ public final class ValueSyncHandler {
     private final PriceListService prices;
 
     /** The values last sent, to send only on a change. */
-    private Map<String, CopperEntity> sent = Map.of();
+    private Map<String, AmountEntity> sent = Map.of();
 
     /** The stand-in items last sent. */
     private Map<String, String> sentSellsAs = Map.of();
@@ -51,7 +51,7 @@ public final class ValueSyncHandler {
                     if (event.getServer().getTickCount() % Constants.Codex.VALUE_CHECK_TICKS != 0) {
                         return;
                     }
-                    Map<String, CopperEntity> values = prices.values();
+                    Map<String, AmountEntity> values = prices.values();
                     EconomySettingsEntity settings = prices.settings();
                     Map<String, String> sellsAs = prices.sellsAs();
                     if (values.equals(sent)

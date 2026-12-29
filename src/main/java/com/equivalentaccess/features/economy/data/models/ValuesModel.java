@@ -12,7 +12,7 @@ import java.util.Map;
 
 /**
  * {@code values.json}: an object {@code values} of item id, or {@code #} and a tag id, to whole
- * copper; an item id may instead have {@code {"sells_as": id}}.
+ * value; an item id may instead have {@code {"sells_as": id}}.
  *
  * @param values the entries that are a number
  * @param sellsAs the entries that name what an item trades as
@@ -49,9 +49,9 @@ public record ValuesModel(
                     sellsAs.put(key, value.getAsJsonObject().get("sells_as").getAsString());
                     continue;
                 }
-                long copper = value.getAsBigDecimal().longValueExact();
-                if (copper < 0) throw new ArithmeticException("below 0");
-                numbers.put(key, copper);
+                long amount = value.getAsBigDecimal().longValueExact();
+                if (amount < 0) throw new ArithmeticException("below 0");
+                numbers.put(key, amount);
             } catch (RuntimeException ex) {
                 problems.add("left out the value of '" + key + "'");
                 Constants.Mod.LOG.warn(

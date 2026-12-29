@@ -24,7 +24,7 @@ public interface CodexHostScreen {
     /** Inner height of the window. */
     int height();
 
-    /** The copper the player holds, as the server last said. */
+    /** The money the player holds, as the server last said. */
     long balance();
 
     /**

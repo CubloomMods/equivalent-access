@@ -20,9 +20,9 @@ public final class SigilPriceCalculator {
     private SigilPriceCalculator() {}
 
     /**
-     * The price in copper, at least 1.
+     * The price, at least 1.
      *
-     * @param saleValue what selling one of an item pays in copper; empty for an item without value
+     * @param saleValue what selling one of an item pays; empty for an item without value
      */
     public static long of(
             String entityId,
@@ -41,7 +41,7 @@ public final class SigilPriceCalculator {
         long price =
                 total <= 0
                         ? rules.emptyPrice()
-                        // the small addition keeps a whole result from being cut a copper short
+                        // the small addition keeps a whole result from being cut 1 short
                         : Math.max(
                                 1,
                                 (long)

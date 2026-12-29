@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.economy.domain.calculators;
 
-import com.equivalentaccess.features.economy.domain.entities.CopperEntity;
+import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.entities.RecipeEntity;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -33,8 +33,8 @@ public final class ValueSolverCalculator {
      * @param leftBehind for an ingredient that hands something back, such as a filled bucket, what
      *     it hands back
      */
-    public static Map<String, CopperEntity> solve(
-            Map<String, CopperEntity> fixed,
+    public static Map<String, AmountEntity> solve(
+            Map<String, AmountEntity> fixed,
             Set<String> untradable,
             List<RecipeEntity> recipes,
             Function<String, Optional<String>> leftBehind) {
@@ -47,15 +47,15 @@ public final class ValueSolverCalculator {
                                 Comparator.comparing(RecipeEntity::result)
                                         .thenComparing(r -> r.ingredients().toString()))
                         .toList();
-        Map<String, CopperEntity> values = new HashMap<>(fixed);
+        Map<String, AmountEntity> values = new HashMap<>(fixed);
         boolean changed = true;
         for (int pass = 0; changed && pass < PASSES; pass++) {
             changed = false;
             for (RecipeEntity recipe : ordered) {
-                Optional<CopperEntity> cost = cost(recipe, values, leftBehind);
+                Optional<AmountEntity> cost = cost(recipe, values, leftBehind);
                 if (cost.isEmpty() || cost.get().isZero()) continue;
-                CopperEntity one = cost.get().dividedBy(recipe.count());
-                CopperEntity known = values.get(recipe.result());
+                AmountEntity one = cost.get().dividedBy(recipe.count());
+                AmountEntity known = values.get(recipe.result());
                 if (known == null || one.compareTo(known) < 0) {
                     values.put(recipe.result(), one);
                     changed = true;
@@ -66,13 +66,13 @@ public final class ValueSolverCalculator {
     }
 
     /** What the recipe uses up, or empty while one of its ingredients has no value. */
-    private static Optional<CopperEntity> cost(
+    private static Optional<AmountEntity> cost(
             RecipeEntity recipe,
-            Map<String, CopperEntity> values,
+            Map<String, AmountEntity> values,
             Function<String, Optional<String>> leftBehind) {
-        CopperEntity total = CopperEntity.ZERO;
+        AmountEntity total = AmountEntity.ZERO;
         for (List<String> choices : recipe.ingredients()) {
-            Optional<CopperEntity> cheapest =
+            Optional<AmountEntity> cheapest =
                     choices.stream()
                             .flatMap(id -> usedUp(id, values, leftBehind).stream())
                             .min(Comparator.naturalOrder());
@@ -83,15 +83,15 @@ public final class ValueSolverCalculator {
     }
 
     /** What using the item costs: its value less that of what it hands back. */
-    private static Optional<CopperEntity> usedUp(
+    private static Optional<AmountEntity> usedUp(
             String id,
-            Map<String, CopperEntity> values,
+            Map<String, AmountEntity> values,
             Function<String, Optional<String>> leftBehind) {
-        CopperEntity value = values.get(id);
+        AmountEntity value = values.get(id);
         if (value == null) return Optional.empty();
         Optional<String> back = leftBehind.apply(id);
         if (back.isEmpty()) return Optional.of(value);
-        CopperEntity returned = values.get(back.get());
+        AmountEntity returned = values.get(back.get());
         return returned == null ? Optional.empty() : Optional.of(value.minus(returned));
     }
 }

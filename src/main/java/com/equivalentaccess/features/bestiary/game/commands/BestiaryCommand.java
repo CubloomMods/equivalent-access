@@ -9,6 +9,7 @@ import com.equivalentaccess.features.bestiary.domain.usecases.CheckBestiaryUseCa
 import com.equivalentaccess.features.bestiary.game.services.CreatureCatalogService;
 import com.equivalentaccess.features.bestiary.game.services.SigilOffersService;
 import com.equivalentaccess.features.codex.game.services.IconsService;
+import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter;
 import com.google.gson.Gson;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.ArgumentType;
@@ -110,7 +111,7 @@ public final class BestiaryCommand {
                     switch (name) {
                         case "shown" -> Boolean.toString(settings.shown());
                         case "sigil" -> Boolean.toString(settings.sigil());
-                        case "price" -> price > 0 ? price + " copper" : "none";
+                        case "price" -> "none";
                         case "kills" -> Integer.toString(settings.kills());
                         case "boss" -> Boolean.toString(settings.boss());
                         case "loot" -> settings.loot().name().toLowerCase(Locale.ROOT);
@@ -132,7 +133,14 @@ public final class BestiaryCommand {
                         default -> settings.portraitScale().map(String::valueOf).orElse("fitted");
                     };
             String layer = from.name().toLowerCase(Locale.ROOT).replace('_', ' ');
-            say(source, "  " + name + ": " + value + " (" + layer + ")");
+            // the price stays a component, so that the reader's game names its coins
+            Component shown =
+                    name.equals("price") && price > 0
+                            ? CoinLabelsFormatter.readable(price)
+                            : Component.literal(value);
+            Component line =
+                    Component.literal("  " + name + ": ").append(shown).append(" (" + layer + ")");
+            source.sendSuccess(() -> line, false);
         });
         return 1;
     }

@@ -2,6 +2,7 @@ package com.equivalentaccess.features.economy.game.commands;
 
 import com.equivalentaccess.features.economy.domain.usecases.ChangeValueParams;
 import com.equivalentaccess.features.economy.domain.usecases.ChangeValueUseCase;
+import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.LongArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
@@ -68,9 +69,9 @@ public final class ValueCommand {
 
     /** The price argument of the set subcommand. */
     private RequiredArgumentBuilder<CommandSourceStack, Long> amount() {
-        return Commands.argument("copper", LongArgumentType.longArg(1))
+        return Commands.argument("value", LongArgumentType.longArg(1))
                 .executes(c ->
-                        run(c, Optional.of(LongArgumentType.getLong(c, "copper")), "value_set"));
+                        run(c, Optional.of(LongArgumentType.getLong(c, "value")), "value_set"));
     }
 
     /** Applies the change and says how it went. */
@@ -90,7 +91,9 @@ public final class ValueCommand {
         source.sendSuccess(
                 () ->
                         Component.translatable(
-                                "message.equivalent_access." + done, id, value.orElse(0L)),
+                                "message.equivalent_access." + done,
+                                id,
+                                CoinLabelsFormatter.readable(value.orElse(0L))),
                 true);
         return 1;
     }

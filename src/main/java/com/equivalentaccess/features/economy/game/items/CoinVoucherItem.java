@@ -35,7 +35,7 @@ public final class CoinVoucherItem extends Item {
         this.tier = tier;
     }
 
-    /** The copper on the stack, 0 when it has none. */
+    /** The money on the stack, 0 when it has none. */
     static long amountOf(ItemStack stack) {
         return stack.getOrDefault(VoucherItemsRegistry.COINS.get(), 0L);
     }

@@ -27,7 +27,7 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link BuySkillUseCase}: one school of an open rank and a sealed one. */
 class BuySkillUseCaseTest {
-    /** The buyer's copper. */
+    /** The buyer's money. */
     private long balance = 100;
 
     /** What was recorded, as "school/key". */
@@ -109,16 +109,16 @@ class BuySkillUseCaseTest {
                 new WalletGateway() {
                     /** Takes from the balance when it is enough. */
                     @Override
-                    public boolean tryCharge(long copper) {
-                        if (balance < copper) return false;
-                        balance -= copper;
+                    public boolean tryCharge(long amount) {
+                        if (balance < amount) return false;
+                        balance -= amount;
                         return true;
                     }
 
                     /** Adds to the balance. */
                     @Override
-                    public boolean add(long copper) {
-                        balance += copper;
+                    public boolean add(long amount) {
+                        balance += amount;
                         return true;
                     }
                 };

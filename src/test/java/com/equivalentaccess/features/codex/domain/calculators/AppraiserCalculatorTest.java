@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.equivalentaccess.features.codex.domain.entities.SaleQuoteEntity;
 import com.equivalentaccess.features.codex.domain.entities.TradeStackEntity;
-import com.equivalentaccess.features.economy.domain.entities.CopperEntity;
+import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.entities.EconomySettingsEntity;
 import com.equivalentaccess.features.economy.domain.entities.FixedValuesEntity;
 import com.equivalentaccess.features.economy.domain.services.PriceListService;
@@ -24,9 +24,9 @@ class AppraiserCalculatorTest {
                             () ->
                                     Map.of(
                                             "a:gem",
-                                            CopperEntity.of(100),
+                                            AmountEntity.of(100),
                                             "a:box",
-                                            CopperEntity.of(40)),
+                                            AmountEntity.of(40)),
                             () -> new EconomySettingsEntity(100, 75)));
 
     /** A stack with things inside. */
@@ -61,7 +61,7 @@ class AppraiserCalculatorTest {
             AppraiserCalculator halves =
                     new AppraiserCalculator(
                             new PriceListService(
-                                    () -> Map.of("a:slab", CopperEntity.of(1, 2)),
+                                    () -> Map.of("a:slab", AmountEntity.of(1, 2)),
                                     () -> new EconomySettingsEntity(100, 75)));
 
             assertEquals(24, halves.appraise(stack("a:slab", 64)).total());
@@ -77,9 +77,9 @@ class AppraiserCalculatorTest {
                                     () ->
                                             Map.of(
                                                     "a:box",
-                                                    CopperEntity.of(1),
+                                                    AmountEntity.of(1),
                                                     "a:bit",
-                                                    CopperEntity.of(1, 3)),
+                                                    AmountEntity.of(1, 3)),
                                     () -> new EconomySettingsEntity(100, 100)));
             TradeStackEntity bit = stack("a:bit", 1);
 
@@ -93,7 +93,7 @@ class AppraiserCalculatorTest {
                     new AppraiserCalculator(
                             new PriceListService(
                                     new FixedValuesEntity(
-                                            Map.of("a:fancy", CopperEntity.of(20)),
+                                            Map.of("a:fancy", AmountEntity.of(20)),
                                             Map.of("a:fancy", "a:book")),
                                     () -> new EconomySettingsEntity(100, 100)));
 

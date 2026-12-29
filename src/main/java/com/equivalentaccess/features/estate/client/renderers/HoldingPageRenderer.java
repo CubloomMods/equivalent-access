@@ -8,6 +8,7 @@ import static com.equivalentaccess.core.constants.Constants.Income.PAGE_MIDDLE;
 import static com.equivalentaccess.core.constants.Constants.Income.PAGE_RIGHT;
 
 import com.equivalentaccess.core.constants.Enums;
+import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter;
 import com.equivalentaccess.features.estate.client.calculators.BuyAmountCalculator;
 import com.equivalentaccess.features.estate.domain.calculators.EstateViewCalculator;
 import com.equivalentaccess.features.estate.game.dtos.EstateRowDto;
@@ -54,7 +55,7 @@ public final class HoldingPageRenderer {
     private static void figures(EstateDrawRenderer draw, EstateRowDto row) {
         draw.text(EstateDrawRenderer.words("yields_now"), PAGE_LEFT, 103, draw.muted());
         draw.right(
-                EstateDrawRenderer.words("rate", EstateDrawRenderer.coins(row.income())),
+                EstateDrawRenderer.words("rate", CoinLabelsFormatter.component(row.income())),
                 PAGE_RIGHT,
                 103,
                 draw.ink());
@@ -92,7 +93,7 @@ public final class HoldingPageRenderer {
                 146,
                 full ? draw.wax() : draw.muted());
         draw.right(
-                EstateDrawRenderer.coins(row.stored()),
+                CoinLabelsFormatter.component(row.stored()),
                 PAGE_RIGHT,
                 146,
                 full ? draw.wax() : draw.ink());
@@ -165,7 +166,7 @@ public final class HoldingPageRenderer {
                         : EstateDrawRenderer.words("buy_many", count);
         draw.buy(
                 label,
-                EstateDrawRenderer.coins(price),
+                CoinLabelsFormatter.component(price),
                 PAGE_LEFT,
                 BUY_Y,
                 BUY_WIDTH,

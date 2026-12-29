@@ -10,7 +10,7 @@ import java.util.Map;
  * @param sellsAs items that trade as another one, such as an enchanted book as a book
  */
 public record ShippedValuesEntity(
-        Map<String, CopperEntity> values,
+        Map<String, AmountEntity> values,
         Map<String, String> follows,
         Map<String, String> sellsAs) {
     /** Keeps its own copies. */

@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link PayIncomeUseCase}. */
 class PayIncomeUseCaseTest {
-    /** The owner's copper. */
+    /** The owner's money. */
     private long balance = 1_000;
 
     /** A wallet over the balance. */
@@ -26,16 +26,16 @@ class PayIncomeUseCaseTest {
             new WalletGateway() {
                 /** Takes from the balance when it is enough. */
                 @Override
-                public boolean tryCharge(long copper) {
-                    if (balance < copper) return false;
-                    balance -= copper;
+                public boolean tryCharge(long amount) {
+                    if (balance < amount) return false;
+                    balance -= amount;
                     return true;
                 }
 
                 /** Adds to what is kept. */
                 @Override
-                public boolean add(long copper) {
-                    balance += copper;
+                public boolean add(long amount) {
+                    balance += amount;
                     return true;
                 }
             };
@@ -88,7 +88,7 @@ class PayIncomeUseCaseTest {
             assertEquals(0, estate.carry());
         }
 
-        /** Lifetime earnings only count copper that arrived. */
+        /** Lifetime earnings only count money that arrived. */
         @Test
         void executeCountsNothingAsEarnedWhenTheAccountRefuses() {
             estate.add("g", 1);
@@ -96,13 +96,13 @@ class PayIncomeUseCaseTest {
                     new WalletGateway() {
                         /** Takes from the balance when it is enough. */
                         @Override
-                        public boolean tryCharge(long copper) {
+                        public boolean tryCharge(long amount) {
                             return false;
                         }
 
                         /** Adds to what is kept. */
                         @Override
-                        public boolean add(long copper) {
+                        public boolean add(long amount) {
                             return false;
                         }
                     };
@@ -167,7 +167,7 @@ class PayIncomeUseCaseTest {
             assertEquals(paid + 2, balance);
         }
 
-        /** Half a copper under a removed cap is paid with the straight income. */
+        /** A half under a removed cap is paid with the straight income. */
         @Test
         void executeMovesTheFractionOfARemovedCapIntoTheCarry() {
             estate.add("g", 1);
@@ -181,9 +181,9 @@ class PayIncomeUseCaseTest {
             assertEquals(new StoredIncomeEntity(0, 20, 0), estate.stores.get("g"));
         }
 
-        /** The whole copper is paid at once and the rest of it through the carry. */
+        /** The whole amount is paid at once and the rest of it through the carry. */
         @Test
-        void executePaysTheCopperAndCarriesTheRest() {
+        void executePaysTheWholeAndCarriesTheRest() {
             estate.add("g", 1);
             estate.store("g", new StoredIncomeEntity(1_500, 20, 5));
 
@@ -205,25 +205,25 @@ class PayIncomeUseCaseTest {
                     new WalletGateway() {
                         /** Nothing is charged here. */
                         @Override
-                        public boolean tryCharge(long copper) {
+                        public boolean tryCharge(long amount) {
                             return false;
                         }
 
                         /** Takes nothing. */
                         @Override
-                        public boolean add(long copper) {
+                        public boolean add(long amount) {
                             return false;
                         }
                     };
 
             pay.execute(new PayIncomeParams(1_200, estate, closed, 1_200));
 
-            assertEquals(60, estate.stores.get("g").copper());
+            assertEquals(60, estate.stores.get("g").amount());
             assertEquals(0, estate.earned());
 
             tick(1_220);
 
-            assertEquals(0, estate.stores.get("g").copper());
+            assertEquals(0, estate.stores.get("g").amount());
         }
 
         /** The cap recorded is the one that applies should it be removed. */

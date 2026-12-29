@@ -27,7 +27,7 @@ class ClaimMilestonesUseCaseTest {
     /** The commands run. */
     private final List<String> ran = new ArrayList<>();
 
-    /** The copper paid. */
+    /** The money paid. */
     private long paid;
 
     /** Claims kept in the test's set. */
@@ -51,14 +51,14 @@ class ClaimMilestonesUseCaseTest {
             new WalletGateway() {
                 /** Rewards never charge. */
                 @Override
-                public boolean tryCharge(long copper) {
+                public boolean tryCharge(long amount) {
                     throw new AssertionError("a reward charges nothing");
                 }
 
                 /** Counts what was paid. */
                 @Override
-                public boolean add(long copper) {
-                    paid += copper;
+                public boolean add(long amount) {
+                    paid += amount;
                     return true;
                 }
             };

@@ -8,8 +8,8 @@ import java.util.Set;
 
 /** How one requirement's line looks: its icon, the wording of its name and its numbers. */
 public final class NeedCalculator {
-    /** The statistics that are copper and are written as coins. */
-    private static final Set<String> COPPER = Set.of("coins", "earned", "income");
+    /** The statistics that are money and are written as coins. */
+    private static final Set<String> AMOUNTS = Set.of("coins", "earned", "income");
 
     /** The statistics the mod has a name for. */
     private static final Set<String> NAMED =
@@ -18,9 +18,9 @@ public final class NeedCalculator {
     /** Holds functions only: never made. */
     private NeedCalculator() {}
 
-    /** Whether the numbers are copper. */
+    /** Whether the numbers are money. */
     public static boolean isCoins(NeedEntity need) {
-        return COPPER.contains(need.subject());
+        return AMOUNTS.contains(need.subject());
     }
 
     /** What is had, never shown above what is needed. */

@@ -19,7 +19,7 @@ public final class AccountDataRegistry {
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, Constants.Mod.MOD_ID);
 
-    /** A player's copper. */
+    /** A player's money. */
     public static final Supplier<AttachmentType<Long>> BALANCE =
             ATTACHMENTS.register(
                     "balance",

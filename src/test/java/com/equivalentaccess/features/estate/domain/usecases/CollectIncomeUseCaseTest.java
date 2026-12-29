@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link CollectIncomeUseCase}. */
 class CollectIncomeUseCaseTest {
-    /** The owner's copper. */
+    /** The owner's money. */
     private long balance;
 
     /** Whether the balance takes more. */
@@ -30,14 +30,14 @@ class CollectIncomeUseCaseTest {
             new WalletGateway() {
                 /** Nothing is charged here. */
                 @Override
-                public boolean tryCharge(long copper) {
+                public boolean tryCharge(long amount) {
                     return false;
                 }
 
                 /** Adds while open. */
                 @Override
-                public boolean add(long copper) {
-                    if (open) balance += copper;
+                public boolean add(long amount) {
+                    if (open) balance += amount;
                     return open;
                 }
             };

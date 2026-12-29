@@ -7,7 +7,7 @@ import java.util.List;
  *
  * @param needed kills that unlock the sigil
  * @param sigil whether it has a sigil at all
- * @param price copper for one sigil, 0 when none is sold
+ * @param price price of one sigil, 0 when none is sold
  * @param drops the drop slots of its page
  * @param portraitScale how large to draw it, 1 being fitted to the frame
  * @param favourite whether the player pinned it

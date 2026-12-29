@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.equivalentaccess.features.economy.domain.entities.CopperEntity;
+import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.entities.RecipeEntity;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -25,8 +25,8 @@ class ValueSolverCalculatorTest {
     }
 
     /** Prices what the recipes make from these fixed values. */
-    private static Map<String, CopperEntity> solve(
-            Map<String, CopperEntity> fixed, RecipeEntity... recipes) {
+    private static Map<String, AmountEntity> solve(
+            Map<String, AmountEntity> fixed, RecipeEntity... recipes) {
         return ValueSolverCalculator.solve(
                 fixed, Set.of(), List.of(recipes), id -> Optional.empty());
     }
@@ -36,40 +36,40 @@ class ValueSolverCalculatorTest {
     @DisplayName("Method solve() behaves correctly")
     class Solve {
         /** One fixed value to build on. */
-        private final Map<String, CopperEntity> stone = Map.of("a:stone", CopperEntity.of(1));
+        private final Map<String, AmountEntity> stone = Map.of("a:stone", AmountEntity.of(1));
 
         /** A recipe's cost is split over its output. */
         @Test
         void solveSharesTheCostOverWhatIsMade() {
-            Map<String, CopperEntity> values =
+            Map<String, AmountEntity> values =
                     solve(stone, recipe("a:slab", 6, "a:stone", "a:stone", "a:stone"));
 
-            assertEquals(CopperEntity.of(1, 2), values.get("a:slab"));
+            assertEquals(AmountEntity.of(1, 2), values.get("a:slab"));
         }
 
         /** Prices pass down a chain whatever its order. */
         @Test
         void solveFollowsAChainGivenInAnyOrder() {
-            Map<String, CopperEntity> values =
+            Map<String, AmountEntity> values =
                     solve(
                             stone,
                             recipe("a:c", 1, "a:b", "a:b"),
                             recipe("a:b", 1, "a:stone", "a:stone"));
 
-            assertEquals(CopperEntity.of(4), values.get("a:c"));
+            assertEquals(AmountEntity.of(4), values.get("a:c"));
         }
 
         /** The cheapest way to make an item sets its price. */
         @Test
         void solveTakesTheCheapestRecipeAndChoice() {
-            Map<String, CopperEntity> fixed =
-                    Map.of("a:dear", CopperEntity.of(9), "a:cheap", CopperEntity.of(2));
+            Map<String, AmountEntity> fixed =
+                    Map.of("a:dear", AmountEntity.of(9), "a:cheap", AmountEntity.of(2));
             RecipeEntity either =
                     new RecipeEntity("a:x", 1, List.of(List.of("a:dear", "a:cheap", "a:none")));
 
-            Map<String, CopperEntity> values = solve(fixed, recipe("a:x", 1, "a:dear"), either);
+            Map<String, AmountEntity> values = solve(fixed, recipe("a:x", 1, "a:dear"), either);
 
-            assertEquals(CopperEntity.of(2), values.get("a:x"));
+            assertEquals(AmountEntity.of(2), values.get("a:x"));
         }
 
         /** One unknown ingredient leaves the result unknown. */
@@ -81,10 +81,10 @@ class ValueSolverCalculatorTest {
         /** Solving never touches fixed or untradable items. */
         @Test
         void solveNeverChangesAFixedValueOrPricesAnUntradableItem() {
-            Map<String, CopperEntity> fixed =
-                    Map.of("a:stone", CopperEntity.of(1), "a:gem", CopperEntity.of(50));
+            Map<String, AmountEntity> fixed =
+                    Map.of("a:stone", AmountEntity.of(1), "a:gem", AmountEntity.of(50));
 
-            Map<String, CopperEntity> values =
+            Map<String, AmountEntity> values =
                     ValueSolverCalculator.solve(
                             fixed,
                             Set.of("a:no"),
@@ -97,23 +97,23 @@ class ValueSolverCalculatorTest {
         /** A returned bucket is not part of the cost. */
         @Test
         void solveTakesOffWhatAnIngredientHandsBack() {
-            Map<String, CopperEntity> fixed =
-                    Map.of("a:bucket", CopperEntity.of(90), "a:milk", CopperEntity.of(92));
+            Map<String, AmountEntity> fixed =
+                    Map.of("a:bucket", AmountEntity.of(90), "a:milk", AmountEntity.of(92));
 
-            Map<String, CopperEntity> values =
+            Map<String, AmountEntity> values =
                     ValueSolverCalculator.solve(
                             fixed,
                             Set.of(),
                             List.of(recipe("a:cake", 1, "a:milk")),
                             id -> id.equals("a:milk") ? Optional.of("a:bucket") : Optional.empty());
 
-            assertEquals(CopperEntity.of(2), values.get("a:cake"));
+            assertEquals(AmountEntity.of(2), values.get("a:cake"));
         }
 
         /** An unknown return leaves the result unknown. */
         @Test
         void solveLeavesUnpricedWhatHandsBackAnUnpricedItem() {
-            Map<String, CopperEntity> values =
+            Map<String, AmountEntity> values =
                     ValueSolverCalculator.solve(
                             stone,
                             Set.of(),
@@ -126,7 +126,7 @@ class ValueSolverCalculatorTest {
         /** Recipes without cost or output are skipped. */
         @Test
         void solveIgnoresARecipeThatCostsOrMakesNothing() {
-            Map<String, CopperEntity> values =
+            Map<String, AmountEntity> values =
                     solve(stone, recipe("a:free", 1), recipe("a:none", 0, "a:stone"));
 
             assertEquals(stone, values);
@@ -145,24 +145,24 @@ class ValueSolverCalculatorTest {
                                             1,
                                             Collections.nCopies(9, "a:nugget")
                                                     .toArray(String[]::new))));
-            Map<String, CopperEntity> raw = Map.of("a:raw", CopperEntity.of(30));
-            Map<String, CopperEntity> first =
+            Map<String, AmountEntity> raw = Map.of("a:raw", AmountEntity.of(30));
+            Map<String, AmountEntity> first =
                     ValueSolverCalculator.solve(raw, Set.of(), recipes, id -> Optional.empty());
             Collections.reverse(recipes);
 
             assertEquals(
                     first,
                     ValueSolverCalculator.solve(raw, Set.of(), recipes, id -> Optional.empty()));
-            assertEquals(CopperEntity.of(10, 3), first.get("a:nugget"));
+            assertEquals(AmountEntity.of(10, 3), first.get("a:nugget"));
         }
 
         /** A recipe that multiplies its own input ends. */
         @Test
         void solveOfAnItemThatMakesMoreOfItselfStops() {
-            Map<String, CopperEntity> values =
+            Map<String, AmountEntity> values =
                     solve(stone, recipe("a:x", 1, "a:stone"), recipe("a:x", 2, "a:x"));
 
-            assertTrue(values.get("a:x").compareTo(CopperEntity.of(1)) < 0);
+            assertTrue(values.get("a:x").compareTo(AmountEntity.of(1)) < 0);
         }
     }
 }

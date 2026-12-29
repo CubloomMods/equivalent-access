@@ -1,7 +1,7 @@
 package com.equivalentaccess.features.economy.domain.services;
 
 import com.equivalentaccess.features.economy.domain.calculators.ValueSolverCalculator;
-import com.equivalentaccess.features.economy.domain.entities.CopperEntity;
+import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.entities.RecipeEntity;
 import com.equivalentaccess.features.economy.domain.entities.ShippedValuesEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueOverridesEntity;
@@ -32,7 +32,7 @@ public final class ItemValuesService implements ValueRepository {
     private final GameItemsGateway game;
 
     /** Every item's value, as last built. */
-    private Map<String, CopperEntity> values = Map.of();
+    private Map<String, AmountEntity> values = Map.of();
 
     /** Which item each stand-in trades as. */
     private Map<String, String> traded = Map.of();
@@ -56,7 +56,7 @@ public final class ItemValuesService implements ValueRepository {
 
     /** Every item's value, rebuilt after a change. */
     @Override
-    public synchronized Map<String, CopperEntity> all() {
+    public synchronized Map<String, AmountEntity> all() {
         ValueOverridesEntity current = overrides.get();
         long loaded = game.generation();
         if (!built || !current.equals(applied) || loaded != generation) {
@@ -83,12 +83,12 @@ public final class ItemValuesService implements ValueRepository {
                 .forEach((tag, value) -> game.tagged(tag).forEach(id -> chosen.put(id, value)));
         chosen.putAll(changes.items());
 
-        Map<String, CopperEntity> fixed =
+        Map<String, AmountEntity> fixed =
                 new HashMap<>(changes.builtInValues() ? shipped.values() : Map.of());
         Set<String> removed = new HashSet<>();
         chosen.forEach((id, value) -> {
             if (value > 0) {
-                fixed.put(id, CopperEntity.of(value));
+                fixed.put(id, AmountEntity.of(value));
             } else {
                 fixed.remove(id);
                 removed.add(id);
@@ -98,7 +98,7 @@ public final class ItemValuesService implements ValueRepository {
         shipped.follows()
                 .forEach((item, other) ->
                         recipes.add(new RecipeEntity(item, 1, List.of(List.of(other)))));
-        Map<String, CopperEntity> solved =
+        Map<String, AmountEntity> solved =
                 new HashMap<>(
                         ValueSolverCalculator.solve(fixed, removed, recipes, game::leftBehind));
 

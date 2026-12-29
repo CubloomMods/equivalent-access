@@ -18,10 +18,10 @@ import org.junit.jupiter.api.Test;
 class QuestProgressUseCaseTest {
 
     /** A reward at this many coins for the quest. */
-    private static RewardEntity reward(String id, long copper) {
+    private static RewardEntity reward(String id, long amount) {
         return new RewardEntity(
                 id,
-                List.of(new StatRequirementEntity("coins", copper)),
+                List.of(new StatRequirementEntity("coins", amount)),
                 Optional.empty(),
                 List.of(),
                 Optional.empty(),

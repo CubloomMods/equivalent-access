@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link SigilPriceCalculator}. */
 class SigilPriceCalculatorTest {
-    /** The copper each sellable item pays. */
+    /** The money each sellable item pays. */
     private static final Map<String, Double> VALUES =
             Map.of("m:rod", 100.0, "minecraft:nether_star", 1000.0);
 
@@ -103,7 +103,7 @@ class SigilPriceCalculatorTest {
 
         /** A drop worth almost nothing still cannot be free. */
         @Test
-        void ofNeverGoesBelowOneCopper() {
+        void ofNeverGoesBelowOne() {
             assertEquals(1, price("m:x", false, "{}", Map.of("m:rod", 0.001)));
         }
 

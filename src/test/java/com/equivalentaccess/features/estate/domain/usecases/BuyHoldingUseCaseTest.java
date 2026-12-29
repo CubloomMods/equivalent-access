@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link BuyHoldingUseCase}. */
 class BuyHoldingUseCaseTest {
-    /** The buyer's copper. */
+    /** The buyer's money. */
     private long balance = 1_000;
 
     /** A wallet over the balance. */
@@ -28,16 +28,16 @@ class BuyHoldingUseCaseTest {
             new WalletGateway() {
                 /** Takes from the balance when it is enough. */
                 @Override
-                public boolean tryCharge(long copper) {
-                    if (balance < copper) return false;
-                    balance -= copper;
+                public boolean tryCharge(long amount) {
+                    if (balance < amount) return false;
+                    balance -= amount;
                     return true;
                 }
 
                 /** Adds to what is kept. */
                 @Override
-                public boolean add(long copper) {
-                    balance += copper;
+                public boolean add(long amount) {
+                    balance += amount;
                     return true;
                 }
             };
@@ -144,7 +144,7 @@ class BuyHoldingUseCaseTest {
 
             buy("g");
 
-            assertEquals(60, estate.stores.get("g").copper());
+            assertEquals(60, estate.stores.get("g").amount());
         }
 
         /** 100, 200, 400 and so on: ten cost exactly what ten single buys would. */
@@ -169,11 +169,11 @@ class BuyHoldingUseCaseTest {
             assertEquals(List.of(), estate.added);
         }
 
-        /** The total would stop at the most copper, which is less than the ten cost. */
+        /** The total would stop at the most money, which is less than the ten cost. */
         @Test
-        void executeRefusesTenThatCostMoreThanTheMostCopper() {
-            balance = Constants.Income.MOST_COPPER;
-            long quarter = Constants.Income.MOST_COPPER / 4;
+        void executeRefusesTenThatCostMoreThanTheMostMoney() {
+            balance = Constants.Income.MOST_AMOUNT;
+            long quarter = Constants.Income.MOST_AMOUNT / 4;
             var use =
                     new BuyHoldingUseCase(
                             () -> List.of(new HoldingEntity("g", "G", "i", quarter, 1, 1)),
@@ -187,14 +187,14 @@ class BuyHoldingUseCaseTest {
 
             assertEquals(
                     Optional.of(Enums.FailureReason.CANNOT_AFFORD), refused.map(Failure::reason));
-            assertEquals(Constants.Income.MOST_COPPER, balance);
+            assertEquals(Constants.Income.MOST_AMOUNT, balance);
             assertEquals(0, estate.owned("g"));
         }
 
-        /** One price is held at the most copper on purpose, so it is still for sale. */
+        /** One price is held at the most money on purpose, so it is still for sale. */
         @Test
-        void executeSellsOneAtTheMostCopper() {
-            balance = Constants.Income.MOST_COPPER;
+        void executeSellsOneAtTheMostMoney() {
+            balance = Constants.Income.MOST_AMOUNT;
             var use =
                     new BuyHoldingUseCase(
                             () ->
@@ -203,7 +203,7 @@ class BuyHoldingUseCaseTest {
                                                     "g",
                                                     "G",
                                                     "i",
-                                                    Constants.Income.MOST_COPPER,
+                                                    Constants.Income.MOST_AMOUNT,
                                                     1,
                                                     1)),
                             stores,

@@ -4,11 +4,11 @@ import java.util.Set;
 
 /** Where one player's balance and learned items are kept. */
 public interface AccountRepository {
-    /** Copper held. */
+    /** Money held. */
     long balance();
 
     /** Keeps a new balance. */
-    void setBalance(long copper);
+    void setBalance(long amount);
 
     /** The ids of the learned items. */
     Set<String> learned();

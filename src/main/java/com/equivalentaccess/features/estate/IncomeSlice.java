@@ -104,7 +104,7 @@ public final class IncomeSlice implements TabSlice {
                                     .copyOnDeath()
                                     .build());
 
-    /** Copper the estate has ever paid. */
+    /** Money the estate has ever paid. */
     public static final Supplier<AttachmentType<Long>> EARNED =
             ATTACHMENTS.register(
                     "income_earned",
@@ -114,7 +114,7 @@ public final class IncomeSlice implements TabSlice {
                                     .copyOnDeath()
                                     .build());
 
-    /** The fraction of a copper not yet paid, in copper-ticks. */
+    /** The fraction of one not yet paid, in money-ticks. */
     public static final Supplier<AttachmentType<Long>> CARRY =
             ATTACHMENTS.register(
                     "income_carry",

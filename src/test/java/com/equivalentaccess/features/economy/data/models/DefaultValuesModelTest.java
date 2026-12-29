@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.features.economy.domain.entities.CopperEntity;
+import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.entities.ShippedValuesEntity;
 import com.equivalentaccess.shared.config.datasources.JsonResourceDataSource;
 import com.equivalentaccess.shared.config.exceptions.ConfigException;
@@ -38,7 +38,7 @@ class DefaultValuesModelTest {
             ShippedValuesEntity read =
                     read("{\"values\":{\"a:b\":2,\"a:c\":\"a:b\",\"a:d\":{\"sells_as\":\"a:b\"}}}");
 
-            assertEquals(Map.of("a:b", CopperEntity.of(2)), read.values());
+            assertEquals(Map.of("a:b", AmountEntity.of(2)), read.values());
             assertEquals(Map.of("a:c", "a:b"), read.follows());
             assertEquals(Map.of("a:d", "a:b"), read.sellsAs());
         }
@@ -52,16 +52,16 @@ class DefaultValuesModelTest {
         /** The values the mod ships can be read. */
         @Test
         void fromJsonOfTheShippedFileReadsItsAnchors() throws ConfigException {
-            Map<String, CopperEntity> values =
+            Map<String, AmountEntity> values =
                     new JsonResourceDataSource<>(
                                     Constants.Value.DEFAULT_VALUES, DefaultValuesModel::fromJson)
                             .read()
                             .values();
 
-            assertEquals(CopperEntity.of(1), values.get("minecraft:cobblestone"));
-            assertEquals(CopperEntity.of(30), values.get("minecraft:raw_iron"));
-            assertEquals(CopperEntity.of(500), values.get("minecraft:diamond"));
-            assertTrue(values.values().stream().noneMatch(CopperEntity::isZero));
+            assertEquals(AmountEntity.of(1), values.get("minecraft:cobblestone"));
+            assertEquals(AmountEntity.of(30), values.get("minecraft:raw_iron"));
+            assertEquals(AmountEntity.of(500), values.get("minecraft:diamond"));
+            assertTrue(values.values().stream().noneMatch(AmountEntity::isZero));
         }
 
         /** No item is listed twice in the shipped file. */

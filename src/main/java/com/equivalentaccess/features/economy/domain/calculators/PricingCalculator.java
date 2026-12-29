@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.economy.domain.calculators;
 
-/** Sums of whole copper. Results too large for a long stay at {@link Long#MAX_VALUE}. */
+/** Sums of whole amounts. Results too large for a long stay at {@link Long#MAX_VALUE}. */
 public final class PricingCalculator {
 
     /** Holds functions only: never made. */

@@ -17,26 +17,26 @@ public final class AccountEntity implements WalletGateway {
         this.data = data;
     }
 
-    /** Copper held. */
+    /** Money held. */
     public long balance() {
         return data.balance();
     }
 
-    /** Takes the copper when it is there; a price of nothing is always paid. */
+    /** Takes the money when it is there; a price of nothing is always paid. */
     @Override
-    public boolean tryCharge(long copper) {
-        if (copper <= 0) return true;
+    public boolean tryCharge(long amount) {
+        if (amount <= 0) return true;
         long balance = data.balance();
-        if (balance < copper) return false;
-        data.setBalance(balance - copper);
+        if (balance < amount) return false;
+        data.setBalance(balance - amount);
         return true;
     }
 
-    /** Adds the copper, staying at the largest amount that can be held. */
+    /** Adds the money, staying at the largest amount that can be held. */
     @Override
-    public boolean add(long copper) {
-        if (copper < 0) return false;
-        if (copper > 0) data.setBalance(PricingCalculator.sum(data.balance(), copper));
+    public boolean add(long amount) {
+        if (amount < 0) return false;
+        if (amount > 0) data.setBalance(PricingCalculator.sum(data.balance(), amount));
         return true;
     }
 

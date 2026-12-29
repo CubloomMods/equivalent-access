@@ -14,7 +14,7 @@ public final class StoredIncomeCodec {
                     i.group(
                                     Codec.LONG
                                             .fieldOf("copper_ticks")
-                                            .forGetter(StoredIncomeEntity::copperTicks),
+                                            .forGetter(StoredIncomeEntity::amountTicks),
                                     Codec.LONG
                                             .fieldOf("settled_at")
                                             .forGetter(StoredIncomeEntity::settledAt),

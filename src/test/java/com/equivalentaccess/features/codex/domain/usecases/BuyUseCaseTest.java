@@ -7,7 +7,7 @@ import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.errors.Failure;
 import com.equivalentaccess.features.codex.domain.entities.TradeStackEntity;
 import com.equivalentaccess.features.economy.domain.entities.AccountEntity;
-import com.equivalentaccess.features.economy.domain.entities.CopperEntity;
+import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.entities.EconomySettingsEntity;
 import com.equivalentaccess.features.economy.domain.repositories.AccountRepository;
 import com.equivalentaccess.features.economy.domain.services.PriceListService;
@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link BuyUseCase}. */
 class BuyUseCaseTest {
-    /** The buyer's copper. */
+    /** The buyer's money. */
     private long balance;
 
     /** The items the buyer learned. */
@@ -36,7 +36,7 @@ class BuyUseCaseTest {
     private final AccountEntity account =
             new AccountEntity(
                     new AccountRepository() {
-                        /** The test's copper. */
+                        /** The test's money. */
                         @Override
                         public long balance() {
                             return balance;
@@ -44,8 +44,8 @@ class BuyUseCaseTest {
 
                         /** Keeps the balance. */
                         @Override
-                        public void setBalance(long copper) {
-                            balance = copper;
+                        public void setBalance(long amount) {
+                            balance = amount;
                         }
 
                         /** The test's learned items. */
@@ -91,17 +91,17 @@ class BuyUseCaseTest {
                     () ->
                             Map.of(
                                     "a:gem",
-                                    CopperEntity.of(100),
+                                    AmountEntity.of(100),
                                     "a:pick",
-                                    CopperEntity.of(300),
+                                    AmountEntity.of(300),
                                     "a:box",
-                                    CopperEntity.of(40),
+                                    AmountEntity.of(40),
                                     "a:dust",
-                                    CopperEntity.of(1),
+                                    AmountEntity.of(1),
                                     "a:slab",
-                                    CopperEntity.of(1, 2),
+                                    AmountEntity.of(1, 2),
                                     "a:third",
-                                    CopperEntity.of(1, 3)),
+                                    AmountEntity.of(1, 3)),
                     () -> new EconomySettingsEntity(100, 75));
 
     /** Buys at those prices. */
@@ -203,7 +203,7 @@ class BuyUseCaseTest {
             assertEquals(0, balance);
         }
 
-        /** Buying and selling back never gains a copper. */
+        /** Buying and selling back never gains money. */
         @Test
         void executeNeverEarnsByReselling() {
             learned.add("a:dust");

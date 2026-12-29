@@ -6,6 +6,7 @@ import static com.equivalentaccess.core.constants.Constants.Income.PAGE_RIGHT;
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.codex.client.screens.CodexHostScreen;
+import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter;
 import com.equivalentaccess.features.estate.client.calculators.BuyAmountCalculator;
 import com.equivalentaccess.features.estate.client.formatters.SpokenFormatter;
 import com.equivalentaccess.features.estate.client.renderers.HoldingPageRenderer;
@@ -97,7 +98,7 @@ public final class EstateButtonsWidget {
         }
         collectAll.offer(
                 IndexPageRenderer.collects(state),
-                SpokenFormatter.words("collect_all", SpokenFormatter.coins(state.waiting())));
+                SpokenFormatter.words("collect_all", CoinLabelsFormatter.spoken(state.waiting())));
         Stream.of(back, previous, next, collect, buy)
                 .forEach(b -> b.offer(false, Component.empty()));
     }
@@ -109,12 +110,12 @@ public final class EstateButtonsWidget {
         back.offer(
                 true,
                 SpokenFormatter.words(
-                        "back", row.name(), row.owned(), SpokenFormatter.coins(row.income())));
+                        "back", row.name(), row.owned(), CoinLabelsFormatter.spoken(row.income())));
         previous.offer(true, SpokenFormatter.words("previous"));
         next.offer(true, SpokenFormatter.words("next"));
         collect.offer(
                 row.capacity() > 0 || row.stored() > 0,
-                SpokenFormatter.words("collect", SpokenFormatter.coins(row.stored())));
+                SpokenFormatter.words("collect", CoinLabelsFormatter.spoken(row.stored())));
         // read out as what a press would buy with the keys now held
         Enums.BuyAmount held =
                 BuyAmountCalculator.of(Screen.hasShiftDown(), Screen.hasControlDown());
@@ -134,22 +135,28 @@ public final class EstateButtonsWidget {
             return SpokenFormatter.words(key, row.name(), row.owned());
         }
         return balance >= row.cost()
-                ? SpokenFormatter.words("unowned", row.name(), SpokenFormatter.coins(row.cost()))
+                ? SpokenFormatter.words(
+                        "unowned", row.name(), CoinLabelsFormatter.spoken(row.cost()))
                 : SpokenFormatter.words(
-                        "too_dear", row.name(), SpokenFormatter.coins(row.cost() - balance));
+                        "too_dear", row.name(), CoinLabelsFormatter.spoken(row.cost() - balance));
     }
 
     /** A purchase as the narrator reads it. */
     private static Component spokenSeal(EstateRowDto row, Enums.BuyAmount amount, long balance) {
         Component spoken =
                 switch (amount) {
-                    case ONE -> SpokenFormatter.words("one", SpokenFormatter.coins(row.cost()));
+                    case ONE ->
+                            SpokenFormatter.words("one", CoinLabelsFormatter.spoken(row.cost()));
                     case BULK ->
                             SpokenFormatter.words(
-                                    "bulk", row.bulkCount(), SpokenFormatter.coins(row.tenCost()));
+                                    "bulk",
+                                    row.bulkCount(),
+                                    CoinLabelsFormatter.spoken(row.tenCost()));
                     case ALL ->
                             SpokenFormatter.words(
-                                    "all", row.allCount(), SpokenFormatter.coins(row.allCost()));
+                                    "all",
+                                    row.allCount(),
+                                    CoinLabelsFormatter.spoken(row.allCost()));
                 };
         return HoldingPageRenderer.affordable(row, amount, balance)
                 ? spoken

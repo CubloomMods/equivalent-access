@@ -10,7 +10,7 @@ import java.util.Optional;
  * @param seen whether the player has seen it drop
  * @param chance the share of kills that give it, 0 to 1, when known and told
  * @param average how many one kill gives on average, told once seen
- * @param value copper selling one pays, told once seen
+ * @param value money selling one pays, told once seen
  */
 public record DropLineEntity(
         Optional<String> item,

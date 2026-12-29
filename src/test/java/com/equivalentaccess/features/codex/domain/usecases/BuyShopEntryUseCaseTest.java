@@ -28,7 +28,7 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link BuyShopEntryUseCase}. */
 class BuyShopEntryUseCaseTest {
-    /** The buyer's copper. */
+    /** The buyer's money. */
     private long balance = 1_000;
 
     /** A wallet over the balance. */
@@ -36,17 +36,17 @@ class BuyShopEntryUseCaseTest {
             new WalletGateway() {
                 /** Takes from the balance when it is enough. */
                 @Override
-                public boolean tryCharge(long copper) {
-                    if (balance < copper) return false;
-                    balance -= copper;
+                public boolean tryCharge(long amount) {
+                    if (balance < amount) return false;
+                    balance -= amount;
                     return true;
                 }
 
                 /** Adds to what is kept. */
                 @Override
-                public boolean add(long copper) {
+                public boolean add(long amount) {
                     if (!refunds) return false;
-                    balance += copper;
+                    balance += amount;
                     return true;
                 }
             };

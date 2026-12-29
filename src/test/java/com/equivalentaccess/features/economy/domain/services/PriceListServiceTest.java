@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.equivalentaccess.features.economy.domain.entities.CopperEntity;
+import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.entities.EconomySettingsEntity;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
@@ -16,7 +16,7 @@ class PriceListServiceTest {
     /** A gem worth 100, bought at 110% and sold at 75%. */
     private final PriceListService prices =
             new PriceListService(
-                    () -> Map.of("a:gem", CopperEntity.of(100)),
+                    () -> Map.of("a:gem", AmountEntity.of(100)),
                     () -> new EconomySettingsEntity(110, 75));
 
     /** Cases for {@code hasValue()}. */

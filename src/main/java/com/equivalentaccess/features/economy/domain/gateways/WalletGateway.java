@@ -1,10 +1,10 @@
 package com.equivalentaccess.features.economy.domain.gateways;
 
-/** A player's coins, in copper, as far as an operation that charges or pays needs them. */
+/** A player's coins as far as an operation that charges or pays needs them. */
 public interface WalletGateway {
-    /** Takes the copper if the player has it; takes nothing otherwise. */
-    boolean tryCharge(long copper);
+    /** Takes the money if the player has it; takes nothing otherwise. */
+    boolean tryCharge(long amount);
 
-    /** Gives copper; false when the amount is negative. */
-    public boolean add(long copper);
+    /** Gives money; false when the amount is negative. */
+    public boolean add(long amount);
 }

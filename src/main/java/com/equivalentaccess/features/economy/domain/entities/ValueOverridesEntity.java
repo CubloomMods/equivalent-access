@@ -3,7 +3,7 @@ package com.equivalentaccess.features.economy.domain.entities;
 import java.util.Map;
 
 /**
- * What a pack changes about item values: a price in whole copper, 0 meaning the item cannot be
+ * What a pack changes about item values: a price as a whole number, 0 meaning the item cannot be
  * traded, or the item another one trades as.
  *
  * @param items by item id

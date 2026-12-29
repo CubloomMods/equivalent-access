@@ -5,10 +5,10 @@ import com.equivalentaccess.features.economy.domain.calculators.PricingCalculato
 
 /** The coins of the last sales on their way to the balance, which counts up as they fly. */
 public final class SaleFlightState {
-    /** The copper of sales not yet sent flying. */
+    /** The money of sales not yet sent flying. */
     private long waiting;
 
-    /** The copper in flight when the flight began. */
+    /** The money in flight when the flight began. */
     private long amount;
 
     /** Ticks since the flight began. */
@@ -21,9 +21,9 @@ public final class SaleFlightState {
     private int flights;
 
     /** Counts a sale of this much; its coins fly once launched. */
-    public void add(long copper) {
+    public void add(long amount) {
         sales++;
-        if (copper > 0) waiting = PricingCalculator.sum(waiting, copper);
+        if (amount > 0) waiting = PricingCalculator.sum(waiting, amount);
     }
 
     /** Sends what waits flying, together with what has not yet arrived. */
@@ -50,12 +50,12 @@ public final class SaleFlightState {
         return Math.max(0, balance - left(duration, partial) - waiting);
     }
 
-    /** The copper of the flight that has not yet arrived. */
+    /** The money of the flight that has not yet arrived. */
     private long left(int duration, float partial) {
         return amount - MotionCalculator.between(0, amount, progress(duration, partial));
     }
 
-    /** The copper of the flight, whose coins are drawn. */
+    /** The money of the flight, whose coins are drawn. */
     public long amount() {
         return amount;
     }

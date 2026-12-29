@@ -15,13 +15,13 @@ public final class EstateViewCalculator {
     private EstateViewCalculator() {}
 
     /**
-     * Whole minutes, rounded up, for {@code perMinute} to add up to {@code copper}; empty when it
+     * Whole minutes, rounded up, for {@code perMinute} to add up to {@code amount}; empty when it
      * never does. Nothing to wait for is 0.
      */
-    public static OptionalLong minutesFor(long copper, long perMinute) {
-        if (copper <= 0) return OptionalLong.of(0);
+    public static OptionalLong minutesFor(long amount, long perMinute) {
+        if (amount <= 0) return OptionalLong.of(0);
         if (perMinute <= 0) return OptionalLong.empty();
-        return OptionalLong.of(divideUp(copper, perMinute));
+        return OptionalLong.of(divideUp(amount, perMinute));
     }
 
     /**
@@ -31,16 +31,16 @@ public final class EstateViewCalculator {
     public static List<ShareEntity> shares(List<ShareEntity> waiting, int most) {
         List<ShareEntity> sorted =
                 waiting.stream()
-                        .filter(s -> s.copper() > 0)
-                        .sorted(Comparator.comparingLong(ShareEntity::copper).reversed())
+                        .filter(s -> s.amount() > 0)
+                        .sorted(Comparator.comparingLong(ShareEntity::amount).reversed())
                         .toList();
         if (sorted.size() <= most) return sorted;
         List<ShareEntity> shown = new ArrayList<>(sorted.subList(0, most));
         long rest =
                 sorted.stream()
                         .skip(most)
-                        .mapToLong(ShareEntity::copper)
-                        .reduce(0, (a, b) -> Math.min(a + b, Constants.Income.MOST_COPPER));
+                        .mapToLong(ShareEntity::amount)
+                        .reduce(0, (a, b) -> Math.min(a + b, Constants.Income.MOST_AMOUNT));
         shown.add(new ShareEntity("", rest));
         return shown;
     }

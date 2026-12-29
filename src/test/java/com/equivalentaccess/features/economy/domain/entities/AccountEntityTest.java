@@ -32,7 +32,7 @@ class AccountEntityTest {
     private final AccountEntity account =
             new AccountEntity(
                     new AccountRepository() {
-                        /** The test's copper. */
+                        /** The test's money. */
                         @Override
                         public long balance() {
                             return balance;
@@ -40,8 +40,8 @@ class AccountEntityTest {
 
                         /** Keeps the balance and counts the save. */
                         @Override
-                        public void setBalance(long copper) {
-                            balance = copper;
+                        public void setBalance(long amount) {
+                            balance = amount;
                             writes++;
                         }
 

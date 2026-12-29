@@ -39,11 +39,11 @@ public final class CollectIncomeUseCase {
         long total = 0;
         for (HoldingEntity g : chosen) {
             StoredIncomeEntity stored = stores.at(params.estate(), g, params.now());
-            // what would pass the most copper stays stored for the next time
-            if (stored.copper() == 0 || stored.copper() > Constants.Income.MOST_COPPER - total) {
+            // what would pass the most money stays stored for the next time
+            if (stored.amount() == 0 || stored.amount() > Constants.Income.MOST_AMOUNT - total) {
                 continue;
             }
-            total += stored.copper();
+            total += stored.amount();
             left.put(g.id(), stored.collected());
         }
         if (total == 0) return Optional.empty();

@@ -21,22 +21,22 @@ public final class IncomeRateService {
         this.settings = settings;
     }
 
-    /** Copper per minute. */
+    /** Money per minute. */
     public long perMinute(EstateRepository estate) {
-        long rate = Math.min(settings.get().baseIncome(), Constants.Income.MOST_COPPER);
+        long rate = Math.min(settings.get().baseIncome(), Constants.Income.MOST_AMOUNT);
         for (HoldingEntity g : holdings.all()) {
-            rate = Math.min(rate + g.incomeOf(estate.owned(g.id())), Constants.Income.MOST_COPPER);
+            rate = Math.min(rate + g.incomeOf(estate.owned(g.id())), Constants.Income.MOST_AMOUNT);
         }
         return rate;
     }
 
-    /** Copper per minute paid straight out: the base and the holdings that have no cap. */
+    /** Money per minute paid straight out: the base and the holdings that have no cap. */
     public long directPerMinute(EstateRepository estate) {
         IncomeSettingsEntity current = settings.get();
-        long rate = Math.min(current.baseIncome(), Constants.Income.MOST_COPPER);
+        long rate = Math.min(current.baseIncome(), Constants.Income.MOST_AMOUNT);
         for (HoldingEntity g : holdings.all()) {
             if (g.capMinutesAt(estate.owned(g.id()), current.capMinutes()) != 0) continue;
-            rate = Math.min(rate + g.incomeOf(estate.owned(g.id())), Constants.Income.MOST_COPPER);
+            rate = Math.min(rate + g.incomeOf(estate.owned(g.id())), Constants.Income.MOST_AMOUNT);
         }
         return rate;
     }

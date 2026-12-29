@@ -5,7 +5,7 @@ import java.util.Set;
 /**
  * What a sale would do.
  *
- * @param total copper paid for everything
+ * @param total money paid for everything
  * @param learns the items the sale teaches
  * @param untradable items without a value, which block the sale
  */
