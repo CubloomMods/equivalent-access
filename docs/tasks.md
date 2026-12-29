@@ -21,4 +21,4 @@ Every task of Equivalent Access, its status and its pull requests. An ID is neve
 | [0015](tasks/0015.md) | Release 0.2.0 | Done | #24 |
 | [0016](tasks/0016.md) | Call prices values, not copper | In review | #33 |
 | [0017](tasks/0017.md) | Set value and learns together | In review | #34 |
-| [0018](tasks/0018.md) | Ask for values and catch mistakes | In progress | |
+| [0018](tasks/0018.md) | Ask for values and catch mistakes | In review | #35 |
