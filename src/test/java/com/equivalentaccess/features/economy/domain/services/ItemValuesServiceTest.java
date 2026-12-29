@@ -4,10 +4,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
+import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.errors.Failure;
 import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.entities.RecipeEntity;
 import com.equivalentaccess.features.economy.domain.entities.ShippedValuesEntity;
+import com.equivalentaccess.features.economy.domain.entities.ValueOriginEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueOverridesEntity;
 import com.equivalentaccess.features.economy.domain.gateways.GameItemsGateway;
 import com.equivalentaccess.features.economy.domain.repositories.OverrideRepository;
@@ -422,6 +424,25 @@ class ItemValuesServiceTest {
                             Map.of(), Map.of("c:t", 9L), teaching("a:fancy", "a:fancy"));
 
             assertEquals(AmountEntity.of(9), values.all().get("a:fancy"));
+        }
+    }
+
+    /** Cases for {@code origin()}. */
+    @Nested
+    @DisplayName("Method origin() behaves correctly")
+    class Origin {
+        /** A crafted item names what its recipe uses. */
+        @Test
+        void originOfACraftedItemNamesItsIngredients() {
+            assertEquals(
+                    Optional.of(new ValueOriginEntity(Enums.ValueOrigin.RECIPE, List.of("a:log"))),
+                    values.origin("a:plank"));
+        }
+
+        /** An item without a value has no origin. */
+        @Test
+        void originOfAnUnknownItemIsEmpty() {
+            assertEquals(Optional.empty(), values.origin("a:nothing"));
         }
     }
 }

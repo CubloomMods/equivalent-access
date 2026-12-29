@@ -28,7 +28,7 @@ class ValueSolverCalculatorTest {
     private static Map<String, AmountEntity> solve(
             Map<String, AmountEntity> fixed, RecipeEntity... recipes) {
         return ValueSolverCalculator.solve(
-                fixed, Set.of(), List.of(recipes), id -> Optional.empty());
+                fixed, Set.of(), Map.of(), List.of(recipes), id -> Optional.empty());
     }
 
     /** Cases for {@code solve()}. */
@@ -88,6 +88,7 @@ class ValueSolverCalculatorTest {
                     ValueSolverCalculator.solve(
                             fixed,
                             Set.of("a:no"),
+                            Map.of(),
                             List.of(recipe("a:gem", 1, "a:stone"), recipe("a:no", 1, "a:stone")),
                             id -> Optional.empty());
 
@@ -104,6 +105,7 @@ class ValueSolverCalculatorTest {
                     ValueSolverCalculator.solve(
                             fixed,
                             Set.of(),
+                            Map.of(),
                             List.of(recipe("a:cake", 1, "a:milk")),
                             id -> id.equals("a:milk") ? Optional.of("a:bucket") : Optional.empty());
 
@@ -117,6 +119,7 @@ class ValueSolverCalculatorTest {
                     ValueSolverCalculator.solve(
                             stone,
                             Set.of(),
+                            Map.of(),
                             List.of(recipe("a:x", 1, "a:stone")),
                             id -> Optional.of("a:none"));
 
@@ -147,12 +150,14 @@ class ValueSolverCalculatorTest {
                                                     .toArray(String[]::new))));
             Map<String, AmountEntity> raw = Map.of("a:raw", AmountEntity.of(30));
             Map<String, AmountEntity> first =
-                    ValueSolverCalculator.solve(raw, Set.of(), recipes, id -> Optional.empty());
+                    ValueSolverCalculator.solve(
+                            raw, Set.of(), Map.of(), recipes, id -> Optional.empty());
             Collections.reverse(recipes);
 
             assertEquals(
                     first,
-                    ValueSolverCalculator.solve(raw, Set.of(), recipes, id -> Optional.empty()));
+                    ValueSolverCalculator.solve(
+                            raw, Set.of(), Map.of(), recipes, id -> Optional.empty()));
             assertEquals(AmountEntity.of(10, 3), first.get("a:nugget"));
         }
 
@@ -163,6 +168,77 @@ class ValueSolverCalculatorTest {
                     solve(stone, recipe("a:x", 1, "a:stone"), recipe("a:x", 2, "a:x"));
 
             assertTrue(values.get("a:x").compareTo(AmountEntity.of(1)) < 0);
+        }
+    }
+
+    /** Cases for {@code madeFrom()}. */
+    @Nested
+    @DisplayName("Method madeFrom() behaves correctly")
+    class MadeFrom {
+        /** The cheapest recipe and the cheapest choice are named. */
+        @Test
+        void madeFromNamesWhatTheCheapestRecipeUses() {
+            List<RecipeEntity> recipes =
+                    List.of(
+                            new RecipeEntity("a:x", 1, List.of(List.of("a:dear"))),
+                            new RecipeEntity("a:x", 1, List.of(List.of("a:dear", "a:cheap"))));
+            Map<String, AmountEntity> values =
+                    Map.of(
+                            "a:dear", AmountEntity.of(9),
+                            "a:cheap", AmountEntity.of(2),
+                            "a:x", AmountEntity.of(2));
+
+            assertEquals(
+                    List.of("a:cheap"),
+                    ValueSolverCalculator.madeFrom("a:x", values, recipes, id -> Optional.empty()));
+        }
+
+        /** An item no recipe accounts for names nothing. */
+        @Test
+        void madeFromIsEmptyWithoutAMatchingRecipe() {
+            assertEquals(
+                    List.of(),
+                    ValueSolverCalculator.madeFrom(
+                            "a:x",
+                            Map.of("a:x", AmountEntity.of(2)),
+                            List.of(),
+                            id -> Optional.empty()));
+        }
+    }
+
+    /** Cases for {@code solve()} with stand-ins. */
+    @Nested
+    @DisplayName("Method solve() behaves correctly with copies")
+    class Copies {
+        /** A copy beats the item's own value and recipes, and feeds what is made from it. */
+        @Test
+        void solveGivesACopyItsBasesValueAndPricesWhatUsesIt() {
+            Map<String, AmountEntity> values =
+                    ValueSolverCalculator.solve(
+                            Map.of("a:base", AmountEntity.of(3), "a:copy", AmountEntity.of(50)),
+                            Set.of(),
+                            Map.of("a:copy", "a:base"),
+                            List.of(
+                                    new RecipeEntity("a:copy", 1, List.of(List.of("a:base"))),
+                                    new RecipeEntity("a:made", 1, List.of(List.of("a:copy")))),
+                            id -> Optional.empty());
+
+            assertEquals(AmountEntity.of(3), values.get("a:copy"));
+            assertEquals(AmountEntity.of(3), values.get("a:made"));
+        }
+
+        /** A copy of an item without a value has none either. */
+        @Test
+        void solveLeavesACopyOfAnUnpricedItemUnpriced() {
+            Map<String, AmountEntity> values =
+                    ValueSolverCalculator.solve(
+                            Map.of("a:copy", AmountEntity.of(50)),
+                            Set.of(),
+                            Map.of("a:copy", "a:none"),
+                            List.of(),
+                            id -> Optional.empty());
+
+            assertFalse(values.containsKey("a:copy"));
         }
     }
 }

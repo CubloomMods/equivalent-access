@@ -25,17 +25,13 @@ public final class ValueSolverCalculator {
     private ValueSolverCalculator() {}
 
     /**
-     * The fixed values together with those of everything that can be made from them.
-     *
-     * @param fixed values that no recipe changes
-     * @param untradable items that get no value from a recipe either
-     * @param recipes every recipe, in any order
-     * @param leftBehind for an ingredient that hands something back, such as a filled bucket, what
-     *     it hands back
+     * The fixed values, those copied to stand-ins and those that follow from recipes. An item in
+     * {@code copies} is worth what its base is, also when recipes are made from it.
      */
     public static Map<String, AmountEntity> solve(
             Map<String, AmountEntity> fixed,
             Set<String> untradable,
+            Map<String, String> copies,
             List<RecipeEntity> recipes,
             Function<String, Optional<String>> leftBehind) {
         List<RecipeEntity> ordered =
@@ -43,11 +39,13 @@ public final class ValueSolverCalculator {
                         .filter(r -> r.count() > 0)
                         .filter(r -> !fixed.containsKey(r.result()))
                         .filter(r -> !untradable.contains(r.result()))
+                        .filter(r -> !copies.containsKey(r.result()))
                         .sorted(
                                 Comparator.comparing(RecipeEntity::result)
                                         .thenComparing(r -> r.ingredients().toString()))
                         .toList();
         Map<String, AmountEntity> values = new HashMap<>(fixed);
+        values.keySet().removeAll(copies.keySet());
         boolean changed = true;
         for (int pass = 0; changed && pass < PASSES; pass++) {
             changed = false;
@@ -61,8 +59,41 @@ public final class ValueSolverCalculator {
                     changed = true;
                 }
             }
+            for (Map.Entry<String, String> copy : copies.entrySet()) {
+                AmountEntity base = values.get(copy.getValue());
+                if (base != null && !base.equals(values.put(copy.getKey(), base))) changed = true;
+            }
         }
         return Map.copyOf(values);
+    }
+
+    /** What the recipe that set the item's value uses up; empty when none did. */
+    public static List<String> madeFrom(
+            String item,
+            Map<String, AmountEntity> values,
+            List<RecipeEntity> recipes,
+            Function<String, Optional<String>> leftBehind) {
+        return recipes.stream()
+                .filter(r -> r.count() > 0 && r.result().equals(item))
+                .filter(r ->
+                        cost(r, values, leftBehind)
+                                .map(total -> total.dividedBy(r.count()))
+                                .equals(Optional.ofNullable(values.get(item))))
+                .sorted(Comparator.comparing((RecipeEntity r) -> r.ingredients().toString()))
+                .findFirst()
+                .map(r ->
+                        r.ingredients().stream()
+                                .map(choices ->
+                                        choices.stream()
+                                                .filter(id ->
+                                                        usedUp(id, values, leftBehind).isPresent())
+                                                .min(
+                                                        Comparator.comparing((String id) ->
+                                                                usedUp(id, values, leftBehind)
+                                                                        .orElseThrow()))
+                                                .orElseThrow())
+                                .toList())
+                .orElse(List.of());
     }
 
     /** What the recipe uses up, or empty while one of its ingredients has no value. */
