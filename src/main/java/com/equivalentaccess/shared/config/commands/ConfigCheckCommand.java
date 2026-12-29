@@ -58,6 +58,8 @@ public final class ConfigCheckCommand {
                 .forEach(p -> source.sendFailure(Component.literal(p)));
         int hidden = problems.size() - Constants.Config.MOST_PROBLEMS_SHOWN;
         if (hidden > 0) {
+            // the chat shows only the first, so the whole list goes where it can be read
+            problems.forEach(problem -> Constants.Mod.LOG.warn("Check: {}", problem));
             source.sendFailure(
                     Component.translatable("command.equivalent_access.check_more", hidden));
         }

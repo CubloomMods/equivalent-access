@@ -4,6 +4,7 @@ import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueOriginEntity;
 import com.equivalentaccess.features.economy.domain.formatters.AmountTextFormatter;
+import com.equivalentaccess.features.economy.domain.formatters.IngredientListFormatter;
 import com.equivalentaccess.features.economy.domain.repositories.OverrideRepository;
 import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import com.equivalentaccess.features.economy.domain.usecases.ReportValuesParams;
@@ -145,7 +146,8 @@ public final class ValueCommand {
                             origin.from().get(0));
             case COPIED -> line("value_from_item", origin.from().get(0));
             case BUILT_IN -> line("value_from_mod");
-            case RECIPE -> line("value_from_recipe", String.join(", ", origin.from()));
+            case RECIPE ->
+                    line("value_from_recipe", IngredientListFormatter.counted(origin.from()));
             case REMOVED -> line("value_removed_by_pack");
         };
     }
@@ -177,6 +179,8 @@ public final class ValueCommand {
         List<String> items =
                 BuiltInRegistries.ITEM.keySet().stream()
                         .filter(key -> key.getNamespace().equals(mod))
+                        // air is how the game says nothing, not an item to price
+                        .filter(key -> !key.equals(BuiltInRegistries.ITEM.getDefaultKey()))
                         .map(ResourceLocation::toString)
                         .toList();
         if (items.isEmpty()) {

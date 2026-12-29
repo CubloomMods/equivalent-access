@@ -1,15 +1,35 @@
 # Commands
 
-The operator commands, for setting values and checking files.
+The operator commands, for reading and setting values and checking files.
 
 All need op level 2.
 
-- `/equivalentaccess check` lists the files and datapack files that do not work, and what values, coins, skills and `bestiary.json` leave out. Other left-out entries are in the log.
-- `/equivalentaccess value set <item> <value>` gives an item a value, written to `values.json`.
-- `/equivalentaccess value reset <item>` takes that entry out again.
-- `/equivalentaccess value remove <item>` stops the item being traded.
+## Check
+
+`/equivalentaccess check` lists everything that does not work in the config files and datapacks:
+
+- files that cannot be read and entries that were left out;
+- item ids and tags in `values.json` that name nothing, except those of mods that are not installed;
+- shop entries, commands and data paths that do not resolve;
+- creatures and items the Bestiary files name that the game does not have.
+
+## Values
+
+| Command | Does |
+| --- | --- |
+| `/equivalentaccess value get [item]` | Shows the value, prices, source and what selling teaches. Without an item, the one in your hand |
+| `/equivalentaccess value report <mod>` | Counts the mod's items and writes them all to `config/equivalent_access/reports/<mod>.tsv` |
+| `/equivalentaccess value set <item> <value>` | Gives an item a value, in `values.json` |
+| `/equivalentaccess value remove <item>` | Sets the value to 0, so the item is not traded |
+| `/equivalentaccess value learns <item> <item>` | Makes selling the first teach the second |
+| `/equivalentaccess value learns <item> nothing` | Makes selling teach nothing |
+| `/equivalentaccess value reset <item>` | Takes the whole entry out of `values.json` |
+
+- `set`, `remove` and `learns` keep the rest of the entry.
+- The report is a tab-separated table of item, value, source and what selling teaches. It opens in any spreadsheet.
+
+## Other
+
 - `/equivalentaccess learn <set> [players]` teaches a knowledge set.
 - `/equivalentaccess bestiary edit <creature>` creates the creature's file.
 - `/equivalentaccess bestiary info <creature>` shows its settings and where each comes from.
-- `/equivalentaccess bestiary check` lists what does not work in the Bestiary files.
-- `/equivalentaccess shop check <shop>` lists what does not work in a shop file.

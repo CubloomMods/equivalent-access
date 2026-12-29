@@ -13,6 +13,7 @@ import com.equivalentaccess.features.codex.data.parsers.ItemStackParser;
 import com.equivalentaccess.features.codex.data.repositories.JsonAccessRepository;
 import com.equivalentaccess.features.codex.data.repositories.JsonShopRepository;
 import com.equivalentaccess.features.codex.domain.entities.ShopEntity;
+import com.equivalentaccess.features.codex.domain.formatters.ShopProblemFormatter;
 import com.equivalentaccess.features.codex.domain.repositories.AccessRepository;
 import com.equivalentaccess.features.codex.domain.repositories.ShopRepository;
 import com.equivalentaccess.features.codex.domain.services.ClientFeedbackService;
@@ -273,7 +274,8 @@ public final class CodexSlice implements TabSlice {
                     .ifPresent(found ->
                             found.problems()
                                     .forEach(line ->
-                                            problems.add("shop '" + shop.id() + "': " + line)));
+                                            problems.add(
+                                                    ShopProblemFormatter.line(shop.id(), line))));
         }
         return problems;
     }

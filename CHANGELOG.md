@@ -6,12 +6,20 @@
 
 - A `values.json` entry can set `value` and `learns` together.
 - `"learns": false` makes an item pay on sale without ever being bought back.
+- `value get` and `value report` show what items are worth and why.
+- `value learns` sets what selling an item teaches.
 
 ### Changed
 
+- One `check` covers everything; `shop check` and `bestiary check` are gone.
+- `value set` and `value remove` keep the rest of an entry.
 - `sells_as` is gone: write `learns` in your `values.json` instead.
 - Server and players must both update: the price message between them changed.
 - `value set` and the Bestiary's price show your coins instead of copper.
+
+### Fixed
+
+- An item crafted from one that stands for another now gets a value.
 
 ## 0.2.0 - 2026-12-28
 
