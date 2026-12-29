@@ -40,7 +40,7 @@ public final class SaleHintFormatter {
         if (inCodex
                 && (offered.holdsALock()
                         || locked.test(offered.itemId())
-                        || whole.learns().stream().anyMatch(locked))) {
+                        || whole.lockKeys().stream().anyMatch(locked))) {
             return why(inCodex, "screen.equivalent_access.locked", ChatFormatting.GOLD);
         }
         if (!whole.untradable().isEmpty()) {

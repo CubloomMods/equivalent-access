@@ -133,7 +133,11 @@ public final class CompassDeskService {
     /** Whether the player could still learn an item by selling it. */
     private Predicate<String> unlearned(ServerPlayer player) {
         AccountEntity account = accounts.of(player);
-        return item -> prices.hasValue(item) && !account.knows(prices.soldAs(item));
+        return item ->
+                prices.hasValue(item)
+                        && prices.teaches(item)
+                                .filter(taught -> !account.knows(taught))
+                                .isPresent();
     }
 
     /** Whether the game has something of this id, so that a missing mod's is not shown. */

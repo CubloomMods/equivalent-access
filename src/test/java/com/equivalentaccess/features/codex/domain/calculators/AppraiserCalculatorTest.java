@@ -102,6 +102,45 @@ class AppraiserCalculatorTest {
 
             assertEquals(20, quote.total());
             assertEquals(Set.of("a:book"), quote.learns());
+            assertEquals(Set.of("a:book"), quote.lockKeys());
+        }
+
+        /** What teaches nothing is paid and lockable, but not learned. */
+        @Test
+        void appraiseOfAnItemThatTeachesNothingKeepsItsLockKey() {
+            AppraiserCalculator rocks =
+                    new AppraiserCalculator(
+                            new PriceListService(
+                                    new FixedValuesEntity(
+                                            Map.of("a:rock", AmountEntity.of(8)),
+                                            Map.of("a:rock", Optional.empty())),
+                                    () -> new EconomySettingsEntity(100, 100)));
+
+            SaleQuoteEntity quote = rocks.appraise(stack("a:rock", 1));
+
+            assertEquals(8, quote.total());
+            assertEquals(Set.of(), quote.learns());
+            assertEquals(Set.of("a:rock"), quote.lockKeys());
+        }
+
+        /** Inside a container the same split holds, and what has no value is not lockable. */
+        @Test
+        void appraiseSplitsLearnsFromLockKeysInsideAContainer() {
+            AppraiserCalculator rocks =
+                    new AppraiserCalculator(
+                            new PriceListService(
+                                    new FixedValuesEntity(
+                                            Map.of(
+                                                    "a:box", AmountEntity.of(1),
+                                                    "a:rock", AmountEntity.of(8)),
+                                            Map.of("a:rock", Optional.empty())),
+                                    () -> new EconomySettingsEntity(100, 100)));
+
+            SaleQuoteEntity quote =
+                    rocks.appraise(stack("a:box", 1, stack("a:rock", 1), stack("a:none", 1)));
+
+            assertEquals(Set.of("a:box"), quote.learns());
+            assertEquals(Set.of("a:box", "a:rock"), quote.lockKeys());
         }
     }
 }

@@ -9,11 +9,13 @@ import com.equivalentaccess.features.codex.domain.entities.TradeStackEntity;
 import com.equivalentaccess.features.economy.domain.entities.AccountEntity;
 import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.entities.EconomySettingsEntity;
+import com.equivalentaccess.features.economy.domain.entities.FixedValuesEntity;
 import com.equivalentaccess.features.economy.domain.repositories.AccountRepository;
 import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -88,7 +90,7 @@ class SellUseCaseTest {
     /** Values for a few test items. */
     private final PriceListService prices =
             new PriceListService(
-                    () ->
+                    new FixedValuesEntity(
                             Map.of(
                                     "a:gem",
                                     AmountEntity.of(100),
@@ -97,7 +99,12 @@ class SellUseCaseTest {
                                     "a:box",
                                     AmountEntity.of(40),
                                     "a:dust",
-                                    AmountEntity.of(1)),
+                                    AmountEntity.of(1),
+                                    "a:slag",
+                                    AmountEntity.of(8),
+                                    "a:chip",
+                                    AmountEntity.of(4)),
+                            Map.of("a:slag", Optional.empty(), "a:chip", Optional.of("a:gem"))),
                     () -> new EconomySettingsEntity(100, 75));
 
     /** Sells at those values. */
@@ -306,6 +313,44 @@ class SellUseCaseTest {
             assertEquals(
                     Failure.of(Enums.FailureReason.CONTENT_NOT_TRADABLE),
                     sold(stack, true).failure());
+        }
+
+        /** An item that teaches nothing is paid and not learned. */
+        @Test
+        void executeSellsAnItemThatTeachesNothing() {
+            SellResult result = sold(plain("a:slag", 2), false);
+
+            assertTrue(result.failure().isEmpty());
+            assertEquals(12, balance);
+            assertEquals(Set.of(), learned);
+        }
+
+        /** Inside a container it is paid too, and only the rest is learned. */
+        @Test
+        void executeLearnsOnlyWhatTeachesInsideAContainer() {
+            SellResult result = sold(box(1, plain("a:slag", 1), plain("a:chip", 1)), true);
+
+            assertTrue(result.failure().isEmpty());
+            assertEquals(Set.of("a:box", "a:gem"), learned);
+        }
+
+        /** A lock holds although the item teaches nothing, alone or in a container. */
+        @Test
+        void executeRefusesALockedItemThatTeachesNothing() {
+            locked.add("a:slag");
+
+            assertTrue(sold(plain("a:slag", 1), false).failure().isPresent());
+            assertTrue(sold(box(1, plain("a:slag", 1)), true).failure().isPresent());
+            assertEquals(0, balance);
+        }
+
+        /** Locking the item taught holds back what stands for it too. */
+        @Test
+        void executeRefusesAStandInOfALockedItem() {
+            locked.add("a:gem");
+
+            assertTrue(sold(plain("a:chip", 1), false).failure().isPresent());
+            assertEquals(0, balance);
         }
     }
 }

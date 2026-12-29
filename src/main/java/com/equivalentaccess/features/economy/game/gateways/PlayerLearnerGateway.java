@@ -42,7 +42,7 @@ public final class PlayerLearnerGateway implements LearnerGateway {
         List<String> tradable =
                 items.stream()
                         .map(item -> BuiltInRegistries.ITEM.getKey(item).toString())
-                        .filter(prices::hasValue)
+                        .filter(prices::canBuy)
                         .toList();
         return accounts.of(player).learn(tradable);
     }

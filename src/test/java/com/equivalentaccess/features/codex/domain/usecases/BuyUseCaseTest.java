@@ -9,11 +9,13 @@ import com.equivalentaccess.features.codex.domain.entities.TradeStackEntity;
 import com.equivalentaccess.features.economy.domain.entities.AccountEntity;
 import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.entities.EconomySettingsEntity;
+import com.equivalentaccess.features.economy.domain.entities.FixedValuesEntity;
 import com.equivalentaccess.features.economy.domain.repositories.AccountRepository;
 import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -88,7 +90,7 @@ class BuyUseCaseTest {
     /** Prices for a few test items. */
     private final PriceListService prices =
             new PriceListService(
-                    () ->
+                    new FixedValuesEntity(
                             Map.of(
                                     "a:gem",
                                     AmountEntity.of(100),
@@ -101,7 +103,10 @@ class BuyUseCaseTest {
                                     "a:slab",
                                     AmountEntity.of(1, 2),
                                     "a:third",
-                                    AmountEntity.of(1, 3)),
+                                    AmountEntity.of(1, 3),
+                                    "a:rock",
+                                    AmountEntity.of(8)),
+                            Map.of("a:rock", Optional.empty())),
                     () -> new EconomySettingsEntity(100, 75));
 
     /** Buys at those prices. */
@@ -220,6 +225,19 @@ class BuyUseCaseTest {
             }
 
             assertTrue(balance <= 64);
+        }
+
+        /** An item learned before it stopped being taught cannot be bought. */
+        @Test
+        void executeRefusesAnItemThatTeachesNothing() {
+            balance = 100;
+            learned.add("a:rock");
+
+            BuyResult result = buy.execute(new BuyParams("a:rock", 1, 64, account));
+
+            assertEquals(0, result.count());
+            assertEquals(Enums.FailureReason.NOT_TRADABLE, result.failure().orElseThrow().reason());
+            assertEquals(100, balance);
         }
     }
 }

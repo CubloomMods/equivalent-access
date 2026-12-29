@@ -22,7 +22,7 @@ public final class BuyUseCase {
     /** Charges for them, or says why none can be bought. */
     public BuyResult execute(BuyParams params) {
         if (!params.account().knows(params.itemId())) return none(Enums.FailureReason.NOT_LEARNED);
-        if (!prices.hasValue(params.itemId())) return none(Enums.FailureReason.NOT_TRADABLE);
+        if (!prices.canBuy(params.itemId())) return none(Enums.FailureReason.NOT_TRADABLE);
         if (params.wanted() <= 0 || params.room() <= 0) return none(Enums.FailureReason.NO_ROOM);
         AmountEntity unit = prices.buyValue(params.itemId());
         long affordable = unit.countIn(params.account().balance());
