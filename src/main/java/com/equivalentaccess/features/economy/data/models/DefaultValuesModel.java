@@ -9,7 +9,7 @@ import java.util.Map;
 
 /**
  * The file the mod ships: an object {@code values} of item id to whole value, to the id of the item
- * it is worth as much as, or to {@code {"sells_as": id}}.
+ * it is worth as much as, or to {@code {"learns": id}}.
  */
 public final class DefaultValuesModel {
     /** Holds functions only: never made. */
@@ -23,7 +23,7 @@ public final class DefaultValuesModel {
         for (Map.Entry<String, JsonElement> entry : root.getAsJsonObject("values").entrySet()) {
             JsonElement value = entry.getValue();
             if (value.isJsonObject()) {
-                sellsAs.put(entry.getKey(), value.getAsJsonObject().get("sells_as").getAsString());
+                sellsAs.put(entry.getKey(), value.getAsJsonObject().get("learns").getAsString());
             } else if (value.getAsJsonPrimitive().isString()) {
                 follows.put(entry.getKey(), value.getAsString());
             } else {

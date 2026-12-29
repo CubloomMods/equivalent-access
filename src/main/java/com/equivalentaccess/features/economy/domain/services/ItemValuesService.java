@@ -34,8 +34,8 @@ public final class ItemValuesService implements ValueRepository {
     /** Every item's value, as last built. */
     private Map<String, AmountEntity> values = Map.of();
 
-    /** Which item each stand-in trades as. */
-    private Map<String, String> traded = Map.of();
+    /** What the sale of each item that is not simply itself teaches. */
+    private Map<String, Optional<String>> taught = Map.of();
 
     /** The changes the values were built with. */
     private ValueOverridesEntity applied = ValueOverridesEntity.NONE;
@@ -68,11 +68,11 @@ public final class ItemValuesService implements ValueRepository {
         return values;
     }
 
-    /** Which item each stand-in trades as. */
+    /** What a sale of each item that is not simply itself teaches. */
     @Override
-    public synchronized Map<String, String> sellsAs() {
+    public synchronized Map<String, Optional<String>> learns() {
         all();
-        return traded;
+        return taught;
     }
 
     /** Works out every value: shipped, changed by the pack, then priced from recipes. */
@@ -102,21 +102,42 @@ public final class ItemValuesService implements ValueRepository {
                 new HashMap<>(
                         ValueSolverCalculator.solve(fixed, removed, recipes, game::leftBehind));
 
-        traded = traded(changes);
-        // what sells as another item is worth what that is, unless the pack priced it itself
-        traded.forEach((item, base) -> {
-            // the item's own sells_as entry beats a price its tag gives it
-            if (chosen.containsKey(item) && !changes.sellsAs().containsKey(item)) return;
-            Optional.ofNullable(solved.get(base))
-                    .ifPresentOrElse(value -> solved.put(item, value), () -> solved.remove(item));
-        });
+        // whose value each item takes; a pack naming another item beats the shipped entry
+        Map<String, String> named = new HashMap<>(shipped.sellsAs());
+        Set<String> itself = new HashSet<>();
+        changes.learns()
+                .forEach((item, other) ->
+                        other.ifPresent(o -> {
+                            if (o.equals(item)) {
+                                itself.add(item);
+                            } else {
+                                named.put(item, o);
+                            }
+                        }));
+        // naming itself only changes what is taught, so the value still comes from the same place
+        Map<String, String> teaching = new HashMap<>(named);
+        teaching.keySet().removeAll(itself);
+        taught = taught(changes, teaching, ends(teaching));
+        // a stand-in is worth what that item is, unless the pack priced it itself
+        ends(named)
+                .forEach((item, base) -> {
+                    // naming another item beats a price the tag gives, but not the item's own
+                    boolean names =
+                            !itself.contains(item)
+                                    && changes.learns()
+                                            .getOrDefault(item, Optional.empty())
+                                            .isPresent();
+                    if (changes.items().containsKey(item) || (chosen.containsKey(item) && !names))
+                        return;
+                    Optional.ofNullable(solved.get(base))
+                            .ifPresentOrElse(
+                                    value -> solved.put(item, value), () -> solved.remove(item));
+                });
         values = Map.copyOf(solved);
     }
 
-    /** Who trades as whom, each followed to the end; a pack's entry beats the shipped one. */
-    private Map<String, String> traded(ValueOverridesEntity changes) {
-        Map<String, String> named = new HashMap<>(shipped.sellsAs());
-        named.putAll(changes.sellsAs());
+    /** Where each stand-in leads, followed to the end. */
+    private static Map<String, String> ends(Map<String, String> named) {
         Map<String, String> result = new HashMap<>();
         named.keySet()
                 .forEach(item -> {
@@ -128,6 +149,29 @@ public final class ItemValuesService implements ValueRepository {
                     // entries that lead round in a circle are ignored
                     if (!seen.contains(last)) result.put(item, last);
                 });
+        return result;
+    }
+
+    /** What each sale teaches: the end it stands for, or nothing when it leads to "never". */
+    private static Map<String, Optional<String>> taught(
+            ValueOverridesEntity changes,
+            Map<String, String> named,
+            Map<String, String> standsFor) {
+        Set<String> never = new HashSet<>();
+        changes.learns()
+                .forEach((item, other) -> {
+                    if (other.isEmpty()) never.add(item);
+                });
+        Map<String, Optional<String>> result = new HashMap<>();
+        standsFor.forEach((item, base) -> result.put(item, Optional.of(base)));
+        Set<String> all = new HashSet<>(named.keySet());
+        all.addAll(never);
+        for (String item : all) {
+            Set<String> seen = new HashSet<>();
+            for (String at = item; at != null && seen.add(at); at = named.get(at)) {
+                if (never.contains(at)) result.put(item, Optional.empty());
+            }
+        }
         return Map.copyOf(result);
     }
 }

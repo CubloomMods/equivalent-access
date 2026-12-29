@@ -15,7 +15,6 @@ import com.equivalentaccess.features.economy.domain.repositories.KnowledgeSetRep
 import com.equivalentaccess.features.economy.domain.services.ItemValuesService;
 import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import com.equivalentaccess.features.economy.domain.states.ClientAccountState;
-import com.equivalentaccess.features.economy.domain.usecases.ChangeValueUseCase;
 import com.equivalentaccess.features.economy.domain.usecases.LearnKnowledgeSetParams;
 import com.equivalentaccess.features.economy.domain.usecases.LearnKnowledgeSetUseCase;
 import com.equivalentaccess.features.economy.game.commands.KnowledgeCommand;
@@ -122,7 +121,7 @@ public final class EconomySlice implements FeatureSlice, KnowledgeTeacherService
                         new JsonEconomyRepository(
                                 sources.file(Constants.Value.ECONOMY_FILE, EconomyModel::fromJson),
                                 () -> System.nanoTime() / 1_000_000));
-        this.command = new ValueCommand(new ChangeValueUseCase(overrides));
+        this.command = new ValueCommand(overrides);
         this.sets =
                 new JsonKnowledgeSetRepository(
                         sources.file(Constants.Knowledge.FILE, KnowledgeSetsModel::fromJson),

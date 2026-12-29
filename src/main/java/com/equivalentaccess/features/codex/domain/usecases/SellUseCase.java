@@ -40,7 +40,7 @@ public final class SellUseCase {
             return new SellResult(quote, Failure.of(Enums.FailureReason.HOLDS_ITEMS));
         }
         if (stack.holdsALock()
-                || quote.learns().stream().anyMatch(params.account().locked()::contains)) {
+                || quote.lockKeys().stream().anyMatch(params.account().locked()::contains)) {
             return new SellResult(quote, Failure.of(Enums.FailureReason.ITEM_LOCKED));
         }
         if (stack.needsConfirmation() && !params.confirmed()) {

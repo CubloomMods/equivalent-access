@@ -24,24 +24,30 @@ public final class AppraiserCalculator {
     /** What selling the stack would do; an item without a value is listed and pays nothing. */
     public SaleQuoteEntity appraise(TradeStackEntity stack) {
         Set<String> learns = new LinkedHashSet<>();
+        Set<String> lockKeys = new LinkedHashSet<>();
         Set<String> untradable = new LinkedHashSet<>();
         // exact until the whole of it is known, so that a stack is rounded once
-        long total = add(stack, 1, learns, untradable).roundedUp();
-        return new SaleQuoteEntity(total, learns, untradable);
+        long total = add(stack, 1, learns, lockKeys, untradable).roundedUp();
+        return new SaleQuoteEntity(total, learns, lockKeys, untradable);
     }
 
     /** What the stack and its contents pay; what cannot be priced is collected instead. */
     private AmountEntity add(
-            TradeStackEntity stack, int depth, Set<String> learns, Set<String> untradable) {
+            TradeStackEntity stack,
+            int depth,
+            Set<String> learns,
+            Set<String> lockKeys,
+            Set<String> untradable) {
         if (depth > Constants.Trade.DEEPEST_CONTENTS || !prices.hasValue(stack.itemId())) {
             untradable.add(stack.itemId());
             return AmountEntity.ZERO;
         }
-        learns.add(prices.soldAs(stack.itemId()));
+        prices.teaches(stack.itemId()).ifPresent(learns::add);
+        lockKeys.add(prices.soldAs(stack.itemId()));
         AmountEntity one =
                 prices.sellValue(stack.itemId(), stack.remaining(), stack.maxDurability());
         for (TradeStackEntity inside : stack.contents()) {
-            one = one.plus(add(inside, depth + 1, learns, untradable));
+            one = one.plus(add(inside, depth + 1, learns, lockKeys, untradable));
         }
         return one.times(stack.count());
     }

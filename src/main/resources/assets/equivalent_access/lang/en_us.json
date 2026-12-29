@@ -117,6 +117,7 @@
   "screen.equivalent_access.price_each": "Each %s",
   "screen.equivalent_access.unsellable": "Cannot be sold",
   "screen.equivalent_access.locked": "Locked, cannot be sold",
+  "screen.equivalent_access.no_buy_back": "Cannot be bought back",
   "screen.equivalent_access.help_lock": "Alt-click your item to lock it",
   "equivalent_access.configuration.title": "Equivalent Access",
   "equivalent_access.configuration.sounds": "Codex sounds",

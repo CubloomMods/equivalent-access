@@ -1,7 +1,6 @@
 package com.equivalentaccess.features.economy.game.commands;
 
-import com.equivalentaccess.features.economy.domain.usecases.ChangeValueParams;
-import com.equivalentaccess.features.economy.domain.usecases.ChangeValueUseCase;
+import com.equivalentaccess.features.economy.domain.repositories.OverrideRepository;
 import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.LongArgumentType;
@@ -20,12 +19,12 @@ import net.minecraft.world.item.Item;
 
 /** {@code /equivalentaccess value set|reset|remove <item>}, for pack makers and operators. */
 public final class ValueCommand {
-    /** Changes a pack's value of an item. */
-    private final ChangeValueUseCase change;
+    /** The pack's value changes. */
+    private final OverrideRepository overrides;
 
-    /** Changes values through {@code change}. */
-    public ValueCommand(ChangeValueUseCase change) {
-        this.change = change;
+    /** Changes values in {@code overrides}. */
+    public ValueCommand(OverrideRepository overrides) {
+        this.overrides = overrides;
     }
 
     /** Adds the value subcommands. */
@@ -83,7 +82,7 @@ public final class ValueCommand {
                         .location()
                         .toString();
         CommandSourceStack source = context.getSource();
-        if (change.execute(new ChangeValueParams(id, value)).isPresent()) {
+        if (overrides.change(id, value).isPresent()) {
             source.sendFailure(
                     Component.translatable("message.equivalent_access.value_file_broken"));
             return 0;

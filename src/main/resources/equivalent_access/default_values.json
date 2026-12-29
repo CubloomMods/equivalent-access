@@ -472,10 +472,10 @@
   "minecraft:weathered_cut_copper_stairs": "minecraft:cut_copper_stairs",
   "minecraft:white_concrete": "minecraft:white_concrete_powder",
   "minecraft:yellow_concrete": "minecraft:yellow_concrete_powder",
-  "minecraft:potion": {"sells_as": "minecraft:glass_bottle"},
-  "minecraft:splash_potion": {"sells_as": "minecraft:glass_bottle"},
-  "minecraft:lingering_potion": {"sells_as": "minecraft:glass_bottle"},
-  "minecraft:tipped_arrow": {"sells_as": "minecraft:arrow"},
-  "minecraft:enchanted_book": {"sells_as": "minecraft:book"}
+  "minecraft:potion": {"learns": "minecraft:glass_bottle"},
+  "minecraft:splash_potion": {"learns": "minecraft:glass_bottle"},
+  "minecraft:lingering_potion": {"learns": "minecraft:glass_bottle"},
+  "minecraft:tipped_arrow": {"learns": "minecraft:arrow"},
+  "minecraft:enchanted_book": {"learns": "minecraft:book"}
  }
 }

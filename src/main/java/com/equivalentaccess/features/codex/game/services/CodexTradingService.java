@@ -192,7 +192,7 @@ public final class CodexTradingService {
     public void sendCatalog(ServerPlayer player) {
         List<CatalogEntryDto> entries =
                 accounts.of(player).learned().stream()
-                        .filter(prices::hasValue)
+                        .filter(prices::canBuy)
                         .sorted()
                         .map(id ->
                                 new CatalogEntryDto(

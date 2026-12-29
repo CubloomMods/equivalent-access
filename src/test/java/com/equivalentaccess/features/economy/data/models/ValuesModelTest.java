@@ -7,7 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.equivalentaccess.features.economy.domain.entities.ValueOverridesEntity;
 import com.google.gson.JsonParser;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -38,6 +40,61 @@ class ValuesModelTest {
                     Map.of("no:trade", 0L, "ok:one", 2L),
                     read("{\"values\":{\"no:trade\":0,\"c:d\":-1,\"e:f\":1.5,\"g:h\":\"x\",\"ok:one\":2}}")
                             .values());
+        }
+
+        /** An object can set the value, what it teaches, or both. */
+        @Test
+        void fromJsonReadsValueAndLearns() {
+            ValuesModel read =
+                    read(
+                            "{\"values\":{\"a:b\":{\"value\":200,\"learns\":\"c:d\"},"
+                                    + "\"a:c\":{\"learns\":false},\"a:d\":{\"value\":5}}}");
+
+            assertEquals(Map.of("a:b", 200L, "a:d", 5L), read.values());
+            assertEquals(Map.of("a:b", Optional.of("c:d"), "a:c", Optional.empty()), read.learns());
+            assertEquals(List.of(), read.problems());
+        }
+
+        /** A bad field drops the whole entry and is reported. */
+        @Test
+        void fromJsonReportsEachBadObject() {
+            List<String> bad =
+                    List.of(
+                            "{}",
+                            "{\"learns\":true}",
+                            "{\"learns\":5}",
+                            "{\"sells_as\":\"c:d\"}",
+                            "{\"value\":-1,\"learns\":\"c:d\"}",
+                            "{\"value\":1.5}",
+                            "{\"value\":1,\"lerns\":false}",
+                            "{\"learns\":null}",
+                            "{\"value\":null}");
+
+            for (String entry : bad) {
+                ValuesModel read = read("{\"values\":{\"a:b\":" + entry + "}}");
+
+                assertEquals(Map.of(), read.values(), entry);
+                assertEquals(Map.of(), read.learns(), entry);
+                assertEquals(1, read.problems().size(), entry);
+            }
+        }
+
+        /** A tag only takes a number. */
+        @Test
+        void fromJsonReportsAnObjectOnATag() {
+            ValuesModel read = read("{\"values\":{\"#c:d\":{\"value\":3}}}");
+
+            assertEquals(Map.of(), read.values());
+            assertEquals(1, read.problems().size());
+        }
+
+        /** A value of zero stays zero beside what the item teaches. */
+        @Test
+        void fromJsonReadsAZeroValueInAnObject() {
+            ValuesModel read = read("{\"values\":{\"a:b\":{\"value\":0,\"learns\":\"c:d\"}}}");
+
+            assertEquals(Map.of("a:b", 0L), read.values());
+            assertEquals(Map.of("a:b", Optional.of("c:d")), read.learns());
         }
 
         /** A file without values is refused. */
@@ -78,15 +135,15 @@ class ValuesModelTest {
             assertEquals(Map.of("c:d", 4L), overrides.tags());
         }
 
-        /** A stand-in is read for items and tags alike. */
+        /** Both kinds of learns reach the overrides. */
         @Test
-        void toOverridesKeepsWhatAnItemSellsAs() {
+        void toOverridesKeepsWhatEachItemTeaches() {
             ValueOverridesEntity overrides =
-                    read("{\"values\":{\"a:b\":{\"sells_as\":\"c:d\"},\"#e:f\":{\"sells_as\":\"c:d\"}}}")
+                    read("{\"values\":{\"a:b\":{\"learns\":\"c:d\"},\"a:c\":{\"learns\":false}}}")
                             .toOverrides();
 
-            assertEquals(Map.of("a:b", "c:d"), overrides.sellsAs());
-            assertEquals(Map.of(), overrides.items());
+            assertEquals(
+                    Map.of("a:b", Optional.of("c:d"), "a:c", Optional.empty()), overrides.learns());
         }
     }
 }

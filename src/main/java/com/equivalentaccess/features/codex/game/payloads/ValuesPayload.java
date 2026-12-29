@@ -6,6 +6,7 @@ import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -14,7 +15,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 /** Server to client: every item value and the percentages, so that hovering can show prices. */
 public record ValuesPayload(
         List<ValueLineDto> values,
-        Map<String, String> sellsAs,
+        Map<String, Optional<String>> learns,
         int buyPercent,
         int sellPercent,
         MoneyEntity money)
@@ -22,7 +23,7 @@ public record ValuesPayload(
     /** Keeps its own copy. */
     public ValuesPayload {
         values = List.copyOf(values);
-        sellsAs = Map.copyOf(sellsAs);
+        learns = Map.copyOf(learns);
     }
 
     /** The message's registry name. */
@@ -34,8 +35,10 @@ public record ValuesPayload(
                     ValueLineDto.CODEC.apply(ByteBufCodecs.list()),
                     ValuesPayload::values,
                     ByteBufCodecs.map(
-                            HashMap::new, ByteBufCodecs.STRING_UTF8, ByteBufCodecs.STRING_UTF8),
-                    ValuesPayload::sellsAs,
+                            HashMap::new,
+                            ByteBufCodecs.STRING_UTF8,
+                            ByteBufCodecs.optional(ByteBufCodecs.STRING_UTF8)),
+                    ValuesPayload::learns,
                     ByteBufCodecs.VAR_INT,
                     ValuesPayload::buyPercent,
                     ByteBufCodecs.VAR_INT,

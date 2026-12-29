@@ -2,8 +2,15 @@
 
 ## Unreleased
 
+### Added
+
+- A `values.json` entry can set `value` and `learns` together.
+- `"learns": false` makes an item pay on sale without ever being bought back.
+
 ### Changed
 
+- `sells_as` is gone: write `learns` in your `values.json` instead.
+- Server and players must both update: the price message between them changed.
 - `value set` and the Bestiary's price show your coins instead of copper.
 
 ## 0.2.0 - 2026-12-28

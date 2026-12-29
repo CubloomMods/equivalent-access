@@ -8,8 +8,8 @@ Rules that only Equivalent Access has. The shared rules are in `ai/standards/`.
 
 **EA-002 — Stable contracts (MUST).**
 - Modpacks and worlds depend on item, data component, attachment and message ids, commands, config formats, translation keys and saved data.
-- Change one only with the owner's approval, and say so in the changelog.
-- Before version 0.2.0 compatibility is not kept: change them as the task needs and list the change in the changelog.
+- Compatibility with earlier versions is not kept: change them as the task needs and list the change in the changelog.
+- Do not add code that reads an old form, such as a renamed field.
 
 **EA-003 — The server owns the economy (MUST).**
 - The mod owns item values, balances and learned items.
