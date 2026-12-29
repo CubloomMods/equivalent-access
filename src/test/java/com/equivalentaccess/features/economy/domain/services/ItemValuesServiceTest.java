@@ -381,5 +381,47 @@ class ItemValuesServiceTest {
 
             assertEquals(Map.of(), values.learns());
         }
+
+        /** A shipped stand-in keeps its own value while teaching nothing. */
+        @Test
+        void learnsNothingKeepsAStandInsOwnValue() {
+            changes =
+                    new ValueOverridesEntity(
+                            Map.of("a:fancy", 7L), Map.of(), Map.of("a:fancy", Optional.empty()));
+
+            assertEquals(AmountEntity.of(7), values.all().get("a:fancy"));
+            assertEquals(Optional.empty(), values.learns().get("a:fancy"));
+        }
+
+        /** A shipped stand-in that names itself teaches itself and keeps the copied value. */
+        @Test
+        void learnsOfAStandInNamingItselfKeepsTheCopiedValue() {
+            changes = new ValueOverridesEntity(Map.of(), Map.of(), teaching("a:fancy", "a:fancy"));
+
+            assertEquals(AmountEntity.of(500), values.all().get("a:fancy"));
+            assertEquals(Map.of(), values.learns());
+        }
+
+        /** What names such an item teaches it and is worth the same. */
+        @Test
+        void learnsOfAnItemNamingThatStandInTeachesIt() {
+            changes =
+                    new ValueOverridesEntity(
+                            Map.of(), Map.of(), teaching("a:fancy", "a:fancy", "a:new", "a:fancy"));
+
+            assertEquals(Optional.of("a:fancy"), values.learns().get("a:new"));
+            assertEquals(AmountEntity.of(500), values.all().get("a:new"));
+        }
+
+        /** Naming itself is not naming another item, so a tag's price still counts. */
+        @Test
+        void learnsOfAStandInNamingItselfLetsItsTagPriceIt() {
+            tags = Map.of("c:t", Set.of("a:fancy"));
+            changes =
+                    new ValueOverridesEntity(
+                            Map.of(), Map.of("c:t", 9L), teaching("a:fancy", "a:fancy"));
+
+            assertEquals(AmountEntity.of(9), values.all().get("a:fancy"));
+        }
     }
 }

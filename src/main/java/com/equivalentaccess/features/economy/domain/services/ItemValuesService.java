@@ -102,19 +102,37 @@ public final class ItemValuesService implements ValueRepository {
                 new HashMap<>(
                         ValueSolverCalculator.solve(fixed, removed, recipes, game::leftBehind));
 
-        // who stands for whom; a pack's entry beats the shipped one
+        // whose value each item takes; a pack naming another item beats the shipped entry
         Map<String, String> named = new HashMap<>(shipped.sellsAs());
-        changes.learns().forEach((item, other) -> other.ifPresent(o -> named.put(item, o)));
-        Map<String, String> standsFor = ends(named);
-        taught = taught(changes, named, standsFor);
+        Set<String> itself = new HashSet<>();
+        changes.learns()
+                .forEach((item, other) ->
+                        other.ifPresent(o -> {
+                            if (o.equals(item)) {
+                                itself.add(item);
+                            } else {
+                                named.put(item, o);
+                            }
+                        }));
+        // naming itself only changes what is taught, so the value still comes from the same place
+        Map<String, String> teaching = new HashMap<>(named);
+        teaching.keySet().removeAll(itself);
+        taught = taught(changes, teaching, ends(teaching));
         // a stand-in is worth what that item is, unless the pack priced it itself
-        standsFor.forEach((item, base) -> {
-            // naming an item beats a price the tag gives, but not the item's own
-            boolean names = changes.learns().getOrDefault(item, Optional.empty()).isPresent();
-            if (changes.items().containsKey(item) || (chosen.containsKey(item) && !names)) return;
-            Optional.ofNullable(solved.get(base))
-                    .ifPresentOrElse(value -> solved.put(item, value), () -> solved.remove(item));
-        });
+        ends(named)
+                .forEach((item, base) -> {
+                    // naming another item beats a price the tag gives, but not the item's own
+                    boolean names =
+                            !itself.contains(item)
+                                    && changes.learns()
+                                            .getOrDefault(item, Optional.empty())
+                                            .isPresent();
+                    if (changes.items().containsKey(item) || (chosen.containsKey(item) && !names))
+                        return;
+                    Optional.ofNullable(solved.get(base))
+                            .ifPresentOrElse(
+                                    value -> solved.put(item, value), () -> solved.remove(item));
+                });
         values = Map.copyOf(solved);
     }
 
