@@ -39,14 +39,34 @@ public final class CoinLabelsFormatter {
         return Optional.of(Component.literal(text.toString()));
     }
 
+    /** Every digit for a command: symbols as written, picture coins by name for the console. */
+    public static MutableComponent readable(long amount) {
+        MutableComponent text = Component.empty();
+        for (CoinAmountEntity part : CoinsFormatter.exact(amount, MoneyState.current())) {
+            if (!text.getSiblings().isEmpty()) text.append(" ");
+            if (part.coin().icon().isPresent()) {
+                text.append(named(part));
+            } else {
+                text.append(CoinsFormatter.text(part));
+            }
+        }
+        return text;
+    }
+
     /** An amount for the narrator: every digit, and the coins by name. */
     public static MutableComponent spoken(long amount) {
         MutableComponent text = Component.empty();
         for (CoinAmountEntity part : CoinsFormatter.exact(amount, MoneyState.current())) {
             if (!text.getSiblings().isEmpty()) text.append(" ");
-            String name = part.coin().name();
-            text.append(part.number() + " ").append(Component.translatableWithFallback(name, name));
+            text.append(named(part));
         }
         return text;
+    }
+
+    /** So many of a coin, by its name. */
+    private static MutableComponent named(CoinAmountEntity part) {
+        String name = part.coin().name();
+        return Component.literal(part.number() + " ")
+                .append(Component.translatableWithFallback(name, name));
     }
 }

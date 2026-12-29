@@ -93,7 +93,7 @@ public final class ValueCommand {
                         Component.translatable(
                                 "message.equivalent_access." + done,
                                 id,
-                                CoinLabelsFormatter.spoken(value.orElse(0L))),
+                                CoinLabelsFormatter.readable(value.orElse(0L))),
                 true);
         return 1;
     }

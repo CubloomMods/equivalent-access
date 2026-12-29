@@ -4,7 +4,7 @@
 
 ### Changed
 
-- `value set` and the Bestiary's price name your coins instead of copper.
+- `value set` and the Bestiary's price show your coins instead of copper.
 
 ## 0.2.0 - 2026-12-28
 

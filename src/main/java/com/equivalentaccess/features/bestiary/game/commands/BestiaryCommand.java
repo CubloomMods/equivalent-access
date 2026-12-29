@@ -112,7 +112,9 @@ public final class BestiaryCommand {
                         case "shown" -> Boolean.toString(settings.shown());
                         case "sigil" -> Boolean.toString(settings.sigil());
                         case "price" ->
-                                price > 0 ? CoinLabelsFormatter.spoken(price).getString() : "none";
+                                price > 0
+                                        ? CoinLabelsFormatter.readable(price).getString()
+                                        : "none";
                         case "kills" -> Integer.toString(settings.kills());
                         case "boss" -> Boolean.toString(settings.boss());
                         case "loot" -> settings.loot().name().toLowerCase(Locale.ROOT);
