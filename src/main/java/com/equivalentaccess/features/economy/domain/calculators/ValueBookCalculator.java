@@ -8,6 +8,7 @@ import com.equivalentaccess.features.economy.domain.entities.ShippedValuesEntity
 import com.equivalentaccess.features.economy.domain.entities.ValueBookEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueOriginEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueOverridesEntity;
+import com.equivalentaccess.features.economy.domain.entities.ValueRuleEntity;
 import com.equivalentaccess.features.economy.domain.gateways.GameItemsGateway;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -105,17 +106,19 @@ public final class ValueBookCalculator {
                         origins.put(item, origin(Enums.ValueOrigin.RECIPE, List.of()));
                     }
                 });
-        return book(values, taught(changes, teaching, ends(teaching)), origins);
+        return book(values, taught(changes, teaching, ends(teaching)), origins, changes.rules());
     }
 
-    /** One record for each item any of the three says something about. */
+    /** One record for each item anything says something about. */
     private static ValueBookEntity book(
             Map<String, AmountEntity> values,
             Map<String, Optional<String>> taught,
-            Map<String, ValueOriginEntity> origins) {
+            Map<String, ValueOriginEntity> origins,
+            Map<String, List<ValueRuleEntity>> rules) {
         Set<String> ids = new HashSet<>(values.keySet());
         ids.addAll(taught.keySet());
         ids.addAll(origins.keySet());
+        ids.addAll(rules.keySet());
         Map<String, ItemValueEntity> items = new HashMap<>();
         for (String id : ids) {
             items.put(
@@ -123,7 +126,8 @@ public final class ValueBookCalculator {
                     new ItemValueEntity(
                             Optional.ofNullable(values.get(id)),
                             taught.getOrDefault(id, Optional.of(id)),
-                            Optional.ofNullable(origins.get(id))));
+                            Optional.ofNullable(origins.get(id)),
+                            rules.getOrDefault(id, List.of())));
         }
         return new ValueBookEntity(items);
     }

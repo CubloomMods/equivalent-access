@@ -209,6 +209,17 @@ class JsonOverrideRepositoryTest {
 
             assertEquals(JsonParser.parseString("{\"a:b\":{\"value\":5}}"), values(path));
         }
+
+        /** Rules that only a datapack writes are not dropped by setting a value. */
+        @Test
+        void changeWritesAnObjectWhenADatapackGivesRules() throws IOException {
+            write("{\"values\":{\"a:b\":{\"by\":\"a:c\",\"times\":{\"1\":2}}}}");
+            Path path = folder.resolve("values.json");
+
+            over(path).change("a:b", Optional.of(5L));
+
+            assertEquals(JsonParser.parseString("{\"a:b\":{\"value\":5}}"), values(path));
+        }
     }
 
     /** Cases for {@code teach()}. */

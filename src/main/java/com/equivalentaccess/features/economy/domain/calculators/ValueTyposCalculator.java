@@ -23,6 +23,7 @@ public final class ValueTyposCalculator {
             Predicate<String> tagHasItems) {
         Set<String> items = new TreeSet<>(changes.items().keySet());
         items.addAll(changes.learns().keySet());
+        items.addAll(changes.rules().keySet());
         changes.learns().values().forEach(target -> target.ifPresent(items::add));
         List<String> problems = new ArrayList<>();
         items.stream()

@@ -10,6 +10,7 @@ import com.google.gson.JsonParser;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -95,6 +96,21 @@ class ValuesModelTest {
 
             assertEquals(Map.of("a:b", 0L), read.values());
             assertEquals(Map.of("a:b", Optional.of("c:d")), read.learns());
+        }
+
+        /** An entry may have rules beside its value, and a bad one says why. */
+        @Test
+        void fromJsonReadsRulesAndSaysWhyOneIsBad() {
+            ValuesModel read =
+                    read(
+                            "{\"values\":{\"a:b\":{\"value\":5,\"by\":\"a:c\",\"times\":{\"1\":2}},"
+                                    + "\"a:d\":{\"by\":\"a:c\"}}}");
+
+            assertEquals(Set.of("a:b"), read.toOverrides().rules().keySet());
+            assertEquals(Map.of("a:b", 5L), read.values());
+            assertEquals(
+                    List.of("left out the value of 'a:d': a rule needs by, and prices or times"),
+                    read.problems());
         }
 
         /** A file without values is refused. */
