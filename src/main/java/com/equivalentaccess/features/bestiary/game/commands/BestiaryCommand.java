@@ -4,18 +4,15 @@ import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.bestiary.domain.entities.CreatureSettingsEntity;
 import com.equivalentaccess.features.bestiary.domain.repositories.BestiaryRepository;
-import com.equivalentaccess.features.bestiary.domain.usecases.CheckBestiaryParams;
-import com.equivalentaccess.features.bestiary.domain.usecases.CheckBestiaryUseCase;
 import com.equivalentaccess.features.bestiary.game.services.CreatureCatalogService;
 import com.equivalentaccess.features.bestiary.game.services.SigilOffersService;
-import com.equivalentaccess.features.codex.game.services.IconsService;
 import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter;
+import com.equivalentaccess.shared.platform.commands.RootCommand;
 import com.google.gson.Gson;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import java.io.IOException;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.ToIntBiFunction;
@@ -26,7 +23,7 @@ import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
-/** {@code /equivalentaccess bestiary edit|info|check}, for pack makers. */
+/** {@code /equivalentaccess bestiary edit|info}, for pack makers. */
 public final class BestiaryCommand {
     /** Writes a setting's value as a file would. */
     private static final Gson GSON = new Gson();
@@ -37,9 +34,6 @@ public final class BestiaryCommand {
     /** Each creature's price. */
     private final SigilOffersService offers;
 
-    /** Finds what is wrong with the files. */
-    private final CheckBestiaryUseCase check = new CheckBestiaryUseCase();
-
     /** Commands over these settings and prices. */
     public BestiaryCommand(BestiaryRepository repository, SigilOffersService offers) {
         this.repository = repository;
@@ -49,15 +43,11 @@ public final class BestiaryCommand {
     /** Adds the subcommands, for operators. */
     public void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
-                Commands.literal("equivalentaccess")
-                        .requires(s -> s.hasPermission(2))
+                RootCommand.literal()
                         .then(
                                 Commands.literal("bestiary")
                                         .then(onCreature("edit", this::edit))
-                                        .then(onCreature("info", this::info))
-                                        .then(
-                                                Commands.literal("check")
-                                                        .executes(c -> check(c.getSource())))));
+                                        .then(onCreature("info", this::info))));
     }
 
     /** A subcommand that takes a creature id and refuses an unknown one. */
@@ -143,22 +133,6 @@ public final class BestiaryCommand {
             source.sendSuccess(() -> line, false);
         });
         return 1;
-    }
-
-    /** Lists what is wrong with the files; returns how many problems. */
-    private int check(CommandSourceStack source) {
-        List<String> problems =
-                check.execute(
-                        new CheckBestiaryParams(
-                                repository.reports(),
-                                CreatureCatalogService::has,
-                                item -> IconsService.of(item).isPresent()));
-        if (problems.isEmpty()) {
-            say(source, "Bestiary: no problems found.");
-        } else {
-            problems.forEach(line -> source.sendFailure(Component.literal(line)));
-        }
-        return problems.size();
     }
 
     /** Answers the sender only. */

@@ -2,14 +2,17 @@ package com.equivalentaccess.features.economy;
 
 import com.equivalentaccess.app.FeatureSlice;
 import com.equivalentaccess.core.constants.Constants;
+import com.equivalentaccess.features.economy.data.datasources.ReportFileDataSource;
 import com.equivalentaccess.features.economy.data.datasources.ValuesFileDataSource;
 import com.equivalentaccess.features.economy.data.models.DefaultValuesModel;
 import com.equivalentaccess.features.economy.data.models.EconomyModel;
 import com.equivalentaccess.features.economy.data.models.KnowledgeSetsModel;
 import com.equivalentaccess.features.economy.data.models.ValuesModel;
+import com.equivalentaccess.features.economy.data.repositories.FileValueReportRepository;
 import com.equivalentaccess.features.economy.data.repositories.JsonEconomyRepository;
 import com.equivalentaccess.features.economy.data.repositories.JsonKnowledgeSetRepository;
 import com.equivalentaccess.features.economy.data.repositories.JsonOverrideRepository;
+import com.equivalentaccess.features.economy.domain.calculators.ValueTyposCalculator;
 import com.equivalentaccess.features.economy.domain.entities.ShippedValuesEntity;
 import com.equivalentaccess.features.economy.domain.repositories.KnowledgeSetRepository;
 import com.equivalentaccess.features.economy.domain.services.ItemValuesService;
@@ -17,6 +20,7 @@ import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import com.equivalentaccess.features.economy.domain.states.ClientAccountState;
 import com.equivalentaccess.features.economy.domain.usecases.LearnKnowledgeSetParams;
 import com.equivalentaccess.features.economy.domain.usecases.LearnKnowledgeSetUseCase;
+import com.equivalentaccess.features.economy.domain.usecases.ReportValuesUseCase;
 import com.equivalentaccess.features.economy.game.commands.KnowledgeCommand;
 import com.equivalentaccess.features.economy.game.commands.ValueCommand;
 import com.equivalentaccess.features.economy.game.gateways.PlayerLearnerGateway;
@@ -35,13 +39,18 @@ import com.equivalentaccess.shared.config.services.ConfigSourcesService;
 import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
 import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -121,7 +130,16 @@ public final class EconomySlice implements FeatureSlice, KnowledgeTeacherService
                         new JsonEconomyRepository(
                                 sources.file(Constants.Value.ECONOMY_FILE, EconomyModel::fromJson),
                                 () -> System.nanoTime() / 1_000_000));
-        this.command = new ValueCommand(overrides);
+        this.command =
+                new ValueCommand(
+                        overrides,
+                        prices,
+                        new ReportValuesUseCase(
+                                prices,
+                                new FileValueReportRepository(
+                                        new ReportFileDataSource(
+                                                ModPathCalculator.config(
+                                                        Constants.Value.REPORTS_FOLDER)))));
         this.sets =
                 new JsonKnowledgeSetRepository(
                         sources.file(Constants.Knowledge.FILE, KnowledgeSetsModel::fromJson),
@@ -157,6 +175,21 @@ public final class EconomySlice implements FeatureSlice, KnowledgeTeacherService
                                             tier,
                                             accounts)));
         }
+    }
+
+    /** The items and tags the values name that the game does not have. */
+    @Override
+    public List<String> problems(CommandSourceStack source) {
+        return ValueTyposCalculator.problems(
+                overrides.get(),
+                id -> {
+                    ResourceLocation key = ResourceLocation.tryParse(id);
+                    return key != null
+                            && key.toString().equals(id)
+                            && BuiltInRegistries.ITEM.containsKey(key);
+                },
+                ModList.get()::isLoaded,
+                tag -> !game.tagged(tag).isEmpty());
     }
 
     /** What items cost and pay. */

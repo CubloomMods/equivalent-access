@@ -6,12 +6,15 @@ import com.equivalentaccess.core.errors.Failure;
 import com.equivalentaccess.features.bestiary.client.gateways.BestiaryFacesGateway;
 import com.equivalentaccess.features.bestiary.client.handlers.BestiaryTabHandler;
 import com.equivalentaccess.features.bestiary.data.repositories.JsonBestiaryRepository;
+import com.equivalentaccess.features.bestiary.domain.entities.ConfigReportEntity;
 import com.equivalentaccess.features.bestiary.domain.entities.CreatureSettingsEntity;
 import com.equivalentaccess.features.bestiary.domain.entities.LootRuleEntity;
 import com.equivalentaccess.features.bestiary.domain.repositories.BestiaryRepository;
 import com.equivalentaccess.features.bestiary.domain.repositories.SummonRulesRepository;
 import com.equivalentaccess.features.bestiary.domain.usecases.BuySigilParams;
 import com.equivalentaccess.features.bestiary.domain.usecases.BuySigilUseCase;
+import com.equivalentaccess.features.bestiary.domain.usecases.CheckBestiaryParams;
+import com.equivalentaccess.features.bestiary.domain.usecases.CheckBestiaryUseCase;
 import com.equivalentaccess.features.bestiary.domain.usecases.SummonCreatureUseCase;
 import com.equivalentaccess.features.bestiary.game.commands.BestiaryCommand;
 import com.equivalentaccess.features.bestiary.game.handlers.KillCounterHandler;
@@ -41,6 +44,7 @@ import com.equivalentaccess.features.bestiary.game.services.SigilOffersService;
 import com.equivalentaccess.features.bestiary.game.services.SigilService;
 import com.equivalentaccess.features.codex.client.registries.HubTabsRegistry;
 import com.equivalentaccess.features.codex.domain.services.ClientFeedbackService;
+import com.equivalentaccess.features.codex.game.services.IconsService;
 import com.equivalentaccess.features.codex.game.states.CodexSessionState;
 import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import com.equivalentaccess.features.economy.game.services.AccountsService;
@@ -48,9 +52,11 @@ import com.equivalentaccess.shared.config.services.ConfigSourcesService;
 import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
 import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -131,6 +137,26 @@ public final class BestiarySlice implements TabSlice {
     @Override
     public String name() {
         return "bestiary";
+    }
+
+    /** Unknown creatures and items in the Bestiary files, and what creature files get wrong. */
+    @Override
+    public List<String> problems(CommandSourceStack source) {
+        // the shared rules file's own problems are already among the config files' problems
+        List<ConfigReportEntity> reports =
+                repository.reports().stream()
+                        .map(r ->
+                                r.file().equals(Constants.Bestiary.RULES_FILE)
+                                        ? new ConfigReportEntity(
+                                                r.file(), r.entityId(), List.of(), r.items())
+                                        : r)
+                        .toList();
+        return new CheckBestiaryUseCase()
+                .execute(
+                        new CheckBestiaryParams(
+                                reports,
+                                CreatureCatalogService::has,
+                                item -> IconsService.of(item).isPresent()));
     }
 
     /** Adds the saved data, the messages and the reference file, and counts kills. */

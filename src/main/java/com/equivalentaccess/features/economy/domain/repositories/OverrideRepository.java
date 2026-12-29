@@ -9,9 +9,18 @@ public interface OverrideRepository {
     /** The changes of the last good read. */
     public ValueOverridesEntity get();
 
+    /** Whether the config folder's own file has this entry, rather than only a datapack. */
+    boolean inFile(String key);
+
     /**
-     * Keeps {@code value} for the item, 0 meaning it cannot be traded, or forgets the item's entry
-     * when empty. Fails, changing nothing, when what is kept cannot be read or written.
+     * Keeps {@code value} for the item, 0 meaning it cannot be traded, or forgets the item's whole
+     * entry when empty. Fails, changing nothing, when what is kept cannot be read or written.
      */
     Optional<Failure> change(String itemId, Optional<Long> value);
+
+    /**
+     * Keeps what selling the item teaches, empty for nothing, beside its value. Fails as {@link
+     * #change} does.
+     */
+    Optional<Failure> teach(String itemId, Optional<String> target);
 }

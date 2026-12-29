@@ -7,6 +7,18 @@ import org.slf4j.LoggerFactory;
 
 /** Every named constant of the mod, one group for each area. */
 public final class Constants {
+    /** The mod's commands. */
+    public static final class Command {
+        /** The word every command starts with. */
+        public static final String ROOT = "equivalentaccess";
+
+        /** The permission level a command needs: an operator's. */
+        public static final int PERMISSION = 2;
+
+        /** Holds constants only: never made. */
+        private Command() {}
+    }
+
     /** Fixed values and built-in choices of the Bestiary. */
     public static final class Bestiary {
         /** The file of the shared rules. */
@@ -1091,6 +1103,12 @@ public final class Constants {
 
     /** The files that price items, and what a missing one is given. */
     public static final class Value {
+        /** The folder of the config folder that value reports are written to. */
+        public static final String REPORTS_FOLDER = "reports";
+
+        /** How many items without a value a report names in chat. */
+        public static final int MOST_MISSING_SHOWN = 20;
+
         /** The file of item values. */
         public static final String VALUES_FILE = "values.json";
 

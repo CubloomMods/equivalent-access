@@ -11,7 +11,7 @@ Tabs that sell items or run commands, one file each in `shops/`. A new install h
                  "stack": {"id": "mod:item", "count": 1, "components": {"mod:component": "value"}},
                  "unlock": {"stat": "income", "value": 100}, "limit": 1 } ] }
 ```
-`stack` is a full item stack with data components, so one item id can be sold as many different things (spell tomes, enchanted books...). `unlock` is optional (same stats as rewards). `limit` is optional (max purchases per player). Check a file from the console or in game: `/equivalentaccess shop check <id>` lists entries that do not resolve, commands that do not parse and facts with invalid data paths.
+`stack` is a full item stack with data components, so one item id can be sold as many different things (spell tomes, enchanted books...). `unlock` is optional (same stats as rewards). `limit` is optional (max purchases per player). Check a file from the console or in game: `/equivalentaccess check` lists, for each shop, entries that do not resolve, commands that do not parse and facts with invalid data paths.
 
 ## Teaching instead of giving: `commands`
 An entry with `commands` runs them as the buyer (permission level 4, `%player%` = their name) instead of handing over its stack, which then serves only as the icon. Their replies are not shown in chat, and what a command says on purpose, such as `say`, still is:

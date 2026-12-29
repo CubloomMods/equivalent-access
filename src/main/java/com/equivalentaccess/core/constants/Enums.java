@@ -2,6 +2,22 @@ package com.equivalentaccess.core.constants;
 
 /** The enums of the mod. */
 public final class Enums {
+    /** Where an item's value comes from. */
+    public enum ValueOrigin {
+        /** The pack's entry for the item. */
+        PACK_ITEM,
+        /** The pack's entry for a tag the item is in. */
+        PACK_TAG,
+        /** Another item's value, which this one stands for. */
+        COPIED,
+        /** The values the mod ships. */
+        BUILT_IN,
+        /** What a recipe uses up. */
+        RECIPE,
+        /** The pack set it to 0, so it is not traded. */
+        REMOVED
+    }
+
     /** How many holdings one purchase asks for. */
     public enum BuyAmount {
         /** The next one. */
