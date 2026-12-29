@@ -111,10 +111,7 @@ public final class BestiaryCommand {
                     switch (name) {
                         case "shown" -> Boolean.toString(settings.shown());
                         case "sigil" -> Boolean.toString(settings.sigil());
-                        case "price" ->
-                                price > 0
-                                        ? CoinLabelsFormatter.readable(price).getString()
-                                        : "none";
+                        case "price" -> "none";
                         case "kills" -> Integer.toString(settings.kills());
                         case "boss" -> Boolean.toString(settings.boss());
                         case "loot" -> settings.loot().name().toLowerCase(Locale.ROOT);
@@ -136,7 +133,14 @@ public final class BestiaryCommand {
                         default -> settings.portraitScale().map(String::valueOf).orElse("fitted");
                     };
             String layer = from.name().toLowerCase(Locale.ROOT).replace('_', ' ');
-            say(source, "  " + name + ": " + value + " (" + layer + ")");
+            // the price stays a component, so that the reader's game names its coins
+            Component shown =
+                    name.equals("price") && price > 0
+                            ? CoinLabelsFormatter.readable(price)
+                            : Component.literal(value);
+            Component line =
+                    Component.literal("  " + name + ": ").append(shown).append(" (" + layer + ")");
+            source.sendSuccess(() -> line, false);
         });
         return 1;
     }
