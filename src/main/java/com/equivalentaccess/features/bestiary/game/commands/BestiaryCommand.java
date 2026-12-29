@@ -9,6 +9,7 @@ import com.equivalentaccess.features.bestiary.domain.usecases.CheckBestiaryUseCa
 import com.equivalentaccess.features.bestiary.game.services.CreatureCatalogService;
 import com.equivalentaccess.features.bestiary.game.services.SigilOffersService;
 import com.equivalentaccess.features.codex.game.services.IconsService;
+import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter;
 import com.google.gson.Gson;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.ArgumentType;
@@ -110,7 +111,8 @@ public final class BestiaryCommand {
                     switch (name) {
                         case "shown" -> Boolean.toString(settings.shown());
                         case "sigil" -> Boolean.toString(settings.sigil());
-                        case "price" -> price > 0 ? price + " copper" : "none";
+                        case "price" ->
+                                price > 0 ? CoinLabelsFormatter.spoken(price).getString() : "none";
                         case "kills" -> Integer.toString(settings.kills());
                         case "boss" -> Boolean.toString(settings.boss());
                         case "loot" -> settings.loot().name().toLowerCase(Locale.ROOT);
