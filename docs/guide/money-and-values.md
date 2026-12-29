@@ -64,12 +64,36 @@ Selling above buying is allowed and logged as a warning, since players can then 
 
 - A number is the item's value, and `0` means the item cannot be traded.
 - `#` names an item tag, and an item beats its tag.
-- `{"sells_as": "minecraft:book"}` makes an item trade as another one.
+- An item can instead have an object with `value`, `learns` or both.
+
+### Value and learns
+
+`learns` is what selling the item teaches. Leave it out for the item itself, name another item, or use `false` for nothing.
+
+```json
+{ "values": {
+  "minecraft:enchanted_book": { "value": 200, "learns": "minecraft:book" },
+  "minecraft:nether_star": { "value": 5000, "learns": false } } }
+```
+
+| Entry | Value comes from | Selling teaches |
+| --- | --- | --- |
+| `200` | 200 | Itself |
+| `{ "learns": "minecraft:book" }` | The book | The book |
+| `{ "value": 200, "learns": "minecraft:book" }` | 200 | The book |
+| `{ "value": 5000, "learns": false }` | 5000 | Nothing |
+| `{ "learns": false }` | Its normal value | Nothing |
+
+- `value` still takes the sell percentage: 200 at 75% pays 150.
+- An item that teaches nothing cannot be bought, even if a player learned it before. Knowledge sets and rewards skip it.
+- An item that names one that teaches nothing teaches nothing too.
+- Tags take only a number.
+- `sells_as`, from 0.2.0, is still read as `learns` with an item id.
 
 ## Selling rules
 
 - A potion, a tipped arrow and an enchanted book sell as the glass bottle, the arrow and the book: the player learns that item.
-- They are worth what it is, until you give them a number of their own, which changes only them.
+- They are worth what it is, until you give them a `value` of their own, which changes only them.
 - A price above the glass bottle's for `minecraft:potion` lets players earn by filling bottles with water.
 - A price is the item's value times the buy or sell percentage. A purchase or sale is rounded **up** to a whole number once, on its total.
 - A damaged item pays by the durability left.
