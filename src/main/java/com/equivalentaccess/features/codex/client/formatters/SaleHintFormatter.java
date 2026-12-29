@@ -7,7 +7,10 @@ import com.equivalentaccess.features.codex.domain.entities.SaleQuoteEntity;
 import com.equivalentaccess.features.codex.domain.entities.TradeStackEntity;
 import com.equivalentaccess.features.codex.game.mappers.ItemTradeStackMapper;
 import com.equivalentaccess.features.economy.domain.services.PriceListService;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.OptionalLong;
 import java.util.function.Predicate;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
@@ -51,13 +54,21 @@ public final class SaleHintFormatter {
             return why(inCodex, key, ChatFormatting.RED);
         }
         SaleQuoteEntity one = appraiser.appraise(of(stack.copyWithCount(1), registries));
-        return PriceLinesFormatter.of(
-                PriceHintCalculator.held(
-                        whole.total(),
-                        prices.buyPrice(prices.soldAs(offered.itemId())),
-                        one.total(),
-                        stack.getCount(),
-                        shift));
+        Optional<String> taught = prices.teaches(offered.itemId());
+        OptionalLong buy =
+                taught.map(item -> OptionalLong.of(prices.buyPrice(item)))
+                        .orElseGet(OptionalLong::empty);
+        List<Component> lines =
+                new ArrayList<>(
+                        PriceLinesFormatter.of(
+                                PriceHintCalculator.held(
+                                        whole.total(), buy, one.total(), stack.getCount(), shift)));
+        if (taught.isEmpty()) {
+            lines.add(
+                    Component.translatable("screen.equivalent_access.no_buy_back")
+                            .withStyle(ChatFormatting.GRAY));
+        }
+        return lines;
     }
 
     /** Whether it is altered only decides about asking, which the server does: prices ignore it. */

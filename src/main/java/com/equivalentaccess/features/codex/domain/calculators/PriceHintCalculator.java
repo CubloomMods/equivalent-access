@@ -4,6 +4,7 @@ import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.codex.domain.entities.PriceTagEntity;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.OptionalLong;
 
 /**
  * Which prices a tooltip shows: one, the one that matters where the player is, and the rest only
@@ -14,15 +15,15 @@ public final class PriceHintCalculator {
     private PriceHintCalculator() {}
 
     /**
-     * For an item the player has: what selling all of it pays. With shift, also what one costs, and
-     * what one of a stack pays.
+     * For an item the player has: what selling all of it pays. With shift, also what one of a stack
+     * pays, and what one costs when it can be bought.
      */
     public static List<PriceTagEntity> held(
-            long stackSells, long buy, long eachSells, int count, boolean shift) {
+            long stackSells, OptionalLong buy, long eachSells, int count, boolean shift) {
         List<PriceTagEntity> lines = new ArrayList<>();
         lines.add(new PriceTagEntity(Enums.PriceLine.SELLS_FOR, stackSells));
         if (shift) {
-            lines.add(new PriceTagEntity(Enums.PriceLine.BUY, buy));
+            buy.ifPresent(cost -> lines.add(new PriceTagEntity(Enums.PriceLine.BUY, cost)));
             if (count > 1) lines.add(new PriceTagEntity(Enums.PriceLine.EACH, eachSells));
         }
         return lines;

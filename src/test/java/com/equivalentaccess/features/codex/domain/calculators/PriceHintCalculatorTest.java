@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.codex.domain.entities.PriceTagEntity;
 import java.util.List;
+import java.util.OptionalLong;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -27,20 +28,33 @@ class PriceHintCalculatorTest {
         /** A carried stack shows only its sale value. */
         @Test
         void heldShowsOnlyWhatTheStackSellsFor() {
-            assertEquals(List.of(SELLS), PriceHintCalculator.held(640, 14, 10, 64, false));
+            assertEquals(
+                    List.of(SELLS),
+                    PriceHintCalculator.held(640, OptionalLong.of(14), 10, 64, false));
         }
 
         /** Shift also shows the buy and single prices. */
         @Test
         void heldWithShiftAddsTheBuyAndSinglePrices() {
             assertEquals(
-                    List.of(SELLS, BUY, EACH), PriceHintCalculator.held(640, 14, 10, 64, true));
+                    List.of(SELLS, BUY, EACH),
+                    PriceHintCalculator.held(640, OptionalLong.of(14), 10, 64, true));
+        }
+
+        /** What cannot be bought shows no buy price. */
+        @Test
+        void heldWithoutABuyPriceLeavesItOut() {
+            assertEquals(
+                    List.of(SELLS, EACH),
+                    PriceHintCalculator.held(640, OptionalLong.empty(), 10, 64, true));
         }
 
         /** A single item does not show the same sale twice. */
         @Test
         void heldOfOneItemDoesNotRepeatItsPrice() {
-            assertEquals(List.of(SELLS, BUY), PriceHintCalculator.held(640, 14, 640, 1, true));
+            assertEquals(
+                    List.of(SELLS, BUY),
+                    PriceHintCalculator.held(640, OptionalLong.of(14), 640, 1, true));
         }
     }
 
