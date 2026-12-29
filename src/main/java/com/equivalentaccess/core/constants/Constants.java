@@ -1103,6 +1103,12 @@ public final class Constants {
 
     /** The files that price items, and what a missing one is given. */
     public static final class Value {
+        /** The folder of the config folder that value reports are written to. */
+        public static final String REPORTS_FOLDER = "reports";
+
+        /** How many items without a value a report names in chat. */
+        public static final int MOST_MISSING_SHOWN = 20;
+
         /** The file of item values. */
         public static final String VALUES_FILE = "values.json";
 

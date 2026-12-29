@@ -15,6 +15,11 @@ public interface ValueRepository {
         return Map.of();
     }
 
+    /** The source of every value and removal; a recipe's ingredients are not filled in. */
+    default Map<String, ValueOriginEntity> origins() {
+        return Map.of();
+    }
+
     /** Where the item's value comes from; empty for one that has none and was not removed. */
     default Optional<ValueOriginEntity> origin(String itemId) {
         return Optional.empty();

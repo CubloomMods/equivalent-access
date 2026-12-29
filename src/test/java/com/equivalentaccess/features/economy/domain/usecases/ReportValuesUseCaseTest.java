@@ -1,0 +1,88 @@
+package com.equivalentaccess.features.economy.domain.usecases;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import com.equivalentaccess.core.constants.Enums;
+import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
+import com.equivalentaccess.features.economy.domain.entities.EconomySettingsEntity;
+import com.equivalentaccess.features.economy.domain.entities.ValueOriginEntity;
+import com.equivalentaccess.features.economy.domain.repositories.ValueRepository;
+import com.equivalentaccess.features.economy.domain.services.PriceListService;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
+/** Tests of {@link ReportValuesUseCase}. */
+class ReportValuesUseCaseTest {
+    /** The lines the last report saved. */
+    private final List<String> saved = new ArrayList<>();
+
+    /** A gem with a value, a rock set to 0 and dust with neither. */
+    private final PriceListService prices =
+            new PriceListService(
+                    new ValueRepository() {
+                        /** The gem's value. */
+                        @Override
+                        public Map<String, AmountEntity> all() {
+                            return Map.of("a:gem", AmountEntity.of(5));
+                        }
+
+                        /** Where the gem comes from and that the rock was removed. */
+                        @Override
+                        public Map<String, ValueOriginEntity> origins() {
+                            return Map.of(
+                                    "a:gem",
+                                    new ValueOriginEntity(Enums.ValueOrigin.BUILT_IN, List.of()),
+                                    "a:rock",
+                                    new ValueOriginEntity(Enums.ValueOrigin.REMOVED, List.of()));
+                        }
+                    },
+                    () -> new EconomySettingsEntity(100, 75));
+
+    /** The report of the three items, saved or not. */
+    private ReportValuesResult report(boolean writable) {
+        return new ReportValuesUseCase(
+                        prices,
+                        (name, lines) -> {
+                            saved.addAll(lines);
+                            return writable ? Optional.of(name + ".tsv") : Optional.empty();
+                        })
+                .execute(new ReportValuesParams("a", List.of("a:rock", "a:gem", "a:dust")));
+    }
+
+    /** Cases for {@code execute()}. */
+    @Nested
+    @DisplayName("Method execute() behaves correctly")
+    class Execute {
+        /** Each item is counted once and written in name order. */
+        @Test
+        void executeCountsAndListsEveryItem() {
+            ReportValuesResult result = report(true);
+
+            assertEquals(1, result.priced());
+            assertEquals(1, result.removed());
+            assertEquals(List.of("a:dust"), result.missing());
+            assertEquals(Optional.of("a.tsv"), result.file());
+            assertEquals(
+                    List.of(
+                            "item\tvalue\tsource\tselling teaches",
+                            "a:dust\t\tnone\ta:dust",
+                            "a:gem\t5\tbuilt in\ta:gem",
+                            "a:rock\t\tremoved\ta:rock"),
+                    saved);
+        }
+
+        /** A list that cannot be written is still counted. */
+        @Test
+        void executeSaysWhenTheListWasNotWritten() {
+            ReportValuesResult result = report(false);
+
+            assertEquals(Optional.empty(), result.file());
+            assertEquals(1, result.priced());
+        }
+    }
+}

@@ -2,11 +2,13 @@ package com.equivalentaccess.features.economy;
 
 import com.equivalentaccess.app.FeatureSlice;
 import com.equivalentaccess.core.constants.Constants;
+import com.equivalentaccess.features.economy.data.datasources.ReportFileDataSource;
 import com.equivalentaccess.features.economy.data.datasources.ValuesFileDataSource;
 import com.equivalentaccess.features.economy.data.models.DefaultValuesModel;
 import com.equivalentaccess.features.economy.data.models.EconomyModel;
 import com.equivalentaccess.features.economy.data.models.KnowledgeSetsModel;
 import com.equivalentaccess.features.economy.data.models.ValuesModel;
+import com.equivalentaccess.features.economy.data.repositories.FileValueReportRepository;
 import com.equivalentaccess.features.economy.data.repositories.JsonEconomyRepository;
 import com.equivalentaccess.features.economy.data.repositories.JsonKnowledgeSetRepository;
 import com.equivalentaccess.features.economy.data.repositories.JsonOverrideRepository;
@@ -18,6 +20,7 @@ import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import com.equivalentaccess.features.economy.domain.states.ClientAccountState;
 import com.equivalentaccess.features.economy.domain.usecases.LearnKnowledgeSetParams;
 import com.equivalentaccess.features.economy.domain.usecases.LearnKnowledgeSetUseCase;
+import com.equivalentaccess.features.economy.domain.usecases.ReportValuesUseCase;
 import com.equivalentaccess.features.economy.game.commands.KnowledgeCommand;
 import com.equivalentaccess.features.economy.game.commands.ValueCommand;
 import com.equivalentaccess.features.economy.game.gateways.PlayerLearnerGateway;
@@ -127,7 +130,16 @@ public final class EconomySlice implements FeatureSlice, KnowledgeTeacherService
                         new JsonEconomyRepository(
                                 sources.file(Constants.Value.ECONOMY_FILE, EconomyModel::fromJson),
                                 () -> System.nanoTime() / 1_000_000));
-        this.command = new ValueCommand(overrides);
+        this.command =
+                new ValueCommand(
+                        overrides,
+                        prices,
+                        new ReportValuesUseCase(
+                                prices,
+                                new FileValueReportRepository(
+                                        new ReportFileDataSource(
+                                                ModPathCalculator.config(
+                                                        Constants.Value.REPORTS_FOLDER)))));
         this.sets =
                 new JsonKnowledgeSetRepository(
                         sources.file(Constants.Knowledge.FILE, KnowledgeSetsModel::fromJson),

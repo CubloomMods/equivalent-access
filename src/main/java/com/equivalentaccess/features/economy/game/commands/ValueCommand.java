@@ -1,31 +1,57 @@
 package com.equivalentaccess.features.economy.game.commands;
 
+import com.equivalentaccess.core.constants.Constants;
+import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
+import com.equivalentaccess.features.economy.domain.entities.ValueOriginEntity;
+import com.equivalentaccess.features.economy.domain.formatters.AmountTextFormatter;
 import com.equivalentaccess.features.economy.domain.repositories.OverrideRepository;
+import com.equivalentaccess.features.economy.domain.services.PriceListService;
+import com.equivalentaccess.features.economy.domain.usecases.ReportValuesParams;
+import com.equivalentaccess.features.economy.domain.usecases.ReportValuesResult;
+import com.equivalentaccess.features.economy.domain.usecases.ReportValuesUseCase;
 import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter;
 import com.equivalentaccess.shared.platform.commands.RootCommand;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.LongArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.ResourceArgument;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 
-/** {@code /equivalentaccess value set|reset|remove|learns}, for pack makers and operators. */
+/**
+ * {@code /equivalentaccess value get|report|set|reset|remove|learns}, for pack makers and
+ * operators.
+ */
 public final class ValueCommand {
     /** The pack's value changes. */
     private final OverrideRepository overrides;
 
-    /** Changes values in {@code overrides}. */
-    public ValueCommand(OverrideRepository overrides) {
+    /** Prices, and where values come from. */
+    private final PriceListService prices;
+
+    /** Lists a mod's values. */
+    private final ReportValuesUseCase report;
+
+    /** Reads {@code prices} and changes values in {@code overrides}. */
+    public ValueCommand(
+            OverrideRepository overrides, PriceListService prices, ReportValuesUseCase report) {
         this.overrides = overrides;
+        this.prices = prices;
+        this.report = report;
     }
 
     /** Adds the value subcommands. */
@@ -35,6 +61,19 @@ public final class ValueCommand {
                 RootCommand.literal()
                         .then(
                                 Commands.literal("value")
+                                        .then(
+                                                Commands.literal("get")
+                                                        .executes(c -> get(c.getSource(), held(c)))
+                                                        .then(
+                                                                item(context)
+                                                                        .executes(c ->
+                                                                                get(
+                                                                                        c
+                                                                                                .getSource(),
+                                                                                        id(
+                                                                                                c,
+                                                                                                "item")))))
+                                        .then(Commands.literal("report").then(mod()))
                                         .then(
                                                 Commands.literal("set")
                                                         .then(item(context).then(amount())))
@@ -59,6 +98,110 @@ public final class ValueCommand {
                                                                                         Optional.of(
                                                                                                 0L),
                                                                                         "value_removed"))))));
+    }
+
+    /** The id of what the sender holds; a console has no hand and is told so. */
+    private static String held(CommandContext<CommandSourceStack> context)
+            throws CommandSyntaxException {
+        ItemStack stack = context.getSource().getPlayerOrException().getMainHandItem();
+        return BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+    }
+
+    /** Says what the item is worth, why, and what selling it teaches. */
+    private int get(CommandSourceStack source, String id) {
+        say(source, Component.literal(id));
+        Optional<ValueOriginEntity> origin = prices.origin(id);
+        AmountEntity value = prices.values().get(id);
+        if (value == null) {
+            say(source, line(origin.isPresent() ? "value_removed_by_pack" : "value_none"));
+            return 0;
+        }
+        say(
+                source,
+                line(
+                        "value_get",
+                        AmountTextFormatter.plain(value),
+                        CoinLabelsFormatter.readable(prices.buyPrice(id)),
+                        CoinLabelsFormatter.readable(prices.sellPrice(id, 0, 0))));
+        origin.ifPresent(found -> say(source, from(id, found)));
+        say(
+                source,
+                prices.teaches(id)
+                        .map(target -> line("value_teaches", target))
+                        .orElseGet(() -> line("value_teaches_nothing")));
+        return 1;
+    }
+
+    /** The line that names a value's source. */
+    private Component from(String id, ValueOriginEntity origin) {
+        return switch (origin.kind()) {
+            case PACK_ITEM ->
+                    line(overrides.inFile(id) ? "value_from_file" : "value_from_datapack");
+            case PACK_TAG ->
+                    line(
+                            overrides.inFile("#" + origin.from().get(0))
+                                    ? "value_from_file_tag"
+                                    : "value_from_datapack_tag",
+                            origin.from().get(0));
+            case COPIED -> line("value_from_item", origin.from().get(0));
+            case BUILT_IN -> line("value_from_mod");
+            case RECIPE -> line("value_from_recipe", String.join(", ", origin.from()));
+            case REMOVED -> line("value_removed_by_pack");
+        };
+    }
+
+    /** One translated line. */
+    private static Component line(String key, Object... args) {
+        return Component.translatable("message.equivalent_access." + key, args);
+    }
+
+    /** Answers the sender only. */
+    private static void say(CommandSourceStack source, Component line) {
+        source.sendSuccess(() -> line, false);
+    }
+
+    /** The mod argument of the report subcommand. */
+    private RequiredArgumentBuilder<CommandSourceStack, String> mod() {
+        return Commands.argument("mod", StringArgumentType.word())
+                .suggests((c, b) ->
+                        SharedSuggestionProvider.suggest(
+                                BuiltInRegistries.ITEM.keySet().stream()
+                                        .map(ResourceLocation::getNamespace)
+                                        .distinct(),
+                                b))
+                .executes(c -> report(c.getSource(), StringArgumentType.getString(c, "mod")));
+    }
+
+    /** Writes the mod's list and says how much of it has a value. */
+    private int report(CommandSourceStack source, String mod) {
+        List<String> items =
+                BuiltInRegistries.ITEM.keySet().stream()
+                        .filter(key -> key.getNamespace().equals(mod))
+                        .map(ResourceLocation::toString)
+                        .toList();
+        if (items.isEmpty()) {
+            source.sendFailure(line("value_report_no_items", mod));
+            return 0;
+        }
+        ReportValuesResult result = report.execute(new ReportValuesParams(mod, items));
+        say(
+                source,
+                line(
+                        "value_report",
+                        mod,
+                        result.priced(),
+                        result.missing().size(),
+                        result.removed()));
+        result.missing().stream()
+                .limit(Constants.Value.MOST_MISSING_SHOWN)
+                .forEach(item -> say(source, Component.literal("  " + item)));
+        int hidden = result.missing().size() - Constants.Value.MOST_MISSING_SHOWN;
+        if (hidden > 0) say(source, line("value_report_more", hidden));
+        result.file()
+                .ifPresentOrElse(
+                        file -> say(source, line("value_report_file", file)),
+                        () -> source.sendFailure(line("value_report_failed")));
+        return result.priced();
     }
 
     /** {@code learns <item>}, then another item or {@code nothing}. */

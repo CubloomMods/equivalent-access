@@ -56,6 +56,12 @@ class ItemValuesServiceTest {
                             return Optional.empty();
                         }
 
+                        /** No file in these tests. */
+                        @Override
+                        public boolean inFile(String key) {
+                            return false;
+                        }
+
                         /** Nor here. */
                         @Override
                         public Optional<Failure> teach(String itemId, Optional<String> target) {

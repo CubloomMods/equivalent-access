@@ -2,6 +2,7 @@ package com.equivalentaccess.features.economy.domain.services;
 
 import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.entities.EconomySettingsEntity;
+import com.equivalentaccess.features.economy.domain.entities.ValueOriginEntity;
 import com.equivalentaccess.features.economy.domain.repositories.EconomyRepository;
 import com.equivalentaccess.features.economy.domain.repositories.ValueRepository;
 import java.util.Map;
@@ -44,6 +45,16 @@ public final class PriceListService {
     /** True when a player who learned the item can buy it. */
     public boolean canBuy(String itemId) {
         return hasValue(itemId) && teaches(itemId).isPresent();
+    }
+
+    /** Where the item's value comes from; empty for one that has none and was not removed. */
+    public Optional<ValueOriginEntity> origin(String itemId) {
+        return values.origin(itemId);
+    }
+
+    /** The source of every value and removal. */
+    public Map<String, ValueOriginEntity> origins() {
+        return values.origins();
     }
 
     /** The percentages in use. */

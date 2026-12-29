@@ -42,6 +42,16 @@ public final class JsonOverrideRepository implements OverrideRepository {
         return config.get();
     }
 
+    /** Whether the values file has the entry; one that cannot be read has none. */
+    @Override
+    public boolean inFile(String key) {
+        try {
+            return file.read().getAsJsonObject("values").has(key);
+        } catch (ConfigException ex) {
+            return false;
+        }
+    }
+
     /** Writes a value beside what the entry teaches, or takes the whole entry out when empty. */
     @Override
     public Optional<Failure> change(String itemId, Optional<Long> value) {

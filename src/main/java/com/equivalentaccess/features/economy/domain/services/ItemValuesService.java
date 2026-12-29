@@ -60,6 +60,12 @@ public final class ItemValuesService implements ValueRepository {
         return current().learns();
     }
 
+    /** The source of every value and removal. */
+    @Override
+    public synchronized Map<String, ValueOriginEntity> origins() {
+        return current().origins();
+    }
+
     /** Where the item's value comes from; a recipe's ingredients are looked up only when asked. */
     @Override
     public synchronized Optional<ValueOriginEntity> origin(String itemId) {

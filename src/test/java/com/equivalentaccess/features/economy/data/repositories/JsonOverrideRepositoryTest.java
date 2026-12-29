@@ -1,6 +1,7 @@
 package com.equivalentaccess.features.economy.data.repositories;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -278,6 +279,28 @@ class JsonOverrideRepositoryTest {
                     new JsonOverrideRepository(source(), new ValuesFileDataSource(path), time::get)
                             .teach("a:b", Optional.empty()));
             assertEquals("{ not json", Files.readString(path));
+        }
+    }
+
+    /** Cases for {@code inFile()}. */
+    @Nested
+    @DisplayName("Method inFile() behaves correctly")
+    class InFile {
+        /** A folder for the files read. */
+        @TempDir Path folder;
+
+        /** Only what the file itself holds counts, and a broken file holds nothing. */
+        @Test
+        void inFileIsTrueOnlyForAnEntryOfTheFile() throws IOException {
+            Path path = folder.resolve("values.json");
+            Files.writeString(path, "{\"values\":{\"a:b\":1}}");
+            JsonOverrideRepository over =
+                    new JsonOverrideRepository(source(), new ValuesFileDataSource(path), time::get);
+
+            assertTrue(over.inFile("a:b"));
+            assertFalse(over.inFile("c:d"));
+            Files.writeString(path, "{ not json");
+            assertFalse(over.inFile("a:b"));
         }
     }
 }

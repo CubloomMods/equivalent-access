@@ -9,6 +9,9 @@ public interface OverrideRepository {
     /** The changes of the last good read. */
     public ValueOverridesEntity get();
 
+    /** Whether the config folder's own file has this entry, rather than only a datapack. */
+    boolean inFile(String key);
+
     /**
      * Keeps {@code value} for the item, 0 meaning it cannot be traded, or forgets the item's whole
      * entry when empty. Fails, changing nothing, when what is kept cannot be read or written.
