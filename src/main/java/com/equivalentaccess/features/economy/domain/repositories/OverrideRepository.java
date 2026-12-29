@@ -10,8 +10,14 @@ public interface OverrideRepository {
     public ValueOverridesEntity get();
 
     /**
-     * Keeps {@code value} for the item, 0 meaning it cannot be traded, or forgets the item's entry
-     * when empty. Fails, changing nothing, when what is kept cannot be read or written.
+     * Keeps {@code value} for the item, 0 meaning it cannot be traded, or forgets the item's whole
+     * entry when empty. Fails, changing nothing, when what is kept cannot be read or written.
      */
     Optional<Failure> change(String itemId, Optional<Long> value);
+
+    /**
+     * Keeps what selling the item teaches, empty for nothing, beside its value. Fails as {@link
+     * #change} does.
+     */
+    Optional<Failure> teach(String itemId, Optional<String> target);
 }

@@ -18,7 +18,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 
-/** {@code /equivalentaccess value set|reset|remove <item>}, for pack makers and operators. */
+/** {@code /equivalentaccess value set|reset|remove|learns}, for pack makers and operators. */
 public final class ValueCommand {
     /** The pack's value changes. */
     private final OverrideRepository overrides;
@@ -48,6 +48,7 @@ public final class ValueCommand {
                                                                                         Optional
                                                                                                 .empty(),
                                                                                         "value_reset"))))
+                                        .then(Commands.literal("learns").then(learns(context)))
                                         .then(
                                                 Commands.literal("remove")
                                                         .then(
@@ -58,6 +59,48 @@ public final class ValueCommand {
                                                                                         Optional.of(
                                                                                                 0L),
                                                                                         "value_removed"))))));
+    }
+
+    /** {@code learns <item>}, then another item or {@code nothing}. */
+    private RequiredArgumentBuilder<CommandSourceStack, Holder.Reference<Item>> learns(
+            CommandBuildContext context) {
+        return item(context)
+                .then(Commands.literal("nothing").executes(c -> teach(c, Optional.empty())))
+                .then(
+                        Commands.argument(
+                                        "target",
+                                        ResourceArgument.resource(context, Registries.ITEM))
+                                .executes(c -> teach(c, Optional.of(id(c, "target")))));
+    }
+
+    /** Writes what a sale of the item teaches and says so. */
+    private int teach(CommandContext<CommandSourceStack> context, Optional<String> target)
+            throws CommandSyntaxException {
+        String id = id(context, "item");
+        CommandSourceStack source = context.getSource();
+        if (overrides.teach(id, target).isPresent()) {
+            source.sendFailure(
+                    Component.translatable("message.equivalent_access.value_file_broken"));
+            return 0;
+        }
+        source.sendSuccess(
+                () ->
+                        Component.translatable(
+                                "message.equivalent_access."
+                                        + (target.isPresent() ? "value_learns" : "value_no_learns"),
+                                id,
+                                target.orElse("")),
+                true);
+        return 1;
+    }
+
+    /** The id of an item argument. */
+    private static String id(CommandContext<CommandSourceStack> context, String name)
+            throws CommandSyntaxException {
+        return ResourceArgument.getResource(context, name, Registries.ITEM)
+                .key()
+                .location()
+                .toString();
     }
 
     /** The item argument of a subcommand. */
@@ -76,11 +119,7 @@ public final class ValueCommand {
     /** Applies the change and says how it went. */
     private int run(CommandContext<CommandSourceStack> context, Optional<Long> value, String done)
             throws CommandSyntaxException {
-        String id =
-                ResourceArgument.getResource(context, "item", Registries.ITEM)
-                        .key()
-                        .location()
-                        .toString();
+        String id = id(context, "item");
         CommandSourceStack source = context.getSource();
         if (overrides.change(id, value).isPresent()) {
             source.sendFailure(

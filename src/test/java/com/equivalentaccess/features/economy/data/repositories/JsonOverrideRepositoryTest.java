@@ -184,5 +184,100 @@ class JsonOverrideRepositoryTest {
                     Failure.of(Enums.FailureReason.BROKEN),
                     over(blocker.resolve("values.json")).change("a:b", Optional.of(1L)));
         }
+
+        /** Setting the value of an entry keeps what it teaches. */
+        @Test
+        void changeKeepsWhatAnObjectEntryTeaches() throws IOException {
+            Path path = folder.resolve("values.json");
+            Files.writeString(path, "{\"values\":{\"a:b\":{\"value\":1,\"learns\":false}}}");
+
+            over(path).change("a:b", Optional.of(5L));
+
+            assertEquals(
+                    JsonParser.parseString("{\"a:b\":{\"value\":5,\"learns\":false}}"),
+                    values(path));
+        }
+
+        /** An entry that only a datapack teaches is written as an object, so it is not dropped. */
+        @Test
+        void changeWritesAnObjectWhenADatapackTeachesTheItem() throws IOException {
+            write("{\"values\":{\"a:b\":{\"learns\":\"c:d\"}}}");
+            Path path = folder.resolve("values.json");
+
+            over(path).change("a:b", Optional.of(5L));
+
+            assertEquals(JsonParser.parseString("{\"a:b\":{\"value\":5}}"), values(path));
+        }
+    }
+
+    /** Cases for {@code teach()}. */
+    @Nested
+    @DisplayName("Method teach() behaves correctly")
+    class Teach {
+        /** A folder for the files written. */
+        @TempDir Path folder;
+
+        /** What the file holds after teaching. */
+        private String taught(String before, Optional<String> target) throws IOException {
+            Path path = folder.resolve("values.json");
+            Files.writeString(path, before);
+            assertTrue(
+                    new JsonOverrideRepository(source(), new ValuesFileDataSource(path), time::get)
+                            .teach("a:b", target)
+                            .isEmpty());
+            return JsonParser.parseString(Files.readString(path))
+                    .getAsJsonObject()
+                    .get("values")
+                    .toString();
+        }
+
+        /** A number becomes the object's value. */
+        @Test
+        void teachKeepsTheValueOfANumberEntry() throws IOException {
+            assertEquals(
+                    "{\"a:b\":{\"value\":7,\"learns\":false}}",
+                    taught("{\"values\":{\"a:b\":7}}", Optional.empty()));
+        }
+
+        /** A new entry holds only what it teaches. */
+        @Test
+        void teachWithoutAnEntryWritesOnlyLearns() throws IOException {
+            assertEquals(
+                    "{\"a:b\":{\"learns\":\"c:d\"}}",
+                    taught("{\"values\":{}}", Optional.of("c:d")));
+        }
+
+        /** A value only a datapack gives is carried over, not lost under the new entry. */
+        @Test
+        void teachCarriesADatapacksValue() throws IOException {
+            write("{\"values\":{\"a:b\":3}}");
+
+            assertEquals(
+                    "{\"a:b\":{\"value\":3,\"learns\":false}}",
+                    taught("{\"values\":{}}", Optional.empty()));
+        }
+
+        /** Teaching again keeps the value and replaces what was taught. */
+        @Test
+        void teachReplacesWhatAnObjectEntryTeaches() throws IOException {
+            assertEquals(
+                    "{\"a:b\":{\"value\":2,\"learns\":\"e:f\"}}",
+                    taught(
+                            "{\"values\":{\"a:b\":{\"value\":2,\"learns\":false}}}",
+                            Optional.of("e:f")));
+        }
+
+        /** A file that cannot be read is left alone. */
+        @Test
+        void teachOfAnUnreadableFileFailsAndLeavesIt() throws IOException {
+            Path path = folder.resolve("values.json");
+            Files.writeString(path, "{ not json");
+
+            assertEquals(
+                    Failure.of(Enums.FailureReason.BROKEN),
+                    new JsonOverrideRepository(source(), new ValuesFileDataSource(path), time::get)
+                            .teach("a:b", Optional.empty()));
+            assertEquals("{ not json", Files.readString(path));
+        }
     }
 }

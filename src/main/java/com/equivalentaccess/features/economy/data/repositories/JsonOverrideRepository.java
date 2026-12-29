@@ -10,8 +10,10 @@ import com.equivalentaccess.features.economy.domain.repositories.OverrideReposit
 import com.equivalentaccess.shared.config.caches.ReloadingConfigCache;
 import com.equivalentaccess.shared.config.datasources.ConfigDataSource;
 import com.equivalentaccess.shared.config.exceptions.ConfigException;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 
 /** The changes of {@code values.json}. */
@@ -40,19 +42,68 @@ public final class JsonOverrideRepository implements OverrideRepository {
         return config.get();
     }
 
-    /** Writes one change to the values file. */
+    /** Writes a value beside what the entry teaches, or takes the whole entry out when empty. */
     @Override
     public Optional<Failure> change(String itemId, Optional<Long> value) {
+        return rewrite(
+                itemId,
+                values ->
+                        value.ifPresentOrElse(
+                                amount -> setValue(values, itemId, amount),
+                                () -> values.remove(itemId)));
+    }
+
+    /** Writes what a sale teaches, keeping the entry's value. */
+    @Override
+    public Optional<Failure> teach(String itemId, Optional<String> target) {
+        return rewrite(
+                itemId,
+                values -> {
+                    JsonObject entry = objectOf(values, itemId);
+                    target.ifPresentOrElse(
+                            item -> entry.addProperty("learns", item),
+                            () -> entry.addProperty("learns", false));
+                    values.add(itemId, entry);
+                });
+    }
+
+    /** A number, unless something is taught that a number would drop. */
+    private void setValue(JsonObject values, String itemId, long amount) {
+        JsonElement written = values.get(itemId);
+        boolean object = written != null && written.isJsonObject();
+        if (!object && !get().learns().containsKey(itemId)) {
+            values.addProperty(itemId, amount);
+            return;
+        }
+        JsonObject entry = objectOf(values, itemId);
+        entry.addProperty("value", amount);
+        values.add(itemId, entry);
+    }
+
+    /** The item's entry as an object, starting from the value it has here or in a datapack. */
+    private JsonObject objectOf(JsonObject values, String itemId) {
+        JsonElement written = values.get(itemId);
+        if (written != null && written.isJsonObject()) return written.getAsJsonObject();
+        JsonObject entry = new JsonObject();
+        if (written != null) {
+            entry.add("value", written);
+        } else {
+            Optional.ofNullable(get().items().get(itemId))
+                    .ifPresent(amount -> entry.addProperty("value", amount));
+        }
+        return entry;
+    }
+
+    /** Reads the file, changes its values and writes it back; a broken file is left alone. */
+    private Optional<Failure> rewrite(String itemId, Consumer<JsonObject> edit) {
         try {
             JsonObject root = file.read();
             if (!root.has("values")) root.add("values", new JsonObject());
-            JsonObject values = root.getAsJsonObject("values");
-            value.ifPresentOrElse(
-                    amount -> values.addProperty(itemId, amount), () -> values.remove(itemId));
+            edit.accept(root.getAsJsonObject("values"));
             file.write(root);
             return Optional.empty();
         } catch (ConfigException ex) {
-            Constants.Mod.LOG.error("Could not change the value of {}", itemId, ex);
+            Constants.Mod.LOG.error("Could not change the entry of {}", itemId, ex);
             return Failure.of(Enums.FailureReason.BROKEN);
         }
     }

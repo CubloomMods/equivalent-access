@@ -55,6 +55,12 @@ class ItemValuesServiceTest {
                         public Optional<Failure> change(String itemId, Optional<Long> value) {
                             return Optional.empty();
                         }
+
+                        /** Nor here. */
+                        @Override
+                        public Optional<Failure> teach(String itemId, Optional<String> target) {
+                            return Optional.empty();
+                        }
                     },
                     new GameItemsGateway() {
                         /** The test's items of a tag. */
