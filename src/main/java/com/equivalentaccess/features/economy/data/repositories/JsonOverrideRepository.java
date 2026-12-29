@@ -6,7 +6,6 @@ import com.equivalentaccess.core.errors.Failure;
 import com.equivalentaccess.features.economy.data.datasources.ValuesFileDataSource;
 import com.equivalentaccess.features.economy.data.models.ValuesModel;
 import com.equivalentaccess.features.economy.domain.entities.ValueOverridesEntity;
-import com.equivalentaccess.features.economy.domain.repositories.OverrideEditorRepository;
 import com.equivalentaccess.features.economy.domain.repositories.OverrideRepository;
 import com.equivalentaccess.shared.config.caches.ReloadingConfigCache;
 import com.equivalentaccess.shared.config.datasources.ConfigDataSource;
@@ -16,7 +15,7 @@ import java.util.Optional;
 import java.util.function.LongSupplier;
 
 /** The changes of {@code values.json}. */
-public final class JsonOverrideRepository implements OverrideRepository, OverrideEditorRepository {
+public final class JsonOverrideRepository implements OverrideRepository {
     /** The values file, read again when it changes. */
     private final ReloadingConfigCache<ValuesModel, ValueOverridesEntity> config;
 

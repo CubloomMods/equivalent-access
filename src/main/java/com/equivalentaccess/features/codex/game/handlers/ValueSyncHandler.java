@@ -8,6 +8,7 @@ import com.equivalentaccess.features.economy.domain.entities.EconomySettingsEnti
 import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import com.equivalentaccess.features.economy.domain.states.MoneyState;
 import java.util.Map;
+import java.util.Optional;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -25,8 +26,8 @@ public final class ValueSyncHandler {
     /** The values last sent, to send only on a change. */
     private Map<String, AmountEntity> sent = Map.of();
 
-    /** The stand-in items last sent. */
-    private Map<String, String> sentSellsAs = Map.of();
+    /** What sales teach, as last sent. */
+    private Map<String, Optional<String>> sentLearns = Map.of();
 
     /** The percentages last sent. */
     private EconomySettingsEntity sentSettings = new EconomySettingsEntity(1, 0);
@@ -53,14 +54,14 @@ public final class ValueSyncHandler {
                     }
                     Map<String, AmountEntity> values = prices.values();
                     EconomySettingsEntity settings = prices.settings();
-                    Map<String, String> sellsAs = prices.sellsAs();
+                    Map<String, Optional<String>> learns = prices.learns();
                     if (values.equals(sent)
-                            && sellsAs.equals(sentSellsAs)
+                            && learns.equals(sentLearns)
                             && settings.equals(sentSettings)) {
                         return;
                     }
                     MoneyState.replace(settings.money());
-                    sentSellsAs = sellsAs;
+                    sentLearns = learns;
                     sent = values;
                     sentSettings = settings;
                     PacketDistributor.sendToAllPlayers(payload());
@@ -76,7 +77,7 @@ public final class ValueSyncHandler {
                 prices.values().entrySet().stream()
                         .map(e -> new ValueLineDto(e.getKey(), e.getValue()))
                         .toList(),
-                prices.sellsAs(),
+                prices.learns(),
                 settings.buyPercent(),
                 settings.sellPercent(),
                 settings.money());

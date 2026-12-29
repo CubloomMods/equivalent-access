@@ -5,35 +5,38 @@ import com.equivalentaccess.features.economy.domain.entities.ValueOverridesEntit
 import com.equivalentaccess.shared.config.models.ReportingModel;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 
 /**
- * {@code values.json}: an object {@code values} of item id, or {@code #} and a tag id, to whole
- * value; an item id may instead have {@code {"sells_as": id}}.
+ * {@code values.json}: an object {@code values} of item id, or {@code #} and a tag id, to a whole
+ * value; an item id may instead have {@code {"value": n, "learns": id or false}}.
  *
- * @param values the entries that are a number
- * @param sellsAs the entries that name what an item trades as
+ * @param values the values written, by item id or tag
+ * @param learns what selling an item teaches, empty for nothing
  */
 public record ValuesModel(
         Map<String, Long> values,
-        Map<String, String> sellsAs,
+        Map<String, Optional<String>> learns,
         boolean builtInValues,
         List<String> problems)
         implements ReportingModel {
     /** Keeps its own copies. */
     public ValuesModel {
         values = Map.copyOf(values);
-        sellsAs = Map.copyOf(sellsAs);
+        learns = Map.copyOf(learns);
         problems = List.copyOf(problems);
     }
 
     /** Reads the file; an entry of no known form is logged and left out. */
     public static ValuesModel fromJson(JsonObject root) {
         Map<String, Long> numbers = new LinkedHashMap<>();
-        Map<String, String> sellsAs = new LinkedHashMap<>();
+        Map<String, Optional<String>> learns = new LinkedHashMap<>();
         List<String> problems = new ArrayList<>();
         boolean builtIn = !root.has("builtInValues") || root.get("builtInValues").getAsBoolean();
         // a file that only turns the built-in values off needs no list
@@ -46,23 +49,56 @@ public record ValuesModel(
             try {
                 JsonElement value = entry.getValue();
                 if (value.isJsonObject() && !key.startsWith("#")) {
-                    sellsAs.put(key, value.getAsJsonObject().get("sells_as").getAsString());
-                    continue;
+                    readObject(key, value.getAsJsonObject(), numbers, learns);
+                } else {
+                    numbers.put(key, whole(value));
                 }
-                long amount = value.getAsBigDecimal().longValueExact();
-                if (amount < 0) throw new ArithmeticException("below 0");
-                numbers.put(key, amount);
             } catch (RuntimeException ex) {
                 problems.add("left out the value of '" + key + "'");
                 Constants.Mod.LOG.warn(
-                        "Left out the value of '{}': not a whole number of 0 or more, or sells_as",
+                        "Left out the value of '{}': not a whole number of 0 or more, or an object"
+                                + " of value and learns",
                         key);
             }
         }
-        return new ValuesModel(numbers, sellsAs, builtIn, problems);
+        return new ValuesModel(numbers, learns, builtIn, problems);
     }
 
-    /** The entries split into items, tags and what sells as something else. */
+    /** Reads an entry written as an object; a bad one throws and adds nothing. */
+    private static void readObject(
+            String key,
+            JsonObject entry,
+            Map<String, Long> numbers,
+            Map<String, Optional<String>> learns) {
+        boolean old = entry.has("sells_as");
+        if (entry.size() == 0
+                || !Set.of("value", "learns", "sells_as").containsAll(entry.keySet())
+                || (old && entry.has("learns"))) {
+            throw new IllegalArgumentException("not a value entry");
+        }
+        Optional<Long> value = Optional.ofNullable(entry.get("value")).map(ValuesModel::whole);
+        JsonElement taught = entry.get(old ? "sells_as" : "learns");
+        // both are read before either is kept, so that a bad entry adds nothing
+        if (taught != null) learns.put(key, target(taught, old));
+        value.ifPresent(number -> numbers.put(key, number));
+    }
+
+    /** A whole number of 0 or more; anything else throws. */
+    private static long whole(JsonElement value) {
+        long amount = value.getAsBigDecimal().longValueExact();
+        if (amount < 0) throw new ArithmeticException("below 0");
+        return amount;
+    }
+
+    /** An item id, or empty for {@code false}, which {@code sells_as} never took. */
+    private static Optional<String> target(JsonElement element, boolean old) {
+        JsonPrimitive written = element.getAsJsonPrimitive();
+        if (written.isString()) return Optional.of(written.getAsString());
+        if (!old && written.isBoolean() && !written.getAsBoolean()) return Optional.empty();
+        throw new IllegalArgumentException("not an item id or false");
+    }
+
+    /** The entries split into items, tags and what each sale teaches. */
     public ValueOverridesEntity toOverrides() {
         Map<String, Long> items = new LinkedHashMap<>();
         Map<String, Long> tags = new LinkedHashMap<>();
@@ -73,6 +109,6 @@ public record ValuesModel(
                 items.put(key, value);
             }
         });
-        return new ValueOverridesEntity(items, tags, sellsAs, builtInValues);
+        return new ValueOverridesEntity(items, tags, learns, builtInValues);
     }
 }

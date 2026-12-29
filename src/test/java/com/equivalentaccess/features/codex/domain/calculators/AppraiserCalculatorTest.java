@@ -10,6 +10,7 @@ import com.equivalentaccess.features.economy.domain.entities.FixedValuesEntity;
 import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -94,7 +95,7 @@ class AppraiserCalculatorTest {
                             new PriceListService(
                                     new FixedValuesEntity(
                                             Map.of("a:fancy", AmountEntity.of(20)),
-                                            Map.of("a:fancy", "a:book")),
+                                            Map.of("a:fancy", Optional.of("a:book"))),
                                     () -> new EconomySettingsEntity(100, 100)));
 
             SaleQuoteEntity quote = books.appraise(stack("a:fancy", 1));

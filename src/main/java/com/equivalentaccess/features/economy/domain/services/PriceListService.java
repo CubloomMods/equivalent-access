@@ -5,6 +5,7 @@ import com.equivalentaccess.features.economy.domain.entities.EconomySettingsEnti
 import com.equivalentaccess.features.economy.domain.repositories.EconomyRepository;
 import com.equivalentaccess.features.economy.domain.repositories.ValueRepository;
 import java.util.Map;
+import java.util.Optional;
 
 /** What items cost and pay. Items are named by id; one without a value is worth nothing. */
 public final class PriceListService {
@@ -25,14 +26,24 @@ public final class PriceListService {
         return values.all();
     }
 
-    /** Which items trade as another one. */
-    public Map<String, String> sellsAs() {
-        return values.sellsAs();
+    /** What the sale of each item that is not simply itself teaches, empty for nothing. */
+    public Map<String, Optional<String>> learns() {
+        return values.learns();
     }
 
-    /** The item a sale of this one teaches and locks; most items are their own. */
+    /** The item a sale of this one teaches, or none. */
+    public Optional<String> teaches(String itemId) {
+        return values.learns().getOrDefault(itemId, Optional.of(itemId));
+    }
+
+    /** The item this one is locked as; most items are their own. */
     public String soldAs(String itemId) {
-        return values.sellsAs().getOrDefault(itemId, itemId);
+        return teaches(itemId).orElse(itemId);
+    }
+
+    /** True when a player who learned the item can buy it. */
+    public boolean canBuy(String itemId) {
+        return hasValue(itemId) && teaches(itemId).isPresent();
     }
 
     /** The percentages in use. */
