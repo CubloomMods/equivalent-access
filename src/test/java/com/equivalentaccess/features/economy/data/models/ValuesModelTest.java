@@ -63,8 +63,7 @@ class ValuesModelTest {
                             "{}",
                             "{\"learns\":true}",
                             "{\"learns\":5}",
-                            "{\"sells_as\":false}",
-                            "{\"learns\":\"c:d\",\"sells_as\":\"c:d\"}",
+                            "{\"sells_as\":\"c:d\"}",
                             "{\"value\":-1,\"learns\":\"c:d\"}",
                             "{\"value\":1.5}",
                             "{\"value\":1,\"lerns\":false}",
@@ -89,10 +88,10 @@ class ValuesModelTest {
             assertEquals(1, read.problems().size());
         }
 
-        /** The old spelling can carry a value too, and a value of zero stays zero. */
+        /** A value of zero stays zero beside what the item teaches. */
         @Test
-        void fromJsonReadsAValueBesideSellsAsAndAZero() {
-            ValuesModel read = read("{\"values\":{\"a:b\":{\"value\":0,\"sells_as\":\"c:d\"}}}");
+        void fromJsonReadsAZeroValueInAnObject() {
+            ValuesModel read = read("{\"values\":{\"a:b\":{\"value\":0,\"learns\":\"c:d\"}}}");
 
             assertEquals(Map.of("a:b", 0L), read.values());
             assertEquals(Map.of("a:b", Optional.of("c:d")), read.learns());
@@ -145,17 +144,6 @@ class ValuesModelTest {
 
             assertEquals(
                     Map.of("a:b", Optional.of("c:d"), "a:c", Optional.empty()), overrides.learns());
-        }
-
-        /** The 0.2.0 spelling is read as what the item teaches, on items only. */
-        @Test
-        void toOverridesReadsSellsAsAsWhatTheItemTeaches() {
-            ValueOverridesEntity overrides =
-                    read("{\"values\":{\"a:b\":{\"sells_as\":\"c:d\"},\"#e:f\":{\"sells_as\":\"c:d\"}}}")
-                            .toOverrides();
-
-            assertEquals(Map.of("a:b", Optional.of("c:d")), overrides.learns());
-            assertEquals(Map.of(), overrides.items());
         }
     }
 }

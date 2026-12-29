@@ -70,16 +70,13 @@ public record ValuesModel(
             JsonObject entry,
             Map<String, Long> numbers,
             Map<String, Optional<String>> learns) {
-        boolean old = entry.has("sells_as");
-        if (entry.size() == 0
-                || !Set.of("value", "learns", "sells_as").containsAll(entry.keySet())
-                || (old && entry.has("learns"))) {
+        if (entry.size() == 0 || !Set.of("value", "learns").containsAll(entry.keySet())) {
             throw new IllegalArgumentException("not a value entry");
         }
         Optional<Long> value = Optional.ofNullable(entry.get("value")).map(ValuesModel::whole);
-        JsonElement taught = entry.get(old ? "sells_as" : "learns");
+        JsonElement taught = entry.get("learns");
         // both are read before either is kept, so that a bad entry adds nothing
-        if (taught != null) learns.put(key, target(taught, old));
+        if (taught != null) learns.put(key, target(taught));
         value.ifPresent(number -> numbers.put(key, number));
     }
 
@@ -90,11 +87,11 @@ public record ValuesModel(
         return amount;
     }
 
-    /** An item id, or empty for {@code false}, which {@code sells_as} never took. */
-    private static Optional<String> target(JsonElement element, boolean old) {
+    /** An item id, or empty for {@code false}; anything else throws. */
+    private static Optional<String> target(JsonElement element) {
         JsonPrimitive written = element.getAsJsonPrimitive();
         if (written.isString()) return Optional.of(written.getAsString());
-        if (!old && written.isBoolean() && !written.getAsBoolean()) return Optional.empty();
+        if (written.isBoolean() && !written.getAsBoolean()) return Optional.empty();
         throw new IllegalArgumentException("not an item id or false");
     }
 

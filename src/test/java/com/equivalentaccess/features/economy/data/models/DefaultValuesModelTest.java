@@ -36,7 +36,7 @@ class DefaultValuesModelTest {
         @Test
         void fromJsonReadsPricesFollowersAndWhatSellsAsAnother() {
             ShippedValuesEntity read =
-                    read("{\"values\":{\"a:b\":2,\"a:c\":\"a:b\",\"a:d\":{\"sells_as\":\"a:b\"}}}");
+                    read("{\"values\":{\"a:b\":2,\"a:c\":\"a:b\",\"a:d\":{\"learns\":\"a:b\"}}}");
 
             assertEquals(Map.of("a:b", AmountEntity.of(2)), read.values());
             assertEquals(Map.of("a:c", "a:b"), read.follows());

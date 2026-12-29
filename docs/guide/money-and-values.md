@@ -88,7 +88,6 @@ Selling above buying is allowed and logged as a warning, since players can then 
 - An item that teaches nothing cannot be bought, even if a player learned it before. Knowledge sets and rewards skip it.
 - An item that names one that teaches nothing teaches nothing too.
 - Tags take only a number.
-- `sells_as`, from 0.2.0, is still read as `learns` with an item id.
 
 ## Selling rules
 
