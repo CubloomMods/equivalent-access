@@ -2,7 +2,7 @@ package com.equivalentaccess.features.codex.domain.usecases;
 
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.errors.Failure;
-import com.equivalentaccess.features.economy.domain.entities.CopperEntity;
+import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import java.util.Optional;
 
@@ -24,7 +24,7 @@ public final class BuyUseCase {
         if (!params.account().knows(params.itemId())) return none(Enums.FailureReason.NOT_LEARNED);
         if (!prices.hasValue(params.itemId())) return none(Enums.FailureReason.NOT_TRADABLE);
         if (params.wanted() <= 0 || params.room() <= 0) return none(Enums.FailureReason.NO_ROOM);
-        CopperEntity unit = prices.buyValue(params.itemId());
+        AmountEntity unit = prices.buyValue(params.itemId());
         long affordable = unit.countIn(params.account().balance());
         int count = (int) Math.min(Math.min(params.wanted(), params.room()), affordable);
         if (count <= 0 || !params.account().tryCharge(unit.times(count).roundedUp())) {

@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.economy.domain.services;
 
-import com.equivalentaccess.features.economy.domain.entities.CopperEntity;
+import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.entities.EconomySettingsEntity;
 import com.equivalentaccess.features.economy.domain.repositories.EconomyRepository;
 import com.equivalentaccess.features.economy.domain.repositories.ValueRepository;
@@ -21,7 +21,7 @@ public final class PriceListService {
     }
 
     /** Every item value, for a client that shows prices. */
-    public Map<String, CopperEntity> values() {
+    public Map<String, AmountEntity> values() {
         return values.all();
     }
 
@@ -46,7 +46,7 @@ public final class PriceListService {
     }
 
     /** What buying one costs, exactly; a purchase rounds the total of all of them. */
-    public CopperEntity buyValue(String itemId) {
+    public AmountEntity buyValue(String itemId) {
         return value(itemId).times(economy.get().buyPercent()).dividedBy(100);
     }
 
@@ -59,8 +59,8 @@ public final class PriceListService {
      * What selling one pays, exactly and less for wear; a sale rounds the total of everything sold.
      * {@code maxDurability} is 0 for items that do not wear.
      */
-    public CopperEntity sellValue(String itemId, int remaining, int maxDurability) {
-        CopperEntity whole = value(itemId).times(economy.get().sellPercent()).dividedBy(100);
+    public AmountEntity sellValue(String itemId, int remaining, int maxDurability) {
+        AmountEntity whole = value(itemId).times(economy.get().sellPercent()).dividedBy(100);
         if (maxDurability <= 0) return whole;
         int left = Math.max(0, Math.min(remaining, maxDurability));
         return whole.times(left).dividedBy(maxDurability);
@@ -72,7 +72,7 @@ public final class PriceListService {
     }
 
     /** An item's value, zero when it has none. */
-    private CopperEntity value(String itemId) {
-        return values.all().getOrDefault(itemId, CopperEntity.ZERO);
+    private AmountEntity value(String itemId) {
+        return values.all().getOrDefault(itemId, AmountEntity.ZERO);
     }
 }

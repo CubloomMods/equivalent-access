@@ -8,8 +8,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-/** Tests of {@link CopperEntity}. */
-class CopperEntityTest {
+/** Tests of {@link AmountEntity}. */
+class AmountEntityTest {
     /** Cases for {@code Copper} as a whole. */
     @Nested
     @DisplayName("Class Copper behaves correctly")
@@ -17,14 +17,14 @@ class CopperEntityTest {
         /** Equal fractions are equal amounts. */
         @Test
         void copperKeepsAFractionInItsLowestTerms() {
-            assertEquals(CopperEntity.of(1, 2), CopperEntity.of(3, 6));
+            assertEquals(AmountEntity.of(1, 2), AmountEntity.of(3, 6));
         }
 
         /** A negative amount or a zero divisor is refused. */
         @Test
         void copperBelowZeroIsRejected() {
-            assertThrows(IllegalArgumentException.class, () -> CopperEntity.of(-1));
-            assertThrows(IllegalArgumentException.class, () -> CopperEntity.of(1, 0));
+            assertThrows(IllegalArgumentException.class, () -> AmountEntity.of(-1));
+            assertThrows(IllegalArgumentException.class, () -> AmountEntity.of(1, 0));
         }
     }
 
@@ -35,14 +35,14 @@ class CopperEntityTest {
         /** Any part of a copper rounds up. */
         @Test
         void roundedUpOfAFractionIsTheNextCopper() {
-            assertEquals(1, CopperEntity.of(3, 8).roundedUp());
-            assertEquals(32, CopperEntity.of(1, 2).times(64).roundedUp());
+            assertEquals(1, AmountEntity.of(3, 8).roundedUp());
+            assertEquals(32, AmountEntity.of(1, 2).times(64).roundedUp());
         }
 
         /** Rounding up cannot overflow. */
         @Test
         void roundedUpOfTooMuchStaysAtTheLargestLong() {
-            assertEquals(Long.MAX_VALUE, CopperEntity.of(Long.MAX_VALUE).times(2).roundedUp());
+            assertEquals(Long.MAX_VALUE, AmountEntity.of(Long.MAX_VALUE).times(2).roundedUp());
         }
     }
 
@@ -53,15 +53,15 @@ class CopperEntityTest {
         /** A balance pays for only whole prices. */
         @Test
         void countInABalanceCountsHowManyItPays() {
-            assertEquals(5, CopperEntity.of(1, 2).countIn(2) + 1);
-            assertEquals(2, CopperEntity.of(3, 2).countIn(4));
+            assertEquals(5, AmountEntity.of(1, 2).countIn(2) + 1);
+            assertEquals(2, AmountEntity.of(3, 2).countIn(4));
         }
 
         /** A free item or an empty balance counts none. */
         @Test
         void countInOfNothingIsZero() {
-            assertEquals(0, CopperEntity.ZERO.countIn(100));
-            assertEquals(0, CopperEntity.of(1).countIn(0));
+            assertEquals(0, AmountEntity.ZERO.countIn(100));
+            assertEquals(0, AmountEntity.of(1).countIn(0));
         }
     }
 
@@ -72,8 +72,8 @@ class CopperEntityTest {
         /** Taking more than there is stops at zero. */
         @Test
         void minusOfMoreThanThereIsLeavesNothing() {
-            assertEquals(CopperEntity.ZERO, CopperEntity.of(1).minus(CopperEntity.of(2)));
-            assertEquals(CopperEntity.of(1, 2), CopperEntity.of(1).minus(CopperEntity.of(1, 2)));
+            assertEquals(AmountEntity.ZERO, AmountEntity.of(1).minus(AmountEntity.of(2)));
+            assertEquals(AmountEntity.of(1, 2), AmountEntity.of(1).minus(AmountEntity.of(1, 2)));
         }
     }
 
@@ -85,14 +85,14 @@ class CopperEntityTest {
         @Test
         void parseReadsWhatIsWritten() {
             assertEquals(
-                    CopperEntity.of(3, 8), CopperEntity.parse(CopperEntity.of(3, 8).toString()));
-            assertEquals(CopperEntity.of(7), CopperEntity.parse("7"));
+                    AmountEntity.of(3, 8), AmountEntity.parse(AmountEntity.of(3, 8).toString()));
+            assertEquals(AmountEntity.of(7), AmountEntity.parse("7"));
         }
 
         /** Words are not an amount. */
         @Test
         void parseOfOtherTextThrows() {
-            assertThrows(IllegalArgumentException.class, () -> CopperEntity.parse("many"));
+            assertThrows(IllegalArgumentException.class, () -> AmountEntity.parse("many"));
         }
     }
 
@@ -103,7 +103,7 @@ class CopperEntityTest {
         /** Fractions sort by their size. */
         @Test
         void compareToOrdersFractions() {
-            assertTrue(CopperEntity.of(1, 3).compareTo(CopperEntity.of(1, 2)) < 0);
+            assertTrue(AmountEntity.of(1, 3).compareTo(AmountEntity.of(1, 2)) < 0);
         }
     }
 }

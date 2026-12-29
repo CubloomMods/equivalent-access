@@ -8,7 +8,7 @@ import com.equivalentaccess.features.codex.game.dtos.ValueLineDto;
 import com.equivalentaccess.features.codex.game.payloads.ConfirmSalePayload;
 import com.equivalentaccess.features.codex.game.payloads.MarksPayload;
 import com.equivalentaccess.features.codex.game.payloads.ValuesPayload;
-import com.equivalentaccess.features.economy.domain.entities.CopperEntity;
+import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.entities.EconomySettingsEntity;
 import com.equivalentaccess.features.economy.domain.entities.FixedValuesEntity;
 import com.equivalentaccess.features.economy.domain.services.PriceListService;
@@ -106,7 +106,7 @@ public final class ClientCodexState {
 
     /** Takes the values and percentages the server sent. */
     public void setValues(ValuesPayload payload) {
-        Map<String, CopperEntity> values =
+        Map<String, AmountEntity> values =
                 payload.values().stream()
                         .collect(Collectors.toMap(ValueLineDto::itemId, ValueLineDto::value));
         EconomySettingsEntity settings =

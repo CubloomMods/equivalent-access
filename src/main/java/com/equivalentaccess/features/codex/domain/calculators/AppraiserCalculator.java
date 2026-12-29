@@ -3,7 +3,7 @@ package com.equivalentaccess.features.codex.domain.calculators;
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.codex.domain.entities.SaleQuoteEntity;
 import com.equivalentaccess.features.codex.domain.entities.TradeStackEntity;
-import com.equivalentaccess.features.economy.domain.entities.CopperEntity;
+import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import java.util.LinkedHashSet;
 import java.util.Set;
@@ -31,14 +31,14 @@ public final class AppraiserCalculator {
     }
 
     /** What the stack and its contents pay; what cannot be priced is collected instead. */
-    private CopperEntity add(
+    private AmountEntity add(
             TradeStackEntity stack, int depth, Set<String> learns, Set<String> untradable) {
         if (depth > Constants.Trade.DEEPEST_CONTENTS || !prices.hasValue(stack.itemId())) {
             untradable.add(stack.itemId());
-            return CopperEntity.ZERO;
+            return AmountEntity.ZERO;
         }
         learns.add(prices.soldAs(stack.itemId()));
-        CopperEntity one =
+        AmountEntity one =
                 prices.sellValue(stack.itemId(), stack.remaining(), stack.maxDurability());
         for (TradeStackEntity inside : stack.contents()) {
             one = one.plus(add(inside, depth + 1, learns, untradable));

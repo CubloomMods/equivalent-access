@@ -1,6 +1,6 @@
 package com.equivalentaccess.features.economy.data.models;
 
-import com.equivalentaccess.features.economy.domain.entities.CopperEntity;
+import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.entities.ShippedValuesEntity;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -17,7 +17,7 @@ public final class DefaultValuesModel {
 
     /** Reads the shipped file; anything wrong in it is a fault of the build and throws. */
     public static ShippedValuesEntity fromJson(JsonObject root) {
-        Map<String, CopperEntity> values = new LinkedHashMap<>();
+        Map<String, AmountEntity> values = new LinkedHashMap<>();
         Map<String, String> follows = new LinkedHashMap<>();
         Map<String, String> sellsAs = new LinkedHashMap<>();
         for (Map.Entry<String, JsonElement> entry : root.getAsJsonObject("values").entrySet()) {
@@ -28,7 +28,7 @@ public final class DefaultValuesModel {
                 follows.put(entry.getKey(), value.getAsString());
             } else {
                 long copper = value.getAsBigDecimal().longValueExact();
-                values.put(entry.getKey(), CopperEntity.of(copper));
+                values.put(entry.getKey(), AmountEntity.of(copper));
             }
         }
         return new ShippedValuesEntity(values, follows, sellsAs);

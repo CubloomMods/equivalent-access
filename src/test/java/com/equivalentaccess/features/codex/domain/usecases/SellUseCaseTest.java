@@ -7,7 +7,7 @@ import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.errors.Failure;
 import com.equivalentaccess.features.codex.domain.entities.TradeStackEntity;
 import com.equivalentaccess.features.economy.domain.entities.AccountEntity;
-import com.equivalentaccess.features.economy.domain.entities.CopperEntity;
+import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.entities.EconomySettingsEntity;
 import com.equivalentaccess.features.economy.domain.repositories.AccountRepository;
 import com.equivalentaccess.features.economy.domain.services.PriceListService;
@@ -91,13 +91,13 @@ class SellUseCaseTest {
                     () ->
                             Map.of(
                                     "a:gem",
-                                    CopperEntity.of(100),
+                                    AmountEntity.of(100),
                                     "a:pick",
-                                    CopperEntity.of(300),
+                                    AmountEntity.of(300),
                                     "a:box",
-                                    CopperEntity.of(40),
+                                    AmountEntity.of(40),
                                     "a:dust",
-                                    CopperEntity.of(1)),
+                                    AmountEntity.of(1)),
                     () -> new EconomySettingsEntity(100, 75));
 
     /** Sells at those values. */

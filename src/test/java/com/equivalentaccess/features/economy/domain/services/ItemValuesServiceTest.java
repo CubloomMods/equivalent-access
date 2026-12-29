@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-import com.equivalentaccess.features.economy.domain.entities.CopperEntity;
+import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.entities.RecipeEntity;
 import com.equivalentaccess.features.economy.domain.entities.ShippedValuesEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueOverridesEntity;
@@ -35,7 +35,7 @@ class ItemValuesServiceTest {
     private final ItemValuesService values =
             new ItemValuesService(
                     new ShippedValuesEntity(
-                            Map.of("a:log", CopperEntity.of(4), "a:gem", CopperEntity.of(500)),
+                            Map.of("a:log", AmountEntity.of(4), "a:gem", AmountEntity.of(500)),
                             Map.of("a:wet", "a:gem"),
                             Map.of("a:fancy", "a:gem")),
                     () -> changes,
@@ -79,15 +79,15 @@ class ItemValuesServiceTest {
         void allWithoutBuiltInValuesHasOnlyThePacksAndTheirRecipes() {
             changes = new ValueOverridesEntity(Map.of("a:log", 8L), Map.of(), Map.of(), false);
 
-            assertEquals(CopperEntity.of(8), values.all().get("a:log"));
-            assertEquals(CopperEntity.of(2), values.all().get("a:plank"));
+            assertEquals(AmountEntity.of(8), values.all().get("a:log"));
+            assertEquals(AmountEntity.of(2), values.all().get("a:plank"));
             assertFalse(values.all().containsKey("a:gem"));
         }
 
         /** With no changes, the shipped values stand. */
         @Test
         void allWithoutChangesReturnsTheDefaults() {
-            assertEquals(CopperEntity.of(4), values.all().get("a:log"));
+            assertEquals(AmountEntity.of(4), values.all().get("a:log"));
         }
 
         /** A change replaces a value or adds one. */
@@ -95,8 +95,8 @@ class ItemValuesServiceTest {
         void allReplacesAndAddsItemValues() {
             changes = changed(Map.of("a:gem", 800L, "b:new", 2L), Map.of());
 
-            assertEquals(CopperEntity.of(800), values.all().get("a:gem"));
-            assertEquals(CopperEntity.of(2), values.all().get("b:new"));
+            assertEquals(AmountEntity.of(800), values.all().get("a:gem"));
+            assertEquals(AmountEntity.of(2), values.all().get("b:new"));
         }
 
         /** Zero removes an item's value. */
@@ -113,8 +113,8 @@ class ItemValuesServiceTest {
             tags = Map.of("c:logs", Set.of("a:log", "a:other"));
             changes = changed(Map.of("a:log", 9L), Map.of("c:logs", 6L));
 
-            assertEquals(CopperEntity.of(9), values.all().get("a:log"));
-            assertEquals(CopperEntity.of(6), values.all().get("a:other"));
+            assertEquals(AmountEntity.of(9), values.all().get("a:log"));
+            assertEquals(AmountEntity.of(6), values.all().get("a:other"));
         }
 
         /** Of two tags, the later name wins. */
@@ -123,7 +123,7 @@ class ItemValuesServiceTest {
             tags = Map.of("c:a", Set.of("a:log"), "c:b", Set.of("a:log"));
             changes = changed(Map.of(), Map.of("c:b", 7L, "c:a", 6L));
 
-            assertEquals(CopperEntity.of(7), values.all().get("a:log"));
+            assertEquals(AmountEntity.of(7), values.all().get("a:log"));
         }
 
         /** A tag can price new items and remove old ones. */
@@ -132,7 +132,7 @@ class ItemValuesServiceTest {
             tags = Map.of("c:new", Set.of("b:new"), "c:gems", Set.of("a:gem"));
             changes = changed(Map.of(), Map.of("c:new", 3L, "c:gems", 0L));
 
-            assertEquals(CopperEntity.of(3), values.all().get("b:new"));
+            assertEquals(AmountEntity.of(3), values.all().get("b:new"));
             assertFalse(values.all().containsKey("a:gem"));
         }
 
@@ -154,8 +154,8 @@ class ItemValuesServiceTest {
                             new RecipeEntity("a:table", 1, List.of(List.of("a:plank"))));
             changes = changed(Map.of("a:log", 8L), Map.of());
 
-            assertEquals(CopperEntity.of(2), values.all().get("a:plank"));
-            assertEquals(CopperEntity.of(2), values.all().get("a:table"));
+            assertEquals(AmountEntity.of(2), values.all().get("a:plank"));
+            assertEquals(AmountEntity.of(2), values.all().get("a:table"));
         }
 
         /** A removed item gets no price back from a recipe. */
@@ -170,39 +170,39 @@ class ItemValuesServiceTest {
         @Test
         void allLetsAFollowingItemFollowUntilItIsPriced() {
             changes = changed(Map.of("a:gem", 7L), Map.of());
-            assertEquals(CopperEntity.of(7), values.all().get("a:wet"));
+            assertEquals(AmountEntity.of(7), values.all().get("a:wet"));
 
             changes = changed(Map.of("a:gem", 7L, "a:wet", 9L), Map.of());
-            assertEquals(CopperEntity.of(9), values.all().get("a:wet"));
+            assertEquals(AmountEntity.of(9), values.all().get("a:wet"));
         }
 
         /** A stand-in can be removed or priced on its own. */
         @Test
         void allLetsWhatSellsAsAnotherItemBeRemovedOrPricedByItself() {
-            assertEquals(CopperEntity.of(500), values.all().get("a:fancy"));
+            assertEquals(AmountEntity.of(500), values.all().get("a:fancy"));
 
             changes = changed(Map.of("a:fancy", 0L), Map.of());
             assertFalse(values.all().containsKey("a:fancy"));
-            assertEquals(CopperEntity.of(500), values.all().get("a:gem"));
+            assertEquals(AmountEntity.of(500), values.all().get("a:gem"));
 
             changes = changed(Map.of("a:fancy", 900L), Map.of());
-            assertEquals(CopperEntity.of(900), values.all().get("a:fancy"));
+            assertEquals(AmountEntity.of(900), values.all().get("a:fancy"));
             assertEquals("a:gem", values.sellsAs().get("a:fancy"));
         }
 
         /** Values are built again only after a change or a reload. */
         @Test
         void allIsKeptUntilChangesOrTheGameDo() {
-            Map<String, CopperEntity> first = values.all();
+            Map<String, AmountEntity> first = values.all();
             assertSame(first, values.all());
 
             tags = Map.of("c:logs", Set.of("a:log"));
             changes = changed(Map.of(), Map.of("c:logs", 6L));
-            assertEquals(CopperEntity.of(6), values.all().get("a:log"));
+            assertEquals(AmountEntity.of(6), values.all().get("a:log"));
 
             tags = Map.of();
             generation++;
-            assertEquals(CopperEntity.of(4), values.all().get("a:log"));
+            assertEquals(AmountEntity.of(4), values.all().get("a:log"));
         }
     }
 
@@ -218,7 +218,7 @@ class ItemValuesServiceTest {
                             Map.of(), Map.of(), Map.of("a:fancy", "a:log", "a:new", "a:fancy"));
 
             assertEquals(Map.of("a:fancy", "a:log", "a:new", "a:log"), values.sellsAs());
-            assertEquals(CopperEntity.of(4), values.all().get("a:new"));
+            assertEquals(AmountEntity.of(4), values.all().get("a:new"));
         }
 
         /** An item's stand-in wins over its tag's price. */
@@ -229,7 +229,7 @@ class ItemValuesServiceTest {
                     new ValueOverridesEntity(
                             Map.of(), Map.of("c:t", 99L), Map.of("a:new", "a:log"));
 
-            assertEquals(CopperEntity.of(4), values.all().get("a:new"));
+            assertEquals(AmountEntity.of(4), values.all().get("a:new"));
         }
 
         /** A stand-in does not revive a removed item. */
@@ -249,7 +249,7 @@ class ItemValuesServiceTest {
             changes =
                     new ValueOverridesEntity(Map.of(), Map.of("c:t", 0L), Map.of("a:new", "a:log"));
 
-            assertEquals(CopperEntity.of(4), values.all().get("a:new"));
+            assertEquals(AmountEntity.of(4), values.all().get("a:new"));
         }
 
         /** Stand-ins that form a loop are dropped. */
