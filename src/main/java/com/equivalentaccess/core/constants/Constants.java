@@ -7,6 +7,18 @@ import org.slf4j.LoggerFactory;
 
 /** Every named constant of the mod, one group for each area. */
 public final class Constants {
+    /** The mod's commands. */
+    public static final class Command {
+        /** The word every command starts with. */
+        public static final String ROOT = "equivalentaccess";
+
+        /** The permission level a command needs: an operator's. */
+        public static final int PERMISSION = 2;
+
+        /** Holds constants only: never made. */
+        private Command() {}
+    }
+
     /** Fixed values and built-in choices of the Bestiary. */
     public static final class Bestiary {
         /** The file of the shared rules. */

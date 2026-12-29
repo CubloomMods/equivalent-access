@@ -2,6 +2,7 @@ package com.equivalentaccess.features.economy.game.commands;
 
 import com.equivalentaccess.features.economy.domain.repositories.OverrideRepository;
 import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter;
+import com.equivalentaccess.shared.platform.commands.RootCommand;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.LongArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
@@ -31,8 +32,7 @@ public final class ValueCommand {
     public void register(
             CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
-                Commands.literal("equivalentaccess")
-                        .requires(s -> s.hasPermission(2))
+                RootCommand.literal()
                         .then(
                                 Commands.literal("value")
                                         .then(

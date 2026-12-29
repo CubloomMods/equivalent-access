@@ -6,6 +6,7 @@ import com.equivalentaccess.features.economy.domain.usecases.LearnKnowledgeSetPa
 import com.equivalentaccess.features.economy.domain.usecases.LearnKnowledgeSetUseCase;
 import com.equivalentaccess.features.economy.game.gateways.PlayerLearnerGateway;
 import com.equivalentaccess.features.economy.game.services.AccountsService;
+import com.equivalentaccess.shared.platform.commands.RootCommand;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import java.util.Collection;
@@ -46,8 +47,7 @@ public final class KnowledgeCommand {
     /** Adds the learn subcommand. */
     public void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
-                Commands.literal("equivalentaccess")
-                        .requires(s -> s.hasPermission(2))
+                RootCommand.literal()
                         .then(
                                 Commands.literal("learn")
                                         .then(

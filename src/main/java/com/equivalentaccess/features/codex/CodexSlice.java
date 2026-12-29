@@ -12,16 +12,18 @@ import com.equivalentaccess.features.codex.data.models.ShopModel;
 import com.equivalentaccess.features.codex.data.parsers.ItemStackParser;
 import com.equivalentaccess.features.codex.data.repositories.JsonAccessRepository;
 import com.equivalentaccess.features.codex.data.repositories.JsonShopRepository;
+import com.equivalentaccess.features.codex.domain.entities.ShopEntity;
 import com.equivalentaccess.features.codex.domain.repositories.AccessRepository;
 import com.equivalentaccess.features.codex.domain.repositories.ShopRepository;
 import com.equivalentaccess.features.codex.domain.services.ClientFeedbackService;
 import com.equivalentaccess.features.codex.domain.usecases.BuyShopEntryUseCase;
 import com.equivalentaccess.features.codex.domain.usecases.BuyUseCase;
+import com.equivalentaccess.features.codex.domain.usecases.CheckShopParams;
 import com.equivalentaccess.features.codex.domain.usecases.CheckShopUseCase;
 import com.equivalentaccess.features.codex.domain.usecases.DescribeShopUseCase;
 import com.equivalentaccess.features.codex.domain.usecases.SellUseCase;
 import com.equivalentaccess.features.codex.game.blocks.CodexTableBlock;
-import com.equivalentaccess.features.codex.game.commands.ShopCommand;
+import com.equivalentaccess.features.codex.game.gateways.GameShopInspectorGateway;
 import com.equivalentaccess.features.codex.game.handlers.ValueSyncHandler;
 import com.equivalentaccess.features.codex.game.items.CodexTabletItem;
 import com.equivalentaccess.features.codex.game.menus.CodexMenu;
@@ -53,10 +55,13 @@ import com.equivalentaccess.features.economy.game.services.PlayerStatsService;
 import com.equivalentaccess.shared.config.services.ConfigSourcesService;
 import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
 import com.equivalentaccess.shared.throttles.RequestThrottle;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -84,7 +89,6 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
-import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -256,9 +260,22 @@ public final class CodexSlice implements TabSlice {
                 PlayerEvent.PlayerLoggedOutEvent.class,
                 e -> shopRequests.forget(e.getEntity().getUUID()));
         ShopDataRegistry.ATTACHMENTS.register(modBus);
-        ShopCommand command = new ShopCommand(shops, new CheckShopUseCase(shops), stacks);
-        NeoForge.EVENT_BUS.addListener(
-                RegisterCommandsEvent.class, e -> command.register(e.getDispatcher()));
+    }
+
+    /** Shop entries that do not resolve, commands that do not parse and bad data paths. */
+    @Override
+    public List<String> problems(CommandSourceStack source) {
+        CheckShopUseCase check = new CheckShopUseCase(shops);
+        GameShopInspectorGateway inspector = new GameShopInspectorGateway(source, stacks);
+        List<String> problems = new ArrayList<>();
+        for (ShopEntity shop : shops.all()) {
+            check.execute(new CheckShopParams(shop.id(), inspector))
+                    .ifPresent(found ->
+                            found.problems()
+                                    .forEach(line ->
+                                            problems.add("shop '" + shop.id() + "': " + line)));
+        }
+        return problems;
     }
 
     /** Adds the key, the window and the theme. */

@@ -10,6 +10,7 @@ import com.equivalentaccess.features.economy.data.models.ValuesModel;
 import com.equivalentaccess.features.economy.data.repositories.JsonEconomyRepository;
 import com.equivalentaccess.features.economy.data.repositories.JsonKnowledgeSetRepository;
 import com.equivalentaccess.features.economy.data.repositories.JsonOverrideRepository;
+import com.equivalentaccess.features.economy.domain.calculators.ValueTyposCalculator;
 import com.equivalentaccess.features.economy.domain.entities.ShippedValuesEntity;
 import com.equivalentaccess.features.economy.domain.repositories.KnowledgeSetRepository;
 import com.equivalentaccess.features.economy.domain.services.ItemValuesService;
@@ -35,13 +36,18 @@ import com.equivalentaccess.shared.config.services.ConfigSourcesService;
 import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
 import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -157,6 +163,21 @@ public final class EconomySlice implements FeatureSlice, KnowledgeTeacherService
                                             tier,
                                             accounts)));
         }
+    }
+
+    /** The items and tags the values name that the game does not have. */
+    @Override
+    public List<String> problems(CommandSourceStack source) {
+        return ValueTyposCalculator.problems(
+                overrides.get(),
+                id -> {
+                    ResourceLocation key = ResourceLocation.tryParse(id);
+                    return key != null
+                            && key.toString().equals(id)
+                            && BuiltInRegistries.ITEM.containsKey(key);
+                },
+                ModList.get()::isLoaded,
+                tag -> !game.tagged(tag).isEmpty());
     }
 
     /** What items cost and pay. */

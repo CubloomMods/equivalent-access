@@ -25,6 +25,8 @@ import com.equivalentaccess.shared.config.states.DatapackState;
 import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
 import java.math.BigInteger;
 import java.util.List;
+import java.util.function.Function;
+import net.minecraft.commands.CommandSourceStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
@@ -42,8 +44,13 @@ public final class EquivalentAccess {
         new DatapackReloadHandler(datapacks).register();
         ConfigSourcesService sources =
                 new ConfigSourcesService(datapacks, ModPathCalculator.config(""));
-        new ConfigCheckCommand(sources).register();
         List<FeatureSlice> slices = slices(sources);
+        new ConfigCheckCommand(
+                        sources,
+                        slices.stream()
+                                .<Function<CommandSourceStack, List<String>>>map(s -> s::problems)
+                                .toList())
+                .register();
         boolean client = FMLEnvironment.dist.isClient();
         HubTabsRegistry tabs = new HubTabsRegistry();
         for (FeatureSlice slice : slices) {
