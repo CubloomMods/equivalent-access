@@ -9,7 +9,7 @@ All need op level 2.
 `/equivalentaccess check` lists everything that does not work in the config files and datapacks:
 
 - files that cannot be read and entries that were left out;
-- item ids and tags in `values.json` that name nothing, except those of mods that are not installed;
+- item ids, tags and data components in `values.json` that name nothing, except those of mods that are not installed;
 - shop entries, commands and data paths that do not resolve;
 - creatures and items the Bestiary files name that the game does not have.
 
