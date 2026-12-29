@@ -38,6 +38,7 @@
   "message.equivalent_access.value_set": "%s is now worth %s",
   "message.equivalent_access.value_learns": "Selling %s now teaches %s",
   "message.equivalent_access.value_no_learns": "%s can no longer be bought back",
+  "message.equivalent_access.value_empty_hand": "You are holding nothing",
   "message.equivalent_access.value_get": "  value %s, buy %s, sell %s",
   "message.equivalent_access.value_none": "  has no value and cannot be traded",
   "message.equivalent_access.value_removed_by_pack": "  set to 0, so it cannot be traded",

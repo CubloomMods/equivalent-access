@@ -64,7 +64,7 @@ public final class ValueCommand {
                                 Commands.literal("value")
                                         .then(
                                                 Commands.literal("get")
-                                                        .executes(c -> get(c.getSource(), held(c)))
+                                                        .executes(this::getHeld)
                                                         .then(
                                                                 item(context)
                                                                         .executes(c ->
@@ -101,11 +101,14 @@ public final class ValueCommand {
                                                                                         "value_removed"))))));
     }
 
-    /** The id of what the sender holds; a console has no hand and is told so. */
-    private static String held(CommandContext<CommandSourceStack> context)
-            throws CommandSyntaxException {
+    /** Answers for the item in the sender's hand; a console has none and is told so. */
+    private int getHeld(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ItemStack stack = context.getSource().getPlayerOrException().getMainHandItem();
-        return BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+        if (stack.isEmpty()) {
+            context.getSource().sendFailure(line("value_empty_hand"));
+            return 0;
+        }
+        return get(context.getSource(), BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
     }
 
     /** Says what the item is worth, why, and what selling it teaches. */
@@ -205,7 +208,8 @@ public final class ValueCommand {
                 .ifPresentOrElse(
                         file -> say(source, line("value_report_file", file)),
                         () -> source.sendFailure(line("value_report_failed")));
-        return result.priced();
+        // a script must not read a list that was not written as success
+        return result.file().isPresent() ? result.priced() : 0;
     }
 
     /** {@code learns <item>}, then another item or {@code nothing}. */
