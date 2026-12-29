@@ -21,7 +21,7 @@ Holdings that earn coins over time, set in `estate.json`.
 | `mostPerPurchase` | The most one purchase buys, up to 10000. Default 1000. |
 | `listedInHover` | Holdings named when hovering "Collect all", up to 20. Default 8. |
 | `baseCost`, `costGrowth` | The next one costs `baseCost * costGrowth^owned`. |
-| `incomePerMinute` | Copper each one yields a minute. |
+| `incomePerMinute` | Money each one yields a minute. |
 | `tiers` | Optional. What changes from `at` owned: see below. |
 | `tiers[].percent` | Added to the yield. Percentages of the tiers reached add up. |
 | `tiers[].capMinutes` | The new storage time. It does nothing on a holding whose cap is `0`. |
@@ -39,7 +39,7 @@ Holdings that earn coins over time, set in `estate.json`.
 - Changing a cap to `0` pays what was stored to the balance, once the owner is online.
 - Buying is never refused by the cap: more holdings raise it.
 - At `maxOwned` nothing more can be bought, a deed is kept, and lowering it takes nothing away.
-- `baseIncome` is copper a minute for everyone, paid straight to the balance.
+- `baseIncome` is money a minute for everyone, paid straight to the balance.
 - A scene `mod:name` is four 152x52 sprites, `assets/mod/textures/gui/sprites/estate/name_1.png` to `name_4.png`.
 - To make one move, stack its frames top to bottom in the PNG and add `name_1.png.mcmeta` beside it, as below.
 - It grows to the next picture at each tier, or at 10, 25 and 50 owned without tiers.

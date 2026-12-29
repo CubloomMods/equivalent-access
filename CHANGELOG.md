@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- `value set` and the Bestiary's price name your coins instead of copper.
+
 ## 0.2.0 - 2026-12-28
 
 Nothing from earlier versions is carried over: saves, ids, commands and config files changed.

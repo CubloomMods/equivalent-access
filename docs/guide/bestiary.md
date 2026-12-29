@@ -13,8 +13,8 @@ A creature's file wins over `mods` in `bestiary.json`, and that wins over the re
 | `killsToUnlock` | `10` | Kills that unlock a sigil |
 | `bossKillsToUnlock` | `3` | The same for a boss |
 | `profitPercent` | `25` | What farming earns over the sigil price without Looting |
-| `emptyPrice` | `20` | Price when nothing it drops can be sold, in copper |
-| `moddedBossMinimum` | `10000` | Least price of an unpriced modded boss, in copper |
+| `emptyPrice` | `20` | Price when nothing it drops can be sold |
+| `moddedBossMinimum` | `10000` | Least price of an unpriced modded boss |
 | `loot` | `"full"` | `"none"` stops summoned creatures leaving loot; what they were given or picked up still drops |
 | `notices` | `true` | Whether players are told when a sigil unlocks |
 | `unseenDrops` | `"chance"` | Unseen drops: `"secret"` rarity only, `"chance"` adds the chance, `"shown"` names the item |
@@ -24,7 +24,7 @@ A creature's file wins over `mods` in `bestiary.json`, and that wins over the re
 | --- | --- |
 | `shown` | Whether the Bestiary lists it |
 | `sigil` | Whether it has a sigil |
-| `price` | Fixed sigil price in copper |
+| `price` | Fixed sigil price |
 | `kills` | Kills that unlock it |
 | `boss` | Whether it counts as a boss |
 | `loot` | `"full"` or `"none"` |
@@ -51,7 +51,7 @@ Built in: Hunter at 50 kills pays 5 silver, Slayer at 100 pays 10, and a boss's 
 | `kills` | Kills that reach it; summoned creatures do not count |
 | `name` | Required: what the page calls it, or a language key |
 | `discount` | Percent off that creature's sigils, 0 to 99; the highest reached applies |
-| `coins` | Copper paid once; a milestone is remembered by name, so renaming it pays again |
+| `coins` | Money paid once; a milestone is remembered by name, so renaming it pays again |
 | `commands` | Run once by the server; `{player}` and `{creature}` are filled in |
 | `sound` | Sound event of its notice |
 

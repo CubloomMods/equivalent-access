@@ -22,7 +22,7 @@ Compasses to places, listed in `compasses.json`.
 | `structure` | The structure the compass leads to. |
 | `structures` | Several structures sold as one compass, which leads to the nearest. Needs `id`. |
 | `id` | What a bought compass is remembered by. Default: the structure. |
-| `price` | Copper, paid once. Default 0. |
+| `price` | Paid once. Default 0. |
 | `dimensions` | Where it is listed and where it can be used, such as `["minecraft:overworld"]`. See below. |
 | `name` | A name or language key. Default: `place.equivalent_access.<namespace>.<path>`, else the id's words. |
 | `category` | The heading it sits under. Default: from a structure tag, else `other`. |
