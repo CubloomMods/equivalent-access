@@ -10,19 +10,19 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link AmountEntity}. */
 class AmountEntityTest {
-    /** Cases for {@code Copper} as a whole. */
+    /** Cases for {@code Amount} as a whole. */
     @Nested
-    @DisplayName("Class Copper behaves correctly")
+    @DisplayName("Class AmountEntity behaves correctly")
     class Amounts {
         /** Equal fractions are equal amounts. */
         @Test
-        void copperKeepsAFractionInItsLowestTerms() {
+        void amountKeepsAFractionInItsLowestTerms() {
             assertEquals(AmountEntity.of(1, 2), AmountEntity.of(3, 6));
         }
 
         /** A negative amount or a zero divisor is refused. */
         @Test
-        void copperBelowZeroIsRejected() {
+        void amountBelowZeroIsRejected() {
             assertThrows(IllegalArgumentException.class, () -> AmountEntity.of(-1));
             assertThrows(IllegalArgumentException.class, () -> AmountEntity.of(1, 0));
         }
@@ -32,9 +32,9 @@ class AmountEntityTest {
     @Nested
     @DisplayName("Method roundedUp() behaves correctly")
     class RoundedUp {
-        /** Any part of a copper rounds up. */
+        /** Any part of one rounds up. */
         @Test
-        void roundedUpOfAFractionIsTheNextCopper() {
+        void roundedUpOfAFractionIsTheNextWholeNumber() {
             assertEquals(1, AmountEntity.of(3, 8).roundedUp());
             assertEquals(32, AmountEntity.of(1, 2).times(64).roundedUp());
         }

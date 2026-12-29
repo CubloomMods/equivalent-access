@@ -10,7 +10,7 @@ import com.equivalentaccess.features.estate.domain.repositories.IncomeSettingsRe
 import com.equivalentaccess.features.estate.domain.services.HoldingStoresService;
 import java.util.Optional;
 
-/** Buys one, a bulk or all affordable of a holding with copper. */
+/** Buys one, a bulk or all affordable of a holding with money. */
 public final class BuyHoldingUseCase {
     /** The holdings that exist. */
     private final HoldingRepository holdings;
@@ -51,8 +51,8 @@ public final class BuyHoldingUseCase {
                                             Math.min(limits.mostPerPurchase(), room))
                                     .count();
                 };
-        // costOf stops at the most copper, so a dearer purchase would be sold short
-        boolean tooDear = holding.quote(owned, Constants.Income.MOST_COPPER, count).count() < count;
+        // costOf stops at the most money, so a dearer purchase would be sold short
+        boolean tooDear = holding.quote(owned, Constants.Income.MOST_AMOUNT, count).count() < count;
         if (count == 0 || tooDear || !params.wallet().tryCharge(holding.costOf(owned, count))) {
             return Failure.of(Enums.FailureReason.CANNOT_AFFORD);
         }

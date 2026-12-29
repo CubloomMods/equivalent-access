@@ -11,7 +11,7 @@ import java.util.Optional;
  *
  * @param shown whether the Bestiary lists it
  * @param sigil whether its sigil can be had
- * @param price copper one sigil costs
+ * @param price price of one sigil
  * @param kills kills that unlock the sigil
  * @param boss whether it counts as a boss
  * @param loot what a summoned one leaves behind

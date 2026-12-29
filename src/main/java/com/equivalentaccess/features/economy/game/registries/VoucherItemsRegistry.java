@@ -23,7 +23,7 @@ public final class VoucherItemsRegistry {
     public static final DeferredRegister.Items ITEMS =
             DeferredRegister.createItems(Constants.Mod.MOD_ID);
 
-    /** The copper a voucher holds. */
+    /** The money a voucher holds. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> COINS =
             COMPONENTS.registerComponentType(
                     "coins",

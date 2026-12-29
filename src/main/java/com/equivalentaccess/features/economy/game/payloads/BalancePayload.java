@@ -6,7 +6,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-/** Server to client: the copper the player holds. */
+/** Server to client: the money the player holds. */
 public record BalancePayload(long balance) implements CustomPacketPayload {
     /** The message's registry name. */
     public static final Type<BalancePayload> TYPE = new Type<>(ModIdFormatter.id("balance"));

@@ -19,7 +19,7 @@ public final class PriceLinesFormatter {
                         Component.translatable(
                                         "screen.equivalent_access.price_"
                                                 + tag.line().name().toLowerCase(Locale.ROOT),
-                                        CoinLabelsFormatter.component(tag.copper()))
+                                        CoinLabelsFormatter.component(tag.amount()))
                                 .withStyle(ChatFormatting.GRAY))
                 .toList();
     }

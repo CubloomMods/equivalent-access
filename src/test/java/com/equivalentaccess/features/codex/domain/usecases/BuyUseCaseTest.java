@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link BuyUseCase}. */
 class BuyUseCaseTest {
-    /** The buyer's copper. */
+    /** The buyer's money. */
     private long balance;
 
     /** The items the buyer learned. */
@@ -36,7 +36,7 @@ class BuyUseCaseTest {
     private final AccountEntity account =
             new AccountEntity(
                     new AccountRepository() {
-                        /** The test's copper. */
+                        /** The test's money. */
                         @Override
                         public long balance() {
                             return balance;
@@ -44,8 +44,8 @@ class BuyUseCaseTest {
 
                         /** Keeps the balance. */
                         @Override
-                        public void setBalance(long copper) {
-                            balance = copper;
+                        public void setBalance(long amount) {
+                            balance = amount;
                         }
 
                         /** The test's learned items. */
@@ -203,7 +203,7 @@ class BuyUseCaseTest {
             assertEquals(0, balance);
         }
 
-        /** Buying and selling back never gains a copper. */
+        /** Buying and selling back never gains money. */
         @Test
         void executeNeverEarnsByReselling() {
             learned.add("a:dust");

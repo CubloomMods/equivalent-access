@@ -5,7 +5,7 @@ import com.equivalentaccess.core.constants.Constants;
 /**
  * The Estate's settings: the income every player gets, how long holdings fill and how buying works.
  *
- * @param baseIncome Copper per minute without any holding, paid straight to the balance
+ * @param baseIncome Money per minute without any holding, paid straight to the balance
  * @param capMinutes minutes of income a holding stores until collected; 0 pays it straight out
  * @param bulk how many the middle seal buys
  * @param mostPerPurchase the most one purchase buys

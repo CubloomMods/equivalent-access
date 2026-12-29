@@ -23,7 +23,7 @@ class ValuesModelTest {
     @Nested
     @DisplayName("Method fromJson() behaves correctly")
     class FromJson {
-        /** Each entry's copper is read. */
+        /** Each entry's value is read. */
         @Test
         void fromJsonReadsEachValue() {
             assertEquals(

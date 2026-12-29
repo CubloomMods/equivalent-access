@@ -39,7 +39,7 @@ class HoldingStoresServiceTest {
                     capacity,
                     new StoredIncomeEntity(0, 0, 120)
                             .grownTo(Long.MAX_VALUE, huge.incomeOf(1), 120)
-                            .copper());
+                            .amount());
         }
 
         /** None owned, or no cap, stores nothing. */

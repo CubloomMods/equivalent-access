@@ -29,7 +29,7 @@ class HoldingEntityTest {
         /** A huge count must not wrap around to a negative price. */
         @Test
         void costOfNextStaysBelowOverflow() {
-            assertEquals(Constants.Income.MOST_COPPER, holding.costOfNext(10_000));
+            assertEquals(Constants.Income.MOST_AMOUNT, holding.costOfNext(10_000));
         }
     }
 
@@ -46,7 +46,7 @@ class HoldingEntityTest {
 
         /** The count and the sum must agree with buying one by one. */
         @Test
-        void quoteCountsAndAddsUpWhatTheCopperBuys() {
+        void quoteCountsAndAddsUpWhatTheMoneyBuys() {
             assertEquals(new QuoteEntity(3, 475), holding.quote(0, 475, 10));
             assertEquals(new QuoteEntity(2, 250), holding.quote(0, 474, 10));
             assertEquals(new QuoteEntity(1, 100), holding.quote(0, 475, 1));
@@ -84,7 +84,7 @@ class HoldingEntityTest {
 
         /** A percentage of a small income rounds down, never up. */
         @Test
-        void incomeOfRoundsAPartOfACopperDown() {
+        void incomeOfRoundsAFractionDown() {
             assertEquals(20, tiered.incomeOf(10) / 5);
             HoldingEntity small =
                     new HoldingEntity(
@@ -132,7 +132,7 @@ class HoldingEntityTest {
                             Optional.empty(),
                             Optional.empty());
 
-            assertEquals(Constants.Income.MOST_COPPER, huge.incomeOf(1_000));
+            assertEquals(Constants.Income.MOST_AMOUNT, huge.incomeOf(1_000));
         }
     }
 

@@ -4,7 +4,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 
 /**
- * One holding as the server tells it to its owner. Money is in copper.
+ * One holding as the server tells it to its owner. Money is in the lowest coin.
  *
  * @param id the holding
  * @param name what the player reads

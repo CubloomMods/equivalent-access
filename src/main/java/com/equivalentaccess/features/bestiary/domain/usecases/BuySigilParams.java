@@ -8,7 +8,7 @@ import java.util.function.IntConsumer;
 /**
  * One purchase of sigils.
  *
- * @param price copper for one, as the server works it out; 0 when none is sold
+ * @param price price of one, as the server works it out; 0 when none is sold
  * @param hand gives the player that many sigils
  */
 public record BuySigilParams(

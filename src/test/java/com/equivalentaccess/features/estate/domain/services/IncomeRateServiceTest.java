@@ -67,7 +67,7 @@ class IncomeRateServiceTest {
 
             /** Not needed here. */
             @Override
-            public void addEarned(long copper) {}
+            public void addEarned(long amount) {}
 
             /** No fraction. */
             @Override
@@ -77,7 +77,7 @@ class IncomeRateServiceTest {
 
             /** Not needed here. */
             @Override
-            public void setCarry(long copperTicks) {}
+            public void setCarry(long amountTicks) {}
 
             /** Nothing stored. */
             @Override
@@ -124,7 +124,7 @@ class IncomeRateServiceTest {
 
                         /** Not needed here. */
                         @Override
-                        public void addEarned(long copper) {}
+                        public void addEarned(long amount) {}
 
                         /** No fraction. */
                         @Override
@@ -134,7 +134,7 @@ class IncomeRateServiceTest {
 
                         /** Not needed here. */
                         @Override
-                        public void setCarry(long copperTicks) {}
+                        public void setCarry(long amountTicks) {}
 
                         /** Nothing stored. */
                         @Override
@@ -157,7 +157,7 @@ class IncomeRateServiceTest {
                     new IncomeRateService(
                             List::of, () -> new IncomeSettingsEntity(Long.MAX_VALUE, 0));
 
-            assertEquals(Constants.Income.MOST_COPPER, huge.perMinute(estateOwningNothing()));
+            assertEquals(Constants.Income.MOST_AMOUNT, huge.perMinute(estateOwningNothing()));
         }
     }
 }

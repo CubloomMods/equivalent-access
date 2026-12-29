@@ -25,7 +25,7 @@ public final class HoldingStoresService {
     public long capacity(HoldingEntity holding, int owned) {
         long perMinute = holding.incomeOf(owned);
         int minutes = capMinutes(holding, owned);
-        // a store counts in copper-ticks, so it cannot fill past this
+        // a store counts in money-ticks, so it cannot fill past this
         long most = Long.MAX_VALUE / Constants.Income.TICKS_PER_MINUTE;
         return minutes > 0 && perMinute > most / minutes ? most : perMinute * minutes;
     }

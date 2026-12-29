@@ -78,7 +78,7 @@ public final class EstateService {
         long waiting = 0;
         for (HoldingEntity g : holdings.all()) {
             EstateRowDto row = row(estate, g, balance, now);
-            waiting = Math.min(waiting + row.stored(), Constants.Income.MOST_COPPER);
+            waiting = Math.min(waiting + row.stored(), Constants.Income.MOST_AMOUNT);
             rows.add(row);
         }
         PacketDistributor.sendToPlayer(
@@ -104,10 +104,10 @@ public final class EstateService {
                 g.costOf(owned, bulk),
                 bulk,
                 all.count(),
-                all.copper(),
+                all.amount(),
                 income,
                 g.incomeOf(owned + 1) - income,
-                stores.at(estate, g, now).copper(),
+                stores.at(estate, g, now).amount(),
                 stores.capacity(g, owned),
                 g.tiers().isEmpty() ? 0 : g.tiersReached(owned) + 1,
                 tier.map(HoldingTierEntity::at).orElse(0),

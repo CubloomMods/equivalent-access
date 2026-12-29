@@ -8,8 +8,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * The file the mod ships: an object {@code values} of item id to whole copper, to the id of the
- * item it is worth as much as, or to {@code {"sells_as": id}}.
+ * The file the mod ships: an object {@code values} of item id to whole value, to the id of the item
+ * it is worth as much as, or to {@code {"sells_as": id}}.
  */
 public final class DefaultValuesModel {
     /** Holds functions only: never made. */
@@ -27,8 +27,8 @@ public final class DefaultValuesModel {
             } else if (value.getAsJsonPrimitive().isString()) {
                 follows.put(entry.getKey(), value.getAsString());
             } else {
-                long copper = value.getAsBigDecimal().longValueExact();
-                values.put(entry.getKey(), AmountEntity.of(copper));
+                long amount = value.getAsBigDecimal().longValueExact();
+                values.put(entry.getKey(), AmountEntity.of(amount));
             }
         }
         return new ShippedValuesEntity(values, follows, sellsAs);

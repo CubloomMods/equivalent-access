@@ -3,15 +3,15 @@ package com.equivalentaccess.features.economy.domain.entities;
 import java.math.BigInteger;
 
 /**
- * An exact amount of copper, which may be a fraction of one; never below zero. Balances are whole
- * copper: a fraction only lives in values and in the sum of a trade, until {@link #roundedUp()}.
+ * An exact amount of money, in the lowest coin; never below zero. Balances are whole numbers: a
+ * fraction only lives in values and in the sum of a trade, until {@link #roundedUp()}.
  *
  * @param numerator at least 0
  * @param denominator at least 1, with no factor shared with the numerator
  */
 public record AmountEntity(BigInteger numerator, BigInteger denominator)
         implements Comparable<AmountEntity> {
-    /** The most copper an amount can hold. */
+    /** The most money an amount can hold. */
     private static final BigInteger LARGEST = BigInteger.valueOf(Long.MAX_VALUE);
 
     /** Nothing. */
@@ -20,8 +20,7 @@ public record AmountEntity(BigInteger numerator, BigInteger denominator)
     /** Keeps the fraction in its lowest terms; a negative amount is rejected. */
     public AmountEntity {
         if (numerator.signum() < 0 || denominator.signum() <= 0) {
-            throw new IllegalArgumentException(
-                    "Not an amount of copper: " + numerator + "/" + denominator);
+            throw new IllegalArgumentException("Not an amount: " + numerator + "/" + denominator);
         }
         BigInteger shared = numerator.gcd(denominator);
         numerator = numerator.divide(shared);
@@ -29,13 +28,13 @@ public record AmountEntity(BigInteger numerator, BigInteger denominator)
     }
 
     /** A whole amount. */
-    public static AmountEntity of(long copper) {
-        return new AmountEntity(BigInteger.valueOf(copper), BigInteger.ONE);
+    public static AmountEntity of(long amount) {
+        return new AmountEntity(BigInteger.valueOf(amount), BigInteger.ONE);
     }
 
-    /** {@code copper} shared over {@code parts}. */
-    public static AmountEntity of(long copper, long parts) {
-        return new AmountEntity(BigInteger.valueOf(copper), BigInteger.valueOf(parts));
+    /** {@code amount} shared over {@code parts}. */
+    public static AmountEntity of(long amount, long parts) {
+        return new AmountEntity(BigInteger.valueOf(amount), BigInteger.valueOf(parts));
     }
 
     /**
@@ -85,7 +84,7 @@ public record AmountEntity(BigInteger numerator, BigInteger denominator)
         return numerator.signum() == 0;
     }
 
-    /** The next whole copper, staying at {@link Long#MAX_VALUE} when too large. */
+    /** The next whole number, staying at {@link Long#MAX_VALUE} when too large. */
     public long roundedUp() {
         BigInteger[] parts = numerator.divideAndRemainder(denominator);
         BigInteger up = parts[1].signum() == 0 ? parts[0] : parts[0].add(BigInteger.ONE);

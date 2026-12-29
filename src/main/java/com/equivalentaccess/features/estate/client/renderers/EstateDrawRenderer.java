@@ -46,9 +46,9 @@ public final class EstateDrawRenderer {
         return Component.translatable("screen.equivalent_access.estate." + key, args);
     }
 
-    /** A sum of copper with its coins. */
-    static Component coins(long copper) {
-        return CoinLabelsFormatter.component(copper);
+    /** A sum of money with its coins. */
+    static Component coins(long amount) {
+        return CoinLabelsFormatter.component(amount);
     }
 
     /** A wait such as "12 min". */

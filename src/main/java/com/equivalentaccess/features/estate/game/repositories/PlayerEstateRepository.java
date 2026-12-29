@@ -40,7 +40,7 @@ public final class PlayerEstateRepository implements EstateRepository {
         player.setData(IncomeSlice.OWNED.get(), owned);
     }
 
-    /** Lifetime copper from the saved data. */
+    /** Lifetime money from the saved data. */
     @Override
     public long earned() {
         return player.getData(IncomeSlice.EARNED.get());
@@ -48,11 +48,11 @@ public final class PlayerEstateRepository implements EstateRepository {
 
     /** Adds to the lifetime total. */
     @Override
-    public void addEarned(long copper) {
-        player.setData(IncomeSlice.EARNED.get(), earned() + copper);
+    public void addEarned(long amount) {
+        player.setData(IncomeSlice.EARNED.get(), earned() + amount);
     }
 
-    /** copper-ticks from the saved data. */
+    /** Money-ticks from the saved data. */
     @Override
     public long carry() {
         return player.getData(IncomeSlice.CARRY.get());
@@ -60,8 +60,8 @@ public final class PlayerEstateRepository implements EstateRepository {
 
     /** Stores the unpaid fraction. */
     @Override
-    public void setCarry(long copperTicks) {
-        player.setData(IncomeSlice.CARRY.get(), copperTicks);
+    public void setCarry(long amountTicks) {
+        player.setData(IncomeSlice.CARRY.get(), amountTicks);
     }
 
     /** The saved store, if any. */

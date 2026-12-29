@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link ChargeForDeliveryUseCase}. */
 class ChargeForDeliveryUseCaseTest {
-    /** The buyer's copper. */
+    /** The buyer's money. */
     private long balance = 100;
 
     /** Whether giving coins back works. */
@@ -24,16 +24,16 @@ class ChargeForDeliveryUseCaseTest {
             new WalletGateway() {
                 /** Takes from the balance when it is enough. */
                 @Override
-                public boolean tryCharge(long copper) {
-                    if (balance < copper) return false;
-                    balance -= copper;
+                public boolean tryCharge(long amount) {
+                    if (balance < amount) return false;
+                    balance -= amount;
                     return true;
                 }
 
                 /** Adds to what is kept. */
                 @Override
-                public boolean add(long copper) {
-                    if (refunds) balance += copper;
+                public boolean add(long amount) {
+                    if (refunds) balance += amount;
                     return refunds;
                 }
             };

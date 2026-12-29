@@ -6,7 +6,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-/** Server to client: a sale happened and paid this much copper. */
+/** Server to client: a sale happened and paid this much money. */
 public record SoldPayload(long total) implements CustomPacketPayload {
     /** The message's registry name. */
     public static final Type<SoldPayload> TYPE = new Type<>(ModIdFormatter.id("sold"));

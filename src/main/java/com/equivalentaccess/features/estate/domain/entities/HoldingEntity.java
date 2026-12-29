@@ -6,14 +6,14 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * A virtual holding, bought with copper. Each one owned adds income, and each further one costs
+ * A virtual holding, bought with money. Each one owned adds income, and each further one costs
  * {@code costGrowth} times the one before, until a tier changes that.
  *
  * @param id the name the pack and saved data use
  * @param name what the player reads
  * @param icon an item id
- * @param baseCost Copper for the first one
- * @param incomePerMinute Copper per minute each one pays
+ * @param baseCost Price of the first one
+ * @param incomePerMinute Money per minute each one pays
  * @param costGrowth how much more each further one costs
  * @param tiers what changes at each number owned, lowest first
  * @param capMinutes how many minutes of income it holds, when it differs from the pack's default
@@ -62,16 +62,16 @@ public record HoldingEntity(
         return maxOwned.map(most -> Math.max(0, most - owned)).orElse(Integer.MAX_VALUE);
     }
 
-    /** Copper per minute that {@code owned} of them pay together, capped well below overflow. */
+    /** Money per minute that {@code owned} of them pay together, capped well below overflow. */
     public long incomeOf(int owned) {
         if (owned <= 0) return 0;
-        long plain = times(Math.min(incomePerMinute, Constants.Income.MOST_COPPER), owned);
+        long plain = times(Math.min(incomePerMinute, Constants.Income.MOST_AMOUNT), owned);
         long percent = percentAt(owned);
         // the hundreds and the rest apart, so that a large income is not lost to overflow
         long extra = times(plain / 100, percent) + times(plain % 100, percent) / 100;
         return Math.min(
-                plain + Math.min(extra, Constants.Income.MOST_COPPER),
-                Constants.Income.MOST_COPPER);
+                plain + Math.min(extra, Constants.Income.MOST_AMOUNT),
+                Constants.Income.MOST_AMOUNT);
     }
 
     /** The percentages of every tier {@code owned} of them have reached, added up. */
@@ -119,18 +119,18 @@ public record HoldingEntity(
     public long costOf(int owned, int count) {
         long total = 0;
         for (int i = 0; i < count; i++) {
-            total = Math.min(total + costOfNext(owned + i), Constants.Income.MOST_COPPER);
+            total = Math.min(total + costOfNext(owned + i), Constants.Income.MOST_AMOUNT);
         }
         return total;
     }
 
     /**
-     * How many more {@code copper} pays for, up to {@code limit}, and their price together. Each
+     * How many more {@code amount} pays for, up to {@code limit}, and their price together. Each
      * price is worked out once, as this runs for every holding a player is shown.
      */
-    public QuoteEntity quote(int owned, long copper, int limit) {
-        // no more than the most copper, so that the total never wraps around
-        long most = Math.min(copper, Constants.Income.MOST_COPPER);
+    public QuoteEntity quote(int owned, long amount, int limit) {
+        // no more than the most money, so that the total never wraps around
+        long most = Math.min(amount, Constants.Income.MOST_AMOUNT);
         long total = 0;
         int count = 0;
         while (count < limit) {
@@ -155,10 +155,10 @@ public record HoldingEntity(
         return (int) Math.min(reached, Constants.Income.SCENE_STEPS.size()) + 1;
     }
 
-    /** A product of two numbers of at least 0 that stops at the most copper. */
-    private static long times(long copper, long factor) {
-        long most = Constants.Income.MOST_COPPER;
-        return factor != 0 && copper > most / factor ? most : copper * factor;
+    /** A product of two numbers of at least 0 that stops at the most money. */
+    private static long times(long amount, long factor) {
+        long most = Constants.Income.MOST_AMOUNT;
+        return factor != 0 && amount > most / factor ? most : amount * factor;
     }
 
     /**
@@ -176,6 +176,6 @@ public record HoldingEntity(
             from = tier.at();
         }
         cost *= Math.pow(growth, owned - from + 1);
-        return Math.min((long) Math.ceil(cost), Constants.Income.MOST_COPPER);
+        return Math.min((long) Math.ceil(cost), Constants.Income.MOST_AMOUNT);
     }
 }

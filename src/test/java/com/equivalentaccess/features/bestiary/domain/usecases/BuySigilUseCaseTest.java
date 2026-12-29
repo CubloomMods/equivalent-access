@@ -25,7 +25,7 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link BuySigilUseCase}. */
 class BuySigilUseCaseTest {
-    /** The buyer's copper. */
+    /** The buyer's money. */
     private long balance = 100;
 
     /** How many sigils each purchase handed over. */
@@ -36,15 +36,15 @@ class BuySigilUseCaseTest {
             new WalletGateway() {
                 /** Takes it when it is there. */
                 @Override
-                public boolean tryCharge(long copper) {
-                    if (copper > balance) return false;
-                    balance -= copper;
+                public boolean tryCharge(long amount) {
+                    if (amount > balance) return false;
+                    balance -= amount;
                     return true;
                 }
 
                 /** Not used by a purchase. */
                 @Override
-                public boolean add(long copper) {
+                public boolean add(long amount) {
                     throw new AssertionError("a purchase adds nothing");
                 }
             };

@@ -40,7 +40,7 @@ public final class FullNoticesHandler {
         List<String> full = new ArrayList<>();
         for (HoldingEntity g : holdings.all()) {
             long capacity = stores.capacity(g, estate.owned(g.id()));
-            if (EstateViewCalculator.full(stores.at(estate, g, now).copper(), capacity))
+            if (EstateViewCalculator.full(stores.at(estate, g, now).amount(), capacity))
                 full.add(g.id());
         }
         List<String> names =

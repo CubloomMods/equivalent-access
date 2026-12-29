@@ -49,7 +49,7 @@ public final class JsonOverrideRepository implements OverrideRepository, Overrid
             if (!root.has("values")) root.add("values", new JsonObject());
             JsonObject values = root.getAsJsonObject("values");
             value.ifPresentOrElse(
-                    copper -> values.addProperty(itemId, copper), () -> values.remove(itemId));
+                    amount -> values.addProperty(itemId, amount), () -> values.remove(itemId));
             file.write(root);
             return Optional.empty();
         } catch (ConfigException ex) {

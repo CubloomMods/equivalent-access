@@ -14,17 +14,17 @@ public interface EstateRepository {
     /** Adds that many of a holding in one change. */
     public void add(String holdingId, int count);
 
-    /** copper the estate has ever paid. */
+    /** Money the estate has ever paid. */
     long earned();
 
-    /** Counts copper as earned. */
-    void addEarned(long copper);
+    /** Counts money as earned. */
+    void addEarned(long amount);
 
-    /** The fraction not yet paid, in copper-ticks. */
+    /** The fraction not yet paid, in money-ticks. */
     long carry();
 
     /** Keeps a new fraction. */
-    void setCarry(long copperTicks);
+    void setCarry(long amountTicks);
 
     /** What this holding holds, if anything was counted yet. */
     Optional<StoredIncomeEntity> stored(String holdingId);

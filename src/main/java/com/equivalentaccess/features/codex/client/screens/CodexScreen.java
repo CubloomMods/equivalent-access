@@ -125,7 +125,7 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu>
         return Constants.Codex.HEIGHT;
     }
 
-    /** The copper the server last reported. */
+    /** The money the server last reported. */
     @Override
     public long balance() {
         return account.balance();

@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link SellUseCase}. */
 class SellUseCaseTest {
-    /** The seller's copper. */
+    /** The seller's money. */
     private long balance;
 
     /** The items the seller learned. */
@@ -36,7 +36,7 @@ class SellUseCaseTest {
     private final AccountEntity account =
             new AccountEntity(
                     new AccountRepository() {
-                        /** The test's copper. */
+                        /** The test's money. */
                         @Override
                         public long balance() {
                             return balance;
@@ -44,8 +44,8 @@ class SellUseCaseTest {
 
                         /** Keeps the balance. */
                         @Override
-                        public void setBalance(long copper) {
-                            balance = copper;
+                        public void setBalance(long amount) {
+                            balance = amount;
                         }
 
                         /** The test's learned items. */

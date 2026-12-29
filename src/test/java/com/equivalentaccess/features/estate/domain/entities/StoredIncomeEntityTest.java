@@ -17,20 +17,20 @@ class StoredIncomeEntityTest {
         void grownToAddsTheTimeSinceTheLastCount() {
             StoredIncomeEntity grown = new StoredIncomeEntity(0, 100, 10).grownTo(700, 90, 10);
 
-            assertEquals(45, grown.copper());
+            assertEquals(45, grown.amount());
             assertEquals(700, grown.settledAt());
         }
 
         /** The cap is that many minutes of income. */
         @Test
         void grownToStopsAtTheCap() {
-            assertEquals(180, new StoredIncomeEntity(0, 0, 2).grownTo(1_000_000, 90, 2).copper());
+            assertEquals(180, new StoredIncomeEntity(0, 0, 2).grownTo(1_000_000, 90, 2).amount());
         }
 
         /** A pack that lowers the cap takes nothing away. */
         @Test
         void grownToKeepsMoreThanTheCap() {
-            assertEquals(500, new StoredIncomeEntity(600_000, 0, 2).grownTo(1_200, 90, 2).copper());
+            assertEquals(500, new StoredIncomeEntity(600_000, 0, 2).grownTo(1_200, 90, 2).amount());
         }
 
         /** Without a cap the income is paid elsewhere, and what was stored stays. */
@@ -46,9 +46,9 @@ class StoredIncomeEntityTest {
         void grownToFillsTheRemovedCapOnce() {
             StoredIncomeEntity grown = new StoredIncomeEntity(0, 0, 2).grownTo(1_000_000, 90, 0);
 
-            assertEquals(180, grown.copper());
+            assertEquals(180, grown.amount());
             assertEquals(0, grown.capMinutes());
-            assertEquals(180, grown.grownTo(2_000_000, 90, 0).copper());
+            assertEquals(180, grown.grownTo(2_000_000, 90, 0).amount());
         }
 
         /** A game time that went back adds nothing. */
@@ -66,7 +66,7 @@ class StoredIncomeEntityTest {
                     new StoredIncomeEntity(1, 0, 1)
                             .grownTo(Long.MAX_VALUE, Long.MAX_VALUE, Integer.MAX_VALUE);
 
-            assertEquals(Long.MAX_VALUE, grown.copperTicks());
+            assertEquals(Long.MAX_VALUE, grown.amountTicks());
         }
     }
 
@@ -74,7 +74,7 @@ class StoredIncomeEntityTest {
     @Nested
     @DisplayName("Method collected() behaves correctly")
     class CollectedCalls {
-        /** A fraction of a copper is never lost. */
+        /** A fraction of one is never lost. */
         @Test
         void collectedKeepsTheFraction() {
             assertEquals(

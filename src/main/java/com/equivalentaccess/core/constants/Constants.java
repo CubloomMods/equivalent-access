@@ -24,10 +24,10 @@ public final class Constants {
         /** What farming earns over the price of a sigil, in percent, without Looting. */
         public static final int PROFIT_PERCENT = 25;
 
-        /** What a sigil costs when the creature drops nothing that can be sold, in copper. */
+        /** What a sigil costs when the creature drops nothing that can be sold. */
         public static final long EMPTY_PRICE = 20;
 
-        /** The least a modded boss's sigil costs while nothing prices its drops, in copper. */
+        /** The least a modded boss's sigil costs while nothing prices its drops. */
         public static final long MODDED_BOSS_MINIMUM = 10_000;
 
         /** The word that takes a trophy away. */
@@ -441,7 +441,7 @@ public final class Constants {
         public static final String DEFAULT_ICON = "minecraft:gold_ingot";
 
         /** No price or income goes past this, so that sums of them cannot wrap around. */
-        public static final long MOST_COPPER = Long.MAX_VALUE / 4;
+        public static final long MOST_AMOUNT = Long.MAX_VALUE / 4;
 
         /** How much more each further holding costs when the file does not say. */
         public static final double DEFAULT_COST_GROWTH = 1.15;
@@ -988,12 +988,12 @@ public final class Constants {
         private Mod() {}
     }
 
-    /** The denominations of the one balance, which is kept in copper. */
+    /** The denominations of the one balance, which is kept in the lowest coin. */
     public static final class Money {
-        /** Copper in one silver. */
+        /** Lowest coins in one default silver. */
         public static final long COPPER_PER_SILVER = 100;
 
-        /** Copper in one gold. */
+        /** Lowest coins in one default gold. */
         public static final long COPPER_PER_GOLD = 10_000;
 
         /** The most coins a pack's money has. */
@@ -1034,7 +1034,7 @@ public final class Constants {
         /** The fewest ticks between two states sent to one player on request. */
         public static final int REQUEST_TICKS = 4;
 
-        /** A rounding remainder this small does not cost a whole extra copper. */
+        /** A rounding remainder this small does not cost 1 extra. */
         public static final double PRICE_NOISE = 1e-9;
 
         /** Height of one entry row, in pixels. */
@@ -1132,7 +1132,7 @@ public final class Constants {
 
     /** The voucher tiers. */
     public static final class Voucher {
-        /** Tier name to the copper a fresh voucher of that tier holds, lowest first. */
+        /** Tier name to the money a fresh voucher of that tier holds, lowest first. */
         public static final List<Map.Entry<String, Long>> TIERS =
                 List.of(
                         Map.entry("bronze", 100L),

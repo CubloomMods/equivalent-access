@@ -162,7 +162,7 @@ public final class IndexPageRenderer {
 
     /** One line of that list. */
     private static Component line(ShareEntity share) {
-        Component coins = EstateDrawRenderer.coins(share.copper());
+        Component coins = EstateDrawRenderer.coins(share.amount());
         return share.name().isEmpty()
                 ? EstateDrawRenderer.words("others", coins)
                 : EstateDrawRenderer.words("share", share.name(), coins);

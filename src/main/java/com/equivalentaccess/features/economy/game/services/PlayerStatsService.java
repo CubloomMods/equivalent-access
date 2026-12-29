@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.Block;
 
 /**
  * The statistics of a player. Features offer theirs by name; "killed", "killed:&lt;entity&gt;",
- * "mined:&lt;block or #tag&gt;" and "walked" come from the game, any other name is the copper held.
+ * "mined:&lt;block or #tag&gt;" and "walked" come from the game, any other name is the money held.
  */
 public final class PlayerStatsService {
     /** The statistics other features offer, by name. */

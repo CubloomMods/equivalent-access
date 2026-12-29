@@ -59,7 +59,7 @@ public record BestiaryRulesEntity(
                     List.of(prize(10, "Champion", 5_000)),
                     Map.of());
 
-    /** A built-in milestone: a rank and copper paid once, with the sigil's price left alone. */
+    /** A built-in milestone: a rank and money paid once, with the sigil's price left alone. */
     private static MilestoneEntity prize(int kills, String name, long coins) {
         return new MilestoneEntity(kills, name, 0, coins, List.of(), Optional.empty());
     }

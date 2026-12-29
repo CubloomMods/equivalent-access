@@ -11,7 +11,7 @@ import java.util.Optional;
 
 /**
  * Pays passive income once a second. The rate is per minute, so each payout adds rate times the
- * second to a carry and pays the whole copper in it, which loses nothing to rounding.
+ * second to a carry and pays the whole amount in it, which loses nothing to rounding.
  */
 public final class PayIncomeUseCase {
     /** What an estate earns. */
@@ -40,7 +40,7 @@ public final class PayIncomeUseCase {
         long perMinute =
                 Math.min(
                         rate.directPerMinute(estate),
-                        Constants.Income.MOST_COPPER / Constants.Income.TICKS_PER_PAYOUT);
+                        Constants.Income.MOST_AMOUNT / Constants.Income.TICKS_PER_PAYOUT);
         long carry = estate.carry() + perMinute * Constants.Income.TICKS_PER_PAYOUT;
         long pay = carry / Constants.Income.TICKS_PER_MINUTE;
         estate.setCarry(carry % Constants.Income.TICKS_PER_MINUTE);
@@ -67,13 +67,13 @@ public final class PayIncomeUseCase {
             if (stored.isEmpty()) continue;
             // kept current, so that a cap set later does not pay this time again
             StoredIncomeEntity counted = stores.at(estate, g, params.now());
-            if (counted.copper() > 0 && params.wallet().add(counted.copper())) {
-                estate.addEarned(counted.copper());
+            if (counted.amount() > 0 && params.wallet().add(counted.amount())) {
+                estate.addEarned(counted.amount());
                 counted = counted.collected();
             }
-            // a fraction of a copper would never grow again here, so the carry pays it
-            if (counted.copper() == 0) {
-                estate.setCarry(estate.carry() + counted.copperTicks());
+            // a fraction of one would never grow again here, so the carry pays it
+            if (counted.amount() == 0) {
+                estate.setCarry(estate.carry() + counted.amountTicks());
                 counted = new StoredIncomeEntity(0, counted.settledAt(), 0);
             }
             estate.store(g.id(), counted);

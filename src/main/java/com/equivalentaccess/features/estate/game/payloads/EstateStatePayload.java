@@ -13,7 +13,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
  *
  * @param rows every holding
  * @param ratePerMinute what the player earns a minute
- * @param waiting copper stored and not yet collected
+ * @param waiting money stored and not yet collected
  * @param listed how many holdings the hover over "Collect all" names
  */
 public record EstateStatePayload(

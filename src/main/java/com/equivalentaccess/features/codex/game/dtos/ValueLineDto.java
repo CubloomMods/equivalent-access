@@ -5,7 +5,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
-/** One item's value in copper, which may be a fraction. */
+/** One item's value, which may be a fraction. */
 public record ValueLineDto(String itemId, AmountEntity value) {
     /** How it goes over the network. */
     public static final StreamCodec<RegistryFriendlyByteBuf, ValueLineDto> CODEC =

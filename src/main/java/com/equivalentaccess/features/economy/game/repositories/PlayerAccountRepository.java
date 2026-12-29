@@ -18,7 +18,7 @@ public final class PlayerAccountRepository implements AccountRepository {
         this.player = player;
     }
 
-    /** The player's saved copper. */
+    /** The player's saved money. */
     @Override
     public long balance() {
         return player.getData(AccountDataRegistry.BALANCE.get());
@@ -26,9 +26,9 @@ public final class PlayerAccountRepository implements AccountRepository {
 
     /** Saves a new balance. */
     @Override
-    public void setBalance(long copper) {
-        player.setData(AccountDataRegistry.BALANCE.get(), copper);
-        PacketDistributor.sendToPlayer(player, new BalancePayload(copper));
+    public void setBalance(long amount) {
+        player.setData(AccountDataRegistry.BALANCE.get(), amount);
+        PacketDistributor.sendToPlayer(player, new BalancePayload(amount));
     }
 
     /** The saved ids of learned items. */

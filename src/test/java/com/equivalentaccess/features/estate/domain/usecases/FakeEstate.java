@@ -19,7 +19,7 @@ final class FakeEstate implements EstateRepository {
     /** Everything earned so far. */
     long earned;
 
-    /** The fraction of a copper not yet paid. */
+    /** The fraction of one not yet paid. */
     long carry;
 
     /** Test double: the count kept in memory. */
@@ -49,8 +49,8 @@ final class FakeEstate implements EstateRepository {
 
     /** Test double: adds to the total. */
     @Override
-    public void addEarned(long copper) {
-        earned += copper;
+    public void addEarned(long amount) {
+        earned += amount;
     }
 
     /** Test double: the fraction kept in memory. */
@@ -61,8 +61,8 @@ final class FakeEstate implements EstateRepository {
 
     /** Test double: keeps the fraction. */
     @Override
-    public void setCarry(long copperTicks) {
-        carry = copperTicks;
+    public void setCarry(long amountTicks) {
+        carry = amountTicks;
     }
 
     /** What each holding holds. */

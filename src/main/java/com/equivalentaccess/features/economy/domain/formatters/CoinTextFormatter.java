@@ -15,9 +15,9 @@ public final class CoinTextFormatter {
     /** Holds functions only: never made. */
     private CoinTextFormatter() {}
 
-    /** The mark that stands for an amount of copper. */
-    public static String mark(long copper) {
-        return "{coins:" + Math.max(0, copper) + "}";
+    /** The mark that stands for an amount of money. */
+    public static String mark(long amount) {
+        return "{coins:" + Math.max(0, amount) + "}";
     }
 
     /**
@@ -27,8 +27,8 @@ public final class CoinTextFormatter {
         return MARK.matcher(text)
                 .replaceAll(found -> {
                     try {
-                        long copper = Long.parseLong(found.group(1));
-                        return Matcher.quoteReplacement(CoinsFormatter.split(copper, money));
+                        long amount = Long.parseLong(found.group(1));
+                        return Matcher.quoteReplacement(CoinsFormatter.split(amount, money));
                     } catch (NumberFormatException ex) {
                         return Matcher.quoteReplacement(found.group());
                     }

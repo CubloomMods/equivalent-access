@@ -72,7 +72,7 @@ class PerMissingPriceEntityTest {
             assertEquals(60 * 11 + 6, KNOWLEDGE.of(with(28.9))); // 11.1 missing = 666
         }
 
-        /** Floating point noise does not add a copper. */
+        /** Floating point noise does not add 1. */
         @Test
         void ofIgnoresFloatingPointNoise() {
             assertEquals(720, KNOWLEDGE.of(with(28.0 + 1e-13)));
@@ -85,9 +85,9 @@ class PerMissingPriceEntityTest {
             assertEquals(0, KNOWLEDGE.of(with(75.0)));
         }
 
-        /** A tiny amount still costs at least one copper. */
+        /** A tiny amount still costs at least 1. */
         @Test
-        void ofChargesAtLeastOneCopper() {
+        void ofChargesAtLeastOne() {
             assertEquals(1, new PerMissingPriceEntity("water", 40, 0.001).of(with(39.0)));
         }
     }

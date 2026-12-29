@@ -13,8 +13,8 @@ public final class SpokenFormatter {
         return Component.translatable("narration.equivalent_access.estate." + key, args);
     }
 
-    /** A sum of copper such as "12 gold 5 copper". */
-    public static Component coins(long copper) {
-        return CoinLabelsFormatter.spoken(copper);
+    /** A sum of money such as "12 gold 5 copper". */
+    public static Component coins(long amount) {
+        return CoinLabelsFormatter.spoken(amount);
     }
 }
