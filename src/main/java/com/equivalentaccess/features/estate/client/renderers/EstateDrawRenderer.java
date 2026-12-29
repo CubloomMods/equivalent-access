@@ -46,11 +46,6 @@ public final class EstateDrawRenderer {
         return Component.translatable("screen.equivalent_access.estate." + key, args);
     }
 
-    /** A sum of money with its coins. */
-    static Component coins(long amount) {
-        return CoinLabelsFormatter.component(amount);
-    }
-
     /** A wait such as "12 min". */
     static Component waitText(long minutes) {
         SpanEntity span = EstateViewCalculator.span(minutes);
@@ -104,7 +99,7 @@ public final class EstateDrawRenderer {
 
     /** The balance, ending at {@code x}; pointing at it shows all of a shortened one. */
     void balance(long amount, int x, int y) {
-        right(coins(amount), x, y, ink());
+        right(CoinLabelsFormatter.component(amount), x, y, ink());
         host.balanceAt(amount, host.left() + x, host.top() + y);
     }
 

@@ -7,6 +7,7 @@ import static com.equivalentaccess.core.constants.Constants.Income.PAGE_LEFT;
 import static com.equivalentaccess.core.constants.Constants.Income.PAGE_RIGHT;
 
 import com.equivalentaccess.core.constants.Constants;
+import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter;
 import com.equivalentaccess.features.estate.domain.calculators.EstateViewCalculator;
 import com.equivalentaccess.features.estate.domain.entities.ShareEntity;
 import com.equivalentaccess.features.estate.game.dtos.EstateRowDto;
@@ -31,7 +32,8 @@ public final class IndexPageRenderer {
         draw.balance(balance, PAGE_RIGHT, 11);
         draw.rule(22);
         draw.text(
-                EstateDrawRenderer.words("rate", EstateDrawRenderer.coins(state.ratePerMinute())),
+                EstateDrawRenderer.words(
+                        "rate", CoinLabelsFormatter.component(state.ratePerMinute())),
                 PAGE_LEFT,
                 26,
                 draw.muted());
@@ -47,7 +49,7 @@ public final class IndexPageRenderer {
         draw.rule(162);
         if (!collects(state)) return;
         draw.text(EstateDrawRenderer.words("waiting_for_you"), PAGE_LEFT, 169, draw.muted());
-        draw.right(EstateDrawRenderer.coins(state.waiting()), PAGE_RIGHT, 169, draw.ink());
+        draw.right(CoinLabelsFormatter.component(state.waiting()), PAGE_RIGHT, 169, draw.ink());
         draw.button(EstateDrawRenderer.words("collect_all"), 30, 182, 120, state.waiting() > 0);
     }
 
@@ -57,7 +59,7 @@ public final class IndexPageRenderer {
         draw.card(CARD_LEFT, y, CARD_WIDTH, Constants.Income.ROW_HEIGHT - 2, !owned);
         draw.slot(PAGE_LEFT - 1, y + 2, 19);
         draw.icon(row.icon(), PAGE_LEFT, y + 3, 1, owned);
-        Component value = EstateDrawRenderer.coins(owned ? row.income() : row.cost());
+        Component value = CoinLabelsFormatter.component(owned ? row.income() : row.cost());
         draw.right(value, PAGE_RIGHT, owned ? y + 3 : y + 8, owned ? draw.ink() : draw.muted());
         int room = PAGE_RIGHT - NAME_LEFT - draw.width(value) - 4;
         draw.text(
@@ -130,13 +132,13 @@ public final class IndexPageRenderer {
                 List.of(
                         Component.literal(holding.name()),
                         EstateDrawRenderer.words(
-                                "yields", EstateDrawRenderer.coins(holding.gain())),
+                                "yields", CoinLabelsFormatter.component(holding.gain())),
                         balance >= holding.cost()
                                 ? EstateDrawRenderer.words(
-                                        "click_buy", EstateDrawRenderer.coins(holding.cost()))
+                                        "click_buy", CoinLabelsFormatter.component(holding.cost()))
                                 : EstateDrawRenderer.words(
                                         "need",
-                                        EstateDrawRenderer.coins(holding.cost() - balance))),
+                                        CoinLabelsFormatter.component(holding.cost() - balance))),
                 mouseX,
                 mouseY);
     }
@@ -162,7 +164,7 @@ public final class IndexPageRenderer {
 
     /** One line of that list. */
     private static Component line(ShareEntity share) {
-        Component coins = EstateDrawRenderer.coins(share.amount());
+        Component coins = CoinLabelsFormatter.component(share.amount());
         return share.name().isEmpty()
                 ? EstateDrawRenderer.words("others", coins)
                 : EstateDrawRenderer.words("share", share.name(), coins);

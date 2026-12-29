@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.StringJoiner;
+import java.util.function.LongFunction;
 
 /** Writes an amount for a player to read. A negative amount is shown as nothing. */
 public final class CoinsFormatter {
@@ -20,24 +21,22 @@ public final class CoinsFormatter {
      * of the lowest. A large number of the highest is shortened, and then stands for all of it.
      */
     public static List<CoinAmountEntity> parts(long amount, MoneyEntity money) {
-        long rest = Math.max(0, amount);
-        List<CoinAmountEntity> parts = new ArrayList<>();
-        List<CoinEntity> coins = money.coins();
-        for (int i = coins.size() - 1; i >= 0; i--) {
-            CoinEntity coin = coins.get(i);
-            long count = rest / coin.value();
-            rest %= coin.value();
-            if (count == 0 && !(i == 0 && parts.isEmpty())) continue;
-            if (i == coins.size() - 1 && count > Constants.Money.SHORTEN_ABOVE) {
-                return List.of(new CoinAmountEntity(coin, shortened(count)));
-            }
-            parts.add(new CoinAmountEntity(coin, String.valueOf(count)));
+        if (shortens(amount, money)) {
+            CoinEntity highest = money.coins().get(money.coins().size() - 1);
+            return List.of(new CoinAmountEntity(highest, shortened(amount / highest.value())));
         }
-        return parts;
+        return counted(amount, money, String::valueOf);
     }
 
     /** The same without shortening, for those who need every digit. */
     public static List<CoinAmountEntity> exact(long amount, MoneyEntity money) {
+        NumberFormat grouped = NumberFormat.getIntegerInstance(Locale.US);
+        return counted(amount, money, grouped::format);
+    }
+
+    /** The amount coin by coin, each number written by {@code write}. */
+    private static List<CoinAmountEntity> counted(
+            long amount, MoneyEntity money, LongFunction<String> write) {
         long rest = Math.max(0, amount);
         List<CoinAmountEntity> parts = new ArrayList<>();
         List<CoinEntity> coins = money.coins();
@@ -46,8 +45,7 @@ public final class CoinsFormatter {
             long count = rest / coin.value();
             rest %= coin.value();
             if (count == 0 && !(i == 0 && parts.isEmpty())) continue;
-            String number = NumberFormat.getIntegerInstance(Locale.US).format(count);
-            parts.add(new CoinAmountEntity(coin, number));
+            parts.add(new CoinAmountEntity(coin, write.apply(count)));
         }
         return parts;
     }
