@@ -115,8 +115,8 @@ public final class ValueCommand {
     private int get(CommandSourceStack source, String id) {
         say(source, Component.literal(id));
         Optional<ValueOriginEntity> origin = prices.origin(id);
-        AmountEntity value = prices.values().get(id);
-        if (value == null) {
+        Optional<AmountEntity> value = prices.item(id).value();
+        if (value.isEmpty()) {
             say(source, line(origin.isPresent() ? "value_removed_by_pack" : "value_none"));
             return 0;
         }
@@ -124,7 +124,7 @@ public final class ValueCommand {
                 source,
                 line(
                         "value_get",
-                        AmountTextFormatter.plain(value),
+                        AmountTextFormatter.plain(value.get()),
                         CoinLabelsFormatter.readable(prices.buyPrice(id)),
                         CoinLabelsFormatter.readable(prices.sellPrice(id, 0, 0))));
         origin.ifPresent(found -> say(source, from(id, found)));

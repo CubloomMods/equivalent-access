@@ -2,6 +2,7 @@ package com.equivalentaccess.features.economy.domain.usecases;
 
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
+import com.equivalentaccess.features.economy.domain.entities.ItemValueEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueOriginEntity;
 import com.equivalentaccess.features.economy.domain.formatters.AmountTextFormatter;
 import com.equivalentaccess.features.economy.domain.repositories.ValueReportRepository;
@@ -9,7 +10,6 @@ import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Optional;
 
 /** Lists every item of a mod with its value and source, and keeps the list. */
@@ -28,15 +28,14 @@ public final class ReportValuesUseCase {
 
     /** Builds the list, saves it and counts it. */
     public ReportValuesResult execute(ReportValuesParams params) {
-        Map<String, AmountEntity> values = prices.values();
-        Map<String, ValueOriginEntity> origins = prices.origins();
         List<String> lines = new ArrayList<>(List.of("item\tvalue\tsource\tselling teaches"));
         List<String> missing = new ArrayList<>();
         int priced = 0;
         int removed = 0;
         for (String item : params.items().stream().sorted().toList()) {
-            Optional<AmountEntity> value = Optional.ofNullable(values.get(item));
-            Optional<ValueOriginEntity> origin = Optional.ofNullable(origins.get(item));
+            ItemValueEntity known = prices.item(item);
+            Optional<AmountEntity> value = known.value();
+            Optional<ValueOriginEntity> origin = known.origin();
             if (value.isPresent()) {
                 priced++;
             } else if (origin.isPresent()) {
@@ -50,7 +49,7 @@ public final class ReportValuesUseCase {
                             item,
                             value.map(AmountTextFormatter::plain).orElse(""),
                             origin.map(o -> source(o.kind())).orElse("none"),
-                            prices.teaches(item).orElse("nothing")));
+                            known.teaches().orElse("nothing")));
         }
         return new ReportValuesResult(priced, removed, missing, reports.save(params.mod(), lines));
     }

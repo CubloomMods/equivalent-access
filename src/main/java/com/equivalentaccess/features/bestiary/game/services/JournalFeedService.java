@@ -119,7 +119,7 @@ public final class JournalFeedService {
     /** Sends open journals again after the rules, a value or a percentage changed. */
     private void refresh(MinecraftServer server) {
         Object rules = repository.rules();
-        Object values = prices.values();
+        Object values = prices.items();
         Object percentages = prices.settings();
         if (rules == rulesSent && values == valuesSent && percentages.equals(percentagesSent)) {
             return;

@@ -4,6 +4,7 @@ import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.economy.domain.calculators.ValueBookCalculator;
 import com.equivalentaccess.features.economy.domain.calculators.ValueSolverCalculator;
 import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
+import com.equivalentaccess.features.economy.domain.entities.ItemValueEntity;
 import com.equivalentaccess.features.economy.domain.entities.ShippedValuesEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueBookEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueOriginEntity;
@@ -11,6 +12,7 @@ import com.equivalentaccess.features.economy.domain.entities.ValueOverridesEntit
 import com.equivalentaccess.features.economy.domain.gateways.GameItemsGateway;
 import com.equivalentaccess.features.economy.domain.repositories.OverrideRepository;
 import com.equivalentaccess.features.economy.domain.repositories.ValueRepository;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
@@ -48,32 +50,23 @@ public final class ItemValuesService implements ValueRepository {
         this.game = game;
     }
 
-    /** Every item's value, rebuilt after a change. */
+    /** What is known about every item, rebuilt after a change. */
     @Override
-    public synchronized Map<String, AmountEntity> all() {
-        return current().values();
-    }
-
-    /** What a sale of each item that is not simply itself teaches. */
-    @Override
-    public synchronized Map<String, Optional<String>> learns() {
-        return current().learns();
-    }
-
-    /** The source of every value and removal. */
-    @Override
-    public synchronized Map<String, ValueOriginEntity> origins() {
-        return current().origins();
+    public synchronized Map<String, ItemValueEntity> items() {
+        return current().items();
     }
 
     /** Where the item's value comes from; a recipe's ingredients are looked up only when asked. */
     @Override
     public synchronized Optional<ValueOriginEntity> origin(String itemId) {
-        Map<String, AmountEntity> values = current().values();
-        Optional<ValueOriginEntity> origin = Optional.ofNullable(book.origins().get(itemId));
+        Map<String, ItemValueEntity> items = current().items();
+        Optional<ValueOriginEntity> origin =
+                Optional.ofNullable(items.get(itemId)).flatMap(ItemValueEntity::origin);
         if (origin.map(ValueOriginEntity::kind).orElse(null) != Enums.ValueOrigin.RECIPE) {
             return origin;
         }
+        Map<String, AmountEntity> values = new HashMap<>();
+        items.forEach((id, item) -> item.value().ifPresent(value -> values.put(id, value)));
         return Optional.of(
                 new ValueOriginEntity(
                         Enums.ValueOrigin.RECIPE,

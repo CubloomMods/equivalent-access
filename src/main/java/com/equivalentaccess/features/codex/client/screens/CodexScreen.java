@@ -298,7 +298,7 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu>
             ItemStack stack = slot.getItem();
             if (!stack.isEmpty()
                     && (stack.has(CodexSlice.LOCKED.get())
-                            || codex.isLocked(codex.soldAs(itemId(stack))))) {
+                            || codex.isLocked(codex.lockKey(itemId(stack))))) {
                 g.blitSprite(
                         ModIdFormatter.id("codex/lock"),
                         leftPos + slot.x + 10,

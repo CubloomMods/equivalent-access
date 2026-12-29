@@ -43,7 +43,7 @@ public final class AppraiserCalculator {
             return AmountEntity.ZERO;
         }
         prices.teaches(stack.itemId()).ifPresent(learns::add);
-        lockKeys.add(prices.soldAs(stack.itemId()));
+        lockKeys.add(prices.lockKey(stack.itemId()));
         AmountEntity one =
                 prices.sellValue(stack.itemId(), stack.remaining(), stack.maxDurability());
         for (TradeStackEntity inside : stack.contents()) {

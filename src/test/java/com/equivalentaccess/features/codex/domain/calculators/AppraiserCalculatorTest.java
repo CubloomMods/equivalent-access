@@ -7,7 +7,9 @@ import com.equivalentaccess.features.codex.domain.entities.TradeStackEntity;
 import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.entities.EconomySettingsEntity;
 import com.equivalentaccess.features.economy.domain.entities.FixedValuesEntity;
+import com.equivalentaccess.features.economy.domain.entities.ItemValueEntity;
 import com.equivalentaccess.features.economy.domain.services.PriceListService;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -18,16 +20,34 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link AppraiserCalculator}. */
 class AppraiserCalculatorTest {
+    /** Values for these items, each learned as itself unless said otherwise. */
+    private static FixedValuesEntity priced(
+            Map<String, AmountEntity> values, Map<String, Optional<String>> learns) {
+        Map<String, ItemValueEntity> items = new HashMap<>();
+        values.forEach((id, value) ->
+                items.put(
+                        id,
+                        new ItemValueEntity(
+                                Optional.of(value),
+                                learns.getOrDefault(id, Optional.of(id)),
+                                Optional.empty())));
+        learns.forEach((id, taught) ->
+                items.putIfAbsent(
+                        id, new ItemValueEntity(Optional.empty(), taught, Optional.empty())));
+        return new FixedValuesEntity(items);
+    }
+
     /** Values for a box and a gem, and none for a rock. */
     private final AppraiserCalculator appraiser =
             new AppraiserCalculator(
                     new PriceListService(
-                            () ->
+                            priced(
                                     Map.of(
                                             "a:gem",
                                             AmountEntity.of(100),
                                             "a:box",
                                             AmountEntity.of(40)),
+                                    Map.of()),
                             () -> new EconomySettingsEntity(100, 75)));
 
     /** A stack with things inside. */
@@ -62,7 +82,7 @@ class AppraiserCalculatorTest {
             AppraiserCalculator halves =
                     new AppraiserCalculator(
                             new PriceListService(
-                                    () -> Map.of("a:slab", AmountEntity.of(1, 2)),
+                                    priced(Map.of("a:slab", AmountEntity.of(1, 2)), Map.of()),
                                     () -> new EconomySettingsEntity(100, 75)));
 
             assertEquals(24, halves.appraise(stack("a:slab", 64)).total());
@@ -75,12 +95,13 @@ class AppraiserCalculatorTest {
             AppraiserCalculator thirds =
                     new AppraiserCalculator(
                             new PriceListService(
-                                    () ->
+                                    priced(
                                             Map.of(
                                                     "a:box",
                                                     AmountEntity.of(1),
                                                     "a:bit",
                                                     AmountEntity.of(1, 3)),
+                                            Map.of()),
                                     () -> new EconomySettingsEntity(100, 100)));
             TradeStackEntity bit = stack("a:bit", 1);
 
@@ -93,7 +114,7 @@ class AppraiserCalculatorTest {
             AppraiserCalculator books =
                     new AppraiserCalculator(
                             new PriceListService(
-                                    new FixedValuesEntity(
+                                    priced(
                                             Map.of("a:fancy", AmountEntity.of(20)),
                                             Map.of("a:fancy", Optional.of("a:book"))),
                                     () -> new EconomySettingsEntity(100, 100)));
@@ -111,7 +132,7 @@ class AppraiserCalculatorTest {
             AppraiserCalculator rocks =
                     new AppraiserCalculator(
                             new PriceListService(
-                                    new FixedValuesEntity(
+                                    priced(
                                             Map.of("a:rock", AmountEntity.of(8)),
                                             Map.of("a:rock", Optional.empty())),
                                     () -> new EconomySettingsEntity(100, 100)));
@@ -129,7 +150,7 @@ class AppraiserCalculatorTest {
             AppraiserCalculator rocks =
                     new AppraiserCalculator(
                             new PriceListService(
-                                    new FixedValuesEntity(
+                                    priced(
                                             Map.of(
                                                     "a:box", AmountEntity.of(1),
                                                     "a:rock", AmountEntity.of(8)),

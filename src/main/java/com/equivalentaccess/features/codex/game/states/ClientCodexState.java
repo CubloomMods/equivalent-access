@@ -4,13 +4,13 @@ import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.codex.domain.states.NewItemsState;
 import com.equivalentaccess.features.codex.domain.states.SaleFlightState;
 import com.equivalentaccess.features.codex.game.dtos.CatalogEntryDto;
-import com.equivalentaccess.features.codex.game.dtos.ValueLineDto;
+import com.equivalentaccess.features.codex.game.dtos.ItemValueDto;
 import com.equivalentaccess.features.codex.game.payloads.ConfirmSalePayload;
 import com.equivalentaccess.features.codex.game.payloads.MarksPayload;
 import com.equivalentaccess.features.codex.game.payloads.ValuesPayload;
-import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.entities.EconomySettingsEntity;
 import com.equivalentaccess.features.economy.domain.entities.FixedValuesEntity;
+import com.equivalentaccess.features.economy.domain.entities.ItemValueEntity;
 import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import java.util.List;
 import java.util.Map;
@@ -106,18 +106,18 @@ public final class ClientCodexState {
 
     /** Takes the values and percentages the server sent. */
     public void setValues(ValuesPayload payload) {
-        Map<String, AmountEntity> values =
-                payload.values().stream()
-                        .collect(Collectors.toMap(ValueLineDto::itemId, ValueLineDto::value));
+        Map<String, ItemValueEntity> items =
+                payload.items().stream()
+                        .collect(Collectors.toMap(ItemValueDto::itemId, ItemValueDto::toEntity));
         EconomySettingsEntity settings =
                 new EconomySettingsEntity(payload.buyPercent(), payload.sellPercent());
-        FixedValuesEntity sent = new FixedValuesEntity(values, payload.learns());
+        FixedValuesEntity sent = new FixedValuesEntity(items);
         prices = Optional.of(new PriceListService(sent, () -> settings));
     }
 
-    /** The item a sale of this one teaches and locks. */
-    public String soldAs(String itemId) {
-        return prices.map(list -> list.soldAs(itemId)).orElse(itemId);
+    /** The id this item is locked under. */
+    public String lockKey(String itemId) {
+        return prices.map(list -> list.lockKey(itemId)).orElse(itemId);
     }
 
     /** The amount floating after a sale. */

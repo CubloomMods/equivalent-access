@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.entities.EconomySettingsEntity;
 import com.equivalentaccess.features.economy.domain.entities.FixedValuesEntity;
+import com.equivalentaccess.features.economy.domain.entities.ItemValueEntity;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
@@ -15,10 +17,27 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link PriceListService}. */
 class PriceListServiceTest {
+    /** Values for these items, each learned as itself unless said otherwise. */
+    private static FixedValuesEntity priced(
+            Map<String, AmountEntity> values, Map<String, Optional<String>> learns) {
+        Map<String, ItemValueEntity> items = new HashMap<>();
+        values.forEach((id, value) ->
+                items.put(
+                        id,
+                        new ItemValueEntity(
+                                Optional.of(value),
+                                learns.getOrDefault(id, Optional.of(id)),
+                                Optional.empty())));
+        learns.forEach((id, taught) ->
+                items.putIfAbsent(
+                        id, new ItemValueEntity(Optional.empty(), taught, Optional.empty())));
+        return new FixedValuesEntity(items);
+    }
+
     /** A gem worth 100, bought at 110% and sold at 75%. */
     private final PriceListService prices =
             new PriceListService(
-                    () -> Map.of("a:gem", AmountEntity.of(100)),
+                    priced(Map.of("a:gem", AmountEntity.of(100)), Map.of()),
                     () -> new EconomySettingsEntity(110, 75));
 
     /** Cases for {@code hasValue()}. */
@@ -69,7 +88,7 @@ class PriceListServiceTest {
     /** A gem, a rock that teaches nothing and a chip that teaches the gem. */
     private final PriceListService taught =
             new PriceListService(
-                    new FixedValuesEntity(
+                    priced(
                             Map.of(
                                     "a:gem", AmountEntity.of(100),
                                     "a:rock", AmountEntity.of(1),
@@ -92,15 +111,15 @@ class PriceListServiceTest {
         }
     }
 
-    /** Cases for {@code soldAs()}. */
+    /** Cases for {@code lockKey()}. */
     @Nested
-    @DisplayName("Method soldAs() behaves correctly")
-    class SoldAs {
+    @DisplayName("Method lockKey() behaves correctly")
+    class LockKey {
         /** An item that teaches nothing is still locked as itself. */
         @Test
-        void soldAsIsTheItemItselfWhenItTeachesNothing() {
-            assertEquals("a:rock", taught.soldAs("a:rock"));
-            assertEquals("a:gem", taught.soldAs("a:chip"));
+        void lockKeyIsTheItemItselfWhenItTeachesNothing() {
+            assertEquals("a:rock", taught.lockKey("a:rock"));
+            assertEquals("a:gem", taught.lockKey("a:chip"));
         }
     }
 

@@ -5,8 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.entities.EconomySettingsEntity;
+import com.equivalentaccess.features.economy.domain.entities.FixedValuesEntity;
+import com.equivalentaccess.features.economy.domain.entities.ItemValueEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueOriginEntity;
-import com.equivalentaccess.features.economy.domain.repositories.ValueRepository;
 import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,24 +25,23 @@ class ReportValuesUseCaseTest {
     /** A gem with a value, a rock set to 0 and dust with neither. */
     private final PriceListService prices =
             new PriceListService(
-                    new ValueRepository() {
-                        /** The gem's value. */
-                        @Override
-                        public Map<String, AmountEntity> all() {
-                            return Map.of("a:gem", AmountEntity.of(5));
-                        }
-
-                        /** Where the gem comes from and that the rock was removed. */
-                        @Override
-                        public Map<String, ValueOriginEntity> origins() {
-                            return Map.of(
+                    new FixedValuesEntity(
+                            Map.of(
                                     "a:gem",
-                                    new ValueOriginEntity(Enums.ValueOrigin.BUILT_IN, List.of()),
+                                    item(
+                                            "a:gem",
+                                            Optional.of(AmountEntity.of(5)),
+                                            Enums.ValueOrigin.BUILT_IN),
                                     "a:rock",
-                                    new ValueOriginEntity(Enums.ValueOrigin.REMOVED, List.of()));
-                        }
-                    },
+                                    item("a:rock", Optional.empty(), Enums.ValueOrigin.REMOVED))),
                     () -> new EconomySettingsEntity(100, 75));
+
+    /** One item of the test's values. */
+    private static ItemValueEntity item(
+            String id, Optional<AmountEntity> value, Enums.ValueOrigin origin) {
+        return new ItemValueEntity(
+                value, Optional.of(id), Optional.of(new ValueOriginEntity(origin, List.of())));
+    }
 
     /** The report of the three items, saved or not. */
     private ReportValuesResult report(boolean writable) {

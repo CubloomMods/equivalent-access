@@ -2,6 +2,7 @@ package com.equivalentaccess.features.economy.domain.services;
 
 import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.entities.EconomySettingsEntity;
+import com.equivalentaccess.features.economy.domain.entities.ItemValueEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueOriginEntity;
 import com.equivalentaccess.features.economy.domain.repositories.EconomyRepository;
 import com.equivalentaccess.features.economy.domain.repositories.ValueRepository;
@@ -22,23 +23,24 @@ public final class PriceListService {
         this.economy = economy;
     }
 
-    /** Every item value, for a client that shows prices. */
-    public Map<String, AmountEntity> values() {
-        return values.all();
+    /** What is known about every item; the same map until something changes. */
+    public Map<String, ItemValueEntity> items() {
+        return values.items();
     }
 
-    /** What the sale of each item that is not simply itself teaches, empty for nothing. */
-    public Map<String, Optional<String>> learns() {
-        return values.learns();
+    /** What is known about the item. */
+    public ItemValueEntity item(String itemId) {
+        ItemValueEntity known = values.items().get(itemId);
+        return known == null ? ItemValueEntity.untouched(itemId) : known;
     }
 
     /** The item a sale of this one teaches, or none. */
     public Optional<String> teaches(String itemId) {
-        return values.learns().getOrDefault(itemId, Optional.of(itemId));
+        return item(itemId).teaches();
     }
 
-    /** The item this one is locked as; most items are their own. */
-    public String soldAs(String itemId) {
+    /** The id this one is locked under; most items are their own. */
+    public String lockKey(String itemId) {
         return teaches(itemId).orElse(itemId);
     }
 
@@ -52,11 +54,6 @@ public final class PriceListService {
         return values.origin(itemId);
     }
 
-    /** The source of every value and removal. */
-    public Map<String, ValueOriginEntity> origins() {
-        return values.origins();
-    }
-
     /** The percentages in use. */
     public EconomySettingsEntity settings() {
         return economy.get();
@@ -64,7 +61,7 @@ public final class PriceListService {
 
     /** True when the item can be traded. */
     public boolean hasValue(String itemId) {
-        return values.all().containsKey(itemId);
+        return item(itemId).value().isPresent();
     }
 
     /** What buying one costs, exactly; a purchase rounds the total of all of them. */
@@ -95,6 +92,6 @@ public final class PriceListService {
 
     /** An item's value, zero when it has none. */
     private AmountEntity value(String itemId) {
-        return values.all().getOrDefault(itemId, AmountEntity.ZERO);
+        return item(itemId).value().orElse(AmountEntity.ZERO);
     }
 }

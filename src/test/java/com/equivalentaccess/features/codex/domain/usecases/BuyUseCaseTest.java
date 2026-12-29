@@ -10,8 +10,10 @@ import com.equivalentaccess.features.economy.domain.entities.AccountEntity;
 import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.entities.EconomySettingsEntity;
 import com.equivalentaccess.features.economy.domain.entities.FixedValuesEntity;
+import com.equivalentaccess.features.economy.domain.entities.ItemValueEntity;
 import com.equivalentaccess.features.economy.domain.repositories.AccountRepository;
 import com.equivalentaccess.features.economy.domain.services.PriceListService;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -23,6 +25,23 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link BuyUseCase}. */
 class BuyUseCaseTest {
+    /** Values for these items, each learned as itself unless said otherwise. */
+    private static FixedValuesEntity priced(
+            Map<String, AmountEntity> values, Map<String, Optional<String>> learns) {
+        Map<String, ItemValueEntity> items = new HashMap<>();
+        values.forEach((id, value) ->
+                items.put(
+                        id,
+                        new ItemValueEntity(
+                                Optional.of(value),
+                                learns.getOrDefault(id, Optional.of(id)),
+                                Optional.empty())));
+        learns.forEach((id, taught) ->
+                items.putIfAbsent(
+                        id, new ItemValueEntity(Optional.empty(), taught, Optional.empty())));
+        return new FixedValuesEntity(items);
+    }
+
     /** The buyer's money. */
     private long balance;
 
@@ -90,7 +109,7 @@ class BuyUseCaseTest {
     /** Prices for a few test items. */
     private final PriceListService prices =
             new PriceListService(
-                    new FixedValuesEntity(
+                    priced(
                             Map.of(
                                     "a:gem",
                                     AmountEntity.of(100),

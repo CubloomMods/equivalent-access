@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
+import com.equivalentaccess.features.economy.domain.entities.ItemValueEntity;
 import com.equivalentaccess.features.economy.domain.entities.RecipeEntity;
 import com.equivalentaccess.features.economy.domain.entities.ShippedValuesEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueBookEntity;
@@ -15,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -72,6 +74,30 @@ class ValueBookCalculatorTest {
         return new ValueOriginEntity(kind, List.of(from));
     }
 
+    /** The item's value in the book, null without one. */
+    private static AmountEntity value(ValueBookEntity book, String id) {
+        return Optional.ofNullable(book.items().get(id))
+                .flatMap(ItemValueEntity::value)
+                .orElse(null);
+    }
+
+    /** Whether the book gives the item a value. */
+    private static boolean hasValue(ValueBookEntity book, String id) {
+        return value(book, id) != null;
+    }
+
+    /** Where the item's value comes from, null when nothing says. */
+    private static ValueOriginEntity originOf(ValueBookEntity book, String id) {
+        return Optional.ofNullable(book.items().get(id))
+                .flatMap(ItemValueEntity::origin)
+                .orElse(null);
+    }
+
+    /** Whether anything gave or removed the item's value. */
+    private static boolean hasOrigin(ValueBookEntity book, String id) {
+        return originOf(book, id) != null;
+    }
+
     /** Cases for {@code calculate()}. */
     @Nested
     @DisplayName("Method calculate() behaves correctly")
@@ -81,7 +107,7 @@ class ValueBookCalculatorTest {
         void calculatePricesARecipeMadeFromAStandIn() {
             ValueBookEntity book = book(Map.of(), Map.of(), Map.of());
 
-            assertEquals(AmountEntity.of(6), book.values().get("a:brew"));
+            assertEquals(AmountEntity.of(6), value(book, "a:brew"));
         }
 
         /** So is what is made from an item the pack sends to another. */
@@ -90,7 +116,7 @@ class ValueBookCalculatorTest {
             ValueBookEntity book =
                     book(Map.of(), Map.of(), Map.of("a:modded", Optional.of("a:log")));
 
-            assertEquals(AmountEntity.of(4), book.values().get("a:chair"));
+            assertEquals(AmountEntity.of(4), value(book, "a:chair"));
         }
 
         /** Each value says where it comes from. */
@@ -98,12 +124,11 @@ class ValueBookCalculatorTest {
         void calculateRecordsWhereEachValueComesFrom() {
             ValueBookEntity book = book(Map.of("a:gem", 9L), Map.of("c:ores", 3L), Map.of());
 
-            assertEquals(origin(Enums.ValueOrigin.PACK_ITEM), book.origins().get("a:gem"));
-            assertEquals(origin(Enums.ValueOrigin.PACK_TAG, "c:ores"), book.origins().get("a:ore"));
-            assertEquals(origin(Enums.ValueOrigin.BUILT_IN), book.origins().get("a:log"));
-            assertEquals(origin(Enums.ValueOrigin.RECIPE), book.origins().get("a:plank"));
-            assertEquals(
-                    origin(Enums.ValueOrigin.COPIED, "a:bottle"), book.origins().get("a:potion"));
+            assertEquals(origin(Enums.ValueOrigin.PACK_ITEM), originOf(book, "a:gem"));
+            assertEquals(origin(Enums.ValueOrigin.PACK_TAG, "c:ores"), originOf(book, "a:ore"));
+            assertEquals(origin(Enums.ValueOrigin.BUILT_IN), originOf(book, "a:log"));
+            assertEquals(origin(Enums.ValueOrigin.RECIPE), originOf(book, "a:plank"));
+            assertEquals(origin(Enums.ValueOrigin.COPIED, "a:bottle"), originOf(book, "a:potion"));
         }
 
         /** An item set to 0 is recorded as removed and has no value. */
@@ -111,9 +136,9 @@ class ValueBookCalculatorTest {
         void calculateRecordsAnItemSetToZero() {
             ValueBookEntity book = book(Map.of("a:log", 0L), Map.of(), Map.of());
 
-            assertFalse(book.values().containsKey("a:log"));
-            assertEquals(origin(Enums.ValueOrigin.REMOVED), book.origins().get("a:log"));
-            assertFalse(book.origins().containsKey("a:plank"));
+            assertFalse(hasValue(book, "a:log"));
+            assertEquals(origin(Enums.ValueOrigin.REMOVED), originOf(book, "a:log"));
+            assertFalse(hasOrigin(book, "a:plank"));
         }
 
         /** Naming an item beats a tag's 0, and the value is then a copy. */
@@ -122,8 +147,8 @@ class ValueBookCalculatorTest {
             ValueBookEntity book =
                     book(Map.of(), Map.of("c:ores", 0L), Map.of("a:ore", Optional.of("a:log")));
 
-            assertEquals(AmountEntity.of(4), book.values().get("a:ore"));
-            assertEquals(origin(Enums.ValueOrigin.COPIED, "a:log"), book.origins().get("a:ore"));
+            assertEquals(AmountEntity.of(4), value(book, "a:ore"));
+            assertEquals(origin(Enums.ValueOrigin.COPIED, "a:log"), originOf(book, "a:ore"));
         }
 
         /** Without the built-in values nothing is built in. */
@@ -136,7 +161,11 @@ class ValueBookCalculatorTest {
                                     Map.of("a:gem", 9L), Map.of(), Map.of(), false),
                             game);
 
-            assertEquals(Set.of("a:gem"), book.values().keySet());
+            assertEquals(
+                    Set.of("a:gem"),
+                    book.items().keySet().stream()
+                            .filter(id -> hasValue(book, id))
+                            .collect(Collectors.toSet()));
         }
     }
 }
