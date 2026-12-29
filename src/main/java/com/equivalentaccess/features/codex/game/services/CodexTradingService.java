@@ -73,7 +73,8 @@ public final class CodexTradingService {
                 ItemTradeStackMapper.of(
                         stack.copyWithCount(count),
                         player.registryAccess(),
-                        item -> BrandNewService.of(item, player));
+                        item -> BrandNewService.of(item, player),
+                        prices::keys);
         AccountEntity account = accounts.of(player);
         boolean taught = account.knows(prices.lockKey(offered.itemId()));
         SellResult result = sell.execute(new SellParams(offered, confirmed, account));

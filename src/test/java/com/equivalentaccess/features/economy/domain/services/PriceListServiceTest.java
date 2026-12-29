@@ -5,10 +5,13 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
+import com.equivalentaccess.features.economy.domain.entities.DataKeyEntity;
 import com.equivalentaccess.features.economy.domain.entities.EconomySettingsEntity;
 import com.equivalentaccess.features.economy.domain.entities.FixedValuesEntity;
 import com.equivalentaccess.features.economy.domain.entities.ItemValueEntity;
+import com.equivalentaccess.features.economy.domain.entities.TableRuleEntity;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
@@ -133,6 +136,50 @@ class PriceListServiceTest {
             assertTrue(taught.canBuy("a:gem"));
             assertFalse(taught.canBuy("a:rock"));
             assertFalse(taught.canBuy("a:none"));
+        }
+    }
+
+    /** A tome priced only by what it holds. */
+    private final PriceListService variants =
+            new PriceListService(
+                    new FixedValuesEntity(
+                            Map.of(
+                                    "a:tome",
+                                    new ItemValueEntity(
+                                            Optional.empty(),
+                                            Optional.of("a:tome"),
+                                            Optional.empty(),
+                                            List.of(
+                                                    new TableRuleEntity(
+                                                            SPELL,
+                                                            Map.of(
+                                                                    "fire",
+                                                                    AmountEntity.of(100))))))),
+                    () -> new EconomySettingsEntity(110, 75));
+
+    /** The data the tome is priced by. */
+    private static final DataKeyEntity SPELL = new DataKeyEntity("a:spell", Optional.empty());
+
+    /** Cases for variants. */
+    @Nested
+    @DisplayName("Method sellValue() behaves correctly with data")
+    class VariantValue {
+        /** A listed variant pays its price, less for wear. */
+        @Test
+        void sellValueOfAVariantAppliesThePercentageAndTheWear() {
+            Map<DataKeyEntity, String> fire = Map.of(SPELL, "a:fire");
+
+            assertTrue(variants.hasValue("a:tome", fire));
+            assertEquals(AmountEntity.of(75), variants.sellValue("a:tome", fire, 0, 0));
+            assertEquals(AmountEntity.of(75, 2), variants.sellValue("a:tome", fire, 1, 2));
+        }
+
+        /** Without the data the tome has no value, and it cannot be bought by id. */
+        @Test
+        void hasValueWithoutTheDataIsFalse() {
+            assertFalse(variants.hasValue("a:tome", Map.of()));
+            assertFalse(variants.canBuy("a:tome"));
+            assertEquals(List.of(SPELL), variants.keys("a:tome"));
         }
     }
 }

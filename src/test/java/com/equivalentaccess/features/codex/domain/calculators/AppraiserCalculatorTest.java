@@ -5,9 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.equivalentaccess.features.codex.domain.entities.SaleQuoteEntity;
 import com.equivalentaccess.features.codex.domain.entities.TradeStackEntity;
 import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
+import com.equivalentaccess.features.economy.domain.entities.DataKeyEntity;
 import com.equivalentaccess.features.economy.domain.entities.EconomySettingsEntity;
 import com.equivalentaccess.features.economy.domain.entities.FixedValuesEntity;
 import com.equivalentaccess.features.economy.domain.entities.ItemValueEntity;
+import com.equivalentaccess.features.economy.domain.entities.TableRuleEntity;
 import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import java.util.HashMap;
 import java.util.List;
@@ -162,6 +164,64 @@ class AppraiserCalculatorTest {
 
             assertEquals(Set.of("a:box"), quote.learns());
             assertEquals(Set.of("a:box", "a:rock"), quote.lockKeys());
+        }
+    }
+
+    /** A tome without a value of its own, priced by the spell in it. */
+    private static final DataKeyEntity SPELL = new DataKeyEntity("a:spell", Optional.empty());
+
+    /** Prices with that tome, learned as itself. */
+    private static PriceListService tomes(Optional<AmountEntity> base) {
+        return new PriceListService(
+                new FixedValuesEntity(
+                        Map.of(
+                                "a:tome",
+                                new ItemValueEntity(
+                                        base,
+                                        Optional.of("a:tome"),
+                                        Optional.empty(),
+                                        List.of(
+                                                new TableRuleEntity(
+                                                        SPELL,
+                                                        Map.of("fire", AmountEntity.of(100))))))),
+                () -> new EconomySettingsEntity(100, 75));
+    }
+
+    /** One stack of tomes holding a spell. */
+    private static TradeStackEntity tome(int count, String spell) {
+        return new TradeStackEntity("a:tome", count, 0, 0, false, List.of())
+                .withData(Map.of(SPELL, spell));
+    }
+
+    /** Cases for variants. */
+    @Nested
+    @DisplayName("Method appraise() behaves correctly for variants")
+    class Variants {
+        /** A listed variant pays its price for every one of the stack. */
+        @Test
+        void appraisePaysAVariantsPrice() {
+            AppraiserCalculator appraiser = new AppraiserCalculator(tomes(Optional.empty()));
+
+            assertEquals(4800, appraiser.appraise(tome(64, "a:fire")).total());
+            assertEquals(Set.of("a:tome"), appraiser.appraise(tome(1, "a:fire")).learns());
+        }
+
+        /** An unlisted variant of an item without a value cannot be sold. */
+        @Test
+        void appraiseOfAnUnlistedVariantWithoutAValueIsUntradable() {
+            SaleQuoteEntity quote =
+                    new AppraiserCalculator(tomes(Optional.empty())).appraise(tome(1, "a:ice"));
+
+            assertEquals(Set.of("a:tome"), quote.untradable());
+        }
+
+        /** An unlisted variant keeps the item's own value. */
+        @Test
+        void appraiseOfAnUnlistedVariantPaysTheItemsValue() {
+            AppraiserCalculator appraiser =
+                    new AppraiserCalculator(tomes(Optional.of(AmountEntity.of(8))));
+
+            assertEquals(6, appraiser.appraise(tome(1, "a:ice")).total());
         }
     }
 }

@@ -1,11 +1,14 @@
 package com.equivalentaccess.features.economy.domain.services;
 
 import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
+import com.equivalentaccess.features.economy.domain.entities.DataKeyEntity;
 import com.equivalentaccess.features.economy.domain.entities.EconomySettingsEntity;
 import com.equivalentaccess.features.economy.domain.entities.ItemValueEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueOriginEntity;
+import com.equivalentaccess.features.economy.domain.entities.ValueRuleEntity;
 import com.equivalentaccess.features.economy.domain.repositories.EconomyRepository;
 import com.equivalentaccess.features.economy.domain.repositories.ValueRepository;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -59,6 +62,25 @@ public final class PriceListService {
         return economy.get();
     }
 
+    /** The data a stack of the item is priced by. */
+    public List<DataKeyEntity> keys(String itemId) {
+        return item(itemId).rules().stream().map(ValueRuleEntity::key).toList();
+    }
+
+    /** True when a stack with this data can be traded. */
+    public boolean hasValue(String itemId, Map<DataKeyEntity, String> data) {
+        return item(itemId).worth(itemId, data).isPresent();
+    }
+
+    /** What selling one stack's item with this data pays, exactly and less for wear. */
+    public AmountEntity sellValue(
+            String itemId, Map<DataKeyEntity, String> data, int remaining, int maxDurability) {
+        return sold(
+                item(itemId).worth(itemId, data).orElse(AmountEntity.ZERO),
+                remaining,
+                maxDurability);
+    }
+
     /** True when the item can be traded. */
     public boolean hasValue(String itemId) {
         return item(itemId).value().isPresent();
@@ -79,7 +101,12 @@ public final class PriceListService {
      * {@code maxDurability} is 0 for items that do not wear.
      */
     public AmountEntity sellValue(String itemId, int remaining, int maxDurability) {
-        AmountEntity whole = value(itemId).times(economy.get().sellPercent()).dividedBy(100);
+        return sold(value(itemId), remaining, maxDurability);
+    }
+
+    /** What a sale pays for one of this worth with this wear. */
+    private AmountEntity sold(AmountEntity worth, int remaining, int maxDurability) {
+        AmountEntity whole = worth.times(economy.get().sellPercent()).dividedBy(100);
         if (maxDurability <= 0) return whole;
         int left = Math.max(0, Math.min(remaining, maxDurability));
         return whole.times(left).dividedBy(maxDurability);

@@ -3,6 +3,7 @@ package com.equivalentaccess.features.codex.game.mappers;
 import com.equivalentaccess.features.codex.CodexSlice;
 import com.equivalentaccess.features.codex.domain.entities.TradeStackEntity;
 import com.equivalentaccess.features.codex.game.services.ItemHoldingsService;
+import com.equivalentaccess.features.economy.domain.entities.DataKeyEntity;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -25,37 +26,41 @@ public final class ItemTradeStackMapper {
 
     /**
      * The stack as the trading rules see it, with everything it holds. {@code registries} are
-     * needed to read the data of other mods. {@code asNew} gives the changes an untouched item of a
-     * kind has, which therefore do not count as altering it.
+     * needed to read the data of other mods, {@code asked} gives the data an item is priced by and
+     * {@code asNew} gives the changes an untouched item of a kind has, which therefore do not count
+     * as altering it.
      */
     public static TradeStackEntity of(
             ItemStack stack,
             HolderLookup.Provider registries,
-            Function<Item, DataComponentPatch> asNew) {
+            Function<Item, DataComponentPatch> asNew,
+            Function<String, List<DataKeyEntity>> asked) {
         boolean wears = stack.isDamageableItem();
         List<TradeStackEntity> contents = new ArrayList<>();
         stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
                 .nonEmptyItems()
-                .forEach(inside -> contents.add(of(inside, registries, asNew)));
+                .forEach(inside -> contents.add(of(inside, registries, asNew, asked)));
         stack.getOrDefault(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY)
                 .items()
-                .forEach(inside -> contents.add(of(inside, registries, asNew)));
+                .forEach(inside -> contents.add(of(inside, registries, asNew, asked)));
         stack.getOrDefault(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY)
                 .getItems()
-                .forEach(inside -> contents.add(of(inside, registries, asNew)));
+                .forEach(inside -> contents.add(of(inside, registries, asNew, asked)));
+        String itemId = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
         return new TradeStackEntity(
-                BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(),
-                stack.getCount(),
-                wears ? stack.getMaxDamage() - stack.getDamageValue() : 0,
-                wears ? stack.getMaxDamage() : 0,
-                altered(stack, asNew.apply(stack.getItem())),
-                contents,
-                stack.has(DataComponents.INTANGIBLE_PROJECTILE),
-                stack.has(CodexSlice.LOCKED.get()),
-                ItemHoldingsService.of(
-                        stack,
-                        registries,
-                        contents.stream().mapToInt(TradeStackEntity::count).sum()));
+                        itemId,
+                        stack.getCount(),
+                        wears ? stack.getMaxDamage() - stack.getDamageValue() : 0,
+                        wears ? stack.getMaxDamage() : 0,
+                        altered(stack, asNew.apply(stack.getItem())),
+                        contents,
+                        stack.has(DataComponents.INTANGIBLE_PROJECTILE),
+                        stack.has(CodexSlice.LOCKED.get()),
+                        ItemHoldingsService.of(
+                                stack,
+                                registries,
+                                contents.stream().mapToInt(TradeStackEntity::count).sum()))
+                .withData(StackDataMapper.of(stack, registries, asked.apply(itemId)));
     }
 
     /** True when the stack differs from a new one in more than wear, contents and the lock. */
