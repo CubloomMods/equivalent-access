@@ -1,7 +1,7 @@
-package com.equivalentaccess.features.codex.game.mappers;
+package com.equivalentaccess.features.economy.game.mappers;
 
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.features.codex.data.parsers.ComponentTextParser;
+import com.equivalentaccess.features.economy.data.parsers.ComponentTextParser;
 import com.equivalentaccess.features.economy.domain.entities.DataKeyEntity;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;

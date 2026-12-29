@@ -15,12 +15,13 @@ public final class ValueTyposCalculator {
     /** Holds functions only: never made. */
     private ValueTyposCalculator() {}
 
-    /** One line for each unknown item and empty tag, in name order. */
+    /** One line for each unknown item, empty tag and unreadable component, in name order. */
     public static List<String> problems(
             ValueOverridesEntity changes,
             Predicate<String> itemExists,
             Predicate<String> modInstalled,
-            Predicate<String> tagHasItems) {
+            Predicate<String> tagHasItems,
+            Predicate<String> componentReadable) {
         Set<String> items = new TreeSet<>(changes.items().keySet());
         items.addAll(changes.learns().keySet());
         items.addAll(changes.rules().keySet());
@@ -37,6 +38,13 @@ public final class ValueTyposCalculator {
                                         && (namespace(tag).equals("c")
                                                 || modInstalled.test(namespace(tag))))
                         .forEach(tag -> problems.add("values.json: no item is in the tag #" + tag));
+        changes.rules().values().stream()
+                .flatMap(List::stream)
+                .map(rule -> rule.key().component())
+                .distinct()
+                .sorted()
+                .filter(id -> !componentReadable.test(id) && modInstalled.test(namespace(id)))
+                .forEach(id -> problems.add("values.json: no data component can be read as " + id));
         return problems;
     }
 

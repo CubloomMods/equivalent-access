@@ -2,7 +2,11 @@ package com.equivalentaccess.features.economy.domain.calculators;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
+import com.equivalentaccess.features.economy.domain.entities.DataKeyEntity;
+import com.equivalentaccess.features.economy.domain.entities.TableRuleEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueOverridesEntity;
+import com.equivalentaccess.features.economy.domain.entities.ValueRuleEntity;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -20,7 +24,8 @@ class ValueTyposCalculatorTest {
                 new ValueOverridesEntity(items, tags, learns),
                 Set.of("a:gem")::contains,
                 Set.of("a", "minecraft")::contains,
-                "a:gems"::equals);
+                "a:gems"::equals,
+                "a:kind"::equals);
     }
 
     /** Cases for {@code problems()}. */
@@ -90,6 +95,35 @@ class ValueTyposCalculatorTest {
             assertEquals(
                     List.of("values.json: no item is in the tag #logz"),
                     problems(Map.of(), Map.of("logz", 1L), Map.of()));
+        }
+
+        /** A component an installed mod does not have is named once; another mod's is left. */
+        @Test
+        void problemsNamesAnUnreadableComponent() {
+            ValueRuleEntity known = rule("a:kind");
+            ValueRuleEntity wrong = rule("a:knd");
+            ValueRuleEntity away = rule("other:kind");
+
+            assertEquals(
+                    List.of("values.json: no data component can be read as a:knd"),
+                    ValueTyposCalculator.problems(
+                            new ValueOverridesEntity(
+                                    Map.of(),
+                                    Map.of(),
+                                    Map.of(),
+                                    true,
+                                    Map.of("a:gem", List.of(known, wrong, wrong, away))),
+                            "a:gem"::equals,
+                            "a"::equals,
+                            tag -> true,
+                            "a:kind"::equals));
+        }
+
+        /** A table rule over this component. */
+        private ValueRuleEntity rule(String component) {
+            return new TableRuleEntity(
+                    new DataKeyEntity(component, Optional.empty()),
+                    Map.of("x", AmountEntity.of(1)));
         }
     }
 }

@@ -27,6 +27,7 @@ import com.equivalentaccess.features.economy.game.gateways.PlayerLearnerGateway;
 import com.equivalentaccess.features.economy.game.gateways.RegistryGameItemsGateway;
 import com.equivalentaccess.features.economy.game.items.CoinVoucherItem;
 import com.equivalentaccess.features.economy.game.items.KnowledgeScrollItem;
+import com.equivalentaccess.features.economy.game.mappers.StackDataMapper;
 import com.equivalentaccess.features.economy.game.payloads.BalancePayload;
 import com.equivalentaccess.features.economy.game.registries.AccountDataRegistry;
 import com.equivalentaccess.features.economy.game.registries.KnowledgeItemsRegistry;
@@ -189,7 +190,11 @@ public final class EconomySlice implements FeatureSlice, KnowledgeTeacherService
                             && BuiltInRegistries.ITEM.containsKey(key);
                 },
                 ModList.get()::isLoaded,
-                tag -> !game.tagged(tag).isEmpty());
+                tag -> !game.tagged(tag).isEmpty(),
+                component ->
+                        StackDataMapper.type(component)
+                                .filter(type -> !type.isTransient())
+                                .isPresent());
     }
 
     /** What items cost and pay. */

@@ -2,6 +2,7 @@ package com.equivalentaccess.features.economy.game.commands;
 
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
+import com.equivalentaccess.features.economy.domain.entities.DataKeyEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueOriginEntity;
 import com.equivalentaccess.features.economy.domain.formatters.AmountTextFormatter;
 import com.equivalentaccess.features.economy.domain.formatters.IngredientListFormatter;
@@ -11,6 +12,7 @@ import com.equivalentaccess.features.economy.domain.usecases.ReportValuesParams;
 import com.equivalentaccess.features.economy.domain.usecases.ReportValuesResult;
 import com.equivalentaccess.features.economy.domain.usecases.ReportValuesUseCase;
 import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter;
+import com.equivalentaccess.features.economy.game.mappers.StackDataMapper;
 import com.equivalentaccess.shared.platform.commands.RootCommand;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.LongArgumentType;
@@ -19,6 +21,7 @@ import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
@@ -73,7 +76,9 @@ public final class ValueCommand {
                                                                                                 .getSource(),
                                                                                         id(
                                                                                                 c,
-                                                                                                "item")))))
+                                                                                                "item"),
+                                                                                        Optional
+                                                                                                .empty()))))
                                         .then(Commands.literal("report").then(mod()))
                                         .then(
                                                 Commands.literal("set")
@@ -108,32 +113,69 @@ public final class ValueCommand {
             context.getSource().sendFailure(line("value_empty_hand"));
             return 0;
         }
-        return get(context.getSource(), BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+        return get(
+                context.getSource(),
+                BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(),
+                Optional.of(stack));
     }
 
-    /** Says what the item is worth, why, and what selling it teaches. */
-    private int get(CommandSourceStack source, String id) {
+    /** Says what the item is worth, why, what selling it teaches and what its rules read. */
+    private int get(CommandSourceStack source, String id, Optional<ItemStack> held) {
         say(source, Component.literal(id));
         Optional<ValueOriginEntity> origin = prices.origin(id);
         Optional<AmountEntity> value = prices.item(id).value();
-        if (value.isEmpty()) {
+        boolean ruled = !prices.keys(id).isEmpty();
+        if (value.isEmpty() && !ruled) {
             say(source, line(origin.isPresent() ? "value_removed_by_pack" : "value_none"));
             return 0;
         }
-        say(
-                source,
-                line(
-                        "value_get",
-                        AmountTextFormatter.plain(value.get()),
-                        CoinLabelsFormatter.readable(prices.buyPrice(id)),
-                        CoinLabelsFormatter.readable(prices.sellPrice(id, 0, 0))));
-        origin.ifPresent(found -> say(source, from(id, found)));
+        value.ifPresentOrElse(
+                amount -> {
+                    say(
+                            source,
+                            line(
+                                    "value_get",
+                                    AmountTextFormatter.plain(amount),
+                                    CoinLabelsFormatter.readable(prices.buyPrice(id)),
+                                    CoinLabelsFormatter.readable(prices.sellPrice(id, 0, 0))));
+                    origin.ifPresent(found -> say(source, from(id, found)));
+                },
+                () -> say(source, line("value_only_by_rules")));
         say(
                 source,
                 prices.teaches(id)
                         .map(target -> line("value_teaches", target))
                         .orElseGet(() -> line("value_teaches_nothing")));
-        return 1;
+        if (!ruled) return 1;
+        return held.map(stack -> variant(source, id, stack))
+                .orElseGet(() -> {
+                    prices.keys(id)
+                            .forEach(key -> say(source, line("value_priced_by", key.label())));
+                    return 1;
+                });
+    }
+
+    /** Says what each rule reads on the held stack and what that makes it worth. */
+    private int variant(CommandSourceStack source, String id, ItemStack stack) {
+        List<DataKeyEntity> keys = prices.keys(id);
+        Map<DataKeyEntity, String> data = StackDataMapper.of(stack, source.registryAccess(), keys);
+        keys.forEach(key ->
+                say(
+                        source,
+                        Optional.ofNullable(data.get(key))
+                                .map(read -> line("value_reads", key.label(), read))
+                                .orElseGet(() -> line("value_reads_nothing", key.label()))));
+        Optional<AmountEntity> worth = prices.item(id).worth(id, data);
+        say(
+                source,
+                worth.map(amount ->
+                                line(
+                                        "value_this_one",
+                                        AmountTextFormatter.plain(amount),
+                                        CoinLabelsFormatter.readable(
+                                                prices.sellValue(id, data, 0, 0).roundedUp())))
+                        .orElseGet(() -> line("value_this_one_unsellable")));
+        return worth.isPresent() ? 1 : 0;
     }
 
     /** The line that names a value's source. */

@@ -1,4 +1,4 @@
-package com.equivalentaccess.features.codex.data.parsers;
+package com.equivalentaccess.features.economy.data.parsers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

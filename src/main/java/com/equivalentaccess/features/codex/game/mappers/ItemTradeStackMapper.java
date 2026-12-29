@@ -4,6 +4,7 @@ import com.equivalentaccess.features.codex.CodexSlice;
 import com.equivalentaccess.features.codex.domain.entities.TradeStackEntity;
 import com.equivalentaccess.features.codex.game.services.ItemHoldingsService;
 import com.equivalentaccess.features.economy.domain.entities.DataKeyEntity;
+import com.equivalentaccess.features.economy.game.mappers.StackDataMapper;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
