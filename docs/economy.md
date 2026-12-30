@@ -26,7 +26,7 @@ Mid game, with hand mining as 100.
 | Exploring | 120, very uneven | Rare finds and long travel |
 | Farming by hand | 60 | Safe and easy |
 | Automatic farms | 150 | Rewards building one |
-| Generators | 30 | Money beside other play, never the best way |
+| Generators, all bought | 100 | Only while collected: each stores 4 hours |
 
 ## Sigils
 
@@ -35,11 +35,15 @@ Mid game, with hand mining as 100.
 
 ## Sinks
 
-Prices are chosen in hours of play first, then turned into numbers.
+Prices are chosen in hours of play first, then turned into numbers. An hour of mid-game mining is about 160,000.
 
 | Sink | Aim |
 | --- | --- |
-| First generator | Affordable after 30 minutes, pays itself back in 2 hours |
-| Last generator | Pays itself back in 20 hours |
+| A generator's first one | Pays itself back in 2 hours for the farm, up to 8 for the trading post |
+| Its twentieth | About 3.6 times as long |
+| Every generator, all 20 | About 8 hours of mining to buy; earns as much as mining |
 | First skill | Minutes |
-| Master skill | Several hours |
+| Top skill | About 4 hours |
+
+- A generator stores 4 hours of income and then waits to be collected, so time away is not paid.
+- Skills, compasses, reward goals and vouchers are ten times their 0.2.0 numbers.
