@@ -6,9 +6,21 @@ Where the files are, how datapacks ship them and how the two merge.
 
 Everything is plain JSON under `config/equivalent_access/`, one folder per feature, reloaded while the game runs.
 
-- A new install gets the example files.
-- A deleted file stays deleted and counts as empty.
-- To get the examples again, move the whole folder away.
+The folder holds only your changes. The mod's defaults stay inside it and lie below every datapack:
+
+```text
+mod's defaults  <  datapacks  <  config folder
+```
+
+- To change something, write a file with just that, such as `estate/holdings.json`:
+
+```json
+{ "holdings": [ { "id": "farm", "baseCost": 200 } ] }
+```
+
+- Read the current defaults in `generated/defaults/`. The mod rewrites that folder, so don't edit it.
+- A new release updates every default you did not change.
+- To start from nothing, put `{ "remove": true }` in `config/equivalent_access/defaults.json`. Datapacks and your files still count.
 
 | File | Holds | Read |
 | --- | --- | --- |
@@ -23,11 +35,11 @@ Everything is plain JSON under `config/equivalent_access/`, one folder per featu
 | `rewards/rewards.json`, `rewards/knowledge_sets.json` | Rewards and what they teach | [Rewards and items](rewards-and-items.md) |
 | `chat_filters.json` | Hidden chat lines | [Chat filter](rewards-and-items.md#chat-filter) |
 
-The `generated/` folder holds what the mod writes: value reports and `bestiary_reference.json`.
+The `generated/` folder holds what the mod writes: the defaults, value reports and `bestiary_reference.json`.
 
 ## Datapacks
 
-A datapack can ship any file of the config folder that the server reads, at the same path under `data/<namespace>/equivalent_access/`, such as `shops/library.json` or `bestiary/creatures/minecraft/blaze.json`. The config folder is laid over them, and `/reload` reads them again.
+A datapack can ship any file of the config folder that the server reads, at the same path under `data/<namespace>/equivalent_access/`, such as `shops/library.json` or `bestiary/creatures/minecraft/blaze.json`. They lie over the mod's defaults, the config folder lies over them, and `/reload` reads them again.
 
 For `chat_filters.json`, a line is hidden when the datapacks or the player's own config file say so.
 

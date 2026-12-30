@@ -4,7 +4,7 @@ import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.shared.config.calculators.JsonMergeCalculator;
 import com.equivalentaccess.shared.config.exceptions.ConfigException;
 import com.equivalentaccess.shared.config.models.ReportingModel;
-import com.equivalentaccess.shared.config.states.DatapackState;
+import com.equivalentaccess.shared.config.states.LowerLayersState;
 import com.google.gson.JsonObject;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -31,7 +31,7 @@ public final class LayeredDirectoryDataSource<M> implements ConfigDataSource<Lis
     private static final String SUFFIX = ".json";
 
     /** What the datapacks hold. */
-    private final DatapackState datapacks;
+    private final LowerLayersState datapacks;
 
     /** The folder's path in a datapack. */
     private final String folder;
@@ -44,7 +44,7 @@ public final class LayeredDirectoryDataSource<M> implements ConfigDataSource<Lis
 
     /** Reads {@code folder} of the datapacks and {@code directory} over it. */
     public LayeredDirectoryDataSource(
-            DatapackState datapacks,
+            LowerLayersState datapacks,
             String folder,
             Path directory,
             BiFunction<String, JsonObject, M> parser) {
@@ -66,10 +66,10 @@ public final class LayeredDirectoryDataSource<M> implements ConfigDataSource<Lis
         return datapacks.generation();
     }
 
-    /** Changes when a config file changes, comes or goes, and with every datapack load. */
+    /** Changes when a config file changes, comes or goes, and with what lies under. */
     @Override
     public OptionalLong stamp() throws ConfigException {
-        long stamp = datapacks.generation();
+        long stamp = datapacks.stamp();
         try {
             for (Path file : list()) {
                 stamp = 31 * stamp + file.getFileName().toString().hashCode();

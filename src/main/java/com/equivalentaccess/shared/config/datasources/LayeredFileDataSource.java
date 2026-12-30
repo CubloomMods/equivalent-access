@@ -2,7 +2,7 @@ package com.equivalentaccess.shared.config.datasources;
 
 import com.equivalentaccess.shared.config.calculators.JsonMergeCalculator;
 import com.equivalentaccess.shared.config.exceptions.ConfigException;
-import com.equivalentaccess.shared.config.states.DatapackState;
+import com.equivalentaccess.shared.config.states.LowerLayersState;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.IOException;
@@ -21,7 +21,7 @@ import java.util.function.Function;
  */
 public final class LayeredFileDataSource<M> implements ConfigDataSource<M> {
     /** What the datapacks hold. */
-    private final DatapackState datapacks;
+    private final LowerLayersState datapacks;
 
     /** The file's path in a datapack. */
     private final String path;
@@ -37,7 +37,7 @@ public final class LayeredFileDataSource<M> implements ConfigDataSource<M> {
 
     /** Reads {@code path} of the datapacks and {@code file} over it with {@code parser}. */
     public LayeredFileDataSource(
-            DatapackState datapacks,
+            LowerLayersState datapacks,
             String path,
             Path file,
             String absent,
@@ -61,12 +61,12 @@ public final class LayeredFileDataSource<M> implements ConfigDataSource<M> {
         return datapacks.generation();
     }
 
-    /** Changes with the config file and with every datapack load. */
+    /** Changes with the config file and with what lies under it. */
     @Override
     public OptionalLong stamp() throws ConfigException {
         try {
             long changed = Files.exists(file) ? Files.getLastModifiedTime(file).toMillis() : -1;
-            return OptionalLong.of(31 * changed + datapacks.generation());
+            return OptionalLong.of(31 * changed + datapacks.stamp());
         } catch (IOException ex) {
             throw new ConfigException("Could not open " + file, ex);
         }

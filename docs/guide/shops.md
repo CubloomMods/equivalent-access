@@ -1,6 +1,6 @@
 # Shops
 
-Tabs that sell items or run commands, one file each in `shops/`. A new install has none.
+Tabs that sell items or run commands, one file each in `shops/`. The mod has none.
 
 ## A shop file
 

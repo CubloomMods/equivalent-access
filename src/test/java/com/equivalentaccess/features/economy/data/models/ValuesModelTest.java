@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.economy.domain.entities.ValueEntryEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueOverridesEntity;
-import com.equivalentaccess.shared.config.datasources.ExampleFilesDataSource;
+import com.equivalentaccess.shared.config.datasources.DefaultFilesDataSource;
 import com.equivalentaccess.shared.config.exceptions.ConfigException;
 import com.google.gson.JsonParser;
 import java.util.HashMap;
@@ -24,8 +24,8 @@ import org.junit.jupiter.api.Test;
 class ValuesModelTest {
     /** The text of the file a new config folder gets under this name. */
     private static String shipped(String name) throws ConfigException {
-        return ExampleFilesDataSource.shipped(
-                        Constants.Config.SHIPPED_EXAMPLES_ROOT, java.util.List.of(name))
+        return DefaultFilesDataSource.shipped(
+                        Constants.Config.SHIPPED_DEFAULTS_ROOT, java.util.List.of(name))
                 .get(name);
     }
 

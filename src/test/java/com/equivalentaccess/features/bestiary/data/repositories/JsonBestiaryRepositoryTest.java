@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.equivalentaccess.features.bestiary.domain.entities.CreatureOverrideEntity;
 import com.equivalentaccess.shared.config.services.ConfigSourcesService;
-import com.equivalentaccess.shared.config.states.DatapackState;
+import com.equivalentaccess.shared.config.states.LowerLayersState;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -27,7 +27,7 @@ class JsonBestiaryRepositoryTest {
     /** A repository over the test's folder. */
     private JsonBestiaryRepository repository() {
         return new JsonBestiaryRepository(
-                folder, new ConfigSourcesService(new DatapackState(), folder), () -> now);
+                folder, new ConfigSourcesService(new LowerLayersState(), folder), () -> now);
     }
 
     /** Cases for {@code rules()}. */

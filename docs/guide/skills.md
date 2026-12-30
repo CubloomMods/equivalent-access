@@ -2,7 +2,7 @@
 
 Schools of skills players buy with coins, one file a school.
 
-One file per school in `config/equivalent_access/skills/`; the file name is the school's id. A new install gets six vanilla schools, and a deleted file stays deleted. Without a school there is no Skills page.
+One file per school in `config/equivalent_access/skills/`; the file name is the school's id. The mod has six vanilla schools; a file of the same name changes one, and `{ "remove": true }` takes it out. Without a school there is no Skills page.
 
 ```json
 { "name": "Water", "icon": "minecraft:water_bucket", "color": "#3C80C8", "order": 1,

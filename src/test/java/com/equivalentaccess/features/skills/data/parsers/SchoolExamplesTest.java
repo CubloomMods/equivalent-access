@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.skills.data.models.SchoolModel;
-import com.equivalentaccess.shared.config.datasources.ExampleFilesDataSource;
+import com.equivalentaccess.shared.config.datasources.DefaultFilesDataSource;
 import com.equivalentaccess.shared.config.exceptions.ConfigException;
 import com.google.gson.JsonParser;
 import java.util.List;
@@ -22,9 +22,9 @@ class SchoolExamplesTest {
         @Test
         void parseReadsEveryShippedSchoolWithoutAProblem() throws ConfigException {
             Map<String, String> examples =
-                    ExampleFilesDataSource.shipped(
-                            Constants.Config.SHIPPED_EXAMPLES_ROOT,
-                            Constants.Config.SHIPPED_EXAMPLES.stream()
+                    DefaultFilesDataSource.shipped(
+                            Constants.Config.SHIPPED_DEFAULTS_ROOT,
+                            Constants.Config.SHIPPED_DEFAULTS.stream()
                                     .filter(name -> name.startsWith("skills/"))
                                     .toList());
             assertEquals(6, examples.size());

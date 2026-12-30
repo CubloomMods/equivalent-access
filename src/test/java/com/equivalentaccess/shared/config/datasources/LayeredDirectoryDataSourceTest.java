@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import com.equivalentaccess.shared.config.exceptions.ConfigException;
-import com.equivalentaccess.shared.config.states.DatapackState;
+import com.equivalentaccess.shared.config.states.LowerLayersState;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.IOException;
@@ -23,7 +23,7 @@ class LayeredDirectoryDataSourceTest {
     @TempDir private Path folder;
 
     /** What the datapacks hold. */
-    private final DatapackState datapacks = new DatapackState();
+    private final LowerLayersState datapacks = new LowerLayersState();
 
     /** The folder {@code d}, each file read as its name and content. */
     private LayeredDirectoryDataSource<String> source() {

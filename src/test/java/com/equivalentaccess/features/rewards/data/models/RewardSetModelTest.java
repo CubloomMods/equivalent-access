@@ -84,9 +84,9 @@ class RewardSetModelTest {
         @Test
         void fromJsonReadsTheShippedExample() throws Exception {
             String example =
-                    com.equivalentaccess.shared.config.datasources.ExampleFilesDataSource.shipped(
+                    com.equivalentaccess.shared.config.datasources.DefaultFilesDataSource.shipped(
                                     com.equivalentaccess.core.constants.Constants.Config
-                                            .SHIPPED_EXAMPLES_ROOT,
+                                            .SHIPPED_DEFAULTS_ROOT,
                                     java.util.List.of("rewards/rewards.json"))
                             .get("rewards/rewards.json");
 

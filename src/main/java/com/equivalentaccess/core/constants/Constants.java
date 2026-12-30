@@ -376,11 +376,11 @@ public final class Constants {
         /** The most problems the check command writes out. */
         public static final int MOST_PROBLEMS_SHOWN = 20;
 
-        /** Where the files of a new config folder lie inside the mod, in the same layout. */
-        public static final String SHIPPED_EXAMPLES_ROOT = "/equivalent_access/config/";
+        /** Where the mod's defaults lie inside it, in the layout of the config folder. */
+        public static final String SHIPPED_DEFAULTS_ROOT = "/equivalent_access/config/";
 
-        /** The files a new config folder gets, by their name in it. */
-        public static final java.util.List<String> SHIPPED_EXAMPLES =
+        /** The files of the mod's defaults, by their name in the config folder. */
+        public static final java.util.List<String> SHIPPED_DEFAULTS =
                 java.util.List.of(
                         "access.json",
                         "chat_filters.json",
@@ -397,6 +397,12 @@ public final class Constants {
                         "skills/road.json",
                         "skills/sea.json",
                         "skills/wild.json");
+
+        /** The file of the config folder that turns every default off. */
+        public static final String DEFAULTS_SWITCH_FILE = "defaults.json";
+
+        /** Where the mod writes a readable copy of its defaults. */
+        public static final String DEFAULTS_COPY_FOLDER = "generated/defaults";
 
         /** Holds constants only: never made. */
         private Config() {}

@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.equivalentaccess.shared.config.exceptions.ConfigException;
-import com.equivalentaccess.shared.config.states.DatapackState;
+import com.equivalentaccess.shared.config.states.LowerLayersState;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.IOException;
@@ -24,7 +24,7 @@ class LayeredFileDataSourceTest {
     @TempDir private Path folder;
 
     /** What the datapacks hold. */
-    private final DatapackState datapacks = new DatapackState();
+    private final LowerLayersState datapacks = new LowerLayersState();
 
     /** The file {@code a.json}, read as text. */
     private LayeredFileDataSource<String> source() {
