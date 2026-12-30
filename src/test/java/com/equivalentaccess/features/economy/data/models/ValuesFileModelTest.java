@@ -131,6 +131,24 @@ class ValuesFileModelTest {
                     file);
         }
 
+        /** A multiplier or another path over the same data is not the table. */
+        @Test
+        void setLineAddsATableBesideRulesThatDoNotTakeIt() {
+            String entry =
+                    "{'rules':[{'by':'a:c','times':{'1':2}},"
+                            + "{'by':'a:c','field':'f','prices':{'y':1}}]}";
+            ValuesFileModel file = file("{}");
+
+            file.setLine(line(false), merged(entry), Optional.empty());
+
+            assertEquals(
+                    file(
+                            "{'a:b':{'rules':[{'by':'a:c','times':{'1':2}},"
+                                    + "{'by':'a:c','field':'f','prices':{'y':1}},"
+                                    + "{'by':'a:c','prices':{'x':9}}]}}"),
+                    file);
+        }
+
         /** One rule written beside the value leaves no place for another. */
         @Test
         void setLineRefusesASecondRuleBesideAnInlineOne() {

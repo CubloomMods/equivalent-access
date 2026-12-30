@@ -258,6 +258,23 @@ class SetHeldValueUseCaseTest {
                     price("a:x", Optional.of("minecraft:dyed_color"), Map.of()).outcome());
         }
 
+        /** Two tables over one component are told apart by what each reads. */
+        @Test
+        void executeWritesTheTableThatReadsTheStack() {
+            DataKeyEntity first = new DataKeyEntity("a:list", Optional.of("a"), "id", "level");
+            DataKeyEntity second = new DataKeyEntity("a:list", Optional.of("b"), "id", "level");
+            rules(
+                    Map.of(
+                            "a:x",
+                            List.of(
+                                    new TableRuleEntity(first, Map.of()),
+                                    new TableRuleEntity(second, Map.of()))));
+
+            price("a:x", Optional.empty(), Map.of(second, new TextReadEntity("y")));
+
+            assertEquals(List.of(new TableLineEntity("a:x", second, false, "y", 9)), written);
+        }
+
         /** What the pack refuses is told apart. */
         @Test
         void executeSaysWhyNothingWasWritten() {

@@ -370,6 +370,21 @@ class JsonOverrideRepositoryTest {
             assertFalse(Files.exists(folder.resolve("values.json")));
         }
 
+        /** A change counts at once, without waiting for the next look at the files. */
+        @Test
+        void changeIsSeenAtOnce() {
+            JsonOverrideRepositoryTest.this.write("{\"values\":{}}");
+            JsonOverrideRepository repository = over();
+            repository.get();
+            // the pretend source now holds what the change writes, and no time passes
+            file.set("{\"values\":{\"a:b\":7}}");
+            stamp++;
+
+            repository.change("a:b", Optional.of(7L));
+
+            assertEquals(Optional.of(7L), repository.get().items().get("a:b").value());
+        }
+
         /** Forgetting an entry takes it out of every file. */
         @Test
         void changeToNothingTakesTheEntryOutOfEveryFile() throws IOException {

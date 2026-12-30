@@ -45,6 +45,11 @@ public final class ReloadingConfigCache<M, E> {
         this.clock = clock;
     }
 
+    /** Looks at the source again at the next ask, for after the mod itself wrote to it. */
+    public synchronized void expire() {
+        lookedAt = Long.MIN_VALUE;
+    }
+
     /** The current value; a source that cannot be read leaves the previous one in place. */
     public synchronized E get() {
         long now = clock.getAsLong();

@@ -59,7 +59,7 @@ public record ValuesFileModel(JsonObject root) {
                 merged.filter(JsonElement::isJsonObject)
                         .map(JsonElement::getAsJsonObject)
                         .orElseGet(JsonObject::new);
-        if (!all.has("rules") && reads(all).filter(c -> !c.equals(full(line))).isPresent()) {
+        if (!all.has("rules") && reads(all).isPresent() && !takes(all, line)) {
             return false;
         }
         JsonObject entry = objectOf(line.entry(), elsewhere);
@@ -83,13 +83,22 @@ public record ValuesFileModel(JsonObject root) {
     private static JsonObject ruleFor(JsonArray rules, TableLineEntity line) {
         for (JsonElement element : rules) {
             JsonObject rule = element.getAsJsonObject();
-            if (reads(rule).filter(full(line)::equals).isPresent()) return rule;
+            if (takes(rule, line)) return rule;
         }
         JsonObject rule = new JsonObject();
         words(rule, line);
         rule.add("prices", new JsonObject());
         rules.add(rule);
         return rule;
+    }
+
+    /** Whether the rule is the table over the line's data: the same component and path. */
+    private static boolean takes(JsonObject rule, TableLineEntity line) {
+        Optional<String> field =
+                Optional.ofNullable(rule.get("field")).map(JsonElement::getAsString);
+        return reads(rule).filter(full(line)::equals).isPresent()
+                && field.equals(line.key().field())
+                && !rule.has("times");
     }
 
     /** Writes what a rule reads. */

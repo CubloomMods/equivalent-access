@@ -75,7 +75,7 @@ public final class JsonOverrideRepository implements OverrideRepository {
         try {
             for (Map.Entry<Path, ValuesFileModel> held : holding(itemId).entrySet()) {
                 held.getValue().remove(itemId);
-                file.write(held.getKey(), held.getValue());
+                save(held.getKey(), held.getValue());
             }
             return Optional.empty();
         } catch (ConfigException ex) {
@@ -100,7 +100,7 @@ public final class JsonOverrideRepository implements OverrideRepository {
             if (!model.setLine(line, Optional.ofNullable(merged), value)) {
                 return Failure.of(Enums.FailureReason.NOT_ALLOWED);
             }
-            file.write(path, model);
+            save(path, model);
             return Optional.empty();
         } catch (ConfigException ex) {
             return broken(line.entry(), ex);
@@ -153,11 +153,17 @@ public final class JsonOverrideRepository implements OverrideRepository {
             Path path = winner(itemId);
             ValuesFileModel model = file.read(path);
             edit.accept(model);
-            file.write(path, model);
+            save(path, model);
             return Optional.empty();
         } catch (ConfigException ex) {
             return broken(itemId, ex);
         }
+    }
+
+    /** Writes the file, so that the next answer already counts it. */
+    private void save(Path path, ValuesFileModel model) throws ConfigException {
+        file.write(path, model);
+        config.expire();
     }
 
     /** Logs why nothing was changed. */

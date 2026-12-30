@@ -18,6 +18,7 @@ import com.equivalentaccess.features.economy.domain.entities.ValueRuleEntity;
 import com.equivalentaccess.features.economy.domain.gateways.GameItemsGateway;
 import com.equivalentaccess.features.economy.domain.repositories.OverrideRepository;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -45,33 +46,45 @@ public final class SetHeldValueUseCase {
 
     /** Writes the price, or says why not. */
     public SetHeldValueResult execute(SetHeldValueParams params) {
-        Map<String, Map.Entry<String, ValueRuleEntity>> rules = rules(params.itemId());
+        Map<DataKeyEntity, Map.Entry<String, ValueRuleEntity>> rules = rules(params.itemId());
         Optional<String> asked = params.component().map(SetHeldValueUseCase::full);
         if (asked.isPresent()) return named(params, rules, asked.get());
-        List<Map.Entry<String, ValueRuleEntity>> reading =
-                rules.values().stream()
-                        .filter(rule -> params.read().containsKey(rule.getValue().key()))
-                        .toList();
+        List<Map.Entry<String, ValueRuleEntity>> reading = reading(params, rules.values());
         if (reading.isEmpty()) return item(params);
-        if (reading.size() > 1) {
+        List<String> components =
+                reading.stream()
+                        .map(rule -> full(rule.getValue().key().component()))
+                        .distinct()
+                        .toList();
+        if (components.size() > 1) {
             return new SetHeldValueResult(
-                    Enums.HeldOutcome.SEVERAL_TABLES,
-                    Optional.empty(),
-                    reading.stream().map(rule -> rule.getValue().key().component()).toList());
+                    Enums.HeldOutcome.SEVERAL_TABLES, Optional.empty(), components);
         }
         return line(params, reading.get(0));
+    }
+
+    /** The rules that read something on the stack. */
+    private static List<Map.Entry<String, ValueRuleEntity>> reading(
+            SetHeldValueParams params, Collection<Map.Entry<String, ValueRuleEntity>> rules) {
+        return rules.stream()
+                .filter(rule -> params.read().containsKey(rule.getValue().key()))
+                .toList();
     }
 
     /** The table of the component the sender named, or a new one on the item. */
     private SetHeldValueResult named(
             SetHeldValueParams params,
-            Map<String, Map.Entry<String, ValueRuleEntity>> rules,
+            Map<DataKeyEntity, Map.Entry<String, ValueRuleEntity>> rules,
             String component) {
-        Map.Entry<String, ValueRuleEntity> known = rules.get(component);
-        if (known != null) {
-            return params.read().containsKey(known.getValue().key())
-                    ? line(params, known)
-                    : outcome(Enums.HeldOutcome.NOT_ON_ITEM);
+        List<Map.Entry<String, ValueRuleEntity>> known =
+                rules.values().stream()
+                        .filter(rule -> full(rule.getValue().key().component()).equals(component))
+                        .toList();
+        if (!known.isEmpty()) {
+            return reading(params, known).stream()
+                    .findFirst()
+                    .map(rule -> line(params, rule))
+                    .orElseGet(() -> outcome(Enums.HeldOutcome.NOT_ON_ITEM));
         }
         return params.found().entrySet().stream()
                 .filter(data -> full(data.getKey().component()).equals(component))
@@ -81,12 +94,13 @@ public final class SetHeldValueUseCase {
     }
 
     /**
-     * The entry and rule for each component that prices the item: its own rules before those of its
-     * tags, in the tags' name order.
+     * The entry and rule for each data that prices the item: its own rules before those of its
+     * tags, in the tags' name order. Of two rules over the same data a table beats a multiplier, as
+     * only a table takes a value.
      */
-    private Map<String, Map.Entry<String, ValueRuleEntity>> rules(String itemId) {
+    private Map<DataKeyEntity, Map.Entry<String, ValueRuleEntity>> rules(String itemId) {
         ValueOverridesEntity changes = overrides.get();
-        Map<String, Map.Entry<String, ValueRuleEntity>> found = new LinkedHashMap<>();
+        Map<DataKeyEntity, Map.Entry<String, ValueRuleEntity>> found = new LinkedHashMap<>();
         collect(found, itemId, changes.items().getOrDefault(itemId, ValueEntryEntity.EMPTY));
         new TreeMap<>(changes.tags())
                 .forEach((tag, entry) -> {
@@ -97,14 +111,18 @@ public final class SetHeldValueUseCase {
         return found;
     }
 
-    /** Adds the entry's rules for the components not yet there. */
+    /** Adds the entry's rules for the data not yet there. */
     private static void collect(
-            Map<String, Map.Entry<String, ValueRuleEntity>> found,
+            Map<DataKeyEntity, Map.Entry<String, ValueRuleEntity>> found,
             String key,
             ValueEntryEntity entry) {
         entry.rules()
-                .forEach(rule ->
-                        found.putIfAbsent(full(rule.key().component()), Map.entry(key, rule)));
+                .forEach(rule -> {
+                    Map.Entry<String, ValueRuleEntity> there = found.get(rule.key());
+                    if (there == null || there.getValue() instanceof ScaleRuleEntity) {
+                        found.put(rule.key(), Map.entry(key, rule));
+                    }
+                });
     }
 
     /** Sets the value of the item itself. */

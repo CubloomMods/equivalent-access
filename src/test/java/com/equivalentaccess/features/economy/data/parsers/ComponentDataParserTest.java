@@ -100,4 +100,37 @@ class ComponentDataParserTest {
             assertEquals(Optional.empty(), read("{'a':'x','b':1}", null));
         }
     }
+
+    /** Cases for {@code find()}. */
+    @Nested
+    @DisplayName("Method find() behaves correctly")
+    class Find {
+        /** The first field with a text or names is offered. */
+        @Test
+        void findOffersTheFieldThatCanBeRead() {
+            var found =
+                    ComponentDataParser.find(
+                                    "a:c",
+                                    com.google.gson.JsonParser.parseString(
+                                            "{\"shown\":true,\"levels\":{\"a:x\":2}}"))
+                            .orElseThrow();
+
+            assertEquals(Optional.of("levels"), found.getKey().field());
+            assertEquals("a:c", found.getKey().component());
+        }
+
+        /** A plain text needs no field; a number offers nothing. */
+        @Test
+        void findReadsAWholeTextAndNoNumber() {
+            assertEquals(
+                    Optional.empty(),
+                    ComponentDataParser.find("a:c", new com.google.gson.JsonPrimitive("x"))
+                            .orElseThrow()
+                            .getKey()
+                            .field());
+            assertEquals(
+                    Optional.empty(),
+                    ComponentDataParser.find("a:c", new com.google.gson.JsonPrimitive(3)));
+        }
+    }
 }

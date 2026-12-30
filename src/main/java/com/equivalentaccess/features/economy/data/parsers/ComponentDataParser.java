@@ -14,6 +14,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -43,6 +44,29 @@ public final class ComponentDataParser {
         List<ReadEntryEntity> entries = new ArrayList<>();
         found.forEach(element -> gather(element, key, entries));
         return entries.isEmpty() ? Optional.empty() : Optional.of(new ListReadEntity(entries));
+    }
+
+    /**
+     * The data a new rule over this component could read: the whole of it, or else the first of its
+     * fields that holds a text or names. Empty for data a rule cannot use, such as a number.
+     */
+    public static Optional<Map.Entry<DataKeyEntity, DataReadEntity>> find(
+            String component, JsonElement written) {
+        List<Optional<String>> fields = new ArrayList<>();
+        fields.add(Optional.empty());
+        if (written.isJsonObject()) {
+            written.getAsJsonObject().keySet().forEach(field -> fields.add(Optional.of(field)));
+        }
+        for (Optional<String> field : fields) {
+            JsonElement there =
+                    field.map(name -> written.getAsJsonObject().get(name)).orElse(written);
+            // a number or a switch read as text would name nothing
+            if (there.isJsonPrimitive() && !there.getAsJsonPrimitive().isString()) continue;
+            DataKeyEntity key = new DataKeyEntity(component, field, "id", "level");
+            Optional<DataReadEntity> read = read(written, key);
+            if (read.isPresent()) return Optional.of(Map.entry(key, read.get()));
+        }
+        return Optional.empty();
     }
 
     /** What one step of the path leads to from here. */
