@@ -28,6 +28,7 @@
 - A sale never pays more than the buy price.
 - `access.json` is gone: set the ways into the Codex in `equivalent_access-server.toml`.
 - Config files are grouped by feature. Move your old folder aside: old paths are not read.
+- Old files in `skills/` are still read, so copies from 0.2.0 keep the old goals and prices.
 - A file over a datapack's changes single fields of an entry; `[]` empties a list.
 - Defaults stay inside the mod; the config folder holds only your changes.
 - Delete config files you never edited: old full copies keep the old numbers.
