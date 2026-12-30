@@ -59,8 +59,8 @@ class ItemValuesServiceTest {
 
                         /** No file in these tests. */
                         @Override
-                        public boolean inFile(String key) {
-                            return false;
+                        public Optional<String> fileOf(String key) {
+                            return Optional.empty();
                         }
 
                         /** Nor here. */

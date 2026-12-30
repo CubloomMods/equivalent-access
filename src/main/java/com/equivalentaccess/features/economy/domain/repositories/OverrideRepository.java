@@ -9,8 +9,11 @@ public interface OverrideRepository {
     /** The changes of the last good read. */
     public ValueOverridesEntity get();
 
-    /** Whether the config folder's own file has this entry, rather than only a datapack. */
-    boolean inFile(String key);
+    /**
+     * The config folder's file that has this entry, such as {@code values.json}; empty when only a
+     * datapack or nothing has it.
+     */
+    Optional<String> fileOf(String key);
 
     /**
      * Keeps {@code value} for the item, 0 meaning it cannot be traded, or forgets the item's whole

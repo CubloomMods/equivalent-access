@@ -184,19 +184,25 @@ public final class ValueCommand {
     private Component from(String id, ValueOriginEntity origin) {
         return switch (origin.kind()) {
             case PACK_ITEM ->
-                    line(overrides.inFile(id) ? "value_from_file" : "value_from_datapack");
-            case PACK_TAG ->
-                    line(
-                            overrides.inFile("#" + origin.from().get(0))
-                                    ? "value_from_file_tag"
-                                    : "value_from_datapack_tag",
-                            origin.from().get(0));
+                    overrides
+                            .fileOf(id)
+                            .map(file -> line("value_from_file", file))
+                            .orElseGet(() -> line("value_from_datapack"));
+            case PACK_TAG -> fromTag(origin.from().get(0));
             case COPIED -> line("value_from_item", origin.from().get(0));
             case BUILT_IN -> line("value_from_mod");
             case RECIPE ->
                     line("value_from_recipe", IngredientListFormatter.counted(origin.from()));
             case REMOVED -> line("value_removed_by_pack");
         };
+    }
+
+    /** The line for a value that a tag gives. */
+    private Component fromTag(String tag) {
+        return overrides
+                .fileOf("#" + tag)
+                .map(file -> line("value_from_file_tag", tag, file))
+                .orElseGet(() -> line("value_from_datapack_tag", tag));
     }
 
     /** One translated line. */

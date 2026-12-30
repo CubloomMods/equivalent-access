@@ -126,7 +126,8 @@ public final class EconomySlice implements FeatureSlice, KnowledgeTeacherService
                                 Constants.Value.SAMPLE_VALUES,
                                 ValuesModel::fromJson),
                         new ValuesFileDataSource(
-                                ModPathCalculator.config(Constants.Value.VALUES_FILE)),
+                                ModPathCalculator.config(Constants.Value.VALUES_FILE),
+                                ModPathCalculator.config(Constants.Value.VALUES_NAME)),
                         () -> System.nanoTime() / 1_000_000);
         this.prices =
                 new PriceListService(

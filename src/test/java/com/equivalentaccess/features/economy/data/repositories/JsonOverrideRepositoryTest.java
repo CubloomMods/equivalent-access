@@ -39,8 +39,12 @@ class JsonOverrideRepositoryTest {
 
     /** A repository over the pretend file. */
     private final JsonOverrideRepository repository =
-            new JsonOverrideRepository(
-                    source(), new ValuesFileDataSource(Path.of("unused")), time::get);
+            new JsonOverrideRepository(source(), files(Path.of("unused/values.json")), time::get);
+
+    /** The values file at this path, with the folder {@code values} beside it. */
+    private static ValuesFileDataSource files(Path main) {
+        return new ValuesFileDataSource(main, main.resolveSibling("values"));
+    }
 
     /** The pretend file as a config source. */
     private ConfigDataSource<ValuesModel> source() {
@@ -108,7 +112,7 @@ class JsonOverrideRepositoryTest {
 
         /** A repository that writes to this file. */
         private JsonOverrideRepository over(Path path) {
-            return new JsonOverrideRepository(source(), new ValuesFileDataSource(path), time::get);
+            return new JsonOverrideRepository(source(), files(path), time::get);
         }
 
         /** The values object of a written file. */
@@ -233,7 +237,7 @@ class JsonOverrideRepositoryTest {
             Path path = folder.resolve("values.json");
             Files.writeString(path, before);
             assertTrue(
-                    new JsonOverrideRepository(source(), new ValuesFileDataSource(path), time::get)
+                    new JsonOverrideRepository(source(), files(path), time::get)
                             .teach("a:b", target)
                             .isEmpty());
             return JsonParser.parseString(Files.readString(path))
@@ -286,33 +290,68 @@ class JsonOverrideRepositoryTest {
 
             assertEquals(
                     Failure.of(Enums.FailureReason.BROKEN),
-                    new JsonOverrideRepository(source(), new ValuesFileDataSource(path), time::get)
+                    new JsonOverrideRepository(source(), files(path), time::get)
                             .teach("a:b", Optional.empty()));
             assertEquals("{ not json", Files.readString(path));
         }
     }
 
-    /** Cases for {@code inFile()}. */
+    /** Cases for {@code fileOf()}. */
     @Nested
-    @DisplayName("Method inFile() behaves correctly")
-    class InFile {
+    @DisplayName("Method fileOf() behaves correctly")
+    class FileOf {
         /** A folder for the files read. */
         @TempDir Path folder;
 
-        /** Only what the file itself holds counts, and a broken file holds nothing. */
-        @Test
-        void inFileIsTrueOnlyForAnEntryOfTheFile() throws IOException {
-            Path path = folder.resolve("values.json");
-            Files.writeString(path, "{\"values\":{\"a:b\":1}}");
-            JsonOverrideRepository over =
-                    new JsonOverrideRepository(source(), new ValuesFileDataSource(path), time::get);
+        /** A repository over {@code values.json} and {@code values/} in the folder. */
+        private JsonOverrideRepository over() {
+            return new JsonOverrideRepository(
+                    source(), files(folder.resolve("values.json")), time::get);
+        }
 
-            assertTrue(over.inFile("a:b"));
-            assertFalse(over.inFile("c:d"));
-            Files.writeString(path, "{\"builtInValues\":false}");
-            assertFalse(over.inFile("a:b"));
-            Files.writeString(path, "{ not json");
-            assertFalse(over.inFile("a:b"));
+        /** Writes a file under the folder. */
+        private Path write(String name, String json) throws IOException {
+            Path path = folder.resolve(name);
+            Files.createDirectories(path.getParent());
+            return Files.writeString(path, json);
+        }
+
+        /** The winning file is named, and a broken one holds nothing. */
+        @Test
+        void fileOfNamesTheFileThatWins() throws IOException {
+            write("values/a.json", "{\"values\":{\"a:b\":1,\"a:c\":1}}");
+            write("values/b.json", "{ not json");
+            write("values.json", "{\"values\":{\"a:b\":2}}");
+
+            assertEquals(Optional.of("values.json"), over().fileOf("a:b"));
+            assertEquals(Optional.of("values/a.json"), over().fileOf("a:c"));
+            assertEquals(Optional.empty(), over().fileOf("a:d"));
+        }
+
+        /** A change goes to the file that has the entry. */
+        @Test
+        void changeAndTeachEditTheFileThatHasTheEntry() throws IOException {
+            Path part = write("values/a.json", "{\"values\":{\"a:c\":1}}");
+
+            over().change("a:c", Optional.of(7L));
+            over().teach("a:c", Optional.empty());
+
+            assertEquals(
+                    JsonParser.parseString("{\"values\":{\"a:c\":{\"value\":7,\"learns\":false}}}"),
+                    JsonParser.parseString(Files.readString(part)));
+            assertFalse(Files.exists(folder.resolve("values.json")));
+        }
+
+        /** Forgetting an entry takes it out of every file. */
+        @Test
+        void changeToNothingTakesTheEntryOutOfEveryFile() throws IOException {
+            Path part = write("values/a.json", "{\"values\":{\"a:b\":1}}");
+            Path main = write("values.json", "{\"values\":{\"a:b\":2}}");
+
+            assertTrue(over().change("a:b", Optional.empty()).isEmpty());
+
+            assertFalse(Files.readString(part).contains("a:b"));
+            assertFalse(Files.readString(main).contains("a:b"));
         }
     }
 }
