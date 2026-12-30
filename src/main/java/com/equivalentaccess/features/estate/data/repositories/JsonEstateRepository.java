@@ -12,7 +12,7 @@ import com.google.gson.JsonObject;
 import java.util.List;
 import java.util.function.LongSupplier;
 
-/** The holdings and settings of {@code estate.json}. */
+/** The holdings and settings of {@code estate/holdings.json}. */
 public final class JsonEstateRepository implements HoldingRepository, IncomeSettingsRepository {
     /** The estate file, read again when it changes. */
     private final ReloadingConfigCache<EstateModel, EstateConfigEntity> config;

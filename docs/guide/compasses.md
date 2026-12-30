@@ -1,8 +1,8 @@
 # Compasses
 
-Compasses to places, listed in `compasses.json`.
+Compasses to places, listed in `compasses/places.json`.
 
-`compasses.json` lists the places a player can buy a compass for. The page shows only while it lists a place the game has.
+`compasses/places.json` lists the places a player can buy a compass for. The page shows only while it lists a place the game has.
 
 ```json
 { "searchRings": 100,

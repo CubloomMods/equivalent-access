@@ -10,7 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** The whole of {@code rewards.json}. */
+/** The whole of {@code rewards/rewards.json}. */
 public record RewardSetModel(Map<String, String> facts, List<RewardModel> rewards) {
     /** Keeps its own copies of what it is given. */
     public RewardSetModel {

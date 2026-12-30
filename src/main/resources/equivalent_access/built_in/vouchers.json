@@ -1,0 +1,7 @@
+{
+  "bronze": 1000,
+  "silver": 10000,
+  "gold": 100000,
+  "platinum": 1000000,
+  "diamond": 10000000
+}

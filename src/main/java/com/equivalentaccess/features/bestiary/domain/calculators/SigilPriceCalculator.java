@@ -12,8 +12,8 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 
 /**
- * What one sigil costs: what its creature's drops sell for without Looting, less the margin, so
- * that farming earns that margin. A price the pack fixed wins.
+ * What one sigil costs: what its creature's usual drops sell for without Looting, less the margin,
+ * so that farming earns that margin; a rarer drop comes on top. A price the pack fixed wins.
  */
 public final class SigilPriceCalculator {
     /** Holds functions only: never made. */
@@ -33,11 +33,20 @@ public final class SigilPriceCalculator {
         if (settings.price().isPresent()) return settings.price().get();
         double total = 0;
         boolean unpriced = false;
+        double usual = 0;
+        Map<String, Double> shares = dropped(settings, survey).shares();
         for (Map.Entry<String, Double> drop : expected(settings, survey).entrySet()) {
             Optional<Double> value = saleValue.apply(drop.getKey());
             unpriced |= value.isEmpty();
-            total += value.orElse(0.0) * drop.getValue();
+            double worth = value.orElse(0.0) * drop.getValue();
+            total += worth;
+            double chance =
+                    shares.getOrDefault(drop.getKey(), 1.0)
+                            * settings.keep().getOrDefault(drop.getKey(), 1.0);
+            if (chance >= settings.countedChance()) usual += worth;
         }
+        // a creature whose only drops to sell are rare is priced by them, or it would be a bargain
+        if (usual > 0) total = usual;
         long price =
                 total <= 0
                         ? rules.emptyPrice()

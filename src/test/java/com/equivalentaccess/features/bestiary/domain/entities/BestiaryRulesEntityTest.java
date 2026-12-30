@@ -157,7 +157,8 @@ class BestiaryRulesEntityTest {
                             .resolve("m:x", false, CreatureOverrideEntity.NOTHING)
                             .milestones();
 
-            assertEquals(List.of(500L, 1_000L), milestones.stream().map(m -> m.coins()).toList());
+            assertEquals(
+                    List.of(5_000L, 10_000L), milestones.stream().map(m -> m.coins()).toList());
             assertTrue(milestones.stream().allMatch(m -> m.discount() == 0));
         }
 

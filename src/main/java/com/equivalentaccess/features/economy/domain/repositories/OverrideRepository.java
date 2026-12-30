@@ -17,8 +17,8 @@ public interface OverrideRepository {
     Optional<Failure> price(TableLineEntity line);
 
     /**
-     * The config folder's file that has this entry, such as {@code values.json}; empty when only a
-     * datapack or nothing has it.
+     * The config folder's file that has this entry, such as {@code economy/values.json}; empty when
+     * only a datapack or nothing has it.
      */
     Optional<String> fileOf(String key);
 

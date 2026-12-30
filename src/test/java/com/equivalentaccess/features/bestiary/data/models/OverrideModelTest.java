@@ -30,7 +30,8 @@ class OverrideModelTest {
                             "{\"shown\": false, \"sigil\": true, \"price\": 7, \"kills\": 2,"
                                     + " \"boss\": true, \"loot\": \"none\", \"portraitScale\": 0.5,"
                                     + " \"profitPercent\": -10, \"keep\": {\"m:a\": 0.5},"
-                                    + " \"codeDrops\": [\"m:b\"], \"trophy\": \"m:c\"}");
+                                    + " \"codeDrops\": [\"m:b\"], \"trophy\": \"m:c\","
+                                    + " \"countedChance\": 0.5}");
             var o = read.override();
 
             assertEquals(List.of(), read.problems());
@@ -42,9 +43,19 @@ class OverrideModelTest {
             assertEquals(Optional.of(Enums.LootMode.NONE), o.loot());
             assertEquals(Optional.of(0.5), o.portraitScale());
             assertEquals(Optional.of(-10), o.profitPercent());
+            assertEquals(Optional.of(0.5), o.countedChance());
             assertEquals(Map.of("m:a", 0.5), o.keep());
             assertEquals(Optional.of(List.of("m:b")), o.codeDrops());
             assertEquals(Optional.of("m:c"), o.trophy());
+        }
+
+        /** A chance outside 0 to 1 is not a chance. */
+        @Test
+        void fromJsonRefusesAChanceAboveOne() {
+            var read = parse("{\"countedChance\": 1.5}");
+
+            assertEquals(Optional.empty(), read.override().countedChance());
+            assertEquals(1, read.problems().size());
         }
 
         /** A fraction is not quietly cut off. */

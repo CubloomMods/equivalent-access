@@ -8,7 +8,7 @@ import com.equivalentaccess.shared.config.datasources.ConfigDataSource;
 import com.google.gson.JsonObject;
 import java.util.function.LongSupplier;
 
-/** The catalog of {@code compasses.json}. */
+/** The catalog of {@code compasses/places.json}. */
 public final class JsonCompassRepository implements CompassRepository {
     /** The file, read again when it changes. */
     private final ReloadingConfigCache<CompassCatalogModel, CompassCatalogEntity> config;

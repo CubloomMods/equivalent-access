@@ -1,6 +1,7 @@
 package com.equivalentaccess.features.bestiary.domain.calculators;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.equivalentaccess.features.bestiary.data.models.OverrideModel;
 import com.equivalentaccess.features.bestiary.domain.entities.BestiaryRulesEntity;
@@ -17,7 +18,7 @@ import org.junit.jupiter.api.Test;
 class SigilPriceCalculatorTest {
     /** The money each sellable item pays. */
     private static final Map<String, Double> VALUES =
-            Map.of("m:rod", 100.0, "minecraft:nether_star", 1000.0);
+            Map.of("m:rod", 100.0, "m:gem", 1000.0, "minecraft:nether_star", 1000.0);
 
     /** The sigil price of a creature dropping these counts. */
     private static long price(String id, boolean boss, String own, Map<String, Double> counts) {
@@ -27,6 +28,18 @@ class SigilPriceCalculatorTest {
                 id,
                 BestiaryRulesEntity.DEFAULT.resolve(id, boss, override),
                 new DropSurveyEntity(counts, counts),
+                item -> Optional.ofNullable(VALUES.get(item)),
+                BestiaryRulesEntity.DEFAULT);
+    }
+
+    /** The price of a creature with these settings and this loot, seen this often. */
+    private static long price(String own, Map<String, Double> loot, Map<String, Double> shares) {
+        CreatureOverrideEntity override =
+                OverrideModel.fromJson(JsonParser.parseString(own).getAsJsonObject()).override();
+        return SigilPriceCalculator.of(
+                "m:x",
+                BestiaryRulesEntity.DEFAULT.resolve("m:x", false, override),
+                new DropSurveyEntity(loot, shares),
                 item -> Optional.ofNullable(VALUES.get(item)),
                 BestiaryRulesEntity.DEFAULT);
     }
@@ -96,9 +109,28 @@ class SigilPriceCalculatorTest {
         /** Nothing to sell costs the flat price, which makes no money. */
         @Test
         void ofChargesTheEmptyPriceForNothingToSell() {
-            assertEquals(20, price("m:x", false, "{}", Map.of()));
-            assertEquals(20, price("m:x", false, "{}", Map.of("m:junk", 3.0)));
-            assertEquals(20, price("m:x", false, "{\"loot\": \"none\"}", Map.of("m:rod", 1.0)));
+            assertEquals(200, price("m:x", false, "{}", Map.of()));
+            assertEquals(200, price("m:x", false, "{}", Map.of("m:junk", 3.0)));
+            assertEquals(200, price("m:x", false, "{\"loot\": \"none\"}", Map.of("m:rod", 1.0)));
+        }
+
+        /** A drop rarer than the counted chance comes on top of the price. */
+        @Test
+        void ofLeavesOutADropTooRareToExpect() {
+            Map<String, Double> loot = Map.of("m:rod", 1.0, "m:gem", 0.05);
+            Map<String, Double> shares = Map.of("m:rod", 1.0, "m:gem", 0.05);
+
+            assertEquals(
+                    price("m:x", false, "{}", Map.of("m:rod", 1.0)), price("{}", loot, shares));
+            assertTrue(price("{\"countedChance\": 0}", loot, shares) > price("{}", loot, shares));
+        }
+
+        /** A creature that only drops rarely is still priced by what it drops. */
+        @Test
+        void ofCountsRareDropsWhenThereIsNothingElseToSell() {
+            Map<String, Double> loot = Map.of("m:rod", 0.05);
+
+            assertEquals(price("m:x", false, "{}", loot), price("{}", loot, loot));
         }
 
         /** A drop worth almost nothing still cannot be free. */
@@ -118,9 +150,9 @@ class SigilPriceCalculatorTest {
         /** A modded boss with unpriced drops is never cheap; priced, it follows its drops. */
         @Test
         void ofHoldsAModdedBossToTheMinimumUntilItsDropsArePriced() {
-            assertEquals(10_000, price("m:boss", true, "{}", Map.of("m:junk", 1.0, "m:rod", 1.0)));
+            assertEquals(100_000, price("m:boss", true, "{}", Map.of("m:junk", 1.0, "m:rod", 1.0)));
             assertEquals(80, price("m:boss", true, "{}", Map.of("m:rod", 1.0)));
-            assertEquals(20, price("minecraft:boss", true, "{}", Map.of("m:junk", 1.0)));
+            assertEquals(200, price("minecraft:boss", true, "{}", Map.of("m:junk", 1.0)));
         }
     }
 }

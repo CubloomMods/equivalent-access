@@ -9,9 +9,9 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * The shared rules of {@code bestiary.json}, and how they combine with the built-in choices and a
- * creature's own file. A creature's file wins over its mod's rules, those over the shared rules,
- * and those over what is built in.
+ * The shared rules of {@code bestiary/settings.json}, and how they combine with the built-in
+ * choices and a creature's own file. A creature's file wins over its mod's rules, those over the
+ * shared rules, and those over what is built in.
  *
  * @param enabled whether the Bestiary page exists
  * @param sigils whether sigils can be had at all, unless a mod or creature says otherwise
@@ -20,6 +20,7 @@ import java.util.Optional;
  * @param unseenDrops what a page gives away of a drop not yet seen
  * @param milestones what further kills of a creature earn
  * @param bossMilestones the same for a boss
+ * @param countedChance the least chance for a drop to count towards a sigil's price
  * @param mods rules for every creature of one mod, by namespace
  */
 public record BestiaryRulesEntity(
@@ -28,6 +29,7 @@ public record BestiaryRulesEntity(
         int killsToUnlock,
         int bossKillsToUnlock,
         int profitPercent,
+        double countedChance,
         long emptyPrice,
         long moddedBossMinimum,
         Optional<Enums.LootMode> loot,
@@ -50,13 +52,14 @@ public record BestiaryRulesEntity(
                     Constants.Bestiary.KILLS,
                     Constants.Bestiary.BOSS_KILLS,
                     Constants.Bestiary.PROFIT_PERCENT,
+                    Constants.Bestiary.COUNTED_CHANCE,
                     Constants.Bestiary.EMPTY_PRICE,
                     Constants.Bestiary.MODDED_BOSS_MINIMUM,
                     Optional.empty(),
                     true,
                     Enums.UnseenDrops.CHANCE,
-                    List.of(prize(50, "Hunter", 500), prize(100, "Slayer", 1_000)),
-                    List.of(prize(10, "Champion", 5_000)),
+                    List.of(prize(50, "Hunter", 5_000), prize(100, "Slayer", 10_000)),
+                    List.of(prize(10, "Champion", 50_000)),
                     Map.of());
 
     /** A built-in milestone: a rank and money paid once, with the sigil's price left alone. */
@@ -96,6 +99,7 @@ public record BestiaryRulesEntity(
                 said.loot().or(() -> loot).orElse(Enums.LootMode.FULL),
                 all.portraitScale(),
                 all.profitPercent().orElse(profitPercent),
+                all.countedChance().orElse(countedChance),
                 all.keep(),
                 all.codeDrops().orElse(List.of()),
                 all.trophy().filter(t -> !t.equals(Constants.Bestiary.NO_TROPHY)),
@@ -138,6 +142,7 @@ public record BestiaryRulesEntity(
                 loot,
                 Optional.empty(),
                 Optional.of(profitPercent).filter(p -> p != Constants.Bestiary.PROFIT_PERCENT),
+                Optional.of(countedChance).filter(c -> c != Constants.Bestiary.COUNTED_CHANCE),
                 Map.of(),
                 Optional.empty(),
                 Optional.empty(),
@@ -183,6 +188,7 @@ public record BestiaryRulesEntity(
                 Optional.empty(),
                 Optional.empty(),
                 boss,
+                Optional.empty(),
                 Optional.empty(),
                 Optional.empty(),
                 Optional.empty(),

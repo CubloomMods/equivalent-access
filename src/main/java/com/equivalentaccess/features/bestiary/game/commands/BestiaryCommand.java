@@ -106,6 +106,7 @@ public final class BestiaryCommand {
                         case "boss" -> Boolean.toString(settings.boss());
                         case "loot" -> settings.loot().name().toLowerCase(Locale.ROOT);
                         case "profitPercent" -> Integer.toString(settings.profitPercent());
+                        case "countedChance" -> Double.toString(settings.countedChance());
                         case "keep" -> GSON.toJson(settings.keep());
                         case "codeDrops" -> GSON.toJson(settings.codeDrops());
                         case "trophy" -> settings.trophy().orElse("none");

@@ -8,7 +8,7 @@ import com.equivalentaccess.shared.config.datasources.ConfigDataSource;
 import com.google.gson.JsonObject;
 import java.util.function.LongSupplier;
 
-/** The rewards of {@code rewards.json}. */
+/** The rewards of {@code rewards/rewards.json}. */
 public final class JsonRewardRepository implements RewardRepository {
     /** The reward file, read again when it changes. */
     private final ReloadingConfigCache<RewardSetModel, RewardSetEntity> config;

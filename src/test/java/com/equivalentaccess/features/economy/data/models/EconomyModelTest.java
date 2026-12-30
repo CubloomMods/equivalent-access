@@ -3,7 +3,10 @@ package com.equivalentaccess.features.economy.data.models;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.economy.domain.entities.EconomySettingsEntity;
+import com.equivalentaccess.shared.config.datasources.ExampleFilesDataSource;
+import com.equivalentaccess.shared.config.exceptions.ConfigException;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -11,6 +14,13 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link EconomyModel}. */
 class EconomyModelTest {
+    /** The text of the file a new config folder gets under this name. */
+    private static String shipped(String name) throws ConfigException {
+        return ExampleFilesDataSource.shipped(
+                        Constants.Config.SHIPPED_EXAMPLES_ROOT, java.util.List.of(name))
+                .get(name);
+    }
+
     /** Reads the text as an economy file. */
     private static EconomyModel read(String json) {
         return EconomyModel.fromJson(JsonParser.parseString(json).getAsJsonObject());
@@ -60,11 +70,10 @@ class EconomyModelTest {
 
         /** The sample written for new packs is accepted. */
         @Test
-        void fromJsonOfTheSampleFileIsValid() {
+        void fromJsonOfTheSampleFileIsValid() throws ConfigException {
             assertEquals(
                     new EconomySettingsEntity(100, 75),
-                    read(com.equivalentaccess.core.constants.Constants.Value.SAMPLE_ECONOMY)
-                            .toEntity());
+                    read(shipped("economy/settings.json")).toEntity());
         }
     }
 }

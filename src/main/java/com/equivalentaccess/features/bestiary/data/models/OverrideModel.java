@@ -14,8 +14,8 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * A creature file, or one mod's rules in {@code bestiary.json}. A setting that is unknown or has a
- * wrong value is left out and listed in {@link #problems()}; the rest still count.
+ * A creature file, or one mod's rules in {@code bestiary/settings.json}. A setting that is unknown
+ * or has a wrong value is left out and listed in {@link #problems()}; the rest still count.
  */
 public record OverrideModel(CreatureOverrideEntity override, List<String> problems) {
     /** Keeps its own copy of the problems. */
@@ -41,6 +41,7 @@ public record OverrideModel(CreatureOverrideEntity override, List<String> proble
         Optional<Integer> profit =
                 in.number("profitPercent", v -> v > -100 && v <= 10_000 && whole(v))
                         .map(Double::intValue);
+        Optional<Double> counted = in.number("countedChance", v -> v >= 0 && v <= 1);
         Map<String, Double> keep = in.value("keep", OverrideModel::chances).orElse(Map.of());
         Optional<List<String>> codeDrops = in.value("codeDrops", OverrideModel::ids);
         Optional<String> trophy = in.value("trophy", JsonElement::getAsString);
@@ -57,6 +58,7 @@ public record OverrideModel(CreatureOverrideEntity override, List<String> proble
                         loot,
                         scale,
                         profit,
+                        counted,
                         keep,
                         codeDrops,
                         trophy,

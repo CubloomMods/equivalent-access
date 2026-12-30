@@ -5,8 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.economy.domain.entities.ValueEntryEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueOverridesEntity;
+import com.equivalentaccess.shared.config.datasources.ExampleFilesDataSource;
+import com.equivalentaccess.shared.config.exceptions.ConfigException;
 import com.google.gson.JsonParser;
 import java.util.HashMap;
 import java.util.List;
@@ -19,6 +22,13 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link ValuesModel}. */
 class ValuesModelTest {
+    /** The text of the file a new config folder gets under this name. */
+    private static String shipped(String name) throws ConfigException {
+        return ExampleFilesDataSource.shipped(
+                        Constants.Config.SHIPPED_EXAMPLES_ROOT, java.util.List.of(name))
+                .get(name);
+    }
+
     /** Reads the text as a values file. */
     private static ValuesModel read(String json) {
         return ValuesModel.fromJson(JsonParser.parseString(json).getAsJsonObject());
@@ -137,13 +147,8 @@ class ValuesModelTest {
 
         /** The sample written for new packs changes nothing. */
         @Test
-        void fromJsonOfTheSampleFileChangesNothing() {
-            assertEquals(
-                    Map.of(),
-                    values(
-                            read(
-                                    com.equivalentaccess.core.constants.Constants.Value
-                                            .SAMPLE_VALUES)));
+        void fromJsonOfTheSampleFileChangesNothing() throws ConfigException {
+            assertEquals(Map.of(), values(read(shipped("economy/values.json"))));
         }
     }
 

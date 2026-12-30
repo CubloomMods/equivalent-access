@@ -13,7 +13,7 @@ import java.util.Optional;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
-/** One entry of {@code places} in {@code compasses.json}. */
+/** One entry of {@code places} in {@code compasses/places.json}. */
 public record PlaceModel(
         String id,
         List<String> structures,

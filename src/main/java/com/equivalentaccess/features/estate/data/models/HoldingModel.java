@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-/** One holding as {@code estate.json} holds it. */
+/** One holding as {@code estate/holdings.json} holds it. */
 record HoldingModel(
         String id,
         String name,

@@ -8,6 +8,7 @@ import com.equivalentaccess.features.economy.data.models.DefaultValuesModel;
 import com.equivalentaccess.features.economy.data.models.EconomyModel;
 import com.equivalentaccess.features.economy.data.models.KnowledgeSetsModel;
 import com.equivalentaccess.features.economy.data.models.ValuesModel;
+import com.equivalentaccess.features.economy.data.models.VoucherTiersModel;
 import com.equivalentaccess.features.economy.data.repositories.FileValueReportRepository;
 import com.equivalentaccess.features.economy.data.repositories.JsonEconomyRepository;
 import com.equivalentaccess.features.economy.data.repositories.JsonKnowledgeSetRepository;
@@ -102,6 +103,19 @@ public final class EconomySlice implements FeatureSlice, KnowledgeTeacherService
         }
     }
 
+    /** The shipped voucher tiers; the mod cannot register its items without them. */
+    private static List<Map.Entry<String, Long>> voucherTiers() {
+        try {
+            return new JsonResourceDataSource<>(
+                            Constants.Value.VOUCHERS, VoucherTiersModel::fromJson)
+                    .read()
+                    .tiers();
+        } catch (ConfigException ex) {
+            // the file is part of the jar, so this is a broken build and not something to survive
+            throw new IllegalStateException(ex);
+        }
+    }
+
     /** Every player's account, handed to the features that charge or pay. */
     private final AccountsService accounts = new AccountsService();
 
@@ -128,7 +142,7 @@ public final class EconomySlice implements FeatureSlice, KnowledgeTeacherService
                         sources.fileAndFolder(
                                 Constants.Value.VALUES_NAME,
                                 Constants.Value.VALUES_SECTION,
-                                Constants.Value.SAMPLE_VALUES,
+                                Constants.Value.NO_VALUES,
                                 ValuesModel::fromJson),
                         new ValuesFileDataSource(
                                 ModPathCalculator.config(Constants.Value.VALUES_FILE),
@@ -169,7 +183,7 @@ public final class EconomySlice implements FeatureSlice, KnowledgeTeacherService
                                         learn,
                                         accounts,
                                         prices));
-        for (Map.Entry<String, Long> entry : Constants.Voucher.TIERS) {
+        for (Map.Entry<String, Long> entry : voucherTiers()) {
             String tier = entry.getKey();
             long amount = entry.getValue();
             vouchers.put(

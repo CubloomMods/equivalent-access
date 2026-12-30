@@ -37,7 +37,7 @@ It depends only on NeoForge. Everything is configured with plain JSON, and a new
 ## Start configuring
 
 1. Start the game once. The examples are written to `config/equivalent_access/`.
-2. Change a file, for example the price of an item in `values.json`:
+2. Change a file, for example the price of an item in `economy/values.json`:
 
    ```json
    { "values": { "minecraft:diamond": 800 } }

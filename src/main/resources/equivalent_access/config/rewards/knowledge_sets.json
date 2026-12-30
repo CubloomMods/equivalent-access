@@ -1,0 +1,7 @@
+{
+  "starter": [
+    "minecraft:cobblestone", "minecraft:dirt", "minecraft:sand", "minecraft:gravel",
+    "#minecraft:logs", "#minecraft:planks", "minecraft:stick", "minecraft:torch",
+    "minecraft:iron_ingot", "minecraft:gold_ingot", "minecraft:coal", "minecraft:redstone"
+  ]
+}

@@ -22,8 +22,7 @@ class SchoolExamplesTest {
         @Test
         void parseReadsEveryShippedSchoolWithoutAProblem() throws ConfigException {
             Map<String, String> examples =
-                    ExampleFilesDataSource.withShipped(
-                            Map.of(),
+                    ExampleFilesDataSource.shipped(
                             Constants.Config.SHIPPED_EXAMPLES_ROOT,
                             Constants.Config.SHIPPED_EXAMPLES.stream()
                                     .filter(name -> name.startsWith("skills/"))

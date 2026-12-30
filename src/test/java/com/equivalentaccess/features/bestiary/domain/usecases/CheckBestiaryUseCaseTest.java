@@ -20,7 +20,7 @@ class CheckBestiaryUseCaseTest {
         void executeNamesEveryProblemWithItsFile() {
             ConfigReportEntity report =
                     new ConfigReportEntity(
-                            "bestiary/m/x.json",
+                            "bestiary/creatures/m/x.json",
                             Optional.of("m:x"),
                             List.of("unknown setting 'prise'"),
                             List.of("m:good", "m:bad"));
@@ -33,9 +33,9 @@ class CheckBestiaryUseCaseTest {
 
             assertEquals(
                     List.of(
-                            "bestiary/m/x.json: unknown setting 'prise'",
-                            "bestiary/m/x.json: no creature is called m:x",
-                            "bestiary/m/x.json: no item is called m:bad"),
+                            "bestiary/creatures/m/x.json: unknown setting 'prise'",
+                            "bestiary/creatures/m/x.json: no creature is called m:x",
+                            "bestiary/creatures/m/x.json: no item is called m:bad"),
                     lines);
         }
     }

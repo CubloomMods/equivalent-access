@@ -10,7 +10,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** The whole of {@code compasses.json}. */
+/** The whole of {@code compasses/places.json}. */
 public record CompassCatalogModel(
         List<PlaceModel> places,
         int searchRings,
@@ -33,10 +33,12 @@ public record CompassCatalogModel(
                 if (ids.add(place.id())) {
                     out.add(place);
                 } else {
-                    Constants.Mod.LOG.warn("compasses.json: '{}' is listed twice", place.id());
+                    Constants.Mod.LOG.warn(
+                            "compasses/places.json: '{}' is listed twice", place.id());
                 }
             } catch (RuntimeException ex) {
-                Constants.Mod.LOG.warn("compasses.json: skipped a place: {}", ex.getMessage());
+                Constants.Mod.LOG.warn(
+                        "compasses/places.json: skipped a place: {}", ex.getMessage());
             }
         }
         int radius =

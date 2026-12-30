@@ -68,8 +68,7 @@ public final class EquivalentAccess {
         try {
             new ExampleFilesDataSource(ModPathCalculator.config(""))
                     .install(
-                            ExampleFilesDataSource.withShipped(
-                                    Constants.Config.EXAMPLES,
+                            ExampleFilesDataSource.shipped(
                                     Constants.Config.SHIPPED_EXAMPLES_ROOT,
                                     Constants.Config.SHIPPED_EXAMPLES));
         } catch (ConfigException ex) {

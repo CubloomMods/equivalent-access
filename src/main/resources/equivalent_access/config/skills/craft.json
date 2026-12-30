@@ -1,0 +1,22 @@
+{
+  "name": "Craft", "icon": "minecraft:iron_pickaxe", "color": "#3878B0", "order": 30,
+  "ranks": [
+    { "id": "novice", "name": "Novice", "color": "#5C9C4C",
+      "skills": [
+        {"id": "quick_hands_1", "name": "Quick hands I", "icon": "minecraft:iron_pickaxe", "note": "Mine faster", "price": 10000, "commands": ["attribute %player% minecraft:player.mining_efficiency modifier add equivalent_access:quick_hands_1 2 add_value"], "reapply": true},
+        {"id": "long_reach_1", "name": "Long reach I", "icon": "minecraft:spyglass", "note": "+0.5 block reach", "price": 10000, "commands": ["attribute %player% minecraft:player.block_interaction_range modifier add equivalent_access:long_reach_1 0.5 add_value"], "reapply": true},
+        {"id": "soft_step", "name": "Soft step", "icon": "minecraft:leather_boots", "note": "Sneak faster", "price": 5000, "commands": ["attribute %player% minecraft:player.sneaking_speed modifier add equivalent_access:soft_step 0.15 add_value"], "reapply": true}
+      ] },
+    { "id": "adept", "name": "Adept", "color": "#3C74C8", "seal": {"price": 30000},
+      "skills": [
+        {"id": "quick_hands_2", "name": "Quick hands II", "icon": "minecraft:diamond_pickaxe", "note": "Mine faster still", "price": 50000, "after": ["quick_hands_1"], "requires": [{"stat": "mined:#minecraft:iron_ores", "min": 64}], "commands": ["attribute %player% minecraft:player.mining_efficiency modifier add equivalent_access:quick_hands_2 4 add_value"], "reapply": true},
+        {"id": "wet_work", "name": "Wet work", "icon": "minecraft:turtle_helmet", "note": "Mine well under water", "price": 25000, "after": ["soft_step"], "requires": [{"stat": "mined:minecraft:clay", "min": 64}], "commands": ["attribute %player% minecraft:player.submerged_mining_speed modifier add equivalent_access:wet_work 0.4 add_value"], "reapply": true},
+        {"id": "long_reach_2", "name": "Long reach II", "icon": "minecraft:ender_pearl", "note": "+1 block reach", "price": 40000, "after": ["long_reach_1"], "requires": [{"stat": "mined:#minecraft:logs", "min": 512}], "commands": ["attribute %player% minecraft:player.block_interaction_range modifier add equivalent_access:long_reach_2 1 add_value"], "reapply": true}
+      ] },
+    { "id": "master", "name": "Master", "color": "#C89428", "seal": {"price": 100000},
+      "skills": [
+        {"id": "haste", "name": "Haste", "icon": "minecraft:beacon", "note": "Permanent Haste", "price": 180000, "after": ["quick_hands_2"], "requires": [{"stat": "mined:#minecraft:diamond_ores", "min": 64}], "commands": ["effect give %player% minecraft:haste infinite 0 true"], "reapply": true},
+        {"id": "quick_hands_3", "name": "Quick hands III", "icon": "minecraft:netherite_pickaxe", "note": "Mine fastest", "price": 140000, "after": ["quick_hands_2"], "requires": [{"stat": "mined:minecraft:ancient_debris", "min": 16}], "commands": ["attribute %player% minecraft:player.mining_efficiency modifier add equivalent_access:quick_hands_3 6 add_value"], "reapply": true}
+      ] }
+  ]
+}

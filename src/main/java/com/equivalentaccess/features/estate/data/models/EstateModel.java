@@ -11,7 +11,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** The whole of {@code estate.json}. */
+/** The whole of {@code estate/holdings.json}. */
 public record EstateModel(
         long baseIncome,
         int capMinutes,
@@ -40,10 +40,12 @@ public record EstateModel(
                 if (ids.add(model.id())) {
                     out.add(model);
                 } else {
-                    Constants.Mod.LOG.warn("estate.json: '{}' is listed twice", model.id());
+                    Constants.Mod.LOG.warn(
+                            "estate/holdings.json: '{}' is listed twice", model.id());
                 }
             } catch (RuntimeException ex) {
-                Constants.Mod.LOG.warn("estate.json: skipped a holding: {}", ex.getMessage());
+                Constants.Mod.LOG.warn(
+                        "estate/holdings.json: skipped a holding: {}", ex.getMessage());
             }
         }
         int most =

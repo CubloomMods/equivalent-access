@@ -15,7 +15,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 
-/** {@code bestiary.json}. A wrong setting keeps its default and is listed in the problems. */
+/**
+ * {@code bestiary/settings.json}. A wrong setting keeps its default and is listed in the problems.
+ */
 public record RulesModel(BestiaryRulesEntity rules, List<String> problems)
         implements ReportingModel {
     /** Keeps its own copy of the problems. */
@@ -48,6 +50,12 @@ public record RulesModel(BestiaryRulesEntity rules, List<String> problems)
                         (int) whole(root, "killsToUnlock", 1, d.killsToUnlock(), problems),
                         (int) whole(root, "bossKillsToUnlock", 1, d.bossKillsToUnlock(), problems),
                         (int) whole(root, "profitPercent", -99, d.profitPercent(), problems),
+                        read(
+                                root,
+                                "countedChance",
+                                RulesModel::chance,
+                                d.countedChance(),
+                                problems),
                         whole(root, "emptyPrice", 1, d.emptyPrice(), problems),
                         whole(root, "moddedBossMinimum", 0, d.moddedBossMinimum(), problems),
                         read(
@@ -78,6 +86,7 @@ public record RulesModel(BestiaryRulesEntity rules, List<String> problems)
                         "killsToUnlock",
                         "bossKillsToUnlock",
                         "profitPercent",
+                        "countedChance",
                         "emptyPrice",
                         "moddedBossMinimum",
                         "loot",
@@ -102,6 +111,13 @@ public record RulesModel(BestiaryRulesEntity rules, List<String> problems)
     private static boolean flag(JsonElement element) {
         if (!element.getAsJsonPrimitive().isBoolean()) throw new IllegalArgumentException();
         return element.getAsBoolean();
+    }
+
+    /** Reads a chance from 0 to 1; anything else is refused. */
+    private static double chance(JsonElement element) {
+        double chance = element.getAsDouble();
+        if (!(chance >= 0 && chance <= 1)) throw new IllegalArgumentException();
+        return chance;
     }
 
     /** Reads a whole number no smaller than the least allowed, or keeps the default. */

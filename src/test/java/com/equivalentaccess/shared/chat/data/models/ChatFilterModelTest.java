@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.shared.chat.domain.services.ChatFilterService;
+import com.equivalentaccess.shared.config.datasources.ExampleFilesDataSource;
+import com.equivalentaccess.shared.config.exceptions.ConfigException;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.util.List;
@@ -15,6 +17,13 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link ChatFilterModel}. */
 class ChatFilterModelTest {
+    /** The text of the file a new config folder gets under this name. */
+    private static String shipped(String name) throws ConfigException {
+        return ExampleFilesDataSource.shipped(
+                        Constants.Config.SHIPPED_EXAMPLES_ROOT, java.util.List.of(name))
+                .get(name);
+    }
+
     /** Reads the text as a chat filter file. */
     private static ChatFilterService parse(String json) {
         return ChatFilterModel.fromJson(JsonParser.parseString(json).getAsJsonObject()).toEntity();
@@ -26,8 +35,8 @@ class ChatFilterModelTest {
     class FromJsonCalls {
         /** The default hides nothing. */
         @Test
-        void fromJsonReadsTheSampleAsHidingNothing() {
-            ChatFilterService filter = parse(Constants.Chat.SAMPLE);
+        void fromJsonReadsTheSampleAsHidingNothing() throws ConfigException {
+            ChatFilterService filter = parse(shipped("chat_filters.json"));
             assertFalse(filter.hides("Learned spell: mushoku_tensei:water_ball"));
         }
 
