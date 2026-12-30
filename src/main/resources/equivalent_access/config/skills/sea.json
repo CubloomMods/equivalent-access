@@ -11,7 +11,7 @@
       "skills": [
         {"id": "breath_2", "name": "Deep breath II", "icon": "minecraft:salmon", "note": "Hold it far longer", "price": 25000, "after": ["breath_1"], "requires": [{"stat": "killed:minecraft:drowned", "min": 25}], "commands": ["attribute %player% minecraft:generic.oxygen_bonus modifier add equivalent_access:breath_2 3 add_value"], "reapply": true},
         {"id": "swimmer_2", "name": "Swimmer II", "icon": "minecraft:tropical_fish", "note": "Swim faster still", "price": 25000, "after": ["swimmer_1"], "requires": [{"stat": "killed:minecraft:guardian", "min": 5}], "commands": ["attribute %player% minecraft:generic.water_movement_efficiency modifier add equivalent_access:swimmer_2 0.4 add_value"], "reapply": true},
-        {"id": "dolphin", "name": "Dolphin", "icon": "minecraft:dolphin_spawn_egg", "note": "Dolphin's grace", "price": 50000, "after": ["swimmer_1"], "requires": [{"stat": "walked", "min": 20000}], "commands": ["effect give %player% minecraft:dolphins_grace infinite 0 true"], "reapply": true}
+        {"id": "dolphin", "name": "Dolphin", "icon": "minecraft:dolphin_spawn_egg", "note": "Dolphin's grace", "price": 50000, "after": ["swimmer_1"], "requires": [{"stat": "mined:minecraft:sea_lantern", "min": 16}], "commands": ["effect give %player% minecraft:dolphins_grace infinite 0 true"], "reapply": true}
       ] },
     { "id": "master", "name": "Master", "color": "#C89428", "seal": {"price": 100000},
       "skills": [
