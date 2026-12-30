@@ -19,6 +19,7 @@
 - The economy is rebalanced at about ten times the old numbers.
 - Twenty of each generator earn about what mining does; new installs only.
 - Coin vouchers hold ten times as much.
+- Generators store two hours, and up to six as you own more; new installs only.
 - One `check` covers everything; `shop check` and `bestiary check` are gone.
 - `value set` and `value remove` keep the rest of an entry.
 - Value commands change the file that holds the entry.

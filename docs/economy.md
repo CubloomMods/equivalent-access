@@ -26,7 +26,7 @@ Mid game, with hand mining as 100.
 | Exploring | 120, very uneven | Rare finds and long travel |
 | Farming by hand | 60 | Safe and easy |
 | Automatic farms | 150 | Rewards building one |
-| Generators, all bought | 100 | Only while collected: each stores 4 hours |
+| Generators, all bought | 100 | Only while collected: each stores a few hours |
 
 ## Sigils
 
@@ -39,11 +39,12 @@ Prices are chosen in hours of play first, then turned into numbers. An hour of m
 
 | Sink | Aim |
 | --- | --- |
-| A generator's first one | Pays itself back in 2 hours for the farm, up to 8 for the trading post |
+| A generator's first one | Pays itself back in 1 hour for the farm and lumber camp, up to 8 for the trading post |
 | Its twentieth | About 3.6 times as long |
 | Every generator, all 20 | About 8 hours of mining to buy; earns as much as mining |
 | First skill | Minutes |
-| Top skill | About 4 hours |
+| One whole school | Under 4 hours |
+| All six schools | About 22 hours |
 
-- A generator stores 4 hours of income and then waits to be collected, so time away is not paid.
-- Skills, compasses, reward goals and vouchers are ten times their 0.2.0 numbers.
+- A generator stores 2 hours of income, 4 once 10 are owned and 6 once 20 are, and then waits to be collected.
+- Compasses, reward goals and vouchers are ten times their 0.2.0 numbers.

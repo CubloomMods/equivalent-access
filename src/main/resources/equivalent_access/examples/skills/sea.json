@@ -3,20 +3,20 @@
   "ranks": [
     { "id": "novice", "name": "Novice", "color": "#5C9C4C",
       "skills": [
-        {"id": "breath_1", "name": "Deep breath I", "icon": "minecraft:pufferfish", "note": "Hold your breath longer", "price": 20000, "commands": ["attribute %player% minecraft:generic.oxygen_bonus modifier add equivalent_access:breath_1 1 add_value"], "reapply": true},
-        {"id": "swimmer_1", "name": "Swimmer I", "icon": "minecraft:cod", "note": "Swim faster", "price": 20000, "commands": ["attribute %player% minecraft:generic.water_movement_efficiency modifier add equivalent_access:swimmer_1 0.3 add_value"], "reapply": true},
-        {"id": "diver", "name": "Diver", "icon": "minecraft:prismarine_shard", "note": "Mine under water", "price": 20000, "commands": ["attribute %player% minecraft:player.submerged_mining_speed modifier add equivalent_access:diver 0.2 add_value"], "reapply": true}
+        {"id": "breath_1", "name": "Deep breath I", "icon": "minecraft:pufferfish", "note": "Hold your breath longer", "price": 8000, "commands": ["attribute %player% minecraft:generic.oxygen_bonus modifier add equivalent_access:breath_1 1 add_value"], "reapply": true},
+        {"id": "swimmer_1", "name": "Swimmer I", "icon": "minecraft:cod", "note": "Swim faster", "price": 8000, "commands": ["attribute %player% minecraft:generic.water_movement_efficiency modifier add equivalent_access:swimmer_1 0.3 add_value"], "reapply": true},
+        {"id": "diver", "name": "Diver", "icon": "minecraft:prismarine_shard", "note": "Mine under water", "price": 8000, "commands": ["attribute %player% minecraft:player.submerged_mining_speed modifier add equivalent_access:diver 0.2 add_value"], "reapply": true}
       ] },
-    { "id": "adept", "name": "Adept", "color": "#3C74C8", "seal": {"price": 100000},
+    { "id": "adept", "name": "Adept", "color": "#3C74C8", "seal": {"price": 30000},
       "skills": [
-        {"id": "breath_2", "name": "Deep breath II", "icon": "minecraft:salmon", "note": "Hold it far longer", "price": 80000, "after": ["breath_1"], "requires": [{"stat": "killed:minecraft:drowned", "min": 25}], "commands": ["attribute %player% minecraft:generic.oxygen_bonus modifier add equivalent_access:breath_2 3 add_value"], "reapply": true},
-        {"id": "swimmer_2", "name": "Swimmer II", "icon": "minecraft:tropical_fish", "note": "Swim faster still", "price": 80000, "after": ["swimmer_1"], "requires": [{"stat": "killed:minecraft:guardian", "min": 5}], "commands": ["attribute %player% minecraft:generic.water_movement_efficiency modifier add equivalent_access:swimmer_2 0.4 add_value"], "reapply": true},
-        {"id": "dolphin", "name": "Dolphin", "icon": "minecraft:dolphin_spawn_egg", "note": "Dolphin's grace", "price": 150000, "after": ["swimmer_1"], "requires": [{"stat": "walked", "min": 20000}], "commands": ["effect give %player% minecraft:dolphins_grace infinite 0 true"], "reapply": true}
+        {"id": "breath_2", "name": "Deep breath II", "icon": "minecraft:salmon", "note": "Hold it far longer", "price": 25000, "after": ["breath_1"], "requires": [{"stat": "killed:minecraft:drowned", "min": 25}], "commands": ["attribute %player% minecraft:generic.oxygen_bonus modifier add equivalent_access:breath_2 3 add_value"], "reapply": true},
+        {"id": "swimmer_2", "name": "Swimmer II", "icon": "minecraft:tropical_fish", "note": "Swim faster still", "price": 25000, "after": ["swimmer_1"], "requires": [{"stat": "killed:minecraft:guardian", "min": 5}], "commands": ["attribute %player% minecraft:generic.water_movement_efficiency modifier add equivalent_access:swimmer_2 0.4 add_value"], "reapply": true},
+        {"id": "dolphin", "name": "Dolphin", "icon": "minecraft:dolphin_spawn_egg", "note": "Dolphin's grace", "price": 50000, "after": ["swimmer_1"], "requires": [{"stat": "walked", "min": 20000}], "commands": ["effect give %player% minecraft:dolphins_grace infinite 0 true"], "reapply": true}
       ] },
-    { "id": "master", "name": "Master", "color": "#C89428", "seal": {"price": 500000},
+    { "id": "master", "name": "Master", "color": "#C89428", "seal": {"price": 100000},
       "skills": [
-        {"id": "gills", "name": "Gills", "icon": "minecraft:nautilus_shell", "note": "Breathe under water", "price": 400000, "after": ["breath_2"], "requires": [{"stat": "killed:minecraft:drowned", "min": 100}], "commands": ["effect give %player% minecraft:water_breathing infinite 0 true"], "reapply": true},
-        {"id": "conduit", "name": "Conduit", "icon": "minecraft:conduit", "note": "Conduit power", "price": 600000, "after": ["dolphin"], "requires": [{"stat": "killed:minecraft:guardian", "min": 50}], "commands": ["effect give %player% minecraft:conduit_power infinite 0 true"], "reapply": true}
+        {"id": "gills", "name": "Gills", "icon": "minecraft:nautilus_shell", "note": "Breathe under water", "price": 140000, "after": ["breath_2"], "requires": [{"stat": "killed:minecraft:drowned", "min": 100}], "commands": ["effect give %player% minecraft:water_breathing infinite 0 true"], "reapply": true},
+        {"id": "conduit", "name": "Conduit", "icon": "minecraft:conduit", "note": "Conduit power", "price": 180000, "after": ["dolphin"], "requires": [{"stat": "killed:minecraft:guardian", "min": 50}], "commands": ["effect give %player% minecraft:conduit_power infinite 0 true"], "reapply": true}
       ] }
   ]
 }
