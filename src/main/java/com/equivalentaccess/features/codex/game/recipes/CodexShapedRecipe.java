@@ -13,10 +13,10 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapedRecipe;
-import net.minecraft.world.level.Level;
 
 /**
  * A shaped recipe of the table or the tablet that crafts only while the world's settings allow it.
@@ -49,10 +49,13 @@ public final class CodexShapedRecipe extends ShapedRecipe {
         this.serializer = serializer;
     }
 
-    /** The grid matches and the settings allow this recipe now. */
+    /**
+     * Makes nothing while the settings do not allow it. The grid still matches, because the crafter
+     * remembers what matched and would not ask again after a setting changed.
+     */
     @Override
-    public boolean matches(CraftingInput input, Level level) {
-        return access.get().crafts(when) && super.matches(input, level);
+    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
+        return access.get().crafts(when) ? super.assemble(input, registries) : ItemStack.EMPTY;
     }
 
     /** Its own, so that it is saved and sent with its condition. */
