@@ -6,12 +6,11 @@
 
 - Enchanted books and gear sell for their enchantments.
 - World settings on the Mods screen turn the table, the tablet and the key on or off.
-- World settings scale sale income, generator income and sigil prices.
+- World settings set what selling pays and scale generator income and sigil prices.
 - `balance` shows and, for operators, changes coins; `pay` sends them.
 - Players without cheats can use `value get`.
 - Summoned creatures no longer damage blocks, unless `summonedCreaturesDamageBlocks` is on.
 - A switch for flying coins, and price tooltips always, with Shift or off.
-- A sale never pays more than the buy price.
 - The mod's defaults are readable in `generated/defaults/`, and `defaults.json` turns them all off.
 - `countedChance` leaves rare drops out of a sigil's price; they come on top.
 - `value set hand` prices the held item or one table line; `value data` shows what can be priced.
@@ -25,6 +24,8 @@
 
 ### Changed
 
+- A value is the buy price: `buyPercent` and `sellPercent` left `economy/settings.json`.
+- A sale never pays more than the buy price.
 - `access.json` is gone: set the ways into the Codex in `equivalent_access-server.toml`.
 - Config files are grouped by feature. Move your old folder aside: old paths are not read.
 - A file over a datapack's changes single fields of an entry; `[]` empties a list.

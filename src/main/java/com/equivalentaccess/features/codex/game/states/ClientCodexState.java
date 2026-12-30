@@ -114,8 +114,7 @@ public final class ClientCodexState {
                         .collect(
                                 Collectors.toMap(
                                         ItemValueDto::itemId, item -> item.toEntity(rules)));
-        EconomySettingsEntity settings =
-                new EconomySettingsEntity(payload.buyPercent(), payload.sellPercent());
+        EconomySettingsEntity settings = new EconomySettingsEntity(payload.sellPercent());
         FixedValuesEntity sent = new FixedValuesEntity(items);
         prices = Optional.of(new PriceListService(sent, () -> settings));
     }

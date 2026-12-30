@@ -126,7 +126,7 @@ class BuyUseCaseTest {
                                     "a:rock",
                                     AmountEntity.of(8)),
                             Map.of("a:rock", Optional.empty())),
-                    () -> new EconomySettingsEntity(100, 75));
+                    () -> new EconomySettingsEntity(75));
 
     /** Buys at those prices. */
     private final BuyUseCase buy = new BuyUseCase(prices);

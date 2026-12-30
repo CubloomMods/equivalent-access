@@ -121,14 +121,14 @@ public final class BestiarySlice implements TabSlice {
             PriceListService prices,
             ClientFeedbackService feedback,
             ConfigSourcesService sources,
-            PriceListService packPrices,
+            PriceListService standardPrices,
             WorldSettingsRepository world) {
         this.repository =
                 new JsonBestiaryRepository(
                         ModPathCalculator.config(""), sources, () -> System.nanoTime() / 1_000_000);
         this.feedback = feedback;
         this.accounts = accounts;
-        this.offers = new SigilOffersService(repository, prices, packPrices, world::sigilPrice);
+        this.offers = new SigilOffersService(repository, prices, standardPrices, world::sigilPrice);
         this.reference = new ReferenceWriterHandler(offers, () -> repository.rules().enabled());
         this.feed = new JournalFeedService(repository, offers, prices, reference);
         SummonCreatureUseCase summon = new SummonCreatureUseCase(summonRules());

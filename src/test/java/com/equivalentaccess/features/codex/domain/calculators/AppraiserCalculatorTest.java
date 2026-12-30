@@ -51,7 +51,7 @@ class AppraiserCalculatorTest {
                                             "a:box",
                                             AmountEntity.of(40)),
                                     Map.of()),
-                            () -> new EconomySettingsEntity(100, 75)));
+                            () -> new EconomySettingsEntity(75)));
 
     /** A stack with things inside. */
     private static TradeStackEntity stack(String id, int count, TradeStackEntity... inside) {
@@ -86,7 +86,7 @@ class AppraiserCalculatorTest {
                     new AppraiserCalculator(
                             new PriceListService(
                                     priced(Map.of("a:slab", AmountEntity.of(1, 2)), Map.of()),
-                                    () -> new EconomySettingsEntity(100, 75)));
+                                    () -> new EconomySettingsEntity(75)));
 
             assertEquals(24, halves.appraise(stack("a:slab", 64)).total());
             assertEquals(1, halves.appraise(stack("a:slab", 1)).total());
@@ -105,7 +105,7 @@ class AppraiserCalculatorTest {
                                                     "a:bit",
                                                     AmountEntity.of(1, 3)),
                                             Map.of()),
-                                    () -> new EconomySettingsEntity(100, 100)));
+                                    () -> new EconomySettingsEntity(100)));
             TradeStackEntity bit = stack("a:bit", 1);
 
             assertEquals(2, thirds.appraise(stack("a:box", 1, bit, bit, bit)).total());
@@ -120,7 +120,7 @@ class AppraiserCalculatorTest {
                                     priced(
                                             Map.of("a:fancy", AmountEntity.of(20)),
                                             Map.of("a:fancy", Optional.of("a:book"))),
-                                    () -> new EconomySettingsEntity(100, 100)));
+                                    () -> new EconomySettingsEntity(100)));
 
             SaleQuoteEntity quote = books.appraise(stack("a:fancy", 1));
 
@@ -138,7 +138,7 @@ class AppraiserCalculatorTest {
                                     priced(
                                             Map.of("a:rock", AmountEntity.of(8)),
                                             Map.of("a:rock", Optional.empty())),
-                                    () -> new EconomySettingsEntity(100, 100)));
+                                    () -> new EconomySettingsEntity(100)));
 
             SaleQuoteEntity quote = rocks.appraise(stack("a:rock", 1));
 
@@ -158,7 +158,7 @@ class AppraiserCalculatorTest {
                                                     "a:box", AmountEntity.of(1),
                                                     "a:rock", AmountEntity.of(8)),
                                             Map.of("a:rock", Optional.empty())),
-                                    () -> new EconomySettingsEntity(100, 100)));
+                                    () -> new EconomySettingsEntity(100)));
 
             SaleQuoteEntity quote =
                     rocks.appraise(stack("a:box", 1, stack("a:rock", 1), stack("a:none", 1)));
@@ -185,7 +185,7 @@ class AppraiserCalculatorTest {
                                                 new TableRuleEntity(
                                                         SPELL,
                                                         Map.of("fire", AmountEntity.of(100))))))),
-                () -> new EconomySettingsEntity(100, 75));
+                () -> new EconomySettingsEntity(75));
     }
 
     /** One stack of tomes holding a spell. */

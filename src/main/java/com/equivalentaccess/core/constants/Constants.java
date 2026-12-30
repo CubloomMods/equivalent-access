@@ -380,7 +380,6 @@ public final class Constants {
         public static final java.util.List<String> SHIPPED_DEFAULTS =
                 java.util.List.of(
                         "chat_filters.json",
-                        "economy/settings.json",
                         "economy/values.json",
                         "bestiary/settings.json",
                         "estate/holdings.json",
@@ -966,9 +965,6 @@ public final class Constants {
 
         /** The file of the economy settings. */
         public static final String ECONOMY_FILE = "economy/settings.json";
-
-        /** What buying costs, as a percentage of the value, when the pack says nothing. */
-        public static final int DEFAULT_BUY_PERCENT = 100;
 
         /** What selling pays, as a percentage of the value, when the pack says nothing. */
         public static final int DEFAULT_SELL_PERCENT = 75;

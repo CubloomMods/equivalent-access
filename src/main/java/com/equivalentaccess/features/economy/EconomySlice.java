@@ -13,9 +13,9 @@ import com.equivalentaccess.features.economy.data.repositories.FileValueReportRe
 import com.equivalentaccess.features.economy.data.repositories.JsonEconomyRepository;
 import com.equivalentaccess.features.economy.data.repositories.JsonKnowledgeSetRepository;
 import com.equivalentaccess.features.economy.data.repositories.JsonOverrideRepository;
-import com.equivalentaccess.features.economy.data.repositories.ScaledEconomyRepository;
 import com.equivalentaccess.features.economy.domain.calculators.SteepTablesCalculator;
 import com.equivalentaccess.features.economy.domain.calculators.ValueTyposCalculator;
+import com.equivalentaccess.features.economy.domain.entities.EconomySettingsEntity;
 import com.equivalentaccess.features.economy.domain.entities.ShippedValuesEntity;
 import com.equivalentaccess.features.economy.domain.repositories.KnowledgeSetRepository;
 import com.equivalentaccess.features.economy.domain.services.ItemValuesService;
@@ -121,8 +121,8 @@ public final class EconomySlice implements FeatureSlice, KnowledgeTeacherService
         }
     }
 
-    /** Prices as the pack sets them, before the world's sale income. */
-    private final PriceListService packPrices;
+    /** Prices that sell at the default percentage, whatever the world says. */
+    private final PriceListService standardPrices;
 
     /** Every player's account, handed to the features that charge or pay. */
     private final AccountsService accounts = new AccountsService();
@@ -160,11 +160,16 @@ public final class EconomySlice implements FeatureSlice, KnowledgeTeacherService
         JsonEconomyRepository economy =
                 new JsonEconomyRepository(
                         sources.file(Constants.Value.ECONOMY_FILE, EconomyModel::fromJson),
-                        () -> System.nanoTime() / 1_000_000);
-        this.packPrices = new PriceListService(values, economy);
-        this.prices =
+                        () -> System.nanoTime() / 1_000_000,
+                        world::sellPercent);
+        this.prices = new PriceListService(values, economy);
+        this.standardPrices =
                 new PriceListService(
-                        values, new ScaledEconomyRepository(economy, world::saleIncome));
+                        values,
+                        () ->
+                                new EconomySettingsEntity(
+                                        Constants.Value.DEFAULT_SELL_PERCENT,
+                                        economy.get().money()));
         this.command =
                 new ValueCommand(
                         overrides,
@@ -241,9 +246,9 @@ public final class EconomySlice implements FeatureSlice, KnowledgeTeacherService
         return prices;
     }
 
-    /** What items cost and pay as the pack sets them, for prices that sales must not move. */
-    public PriceListService packPrices() {
-        return packPrices;
+    /** Prices at the default sale percentage, for what the world's must not move. */
+    public PriceListService standardPrices() {
+        return standardPrices;
     }
 
     /** The accounts on the server. */

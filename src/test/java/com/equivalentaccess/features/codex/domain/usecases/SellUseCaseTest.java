@@ -127,7 +127,7 @@ class SellUseCaseTest {
                                     "a:chip",
                                     AmountEntity.of(4)),
                             Map.of("a:slag", Optional.empty(), "a:chip", Optional.of("a:gem"))),
-                    () -> new EconomySettingsEntity(100, 75));
+                    () -> new EconomySettingsEntity(75));
 
     /** Sells at those values. */
     private final SellUseCase sell = new SellUseCase(prices);
@@ -396,7 +396,7 @@ class SellUseCaseTest {
                                                                                     "fire",
                                                                                     AmountEntity.of(
                                                                                             100))))))),
-                                    () -> new EconomySettingsEntity(100, 75)));
+                                    () -> new EconomySettingsEntity(75)));
             TradeStackEntity fire =
                     plain("a:tome", 1).withData(Map.of(spell, new TextReadEntity("a:fire")));
 

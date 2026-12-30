@@ -29,8 +29,8 @@ public final class SigilOffersService {
     /** What each creature drops, learned once. */
     private final LootSurveysService surveys = new LootSurveysService();
 
-    /** Prices before the world's sale income, which sigils are priced by. */
-    private final PriceListService packPrices;
+    /** Prices at the default sale percentage, which sigils are priced by. */
+    private final PriceListService standardPrices;
 
     /** The world's sigil price, in percent. */
     private final IntSupplier sigilPrice;
@@ -39,11 +39,11 @@ public final class SigilOffersService {
     public SigilOffersService(
             BestiaryRepository repository,
             PriceListService prices,
-            PriceListService packPrices,
+            PriceListService standardPrices,
             IntSupplier sigilPrice) {
         this.repository = repository;
         this.prices = prices;
-        this.packPrices = packPrices;
+        this.standardPrices = standardPrices;
         this.sigilPrice = sigilPrice;
     }
 
@@ -126,8 +126,8 @@ public final class SigilOffersService {
 
     /** What selling one item pays, fractions included; empty without a value. */
     private Optional<Double> saleValue(String item) {
-        if (!packPrices.hasValue(item)) return Optional.empty();
-        AmountEntity value = packPrices.sellValue(item, 0, 0);
+        if (!standardPrices.hasValue(item)) return Optional.empty();
+        AmountEntity value = standardPrices.sellValue(item, 0, 0);
         return Optional.of(value.numerator().doubleValue() / value.denominator().doubleValue());
     }
 }

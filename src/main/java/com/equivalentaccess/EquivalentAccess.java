@@ -132,7 +132,12 @@ public final class EquivalentAccess {
                         income.statistics(), p -> BigInteger.valueOf(accounts.of(p).balance()));
         BestiarySlice bestiary =
                 new BestiarySlice(
-                        accounts, economy.prices(), feedback, sources, economy.packPrices(), world);
+                        accounts,
+                        economy.prices(),
+                        feedback,
+                        sources,
+                        economy.standardPrices(),
+                        world);
         return List.of(
                 economy,
                 new CodexSlice(

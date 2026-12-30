@@ -39,11 +39,11 @@ class PriceListServiceTest {
         return new FixedValuesEntity(items);
     }
 
-    /** A gem worth 100, bought at 110% and sold at 75%. */
+    /** A gem worth 100, sold at 75%. */
     private final PriceListService prices =
             new PriceListService(
                     priced(Map.of("a:gem", AmountEntity.of(100)), Map.of()),
-                    () -> new EconomySettingsEntity(110, 75));
+                    () -> new EconomySettingsEntity(75));
 
     /** Cases for {@code hasValue()}. */
     @Nested
@@ -61,10 +61,10 @@ class PriceListServiceTest {
     @Nested
     @DisplayName("Method buyPrice() behaves correctly")
     class BuyPrice {
-        /** Buying adds the percentage; an unlisted item is free of price. */
+        /** Buying costs the value; an unlisted item is free of price. */
         @Test
-        void buyPriceAppliesTheBuyPercentage() {
-            assertEquals(110, prices.buyPrice("a:gem"));
+        void buyPriceIsTheValue() {
+            assertEquals(100, prices.buyPrice("a:gem"));
             assertEquals(0, prices.buyPrice("a:rock"));
         }
     }
@@ -101,7 +101,7 @@ class PriceListServiceTest {
                             Map.of(
                                     "a:rock", Optional.empty(),
                                     "a:chip", Optional.of("a:gem"))),
-                    () -> new EconomySettingsEntity(110, 75));
+                    () -> new EconomySettingsEntity(75));
 
     /** Cases for {@code teaches()}. */
     @Nested
@@ -157,7 +157,7 @@ class PriceListServiceTest {
                                                             Map.of(
                                                                     "fire",
                                                                     AmountEntity.of(100))))))),
-                    () -> new EconomySettingsEntity(110, 75));
+                    () -> new EconomySettingsEntity(75));
 
     /** The data the tome is priced by. */
     private static final DataKeyEntity SPELL = new DataKeyEntity("a:spell", Optional.empty());

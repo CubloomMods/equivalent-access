@@ -39,14 +39,11 @@ A single coin written as text:
 
 ## Buying and selling
 
-`economy/settings.json` also sets the percentages of an item's value.
+A value is the buy price. Selling pays a percentage of it: the world's [Selling pays](codex.md) setting, 75 by default.
 
-| Field | Meaning |
-| --- | --- |
-| `buyPercent` | What buying costs. Default 100, at least 1. |
-| `sellPercent` | What selling pays. Default 75, at least 0. |
-
-A `sellPercent` above `buyPercent` is logged as a warning and sells at `buyPercent`. The world's [sale income](codex.md) scales what selling pays.
+- At 100 a sale pays what buying costs, and never more.
+- A pack sets its own default by shipping `config/equivalent_access-server.toml`.
+- To make things dearer or cheaper, change their values.
 
 ## Item values
 
@@ -189,4 +186,3 @@ Some data is a list, such as enchantments. An `each` rule adds a price for every
 ## Pricing tips
 
 - Size prices with a simulation of an efficient player (cumulative coins earned per hour), not by feel. A cost growth of about 1.25x per unit owned gave a calm curve in the reference pack.
-- Keep `sellPercent` at or below `buyPercent`; a higher one is held there.

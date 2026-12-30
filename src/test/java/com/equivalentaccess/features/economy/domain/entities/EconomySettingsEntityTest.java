@@ -9,41 +9,22 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link EconomySettingsEntity}. */
 class EconomySettingsEntityTest {
-    /** Cases for {@code EconomySettings} as a whole. */
+    /** Cases for the constructor. */
     @Nested
-    @DisplayName("Class EconomySettings behaves correctly")
+    @DisplayName("Class EconomySettingsEntity behaves correctly")
     class Settings {
-        /** Selling at the buy price is allowed. */
+        /** Nothing and the whole buy price are both allowed. */
         @Test
-        void constructorWithSellEqualToBuyKeepsBoth() {
-            assertEquals(50, new EconomySettingsEntity(50, 50).sellPercent());
+        void constructorWithThePercentageAtEitherEndKeepsIt() {
+            assertEquals(0, new EconomySettingsEntity(0).sellPercent());
+            assertEquals(100, new EconomySettingsEntity(100).sellPercent());
         }
 
-        /** A pack may pay more than it charges. */
+        /** Less than nothing and more than buying are refused. */
         @Test
-        void constructorWithSellAboveBuyKeepsBoth() {
-            assertEquals(51, new EconomySettingsEntity(50, 51).sellPercent());
-        }
-
-        /** A zero price to buy or a negative one to sell is refused. */
-        @Test
-        void constructorWithNothingToPayThrows() {
-            assertThrows(IllegalArgumentException.class, () -> new EconomySettingsEntity(0, 0));
-            assertThrows(IllegalArgumentException.class, () -> new EconomySettingsEntity(100, -1));
-        }
-    }
-
-    /** Cases for {@code sellsAboveBuying()}. */
-    @Nested
-    @DisplayName("Method sellsAboveBuying() behaves correctly")
-    class SellsAboveBuying {
-        /** Only a sale above the purchase price counts as above. */
-        @Test
-        void sellsAboveBuyingIsTrueOnlyAboveTheBuyPercentage() {
-            org.junit.jupiter.api.Assertions.assertTrue(
-                    new EconomySettingsEntity(50, 51).sellsAboveBuying());
-            org.junit.jupiter.api.Assertions.assertFalse(
-                    new EconomySettingsEntity(50, 50).sellsAboveBuying());
+        void constructorOutOfRangeThrows() {
+            assertThrows(IllegalArgumentException.class, () -> new EconomySettingsEntity(-1));
+            assertThrows(IllegalArgumentException.class, () -> new EconomySettingsEntity(101));
         }
     }
 }
