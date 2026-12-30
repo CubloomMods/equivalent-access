@@ -6,12 +6,14 @@ import com.equivalentaccess.core.errors.Failure;
 import com.equivalentaccess.features.economy.data.datasources.ValuesFileDataSource;
 import com.equivalentaccess.features.economy.data.models.ValuesFileModel;
 import com.equivalentaccess.features.economy.data.models.ValuesModel;
+import com.equivalentaccess.features.economy.domain.entities.TableLineEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueEntryEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueOverridesEntity;
 import com.equivalentaccess.features.economy.domain.repositories.OverrideRepository;
 import com.equivalentaccess.shared.config.caches.ReloadingConfigCache;
 import com.equivalentaccess.shared.config.datasources.ConfigDataSource;
 import com.equivalentaccess.shared.config.exceptions.ConfigException;
+import com.google.gson.JsonElement;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -23,6 +25,9 @@ import java.util.function.LongSupplier;
 public final class JsonOverrideRepository implements OverrideRepository {
     /** The values file, read again when it changes. */
     private final ReloadingConfigCache<ValuesModel, ValueOverridesEntity> config;
+
+    /** The same files as the game reads them, for what an entry says in all of them. */
+    private final ConfigDataSource<ValuesModel> source;
 
     /** Writes the changes commands make. */
     private final ValuesFileDataSource file;
@@ -36,6 +41,7 @@ public final class JsonOverrideRepository implements OverrideRepository {
         this.config =
                 new ReloadingConfigCache<>(
                         source, ValuesModel::toOverrides, ValueOverridesEntity.NONE, clock);
+        this.source = source;
         this.file = file;
     }
 
@@ -83,6 +89,36 @@ public final class JsonOverrideRepository implements OverrideRepository {
         return rewrite(itemId, model -> model.setLearns(itemId, target, known(itemId).value()));
     }
 
+    /** Writes one line of a table into the file that has the entry, else the values file. */
+    @Override
+    public Optional<Failure> price(TableLineEntity line) {
+        try {
+            JsonElement merged = source.read().written().get(line.entry());
+            Path path = winner(line.entry());
+            ValuesFileModel model = file.read(path);
+            Optional<Long> value = entry(line.entry()).value();
+            if (!model.setLine(line, Optional.ofNullable(merged), value)) {
+                return Failure.of(Enums.FailureReason.NOT_ALLOWED);
+            }
+            file.write(path, model);
+            return Optional.empty();
+        } catch (ConfigException ex) {
+            return broken(line.entry(), ex);
+        }
+    }
+
+    /** What every layer together says of the item or {@code #} tag. */
+    private ValueEntryEntity entry(String key) {
+        Map<String, ValueEntryEntity> entries = key.startsWith("#") ? get().tags() : get().items();
+        return entries.getOrDefault(
+                key.startsWith("#") ? key.substring(1) : key, ValueEntryEntity.EMPTY);
+    }
+
+    /** The file a change of the entry goes to. */
+    private Path winner(String key) throws ConfigException {
+        return holding(key).keySet().stream().reduce((lower, upper) -> upper).orElseGet(file::main);
+    }
+
     /** What every layer together says of the item. */
     private ValueEntryEntity known(String itemId) {
         return get().items().getOrDefault(itemId, ValueEntryEntity.EMPTY);
@@ -114,10 +150,7 @@ public final class JsonOverrideRepository implements OverrideRepository {
      */
     private Optional<Failure> rewrite(String itemId, Consumer<ValuesFileModel> edit) {
         try {
-            Path path =
-                    holding(itemId).keySet().stream()
-                            .reduce((lower, upper) -> upper)
-                            .orElseGet(file::main);
+            Path path = winner(itemId);
             ValuesFileModel model = file.read(path);
             edit.accept(model);
             file.write(path, model);

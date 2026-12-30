@@ -154,6 +154,28 @@ public final class Enums {
         REFUND_FAILED
     }
 
+    /** How pricing the item in hand went. */
+    public enum HeldOutcome {
+        /** The item's value was set. */
+        VALUE_SET,
+        /** One line of a table was set. */
+        LINE_SET,
+        /** More than one table reads the item. */
+        SEVERAL_TABLES,
+        /** The item does not have the data asked for. */
+        NOT_ON_ITEM,
+        /** The item has more than one entry, so which one is meant is unknown. */
+        MANY_ENTRIES,
+        /** The entry's level is not 1. */
+        HIGHER_LEVEL,
+        /** The table multiplies, and a value is not a factor. */
+        MULTIPLIER,
+        /** The entry writes its one rule beside its value, so a second cannot be added. */
+        ONE_RULE_ENTRY,
+        /** The values file could not be changed. */
+        BROKEN
+    }
+
     /** What a compass found when it was used. */
     public enum SearchOutcome {
         /** A place other than the last one. */

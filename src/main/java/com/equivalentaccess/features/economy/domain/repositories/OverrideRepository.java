@@ -1,6 +1,7 @@
 package com.equivalentaccess.features.economy.domain.repositories;
 
 import com.equivalentaccess.core.errors.Failure;
+import com.equivalentaccess.features.economy.domain.entities.TableLineEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueOverridesEntity;
 import java.util.Optional;
 
@@ -8,6 +9,12 @@ import java.util.Optional;
 public interface OverrideRepository {
     /** The changes of the last good read. */
     public ValueOverridesEntity get();
+
+    /**
+     * Writes one line of a table, keeping the rest of it. Fails as {@link #change} does, and with
+     * {@code NOT_ALLOWED} when the entry has no place for the line's rule.
+     */
+    Optional<Failure> price(TableLineEntity line);
 
     /**
      * The config folder's file that has this entry, such as {@code values.json}; empty when only a

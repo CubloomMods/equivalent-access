@@ -9,6 +9,8 @@ import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.errors.Failure;
 import com.equivalentaccess.features.economy.data.datasources.ValuesFileDataSource;
 import com.equivalentaccess.features.economy.data.models.ValuesModel;
+import com.equivalentaccess.features.economy.domain.entities.DataKeyEntity;
+import com.equivalentaccess.features.economy.domain.entities.TableLineEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueOverridesEntity;
 import com.equivalentaccess.shared.config.datasources.ConfigDataSource;
 import com.equivalentaccess.shared.config.exceptions.ConfigException;
@@ -293,6 +295,32 @@ class JsonOverrideRepositoryTest {
                     new JsonOverrideRepository(source(), files(path), time::get)
                             .teach("a:b", Optional.empty()));
             assertEquals("{ not json", Files.readString(path));
+        }
+    }
+
+    /** Cases for {@code price()}. */
+    @Nested
+    @DisplayName("Method price() behaves correctly")
+    class Price {
+        /** A folder for the files written. */
+        @TempDir Path folder;
+
+        /** A line is added to the values file over what another layer writes. */
+        @Test
+        void priceWritesTheLineIntoTheValuesFile() throws IOException {
+            write("{\"values\":{\"a:b\":{\"by\":\"a:c\",\"prices\":{\"y\":1}}}}");
+            Path path = folder.resolve("values.json");
+            DataKeyEntity key = new DataKeyEntity("a:c", Optional.empty(), "id", "level");
+
+            assertTrue(
+                    new JsonOverrideRepository(source(), files(path), time::get)
+                            .price(new TableLineEntity("a:b", key, false, "x", 9))
+                            .isEmpty());
+
+            assertEquals(
+                    JsonParser.parseString(
+                            "{\"values\":{\"a:b\":{\"by\":\"a:c\",\"prices\":{\"x\":9}}}}"),
+                    JsonParser.parseString(Files.readString(path)));
         }
     }
 

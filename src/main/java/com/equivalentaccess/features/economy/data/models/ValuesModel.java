@@ -21,9 +21,13 @@ import java.util.Set;
  * value; an item id may instead have an object of value, lesson and rules.
  *
  * @param entries by item id, or {@code #} and a tag id
+ * @param written the entries as they are written, all layers merged, which a change needs
  */
 public record ValuesModel(
-        Map<String, ValueEntryEntity> entries, boolean builtInValues, List<String> problems)
+        Map<String, ValueEntryEntity> entries,
+        boolean builtInValues,
+        List<String> problems,
+        JsonObject written)
         implements ReportingModel {
     /** The words an entry has besides those of a rule. */
     private static final Set<String> ENTRY_WORDS = Set.of("value", "learns", "rules");
@@ -53,7 +57,7 @@ public record ValuesModel(
                 Constants.Mod.LOG.warn("Left out the value of '{}': {}", key, ex.getMessage());
             }
         }
-        return new ValuesModel(entries, builtIn, problems);
+        return new ValuesModel(entries, builtIn, problems, listed);
     }
 
     /** Reads one entry, a number or an object; a bad one throws. */

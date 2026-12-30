@@ -10,6 +10,7 @@ import com.equivalentaccess.features.economy.Changes;
 import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.entities.RecipeEntity;
 import com.equivalentaccess.features.economy.domain.entities.ShippedValuesEntity;
+import com.equivalentaccess.features.economy.domain.entities.TableLineEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueOriginEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueOverridesEntity;
 import com.equivalentaccess.features.economy.domain.gateways.GameItemsGateway;
@@ -60,6 +61,12 @@ class ItemValuesServiceTest {
                         /** No file in these tests. */
                         @Override
                         public Optional<String> fileOf(String key) {
+                            return Optional.empty();
+                        }
+
+                        /** Nor here. */
+                        @Override
+                        public Optional<Failure> price(TableLineEntity line) {
                             return Optional.empty();
                         }
 
