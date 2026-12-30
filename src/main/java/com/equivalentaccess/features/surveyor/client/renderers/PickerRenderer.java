@@ -65,7 +65,7 @@ public final class PickerRenderer {
             int scroll) {
         int left = host.left() + at.left();
         int top = host.top() + at.top();
-        g.blitSprite(ModIdFormatter.id("compass/search"), left, top, at.width(), at.height());
+        g.blitSprite(ModIdFormatter.id("compass/drawer_open"), left, top, at.width(), at.height());
         g.renderOutline(left, top, at.width(), at.height(), host.theme().title());
         int end = Math.min(choices.size(), scroll + Constants.Compass.CHOICES_SHOWN);
         for (int i = scroll; i < end; i++) {

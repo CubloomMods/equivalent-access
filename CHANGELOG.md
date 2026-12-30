@@ -49,6 +49,7 @@
 - An item crafted from one that stands for another now gets a value.
 - Buying holdings with fast clicks no longer stalls.
 - A compass is bought with one click, like everything else.
+- The compass filters can be read in every look.
 - A held compass says how far its place is, as does its tooltip.
 - The skill sheet closes with its cross or a click above it.
 - Only the Fleet upgrades ask for walking; the Logs line shows an axe.
