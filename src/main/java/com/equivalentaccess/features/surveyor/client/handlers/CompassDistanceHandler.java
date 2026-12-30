@@ -37,7 +37,8 @@ public final class CompassDistanceHandler {
         CompassDistanceHandler handler = new CompassDistanceHandler(item);
         modBus.addListener((RegisterGuiLayersEvent event) ->
                 event.registerAbove(
-                        VanillaGuiLayers.HOTBAR,
+                        // after the health and armour, so that their height is counted by now
+                        VanillaGuiLayers.OVERLAY_MESSAGE,
                         ModIdFormatter.id("compass_distance"),
                         handler::draw));
         NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, handler::tooltip);
