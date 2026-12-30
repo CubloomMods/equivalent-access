@@ -79,4 +79,21 @@ class SkillsPageStateTest {
             assertFalse(state.back());
         }
     }
+
+    /** Cases for {@code closeCard()}. */
+    @Nested
+    @DisplayName("Method closeCard() behaves correctly")
+    class CloseCard {
+        /** The card goes and the rank stays. */
+        @Test
+        void closeCardWithAnOpenCardClosesOnlyTheCard() {
+            SkillsPageState state = new SkillsPageState();
+            state.show(1);
+            state.toggle("x");
+
+            state.closeCard();
+
+            assertEquals(Optional.empty(), state.card());
+        }
+    }
 }

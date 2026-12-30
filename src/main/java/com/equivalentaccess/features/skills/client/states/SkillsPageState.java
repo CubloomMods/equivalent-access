@@ -157,6 +157,11 @@ public final class SkillsPageState {
         card = card.equals(Optional.of(target)) ? Optional.empty() : Optional.of(target);
     }
 
+    /** Closes the card, leaving the rank shown. */
+    public void closeCard() {
+        card = Optional.empty();
+    }
+
     /** Returns to the wheel of every school, closing whatever is open. */
     public void home() {
         school = Optional.empty();

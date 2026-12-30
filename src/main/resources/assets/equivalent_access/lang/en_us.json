@@ -255,6 +255,7 @@
   "skills.equivalent_access.state.open": "open",
   "skills.equivalent_access.state.locked": "locked",
   "skills.equivalent_access.search": "Search skills",
+  "skills.equivalent_access.close": "Close",
   "skills.equivalent_access.found": "%s found",
   "skills.equivalent_access.go_seal": "Go to seal",
   "skills.equivalent_access.state.go_seal": "go to seal",

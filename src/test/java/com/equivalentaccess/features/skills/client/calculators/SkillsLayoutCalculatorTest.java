@@ -269,6 +269,45 @@ class SkillsLayoutCalculatorTest {
     }
 
     @Nested
+    @DisplayName("Method aboveCard() behaves correctly")
+    class AboveCard {
+        /** The page over the sheet counts; the sheet and what is outside the window do not. */
+        @Test
+        void aboveCardIsTrueOnlyOnThePageOverTheSheet() {
+            int card = SkillsLayoutCalculator.cardY(6);
+            assertTrue(SkillsLayoutCalculator.aboveCard(10, card - 1, 6));
+            assertFalse(SkillsLayoutCalculator.aboveCard(10, card, 6));
+            assertFalse(SkillsLayoutCalculator.aboveCard(10, -1, 6));
+            assertFalse(SkillsLayoutCalculator.aboveCard(-1, 10, 6));
+            assertFalse(SkillsLayoutCalculator.aboveCard(180, 10, 6));
+        }
+
+        /** The cross is there only with a sheet, inside it. */
+        @Test
+        void aboveCardLeavesTheCrossInsideTheSheet() {
+            SchoolViewEntity water =
+                    school("a", rank(false, true, skill("x", Enums.SkillState.LOCKED, 1)));
+            SkillsPageState state = new SkillsPageState();
+            state.open(water);
+            assertEquals(
+                    0,
+                    of(
+                                    SkillsLayoutCalculator.targets(List.of(water), state),
+                                    Enums.SkillTarget.CLOSE)
+                            .size());
+
+            state.toggle("x");
+            state.cardLines(6);
+            SkillTargetEntity cross =
+                    of(
+                                    SkillsLayoutCalculator.targets(List.of(water), state),
+                                    Enums.SkillTarget.CLOSE)
+                            .get(0);
+            assertFalse(SkillsLayoutCalculator.aboveCard(cross.centreX(), cross.centreY(), 6));
+        }
+    }
+
+    @Nested
     @DisplayName("Method cardY() behaves correctly")
     class CardY {
         @Test
@@ -292,6 +331,7 @@ class SkillsLayoutCalculatorTest {
                     SkillsLayoutCalculator.targets(List.of(water), state).stream()
                             .allMatch(t ->
                                     t.kind() == Enums.SkillTarget.BUTTON
+                                            || t.kind() == Enums.SkillTarget.CLOSE
                                             || t.y() + t.height() <= card));
         }
     }

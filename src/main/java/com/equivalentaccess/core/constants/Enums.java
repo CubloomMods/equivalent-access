@@ -75,7 +75,9 @@ public final class Enums {
         /** What opens or closes the search. */
         SEARCH,
         /** A skill the search found. */
-        RESULT
+        RESULT,
+        /** The cross that closes the sheet. */
+        CLOSE
     }
 
     /** How the keyboard moves on the Skills page. */

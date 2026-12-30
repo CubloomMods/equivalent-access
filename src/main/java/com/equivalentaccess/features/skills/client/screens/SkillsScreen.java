@@ -152,8 +152,22 @@ public final class SkillsScreen implements CodexPanelScreen {
                         .filter(t -> t.holds(mouseX - host.left(), mouseY - host.top()))
                         .findFirst();
         state.focus(Optional.empty());
-        hit.ifPresent(t -> press(host, t));
-        return hit.isPresent();
+        if (hit.isPresent()) {
+            press(host, hit.get());
+            return true;
+        }
+        // a click beside everything, above an open sheet, puts the sheet away
+        boolean away =
+                state.query().isEmpty()
+                        && state.school(schools.get()).isPresent()
+                        && state.card().isPresent()
+                        && SkillsLayoutCalculator.aboveCard(
+                                mouseX - host.left(), mouseY - host.top(), state.cardLines());
+        if (away) {
+            state.closeCard();
+            host.play(Constants.Codex.PAGE_SOUND);
+        }
+        return away;
     }
 
     /** Arrows walk, Enter presses, Tab changes part and Backspace goes back. */
@@ -229,6 +243,7 @@ public final class SkillsScreen implements CodexPanelScreen {
                             .findFirst()
                             .ifPresentOrElse(
                                     t -> focus(host, t), () -> state.focus(Optional.empty()));
+            case CLOSE -> state.focus(Optional.empty());
             case BACK, RANK, PREVIOUS, NEXT, HOME, SEARCH, OTHER_SCHOOL, EXTRA -> {}
         }
         return true;
@@ -360,6 +375,7 @@ public final class SkillsScreen implements CodexPanelScreen {
                                 host.rebuild();
                             });
             case BACK -> state.back();
+            case CLOSE -> state.closeCard();
             case SEAL, SKILL -> state.toggle(target.key());
             case RANK -> state.show(Integer.parseInt(target.key()));
             case BUTTON -> button(host);
@@ -447,6 +463,7 @@ public final class SkillsScreen implements CodexPanelScreen {
                             .map(s -> Component.literal(s.name()));
             case BACK, HOME -> Optional.of(SkillsRenderer.words("back"));
             case SEARCH -> Optional.of(SkillsRenderer.words("search"));
+            case CLOSE -> Optional.of(SkillsRenderer.words("close"));
             case OTHER_SCHOOL ->
                     all.stream()
                             .filter(s -> s.id().equals(target.key()))
