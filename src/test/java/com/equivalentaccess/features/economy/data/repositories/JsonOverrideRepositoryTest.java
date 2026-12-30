@@ -310,6 +310,8 @@ class JsonOverrideRepositoryTest {
 
             assertTrue(over.inFile("a:b"));
             assertFalse(over.inFile("c:d"));
+            Files.writeString(path, "{\"builtInValues\":false}");
+            assertFalse(over.inFile("a:b"));
             Files.writeString(path, "{ not json");
             assertFalse(over.inFile("a:b"));
         }

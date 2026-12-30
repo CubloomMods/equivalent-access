@@ -11,7 +11,7 @@ import java.util.Optional;
  * @param items by item id
  * @param tags by item tag id, without the {@code #}; an item listed by id beats its tags
  * @param learns by item id, the item its sale teaches, empty for nothing
- * @param rules by item id, what the data on a stack changes
+ * @param rules by item id or {@code #} and a tag id, what the data on a stack changes
  * @param builtInValues whether the values the mod ships count
  */
 public record ValueOverridesEntity(

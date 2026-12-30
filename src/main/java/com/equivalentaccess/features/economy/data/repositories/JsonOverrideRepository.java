@@ -46,7 +46,9 @@ public final class JsonOverrideRepository implements OverrideRepository {
     @Override
     public boolean inFile(String key) {
         try {
-            return file.read().getAsJsonObject("values").has(key);
+            // a file may only turn the built-in values off, and then has no list
+            JsonObject root = file.read();
+            return root.has("values") && root.getAsJsonObject("values").has(key);
         } catch (ConfigException ex) {
             return false;
         }

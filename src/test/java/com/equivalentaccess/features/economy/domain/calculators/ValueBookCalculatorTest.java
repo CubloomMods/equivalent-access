@@ -5,12 +5,15 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
+import com.equivalentaccess.features.economy.domain.entities.DataKeyEntity;
 import com.equivalentaccess.features.economy.domain.entities.ItemValueEntity;
 import com.equivalentaccess.features.economy.domain.entities.RecipeEntity;
 import com.equivalentaccess.features.economy.domain.entities.ShippedValuesEntity;
+import com.equivalentaccess.features.economy.domain.entities.TableRuleEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueBookEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueOriginEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueOverridesEntity;
+import com.equivalentaccess.features.economy.domain.entities.ValueRuleEntity;
 import com.equivalentaccess.features.economy.domain.gateways.GameItemsGateway;
 import java.util.List;
 import java.util.Map;
@@ -166,6 +169,36 @@ class ValueBookCalculatorTest {
                     book.items().keySet().stream()
                             .filter(id -> hasValue(book, id))
                             .collect(Collectors.toSet()));
+        }
+
+        /** An item's own rules come first, then those of each of its tags. */
+        @Test
+        void calculateAddsATagsRulesAfterTheItemsOwn() {
+            ValueRuleEntity own = tagRule("own");
+            ValueRuleEntity shared = tagRule("shared");
+            ValueBookEntity book =
+                    ValueBookCalculator.calculate(
+                            SHIPPED,
+                            new ValueOverridesEntity(
+                                    Map.of(),
+                                    Map.of(),
+                                    Map.of(),
+                                    true,
+                                    Map.of(
+                                            "a:ore", List.of(own),
+                                            "#c:ores", List.of(shared),
+                                            "#c:none", List.of(shared))),
+                            game);
+
+            assertEquals(List.of(own, shared), book.items().get("a:ore").rules());
+            assertFalse(book.items().containsKey("#c:ores"));
+        }
+
+        /** A rule told apart by its component. */
+        private ValueRuleEntity tagRule(String component) {
+            return new TableRuleEntity(
+                    new DataKeyEntity(component, Optional.empty()),
+                    Map.of("x", AmountEntity.of(1)));
         }
     }
 }

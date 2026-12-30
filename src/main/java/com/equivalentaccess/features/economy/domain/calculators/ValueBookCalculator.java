@@ -106,7 +106,27 @@ public final class ValueBookCalculator {
                         origins.put(item, origin(Enums.ValueOrigin.RECIPE, List.of()));
                     }
                 });
-        return book(values, taught(changes, teaching, ends(teaching)), origins, changes.rules());
+        return book(
+                values, taught(changes, teaching, ends(teaching)), origins, rules(changes, game));
+    }
+
+    /** Each item's own rules, then those of its tags, in the tags' name order. */
+    private static Map<String, List<ValueRuleEntity>> rules(
+            ValueOverridesEntity changes, GameItemsGateway game) {
+        Map<String, List<ValueRuleEntity>> result = new HashMap<>();
+        changes.rules()
+                .forEach((key, listed) -> {
+                    if (!key.startsWith("#")) result.put(key, new ArrayList<>(listed));
+                });
+        new TreeMap<>(changes.rules())
+                .forEach((key, listed) -> {
+                    if (!key.startsWith("#")) return;
+                    game.tagged(key.substring(1))
+                            .forEach(item ->
+                                    result.computeIfAbsent(item, i -> new ArrayList<>())
+                                            .addAll(listed));
+                });
+        return result;
     }
 
     /** One record for each item anything says something about. */
