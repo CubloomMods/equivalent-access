@@ -154,6 +154,7 @@ Some data is a list, such as enchantments. An `each` rule adds a price for every
 - A short name belongs to the data component's mod, such as `minecraft:sharpness`.
 - A level with decimals is that share of the level 1 price.
 - Without a `value`, the item sells for the sum of its entries, and not at all without any.
+- A rule cannot read `minecraft:container`, `bundle_contents` or `charged_projectiles`: what they hold is already paid for, item by item.
 - A key that starts with `#` gives its rules to every item of the tag, after the item's own. Its items are not taught or changed otherwise.
 - `check` warns when one level is worth more than two of the level below, as joining them at an anvil then makes money.
 

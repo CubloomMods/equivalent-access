@@ -27,6 +27,10 @@ public final class ValueRuleParser {
     private static final Set<String> WORDS =
             Set.of("by", "each", "field", "prices", "times", "per_level", "name", "level");
 
+    /** The data that holds other items: their worth is already added to the holder's. */
+    private static final Set<String> CONTENTS =
+            Set.of("container", "bundle_contents", "charged_projectiles");
+
     /** Holds functions only: never made. */
     private ValueRuleParser() {}
 
@@ -56,7 +60,7 @@ public final class ValueRuleParser {
         boolean list = written.has("each");
         DataKeyEntity key =
                 new DataKeyEntity(
-                        name(written.get(list ? "each" : "by")),
+                        component(written.get(list ? "each" : "by")),
                         Optional.ofNullable(written.get("field")).map(ValueRuleParser::name),
                         word(written, "name", "id"),
                         word(written, "level", "level"));
@@ -116,6 +120,18 @@ public final class ValueRuleParser {
             throw new IllegalArgumentException("per_level is above 0");
         }
         return new ListRuleEntity(key, prices, perLevel);
+    }
+
+    /** The component a rule reads, which cannot be one of the contents. */
+    private static String component(JsonElement element) {
+        String written = name(element);
+        // the game takes a name without a mod as one of its own
+        String path = written.replaceFirst("^(minecraft)?:", "");
+        if (CONTENTS.contains(path)) {
+            throw new IllegalArgumentException(
+                    written + " holds items, which are already paid for one by one");
+        }
+        return written;
     }
 
     /** The text under the word, or the default. */

@@ -133,5 +133,29 @@ class ValueRuleParserTest {
                 assertThrows(RuntimeException.class, () -> parse(entry), entry);
             }
         }
+
+        /** The data that holds other items is not priced a second time, however it is written. */
+        @Test
+        void parseRefusesARuleThatReadsTheContents() {
+            List<String> components =
+                    List.of(
+                            "minecraft:container",
+                            "container",
+                            ":bundle_contents",
+                            "minecraft:charged_projectiles");
+
+            for (String component : components) {
+                for (String word : List.of("by", "each")) {
+                    String entry = "{'" + word + "':'" + component + "','prices':{'x':1}}";
+                    assertThrows(IllegalArgumentException.class, () -> parse(entry), entry);
+                }
+            }
+        }
+
+        /** Another mod's component may have the same short name. */
+        @Test
+        void parseReadsAnotherModsContainer() {
+            assertEquals(1, parse("{'by':'some_mod:container','prices':{'x':1}}").size());
+        }
     }
 }
