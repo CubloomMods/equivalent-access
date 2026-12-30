@@ -80,12 +80,17 @@ class ValuesModelTest {
             }
         }
 
-        /** A tag only takes a number. */
+        /** A tag may have a value and rules, but teaches nothing. */
         @Test
-        void fromJsonReportsAnObjectOnATag() {
-            ValuesModel read = read("{\"values\":{\"#c:d\":{\"value\":3}}}");
+        void fromJsonReadsATagsRulesAndRefusesItsLearns() {
+            ValuesModel read =
+                    read(
+                            "{\"values\":{\"#c:d\":{\"value\":3,\"each\":\"a:e\",\"prices\":{\"x\":1}},"
+                                    + "\"#c:f\":{\"learns\":false}}}");
 
-            assertEquals(Map.of(), read.values());
+            assertEquals(Map.of("#c:d", 3L), read.values());
+            assertEquals(Set.of("#c:d"), read.toOverrides().rules().keySet());
+            assertEquals(Map.of("c:d", 3L), read.toOverrides().tags());
             assertEquals(1, read.problems().size());
         }
 

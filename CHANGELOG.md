@@ -4,6 +4,7 @@
 
 ### Added
 
+- `each` rules price lists such as enchantments, and a tag can hold rules.
 - Rules price variants of one item, such as potions or spell tomes, by their data.
 - A `values.json` entry can set `value` and `learns` together.
 - `"learns": false` makes an item pay on sale without ever being bought back.

@@ -1103,6 +1103,18 @@ public final class Constants {
 
     /** The files that price items, and what a missing one is given. */
     public static final class Value {
+        /** The most one stack's item can be worth, so that sums never overflow. */
+        public static final long MOST_WORTH = Long.MAX_VALUE / 4;
+
+        /** The highest level a list entry is priced at. */
+        public static final int MOST_LEVEL = 255;
+
+        /** The most entries read from one stack's list. */
+        public static final int MOST_ENTRIES = 1000;
+
+        /** The decimals kept of a level. */
+        public static final int LEVEL_DECIMALS = 4;
+
         /** The folder of the config folder that value reports are written to. */
         public static final String REPORTS_FOLDER = "reports";
 

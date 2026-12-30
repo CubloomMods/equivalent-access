@@ -10,6 +10,7 @@ All need op level 2.
 
 - files that cannot be read and entries that were left out;
 - item ids, tags and data components in `values.json` that name nothing, except those of mods that are not installed;
+- list prices that make money when two entries are joined;
 - shop entries, commands and data paths that do not resolve;
 - creatures and items the Bestiary files name that the game does not have.
 

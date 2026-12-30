@@ -3,6 +3,7 @@ package com.equivalentaccess.features.economy.game.commands;
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.entities.DataKeyEntity;
+import com.equivalentaccess.features.economy.domain.entities.DataReadEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueOriginEntity;
 import com.equivalentaccess.features.economy.domain.formatters.AmountTextFormatter;
 import com.equivalentaccess.features.economy.domain.formatters.IngredientListFormatter;
@@ -158,12 +159,13 @@ public final class ValueCommand {
     /** Says what each rule reads on the held stack and what that makes it worth. */
     private int variant(CommandSourceStack source, String id, ItemStack stack) {
         List<DataKeyEntity> keys = prices.keys(id);
-        Map<DataKeyEntity, String> data = StackDataMapper.of(stack, source.registryAccess(), keys);
+        Map<DataKeyEntity, DataReadEntity> data =
+                StackDataMapper.of(stack, source.registryAccess(), keys);
         keys.forEach(key ->
                 say(
                         source,
                         Optional.ofNullable(data.get(key))
-                                .map(read -> line("value_reads", key.label(), read))
+                                .map(read -> line("value_reads", key.label(), read.describe()))
                                 .orElseGet(() -> line("value_reads_nothing", key.label()))));
         Optional<AmountEntity> worth = prices.item(id).worth(id, data);
         say(

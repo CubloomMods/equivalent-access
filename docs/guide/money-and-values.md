@@ -87,7 +87,7 @@ Selling above buying is allowed and logged as a warning, since players can then 
 - `value` still takes the sell percentage: 200 at 75% pays 150.
 - An item that teaches nothing cannot be bought, even if a player learned it before. Knowledge sets and rewards skip it.
 - An item that names one that teaches nothing teaches nothing too.
-- Tags take only a number.
+- A tag takes a number, or an object with `value` and rules.
 
 ### Variant prices
 
@@ -126,6 +126,37 @@ Several rules go in a list and apply in order:
 ```
 
 `/equivalentaccess value get` with the item in your hand shows what each rule reads and what that stack is worth.
+
+### List prices
+
+Some data is a list, such as enchantments. An `each` rule adds a price for every entry to the value.
+
+```json
+{ "values": {
+  "minecraft:enchanted_book": {
+    "value": 200, "learns": "minecraft:book",
+    "each": "minecraft:stored_enchantments", "field": "levels",
+    "prices": { "sharpness": 100, "mending": 1500 }, "per_level": 2 },
+  "#minecraft:enchantable/durability": {
+    "each": "minecraft:enchantments", "field": "levels",
+    "prices": { "sharpness": [100, 250, 600], "mending": 1500 } } } }
+```
+
+| Word | Meaning |
+| --- | --- |
+| `each` | The data component that holds the list |
+| `field` | The path to the list. `*` goes through every entry, as in `spells.*.recipe` |
+| `prices` | `"name": price`, `"name": [level 1, level 2]` or `"price": ["name"]` |
+| `per_level` | What each level above 1 multiplies the price by. Without it, price times level |
+| `name`, `level` | For a list of objects, the words they use. Default `id` and `level` |
+
+- The book above with Sharpness III and Mending is worth 200 + 400 + 1500 = 2100.
+- A short name belongs to the data component's mod, such as `minecraft:sharpness`.
+- A level with decimals is that share of the level 1 price.
+- Without a `value`, the item sells for the sum of its entries, and not at all without any.
+- A rule cannot read `minecraft:container`, `bundle_contents` or `charged_projectiles`: what they hold is already paid for, item by item.
+- A key that starts with `#` gives its rules to every item of the tag, after the item's own. Its items are not taught or changed otherwise.
+- `check` warns when one level is worth more than two of the level below, as joining them at an anvil then makes money.
 
 ## Selling rules
 

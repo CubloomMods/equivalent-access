@@ -2,6 +2,8 @@ package com.equivalentaccess.features.economy.data.parsers;
 
 import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.entities.DataKeyEntity;
+import com.equivalentaccess.features.economy.domain.entities.ListPriceEntity;
+import com.equivalentaccess.features.economy.domain.entities.ListRuleEntity;
 import com.equivalentaccess.features.economy.domain.entities.ScaleRuleEntity;
 import com.equivalentaccess.features.economy.domain.entities.TableRuleEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueRuleEntity;
@@ -22,7 +24,12 @@ import java.util.Set;
  */
 public final class ValueRuleParser {
     /** The words of one rule. */
-    private static final Set<String> WORDS = Set.of("by", "field", "prices", "times");
+    private static final Set<String> WORDS =
+            Set.of("by", "each", "field", "prices", "times", "per_level", "name", "level");
+
+    /** The data that holds other items: their worth is already added to the holder's. */
+    private static final Set<String> CONTENTS =
+            Set.of("container", "bundle_contents", "charged_projectiles");
 
     /** Holds functions only: never made. */
     private ValueRuleParser() {}
@@ -36,7 +43,8 @@ public final class ValueRuleParser {
         for (JsonElement element : entry.getAsJsonArray("rules")) {
             JsonObject written = element.getAsJsonObject();
             if (!WORDS.containsAll(written.keySet())) {
-                throw new IllegalArgumentException("a rule only has by, field, prices and times");
+                throw new IllegalArgumentException(
+                        "a rule has a word it does not know: " + written.keySet());
             }
             rules.add(rule(written));
         }
@@ -46,13 +54,27 @@ public final class ValueRuleParser {
 
     /** One rule; other words of the object are not looked at. */
     private static ValueRuleEntity rule(JsonObject written) {
-        if (!written.has("by") || written.has("prices") == written.has("times")) {
-            throw new IllegalArgumentException("a rule needs by, and prices or times");
+        if (written.has("by") == written.has("each")) {
+            throw new IllegalArgumentException("a rule needs by or each, and only one");
         }
+        boolean list = written.has("each");
         DataKeyEntity key =
                 new DataKeyEntity(
-                        name(written.get("by")),
-                        Optional.ofNullable(written.get("field")).map(ValueRuleParser::name));
+                        component(written.get(list ? "each" : "by")),
+                        Optional.ofNullable(written.get("field")).map(ValueRuleParser::name),
+                        word(written, "name", "id"),
+                        word(written, "level", "level"));
+        return list ? list(written, key) : single(written, key);
+    }
+
+    /** A table or a multiplier over one value. */
+    private static ValueRuleEntity single(JsonObject written, DataKeyEntity key) {
+        if (written.has("prices") == written.has("times")) {
+            throw new IllegalArgumentException("a rule needs by, and prices or times");
+        }
+        if (written.has("per_level") || written.has("name") || written.has("level")) {
+            throw new IllegalArgumentException("per_level, name and level go with each");
+        }
         boolean table = written.has("prices");
         Map<String, AmountEntity> read =
                 table
@@ -60,6 +82,66 @@ public final class ValueRuleParser {
                         : factors(written.getAsJsonObject("times"));
         if (read.isEmpty()) throw new IllegalArgumentException("nothing is listed");
         return table ? new TableRuleEntity(key, read) : new ScaleRuleEntity(key, read);
+    }
+
+    /** A price for each name of a list. */
+    private static ValueRuleEntity list(JsonObject written, DataKeyEntity key) {
+        if (!written.has("prices") || written.has("times")) {
+            throw new IllegalArgumentException("each takes prices");
+        }
+        Map<String, ListPriceEntity> prices = new LinkedHashMap<>();
+        written.getAsJsonObject("prices")
+                .entrySet()
+                .forEach(line -> {
+                    JsonElement value = line.getValue();
+                    if (!value.isJsonArray()) {
+                        add(prices, line.getKey(), new ListPriceEntity(whole(value), List.of()));
+                        return;
+                    }
+                    List<JsonElement> listed = value.getAsJsonArray().asList();
+                    if (listed.isEmpty()) {
+                        throw new IllegalArgumentException(line.getKey() + " lists nothing");
+                    }
+                    // numbers are a price for each level; texts are names that share a price
+                    if (listed.get(0).getAsJsonPrimitive().isNumber()) {
+                        List<AmountEntity> levels =
+                                listed.stream().map(ValueRuleParser::whole).toList();
+                        add(prices, line.getKey(), new ListPriceEntity(levels.get(0), levels));
+                        return;
+                    }
+                    AmountEntity price = AmountEntity.of(Long.parseLong(line.getKey()));
+                    listed.forEach(
+                            one -> add(prices, name(one), new ListPriceEntity(price, List.of())));
+                });
+        if (prices.isEmpty()) throw new IllegalArgumentException("nothing is listed");
+        Optional<AmountEntity> perLevel =
+                Optional.ofNullable(written.get("per_level")).map(ValueRuleParser::exact);
+        if (perLevel.filter(AmountEntity::isZero).isPresent()) {
+            throw new IllegalArgumentException("per_level is above 0");
+        }
+        return new ListRuleEntity(key, prices, perLevel);
+    }
+
+    /** The component a rule reads, which cannot be one of the contents. */
+    private static String component(JsonElement element) {
+        String written = name(element);
+        // the game takes a name without a mod as one of its own
+        String path = written.replaceFirst("^(minecraft)?:", "");
+        if (CONTENTS.contains(path)) {
+            throw new IllegalArgumentException(
+                    written + " holds items, which are already paid for one by one");
+        }
+        return written;
+    }
+
+    /** The text under the word, or the default. */
+    private static String word(JsonObject written, String word, String absent) {
+        return written.has(word) ? name(written.get(word)) : absent;
+    }
+
+    /** A whole price of 0 or more. */
+    private static AmountEntity whole(JsonElement element) {
+        return AmountEntity.of(element.getAsBigDecimal().longValueExact());
     }
 
     /** A text that is not empty. */
@@ -89,9 +171,14 @@ public final class ValueRuleParser {
         return result;
     }
 
-    /** Keeps one name's price, which is whole, 0 or more and given once. */
+    /** Keeps one name's price, which is whole and 0 or more. */
     private static void add(Map<String, AmountEntity> table, String name, long price) {
-        if (table.put(name, AmountEntity.of(price)) != null) {
+        add(table, name, AmountEntity.of(price));
+    }
+
+    /** Keeps what a name is listed with, which is given once. */
+    private static <T> void add(Map<String, T> table, String name, T price) {
+        if (table.put(name, price) != null) {
             throw new IllegalArgumentException(name + " is listed twice");
         }
     }

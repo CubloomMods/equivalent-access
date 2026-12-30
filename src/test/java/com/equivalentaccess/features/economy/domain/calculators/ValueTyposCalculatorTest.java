@@ -119,6 +119,24 @@ class ValueTyposCalculatorTest {
                             "a:kind"::equals));
         }
 
+        /** A tag that only holds rules is checked like any other. */
+        @Test
+        void problemsNamesAnEmptyTagThatOnlyHoldsRules() {
+            assertEquals(
+                    List.of("values.json: no item is in the tag #a:gmes"),
+                    ValueTyposCalculator.problems(
+                            new ValueOverridesEntity(
+                                    Map.of(),
+                                    Map.of(),
+                                    Map.of(),
+                                    true,
+                                    Map.of("#a:gmes", List.of(rule("a:kind")))),
+                            id -> true,
+                            "a"::equals,
+                            tag -> false,
+                            "a:kind"::equals));
+        }
+
         /** A table rule over this component. */
         private ValueRuleEntity rule(String component) {
             return new TableRuleEntity(

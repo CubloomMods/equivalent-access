@@ -21,7 +21,7 @@ import java.util.Set;
  *
  * @param values the values written, by item id or tag
  * @param learns what selling an item teaches, empty for nothing
- * @param rules what the data on a stack changes
+ * @param rules what the data on a stack changes, by item id or {@code #} and a tag id
  */
 public record ValuesModel(
         Map<String, Long> values,
@@ -32,7 +32,18 @@ public record ValuesModel(
         implements ReportingModel {
     /** The words an entry written as an object may have. */
     private static final Set<String> ENTRY_WORDS =
-            Set.of("value", "learns", "by", "field", "prices", "times", "rules");
+            Set.of(
+                    "value",
+                    "learns",
+                    "by",
+                    "each",
+                    "field",
+                    "prices",
+                    "times",
+                    "per_level",
+                    "name",
+                    "level",
+                    "rules");
 
     /** Keeps its own copies. */
     public ValuesModel {
@@ -58,7 +69,7 @@ public record ValuesModel(
             String key = entry.getKey();
             try {
                 JsonElement value = entry.getValue();
-                if (value.isJsonObject() && !key.startsWith("#")) {
+                if (value.isJsonObject()) {
                     readObject(key, value.getAsJsonObject(), numbers, learns, rules);
                 } else {
                     numbers.put(key, whole(value));
@@ -78,7 +89,10 @@ public record ValuesModel(
             Map<String, Long> numbers,
             Map<String, Optional<String>> learns,
             Map<String, List<ValueRuleEntity>> rules) {
-        if (entry.size() == 0 || !ENTRY_WORDS.containsAll(entry.keySet())) {
+        if (entry.size() == 0
+                || !ENTRY_WORDS.containsAll(entry.keySet())
+                // a tag only prices: what a sale teaches is said item by item
+                || (key.startsWith("#") && entry.has("learns"))) {
             throw new IllegalArgumentException("not a value entry");
         }
         Optional<Long> value = Optional.ofNullable(entry.get("value")).map(ValuesModel::whole);

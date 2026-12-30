@@ -1,8 +1,9 @@
 package com.equivalentaccess.features.economy.game.mappers;
 
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.features.economy.data.parsers.ComponentTextParser;
+import com.equivalentaccess.features.economy.data.parsers.ComponentDataParser;
 import com.equivalentaccess.features.economy.domain.entities.DataKeyEntity;
+import com.equivalentaccess.features.economy.domain.entities.DataReadEntity;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import java.util.HashMap;
@@ -21,13 +22,13 @@ public final class StackDataMapper {
     private StackDataMapper() {}
 
     /** What the stack reads for each key; a key it has nothing for is left out. */
-    public static Map<DataKeyEntity, String> of(
+    public static Map<DataKeyEntity, DataReadEntity> of(
             ItemStack stack, HolderLookup.Provider registries, List<DataKeyEntity> keys) {
-        Map<DataKeyEntity, String> read = new HashMap<>();
+        Map<DataKeyEntity, DataReadEntity> read = new HashMap<>();
         for (DataKeyEntity key : keys) {
             type(key.component())
-                    .flatMap(type -> text(stack, registries, type, key.field()))
-                    .ifPresent(text -> read.put(key, text));
+                    .flatMap(type -> data(stack, registries, type, key))
+                    .ifPresent(found -> read.put(key, found));
         }
         return read;
     }
@@ -38,12 +39,12 @@ public final class StackDataMapper {
                 .flatMap(BuiltInRegistries.DATA_COMPONENT_TYPE::getOptional);
     }
 
-    /** The stack's component as text; empty when it has none or it cannot be written. */
-    private static <T> Optional<String> text(
+    /** What the key reads in the component; empty when it has none or it cannot be written. */
+    private static <T> Optional<DataReadEntity> data(
             ItemStack stack,
             HolderLookup.Provider registries,
             DataComponentType<T> type,
-            Optional<String> field) {
+            DataKeyEntity key) {
         T value = stack.get(type);
         Codec<T> codec = type.codec();
         if (value == null || codec == null) return Optional.empty();
@@ -51,7 +52,7 @@ public final class StackDataMapper {
         try {
             return codec.encodeStart(registries.createSerializationContext(JsonOps.INSTANCE), value)
                     .result()
-                    .flatMap(written -> ComponentTextParser.text(written, field));
+                    .flatMap(written -> ComponentDataParser.read(written, key));
         } catch (RuntimeException ex) {
             Constants.Mod.LOG.warn("Could not read {} of {}", type, stack.getItem(), ex);
             return Optional.empty();

@@ -5,12 +5,14 @@ import com.equivalentaccess.features.codex.domain.states.NewItemsState;
 import com.equivalentaccess.features.codex.domain.states.SaleFlightState;
 import com.equivalentaccess.features.codex.game.dtos.CatalogEntryDto;
 import com.equivalentaccess.features.codex.game.dtos.ItemValueDto;
+import com.equivalentaccess.features.codex.game.dtos.ValueRuleDto;
 import com.equivalentaccess.features.codex.game.payloads.ConfirmSalePayload;
 import com.equivalentaccess.features.codex.game.payloads.MarksPayload;
 import com.equivalentaccess.features.codex.game.payloads.ValuesPayload;
 import com.equivalentaccess.features.economy.domain.entities.EconomySettingsEntity;
 import com.equivalentaccess.features.economy.domain.entities.FixedValuesEntity;
 import com.equivalentaccess.features.economy.domain.entities.ItemValueEntity;
+import com.equivalentaccess.features.economy.domain.entities.ValueRuleEntity;
 import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import java.util.List;
 import java.util.Map;
@@ -106,9 +108,12 @@ public final class ClientCodexState {
 
     /** Takes the values and percentages the server sent. */
     public void setValues(ValuesPayload payload) {
+        List<ValueRuleEntity> rules = payload.rules().stream().map(ValueRuleDto::toEntity).toList();
         Map<String, ItemValueEntity> items =
                 payload.items().stream()
-                        .collect(Collectors.toMap(ItemValueDto::itemId, ItemValueDto::toEntity));
+                        .collect(
+                                Collectors.toMap(
+                                        ItemValueDto::itemId, item -> item.toEntity(rules)));
         EconomySettingsEntity settings =
                 new EconomySettingsEntity(payload.buyPercent(), payload.sellPercent());
         FixedValuesEntity sent = new FixedValuesEntity(items);

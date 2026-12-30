@@ -2,9 +2,12 @@ package com.equivalentaccess.features.codex.game.handlers;
 
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.codex.game.dtos.ItemValueDto;
+import com.equivalentaccess.features.codex.game.dtos.ValueRuleDto;
 import com.equivalentaccess.features.codex.game.payloads.ValuesPayload;
+import com.equivalentaccess.features.economy.domain.calculators.RulePoolCalculator;
 import com.equivalentaccess.features.economy.domain.entities.EconomySettingsEntity;
 import com.equivalentaccess.features.economy.domain.entities.ItemValueEntity;
+import com.equivalentaccess.features.economy.domain.entities.RulePoolEntity;
 import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import com.equivalentaccess.features.economy.domain.states.MoneyState;
 import java.util.Map;
@@ -65,9 +68,12 @@ public final class ValueSyncHandler {
         EconomySettingsEntity settings = prices.settings();
         // the server writes its own messages in these coins too
         MoneyState.replace(settings.money());
+        Map<String, ItemValueEntity> items = prices.items();
+        RulePoolEntity pool = RulePoolCalculator.pool(items.values());
         return new ValuesPayload(
-                prices.items().entrySet().stream()
-                        .map(e -> ItemValueDto.of(e.getKey(), e.getValue()))
+                pool.rules().stream().map(ValueRuleDto::of).toList(),
+                items.entrySet().stream()
+                        .map(e -> ItemValueDto.of(e.getKey(), e.getValue(), pool))
                         .toList(),
                 settings.buyPercent(),
                 settings.sellPercent(),

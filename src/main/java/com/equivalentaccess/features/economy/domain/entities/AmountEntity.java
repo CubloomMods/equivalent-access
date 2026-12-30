@@ -74,6 +74,17 @@ public record AmountEntity(BigInteger numerator, BigInteger denominator)
         return new AmountEntity(numerator.multiply(BigInteger.valueOf(factor)), denominator);
     }
 
+    /** Whether this is less than the other. */
+    public boolean isLessThan(AmountEntity other) {
+        return compareTo(other) < 0;
+    }
+
+    /** This amount, or {@code most} when it is more. */
+    public AmountEntity atMost(long most) {
+        AmountEntity cap = of(most);
+        return compareTo(cap) > 0 ? cap : this;
+    }
+
     /** This amount scaled by another, such as one and a half. */
     public AmountEntity times(AmountEntity factor) {
         return new AmountEntity(
