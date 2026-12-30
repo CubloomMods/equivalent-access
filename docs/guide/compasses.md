@@ -34,6 +34,7 @@ Compasses to places, listed in `compasses/places.json`.
 - Each category, each source and the whole collection earns a copper, silver or gold coin as compasses are bought.
 - A share is rounded up to whole compasses, so a small group may go straight to gold.
 - Clicking a place's name opens its page; Alt-click marks a favourite.
+- A compass that has found its place says how far it is above the hotbar while held, and in its tooltip.
 - A compass never lies in the world: dropped, lost on death or left in a container, it is back in the Codex.
 - A compass stays with its owner: it vanishes from anyone else's inventory.
 - It can hang in an item frame, where its needle points to its place; broken out, it is back in the Codex.
