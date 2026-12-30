@@ -24,7 +24,7 @@ import java.util.Set;
  */
 public final class ValueRuleParser {
     /** The words of one rule. */
-    private static final Set<String> WORDS =
+    public static final Set<String> WORDS =
             Set.of("by", "each", "field", "prices", "times", "per_level", "name", "level");
 
     /** The data that holds other items: their worth is already added to the holder's. */

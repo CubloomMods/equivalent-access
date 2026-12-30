@@ -31,7 +31,7 @@ public final class SteepTablesCalculator {
 
     /** What is too steep in one list rule. */
     private static void add(List<String> problems, String entry, ListRuleEntity rule) {
-        String start = "values.json: " + entry + ": ";
+        String start = "values: " + entry + ": ";
         String gain = ", so joining two and selling makes money";
         if (rule.perLevel().filter(AmountEntity.of(2)::isLessThan).isPresent()) {
             problems.add(start + "per_level is above 2" + gain);

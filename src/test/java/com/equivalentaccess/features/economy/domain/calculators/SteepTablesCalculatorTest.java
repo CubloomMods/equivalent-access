@@ -56,12 +56,12 @@ class SteepTablesCalculatorTest {
         void problemsNamesWhatPaysForJoining() {
             assertEquals(
                     List.of(
-                            "values.json: a:item: per_level is above 2,"
+                            "values: a:item: per_level is above 2,"
                                     + " so joining two and selling makes money"),
                     problems(Optional.of(3L)));
             assertEquals(
                     List.of(
-                            "values.json: a:item: x more than doubles from one level to the next,"
+                            "values: a:item: x more than doubles from one level to the next,"
                                     + " so joining two and selling makes money"),
                     problems(Optional.empty(), 100, 200, 500));
         }

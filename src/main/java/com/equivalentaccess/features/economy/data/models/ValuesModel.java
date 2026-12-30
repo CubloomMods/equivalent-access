@@ -2,8 +2,9 @@ package com.equivalentaccess.features.economy.data.models;
 
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.economy.data.parsers.ValueRuleParser;
+import com.equivalentaccess.features.economy.domain.entities.LearnsEntity;
+import com.equivalentaccess.features.economy.domain.entities.ValueEntryEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueOverridesEntity;
-import com.equivalentaccess.features.economy.domain.entities.ValueRuleEntity;
 import com.equivalentaccess.shared.config.models.ReportingModel;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -19,45 +20,27 @@ import java.util.Set;
  * {@code values.json}: an object {@code values} of item id, or {@code #} and a tag id, to a whole
  * value; an item id may instead have an object of value, lesson and rules.
  *
- * @param values the values written, by item id or tag
- * @param learns what selling an item teaches, empty for nothing
- * @param rules what the data on a stack changes, by item id or {@code #} and a tag id
+ * @param entries by item id, or {@code #} and a tag id
+ * @param written the entries as they are written, all layers merged, which a change needs
  */
 public record ValuesModel(
-        Map<String, Long> values,
-        Map<String, Optional<String>> learns,
+        Map<String, ValueEntryEntity> entries,
         boolean builtInValues,
         List<String> problems,
-        Map<String, List<ValueRuleEntity>> rules)
+        JsonObject written)
         implements ReportingModel {
-    /** The words an entry written as an object may have. */
-    private static final Set<String> ENTRY_WORDS =
-            Set.of(
-                    "value",
-                    "learns",
-                    "by",
-                    "each",
-                    "field",
-                    "prices",
-                    "times",
-                    "per_level",
-                    "name",
-                    "level",
-                    "rules");
+    /** The words an entry has besides those of a rule. */
+    private static final Set<String> ENTRY_WORDS = Set.of("value", "learns", "rules");
 
     /** Keeps its own copies. */
     public ValuesModel {
-        values = Map.copyOf(values);
-        learns = Map.copyOf(learns);
+        entries = Map.copyOf(entries);
         problems = List.copyOf(problems);
-        rules = Map.copyOf(rules);
     }
 
     /** Reads the file; an entry of no known form is logged and left out. */
     public static ValuesModel fromJson(JsonObject root) {
-        Map<String, Long> numbers = new LinkedHashMap<>();
-        Map<String, Optional<String>> learns = new LinkedHashMap<>();
-        Map<String, List<ValueRuleEntity>> rules = new LinkedHashMap<>();
+        Map<String, ValueEntryEntity> entries = new LinkedHashMap<>();
         List<String> problems = new ArrayList<>();
         boolean builtIn = !root.has("builtInValues") || root.get("builtInValues").getAsBoolean();
         // a file that only turns the built-in values off needs no list
@@ -68,40 +51,32 @@ public record ValuesModel(
         for (Map.Entry<String, JsonElement> entry : listed.entrySet()) {
             String key = entry.getKey();
             try {
-                JsonElement value = entry.getValue();
-                if (value.isJsonObject()) {
-                    readObject(key, value.getAsJsonObject(), numbers, learns, rules);
-                } else {
-                    numbers.put(key, whole(value));
-                }
+                entries.put(key, entry(key, entry.getValue()));
             } catch (RuntimeException ex) {
                 problems.add("left out the value of '" + key + "': " + ex.getMessage());
                 Constants.Mod.LOG.warn("Left out the value of '{}': {}", key, ex.getMessage());
             }
         }
-        return new ValuesModel(numbers, learns, builtIn, problems, rules);
+        return new ValuesModel(entries, builtIn, problems, listed);
     }
 
-    /** Reads an entry written as an object; a bad one throws and adds nothing. */
-    private static void readObject(
-            String key,
-            JsonObject entry,
-            Map<String, Long> numbers,
-            Map<String, Optional<String>> learns,
-            Map<String, List<ValueRuleEntity>> rules) {
+    /** Reads one entry, a number or an object; a bad one throws. */
+    private static ValueEntryEntity entry(String key, JsonElement written) {
+        if (!written.isJsonObject()) {
+            return new ValueEntryEntity(Optional.of(whole(written)), Optional.empty(), List.of());
+        }
+        JsonObject entry = written.getAsJsonObject();
         if (entry.size() == 0
-                || !ENTRY_WORDS.containsAll(entry.keySet())
+                || !entry.keySet().stream()
+                        .allMatch(w -> ENTRY_WORDS.contains(w) || ValueRuleParser.WORDS.contains(w))
                 // a tag only prices: what a sale teaches is said item by item
                 || (key.startsWith("#") && entry.has("learns"))) {
             throw new IllegalArgumentException("not a value entry");
         }
-        Optional<Long> value = Optional.ofNullable(entry.get("value")).map(ValuesModel::whole);
-        JsonElement taught = entry.get("learns");
-        List<ValueRuleEntity> written = ValueRuleParser.parse(entry);
-        // all are read before any is kept, so that a bad entry adds nothing
-        if (taught != null) learns.put(key, target(taught));
-        value.ifPresent(number -> numbers.put(key, number));
-        if (!written.isEmpty()) rules.put(key, written);
+        return new ValueEntryEntity(
+                Optional.ofNullable(entry.get("value")).map(ValuesModel::whole),
+                Optional.ofNullable(entry.get("learns")).map(ValuesModel::learns),
+                ValueRuleParser.parse(entry));
     }
 
     /** A whole number of 0 or more; anything else throws. */
@@ -111,25 +86,27 @@ public record ValuesModel(
         return amount;
     }
 
-    /** An item id, or empty for {@code false}; anything else throws. */
-    private static Optional<String> target(JsonElement element) {
+    /** An item id, or nothing for {@code false}; anything else throws. */
+    private static LearnsEntity learns(JsonElement element) {
         JsonPrimitive written = element.getAsJsonPrimitive();
-        if (written.isString()) return Optional.of(written.getAsString());
-        if (written.isBoolean() && !written.getAsBoolean()) return Optional.empty();
+        if (written.isString()) return new LearnsEntity(Optional.of(written.getAsString()));
+        if (written.isBoolean() && !written.getAsBoolean()) {
+            return new LearnsEntity(Optional.empty());
+        }
         throw new IllegalArgumentException("not an item id or false");
     }
 
-    /** The entries split into items, tags and what each sale teaches. */
+    /** The entries split into items and tags. */
     public ValueOverridesEntity toOverrides() {
-        Map<String, Long> items = new LinkedHashMap<>();
-        Map<String, Long> tags = new LinkedHashMap<>();
-        values.forEach((key, value) -> {
+        Map<String, ValueEntryEntity> items = new LinkedHashMap<>();
+        Map<String, ValueEntryEntity> tags = new LinkedHashMap<>();
+        entries.forEach((key, entry) -> {
             if (key.startsWith("#")) {
-                tags.put(key.substring(1), value);
+                tags.put(key.substring(1), entry);
             } else {
-                items.put(key, value);
+                items.put(key, entry);
             }
         });
-        return new ValueOverridesEntity(items, tags, learns, builtInValues, rules);
+        return new ValueOverridesEntity(items, tags, builtInValues);
     }
 }

@@ -7,16 +7,14 @@ import java.util.Map;
  *
  * @param values what is dug, gathered or looted
  * @param follows items the game has no recipe to read for, each worth what the named item is
- * @param sellsAs items that trade as another one, such as an enchanted book as a book
+ * @param learns items that trade as another one, such as an enchanted book as a book
  */
 public record ShippedValuesEntity(
-        Map<String, AmountEntity> values,
-        Map<String, String> follows,
-        Map<String, String> sellsAs) {
+        Map<String, AmountEntity> values, Map<String, String> follows, Map<String, String> learns) {
     /** Keeps its own copies. */
     public ShippedValuesEntity {
         values = Map.copyOf(values);
         follows = Map.copyOf(follows);
-        sellsAs = Map.copyOf(sellsAs);
+        learns = Map.copyOf(learns);
     }
 }

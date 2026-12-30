@@ -40,7 +40,7 @@ class DefaultValuesModelTest {
 
             assertEquals(Map.of("a:b", AmountEntity.of(2)), read.values());
             assertEquals(Map.of("a:c", "a:b"), read.follows());
-            assertEquals(Map.of("a:d", "a:b"), read.sellsAs());
+            assertEquals(Map.of("a:d", "a:b"), read.learns());
         }
 
         /** A value with a fraction is refused. */

@@ -9,7 +9,8 @@ All need op level 2.
 `/equivalentaccess check` lists everything that does not work in the config files and datapacks:
 
 - files that cannot be read and entries that were left out;
-- item ids, tags and data components in `values.json` that name nothing, except those of mods that are not installed;
+- item ids, tags and data components in your value files that name nothing, except those of mods that are not installed;
+- items listed in two value files;
 - list prices that make money when two entries are joined;
 - shop entries, commands and data paths that do not resolve;
 - creatures and items the Bestiary files name that the game does not have.
@@ -20,14 +21,25 @@ All need op level 2.
 | --- | --- |
 | `/equivalentaccess value get [item]` | Shows the value, prices, source and what selling teaches. Without an item, the one in your hand |
 | `/equivalentaccess value report <mod>` | Counts the mod's items, those priced only by variant apart, and writes them all to `config/equivalent_access/reports/<mod>.tsv` |
-| `/equivalentaccess value set <item> <value>` | Gives an item a value, in `values.json` |
+| `/equivalentaccess value set <item> <value>` | Gives an item a value |
+| `/equivalentaccess value set hand <value> [component]` | Prices what you hold: the item, or the one line of its table |
+| `/equivalentaccess value data` | Lists the data of what you hold that can be priced; a click copies the component |
 | `/equivalentaccess value remove <item>` | Sets the value to 0, so the item is not traded |
 | `/equivalentaccess value learns <item> <item>` | Makes selling the first teach the second |
 | `/equivalentaccess value learns <item> nothing` | Makes selling teach nothing |
-| `/equivalentaccess value reset <item>` | Takes the whole entry out of `values.json` |
+| `/equivalentaccess value reset <item>` | Takes the whole entry out of your value files |
 
+- A change goes to the file that has the entry, else to `values.json`.
 - `set`, `remove` and `learns` keep the rest of the entry.
 - The report is a tab-separated table of item, value, source and what selling teaches. It opens in any spreadsheet.
+
+### Pricing what you hold
+
+- Without a table for it, the item gets the value: a diamond sword is just a diamond sword.
+- With a table, such as potions by their effect, only the line for what you hold changes. A table from a tag is changed on the tag.
+- To start a table, name the component: `value data` shows it, then `value set hand 40 minecraft:custom_data`.
+- A list such as enchantments needs an item with exactly one entry, at level I.
+- A `times` table and a second table on an entry that writes `by` beside its value are edited in the file.
 
 ## Other
 

@@ -2,10 +2,10 @@ package com.equivalentaccess.features.economy.domain.calculators;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.equivalentaccess.features.economy.Changes;
 import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.entities.DataKeyEntity;
 import com.equivalentaccess.features.economy.domain.entities.TableRuleEntity;
-import com.equivalentaccess.features.economy.domain.entities.ValueOverridesEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueRuleEntity;
 import java.util.List;
 import java.util.Map;
@@ -21,7 +21,7 @@ class ValueTyposCalculatorTest {
     private static List<String> problems(
             Map<String, Long> items, Map<String, Long> tags, Map<String, Optional<String>> learns) {
         return ValueTyposCalculator.problems(
-                new ValueOverridesEntity(items, tags, learns),
+                Changes.of(items, tags, learns),
                 Set.of("a:gem")::contains,
                 Set.of("a", "minecraft")::contains,
                 "a:gems"::equals,
@@ -48,9 +48,9 @@ class ValueTyposCalculatorTest {
         void problemsNamesUnknownItemsInKeysAndTargets() {
             assertEquals(
                     List.of(
-                            "values.json: no item is called a:gme",
-                            "values.json: no item is called a:rok",
-                            "values.json: no item is called diamnd"),
+                            "values: no item is called a:gme",
+                            "values: no item is called a:rok",
+                            "values: no item is called diamnd"),
                     problems(
                             Map.of("diamnd", 1L),
                             Map.of(),
@@ -73,8 +73,8 @@ class ValueTyposCalculatorTest {
         void problemsNamesEmptyTags() {
             assertEquals(
                     List.of(
-                            "values.json: no item is in the tag #a:gmes",
-                            "values.json: no item is in the tag #c:ores"),
+                            "values: no item is in the tag #a:gmes",
+                            "values: no item is in the tag #c:ores"),
                     problems(Map.of(), Map.of("a:gmes", 1L, "c:ores", 1L), Map.of()));
         }
 
@@ -82,7 +82,7 @@ class ValueTyposCalculatorTest {
         @Test
         void problemsNamesAnIdOnceAndSkipsAMissingModsTarget() {
             assertEquals(
-                    List.of("values.json: no item is called a:gme"),
+                    List.of("values: no item is called a:gme"),
                     problems(
                             Map.of("a:gme", 1L),
                             Map.of(),
@@ -93,7 +93,7 @@ class ValueTyposCalculatorTest {
         @Test
         void problemsNamesAnEmptyTagWithoutANamespace() {
             assertEquals(
-                    List.of("values.json: no item is in the tag #logz"),
+                    List.of("values: no item is in the tag #logz"),
                     problems(Map.of(), Map.of("logz", 1L), Map.of()));
         }
 
@@ -105,9 +105,9 @@ class ValueTyposCalculatorTest {
             ValueRuleEntity away = rule("other:kind");
 
             assertEquals(
-                    List.of("values.json: no data component can be read as a:knd"),
+                    List.of("values: no data component can be read as a:knd"),
                     ValueTyposCalculator.problems(
-                            new ValueOverridesEntity(
+                            Changes.of(
                                     Map.of(),
                                     Map.of(),
                                     Map.of(),
@@ -123,9 +123,9 @@ class ValueTyposCalculatorTest {
         @Test
         void problemsNamesAnEmptyTagThatOnlyHoldsRules() {
             assertEquals(
-                    List.of("values.json: no item is in the tag #a:gmes"),
+                    List.of("values: no item is in the tag #a:gmes"),
                     ValueTyposCalculator.problems(
-                            new ValueOverridesEntity(
+                            Changes.of(
                                     Map.of(),
                                     Map.of(),
                                     Map.of(),

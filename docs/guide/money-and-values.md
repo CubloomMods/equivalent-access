@@ -66,6 +66,14 @@ Selling above buying is allowed and logged as a warning, since players can then 
 - `#` names an item tag, and an item beats its tag.
 - An item can instead have an object with `value`, `learns` or both.
 
+### Files in `values/`
+
+A large pack can keep its entries in more files, such as `values/ores.json`, each written as `values.json` is.
+
+- Lowest first: datapacks, then `values/` by file name, then `values.json`.
+- `check` names an item listed in two of your files.
+- A broken file in `values/` is left out, and `check` names it.
+
 ### Value and learns
 
 `learns` is what selling the item teaches. Leave it out for the item itself, name another item, or use `false` for nothing.

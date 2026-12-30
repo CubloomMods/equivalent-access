@@ -1124,6 +1124,12 @@ public final class Constants {
         /** The file of item values. */
         public static final String VALUES_FILE = "values.json";
 
+        /** The values file and the folder beside it, without the ending. */
+        public static final String VALUES_NAME = "values";
+
+        /** The object of a values file that lists the entries. */
+        public static final String VALUES_SECTION = "values";
+
         /** The file of the economy settings. */
         public static final String ECONOMY_FILE = "economy.json";
 

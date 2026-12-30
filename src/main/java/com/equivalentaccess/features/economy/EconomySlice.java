@@ -22,6 +22,8 @@ import com.equivalentaccess.features.economy.domain.states.ClientAccountState;
 import com.equivalentaccess.features.economy.domain.usecases.LearnKnowledgeSetParams;
 import com.equivalentaccess.features.economy.domain.usecases.LearnKnowledgeSetUseCase;
 import com.equivalentaccess.features.economy.domain.usecases.ReportValuesUseCase;
+import com.equivalentaccess.features.economy.domain.usecases.SetHeldValueUseCase;
+import com.equivalentaccess.features.economy.game.commands.HeldValueCommand;
 import com.equivalentaccess.features.economy.game.commands.KnowledgeCommand;
 import com.equivalentaccess.features.economy.game.commands.ValueCommand;
 import com.equivalentaccess.features.economy.game.gateways.PlayerLearnerGateway;
@@ -85,6 +87,9 @@ public final class EconomySlice implements FeatureSlice, KnowledgeTeacherService
     /** The value commands. */
     private final ValueCommand command;
 
+    /** The commands that price the item in hand. */
+    private final HeldValueCommand held;
+
     /** Loads the shipped values; the mod cannot run without them. */
     private static ShippedValuesEntity shipped() {
         try {
@@ -120,12 +125,14 @@ public final class EconomySlice implements FeatureSlice, KnowledgeTeacherService
     public EconomySlice(ConfigSourcesService sources) {
         this.overrides =
                 new JsonOverrideRepository(
-                        sources.file(
-                                Constants.Value.VALUES_FILE,
+                        sources.fileAndFolder(
+                                Constants.Value.VALUES_NAME,
+                                Constants.Value.VALUES_SECTION,
                                 Constants.Value.SAMPLE_VALUES,
                                 ValuesModel::fromJson),
                         new ValuesFileDataSource(
-                                ModPathCalculator.config(Constants.Value.VALUES_FILE)),
+                                ModPathCalculator.config(Constants.Value.VALUES_FILE),
+                                ModPathCalculator.config(Constants.Value.VALUES_NAME)),
                         () -> System.nanoTime() / 1_000_000);
         this.prices =
                 new PriceListService(
@@ -143,6 +150,7 @@ public final class EconomySlice implements FeatureSlice, KnowledgeTeacherService
                                         new ReportFileDataSource(
                                                 ModPathCalculator.config(
                                                         Constants.Value.REPORTS_FOLDER)))));
+        this.held = new HeldValueCommand(new SetHeldValueUseCase(overrides, game), prices);
         this.sets =
                 new JsonKnowledgeSetRepository(
                         sources.file(Constants.Knowledge.FILE, KnowledgeSetsModel::fromJson),
@@ -246,7 +254,10 @@ public final class EconomySlice implements FeatureSlice, KnowledgeTeacherService
         NeoForge.EVENT_BUS.addListener(TagsUpdatedEvent.class, e -> game.reloaded());
         NeoForge.EVENT_BUS.addListener(
                 RegisterCommandsEvent.class,
-                e -> command.register(e.getDispatcher(), e.getBuildContext()));
+                e -> {
+                    command.register(e.getDispatcher(), e.getBuildContext());
+                    held.register(e.getDispatcher());
+                });
         NeoForge.EVENT_BUS.addListener(
                 ServerAboutToStartEvent.class, e -> game.serving(Optional.of(e.getServer())));
         NeoForge.EVENT_BUS.addListener(

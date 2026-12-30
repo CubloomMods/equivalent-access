@@ -14,7 +14,7 @@ Everything is plain JSON under `config/equivalent_access/`, reloaded while the g
 | --- | --- | --- |
 | `access.json` | The ways into the Codex | [The Codex](codex.md) |
 | `economy.json` | Coins and percentages | [Money and values](money-and-values.md) |
-| `values.json` | Your item values | [Money and values](money-and-values.md#item-values) |
+| `values.json`, `values/<name>.json` | Your item values | [Money and values](money-and-values.md#item-values) |
 | `estate.json` | Holdings and base income | [Estate](estate.md) |
 | `skills/<school>.json` | Schools of skills | [Skills](skills.md) |
 | `compasses.json` | Places to sell compasses to | [Compasses](compasses.md) |

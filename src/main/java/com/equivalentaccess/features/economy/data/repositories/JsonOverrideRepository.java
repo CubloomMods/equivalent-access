@@ -4,22 +4,30 @@ import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.errors.Failure;
 import com.equivalentaccess.features.economy.data.datasources.ValuesFileDataSource;
+import com.equivalentaccess.features.economy.data.models.ValuesFileModel;
 import com.equivalentaccess.features.economy.data.models.ValuesModel;
+import com.equivalentaccess.features.economy.domain.entities.TableLineEntity;
+import com.equivalentaccess.features.economy.domain.entities.ValueEntryEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueOverridesEntity;
 import com.equivalentaccess.features.economy.domain.repositories.OverrideRepository;
 import com.equivalentaccess.shared.config.caches.ReloadingConfigCache;
 import com.equivalentaccess.shared.config.datasources.ConfigDataSource;
 import com.equivalentaccess.shared.config.exceptions.ConfigException;
 import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
+import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 
-/** The changes of {@code values.json}. */
+/** The changes of the values files. */
 public final class JsonOverrideRepository implements OverrideRepository {
     /** The values file, read again when it changes. */
     private final ReloadingConfigCache<ValuesModel, ValueOverridesEntity> config;
+
+    /** The same files as the game reads them, for what an entry says in all of them. */
+    private final ConfigDataSource<ValuesModel> source;
 
     /** Writes the changes commands make. */
     private final ValuesFileDataSource file;
@@ -33,6 +41,7 @@ public final class JsonOverrideRepository implements OverrideRepository {
         this.config =
                 new ReloadingConfigCache<>(
                         source, ValuesModel::toOverrides, ValueOverridesEntity.NONE, clock);
+        this.source = source;
         this.file = file;
     }
 
@@ -42,81 +51,124 @@ public final class JsonOverrideRepository implements OverrideRepository {
         return config.get();
     }
 
-    /** Whether the values file has the entry; one that cannot be read has none. */
+    /** The config file that has the entry and wins; broken ones have none. */
     @Override
-    public boolean inFile(String key) {
+    public Optional<String> fileOf(String key) {
         try {
-            // a file may only turn the built-in values off, and then has no list
-            JsonObject root = file.read();
-            return root.has("values") && root.getAsJsonObject("values").has(key);
+            return holding(key).keySet().stream().reduce((lower, upper) -> upper).map(file::label);
         } catch (ConfigException ex) {
-            return false;
+            return Optional.empty();
         }
     }
 
-    /** Writes a value beside what the entry teaches, or takes the whole entry out when empty. */
+    /**
+     * Writes a value beside what the entry teaches, in the file that has the entry, or takes the
+     * whole entry out of every file when empty.
+     */
     @Override
     public Optional<Failure> change(String itemId, Optional<Long> value) {
-        return rewrite(
-                itemId,
-                values ->
-                        value.ifPresentOrElse(
-                                amount -> setValue(values, itemId, amount),
-                                () -> values.remove(itemId)));
+        ValueEntryEntity known = known(itemId);
+        boolean saysMore = known.learns().isPresent() || !known.rules().isEmpty();
+        if (value.isPresent()) {
+            return rewrite(itemId, model -> model.setValue(itemId, value.get(), saysMore));
+        }
+        try {
+            for (Map.Entry<Path, ValuesFileModel> held : holding(itemId).entrySet()) {
+                held.getValue().remove(itemId);
+                save(held.getKey(), held.getValue());
+            }
+            return Optional.empty();
+        } catch (ConfigException ex) {
+            return broken(itemId, ex);
+        }
     }
 
     /** Writes what a sale teaches, keeping the entry's value. */
     @Override
     public Optional<Failure> teach(String itemId, Optional<String> target) {
-        return rewrite(
-                itemId,
-                values -> {
-                    JsonObject entry = objectOf(values, itemId);
-                    target.ifPresentOrElse(
-                            item -> entry.addProperty("learns", item),
-                            () -> entry.addProperty("learns", false));
-                    values.add(itemId, entry);
-                });
+        return rewrite(itemId, model -> model.setLearns(itemId, target, known(itemId).value()));
     }
 
-    /** A number, unless a datapack's lesson or rules would be dropped by one. */
-    private void setValue(JsonObject values, String itemId, long amount) {
-        JsonElement written = values.get(itemId);
-        boolean object = written != null && written.isJsonObject();
-        if (!object && !get().learns().containsKey(itemId) && !get().rules().containsKey(itemId)) {
-            values.addProperty(itemId, amount);
-            return;
-        }
-        JsonObject entry = objectOf(values, itemId);
-        entry.addProperty("value", amount);
-        values.add(itemId, entry);
-    }
-
-    /** The item's entry as an object, starting from the value it has here or in a datapack. */
-    private JsonObject objectOf(JsonObject values, String itemId) {
-        JsonElement written = values.get(itemId);
-        if (written != null && written.isJsonObject()) return written.getAsJsonObject();
-        JsonObject entry = new JsonObject();
-        if (written != null) {
-            entry.add("value", written);
-        } else {
-            Optional.ofNullable(get().items().get(itemId))
-                    .ifPresent(amount -> entry.addProperty("value", amount));
-        }
-        return entry;
-    }
-
-    /** Reads the file, changes its values and writes it back; a broken file is left alone. */
-    private Optional<Failure> rewrite(String itemId, Consumer<JsonObject> edit) {
+    /** Writes one line of a table into the file that has the entry, else the values file. */
+    @Override
+    public Optional<Failure> price(TableLineEntity line) {
         try {
-            JsonObject root = file.read();
-            if (!root.has("values")) root.add("values", new JsonObject());
-            edit.accept(root.getAsJsonObject("values"));
-            file.write(root);
+            JsonElement merged = source.read().written().get(line.entry());
+            Path path = winner(line.entry());
+            ValuesFileModel model = file.read(path);
+            Optional<Long> value = entry(line.entry()).value();
+            if (!model.setLine(line, Optional.ofNullable(merged), value)) {
+                return Failure.of(Enums.FailureReason.NOT_ALLOWED);
+            }
+            save(path, model);
             return Optional.empty();
         } catch (ConfigException ex) {
-            Constants.Mod.LOG.error("Could not change the entry of {}", itemId, ex);
-            return Failure.of(Enums.FailureReason.BROKEN);
+            return broken(line.entry(), ex);
         }
+    }
+
+    /** What every layer together says of the item or {@code #} tag. */
+    private ValueEntryEntity entry(String key) {
+        Map<String, ValueEntryEntity> entries = key.startsWith("#") ? get().tags() : get().items();
+        return entries.getOrDefault(
+                key.startsWith("#") ? key.substring(1) : key, ValueEntryEntity.EMPTY);
+    }
+
+    /** The file a change of the entry goes to. */
+    private Path winner(String key) throws ConfigException {
+        return holding(key).keySet().stream().reduce((lower, upper) -> upper).orElseGet(file::main);
+    }
+
+    /** What every layer together says of the item. */
+    private ValueEntryEntity known(String itemId) {
+        return get().items().getOrDefault(itemId, ValueEntryEntity.EMPTY);
+    }
+
+    /**
+     * The config files that have the entry, the one that wins last. A broken file of the folder is
+     * skipped, as it is when the values are loaded.
+     *
+     * @throws ConfigException when the folder or the values file cannot be read
+     */
+    private Map<Path, ValuesFileModel> holding(String key) throws ConfigException {
+        Map<Path, ValuesFileModel> found = new LinkedHashMap<>();
+        for (Path path : file.files()) {
+            try {
+                ValuesFileModel model = file.read(path);
+                if (model.has(key)) found.put(path, model);
+            } catch (ConfigException ex) {
+                if (path.equals(file.main())) throw ex;
+                Constants.Mod.LOG.warn("Could not look into {}", path, ex);
+            }
+        }
+        return found;
+    }
+
+    /**
+     * Edits the file that has the entry, else the values file, and writes it back; a broken file is
+     * left alone.
+     */
+    private Optional<Failure> rewrite(String itemId, Consumer<ValuesFileModel> edit) {
+        try {
+            Path path = winner(itemId);
+            ValuesFileModel model = file.read(path);
+            edit.accept(model);
+            save(path, model);
+            return Optional.empty();
+        } catch (ConfigException ex) {
+            return broken(itemId, ex);
+        }
+    }
+
+    /** Writes the file, so that the next answer already counts it. */
+    private void save(Path path, ValuesFileModel model) throws ConfigException {
+        file.write(path, model);
+        config.expire();
+    }
+
+    /** Logs why nothing was changed. */
+    private static Optional<Failure> broken(String itemId, ConfigException ex) {
+        Constants.Mod.LOG.error("Could not change the entry of {}", itemId, ex);
+        return Failure.of(Enums.FailureReason.BROKEN);
     }
 }

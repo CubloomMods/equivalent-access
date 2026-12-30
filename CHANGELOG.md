@@ -4,6 +4,8 @@
 
 ### Added
 
+- `value set hand` prices the held item or one table line; `value data` shows what can be priced.
+- Item values can be split into files under `values/`.
 - `each` rules price lists such as enchantments, and a tag can hold rules.
 - Rules price variants of one item, such as potions or spell tomes, by their data.
 - A `values.json` entry can set `value` and `learns` together.
@@ -15,6 +17,7 @@
 
 - One `check` covers everything; `shop check` and `bestiary check` are gone.
 - `value set` and `value remove` keep the rest of an entry.
+- Value commands change the file that holds the entry.
 - `sells_as` is gone: write `learns` in your `values.json` instead.
 - Server and players must both update: the price message between them changed.
 - `value set` and the Bestiary's price show your coins instead of copper.
