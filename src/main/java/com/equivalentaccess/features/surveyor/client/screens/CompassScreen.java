@@ -395,13 +395,9 @@ public final class CompassScreen implements CodexPanelScreen {
         return host.left() + PRICE_RIGHT - priceWidth(host, row);
     }
 
-    /** How wide a price's button is: the price and "buy?" take each other's place. */
+    /** How wide a price's button is. */
     private int priceWidth(CodexHostScreen host, CompassRowEntity row) {
-        int words =
-                Math.max(
-                        host.font().width(CompassWordsFormatter.words("buy")),
-                        host.font().width(CoinLabelsFormatter.component(row.price())));
-        return Math.max(32, words + 8);
+        return Math.max(32, host.font().width(CoinLabelsFormatter.component(row.price())) + 8);
     }
 
     /** What a click on a sign's button does, or why it cannot take. */
@@ -410,10 +406,7 @@ public final class CompassScreen implements CodexPanelScreen {
             case STORED ->
                     CompassWordsFormatter.words(PlacePageRenderer.room(host) ? "take" : "no_room");
             case CARRIED -> CompassWordsFormatter.words("return");
-            case FOR_SALE ->
-                    state.asking(row.id())
-                            ? CompassWordsFormatter.words("buy")
-                            : CoinLabelsFormatter.component(row.price());
+            case FOR_SALE -> CoinLabelsFormatter.component(row.price());
         };
     }
 

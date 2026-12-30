@@ -34,9 +34,6 @@ public final class CompassPageState {
     /** The first choice of the open picker that is shown. */
     private int pickerScroll;
 
-    /** The place whose price was clicked once. */
-    private Optional<String> asking = Optional.empty();
-
     /** The place whose page is open. */
     private Optional<String> opened = Optional.empty();
 
@@ -48,14 +45,12 @@ public final class CompassPageState {
     /** Shows the page of a place. */
     public void open(String id) {
         opened = Optional.of(id);
-        asking = Optional.empty();
         picker = Optional.empty();
     }
 
     /** Leaves the page of a place. */
     public void back() {
         opened = Optional.empty();
-        asking = Optional.empty();
     }
 
     /** The picked dimension; empty for any. */
@@ -103,17 +98,11 @@ public final class CompassPageState {
         return pickerScroll;
     }
 
-    /** Whether this place's price was clicked once. */
-    public boolean asking(String id) {
-        return asking.map(id::equals).orElse(false);
-    }
-
     /** Opens a picker, or closes it when it is the open one. */
     public void togglePicker(Enums.Picker which) {
         picker = picker.equals(Optional.of(which)) ? Optional.empty() : Optional.of(which);
         pickerQuery = "";
         pickerScroll = 0;
-        asking = Optional.empty();
     }
 
     /** Closes the open picker. */
@@ -166,7 +155,6 @@ public final class CompassPageState {
     public void toggleGroup(String category) {
         openGroup =
                 openGroup.equals(Optional.of(category)) ? Optional.empty() : Optional.of(category);
-        asking = Optional.empty();
     }
 
     /** Moves the list. */
@@ -175,20 +163,14 @@ public final class CompassPageState {
     }
 
     /**
-     * What a click on a sign asks of the server. The first click on a price only asks the player to
-     * click again, and a stored compass is not asked for without {@code room} for it.
+     * What a click on a sign asks of the server: a price buys at once, and a stored compass is not
+     * asked for without {@code room} for it.
      */
     public Optional<Enums.CompassAction> click(CompassRowEntity row, boolean room) {
-        boolean agreed = asking(row.id());
-        asking = Optional.empty();
         return switch (row.standing()) {
             case STORED -> Optional.of(Enums.CompassAction.TAKE).filter(take -> room);
             case CARRIED -> Optional.of(Enums.CompassAction.RETURN);
-            case FOR_SALE -> {
-                if (agreed) yield Optional.of(Enums.CompassAction.BUY);
-                asking = Optional.of(row.id());
-                yield Optional.empty();
-            }
+            case FOR_SALE -> Optional.of(Enums.CompassAction.BUY);
         };
     }
 
@@ -196,6 +178,5 @@ public final class CompassPageState {
     private void restart() {
         opened = Optional.empty();
         scroll = 0;
-        asking = Optional.empty();
     }
 }
