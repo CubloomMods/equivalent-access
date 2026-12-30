@@ -1,10 +1,7 @@
 {
-    "access.json": { "table": "", "tablet": "", "key": "" },
     "chat_filters.json": { "hide": "" },
     "defaults.json": {},
     "economy/settings.json": {
-        "buyPercent": "",
-        "sellPercent": "",
         "money": { "coins": [{ "name": "", "worth": "", "icon": "", "symbol": "", "before": "" }] }
     },
     "economy/values.json": { "values": "", "builtInValues": "" },

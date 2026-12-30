@@ -9,7 +9,7 @@ com/equivalentaccess/
   EquivalentAccess   builds the shared services and composes the features
   app/               FeatureSlice and TabSlice, the contracts features register through
   core/              constants, enums and failures
-  shared/            config reading, a bounded cache, platform helpers, text formatting, request throttling and the chat filter
+  shared/            config reading, player and world settings, a bounded cache, platform helpers, text formatting, request throttling and the chat filter
   features/          one folder per product area
 ```
 
@@ -108,7 +108,7 @@ A `ReloadingConfigCache` looks at its source at most once a second, and at once 
 
 The key sends `OpenCodexPayload`, or a player right-clicks the table or the tablet, and the server opens `CodexMenu`: the player's inventory and a sell slot.
 
-- The server opens it only by a way that `access.json` leaves on, and closes it when that way no longer holds.
+- The server opens it only by a way that the world settings leave on, and closes it when that way no longer holds.
 - A tab's purchase is refused unless `CodexSessionState` says the sender has the Codex open.
 
 - The sell slot never holds an item. A click on it, or a shift-click in the inventory, offers the stack where it is.

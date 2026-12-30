@@ -212,4 +212,26 @@ class AccountEntityTest {
             assertTrue(account.locked().isEmpty());
         }
     }
+
+    /** Cases for {@code set()}. */
+    @Nested
+    @DisplayName("Method set() behaves correctly")
+    class SetBalance {
+        /** Any amount from nothing up replaces the balance. */
+        @Test
+        void setWithAnAmountReplacesTheBalance() {
+            assertTrue(account.set(250));
+            assertEquals(250, balance);
+            assertTrue(account.set(0));
+            assertEquals(0, balance);
+        }
+
+        /** A negative balance is refused. */
+        @Test
+        void setWithANegativeAmountChangesNothing() {
+            assertFalse(account.set(-1));
+            assertEquals(100, balance);
+            assertEquals(0, writes);
+        }
+    }
 }

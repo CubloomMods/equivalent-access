@@ -15,6 +15,7 @@ import com.equivalentaccess.features.economy.data.repositories.JsonKnowledgeSetR
 import com.equivalentaccess.features.economy.data.repositories.JsonOverrideRepository;
 import com.equivalentaccess.features.economy.domain.calculators.SteepTablesCalculator;
 import com.equivalentaccess.features.economy.domain.calculators.ValueTyposCalculator;
+import com.equivalentaccess.features.economy.domain.entities.EconomySettingsEntity;
 import com.equivalentaccess.features.economy.domain.entities.ShippedValuesEntity;
 import com.equivalentaccess.features.economy.domain.repositories.KnowledgeSetRepository;
 import com.equivalentaccess.features.economy.domain.services.ItemValuesService;
@@ -22,10 +23,13 @@ import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import com.equivalentaccess.features.economy.domain.states.ClientAccountState;
 import com.equivalentaccess.features.economy.domain.usecases.LearnKnowledgeSetParams;
 import com.equivalentaccess.features.economy.domain.usecases.LearnKnowledgeSetUseCase;
+import com.equivalentaccess.features.economy.domain.usecases.PayUseCase;
 import com.equivalentaccess.features.economy.domain.usecases.ReportValuesUseCase;
 import com.equivalentaccess.features.economy.domain.usecases.SetHeldValueUseCase;
+import com.equivalentaccess.features.economy.game.commands.BalanceCommand;
 import com.equivalentaccess.features.economy.game.commands.HeldValueCommand;
 import com.equivalentaccess.features.economy.game.commands.KnowledgeCommand;
+import com.equivalentaccess.features.economy.game.commands.PayCommand;
 import com.equivalentaccess.features.economy.game.commands.ValueCommand;
 import com.equivalentaccess.features.economy.game.gateways.PlayerLearnerGateway;
 import com.equivalentaccess.features.economy.game.gateways.RegistryGameItemsGateway;
@@ -43,6 +47,7 @@ import com.equivalentaccess.shared.config.exceptions.ConfigException;
 import com.equivalentaccess.shared.config.services.ConfigSourcesService;
 import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
 import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
+import com.equivalentaccess.shared.settings.repositories.WorldSettingsRepository;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -116,6 +121,9 @@ public final class EconomySlice implements FeatureSlice, KnowledgeTeacherService
         }
     }
 
+    /** Prices that sell at the default percentage, whatever the world says. */
+    private final PriceListService standardPrices;
+
     /** Every player's account, handed to the features that charge or pay. */
     private final AccountsService accounts = new AccountsService();
 
@@ -136,7 +144,7 @@ public final class EconomySlice implements FeatureSlice, KnowledgeTeacherService
             new LinkedHashMap<>();
 
     /** Builds the economy and registers its items. */
-    public EconomySlice(ConfigSourcesService sources) {
+    public EconomySlice(ConfigSourcesService sources, WorldSettingsRepository world) {
         this.overrides =
                 new JsonOverrideRepository(
                         sources.fileAndFolder(
@@ -148,12 +156,20 @@ public final class EconomySlice implements FeatureSlice, KnowledgeTeacherService
                                 ModPathCalculator.config(Constants.Value.VALUES_FILE),
                                 ModPathCalculator.config(Constants.Value.VALUES_NAME)),
                         () -> System.nanoTime() / 1_000_000);
-        this.prices =
+        ItemValuesService values = new ItemValuesService(shipped, overrides, game);
+        JsonEconomyRepository economy =
+                new JsonEconomyRepository(
+                        sources.file(Constants.Value.ECONOMY_FILE, EconomyModel::fromJson),
+                        () -> System.nanoTime() / 1_000_000,
+                        world::sellPercent);
+        this.prices = new PriceListService(values, economy);
+        this.standardPrices =
                 new PriceListService(
-                        new ItemValuesService(shipped, overrides, game),
-                        new JsonEconomyRepository(
-                                sources.file(Constants.Value.ECONOMY_FILE, EconomyModel::fromJson),
-                                () -> System.nanoTime() / 1_000_000));
+                        values,
+                        () ->
+                                new EconomySettingsEntity(
+                                        Constants.Value.DEFAULT_SELL_PERCENT,
+                                        economy.get().money()));
         this.command =
                 new ValueCommand(
                         overrides,
@@ -228,6 +244,11 @@ public final class EconomySlice implements FeatureSlice, KnowledgeTeacherService
     /** What items cost and pay. */
     public PriceListService prices() {
         return prices;
+    }
+
+    /** Prices at the default sale percentage, for what the world's must not move. */
+    public PriceListService standardPrices() {
+        return standardPrices;
     }
 
     /** The accounts on the server. */
@@ -325,6 +346,14 @@ public final class EconomySlice implements FeatureSlice, KnowledgeTeacherService
                     ItemStack stack = new ItemStack(scroll.get());
                     stack.set(KnowledgeItemsRegistry.SET.get(), Constants.Knowledge.DEFAULT_SET);
                     event.accept(stack);
+                });
+        BalanceCommand balance = new BalanceCommand(accounts);
+        PayCommand pay = new PayCommand(new PayUseCase(), accounts);
+        NeoForge.EVENT_BUS.addListener(
+                RegisterCommandsEvent.class,
+                e -> {
+                    balance.register(e.getDispatcher());
+                    pay.register(e.getDispatcher());
                 });
         KnowledgeCommand command = new KnowledgeCommand(sets, learn, accounts, prices);
         NeoForge.EVENT_BUS.addListener(

@@ -46,6 +46,7 @@ public final class BestiaryCommand {
                 RootCommand.literal()
                         .then(
                                 Commands.literal("bestiary")
+                                        .requires(RootCommand::isOperator)
                                         .then(onCreature("edit", this::edit))
                                         .then(onCreature("info", this::info))));
     }

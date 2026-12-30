@@ -37,7 +37,7 @@ class ReportValuesUseCaseTest {
                                             Enums.ValueOrigin.BUILT_IN),
                                     "a:rock",
                                     item("a:rock", Optional.empty(), Enums.ValueOrigin.REMOVED))),
-                    () -> new EconomySettingsEntity(100, 75));
+                    () -> new EconomySettingsEntity(75));
 
     /** One item of the test's values. */
     private static ItemValueEntity item(
@@ -105,7 +105,7 @@ class ReportValuesUseCaseTest {
                                                                     Enums.ValueOrigin.REMOVED,
                                                                     List.of())),
                                                     List.of(rule)))),
-                            () -> new EconomySettingsEntity(100, 75));
+                            () -> new EconomySettingsEntity(75));
 
             ReportValuesResult result =
                     new ReportValuesUseCase(

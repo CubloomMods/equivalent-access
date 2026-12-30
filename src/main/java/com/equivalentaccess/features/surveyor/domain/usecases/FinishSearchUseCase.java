@@ -1,6 +1,7 @@
 package com.equivalentaccess.features.surveyor.domain.usecases;
 
 import com.equivalentaccess.core.constants.Enums;
+import com.equivalentaccess.features.surveyor.domain.calculators.CompassDistanceCalculator;
 import com.equivalentaccess.features.surveyor.domain.entities.FoundSpotEntity;
 import java.util.Optional;
 
@@ -22,6 +23,7 @@ public final class FinishSearchUseCase {
         return new SearchCompassResult(
                 same ? Enums.SearchOutcome.SAME_PLACE : Enums.SearchOutcome.NEW_PLACE,
                 params.found(),
-                Math.round(Math.hypot(spot.x() - params.x(), spot.z() - params.z())));
+                CompassDistanceCalculator.of(spot, params.dimension(), params.x(), params.z())
+                        .orElse(0));
     }
 }

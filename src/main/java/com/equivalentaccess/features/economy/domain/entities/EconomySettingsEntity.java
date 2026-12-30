@@ -1,32 +1,23 @@
 package com.equivalentaccess.features.economy.domain.entities;
 
 /**
- * What the economy takes for a purchase and gives for a sale, as percentages of an item's value. A
- * pack may set any pair; selling above buying lets players earn by trading back and forth.
+ * What a sale gives, as a percentage of the buy price, which is the item's value. A sale never pays
+ * more than buying costs, so that trading back and forth earns nothing.
  *
- * @param buyPercent at least 1
- * @param sellPercent at least 0
+ * @param sellPercent from 0 to 100
  * @param money the coins amounts are written in
  */
-public record EconomySettingsEntity(int buyPercent, int sellPercent, MoneyEntity money) {
-    /** Percentages with the mod's own coins. */
-    public EconomySettingsEntity(int buyPercent, int sellPercent) {
-        this(buyPercent, sellPercent, MoneyEntity.DEFAULT);
+public record EconomySettingsEntity(int sellPercent, MoneyEntity money) {
+    /** The percentage with the mod's own coins. */
+    public EconomySettingsEntity(int sellPercent) {
+        this(sellPercent, MoneyEntity.DEFAULT);
     }
 
-    /** Rejects percentages that would give items away or take money for a sale. */
+    /** Rejects a percentage that would take money for a sale or pay more than buying costs. */
     public EconomySettingsEntity {
-        if (buyPercent < 1 || sellPercent < 0) {
+        if (sellPercent < 0 || sellPercent > 100) {
             throw new IllegalArgumentException(
-                    "buyPercent must be at least 1 and sellPercent at least 0, not "
-                            + buyPercent
-                            + " and "
-                            + sellPercent);
+                    "sellPercent must be from 0 to 100, not " + sellPercent);
         }
-    }
-
-    /** True when buying and reselling earns money. */
-    public boolean sellsAboveBuying() {
-        return sellPercent > buyPercent;
     }
 }

@@ -163,7 +163,7 @@ public final class SkillsRenderer {
                                 .ifPresent(s -> arrow(host, g, s, target));
                 case HOME -> home(host, g, target);
                 case SEARCH -> magnifier(host, g, target);
-                case SCHOOL, BUTTON, RESULT, OTHER_SCHOOL, EXTRA -> {}
+                case SCHOOL, BUTTON, RESULT, OTHER_SCHOOL, EXTRA, CLOSE -> {}
             }
         }
     }
@@ -259,8 +259,10 @@ public final class SkillsRenderer {
                                 ? words("free")
                                 : CoinLabelsFormatter.component(card.price());
         int priceWidth = host.font().width(price);
-        text(host, g, price, 167 - priceWidth, y + 7, theme.balance());
-        text(host, g, fit(host, card.title(), 126 - priceWidth), 37, y + 7, theme.title());
+        // the cross takes the corner, so the price and the title end before it
+        text(host, g, price, 153 - priceWidth, y + 7, theme.balance());
+        text(host, g, fit(host, card.title(), 112 - priceWidth), 37, y + 7, theme.title());
+        text(host, g, Component.literal("\u00d7"), 160, y + 7, theme.muted());
         int room = 130;
         if (!card.other().isEmpty()) {
             Component other = fit(host, "+ " + school, 60);

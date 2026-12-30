@@ -13,6 +13,7 @@ Equivalent Access is an economy mod for Minecraft 1.21.1 (NeoForge), made for mo
 - Sells skills, holdings that earn over time, and compasses to places.
 - Lets a pack add shops and once-a-player rewards.
 - Keeps every balance, price and purchase on the server.
+- Lets players send coins to each other with a command.
 - Reads plain JSON from the config folder or a datapack, and lets resource packs restyle it.
 
 ## Limits
@@ -24,4 +25,4 @@ Equivalent Access is an economy mod for Minecraft 1.21.1 (NeoForge), made for mo
 
 ## Not planned
 
-A required dependency on another mod, player-to-player trading, or content a pack cannot remove.
+A required dependency on another mod, player-to-player item trading, or content a pack cannot remove.

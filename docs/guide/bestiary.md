@@ -73,6 +73,12 @@ Items another mod spawns from its own code still appear whatever `loot` and `kee
 
 Gear a summoned creature appears with never drops, except what a fox holds and a strider's saddle, which are a bonus. What it picks up or a player gives it always drops; `loot` and `keep` apply only to what its death makes.
 
+Summoned creatures, what they split or turn into and what they shoot leave blocks alone. They also pick nothing up.
+
+- `/gamerule summonedCreaturesDamageBlocks true` lets them damage blocks, and pick things up.
+- Their attacks always hurt. With `mobGriefing` off nothing is damaged either way.
+- A blaze that dies before its fireball lands can still leave fire, as in vanilla.
+
 A summoned slime is the smallest size and a magma cube the next one, to match the price.
 
 A boss is what the game tags `c:bosses`, plus the warden and the elder guardian. Their trophies are `equivalent_access:wardens_heart` and `equivalent_access:elder_guardian_eye`, valued in `economy/values.json` like any item. A trophy drops only where the creature would drop loot, so not with `doMobLoot` off.

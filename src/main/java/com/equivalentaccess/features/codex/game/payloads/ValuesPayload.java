@@ -10,13 +10,9 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-/** Server to client: every item and the percentages, so that hovering can show prices. */
+/** Server to client: every item and the sale percentage, so that hovering can show prices. */
 public record ValuesPayload(
-        List<ValueRuleDto> rules,
-        List<ItemValueDto> items,
-        int buyPercent,
-        int sellPercent,
-        MoneyEntity money)
+        List<ValueRuleDto> rules, List<ItemValueDto> items, int sellPercent, MoneyEntity money)
         implements CustomPacketPayload {
     /** Keeps its own copy. */
     public ValuesPayload {
@@ -34,8 +30,6 @@ public record ValuesPayload(
                     ValuesPayload::rules,
                     ItemValueDto.CODEC.apply(ByteBufCodecs.list()),
                     ValuesPayload::items,
-                    ByteBufCodecs.VAR_INT,
-                    ValuesPayload::buyPercent,
                     ByteBufCodecs.VAR_INT,
                     ValuesPayload::sellPercent,
                     CoinDto.MONEY,

@@ -31,6 +31,9 @@ public final class SkillsLayoutCalculator {
     /** The middle of a ring, across. */
     public static final int RING_X = 90;
 
+    /** How wide the page is. */
+    private static final int WIDTH = 180;
+
     /** Holds functions only: never made. */
     private SkillsLayoutCalculator() {}
 
@@ -174,6 +177,7 @@ public final class SkillsLayoutCalculator {
         int lines = state.cardLines();
         List<SkillTargetEntity> out = new ArrayList<>();
         out.add(button());
+        out.add(close(lines));
         String open = state.card().orElse("");
         school.ranks().stream()
                 .flatMap(r -> r.skills().stream())
@@ -205,6 +209,16 @@ public final class SkillsLayoutCalculator {
     /** Whether there is a school with this id. */
     private static boolean offers(List<SchoolViewEntity> schools, String id) {
         return schools.stream().anyMatch(s -> s.id().equals(id));
+    }
+
+    /** The cross in the sheet's top corner. */
+    private static SkillTargetEntity close(int lines) {
+        return new SkillTargetEntity(Enums.SkillTarget.CLOSE, "", 157, cardY(lines) + 5, 11, 11);
+    }
+
+    /** Whether a point of the window lies on the page above the sheet, where a click closes it. */
+    public static boolean aboveCard(double x, double y, int lines) {
+        return x >= 0 && x < WIDTH && y >= 0 && y < cardY(lines);
     }
 
     /** The button at the foot of a card. */

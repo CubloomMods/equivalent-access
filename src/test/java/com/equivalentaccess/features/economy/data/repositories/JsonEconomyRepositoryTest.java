@@ -1,13 +1,16 @@
 package com.equivalentaccess.features.economy.data.repositories;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import com.equivalentaccess.features.economy.data.models.EconomyModel;
 import com.equivalentaccess.features.economy.domain.entities.EconomySettingsEntity;
+import com.equivalentaccess.features.economy.domain.entities.MoneyEntity;
 import com.equivalentaccess.shared.config.datasources.ConfigDataSource;
 import com.equivalentaccess.shared.config.exceptions.ConfigException;
 import com.google.gson.JsonParser;
 import java.util.OptionalLong;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.DisplayName;
@@ -25,8 +28,12 @@ class JsonEconomyRepositoryTest {
     /** Grows on each write, as a modification time does. */
     private long stamp;
 
+    /** What the world says a sale pays. */
+    private final AtomicInteger percent = new AtomicInteger(75);
+
     /** A repository over the pretend file. */
-    private final JsonEconomyRepository repository = new JsonEconomyRepository(source(), time::get);
+    private final JsonEconomyRepository repository =
+            new JsonEconomyRepository(source(), time::get, percent::get);
 
     /** The pretend file as a config source. */
     private ConfigDataSource<EconomyModel> source() {
@@ -67,19 +74,30 @@ class JsonEconomyRepositoryTest {
     @Nested
     @DisplayName("Method get() behaves correctly")
     class Read {
-        /** No file means the usual percentages. */
+        /** No file means the mod's coins. */
         @Test
-        void readWithNoFileReturnsTheStartingValue() {
-            assertEquals(new EconomySettingsEntity(100, 75), repository.get());
+        void getWithNoFileReturnsTheDefaultCoins() {
+            assertEquals(new EconomySettingsEntity(75), repository.get());
         }
 
-        /** A broken edit keeps what was last read. */
+        /** The percentage is the world's, read each time. */
         @Test
-        void readAfterAWrongChangeKeepsTheLastGoodValue() {
-            write("{\"buyPercent\":90,\"sellPercent\":40}");
-            assertEquals(new EconomySettingsEntity(90, 40), repository.get());
-            write("{\"buyPercent\":0,\"sellPercent\":40}");
-            assertEquals(new EconomySettingsEntity(90, 40), repository.get());
+        void getFollowsTheWorldsPercentage() {
+            percent.set(40);
+
+            assertEquals(40, repository.get().sellPercent());
+        }
+
+        /** A broken edit keeps the coins last read. */
+        @Test
+        void getAfterAWrongChangeKeepsTheLastGoodCoins() {
+            write("{\"money\":{\"coins\":[{\"name\":\"gem\",\"worth\":1,\"symbol\":\"G\"}]}}");
+            MoneyEntity read = repository.get().money();
+            assertNotEquals(MoneyEntity.DEFAULT, read);
+
+            write("not json");
+
+            assertEquals(read, repository.get().money());
         }
     }
 }

@@ -155,4 +155,23 @@ class SigilPriceCalculatorTest {
             assertEquals(200, price("minecraft:boss", true, "{}", Map.of("m:junk", 1.0)));
         }
     }
+
+    /** Cases for {@code scaled()}. */
+    @Nested
+    @DisplayName("Method scaled() behaves correctly")
+    class Scaled {
+        /** The percentage applies, and a price never becomes free. */
+        @Test
+        void scaledWithAPercentageNeverGoesBelowOne() {
+            assertEquals(200, SigilPriceCalculator.scaled(100, 200));
+            assertEquals(1, SigilPriceCalculator.scaled(100, 0));
+        }
+
+        /** No price stays no price, and a price still being worked out stays so. */
+        @Test
+        void scaledWithoutAPriceKeepsIt() {
+            assertEquals(0, SigilPriceCalculator.scaled(0, 200));
+            assertEquals(-1, SigilPriceCalculator.scaled(-1, 200));
+        }
+    }
 }

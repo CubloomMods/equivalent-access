@@ -18,10 +18,10 @@ public final class PriceListService {
     /** Every item's value. */
     private final ValueRepository values;
 
-    /** The buy and sell percentages. */
+    /** What a sale pays, and the coins. */
     private final EconomyRepository economy;
 
-    /** Prices from {@code values} at the percentages of {@code economy}. */
+    /** Prices from {@code values} selling at the percentage of {@code economy}. */
     public PriceListService(ValueRepository values, EconomyRepository economy) {
         this.values = values;
         this.economy = economy;
@@ -58,7 +58,7 @@ public final class PriceListService {
         return values.origin(itemId);
     }
 
-    /** The percentages in use. */
+    /** The settings in use. */
     public EconomySettingsEntity settings() {
         return economy.get();
     }
@@ -90,9 +90,9 @@ public final class PriceListService {
         return item(itemId).value().isPresent();
     }
 
-    /** What buying one costs, exactly; a purchase rounds the total of all of them. */
+    /** What buying one costs, which is its value; a purchase rounds the total of all of them. */
     public AmountEntity buyValue(String itemId) {
-        return value(itemId).times(economy.get().buyPercent()).dividedBy(100);
+        return value(itemId);
     }
 
     /** What buying just one costs. */

@@ -33,6 +33,7 @@ public final class CompassClientHandler implements IClientItemExtensions {
 
     /** Draws {@code item} as a compass and reloads its pictures with the resource packs. */
     public static void register(IEventBus modBus, Supplier<? extends Item> item) {
+        CompassDistanceHandler.register(modBus, item);
         CompassClientHandler handler = new CompassClientHandler();
         modBus.addListener(
                 (RegisterClientExtensionsEvent event) -> event.registerItem(handler, item.get()));

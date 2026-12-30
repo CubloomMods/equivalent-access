@@ -1,5 +1,6 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "equivalent_access:codex_shaped",
+  "when": "tablet_from_table",
   "category": "misc",
   "pattern": [
     "GEG",

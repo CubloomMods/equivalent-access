@@ -59,7 +59,7 @@ public final class PlacePageRenderer {
                 PlaceLayoutCalculator.layout(row.facts(), lines.size(), faces.isPresent());
         Optional<Component> creature = residents(host, g, row, layout, faces, mouseX, mouseY);
         Optional<Component> hovered = loot(host, g, row, layout, mouseX, mouseY);
-        button(host, g, row, state, top + layout.button());
+        button(host, g, row, top + layout.button());
         creature.or(() -> hovered)
                 .ifPresent(name -> g.renderTooltip(host.font(), name, mouseX, mouseY));
     }
@@ -254,12 +254,7 @@ public final class PlacePageRenderer {
     }
 
     /** The one button: buy, take or return, or why it cannot take. */
-    private static void button(
-            CodexHostScreen host,
-            GuiGraphics g,
-            CompassRowEntity row,
-            CompassPageState state,
-            int y) {
+    private static void button(CodexHostScreen host, GuiGraphics g, CompassRowEntity row, int y) {
         g.blitSprite(ModIdFormatter.id("codex/button"), host.left() + 15, y, 150, 15);
         Component words =
                 switch (row.standing()) {
@@ -268,10 +263,8 @@ public final class PlacePageRenderer {
                                     room(host) ? "take_compass" : "no_room_button");
                     case CARRIED -> CompassWordsFormatter.words("return_compass");
                     case FOR_SALE ->
-                            state.asking(row.id())
-                                    ? CompassWordsFormatter.words("buy")
-                                    : CompassWordsFormatter.words(
-                                            "buy_for", CoinLabelsFormatter.component(row.price()));
+                            CompassWordsFormatter.words(
+                                    "buy_for", CoinLabelsFormatter.component(row.price()));
                 };
         g.drawString(
                 host.font(),

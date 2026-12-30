@@ -248,9 +248,6 @@ public final class Constants {
         /** How often the server looks whether prices changed, in ticks. */
         public static final int VALUE_CHECK_TICKS = 20;
 
-        /** The file that turns the ways into the Codex on and off. */
-        public static final String ACCESS_FILE = "access.json";
-
         /**
          * Blocks past normal reach that a player may step from the table before the Codex closes.
          */
@@ -382,9 +379,7 @@ public final class Constants {
         /** The files of the mod's defaults, by their name in the config folder. */
         public static final java.util.List<String> SHIPPED_DEFAULTS =
                 java.util.List.of(
-                        "access.json",
                         "chat_filters.json",
-                        "economy/settings.json",
                         "economy/values.json",
                         "bestiary/settings.json",
                         "estate/holdings.json",
@@ -400,6 +395,9 @@ public final class Constants {
 
         /** The files and settings the mod reads, which the check command compares with. */
         public static final String KNOWN_NAMES = "/equivalent_access/built_in/known_names.json";
+
+        /** The largest percentage a world setting takes. */
+        public static final int MOST_PERCENT = 1000;
 
         /** The file of the config folder that turns every default off. */
         public static final String DEFAULTS_SWITCH_FILE = "defaults.json";
@@ -506,8 +504,11 @@ public final class Constants {
         /** The fewest ticks between two answers to a client asking how its estate stands. */
         public static final int REQUEST_TICKS = 10;
 
-        /** The fewest ticks between two purchases or collections answered for one player. */
-        public static final int ACTION_TICKS = 4;
+        /**
+         * The fewest ticks between two purchases or collections answered for one player. One, so
+         * that a click made as soon as the last was answered is not dropped and left waiting.
+         */
+        public static final int ACTION_TICKS = 1;
 
         /** The sound of signing a Holding Deed, in {@code sounds.json}. */
         public static final String DEED_SOUND = "estate.deed";
@@ -917,6 +918,9 @@ public final class Constants {
         /** Marks a summoned creature in its saved data, so the mark survives restarts. */
         public static final String SUMMONED_TAG = "equivalent_access_summoned";
 
+        /** The game rule that lets summoned creatures damage blocks. */
+        public static final String DAMAGE_RULE = "summonedCreaturesDamageBlocks";
+
         /** Sigils are bought and used in numbers, so a slot holds many. */
         public static final int MAX_STACK = 64;
 
@@ -964,9 +968,6 @@ public final class Constants {
 
         /** The file of the economy settings. */
         public static final String ECONOMY_FILE = "economy/settings.json";
-
-        /** What buying costs, as a percentage of the value, when the pack says nothing. */
-        public static final int DEFAULT_BUY_PERCENT = 100;
 
         /** What selling pays, as a percentage of the value, when the pack says nothing. */
         public static final int DEFAULT_SELL_PERCENT = 75;

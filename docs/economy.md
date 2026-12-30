@@ -5,7 +5,7 @@ What the shipped numbers aim for. A change to values, sigils, generators or othe
 ## Scale
 
 - Prices are plain numbers; coins only display them.
-- A purchase costs 100% of a value and a sale pays 75%. A pack changes both in `economy/settings.json`.
+- A purchase costs a value and a sale pays 75% of it, which the world setting `sellPercent` changes.
 - The shipped numbers are ten times those of 0.2.0, so that percentages stay true on cheap things.
 
 ## Values

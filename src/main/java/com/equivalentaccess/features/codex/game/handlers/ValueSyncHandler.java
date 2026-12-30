@@ -19,7 +19,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Keeps every client's prices current, so that any item can show them: sent when a player joins and
- * again to everyone when a value or a percentage changes.
+ * again to everyone when a value or a setting changes.
  */
 public final class ValueSyncHandler {
     /** The values to send. */
@@ -28,8 +28,8 @@ public final class ValueSyncHandler {
     /** The items last sent. */
     private Map<String, ItemValueEntity> sent = Map.of();
 
-    /** The percentages last sent. */
-    private EconomySettingsEntity sentSettings = new EconomySettingsEntity(1, 0);
+    /** The settings last sent. */
+    private EconomySettingsEntity sentSettings = new EconomySettingsEntity(0);
 
     /** Sends these prices. */
     public ValueSyncHandler(PriceListService prices) {
@@ -75,7 +75,6 @@ public final class ValueSyncHandler {
                 items.entrySet().stream()
                         .map(e -> ItemValueDto.of(e.getKey(), e.getValue(), pool))
                         .toList(),
-                settings.buyPercent(),
                 settings.sellPercent(),
                 settings.money());
     }

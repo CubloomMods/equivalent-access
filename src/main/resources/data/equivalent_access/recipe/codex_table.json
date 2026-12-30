@@ -1,5 +1,6 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "equivalent_access:codex_shaped",
+  "when": "table",
   "category": "misc",
   "pattern": [
     "IBI",

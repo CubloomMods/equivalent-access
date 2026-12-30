@@ -75,7 +75,9 @@ public final class Enums {
         /** What opens or closes the search. */
         SEARCH,
         /** A skill the search found. */
-        RESULT
+        RESULT,
+        /** The cross that closes the sheet. */
+        CLOSE
     }
 
     /** How the keyboard moves on the Skills page. */
@@ -318,6 +320,31 @@ public final class Enums {
         TABLET,
         /** The key. */
         KEY
+    }
+
+    /** When items outside the Codex show prices. */
+    public enum PriceTooltips {
+        /** Every time. */
+        ALWAYS,
+        /** While Shift is held. */
+        SHIFT,
+        /** Never. */
+        OFF;
+
+        /** Whether the lines show; inside the Codex they always do. */
+        public boolean shows(boolean inCodex, boolean shift) {
+            return inCodex || this == ALWAYS || (this == SHIFT && shift);
+        }
+    }
+
+    /** When a recipe of the table or the tablet works. */
+    public enum CodexRecipe {
+        /** The table's, while the table is on. */
+        TABLE,
+        /** The tablet's made from a table, while both are on. */
+        TABLET_FROM_TABLE,
+        /** The tablet's made without one, while the tablet is on and the table off. */
+        TABLET_ALONE
     }
 
     /** The two lists that narrow the compass page. */

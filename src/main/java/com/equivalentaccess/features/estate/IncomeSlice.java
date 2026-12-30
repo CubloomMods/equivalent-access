@@ -11,8 +11,10 @@ import com.equivalentaccess.features.estate.client.handlers.EstateTabHandler;
 import com.equivalentaccess.features.estate.data.codecs.StoredIncomeCodec;
 import com.equivalentaccess.features.estate.data.models.EstateModel;
 import com.equivalentaccess.features.estate.data.repositories.JsonEstateRepository;
+import com.equivalentaccess.features.estate.data.repositories.ScaledHoldingRepository;
 import com.equivalentaccess.features.estate.domain.entities.HoldingEntity;
 import com.equivalentaccess.features.estate.domain.entities.StoredIncomeEntity;
+import com.equivalentaccess.features.estate.domain.repositories.HoldingRepository;
 import com.equivalentaccess.features.estate.domain.services.HoldingStoresService;
 import com.equivalentaccess.features.estate.domain.services.IncomeRateService;
 import com.equivalentaccess.features.estate.domain.usecases.BuyHoldingUseCase;
@@ -32,6 +34,7 @@ import com.equivalentaccess.features.estate.game.services.EstateService;
 import com.equivalentaccess.shared.config.services.ConfigSourcesService;
 import com.equivalentaccess.shared.platform.codecs.CountCodec;
 import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
+import com.equivalentaccess.shared.settings.repositories.WorldSettingsRepository;
 import com.equivalentaccess.shared.throttles.RequestThrottle;
 import com.mojang.serialization.Codec;
 import java.math.BigInteger;
@@ -128,7 +131,7 @@ public final class IncomeSlice implements TabSlice {
     private final DeferredRegister.Items items = DeferredRegister.createItems(Constants.Mod.MOD_ID);
 
     /** The pack's estate file: its holdings and settings. */
-    private final JsonEstateRepository holdings;
+    private final HoldingRepository holdings;
 
     /** What an estate earns. */
     private final IncomeRateService rate;
@@ -167,13 +170,15 @@ public final class IncomeSlice implements TabSlice {
     public IncomeSlice(
             AccountsService accounts,
             ClientFeedbackService feedback,
-            ConfigSourcesService sources) {
-        this.holdings =
+            ConfigSourcesService sources,
+            WorldSettingsRepository world) {
+        JsonEstateRepository estate =
                 new JsonEstateRepository(
                         sources.file(Constants.Income.FILE, EstateModel::fromJson),
                         () -> System.nanoTime() / 1_000_000);
-        this.rate = new IncomeRateService(holdings, holdings);
-        this.stores = new HoldingStoresService(holdings);
+        this.holdings = new ScaledHoldingRepository(estate, world::generatorIncome);
+        this.rate = new IncomeRateService(holdings, estate);
+        this.stores = new HoldingStoresService(estate);
         this.notices = new FullNoticesHandler(holdings, stores);
         this.pay = new PayIncomeUseCase(rate, holdings, stores);
         this.accounts = accounts;
@@ -182,8 +187,8 @@ public final class IncomeSlice implements TabSlice {
                 new EstateService(
                         holdings,
                         rate,
-                        new BuyHoldingUseCase(holdings, stores, holdings),
-                        holdings,
+                        new BuyHoldingUseCase(holdings, stores, estate),
+                        estate,
                         stores,
                         new CollectIncomeUseCase(holdings, stores),
                         accounts);

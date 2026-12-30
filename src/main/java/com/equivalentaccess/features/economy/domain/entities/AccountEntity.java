@@ -40,6 +40,13 @@ public final class AccountEntity implements WalletGateway {
         return true;
     }
 
+    /** Makes the balance this much; a negative one is refused. */
+    public boolean set(long amount) {
+        if (amount < 0) return false;
+        data.setBalance(amount);
+        return true;
+    }
+
     /** The items shown first. */
     public Set<String> favourites() {
         return data.favourites();

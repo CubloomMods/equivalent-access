@@ -38,7 +38,10 @@ public final class ConfigCheckCommand {
     private void add(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 RootCommand.literal()
-                        .then(Commands.literal("check").executes(c -> run(c.getSource()))));
+                        .then(
+                                Commands.literal("check")
+                                        .requires(RootCommand::isOperator)
+                                        .executes(c -> run(c.getSource()))));
     }
 
     /** Lists the problems, or says there are none. */
