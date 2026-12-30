@@ -1,8 +1,21 @@
 # Commands
 
-The operator commands, for reading and setting values and checking files.
+Commands for players, and for reading and setting values and checking files.
 
-All need op level 2.
+All need op level 2, except `value get`, `balance` and `pay`.
+
+## Money
+
+| Command | Does | Who |
+| --- | --- | --- |
+| `/equivalentaccess balance` | Shows your coins | Everyone |
+| `/equivalentaccess pay <player> <amount>` | Sends your coins to an online player | Everyone |
+| `/equivalentaccess balance <player>` | Shows another player's coins | Operators |
+| `/equivalentaccess balance <player> give <amount>` | Adds coins | Operators |
+| `/equivalentaccess balance <player> take <amount>` | Removes coins; refused when they have fewer | Operators |
+| `/equivalentaccess balance <player> set <amount>` | Sets the balance | Operators |
+
+Amounts are plain values, as in `value set`. Players must be online.
 
 ## Check
 

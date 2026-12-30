@@ -236,7 +236,12 @@ public final class BestiarySlice implements TabSlice {
         NeoForge.EVENT_BUS.addListener(
                 EventPriority.LOWEST, LivingExperienceDropEvent.class, loot::onExperience);
         SummonGriefHandler grief = new SummonGriefHandler();
-        modBus.addListener(FMLCommonSetupEvent.class, e -> e.enqueueWork(grief::registerRule));
+        modBus.addListener(
+                FMLCommonSetupEvent.class,
+                e -> {
+                    // NeoForge itself logs and rethrows what queued work throws
+                    var unused = e.enqueueWork(grief::registerRule);
+                });
         NeoForge.EVENT_BUS.addListener(EntityJoinLevelEvent.class, grief::onJoin);
         NeoForge.EVENT_BUS.addListener(EntityMobGriefingEvent.class, grief::onGrief);
     }

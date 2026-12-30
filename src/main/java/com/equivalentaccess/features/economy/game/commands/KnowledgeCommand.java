@@ -50,6 +50,7 @@ public final class KnowledgeCommand {
                 RootCommand.literal()
                         .then(
                                 Commands.literal("learn")
+                                        .requires(RootCommand::isOperator)
                                         .then(
                                                 Commands.argument("set", StringArgumentType.word())
                                                         .suggests((c, b) ->

@@ -48,8 +48,14 @@ public final class HeldValueCommand {
                 RootCommand.literal()
                         .then(
                                 Commands.literal("value")
-                                        .then(Commands.literal("data").executes(this::data))
-                                        .then(Commands.literal("set").then(hand()))));
+                                        .then(
+                                                Commands.literal("data")
+                                                        .requires(RootCommand::isOperator)
+                                                        .executes(this::data))
+                                        .then(
+                                                Commands.literal("set")
+                                                        .requires(RootCommand::isOperator)
+                                                        .then(hand()))));
     }
 
     /** {@code hand <value> [component]}. */

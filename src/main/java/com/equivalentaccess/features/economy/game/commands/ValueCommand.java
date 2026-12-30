@@ -38,8 +38,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * {@code /equivalentaccess value get|report|set|reset|remove|learns}, for pack makers and
- * operators.
+ * {@code /equivalentaccess value get|report|set|reset|remove|learns}: {@code get} for everyone, the
+ * rest for operators.
  */
 public final class ValueCommand {
     /** The pack's value changes. */
@@ -80,12 +80,17 @@ public final class ValueCommand {
                                                                                                 "item"),
                                                                                         Optional
                                                                                                 .empty()))))
-                                        .then(Commands.literal("report").then(mod()))
+                                        .then(
+                                                Commands.literal("report")
+                                                        .requires(RootCommand::isOperator)
+                                                        .then(mod()))
                                         .then(
                                                 Commands.literal("set")
+                                                        .requires(RootCommand::isOperator)
                                                         .then(item(context).then(amount())))
                                         .then(
                                                 Commands.literal("reset")
+                                                        .requires(RootCommand::isOperator)
                                                         .then(
                                                                 item(context)
                                                                         .executes(c ->
@@ -94,9 +99,13 @@ public final class ValueCommand {
                                                                                         Optional
                                                                                                 .empty(),
                                                                                         "value_reset"))))
-                                        .then(Commands.literal("learns").then(learns(context)))
+                                        .then(
+                                                Commands.literal("learns")
+                                                        .requires(RootCommand::isOperator)
+                                                        .then(learns(context)))
                                         .then(
                                                 Commands.literal("remove")
+                                                        .requires(RootCommand::isOperator)
                                                         .then(
                                                                 item(context)
                                                                         .executes(c ->

@@ -23,10 +23,13 @@ import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import com.equivalentaccess.features.economy.domain.states.ClientAccountState;
 import com.equivalentaccess.features.economy.domain.usecases.LearnKnowledgeSetParams;
 import com.equivalentaccess.features.economy.domain.usecases.LearnKnowledgeSetUseCase;
+import com.equivalentaccess.features.economy.domain.usecases.PayUseCase;
 import com.equivalentaccess.features.economy.domain.usecases.ReportValuesUseCase;
 import com.equivalentaccess.features.economy.domain.usecases.SetHeldValueUseCase;
+import com.equivalentaccess.features.economy.game.commands.BalanceCommand;
 import com.equivalentaccess.features.economy.game.commands.HeldValueCommand;
 import com.equivalentaccess.features.economy.game.commands.KnowledgeCommand;
+import com.equivalentaccess.features.economy.game.commands.PayCommand;
 import com.equivalentaccess.features.economy.game.commands.ValueCommand;
 import com.equivalentaccess.features.economy.game.gateways.PlayerLearnerGateway;
 import com.equivalentaccess.features.economy.game.gateways.RegistryGameItemsGateway;
@@ -338,6 +341,14 @@ public final class EconomySlice implements FeatureSlice, KnowledgeTeacherService
                     ItemStack stack = new ItemStack(scroll.get());
                     stack.set(KnowledgeItemsRegistry.SET.get(), Constants.Knowledge.DEFAULT_SET);
                     event.accept(stack);
+                });
+        BalanceCommand balance = new BalanceCommand(accounts);
+        PayCommand pay = new PayCommand(new PayUseCase(), accounts);
+        NeoForge.EVENT_BUS.addListener(
+                RegisterCommandsEvent.class,
+                e -> {
+                    balance.register(e.getDispatcher());
+                    pay.register(e.getDispatcher());
                 });
         KnowledgeCommand command = new KnowledgeCommand(sets, learn, accounts, prices);
         NeoForge.EVENT_BUS.addListener(
