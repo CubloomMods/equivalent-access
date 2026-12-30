@@ -220,6 +220,8 @@ class AccountEntityTest {
         /** Any amount from nothing up replaces the balance. */
         @Test
         void setWithAnAmountReplacesTheBalance() {
+            assertTrue(account.set(250));
+            assertEquals(250, balance);
             assertTrue(account.set(0));
             assertEquals(0, balance);
         }
@@ -229,6 +231,7 @@ class AccountEntityTest {
         void setWithANegativeAmountChangesNothing() {
             assertFalse(account.set(-1));
             assertEquals(100, balance);
+            assertEquals(0, writes);
         }
     }
 }

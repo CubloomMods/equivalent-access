@@ -104,6 +104,16 @@ class PayUseCaseTest {
             assertEquals(5, to.balance);
         }
 
+        /** A payment that fills the other balance exactly is allowed. */
+        @Test
+        void executeThatJustFitsFillsTheReceiver() {
+            Money from = new Money(100);
+            Money to = new Money(Long.MAX_VALUE - 2);
+
+            assertEquals(Optional.empty(), pay(from, to, false, 2));
+            assertEquals(Long.MAX_VALUE, to.balance);
+        }
+
         /** Coins that would not fit in the other balance stay with the sender. */
         @Test
         void executeWithAFullReceiverKeepsTheCoins() {

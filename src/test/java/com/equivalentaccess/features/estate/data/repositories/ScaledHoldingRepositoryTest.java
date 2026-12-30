@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import com.equivalentaccess.features.estate.domain.entities.HoldingEntity;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -33,6 +34,33 @@ class ScaledHoldingRepositoryTest {
             assertEquals(0, income(40, 0));
             assertEquals(20, income(40, 50));
             assertEquals(80, income(40, 200));
+        }
+
+        /** At 100 the pack's own list is handed on. */
+        @Test
+        void allAtAHundredPercentReturnsThePacksList() {
+            List<HoldingEntity> set = earning(40);
+
+            assertSame(set, new ScaledHoldingRepository(() -> set, () -> 100).all());
+        }
+
+        /** Nothing stays nothing, and 0 percent stops even a small holding. */
+        @Test
+        void allWithNothingToScaleEarnsNothing() {
+            assertEquals(0, income(0, 200));
+            assertEquals(0, income(1, 0));
+        }
+
+        /** An edited pack file is scaled again at the same percentage. */
+        @Test
+        void allWithAChangedPackScalesTheNewList() {
+            AtomicReference<List<HoldingEntity>> set = new AtomicReference<>(earning(40));
+            ScaledHoldingRepository scaled = new ScaledHoldingRepository(set::get, () -> 200);
+            scaled.all();
+
+            set.set(earning(10));
+
+            assertEquals(20, scaled.all().get(0).incomePerMinute());
         }
 
         /** A small holding does not stop earning through rounding. */
