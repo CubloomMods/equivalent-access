@@ -136,10 +136,17 @@ class AccountEntityTest {
             assertEquals(100, balance);
         }
 
-        /** The balance stops at the largest amount instead of wrapping. */
+        /** Money that does not all fit is refused whole, not cut to what fits. */
         @Test
-        void addBeyondTheLargestAmountStaysThere() {
-            account.add(Long.MAX_VALUE);
+        void addBeyondTheLargestAmountAddsNothing() {
+            assertFalse(account.add(Long.MAX_VALUE));
+            assertEquals(100, balance);
+        }
+
+        /** Filling the balance exactly is allowed. */
+        @Test
+        void addThatJustFitsFillsTheBalance() {
+            assertTrue(account.add(Long.MAX_VALUE - 100));
             assertEquals(Long.MAX_VALUE, balance);
         }
     }

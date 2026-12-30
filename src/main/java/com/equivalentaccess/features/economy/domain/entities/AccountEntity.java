@@ -1,6 +1,5 @@
 package com.equivalentaccess.features.economy.domain.entities;
 
-import com.equivalentaccess.features.economy.domain.calculators.PricingCalculator;
 import com.equivalentaccess.features.economy.domain.gateways.WalletGateway;
 import com.equivalentaccess.features.economy.domain.repositories.AccountRepository;
 import java.util.Collection;
@@ -32,11 +31,14 @@ public final class AccountEntity implements WalletGateway {
         return true;
     }
 
-    /** Adds the money, staying at the largest amount that can be held. */
+    /**
+     * Adds the money, or nothing: a negative amount and one that would pass the largest balance are
+     * refused, so that whoever pays knows not to take anything for it.
+     */
     @Override
     public boolean add(long amount) {
-        if (amount < 0) return false;
-        if (amount > 0) data.setBalance(PricingCalculator.sum(data.balance(), amount));
+        if (amount < 0 || amount > Long.MAX_VALUE - data.balance()) return false;
+        if (amount > 0) data.setBalance(data.balance() + amount);
         return true;
     }
 

@@ -40,26 +40,33 @@ public final class BalanceCommand {
                                                 Commands.argument("player", EntityArgument.player())
                                                         .requires(RootCommand::isOperator)
                                                         .executes(this::other)
-                                                        .then(change("give", 1, AccountEntity::add))
+                                                        .then(
+                                                                change(
+                                                                        "give",
+                                                                        1,
+                                                                        AccountEntity::add,
+                                                                        "give_no_room"))
                                                         .then(
                                                                 change(
                                                                         "take",
                                                                         1,
-                                                                        AccountEntity::tryCharge))
+                                                                        AccountEntity::tryCharge,
+                                                                        "balance_too_low"))
                                                         .then(
                                                                 change(
                                                                         "set",
                                                                         0,
-                                                                        AccountEntity::set)))));
+                                                                        AccountEntity::set,
+                                                                        "balance_too_low")))));
     }
 
     /** One of {@code give}, {@code take} and {@code set}, taking an amount of {@code least}. */
     private LiteralArgumentBuilder<CommandSourceStack> change(
-            String name, long least, BiPredicate<AccountEntity, Long> apply) {
+            String name, long least, BiPredicate<AccountEntity, Long> apply, String refused) {
         return Commands.literal(name)
                 .then(
                         Commands.argument("amount", LongArgumentType.longArg(least))
-                                .executes(c -> run(c, apply)));
+                                .executes(c -> run(c, apply, refused)));
     }
 
     /** Says what the sender holds; a console has no account and is told so. */
@@ -84,14 +91,16 @@ public final class BalanceCommand {
 
     /** Changes another player's balance and says what it is now. */
     private int run(
-            CommandContext<CommandSourceStack> context, BiPredicate<AccountEntity, Long> apply)
+            CommandContext<CommandSourceStack> context,
+            BiPredicate<AccountEntity, Long> apply,
+            String refused)
             throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
         ServerPlayer player = EntityArgument.getPlayer(context, "player");
         if (!apply.test(accounts.of(player), LongArgumentType.getLong(context, "amount"))) {
             source.sendFailure(
                     Component.translatable(
-                            "message.equivalent_access.balance_too_low", player.getDisplayName()));
+                            "message.equivalent_access." + refused, player.getDisplayName()));
             return 0;
         }
         say(source, player, true);

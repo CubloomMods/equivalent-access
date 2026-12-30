@@ -161,6 +161,18 @@ class SellUseCaseTest {
             assertEquals(Set.of("a:gem"), learned);
         }
 
+        /** With no room for the whole price, the item is neither paid for nor learned. */
+        @Test
+        void executeWithAFullBalanceChangesNothing() {
+            balance = Long.MAX_VALUE - 10;
+
+            SellResult result = sold(plain("a:gem", 3), false);
+
+            assertEquals(Failure.of(Enums.FailureReason.NO_ROOM), result.failure());
+            assertEquals(Long.MAX_VALUE - 10, balance);
+            assertTrue(learned.isEmpty());
+        }
+
         /** Fractions of a stack are rounded up once. */
         @Test
         void executeRoundsTheWholeStackUpOnce() {
@@ -318,12 +330,13 @@ class SellUseCaseTest {
 
         /** A balance never wraps past the largest amount. */
         @Test
-        void executeOfAHugeStackStaysAtTheLargestAmount() {
+        void executeOfAHugeStackIsRefusedWhenItDoesNotFit() {
             balance = Long.MAX_VALUE - 1;
 
-            sold(plain("a:gem", Integer.MAX_VALUE), false);
+            SellResult result = sold(plain("a:gem", Integer.MAX_VALUE), false);
 
-            assertEquals(Long.MAX_VALUE, balance);
+            assertEquals(Failure.of(Enums.FailureReason.NO_ROOM), result.failure());
+            assertEquals(Long.MAX_VALUE - 1, balance);
         }
 
         /** Eight levels of boxes are refused. */

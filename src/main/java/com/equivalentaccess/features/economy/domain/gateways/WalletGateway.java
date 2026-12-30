@@ -5,6 +5,6 @@ public interface WalletGateway {
     /** Takes the money if the player has it; takes nothing otherwise. */
     boolean tryCharge(long amount);
 
-    /** Gives money; false when the amount is negative. */
+    /** Gives all of the money; false, giving none, when it is negative or does not fit. */
     public boolean add(long amount);
 }
