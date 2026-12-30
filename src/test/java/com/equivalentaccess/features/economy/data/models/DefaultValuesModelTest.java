@@ -28,6 +28,20 @@ class DefaultValuesModelTest {
         return DefaultValuesModel.fromJson(JsonParser.parseString(json).getAsJsonObject());
     }
 
+    /** The values the mod ships. */
+    private static Map<String, AmountEntity> shipped() throws ConfigException {
+        return new JsonResourceDataSource<>(
+                        Constants.Value.DEFAULT_VALUES, DefaultValuesModel::fromJson)
+                .read()
+                .values();
+    }
+
+    /** The shipped value of the vanilla item, as a number. */
+    private static double worth(Map<String, AmountEntity> values, String item) {
+        AmountEntity value = values.get("minecraft:" + item);
+        return value.numerator().doubleValue() / value.denominator().doubleValue();
+    }
+
     /** Cases for {@code fromJson()}. */
     @Nested
     @DisplayName("Method fromJson() behaves correctly")
@@ -62,6 +76,47 @@ class DefaultValuesModelTest {
             assertEquals(AmountEntity.of(400), values.get("minecraft:raw_iron"));
             assertEquals(AmountEntity.of(8000), values.get("minecraft:diamond"));
             assertTrue(values.values().stream().noneMatch(AmountEntity::isZero));
+        }
+
+        /**
+         * A block bought and broken never sells for more than it cost, at the shipped 100% to buy
+         * and 75% to sell. Each drop count is the most the block gives on average without Fortune,
+         * from the game's loot tables.
+         */
+        @Test
+        void fromJsonOfTheShippedFileMakesNoMoneyByBreakingABoughtBlock() throws ConfigException {
+            Map<String, AmountEntity> values = shipped();
+            Map<String, Map.Entry<String, Double>> drops =
+                    Map.ofEntries(
+                            Map.entry("lapis_ore", Map.entry("lapis_lazuli", 6.5)),
+                            Map.entry("deepslate_lapis_ore", Map.entry("lapis_lazuli", 6.5)),
+                            Map.entry("redstone_ore", Map.entry("redstone", 4.5)),
+                            Map.entry("deepslate_redstone_ore", Map.entry("redstone", 4.5)),
+                            Map.entry("copper_ore", Map.entry("raw_copper", 3.5)),
+                            Map.entry("deepslate_copper_ore", Map.entry("raw_copper", 3.5)),
+                            Map.entry("cobweb", Map.entry("string", 1.0)),
+                            // with shears
+                            Map.entry("tall_grass", Map.entry("short_grass", 2.0)),
+                            Map.entry("large_fern", Map.entry("fern", 2.0)),
+                            Map.entry("brown_mushroom_block", Map.entry("brown_mushroom", 1 / 3.0)),
+                            Map.entry("red_mushroom_block", Map.entry("red_mushroom", 1 / 3.0)));
+
+            drops.forEach((block, drop) -> {
+                double cost = worth(values, block);
+                double sale = worth(values, drop.getKey()) * drop.getValue() * 0.75;
+
+                assertTrue(sale <= cost, block + " costs " + cost + " and its drops sell " + sale);
+            });
+        }
+
+        /** Crafting rockets from bought paper and gunpowder never makes money. */
+        @Test
+        void fromJsonOfTheShippedFileMakesNoMoneyByCraftingRockets() throws ConfigException {
+            Map<String, AmountEntity> values = shipped();
+            // paper is worth its one sugar cane
+            double cost = worth(values, "gunpowder") + worth(values, "sugar_cane");
+
+            assertTrue(3 * worth(values, "firework_rocket") * 0.75 <= cost);
         }
 
         /** No item is listed twice in the shipped file. */
