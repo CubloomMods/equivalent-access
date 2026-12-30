@@ -62,6 +62,14 @@ Selling above buying is allowed and logged as a warning, since players can then 
 { "values": { "minecraft:diamond": 800, "minecraft:elytra": 0, "#minecraft:logs": 6 } }
 ```
 
+### Files in `values/`
+
+A large pack can keep its entries in more files, such as `values/ores.json`, each written as `values.json` is.
+
+- Lowest first: datapacks, then `values/` by file name, then `values.json`.
+- `check` names an item listed in two of your files.
+- A broken file in `values/` is left out, and `check` names it.
+
 - A number is the item's value, and `0` means the item cannot be traded.
 - `#` names an item tag, and an item beats its tag.
 - An item can instead have an object with `value`, `learns` or both.

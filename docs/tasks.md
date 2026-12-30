@@ -24,3 +24,4 @@ Every task of Equivalent Access, its status and its pull requests. An ID is neve
 | [0018](tasks/0018.md) | Ask for values and catch mistakes | In review | #35 |
 | [0019](tasks/0019.md) | Price variants by table and multiplier | In review | #36 |
 | [0020](tasks/0020.md) | Price variants by list | In review | #38 |
+| [0021](tasks/0021.md) | Write values from the held item and in files per mod | In progress | |
