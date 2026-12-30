@@ -5,9 +5,9 @@ import com.equivalentaccess.features.surveyor.domain.entities.FoundSpotEntity;
 import com.equivalentaccess.features.surveyor.game.registries.CompassItemsRegistry;
 import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.Locale;
-import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -64,25 +64,23 @@ public final class CompassDistanceHandler {
         Minecraft game = Minecraft.getInstance();
         LocalPlayer player = game.player;
         if (player == null || game.options.hideGui) return;
-        Optional<ItemStack> held =
-                Optional.of(player.getMainHandItem())
-                        .filter(stack -> stack.is(compass.get()))
-                        .or(() -> Optional.of(player.getOffhandItem()));
-        held.ifPresent(stack ->
-                distance(stack)
-                        .ifPresent(blocks -> {
-                            // the game draws its messages this far up, so the line goes above them
-                            int messages =
-                                    Math.max(
-                                            Math.max(game.gui.leftHeight, game.gui.rightHeight) + 9,
-                                            68);
-                            g.drawCenteredString(
-                                    game.font,
-                                    words("hud", String.format(Locale.ROOT, "%,d", blocks)),
-                                    g.guiWidth() / 2,
-                                    g.guiHeight() - messages - 16,
-                                    0xFFFFFFFF);
-                        }));
+        // the first hand with something to say, so that a compass yet to search hides nothing
+        Stream.of(player.getMainHandItem(), player.getOffhandItem())
+                .map(this::distance)
+                .filter(OptionalLong::isPresent)
+                .findFirst()
+                .ifPresent(blocks -> line(g, game, blocks.getAsLong()));
+    }
+
+    /** Draws the distance, centred above where the game writes its messages. */
+    private static void line(GuiGraphics g, Minecraft game, long blocks) {
+        int messages = Math.max(Math.max(game.gui.leftHeight, game.gui.rightHeight) + 9, 68);
+        g.drawCenteredString(
+                game.font,
+                words("hud", String.format(Locale.ROOT, "%,d", blocks)),
+                g.guiWidth() / 2,
+                g.guiHeight() - messages - 16,
+                0xFFFFFFFF);
     }
 
     /** Adds how far the place is under the compass's name. */
