@@ -398,6 +398,9 @@ public final class Constants {
                         "skills/sea.json",
                         "skills/wild.json");
 
+        /** The files and settings the mod reads, which the check command compares with. */
+        public static final String KNOWN_NAMES = "/equivalent_access/built_in/known_names.json";
+
         /** The file of the config folder that turns every default off. */
         public static final String DEFAULTS_SWITCH_FILE = "defaults.json";
 

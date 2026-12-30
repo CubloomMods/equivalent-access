@@ -13,7 +13,8 @@ All need op level 2.
 - items listed in two value files;
 - list prices that make money when two entries are joined;
 - shop entries, commands and data paths that do not resolve;
-- creatures and items the Bestiary files name that the game does not have.
+- creatures and items the Bestiary files name that the game does not have;
+- files and settings in the config folder that the mod does not read, such as a misspelt or renamed one.
 
 ## Values
 

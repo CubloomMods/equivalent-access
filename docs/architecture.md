@@ -98,6 +98,8 @@ The mod's defaults lie in `resources/equivalent_access/config/`, in the layout o
 
 Each server file has three layers: the default, then the datapacks' `data/<namespace>/equivalent_access/`, then the config folder. `LowerLayersState` holds the lower two and `JsonMergeCalculator` puts all together, the config folder winning.
 
+`check` names a file or setting of the config folder that `built_in/known_names.json` does not list, so a new setting goes there too. The Bestiary and item values report their own.
+
 `economy/values.json` may be split into `economy/values/<name>.json`: `FileAndFolderDataSource` reads them as one, lowest first the default, the datapacks, the folder by name, then `economy/values.json`.
 
 A `ReloadingConfigCache` looks at its source at most once a second, and at once after a datapack load. A file that cannot be read is logged and the last good value stays.

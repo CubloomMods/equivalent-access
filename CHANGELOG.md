@@ -28,6 +28,7 @@
 - Coin vouchers hold ten times as much.
 - Generators store two hours, and up to six as you own more.
 - One `check` covers everything; `shop check` and `bestiary check` are gone.
+- `check` names unknown files and settings in the config folder.
 - `value set` and `value remove` keep the rest of an entry.
 - Value commands change the file that holds the entry.
 - `sells_as` is gone: write `learns` in your `values.json` instead.

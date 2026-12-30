@@ -18,9 +18,11 @@ import com.equivalentaccess.features.surveyor.SurveyorSlice;
 import com.equivalentaccess.shared.chat.ChatSlice;
 import com.equivalentaccess.shared.config.commands.ConfigCheckCommand;
 import com.equivalentaccess.shared.config.datasources.DefaultFilesDataSource;
+import com.equivalentaccess.shared.config.datasources.JsonResourceDataSource;
 import com.equivalentaccess.shared.config.exceptions.ConfigException;
 import com.equivalentaccess.shared.config.handlers.DatapackReloadHandler;
 import com.equivalentaccess.shared.config.services.ConfigSourcesService;
+import com.equivalentaccess.shared.config.services.UnknownNamesService;
 import com.equivalentaccess.shared.config.states.LowerLayersState;
 import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
 import com.google.gson.JsonObject;
@@ -30,6 +32,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.stream.Stream;
 import net.minecraft.commands.CommandSourceStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -50,10 +53,19 @@ public final class EquivalentAccess {
         ConfigSourcesService sources =
                 new ConfigSourcesService(datapacks, ModPathCalculator.config(""));
         List<FeatureSlice> slices = slices(sources);
+        UnknownNamesService unknown =
+                new UnknownNamesService(
+                        ModPathCalculator.config(""),
+                        new JsonResourceDataSource<>(
+                                Constants.Config.KNOWN_NAMES, Function.identity()));
         new ConfigCheckCommand(
                         sources,
-                        slices.stream()
-                                .<Function<CommandSourceStack, List<String>>>map(s -> s::problems)
+                        Stream.concat(
+                                        Stream.<Function<CommandSourceStack, List<String>>>of(
+                                                source -> unknown.problems()),
+                                        slices.stream()
+                                                .<Function<CommandSourceStack, List<String>>>map(
+                                                        s -> s::problems))
                                 .toList())
                 .register();
         boolean client = FMLEnvironment.dist.isClient();
