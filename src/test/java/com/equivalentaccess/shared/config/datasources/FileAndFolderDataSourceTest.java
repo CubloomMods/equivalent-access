@@ -85,6 +85,20 @@ class FileAndFolderDataSourceTest {
             assertTrue(source().announces());
         }
 
+        /** A file whose section is not an object takes nothing from the others away. */
+        @Test
+        void readLeavesOutAFileWhoseSectionIsNotAnObject() throws ConfigException, IOException {
+            datapacks.replace(Map.of("v/p.json", layer("{\"values\":5}")), List.of());
+            write("v/a.json", "{\"values\":{\"a\":1}}");
+            write("v/b.json", "{\"values\":[]}");
+
+            assertEquals("{\"values\":{\"a\":1}}", source().read());
+
+            write("v.json", "{\"values\":{\"m\":2}}");
+
+            assertEquals("{\"values\":{\"a\":1,\"m\":2}}", source().read());
+        }
+
         /** A broken file of the folder is left out, a broken main file is not. */
         @Test
         void readLeavesOutABrokenFolderFileButFailsOnTheMainFile()
@@ -122,6 +136,19 @@ class FileAndFolderDataSourceTest {
             write("v.json", "{");
 
             assertEquals(1, source().problems().size());
+        }
+
+        /** A section that is not an object is named in words, from any place. */
+        @Test
+        void problemsSaysThatASectionIsNotAnObject() throws IOException {
+            datapacks.replace(Map.of("v/p.json", layer("{\"values\":5}")), List.of());
+            write("v/b.json", "{\"values\":[]}");
+
+            assertEquals(
+                    List.of(
+                            root.resolve("v/b.json") + ": \"values\" is not an object",
+                            "datapack v/p.json: \"values\" is not an object"),
+                    source().problems());
         }
 
         /** A broken file is named. */

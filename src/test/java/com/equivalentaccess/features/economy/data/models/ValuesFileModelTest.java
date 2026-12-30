@@ -149,6 +149,25 @@ class ValuesFileModelTest {
                     file);
         }
 
+        /** Of rules over the same data, the one of the line's kind and words is written. */
+        @Test
+        void setLineWritesTheRuleOfTheSameKindAndWords() {
+            String entry =
+                    "{'rules':[{'each':'a:c','prices':{'y':1}},"
+                            + "{'by':'a:c','name':'n','prices':{'y':1}},"
+                            + "{'by':'a:c','prices':{'y':1}}]}";
+            ValuesFileModel file = file("{}");
+
+            file.setLine(line(false), merged(entry), Optional.empty());
+
+            assertEquals(
+                    file(
+                            "{'a:b':{'rules':[{'each':'a:c','prices':{'y':1}},"
+                                    + "{'by':'a:c','name':'n','prices':{'y':1}},"
+                                    + "{'by':'a:c','prices':{'y':1,'x':9}}]}}"),
+                    file);
+        }
+
         /** One rule written beside the value leaves no place for another. */
         @Test
         void setLineRefusesASecondRuleBesideAnInlineOne() {

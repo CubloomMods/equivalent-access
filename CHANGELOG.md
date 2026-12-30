@@ -4,7 +4,7 @@
 
 ### Added
 
-- `value set hand` prices the item you hold, or one line of its table, and `value data` shows what can be priced.
+- `value set hand` prices the held item or one table line; `value data` shows what can be priced.
 - Item values can be split into files under `values/`.
 - `each` rules price lists such as enchantments, and a tag can hold rules.
 - Rules price variants of one item, such as potions or spell tomes, by their data.

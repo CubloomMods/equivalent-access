@@ -24,7 +24,8 @@ import java.util.stream.Stream;
 /**
  * One config file that may also be split into the files of a folder, read as one. Lowest first: the
  * datapacks' file, the datapacks' folder, the config folder's folder in name order, the config
- * folder's file. A broken file of the folder is logged and left out; a broken main file fails.
+ * folder's file. A broken file of the folder or of a datapack is logged and left out; a broken main
+ * file fails.
  *
  * @param <M> the model the merged JSON holds
  */
@@ -115,19 +116,19 @@ public final class FileAndFolderDataSource<M> implements ConfigDataSource<M> {
     /** Merges the layers and parses the result. */
     @Override
     public M read() throws ConfigException {
-        List<JsonObject> layers = new ArrayList<>(datapacks.files().getOrDefault(path, List.of()));
-        new TreeMap<>(datapacks.files())
-                .forEach((each, found) -> {
-                    if (inFolder(each)) layers.addAll(found);
-                });
+        List<JsonObject> layers = new ArrayList<>();
+        datapackFiles()
+                .forEach((each, found) ->
+                        found.forEach(layer -> add(layers, layer, "datapack " + each)));
         for (Path each : folderFiles()) {
             try {
-                layers.add(json(each));
+                add(layers, json(each), each.toString());
             } catch (ConfigException ex) {
                 if (ex.getCause() instanceof IOException) throw ex; // keep the previous files
                 Constants.Mod.LOG.error("Could not read {}", each, ex);
             }
         }
+        // the main file is not left out: a broken one fails, so that the last good values stay
         if (Files.exists(file)) layers.add(json(file));
         try {
             return parser.apply(
@@ -148,7 +149,10 @@ public final class FileAndFolderDataSource<M> implements ConfigDataSource<M> {
             for (Path each : configFiles()) {
                 try {
                     JsonObject root = json(each);
-                    if (root.has(section)) {
+                    if (!usable(root)) {
+                        problems.add(each + ": " + unusable());
+                        mainFails |= each.equals(file);
+                    } else if (root.has(section)) {
                         root.getAsJsonObject(section)
                                 .keySet()
                                 .forEach(key ->
@@ -160,6 +164,12 @@ public final class FileAndFolderDataSource<M> implements ConfigDataSource<M> {
                     mainFails |= each.equals(file);
                 }
             }
+            datapackFiles()
+                    .forEach((each, found) -> {
+                        if (!found.stream().allMatch(this::usable)) {
+                            problems.add("datapack " + each + ": " + unusable());
+                        }
+                    });
             listed.forEach((key, in) -> {
                 if (in.size() > 1) {
                     problems.add(
@@ -177,6 +187,40 @@ public final class FileAndFolderDataSource<M> implements ConfigDataSource<M> {
             problems.add(name() + ": " + ConfigDataSource.reason(ex));
         }
         return problems;
+    }
+
+    /**
+     * The datapacks' layers of the main file, then of each file of the folder, in the order they
+     * are laid over each other.
+     */
+    private Map<String, List<JsonObject>> datapackFiles() {
+        Map<String, List<JsonObject>> found = new LinkedHashMap<>();
+        Map<String, List<JsonObject>> all = datapacks.files();
+        if (all.containsKey(path)) found.put(path, all.get(path));
+        new TreeMap<>(all)
+                .forEach((each, layers) -> {
+                    if (inFolder(each)) found.put(each, layers);
+                });
+        return found;
+    }
+
+    /** Adds the layer unless merging it would take away what the lower ones hold. */
+    private void add(List<JsonObject> layers, JsonObject layer, String from) {
+        if (usable(layer)) {
+            layers.add(layer);
+        } else {
+            Constants.Mod.LOG.error("Could not read {}: {}", from, unusable());
+        }
+    }
+
+    /** Whether the file's section, if it has one, is an object. */
+    private boolean usable(JsonObject layer) {
+        return !layer.has(section) || layer.get(section).isJsonObject();
+    }
+
+    /** What is wrong with a file that is not usable. */
+    private String unusable() {
+        return "\"" + section + "\" is not an object";
     }
 
     /** The config folder's files, the one that wins last. */

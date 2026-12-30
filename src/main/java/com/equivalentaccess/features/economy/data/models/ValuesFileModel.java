@@ -92,13 +92,20 @@ public record ValuesFileModel(JsonObject root) {
         return rule;
     }
 
-    /** Whether the rule is the table over the line's data: the same component and path. */
+    /** Whether the rule is the table over the line's data: of its kind and reading the same. */
     private static boolean takes(JsonObject rule, TableLineEntity line) {
-        Optional<String> field =
-                Optional.ofNullable(rule.get("field")).map(JsonElement::getAsString);
-        return reads(rule).filter(full(line)::equals).isPresent()
-                && field.equals(line.key().field())
-                && !rule.has("times");
+        DataKeyEntity key = line.key();
+        return rule.has(line.list() ? "each" : "by")
+                && !rule.has("times")
+                && reads(rule).filter(full(line)::equals).isPresent()
+                && word(rule, "field").equals(key.field())
+                && word(rule, "name").orElse("id").equals(key.name())
+                && word(rule, "level").orElse("level").equals(key.level());
+    }
+
+    /** The text the rule writes under the word, if it does. */
+    private static Optional<String> word(JsonObject rule, String word) {
+        return Optional.ofNullable(rule.get(word)).map(JsonElement::getAsString);
     }
 
     /** Writes what a rule reads. */
