@@ -4,7 +4,7 @@ import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.shared.config.calculators.JsonMergeCalculator;
 import com.equivalentaccess.shared.config.exceptions.ConfigException;
 import com.equivalentaccess.shared.config.models.ReportingModel;
-import com.equivalentaccess.shared.config.states.DatapackState;
+import com.equivalentaccess.shared.config.states.LowerLayersState;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.IOException;
@@ -34,7 +34,7 @@ public final class FileAndFolderDataSource<M> implements ConfigDataSource<M> {
     private static final String SUFFIX = ".json";
 
     /** What the datapacks hold. */
-    private final DatapackState datapacks;
+    private final LowerLayersState datapacks;
 
     /** The main file's path in a datapack. */
     private final String path;
@@ -62,7 +62,7 @@ public final class FileAndFolderDataSource<M> implements ConfigDataSource<M> {
      * root}. {@code section} is also the object in which each key belongs to one config file.
      */
     public FileAndFolderDataSource(
-            DatapackState datapacks,
+            LowerLayersState datapacks,
             Path root,
             String name,
             String section,
@@ -90,10 +90,10 @@ public final class FileAndFolderDataSource<M> implements ConfigDataSource<M> {
         return datapacks.generation();
     }
 
-    /** Changes when a config file changes, comes or goes, and with every datapack load. */
+    /** Changes when a config file changes, comes or goes, and with what lies under. */
     @Override
     public OptionalLong stamp() throws ConfigException {
-        long stamp = datapacks.generation();
+        long stamp = datapacks.stamp();
         try {
             for (Path each : configFiles()) {
                 stamp = 31 * stamp + each.getFileName().toString().hashCode();

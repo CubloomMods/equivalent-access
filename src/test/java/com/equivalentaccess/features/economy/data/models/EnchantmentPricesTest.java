@@ -8,7 +8,7 @@ import com.equivalentaccess.features.economy.domain.calculators.SteepTablesCalcu
 import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.entities.ListRuleEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueRuleEntity;
-import com.equivalentaccess.shared.config.datasources.ExampleFilesDataSource;
+import com.equivalentaccess.shared.config.datasources.DefaultFilesDataSource;
 import com.equivalentaccess.shared.config.exceptions.ConfigException;
 import com.google.gson.JsonParser;
 import java.util.List;
@@ -32,8 +32,8 @@ class EnchantmentPricesTest {
     private static ValuesModel shipped() throws ConfigException {
         String name = "economy/values.json";
         String text =
-                ExampleFilesDataSource.shipped(
-                                Constants.Config.SHIPPED_EXAMPLES_ROOT, List.of(name))
+                DefaultFilesDataSource.shipped(
+                                Constants.Config.SHIPPED_DEFAULTS_ROOT, List.of(name))
                         .get(name);
         return ValuesModel.fromJson(JsonParser.parseString(text).getAsJsonObject());
     }

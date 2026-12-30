@@ -5,7 +5,7 @@ import com.equivalentaccess.shared.config.datasources.ConfigDataSource;
 import com.equivalentaccess.shared.config.datasources.FileAndFolderDataSource;
 import com.equivalentaccess.shared.config.datasources.LayeredDirectoryDataSource;
 import com.equivalentaccess.shared.config.datasources.LayeredFileDataSource;
-import com.equivalentaccess.shared.config.states.DatapackState;
+import com.equivalentaccess.shared.config.states.LowerLayersState;
 import com.google.gson.JsonObject;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -15,10 +15,10 @@ import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
-/** Makes the sources of the mod's config files, each with datapacks under the config folder. */
+/** Makes the sources of the mod's config files, each with its layers under the config folder. */
 public final class ConfigSourcesService {
     /** What the datapacks hold. */
-    private final DatapackState datapacks;
+    private final LowerLayersState datapacks;
 
     /** The config folder. */
     private final Path root;
@@ -27,7 +27,7 @@ public final class ConfigSourcesService {
     private final Map<String, ConfigDataSource<?>> made = new LinkedHashMap<>();
 
     /** Sources over {@code datapacks} and the config folder {@code root}. */
-    public ConfigSourcesService(DatapackState datapacks, Path root) {
+    public ConfigSourcesService(LowerLayersState datapacks, Path root) {
         this.datapacks = datapacks;
         this.root = root;
     }
@@ -56,8 +56,8 @@ public final class ConfigSourcesService {
                 new FileAndFolderDataSource<>(datapacks, root, name, section, absent, parser));
     }
 
-    /** What the datapacks alone hold of this file, lowest first. */
-    public List<JsonObject> datapackLayers(String name) {
+    /** What lies under the config folder's file of this name, lowest first. */
+    public List<JsonObject> lowerLayers(String name) {
         return datapacks.files().getOrDefault(name, List.of());
     }
 

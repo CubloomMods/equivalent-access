@@ -94,11 +94,13 @@ They are in `bestiary/game/mixins` and listed in `equivalent_access.mixins.json`
 
 ## Config files
 
-The files a new config folder gets lie in `resources/equivalent_access/config/`, in the same layout. What only the mod reads lies in `built_in/`.
+The mod's defaults lie in `resources/equivalent_access/config/`, in the layout of the config folder. What no pack changes lies in `built_in/`.
 
-Each server file has two layers: the datapacks' `data/<namespace>/equivalent_access/`, then the config folder. `JsonMergeCalculator` puts them together, the config folder winning.
+Each server file has three layers: the default, then the datapacks' `data/<namespace>/equivalent_access/`, then the config folder. `LowerLayersState` holds the lower two and `JsonMergeCalculator` puts all together, the config folder winning.
 
-`economy/values.json` may be split into `economy/values/<name>.json`: `FileAndFolderDataSource` reads them as one, lowest first the datapacks, the folder by name, then `economy/values.json`.
+`check` names a file or setting of the config folder that `built_in/known_names.json` does not list, so a new setting goes there too. The Bestiary and item values report their own.
+
+`economy/values.json` may be split into `economy/values/<name>.json`: `FileAndFolderDataSource` reads them as one, lowest first the default, the datapacks, the folder by name, then `economy/values.json`.
 
 A `ReloadingConfigCache` looks at its source at most once a second, and at once after a datapack load. A file that cannot be read is logged and the last good value stays.
 

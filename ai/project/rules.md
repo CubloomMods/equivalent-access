@@ -48,6 +48,8 @@ The mod does not override these. A review does not report them, unless the owner
 
 Everything a player sees as content is an example that a pack can replace or remove entirely, by config, datapack or resource pack.
 
-- The mod writes its example config only on first install, when `config/equivalent_access/` does not exist.
-- After that it never writes an example again: a deleted file stays deleted.
-- A missing file means that its content is empty, and a feature with no content is not shown.
+- The defaults stay inside the mod, as the lowest layer under every datapack and the config folder.
+- The mod writes no default into the config folder, so that a release updates what a pack did not change.
+- `generated/defaults/` holds a readable copy, which the mod rewrites and never reads.
+- `"remove": true` takes out a default, and `defaults.json` in the config folder takes out all of them.
+- A file with no layer means that its content is empty, and a feature with no content is not shown.

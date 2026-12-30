@@ -3,7 +3,7 @@ package com.equivalentaccess.features.estate.data.models;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.shared.config.datasources.ExampleFilesDataSource;
+import com.equivalentaccess.shared.config.datasources.DefaultFilesDataSource;
 import com.equivalentaccess.shared.config.exceptions.ConfigException;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -17,8 +17,8 @@ class EstateExampleTest {
     /** The example as a new config folder gets it. */
     private static JsonObject example() throws ConfigException {
         String text =
-                ExampleFilesDataSource.shipped(
-                                Constants.Config.SHIPPED_EXAMPLES_ROOT,
+                DefaultFilesDataSource.shipped(
+                                Constants.Config.SHIPPED_DEFAULTS_ROOT,
                                 List.of("estate/holdings.json"))
                         .get("estate/holdings.json");
         return JsonParser.parseString(text).getAsJsonObject();

@@ -1,0 +1,100 @@
+{
+    "access.json": { "table": "", "tablet": "", "key": "" },
+    "chat_filters.json": { "hide": "" },
+    "defaults.json": {},
+    "economy/settings.json": {
+        "buyPercent": "",
+        "sellPercent": "",
+        "money": { "coins": [{ "name": "", "worth": "", "icon": "", "symbol": "", "before": "" }] }
+    },
+    "economy/values.json": { "values": "", "builtInValues": "" },
+    "economy/values/*": { "values": "", "builtInValues": "" },
+    "bestiary/settings.json": "",
+    "bestiary/creatures/*/*": "",
+    "estate/holdings.json": {
+        "baseIncome": "",
+        "capMinutes": "",
+        "bulkAmount": "",
+        "mostPerPurchase": "",
+        "listedInHover": "",
+        "holdings": [{
+            "id": "", "name": "", "icon": "", "baseCost": "", "incomePerMinute": "",
+            "costGrowth": "", "capMinutes": "", "scene": "", "maxOwned": "",
+            "tiers": [{ "at": "", "percent": "", "capMinutes": "", "costGrowth": "" }]
+        }]
+    },
+    "compasses/places.json": {
+        "searchRings": "",
+        "searchSeconds": "",
+        "icons": { "sources": "", "dimensions": "", "categories": "" },
+        "metals": { "copper": "", "silver": "" },
+        "places": [{
+            "id": "", "structure": "", "structures": "", "name": "", "price": "", "category": "",
+            "look": "", "danger": "", "residents": "", "loot": "", "only": "", "description": "",
+            "command": "", "result": "", "dimensions": ""
+        }]
+    },
+    "rewards/knowledge_sets.json": { "*": "" },
+    "rewards/rewards.json": {
+        "facts": "",
+        "rewards": [{
+            "id": "", "stat": "", "coins": "", "knowledge": "", "message": "", "task": "",
+            "commands": "",
+            "unlock": { "stat": "", "value": "" },
+            "requires": [{
+                "stat": "", "min": "", "fact": "", "below": "", "label": "", "short": "",
+                "known": "", "count": "", "of": "", "lacks": "", "value": ""
+            }]
+        }]
+    },
+    "shops/*": {
+        "id": "", "title": "", "icon": "", "order": "", "facts": "",
+        "categories": [{ "id": "", "name": "", "icon": "" }],
+        "entries": [{
+            "id": "", "category": "", "name": "", "note": "", "stack": "", "limit": "",
+            "commands": "", "details": "",
+            "price": { "fact": "", "target": "", "perMissing": "" },
+            "unlock": { "stat": "", "value": "" },
+            "requires": [{
+                "stat": "", "min": "", "fact": "", "below": "", "label": "", "short": "",
+                "known": "", "count": "", "of": "", "lacks": "", "value": ""
+            }],
+            "verify": [{
+                "stat": "", "min": "", "fact": "", "below": "", "label": "", "short": "",
+                "known": "", "count": "", "of": "", "lacks": "", "value": ""
+            }]
+        }]
+    },
+    "skills/*": {
+        "name": "", "icon": "", "color": "", "order": "", "facts": "",
+        "ranks": [{
+            "id": "", "name": "", "color": "",
+            "seal": {
+                "price": { "fact": "", "target": "", "perMissing": "" },
+                "commands": "",
+                "requires": [{
+                    "stat": "", "min": "", "fact": "", "below": "", "label": "", "short": "",
+                    "known": "", "count": "", "of": "", "lacks": "", "value": "", "icon": ""
+                }],
+                "verify": [{
+                    "stat": "", "min": "", "fact": "", "below": "", "label": "", "short": "",
+                    "known": "", "count": "", "of": "", "lacks": "", "value": ""
+                }]
+            },
+            "skills": [{
+                "id": "", "name": "", "icon": "", "note": "", "after": "", "commands": "",
+                "reapply": "", "also": "",
+                "price": { "fact": "", "target": "", "perMissing": "" },
+                "button": { "label": "", "school": "", "commands": "" },
+                "requires": [{
+                    "stat": "", "min": "", "fact": "", "below": "", "label": "", "short": "",
+                    "known": "", "count": "", "of": "", "lacks": "", "value": "", "icon": ""
+                }],
+                "verify": [{
+                    "stat": "", "min": "", "fact": "", "below": "", "label": "", "short": "",
+                    "known": "", "count": "", "of": "", "lacks": "", "value": ""
+                }]
+            }]
+        }]
+    }
+}

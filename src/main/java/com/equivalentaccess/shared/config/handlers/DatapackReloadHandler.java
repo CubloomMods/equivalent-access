@@ -1,7 +1,7 @@
 package com.equivalentaccess.shared.config.handlers;
 
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.shared.config.states.DatapackState;
+import com.equivalentaccess.shared.config.states.LowerLayersState;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.IOException;
@@ -22,10 +22,10 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 /** Reads {@code data/<namespace>/equivalent_access/} of the datapacks each time they load. */
 public final class DatapackReloadHandler {
     /** Where what is read goes. */
-    private final DatapackState state;
+    private final LowerLayersState state;
 
     /** A handler that fills {@code state}. */
-    public DatapackReloadHandler(DatapackState state) {
+    public DatapackReloadHandler(LowerLayersState state) {
         this.state = state;
     }
 

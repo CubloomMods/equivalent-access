@@ -17,15 +17,22 @@ import com.equivalentaccess.features.skills.SkillsSlice;
 import com.equivalentaccess.features.surveyor.SurveyorSlice;
 import com.equivalentaccess.shared.chat.ChatSlice;
 import com.equivalentaccess.shared.config.commands.ConfigCheckCommand;
-import com.equivalentaccess.shared.config.datasources.ExampleFilesDataSource;
+import com.equivalentaccess.shared.config.datasources.DefaultFilesDataSource;
+import com.equivalentaccess.shared.config.datasources.JsonResourceDataSource;
 import com.equivalentaccess.shared.config.exceptions.ConfigException;
 import com.equivalentaccess.shared.config.handlers.DatapackReloadHandler;
 import com.equivalentaccess.shared.config.services.ConfigSourcesService;
-import com.equivalentaccess.shared.config.states.DatapackState;
+import com.equivalentaccess.shared.config.services.UnknownNamesService;
+import com.equivalentaccess.shared.config.states.LowerLayersState;
 import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import java.math.BigInteger;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
+import java.util.stream.Stream;
 import net.minecraft.commands.CommandSourceStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -38,17 +45,27 @@ import net.neoforged.fml.loading.FMLEnvironment;
 public final class EquivalentAccess {
     /** Called by NeoForge. */
     public EquivalentAccess(IEventBus modBus) {
-        // before any feature reads or writes there, which would make the folder look used
-        installExamples();
-        DatapackState datapacks = new DatapackState();
+        LowerLayersState datapacks =
+                new LowerLayersState(
+                        defaults(),
+                        ModPathCalculator.config(Constants.Config.DEFAULTS_SWITCH_FILE));
         new DatapackReloadHandler(datapacks).register();
         ConfigSourcesService sources =
                 new ConfigSourcesService(datapacks, ModPathCalculator.config(""));
         List<FeatureSlice> slices = slices(sources);
+        UnknownNamesService unknown =
+                new UnknownNamesService(
+                        ModPathCalculator.config(""),
+                        new JsonResourceDataSource<>(
+                                Constants.Config.KNOWN_NAMES, Function.identity()));
         new ConfigCheckCommand(
                         sources,
-                        slices.stream()
-                                .<Function<CommandSourceStack, List<String>>>map(s -> s::problems)
+                        Stream.concat(
+                                        Stream.<Function<CommandSourceStack, List<String>>>of(
+                                                source -> unknown.problems()),
+                                        slices.stream()
+                                                .<Function<CommandSourceStack, List<String>>>map(
+                                                        s -> s::problems))
                                 .toList())
                 .register();
         boolean client = FMLEnvironment.dist.isClient();
@@ -63,16 +80,35 @@ public final class EquivalentAccess {
         }
     }
 
-    /** Gives a new config folder its examples; the mod runs without them if that fails. */
-    private static void installExamples() {
+    /**
+     * The mod's defaults by file name, also copied where they can be read; the mod runs without
+     * them if they cannot be loaded.
+     */
+    private static Map<String, JsonObject> defaults() {
         try {
-            new ExampleFilesDataSource(ModPathCalculator.config(""))
-                    .install(
-                            ExampleFilesDataSource.shipped(
-                                    Constants.Config.SHIPPED_EXAMPLES_ROOT,
-                                    Constants.Config.SHIPPED_EXAMPLES));
+            Map<String, String> shipped =
+                    DefaultFilesDataSource.shipped(
+                            Constants.Config.SHIPPED_DEFAULTS_ROOT,
+                            Constants.Config.SHIPPED_DEFAULTS);
+            copy(shipped);
+            Map<String, JsonObject> parsed = new LinkedHashMap<>();
+            shipped.forEach((name, text) ->
+                    parsed.put(name, JsonParser.parseString(text).getAsJsonObject()));
+            return parsed;
+        } catch (ConfigException | RuntimeException ex) {
+            Constants.Mod.LOG.error("Could not load the defaults of the mod", ex);
+            return Map.of();
+        }
+    }
+
+    /** Writes the readable copy, which the mod itself does not read. */
+    private static void copy(Map<String, String> shipped) {
+        try {
+            new DefaultFilesDataSource(
+                            ModPathCalculator.config(Constants.Config.DEFAULTS_COPY_FOLDER))
+                    .write(shipped);
         } catch (ConfigException ex) {
-            Constants.Mod.LOG.error("Could not write the example config files", ex);
+            Constants.Mod.LOG.error("Could not write the copy of the defaults", ex);
         }
     }
 

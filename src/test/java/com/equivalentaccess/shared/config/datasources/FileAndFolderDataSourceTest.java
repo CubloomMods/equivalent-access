@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.equivalentaccess.shared.config.exceptions.ConfigException;
-import com.equivalentaccess.shared.config.states.DatapackState;
+import com.equivalentaccess.shared.config.states.LowerLayersState;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.IOException;
@@ -26,7 +26,7 @@ class FileAndFolderDataSourceTest {
     @TempDir private Path root;
 
     /** What the datapacks hold. */
-    private final DatapackState datapacks = new DatapackState();
+    private final LowerLayersState datapacks = new LowerLayersState();
 
     /** The file {@code v.json} and folder {@code v}, read as the merged text. */
     private FileAndFolderDataSource<String> source() {

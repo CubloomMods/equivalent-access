@@ -4,7 +4,8 @@
 
 ### Added
 
-- Enchanted books and gear sell for their enchantments, on new installs.
+- Enchanted books and gear sell for their enchantments.
+- The mod's defaults are readable in `generated/defaults/`, and `defaults.json` turns them all off.
 - `countedChance` leaves rare drops out of a sigil's price; they come on top.
 - `value set hand` prices the held item or one table line; `value data` shows what can be priced.
 - Item values can be split into files under `values/`.
@@ -18,12 +19,16 @@
 ### Changed
 
 - Config files are grouped by feature. Move your old folder aside: old paths are not read.
+- A file over a datapack's changes single fields of an entry; `[]` empties a list.
+- Defaults stay inside the mod; the config folder holds only your changes.
+- Delete config files you never edited: old full copies keep the old numbers.
 - Datapack files follow the same new paths.
 - The economy is rebalanced at about ten times the old numbers.
-- Twenty of each generator earn about what mining does; new installs only.
+- Twenty of each generator earn about what mining does.
 - Coin vouchers hold ten times as much.
-- Generators store two hours, and up to six as you own more; new installs only.
+- Generators store two hours, and up to six as you own more.
 - One `check` covers everything; `shop check` and `bestiary check` are gone.
+- `check` names unknown files and settings in the config folder.
 - `value set` and `value remove` keep the rest of an entry.
 - Value commands change the file that holds the entry.
 - `sells_as` is gone: write `learns` in your `values.json` instead.

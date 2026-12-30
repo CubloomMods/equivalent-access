@@ -6,11 +6,12 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
- * Puts the layers of one config file together, a later one winning. Objects merge key by key, lists
- * of things with an id merge one by one, and {@code "remove": true} takes something out.
+ * Puts the layers of one config file together, a later one winning. Objects and named list entries
+ * merge field by field, other lists are replaced, and {@code "remove": true} takes something out.
  */
 public final class JsonMergeCalculator {
     /** The field that takes out what it stands on. */
@@ -19,20 +20,31 @@ public final class JsonMergeCalculator {
     /** The fields that name an entry of a list, the first that is there. */
     private static final List<String> KEYS = List.of("id", "structure");
 
+    /** The lists whose entries are named by another field, by the list's own name. */
+    private static final Map<String, List<String>> OTHER_KEYS =
+            Map.of(
+                    "milestones", List.of("name"),
+                    "bossMilestones", List.of("name"),
+                    "tiers", List.of("at"));
+
     /** Holds functions only: never made. */
     private JsonMergeCalculator() {}
 
     /**
-     * The merged file, lowest layer first; empty when there is none or the last word removes it.
+     * The merged file, lowest layer first; empty when there is none or the last word removes it. A
+     * layer that says remove and holds more drops what is below and starts over with the rest.
      */
     public static Optional<JsonObject> merge(List<JsonObject> layers) {
         Optional<JsonObject> merged = Optional.empty();
         for (JsonObject layer : layers) {
+            JsonObject written = layer;
             if (removes(layer)) {
                 merged = Optional.empty();
-            } else {
-                merged = Optional.of(object(merged.orElseGet(JsonObject::new), layer));
+                written = layer.deepCopy();
+                written.remove(REMOVE);
+                if (written.size() == 0) continue;
             }
+            merged = Optional.of(object(merged.orElseGet(JsonObject::new), written));
         }
         return merged;
     }
@@ -52,9 +64,9 @@ public final class JsonMergeCalculator {
                                 ? old.getAsJsonObject()
                                 : new JsonObject();
                 result.add(name, object(below, value.getAsJsonObject()));
-            } else if (value.isJsonArray() && mergesByKey(old, value.getAsJsonArray())) {
+            } else if (value.isJsonArray() && mergesByKey(name, old, value.getAsJsonArray())) {
                 JsonArray below = old == null ? new JsonArray() : old.getAsJsonArray();
-                result.add(name, entries(below, value.getAsJsonArray()));
+                result.add(name, entries(keys(name), below, value.getAsJsonArray()));
             } else {
                 result.add(name, value.deepCopy());
             }
@@ -62,33 +74,38 @@ public final class JsonMergeCalculator {
         return result;
     }
 
-    /** Whether a list is added to the one below; any other list replaces it. */
-    private static boolean mergesByKey(JsonElement old, JsonArray upper) {
-        if (old == null) return isEntryList(upper);
-        if (!old.isJsonArray() || !isEntryList(old.getAsJsonArray())) return false;
-        return upper.isEmpty() || isEntryList(upper);
+    /** The fields that name an entry of the list of this name. */
+    private static List<String> keys(String list) {
+        return OTHER_KEYS.getOrDefault(list, KEYS);
     }
 
-    /**
-     * The entries of both lists. One of the same name replaces the lower one, unless it holds
-     * entries of its own, such as a rank and its skills: then the two are merged.
-     */
-    private static JsonArray entries(JsonArray lower, JsonArray upper) {
+    /** Whether a list is added to the one below; any other list, an empty one too, replaces it. */
+    private static boolean mergesByKey(String name, JsonElement old, JsonArray upper) {
+        List<String> keys = keys(name);
+        if (!isEntryList(keys, upper)) return false;
+        if (old == null) return true;
+        if (!old.isJsonArray()) return false;
+        JsonArray lower = old.getAsJsonArray();
+        return lower.isEmpty() || isEntryList(keys, lower);
+    }
+
+    /** The entries of both lists; those of the same name are merged field by field. */
+    private static JsonArray entries(List<String> keys, JsonArray lower, JsonArray upper) {
         List<JsonObject> kept = new ArrayList<>();
         lower.forEach(entry -> kept.add(entry.getAsJsonObject()));
         List<JsonObject> added = new ArrayList<>();
         for (JsonElement element : upper) {
             JsonObject entry = element.getAsJsonObject();
-            String key = key(entry).orElseThrow();
-            int at = indexOf(kept, key);
+            String key = key(keys, entry).orElseThrow();
+            int at = indexOf(keys, kept, key);
             if (removes(entry)) {
                 if (at >= 0) kept.remove(at);
+                // one this layer added itself, which is not among the kept
+                added.removeIf(each -> key(keys, each).orElseThrow().equals(key));
             } else if (at < 0) {
                 added.add(object(new JsonObject(), entry));
-            } else if (holdsEntries(kept.get(at)) || holdsEntries(entry)) {
-                kept.set(at, object(kept.get(at), entry));
             } else {
-                kept.set(at, object(new JsonObject(), entry));
+                kept.set(at, object(kept.get(at), entry));
             }
         }
         JsonArray result = new JsonArray();
@@ -98,32 +115,27 @@ public final class JsonMergeCalculator {
     }
 
     /** Where the entry of this name is, or -1. */
-    private static int indexOf(List<JsonObject> entries, String key) {
+    private static int indexOf(List<String> keys, List<JsonObject> entries, String key) {
         for (int i = 0; i < entries.size(); i++) {
-            if (key(entries.get(i)).orElseThrow().equals(key)) return i;
+            if (key(keys, entries.get(i)).orElseThrow().equals(key)) return i;
         }
         return -1;
     }
 
     /** Whether it is a list, not empty, of which every element has a name. */
-    private static boolean isEntryList(JsonArray array) {
+    private static boolean isEntryList(List<String> keys, JsonArray array) {
         if (array.isEmpty()) return false;
         for (JsonElement element : array) {
-            if (!element.isJsonObject() || key(element.getAsJsonObject()).isEmpty()) return false;
+            if (!element.isJsonObject() || key(keys, element.getAsJsonObject()).isEmpty()) {
+                return false;
+            }
         }
         return true;
     }
 
-    /** Whether one of its fields is such a list. */
-    private static boolean holdsEntries(JsonObject object) {
-        return object.entrySet().stream()
-                .anyMatch(f ->
-                        f.getValue().isJsonArray() && isEntryList(f.getValue().getAsJsonArray()));
-    }
-
     /** The name of an entry. */
-    private static Optional<String> key(JsonObject entry) {
-        for (String field : KEYS) {
+    private static Optional<String> key(List<String> keys, JsonObject entry) {
+        for (String field : keys) {
             if (entry.get(field) instanceof JsonPrimitive value) {
                 return Optional.of(value.getAsString());
             }

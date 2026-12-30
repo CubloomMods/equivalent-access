@@ -70,7 +70,7 @@ public final class ChatSlice implements FeatureSlice {
     private ChatFiltersPayload fromDatapacks() {
         try {
             return new ChatFiltersPayload(
-                    ChatFilterModel.fromLayers(sources.datapackLayers(Constants.Chat.FILE)).hide());
+                    ChatFilterModel.fromLayers(sources.lowerLayers(Constants.Chat.FILE)).hide());
         } catch (RuntimeException ex) {
             Constants.Mod.LOG.error("Could not read the chat filters of the datapacks", ex);
             return new ChatFiltersPayload(List.of());

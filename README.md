@@ -2,7 +2,7 @@
 
 An **economy mod** for Minecraft 1.21.1 (NeoForge), made for modpack creators. Players get one window, the **Codex**: they sell items for coins, buy back what they have learned, and spend the rest on skills, holdings, creatures and compasses.
 
-It depends only on NeoForge. Everything is configured with plain JSON, and a new install comes with examples that a pack can change or remove.
+It depends only on NeoForge. Everything is configured with plain JSON, and every default is an example that a pack can change or remove.
 
 ## What players get
 
@@ -36,8 +36,8 @@ It depends only on NeoForge. Everything is configured with plain JSON, and a new
 
 ## Start configuring
 
-1. Start the game once. The examples are written to `config/equivalent_access/`.
-2. Change a file, for example the price of an item in `economy/values.json`:
+1. Start the game once. The defaults are copied to `config/equivalent_access/generated/defaults/` to read.
+2. Write your change into `config/equivalent_access/`, for example an item's price in `economy/values.json`:
 
    ```json
    { "values": { "minecraft:diamond": 800 } }
