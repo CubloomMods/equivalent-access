@@ -46,7 +46,9 @@ public final class SellUseCase {
         if (stack.needsConfirmation() && !params.confirmed()) {
             return new SellResult(quote, Failure.of(Enums.FailureReason.NOT_CONFIRMED));
         }
-        params.account().add(quote.total());
+        if (!params.account().add(quote.total())) {
+            return new SellResult(quote, Failure.of(Enums.FailureReason.NO_ROOM));
+        }
         params.account().learn(quote.learns());
         return new SellResult(quote, Optional.empty());
     }

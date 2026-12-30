@@ -179,6 +179,7 @@
   "message.equivalent_access.pay_self": "You cannot pay yourself",
   "message.equivalent_access.pay_cannot_afford": "You do not have that much",
   "message.equivalent_access.pay_no_room": "Their balance cannot hold that much",
+  "message.equivalent_access.give_no_room": "%s's balance cannot hold that much",
   "message.equivalent_access.trade_item_locked": "That is locked against selling.",
   "screen.equivalent_access.holds_unsellable": "Holds things that cannot be sold",
   "screen.equivalent_access.holds_items": "Has things inside, empty it first",

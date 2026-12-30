@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 - 2026-12-30
 
 ### Added
 
@@ -47,6 +47,7 @@
 ### Fixed
 
 - An item crafted from one that stands for another now gets a value.
+- A sale or a voucher that would pass the largest balance is refused instead of losing coins.
 - Buying holdings with fast clicks no longer stalls.
 - A compass is bought with one click, like everything else.
 - The compass filters can be read in every look.

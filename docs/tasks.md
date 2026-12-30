@@ -19,12 +19,13 @@ Every task of Equivalent Access, its status and its pull requests. An ID is neve
 | [0013](tasks/0013.md) | Balance the content the mod ships | Done | #22 |
 | [0014](tasks/0014.md) | Make the documents ready for 0.2.0 | Done | #23 |
 | [0015](tasks/0015.md) | Release 0.2.0 | Done | #24 |
-| [0016](tasks/0016.md) | Call prices values, not copper | In review | #33 |
-| [0017](tasks/0017.md) | Set value and learns together | In review | #34 |
-| [0018](tasks/0018.md) | Ask for values and catch mistakes | In review | #35 |
-| [0019](tasks/0019.md) | Price variants by table and multiplier | In review | #36 |
-| [0020](tasks/0020.md) | Price variants by list | In review | #38 |
-| [0021](tasks/0021.md) | Write values from the held item and in files per mod | In review | #39 |
-| [0023](tasks/0023.md) | Rebalance the economy at ten times the scale | In review | #40 |
-| [0024](tasks/0024.md) | Lay pack files over the mod's defaults | In review | #43 |
-| [0025](tasks/0025.md) | Settings, commands and fixes for players | In review | #44 |
+| [0016](tasks/0016.md) | Call prices values, not copper | Done | #33 |
+| [0017](tasks/0017.md) | Set value and learns together | Done | #34 |
+| [0018](tasks/0018.md) | Ask for values and catch mistakes | Done | #35 |
+| [0019](tasks/0019.md) | Price variants by table and multiplier | Done | #36 |
+| [0020](tasks/0020.md) | Price variants by list | Done | #38 |
+| [0021](tasks/0021.md) | Write values from the held item and in files per mod | Done | #39 |
+| [0022](tasks/0022.md) | Release 0.2.1 | In progress | |
+| [0023](tasks/0023.md) | Rebalance the economy at ten times the scale | Done | #40 |
+| [0024](tasks/0024.md) | Lay pack files over the mod's defaults | Done | #43 |
+| [0025](tasks/0025.md) | Settings, commands and fixes for players | Done | #44 |

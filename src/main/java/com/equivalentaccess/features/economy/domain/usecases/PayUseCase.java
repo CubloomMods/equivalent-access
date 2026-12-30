@@ -11,7 +11,7 @@ public final class PayUseCase {
         if (params.self() || params.amount() <= 0) {
             return Failure.of(Enums.FailureReason.NOT_ALLOWED);
         }
-        // adding stops at the largest balance, which would swallow the rest
+        // asked before charging, so that nothing is taken for coins that cannot be given
         if (params.to().balance() > Long.MAX_VALUE - params.amount()) {
             return Failure.of(Enums.FailureReason.NO_ROOM);
         }
