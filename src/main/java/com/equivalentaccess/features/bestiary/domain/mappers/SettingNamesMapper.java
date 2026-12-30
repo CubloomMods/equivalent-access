@@ -23,6 +23,7 @@ public final class SettingNamesMapper {
         names.put("boss", o -> o.boss().isPresent());
         names.put("loot", o -> o.loot().isPresent());
         names.put("profitPercent", o -> o.profitPercent().isPresent());
+        names.put("countedChance", o -> o.countedChance().isPresent());
         names.put("keep", o -> !o.keep().isEmpty());
         names.put("codeDrops", o -> o.codeDrops().isPresent());
         names.put("trophy", o -> o.trophy().isPresent());

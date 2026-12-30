@@ -78,6 +78,7 @@ public final class ReferenceFileDataSource {
         json.addProperty("boss", settings.boss());
         json.addProperty("loot", settings.loot().name().toLowerCase(Locale.ROOT));
         json.addProperty("profitPercent", settings.profitPercent());
+        json.addProperty("countedChance", settings.countedChance());
         JsonObject keep = new JsonObject();
         new TreeMap<>(settings.keep()).forEach(keep::addProperty);
         json.add("keep", keep);

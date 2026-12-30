@@ -36,6 +36,12 @@ public final class Constants {
         /** What farming earns over the price of a sigil, in percent, without Looting. */
         public static final int PROFIT_PERCENT = 25;
 
+        /**
+         * The least chance for one kill to give a drop for a sigil's price to count it: what a
+         * buyer of ten sigils can expect to see.
+         */
+        public static final double COUNTED_CHANCE = 0.1;
+
         /** What a sigil costs when the creature drops nothing that can be sold. */
         public static final long EMPTY_PRICE = 20;
 

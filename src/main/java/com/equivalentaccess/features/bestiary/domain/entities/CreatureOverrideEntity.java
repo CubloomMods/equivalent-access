@@ -17,6 +17,7 @@ import java.util.Optional;
  * @param loot what a summoned one leaves behind
  * @param portraitScale how large the page draws it, 1 being fitted to the frame
  * @param profitPercent what farming it earns over the price
+ * @param countedChance the least chance for a drop to count towards the price
  * @param keep the chance, 0 to 1, that a summoned one keeps a drop, by item id
  * @param codeDrops items the creature drops from code, which the price counts
  * @param trophy the item only it drops, or {@code none}
@@ -31,6 +32,7 @@ public record CreatureOverrideEntity(
         Optional<Enums.LootMode> loot,
         Optional<Double> portraitScale,
         Optional<Integer> profitPercent,
+        Optional<Double> countedChance,
         Map<String, Double> keep,
         Optional<List<String>> codeDrops,
         Optional<String> trophy,
@@ -38,6 +40,7 @@ public record CreatureOverrideEntity(
     /** A layer that says nothing. */
     public static final CreatureOverrideEntity NOTHING =
             new CreatureOverrideEntity(
+                    Optional.empty(),
                     Optional.empty(),
                     Optional.empty(),
                     Optional.empty(),
@@ -71,6 +74,7 @@ public record CreatureOverrideEntity(
                 loot.or(() -> lower.loot),
                 portraitScale.or(() -> lower.portraitScale),
                 profitPercent.or(() -> lower.profitPercent),
+                countedChance.or(() -> lower.countedChance),
                 chances,
                 codeDrops.or(() -> lower.codeDrops),
                 trophy.or(() -> lower.trophy),

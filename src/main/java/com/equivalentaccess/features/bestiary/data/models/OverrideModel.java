@@ -41,6 +41,7 @@ public record OverrideModel(CreatureOverrideEntity override, List<String> proble
         Optional<Integer> profit =
                 in.number("profitPercent", v -> v > -100 && v <= 10_000 && whole(v))
                         .map(Double::intValue);
+        Optional<Double> counted = in.number("countedChance", v -> v >= 0 && v <= 1);
         Map<String, Double> keep = in.value("keep", OverrideModel::chances).orElse(Map.of());
         Optional<List<String>> codeDrops = in.value("codeDrops", OverrideModel::ids);
         Optional<String> trophy = in.value("trophy", JsonElement::getAsString);
@@ -57,6 +58,7 @@ public record OverrideModel(CreatureOverrideEntity override, List<String> proble
                         loot,
                         scale,
                         profit,
+                        counted,
                         keep,
                         codeDrops,
                         trophy,
