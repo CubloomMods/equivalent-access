@@ -38,6 +38,8 @@
 ### Fixed
 
 - An item crafted from one that stands for another now gets a value.
+- The sell slot looks like the other slots, with its faded coin, instead of solid red.
+- The notices switch shows its name instead of a translation key.
 
 ## 0.2.0 - 2026-12-28
 

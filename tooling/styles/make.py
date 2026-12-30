@@ -109,7 +109,8 @@ def window(style, c):
 
 def sprites(style, c):
     """Every sprite a style draws, by its path under textures/gui/sprites, with its border."""
-    sell = bevel((18, 18), c["accent"], c["slotdark"], c["slotlight"])
+    # the sell slot is a slot like the others, told apart by the faded coin drawn over it
+    sell = bevel((18, 18), c["slot"], c["slotdark"], c["slotlight"])
     button = box((16, 16), c["btn"], c["btnedge"])
     if style == "minecraft":
         d = ImageDraw.Draw(button)
