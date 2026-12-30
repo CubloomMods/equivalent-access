@@ -12,6 +12,7 @@ import com.equivalentaccess.features.economy.data.repositories.FileValueReportRe
 import com.equivalentaccess.features.economy.data.repositories.JsonEconomyRepository;
 import com.equivalentaccess.features.economy.data.repositories.JsonKnowledgeSetRepository;
 import com.equivalentaccess.features.economy.data.repositories.JsonOverrideRepository;
+import com.equivalentaccess.features.economy.domain.calculators.SteepTablesCalculator;
 import com.equivalentaccess.features.economy.domain.calculators.ValueTyposCalculator;
 import com.equivalentaccess.features.economy.domain.entities.ShippedValuesEntity;
 import com.equivalentaccess.features.economy.domain.repositories.KnowledgeSetRepository;
@@ -39,6 +40,7 @@ import com.equivalentaccess.shared.config.exceptions.ConfigException;
 import com.equivalentaccess.shared.config.services.ConfigSourcesService;
 import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
 import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -181,20 +183,24 @@ public final class EconomySlice implements FeatureSlice, KnowledgeTeacherService
     /** The items and tags the values name that the game does not have. */
     @Override
     public List<String> problems(CommandSourceStack source) {
-        return ValueTyposCalculator.problems(
-                overrides.get(),
-                id -> {
-                    ResourceLocation key = ResourceLocation.tryParse(id);
-                    return key != null
-                            && key.toString().equals(id)
-                            && BuiltInRegistries.ITEM.containsKey(key);
-                },
-                ModList.get()::isLoaded,
-                tag -> !game.tagged(tag).isEmpty(),
-                component ->
-                        StackDataMapper.type(component)
-                                .filter(type -> !type.isTransient())
-                                .isPresent());
+        List<String> problems =
+                new ArrayList<>(
+                        ValueTyposCalculator.problems(
+                                overrides.get(),
+                                id -> {
+                                    ResourceLocation key = ResourceLocation.tryParse(id);
+                                    return key != null
+                                            && key.toString().equals(id)
+                                            && BuiltInRegistries.ITEM.containsKey(key);
+                                },
+                                ModList.get()::isLoaded,
+                                tag -> !game.tagged(tag).isEmpty(),
+                                component ->
+                                        StackDataMapper.type(component)
+                                                .filter(type -> !type.isTransient())
+                                                .isPresent()));
+        problems.addAll(SteepTablesCalculator.problems(overrides.get().rules()));
+        return problems;
     }
 
     /** What items cost and pay. */
