@@ -248,9 +248,6 @@ public final class Constants {
         /** How often the server looks whether prices changed, in ticks. */
         public static final int VALUE_CHECK_TICKS = 20;
 
-        /** The file that turns the ways into the Codex on and off. */
-        public static final String ACCESS_FILE = "access.json";
-
         /**
          * Blocks past normal reach that a player may step from the table before the Codex closes.
          */
@@ -382,7 +379,6 @@ public final class Constants {
         /** The files of the mod's defaults, by their name in the config folder. */
         public static final java.util.List<String> SHIPPED_DEFAULTS =
                 java.util.List.of(
-                        "access.json",
                         "chat_filters.json",
                         "economy/settings.json",
                         "economy/values.json",

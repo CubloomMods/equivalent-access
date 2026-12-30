@@ -5,6 +5,7 @@
 ### Added
 
 - Enchanted books and gear sell for their enchantments.
+- World settings on the Mods screen turn the table, the tablet and the key on or off.
 - The mod's defaults are readable in `generated/defaults/`, and `defaults.json` turns them all off.
 - `countedChance` leaves rare drops out of a sigil's price; they come on top.
 - `value set hand` prices the held item or one table line; `value data` shows what can be priced.
@@ -18,6 +19,7 @@
 
 ### Changed
 
+- `access.json` is gone: set the ways into the Codex in `equivalent_access-server.toml`.
 - Config files are grouped by feature. Move your old folder aside: old paths are not read.
 - A file over a datapack's changes single fields of an entry; `[]` empties a list.
 - Defaults stay inside the mod; the config folder holds only your changes.

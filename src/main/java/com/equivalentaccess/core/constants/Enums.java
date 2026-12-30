@@ -320,6 +320,16 @@ public final class Enums {
         KEY
     }
 
+    /** When a recipe of the table or the tablet works. */
+    public enum CodexRecipe {
+        /** The table's, while the table is on. */
+        TABLE,
+        /** The tablet's made from a table, while both are on. */
+        TABLET_FROM_TABLE,
+        /** The tablet's made without one, while the tablet is on and the table off. */
+        TABLET_ALONE
+    }
+
     /** The two lists that narrow the compass page. */
     public enum Picker {
         /** Where a place comes from: the game or a mod. */

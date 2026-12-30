@@ -7,14 +7,12 @@ import com.equivalentaccess.features.codex.client.handlers.BuiltInStylesHandler;
 import com.equivalentaccess.features.codex.client.handlers.CodexWindowHandler;
 import com.equivalentaccess.features.codex.client.handlers.ShopTabHandler;
 import com.equivalentaccess.features.codex.client.registries.HubTabsRegistry;
-import com.equivalentaccess.features.codex.data.models.AccessModel;
 import com.equivalentaccess.features.codex.data.models.ShopModel;
 import com.equivalentaccess.features.codex.data.parsers.ItemStackParser;
-import com.equivalentaccess.features.codex.data.repositories.JsonAccessRepository;
 import com.equivalentaccess.features.codex.data.repositories.JsonShopRepository;
+import com.equivalentaccess.features.codex.domain.entities.AccessSettingsEntity;
 import com.equivalentaccess.features.codex.domain.entities.ShopEntity;
 import com.equivalentaccess.features.codex.domain.formatters.ShopProblemFormatter;
-import com.equivalentaccess.features.codex.domain.repositories.AccessRepository;
 import com.equivalentaccess.features.codex.domain.repositories.ShopRepository;
 import com.equivalentaccess.features.codex.domain.services.ClientFeedbackService;
 import com.equivalentaccess.features.codex.domain.usecases.BuyShopEntryUseCase;
@@ -42,6 +40,7 @@ import com.equivalentaccess.features.codex.game.payloads.SoldPayload;
 import com.equivalentaccess.features.codex.game.payloads.ToggleFavouritePayload;
 import com.equivalentaccess.features.codex.game.payloads.ToggleLockPayload;
 import com.equivalentaccess.features.codex.game.payloads.ValuesPayload;
+import com.equivalentaccess.features.codex.game.recipes.CodexShapedRecipe;
 import com.equivalentaccess.features.codex.game.registries.ShopDataRegistry;
 import com.equivalentaccess.features.codex.game.services.CodexThemesService;
 import com.equivalentaccess.features.codex.game.services.CodexTradingService;
@@ -55,6 +54,7 @@ import com.equivalentaccess.features.economy.game.services.AccountsService;
 import com.equivalentaccess.features.economy.game.services.PlayerStatsService;
 import com.equivalentaccess.shared.config.services.ConfigSourcesService;
 import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
+import com.equivalentaccess.shared.settings.repositories.WorldSettingsRepository;
 import com.equivalentaccess.shared.throttles.RequestThrottle;
 import java.util.ArrayList;
 import java.util.List;
@@ -79,6 +79,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -169,8 +170,8 @@ public final class CodexSlice implements TabSlice {
                             new CodexTabletItem(
                                     new Item.Properties().stacksTo(1), this::openWithTablet));
 
-    /** Which ways of opening the pack allows. */
-    private final AccessRepository access;
+    /** Which ways of opening the world's settings allow. */
+    private final Supplier<AccessSettingsEntity> access;
 
     /** Sells, buys and marks for a player. */
     private final CodexTradingService trading;
@@ -213,11 +214,12 @@ public final class CodexSlice implements TabSlice {
             CodexThemesService themes,
             ClientFeedbackService feedback,
             PlayerStatsService stats,
-            ConfigSourcesService sources) {
+            ConfigSourcesService sources,
+            WorldSettingsRepository world) {
         this.access =
-                new JsonAccessRepository(
-                        sources.file(Constants.Codex.ACCESS_FILE, AccessModel::fromJson),
-                        System::currentTimeMillis);
+                () ->
+                        new AccessSettingsEntity(
+                                world.codexTable(), world.codexTablet(), world.codexKey());
         this.shops =
                 new JsonShopRepository(
                         sources.directory("shops", (file, json) -> ShopModel.fromJson(json)),
@@ -248,6 +250,10 @@ public final class CodexSlice implements TabSlice {
     @Override
     public void registerCommon(IEventBus modBus) {
         MENUS.register(modBus);
+        DeferredRegister<RecipeSerializer<?>> recipes =
+                DeferredRegister.create(Registries.RECIPE_SERIALIZER, Constants.Mod.MOD_ID);
+        recipes.register("codex_shaped", () -> new CodexShapedRecipe.Serializer(access));
+        recipes.register(modBus);
         values.register();
         COMPONENTS.register(modBus);
         BLOCKS.register(modBus);
@@ -489,7 +495,7 @@ public final class CodexSlice implements TabSlice {
     }
 
     /**
-     * Opens the Codex if the pack leaves {@code way} on; {@code stillThere} says whether what the
+     * Opens the Codex if the world leaves {@code way} on; {@code stillThere} says whether what the
      * player opened it with is still in reach, and {@code kept} which inventory slot to hold still.
      */
     private void open(Player player, CodexWay way, Predicate<Player> stillThere, int kept) {

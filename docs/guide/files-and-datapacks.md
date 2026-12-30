@@ -24,7 +24,6 @@ mod's defaults  <  datapacks  <  config folder
 
 | File | Holds | Read |
 | --- | --- | --- |
-| `access.json` | The ways into the Codex | [The Codex](codex.md) |
 | `economy/settings.json` | Coins and percentages | [Money and values](money-and-values.md) |
 | `economy/values.json`, `economy/values/<name>.json` | Your item values | [Money and values](money-and-values.md#item-values) |
 | `estate/holdings.json` | Holdings and base income | [Estate](estate.md) |

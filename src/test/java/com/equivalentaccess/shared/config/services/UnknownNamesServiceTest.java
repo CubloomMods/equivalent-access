@@ -73,7 +73,7 @@ class UnknownNamesServiceTest {
         @Test
         void problemsPassOverGeneratedBrokenAndOtherFiles() throws IOException {
             write("generated/reports/values.json", "{}");
-            write("access.json", "{");
+            write("chat_filters.json", "{");
             write("economy/values.json.tmp", "{}");
 
             assertEquals(List.of(), service().problems());

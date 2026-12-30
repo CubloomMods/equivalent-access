@@ -78,7 +78,10 @@ class DefaultFilesDataSourceTest {
                 throws ConfigException, IOException, URISyntaxException {
             String base = Constants.Config.SHIPPED_DEFAULTS_ROOT;
             Path carried =
-                    Path.of(DefaultFilesDataSource.class.getResource(base + "access.json").toURI())
+                    Path.of(
+                                    DefaultFilesDataSource.class
+                                            .getResource(base + "chat_filters.json")
+                                            .toURI())
                             .getParent();
             Set<String> found = new TreeSet<>();
             try (Stream<Path> files = Files.walk(carried)) {

@@ -8,12 +8,22 @@ Press the Codex key (default apostrophe), or right-click a Codex Table or a Code
 
 - The table is crafted from 2 iron ingots, 1 book and 5 planks.
 - A datapack recipe at `equivalent_access:codex_table` replaces that one.
+- With the table off, the tablet is crafted from 4 gold ingots, 1 ender pearl, 2 iron ingots and 1 book: `equivalent_access:codex_tablet_alone`.
+- To keep the switches on your own recipe, use `"type": "equivalent_access:codex_shaped"` with `"when"`: `table`, `tablet_from_table` or `tablet_alone`.
 - The tablet is crafted from 4 gold ingots, 1 ender pearl and 1 table, replaced by a recipe at `equivalent_access:codex_tablet`.
 - Their values come from their recipes, like any crafted item.
 
 
-`access.json` turns each way in on or off with `table`, `tablet` and `key`, each `true` (default) or `false`.
+Each way in can be turned off under Mods, Equivalent Access, Config, World:
 
+| Setting | Default | Off means |
+| --- | --- | --- |
+| `codexTable` | on | The table cannot be crafted or used |
+| `codexTablet` | on | The tablet cannot be crafted or used |
+| `codexKey` | on | The key does nothing |
+
+- The settings are in `config/equivalent_access-server.toml`, for every world; a copy in `<world>/serverconfig/` wins for that world.
+- In singleplayer the Mods screen edits them, without cheats. In a world opened to LAN or on a server, edit the file.
 - The server refuses a way that is off, and an open Codex closes when its way is turned off.
 - Shop and Estate purchases need an open Codex.
 - Each shop file adds a tab, see [Shops](shops.md). The other tabs show only when they have content.

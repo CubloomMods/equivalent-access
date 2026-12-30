@@ -25,6 +25,7 @@ import com.equivalentaccess.shared.config.services.ConfigSourcesService;
 import com.equivalentaccess.shared.config.services.UnknownNamesService;
 import com.equivalentaccess.shared.config.states.LowerLayersState;
 import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
+import com.equivalentaccess.shared.settings.repositories.WorldSettingsRepository;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.math.BigInteger;
@@ -35,7 +36,9 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 import net.minecraft.commands.CommandSourceStack;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.loading.FMLEnvironment;
 
 /**
@@ -44,7 +47,9 @@ import net.neoforged.fml.loading.FMLEnvironment;
 @Mod(Constants.Mod.MOD_ID)
 public final class EquivalentAccess {
     /** Called by NeoForge. */
-    public EquivalentAccess(IEventBus modBus) {
+    public EquivalentAccess(IEventBus modBus, ModContainer container) {
+        WorldSettingsRepository world = new WorldSettingsRepository();
+        container.registerConfig(ModConfig.Type.SERVER, world.spec());
         LowerLayersState datapacks =
                 new LowerLayersState(
                         defaults(),
@@ -52,7 +57,7 @@ public final class EquivalentAccess {
         new DatapackReloadHandler(datapacks).register();
         ConfigSourcesService sources =
                 new ConfigSourcesService(datapacks, ModPathCalculator.config(""));
-        List<FeatureSlice> slices = slices(sources);
+        List<FeatureSlice> slices = slices(sources, world);
         UnknownNamesService unknown =
                 new UnknownNamesService(
                         ModPathCalculator.config(""),
@@ -115,7 +120,8 @@ public final class EquivalentAccess {
     /**
      * Builds every feature with the services they share; the order is the order they register in.
      */
-    private static List<FeatureSlice> slices(ConfigSourcesService sources) {
+    private static List<FeatureSlice> slices(
+            ConfigSourcesService sources, WorldSettingsRepository world) {
         CodexThemesService themes = new CodexThemesService();
         ClientFeedbackService feedback = new ClientFeedbackService();
         EconomySlice economy = new EconomySlice(sources);
@@ -134,7 +140,8 @@ public final class EquivalentAccess {
                         themes,
                         feedback,
                         stats,
-                        sources),
+                        sources,
+                        world),
                 income,
                 new RewardSlice(stats, economy, sources),
                 bestiary,

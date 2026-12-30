@@ -1,0 +1,28 @@
+{
+  "type": "equivalent_access:codex_shaped",
+  "when": "tablet_alone",
+  "category": "misc",
+  "pattern": [
+    "GEG",
+    "IBI",
+    "G G"
+  ],
+  "key": {
+    "G": {
+      "tag": "c:ingots/gold"
+    },
+    "E": {
+      "tag": "c:ender_pearls"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "B": {
+      "item": "minecraft:book"
+    }
+  },
+  "result": {
+    "id": "equivalent_access:codex_tablet",
+    "count": 1
+  }
+}
