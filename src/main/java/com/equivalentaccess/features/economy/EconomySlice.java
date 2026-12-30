@@ -13,6 +13,7 @@ import com.equivalentaccess.features.economy.data.repositories.FileValueReportRe
 import com.equivalentaccess.features.economy.data.repositories.JsonEconomyRepository;
 import com.equivalentaccess.features.economy.data.repositories.JsonKnowledgeSetRepository;
 import com.equivalentaccess.features.economy.data.repositories.JsonOverrideRepository;
+import com.equivalentaccess.features.economy.data.repositories.ScaledEconomyRepository;
 import com.equivalentaccess.features.economy.domain.calculators.SteepTablesCalculator;
 import com.equivalentaccess.features.economy.domain.calculators.ValueTyposCalculator;
 import com.equivalentaccess.features.economy.domain.entities.ShippedValuesEntity;
@@ -43,6 +44,7 @@ import com.equivalentaccess.shared.config.exceptions.ConfigException;
 import com.equivalentaccess.shared.config.services.ConfigSourcesService;
 import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
 import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
+import com.equivalentaccess.shared.settings.repositories.WorldSettingsRepository;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -116,6 +118,9 @@ public final class EconomySlice implements FeatureSlice, KnowledgeTeacherService
         }
     }
 
+    /** Prices as the pack sets them, before the world's sale income. */
+    private final PriceListService packPrices;
+
     /** Every player's account, handed to the features that charge or pay. */
     private final AccountsService accounts = new AccountsService();
 
@@ -136,7 +141,7 @@ public final class EconomySlice implements FeatureSlice, KnowledgeTeacherService
             new LinkedHashMap<>();
 
     /** Builds the economy and registers its items. */
-    public EconomySlice(ConfigSourcesService sources) {
+    public EconomySlice(ConfigSourcesService sources, WorldSettingsRepository world) {
         this.overrides =
                 new JsonOverrideRepository(
                         sources.fileAndFolder(
@@ -148,12 +153,15 @@ public final class EconomySlice implements FeatureSlice, KnowledgeTeacherService
                                 ModPathCalculator.config(Constants.Value.VALUES_FILE),
                                 ModPathCalculator.config(Constants.Value.VALUES_NAME)),
                         () -> System.nanoTime() / 1_000_000);
+        ItemValuesService values = new ItemValuesService(shipped, overrides, game);
+        JsonEconomyRepository economy =
+                new JsonEconomyRepository(
+                        sources.file(Constants.Value.ECONOMY_FILE, EconomyModel::fromJson),
+                        () -> System.nanoTime() / 1_000_000);
+        this.packPrices = new PriceListService(values, economy);
         this.prices =
                 new PriceListService(
-                        new ItemValuesService(shipped, overrides, game),
-                        new JsonEconomyRepository(
-                                sources.file(Constants.Value.ECONOMY_FILE, EconomyModel::fromJson),
-                                () -> System.nanoTime() / 1_000_000));
+                        values, new ScaledEconomyRepository(economy, world::saleIncome));
         this.command =
                 new ValueCommand(
                         overrides,
@@ -228,6 +236,11 @@ public final class EconomySlice implements FeatureSlice, KnowledgeTeacherService
     /** What items cost and pay. */
     public PriceListService prices() {
         return prices;
+    }
+
+    /** What items cost and pay as the pack sets them, for prices that sales must not move. */
+    public PriceListService packPrices() {
+        return packPrices;
     }
 
     /** The accounts on the server. */

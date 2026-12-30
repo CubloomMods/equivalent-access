@@ -5,6 +5,7 @@ import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.bestiary.domain.entities.BestiaryRulesEntity;
 import com.equivalentaccess.features.bestiary.domain.entities.CreatureSettingsEntity;
 import com.equivalentaccess.features.bestiary.domain.entities.DropSurveyEntity;
+import com.equivalentaccess.shared.settings.calculators.PercentCalculator;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -62,6 +63,11 @@ public final class SigilPriceCalculator {
             return Math.max(price, rules.moddedBossMinimum());
         }
         return price;
+    }
+
+    /** A price at the world's percentage, never below 1 for what costs something. */
+    public static long scaled(long price, int percent) {
+        return price <= 0 ? price : Math.max(1, PercentCalculator.of(price, percent));
     }
 
     /**

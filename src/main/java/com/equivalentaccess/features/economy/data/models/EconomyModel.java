@@ -31,7 +31,7 @@ public record EconomyModel(
                         CoinModel.problems(root));
         if (model.toEntity().sellsAboveBuying()) { // toEntity rejects a wrong number here
             Constants.Mod.LOG.warn(
-                    "economy/settings.json sells above buying: trading back and forth earns");
+                    "economy/settings.json sells above buying: sales pay the buy price");
         }
         return model;
     }

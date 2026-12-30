@@ -1,5 +1,6 @@
 package com.equivalentaccess.shared.settings.repositories;
 
+import com.equivalentaccess.core.constants.Constants;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
@@ -16,6 +17,15 @@ public final class WorldSettingsRepository {
     /** Whether the key opens the Codex. */
     private final ModConfigSpec.BooleanValue codexKey;
 
+    /** What sales pay, in percent of the pack's numbers. */
+    private final ModConfigSpec.IntValue saleIncome;
+
+    /** The same for what holdings earn. */
+    private final ModConfigSpec.IntValue generatorIncome;
+
+    /** The same for what a sigil costs. */
+    private final ModConfigSpec.IntValue sigilPrice;
+
     /** What the game reads and saves these from. */
     private final ModConfigSpec spec;
 
@@ -29,7 +39,16 @@ public final class WorldSettingsRepository {
                 builder.comment("The Codex Tablet can be crafted and used")
                         .define("codexTablet", true);
         codexKey = builder.comment("The Codex key opens the Codex").define("codexKey", true);
+        saleIncome = percent(builder, "saleIncome", "What sales pay, in percent");
+        generatorIncome = percent(builder, "generatorIncome", "What holdings earn, in percent");
+        sigilPrice = percent(builder, "sigilPrice", "What sigils cost, in percent");
         spec = builder.build();
+    }
+
+    /** A percentage that changes nothing until set. */
+    private static ModConfigSpec.IntValue percent(
+            ModConfigSpec.Builder builder, String name, String comment) {
+        return builder.comment(comment).defineInRange(name, 100, 0, Constants.Config.MOST_PERCENT);
     }
 
     /** The settings, to be registered as the server config. */
@@ -50,6 +69,21 @@ public final class WorldSettingsRepository {
     /** True when the key is on. */
     public boolean codexKey() {
         return read(codexKey);
+    }
+
+    /** What sales pay, in percent. */
+    public int saleIncome() {
+        return read(saleIncome);
+    }
+
+    /** What holdings earn, in percent. */
+    public int generatorIncome() {
+        return read(generatorIncome);
+    }
+
+    /** What sigils cost, in percent. */
+    public int sigilPrice() {
+        return read(sigilPrice);
     }
 
     /** The value in use; the default while no world has loaded the settings. */

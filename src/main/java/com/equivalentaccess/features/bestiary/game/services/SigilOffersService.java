@@ -10,6 +10,7 @@ import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.IntSupplier;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -28,10 +29,22 @@ public final class SigilOffersService {
     /** What each creature drops, learned once. */
     private final LootSurveysService surveys = new LootSurveysService();
 
+    /** Prices before the world's sale income, which sigils are priced by. */
+    private final PriceListService packPrices;
+
+    /** The world's sigil price, in percent. */
+    private final IntSupplier sigilPrice;
+
     /** Offers from these rules and prices. */
-    public SigilOffersService(BestiaryRepository repository, PriceListService prices) {
+    public SigilOffersService(
+            BestiaryRepository repository,
+            PriceListService prices,
+            PriceListService packPrices,
+            IntSupplier sigilPrice) {
         this.repository = repository;
         this.prices = prices;
+        this.packPrices = packPrices;
+        this.sigilPrice = sigilPrice;
     }
 
     /** The settings of one creature. */
@@ -71,7 +84,11 @@ public final class SigilOffersService {
     SigilOfferEntity pending(String entityId) {
         CreatureSettingsEntity settings = settings(entityId);
         long price =
-                settings.sigil() ? settings.price().orElse(Constants.Bestiary.PRICE_PENDING) : 0;
+                settings.sigil()
+                        ? settings.price()
+                                .map(this::scaled)
+                                .orElse(Constants.Bestiary.PRICE_PENDING)
+                        : 0;
         return new SigilOfferEntity(price, Map.of(), Map.of());
     }
 
@@ -80,7 +97,7 @@ public final class SigilOffersService {
         CreatureSettingsEntity settings = settings(entityId);
         Optional<DropSurveyEntity> survey = survey(entityId);
         if (survey.isEmpty()) {
-            return new SigilOfferEntity(settings.price().orElse(0L), Map.of(), Map.of());
+            return new SigilOfferEntity(scaled(settings.price().orElse(0L)), Map.of(), Map.of());
         }
         DropSurveyEntity dropped = SigilPriceCalculator.dropped(settings, survey.get());
         long price =
@@ -92,7 +109,12 @@ public final class SigilOffersService {
                                 this::saleValue,
                                 repository.rules())
                         : 0;
-        return new SigilOfferEntity(price, dropped.shares(), dropped.counts());
+        return new SigilOfferEntity(scaled(price), dropped.shares(), dropped.counts());
+    }
+
+    /** The price at the world's percentage. */
+    private long scaled(long price) {
+        return SigilPriceCalculator.scaled(price, sigilPrice.getAsInt());
     }
 
     /**
@@ -104,8 +126,8 @@ public final class SigilOffersService {
 
     /** What selling one item pays, fractions included; empty without a value. */
     private Optional<Double> saleValue(String item) {
-        if (!prices.hasValue(item)) return Optional.empty();
-        AmountEntity value = prices.sellValue(item, 0, 0);
+        if (!packPrices.hasValue(item)) return Optional.empty();
+        AmountEntity value = packPrices.sellValue(item, 0, 0);
         return Optional.of(value.numerator().doubleValue() / value.denominator().doubleValue());
     }
 }

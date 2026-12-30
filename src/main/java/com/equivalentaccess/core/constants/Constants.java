@@ -397,6 +397,9 @@ public final class Constants {
         /** The files and settings the mod reads, which the check command compares with. */
         public static final String KNOWN_NAMES = "/equivalent_access/built_in/known_names.json";
 
+        /** The largest percentage a world setting takes. */
+        public static final int MOST_PERCENT = 1000;
+
         /** The file of the config folder that turns every default off. */
         public static final String DEFAULTS_SWITCH_FILE = "defaults.json";
 

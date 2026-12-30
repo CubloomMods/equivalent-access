@@ -22,6 +22,14 @@ Each way in can be turned off under Mods, Equivalent Access, Config, World:
 | `codexTablet` | on | The tablet cannot be crafted or used |
 | `codexKey` | on | The key does nothing |
 
+Three percentages sit beside them and scale the pack's numbers, 0 to 1000, default 100:
+
+| Setting | Scales | Notes |
+| --- | --- | --- |
+| `saleIncome` | What selling pays | Never more than the buy price: with the default 75 and 100, above 133 changes nothing |
+| `generatorIncome` | What holdings earn | Not the base income. Also applies to income waiting to be collected |
+| `sigilPrice` | What sigils cost | Never below 1. Sale income does not change it |
+
 - The settings are in `config/equivalent_access-server.toml`, for every world; a copy in `<world>/serverconfig/` wins for that world.
 - In singleplayer the Mods screen edits them, without cheats. In a world opened to LAN or on a server, edit the file.
 - The server refuses a way that is off, and an open Codex closes when its way is turned off.

@@ -51,6 +51,7 @@ import com.equivalentaccess.features.economy.game.services.AccountsService;
 import com.equivalentaccess.shared.config.services.ConfigSourcesService;
 import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
 import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
+import com.equivalentaccess.shared.settings.repositories.WorldSettingsRepository;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -115,13 +116,15 @@ public final class BestiarySlice implements TabSlice {
             AccountsService accounts,
             PriceListService prices,
             ClientFeedbackService feedback,
-            ConfigSourcesService sources) {
+            ConfigSourcesService sources,
+            PriceListService packPrices,
+            WorldSettingsRepository world) {
         this.repository =
                 new JsonBestiaryRepository(
                         ModPathCalculator.config(""), sources, () -> System.nanoTime() / 1_000_000);
         this.feedback = feedback;
         this.accounts = accounts;
-        this.offers = new SigilOffersService(repository, prices);
+        this.offers = new SigilOffersService(repository, prices, packPrices, world::sigilPrice);
         this.reference = new ReferenceWriterHandler(offers, () -> repository.rules().enabled());
         this.feed = new JournalFeedService(repository, offers, prices, reference);
         SummonCreatureUseCase summon = new SummonCreatureUseCase(summonRules());

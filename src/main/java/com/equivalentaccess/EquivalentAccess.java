@@ -124,13 +124,15 @@ public final class EquivalentAccess {
             ConfigSourcesService sources, WorldSettingsRepository world) {
         CodexThemesService themes = new CodexThemesService();
         ClientFeedbackService feedback = new ClientFeedbackService();
-        EconomySlice economy = new EconomySlice(sources);
+        EconomySlice economy = new EconomySlice(sources, world);
         AccountsService accounts = economy.accounts();
-        IncomeSlice income = new IncomeSlice(accounts, feedback, sources);
+        IncomeSlice income = new IncomeSlice(accounts, feedback, sources, world);
         PlayerStatsService stats =
                 new PlayerStatsService(
                         income.statistics(), p -> BigInteger.valueOf(accounts.of(p).balance()));
-        BestiarySlice bestiary = new BestiarySlice(accounts, economy.prices(), feedback, sources);
+        BestiarySlice bestiary =
+                new BestiarySlice(
+                        accounts, economy.prices(), feedback, sources, economy.packPrices(), world);
         return List.of(
                 economy,
                 new CodexSlice(
