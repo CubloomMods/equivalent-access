@@ -501,8 +501,11 @@ public final class CodexSlice implements TabSlice {
     private void open(Player player, CodexWay way, Predicate<Player> stillThere, int kept) {
         if (!(player instanceof ServerPlayer sp) || !sp.isAlive() || sp.isSpectator()) return;
         if (!access.get().allows(way)) {
-            sp.displayClientMessage(
-                    Component.translatable("message.equivalent_access.codex_off"), true);
+            // the key is silent, so that only using the table or the tablet tells of it
+            if (way != CodexWay.KEY) {
+                sp.displayClientMessage(
+                        Component.translatable("message.equivalent_access.codex_off"), true);
+            }
             return;
         }
         sp.openMenu(

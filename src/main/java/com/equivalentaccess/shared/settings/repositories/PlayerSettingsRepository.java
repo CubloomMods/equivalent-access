@@ -39,7 +39,7 @@ public final class PlayerSettingsRepository {
                         .define("flyingCoins", true);
         notices =
                 builder.comment(
-                                "Show a notice when a sigil unlocks, a reward is given or a holding fills")
+                                "Show a notice when a sigil unlocks, a milestone is reached or a holding fills")
                         .define("notices", true);
         spec = builder.build();
     }

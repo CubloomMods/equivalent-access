@@ -41,7 +41,7 @@ Each player sets their own looks and sounds under Config, You:
 | Setting | Default |
 | --- | --- |
 | `sounds`, `soundVolume` | on, 60 |
-| `notices` | on |
+| `notices` | on; for a sigil unlocked, a milestone reached and a holding filled |
 | `flyingCoins` | on |
 | `priceTooltips` | `ALWAYS`; `SHIFT` shows them while Shift is held, `OFF` only inside the Codex |
 
