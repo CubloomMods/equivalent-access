@@ -12,7 +12,7 @@ What the shipped numbers aim for. A change to values, sigils, generators or othe
 
 - A value follows how rare and hard to get a thing is. Where it came from does not matter (EA-006).
 - Cheap blocks are nearly worthless.
-- Mob drops are ranked by how hard they are to get.
+- Mob drops are ranked by how hard they are to get, after ProjectE's ratios to iron.
 - What a villager trade or a farm makes without end stays modest.
 
 ## Income targets
@@ -22,7 +22,7 @@ Mid game, with hand mining as 100.
 | Play style | Per hour | Why |
 | --- | --- | --- |
 | Mining by hand | 100 | The baseline |
-| Hunting | 100 | The same effort and more danger |
+| Hunting | 20 | Loose drops only; sigils and kill milestones pay on top |
 | Exploring | 120, very uneven | Rare finds and long travel |
 | Farming by hand | 60 | Safe and easy |
 | Automatic farms | 150 | Rewards building one |
