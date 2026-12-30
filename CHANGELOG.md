@@ -47,6 +47,7 @@
 ### Fixed
 
 - An item crafted from one that stands for another now gets a value.
+- Buying holdings with fast clicks no longer stalls.
 - The skill sheet closes with its cross or a click above it.
 - Only the Fleet upgrades ask for walking; the Logs line shows an axe.
 - The sell slot looks like the other slots, with its faded coin, instead of solid red.

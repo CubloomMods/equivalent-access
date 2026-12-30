@@ -3,6 +3,7 @@ package com.equivalentaccess.shared.throttles;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.equivalentaccess.core.constants.Constants;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -26,6 +27,18 @@ class RequestThrottleTest {
             assertTrue(throttle.allows(player, 100));
             assertFalse(throttle.allows(player, 109));
             assertTrue(throttle.allows(player, 110));
+        }
+
+        /**
+         * A holding bought again a tick after the last is bought, so that fast clicks all count.
+         */
+        @Test
+        void allowsTheNextPurchaseOfAHoldingOneTickLater() {
+            RequestThrottle purchases = new RequestThrottle(Constants.Income.ACTION_TICKS);
+
+            assertTrue(purchases.allows(player, 100));
+            assertTrue(purchases.allows(player, 101));
+            assertFalse(purchases.allows(player, 101));
         }
 
         /** One player's requests do not hold up another's. */

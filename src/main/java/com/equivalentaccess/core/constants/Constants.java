@@ -504,8 +504,11 @@ public final class Constants {
         /** The fewest ticks between two answers to a client asking how its estate stands. */
         public static final int REQUEST_TICKS = 10;
 
-        /** The fewest ticks between two purchases or collections answered for one player. */
-        public static final int ACTION_TICKS = 4;
+        /**
+         * The fewest ticks between two purchases or collections answered for one player. One, so
+         * that a click made as soon as the last was answered is not dropped and left waiting.
+         */
+        public static final int ACTION_TICKS = 1;
 
         /** The sound of signing a Holding Deed, in {@code sounds.json}. */
         public static final String DEED_SOUND = "estate.deed";
