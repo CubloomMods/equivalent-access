@@ -96,9 +96,12 @@ public final class JsonMergeCalculator {
         List<JsonObject> added = new ArrayList<>();
         for (JsonElement element : upper) {
             JsonObject entry = element.getAsJsonObject();
-            int at = indexOf(keys, kept, key(keys, entry).orElseThrow());
+            String key = key(keys, entry).orElseThrow();
+            int at = indexOf(keys, kept, key);
             if (removes(entry)) {
                 if (at >= 0) kept.remove(at);
+                // one this layer added itself, which is not among the kept
+                added.removeIf(each -> key(keys, each).orElseThrow().equals(key));
             } else if (at < 0) {
                 added.add(object(new JsonObject(), entry));
             } else {

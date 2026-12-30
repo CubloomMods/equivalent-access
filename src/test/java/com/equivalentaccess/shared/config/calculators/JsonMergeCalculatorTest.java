@@ -128,6 +128,15 @@ class JsonMergeCalculatorTest {
                             .orElseThrow());
         }
 
+        /** A layer can take out what it added itself. */
+        @Test
+        void mergeTakesOutAnEntryAddedByTheSameLayer() {
+            assertEquals(
+                    json("{\"e\":[{\"id\":\"b\"}]}"),
+                    merge("{\"e\":[{\"id\":\"a\"},{\"id\":\"b\"},{\"id\":\"a\",\"remove\":true}]}")
+                            .orElseThrow());
+        }
+
         /** A whole file can be taken out, and written again by a higher layer. */
         @Test
         void mergeTakesOutAWholeFile() {
