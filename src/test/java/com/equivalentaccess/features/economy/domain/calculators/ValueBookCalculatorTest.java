@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import com.equivalentaccess.core.constants.Enums;
+import com.equivalentaccess.features.economy.Changes;
 import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.entities.DataKeyEntity;
 import com.equivalentaccess.features.economy.domain.entities.ItemValueEntity;
@@ -12,7 +13,6 @@ import com.equivalentaccess.features.economy.domain.entities.ShippedValuesEntity
 import com.equivalentaccess.features.economy.domain.entities.TableRuleEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueBookEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueOriginEntity;
-import com.equivalentaccess.features.economy.domain.entities.ValueOverridesEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueRuleEntity;
 import com.equivalentaccess.features.economy.domain.gateways.GameItemsGateway;
 import java.util.List;
@@ -68,8 +68,7 @@ class ValueBookCalculatorTest {
     /** The book for these changes. */
     private ValueBookEntity book(
             Map<String, Long> items, Map<String, Long> tags, Map<String, Optional<String>> learns) {
-        return ValueBookCalculator.calculate(
-                SHIPPED, new ValueOverridesEntity(items, tags, learns), game);
+        return ValueBookCalculator.calculate(SHIPPED, Changes.of(items, tags, learns), game);
     }
 
     /** An origin with what it names. */
@@ -160,8 +159,7 @@ class ValueBookCalculatorTest {
             ValueBookEntity book =
                     ValueBookCalculator.calculate(
                             SHIPPED,
-                            new ValueOverridesEntity(
-                                    Map.of("a:gem", 9L), Map.of(), Map.of(), false),
+                            Changes.of(Map.of("a:gem", 9L), Map.of(), Map.of(), false),
                             game);
 
             assertEquals(
@@ -179,7 +177,7 @@ class ValueBookCalculatorTest {
             ValueBookEntity book =
                     ValueBookCalculator.calculate(
                             SHIPPED,
-                            new ValueOverridesEntity(
+                            Changes.of(
                                     Map.of(),
                                     Map.of(),
                                     Map.of(),

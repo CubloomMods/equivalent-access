@@ -5,8 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.equivalentaccess.features.economy.domain.entities.ValueEntryEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueOverridesEntity;
 import com.google.gson.JsonParser;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -31,7 +33,7 @@ class ValuesModelTest {
         void fromJsonReadsEachValue() {
             assertEquals(
                     Map.of("a:b", 1L, "c:d", 8192L),
-                    read("{\"values\":{\"a:b\":1,\"c:d\":8192}}").values());
+                    values(read("{\"values\":{\"a:b\":1,\"c:d\":8192}}")));
         }
 
         /** A fraction or a negative number drops only that entry. */
@@ -39,8 +41,9 @@ class ValuesModelTest {
         void fromJsonLeavesOutEntriesThatAreNotWholeOrAreNegative() {
             assertEquals(
                     Map.of("no:trade", 0L, "ok:one", 2L),
-                    read("{\"values\":{\"no:trade\":0,\"c:d\":-1,\"e:f\":1.5,\"g:h\":\"x\",\"ok:one\":2}}")
-                            .values());
+                    values(
+                            read(
+                                    "{\"values\":{\"no:trade\":0,\"c:d\":-1,\"e:f\":1.5,\"g:h\":\"x\",\"ok:one\":2}}")));
         }
 
         /** An object can set the value, what it teaches, or both. */
@@ -51,8 +54,8 @@ class ValuesModelTest {
                             "{\"values\":{\"a:b\":{\"value\":200,\"learns\":\"c:d\"},"
                                     + "\"a:c\":{\"learns\":false},\"a:d\":{\"value\":5}}}");
 
-            assertEquals(Map.of("a:b", 200L, "a:d", 5L), read.values());
-            assertEquals(Map.of("a:b", Optional.of("c:d"), "a:c", Optional.empty()), read.learns());
+            assertEquals(Map.of("a:b", 200L, "a:d", 5L), values(read));
+            assertEquals(Map.of("a:b", Optional.of("c:d"), "a:c", Optional.empty()), learns(read));
             assertEquals(List.of(), read.problems());
         }
 
@@ -74,8 +77,8 @@ class ValuesModelTest {
             for (String entry : bad) {
                 ValuesModel read = read("{\"values\":{\"a:b\":" + entry + "}}");
 
-                assertEquals(Map.of(), read.values(), entry);
-                assertEquals(Map.of(), read.learns(), entry);
+                assertEquals(Map.of(), values(read), entry);
+                assertEquals(Map.of(), learns(read), entry);
                 assertEquals(1, read.problems().size(), entry);
             }
         }
@@ -88,9 +91,9 @@ class ValuesModelTest {
                             "{\"values\":{\"#c:d\":{\"value\":3,\"each\":\"a:e\",\"prices\":{\"x\":1}},"
                                     + "\"#c:f\":{\"learns\":false}}}");
 
-            assertEquals(Map.of("#c:d", 3L), read.values());
+            assertEquals(Map.of("#c:d", 3L), values(read));
             assertEquals(Set.of("#c:d"), read.toOverrides().rules().keySet());
-            assertEquals(Map.of("c:d", 3L), read.toOverrides().tags());
+            assertEquals(Map.of("c:d", 3L), values(read.toOverrides().tags()));
             assertEquals(1, read.problems().size());
         }
 
@@ -99,8 +102,8 @@ class ValuesModelTest {
         void fromJsonReadsAZeroValueInAnObject() {
             ValuesModel read = read("{\"values\":{\"a:b\":{\"value\":0,\"learns\":\"c:d\"}}}");
 
-            assertEquals(Map.of("a:b", 0L), read.values());
-            assertEquals(Map.of("a:b", Optional.of("c:d")), read.learns());
+            assertEquals(Map.of("a:b", 0L), values(read));
+            assertEquals(Map.of("a:b", Optional.of("c:d")), learns(read));
         }
 
         /** An entry may have rules beside its value, and a bad one says why. */
@@ -112,7 +115,7 @@ class ValuesModelTest {
                                     + "\"a:d\":{\"by\":\"a:c\"}}}");
 
             assertEquals(Set.of("a:b"), read.toOverrides().rules().keySet());
-            assertEquals(Map.of("a:b", 5L), read.values());
+            assertEquals(Map.of("a:b", 5L), values(read));
             assertEquals(
                     List.of("left out the value of 'a:d': a rule needs by, and prices or times"),
                     read.problems());
@@ -137,9 +140,35 @@ class ValuesModelTest {
         void fromJsonOfTheSampleFileChangesNothing() {
             assertEquals(
                     Map.of(),
-                    read(com.equivalentaccess.core.constants.Constants.Value.SAMPLE_VALUES)
-                            .values());
+                    values(
+                            read(
+                                    com.equivalentaccess.core.constants.Constants.Value
+                                            .SAMPLE_VALUES)));
         }
+    }
+
+    /** The value of each entry that has one. */
+    private static Map<String, Long> values(Map<String, ValueEntryEntity> entries) {
+        Map<String, Long> result = new HashMap<>();
+        entries.forEach((key, entry) -> entry.value().ifPresent(v -> result.put(key, v)));
+        return result;
+    }
+
+    /** The value of each of the file's entries that has one. */
+    private static Map<String, Long> values(ValuesModel model) {
+        return values(model.entries());
+    }
+
+    /** What each entry that says so teaches, empty for nothing. */
+    private static Map<String, Optional<String>> taught(Map<String, ValueEntryEntity> entries) {
+        Map<String, Optional<String>> result = new HashMap<>();
+        entries.forEach((key, entry) -> entry.learns().ifPresent(l -> result.put(key, l.item())));
+        return result;
+    }
+
+    /** What each of the file's entries teaches. */
+    private static Map<String, Optional<String>> learns(ValuesModel model) {
+        return taught(model.entries());
     }
 
     /** Cases for {@code toOverrides()}. */
@@ -152,8 +181,8 @@ class ValuesModelTest {
             ValueOverridesEntity overrides =
                     read("{\"values\":{\"a:b\":3,\"#c:d\":4}}").toOverrides();
 
-            assertEquals(Map.of("a:b", 3L), overrides.items());
-            assertEquals(Map.of("c:d", 4L), overrides.tags());
+            assertEquals(Map.of("a:b", 3L), values(overrides.items()));
+            assertEquals(Map.of("c:d", 4L), values(overrides.tags()));
         }
 
         /** Both kinds of learns reach the overrides. */
@@ -164,7 +193,8 @@ class ValuesModelTest {
                             .toOverrides();
 
             assertEquals(
-                    Map.of("a:b", Optional.of("c:d"), "a:c", Optional.empty()), overrides.learns());
+                    Map.of("a:b", Optional.of("c:d"), "a:c", Optional.empty()),
+                    taught(overrides.items()));
         }
     }
 }

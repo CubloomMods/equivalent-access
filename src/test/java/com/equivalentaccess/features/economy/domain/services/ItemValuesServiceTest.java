@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.errors.Failure;
+import com.equivalentaccess.features.economy.Changes;
 import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.entities.RecipeEntity;
 import com.equivalentaccess.features.economy.domain.entities.ShippedValuesEntity;
@@ -96,7 +97,7 @@ class ItemValuesServiceTest {
 
     /** Changes to items and tags, without stand-ins. */
     private static ValueOverridesEntity changed(Map<String, Long> items, Map<String, Long> tags) {
-        return new ValueOverridesEntity(items, tags, Map.of());
+        return Changes.of(items, tags, Map.of());
     }
 
     /** Pack entries that name an item, from pairs of item and what it teaches. */
@@ -139,7 +140,7 @@ class ItemValuesServiceTest {
         /** A pack can price everything itself. */
         @Test
         void allWithoutBuiltInValuesHasOnlyThePacksAndTheirRecipes() {
-            changes = new ValueOverridesEntity(Map.of("a:log", 8L), Map.of(), Map.of(), false);
+            changes = Changes.of(Map.of("a:log", 8L), Map.of(), Map.of(), false);
 
             assertEquals(AmountEntity.of(8), all().get("a:log"));
             assertEquals(AmountEntity.of(2), all().get("a:plank"));
@@ -276,7 +277,7 @@ class ItemValuesServiceTest {
         @Test
         void learnsLetsThePackSendAnItemElsewhereAndFollowsChains() {
             changes =
-                    new ValueOverridesEntity(
+                    Changes.of(
                             Map.of(), Map.of(), teaching("a:fancy", "a:log", "a:new", "a:fancy"));
 
             assertEquals(Map.of("a:fancy", "a:log", "a:new", "a:log"), ends(learns()));
@@ -287,9 +288,7 @@ class ItemValuesServiceTest {
         @Test
         void learnsOfAnItemBeatsThePriceOfItsTag() {
             tags = Map.of("c:t", Set.of("a:new"));
-            changes =
-                    new ValueOverridesEntity(
-                            Map.of(), Map.of("c:t", 99L), teaching("a:new", "a:log"));
+            changes = Changes.of(Map.of(), Map.of("c:t", 99L), teaching("a:new", "a:log"));
 
             assertEquals(AmountEntity.of(4), all().get("a:new"));
         }
@@ -297,9 +296,7 @@ class ItemValuesServiceTest {
         /** A stand-in does not revive a removed item. */
         @Test
         void learnsOfAnotherItemLeavesARemovedItemRemoved() {
-            changes =
-                    new ValueOverridesEntity(
-                            Map.of("a:fancy", 0L), Map.of(), teaching("a:new", "a:log"));
+            changes = Changes.of(Map.of("a:fancy", 0L), Map.of(), teaching("a:new", "a:log"));
 
             assertFalse(all().containsKey("a:fancy"));
         }
@@ -308,9 +305,7 @@ class ItemValuesServiceTest {
         @Test
         void learnsOfAnItemBeatsItsTagSetToZero() {
             tags = Map.of("c:t", Set.of("a:new"));
-            changes =
-                    new ValueOverridesEntity(
-                            Map.of(), Map.of("c:t", 0L), teaching("a:new", "a:log"));
+            changes = Changes.of(Map.of(), Map.of("c:t", 0L), teaching("a:new", "a:log"));
 
             assertEquals(AmountEntity.of(4), all().get("a:new"));
         }
@@ -318,9 +313,7 @@ class ItemValuesServiceTest {
         /** Stand-ins that form a loop are dropped. */
         @Test
         void learnsIgnoresEntriesThatLeadInACircle() {
-            changes =
-                    new ValueOverridesEntity(
-                            Map.of(), Map.of(), teaching("a:x", "a:y", "a:y", "a:x"));
+            changes = Changes.of(Map.of(), Map.of(), teaching("a:x", "a:y", "a:y", "a:x"));
 
             assertEquals(Map.of("a:fancy", "a:gem"), ends(learns()));
         }
@@ -328,9 +321,7 @@ class ItemValuesServiceTest {
         /** An item's own value beats the item it names, which it still teaches. */
         @Test
         void learnsKeepsTheItemsOwnValue() {
-            changes =
-                    new ValueOverridesEntity(
-                            Map.of("a:new", 200L), Map.of(), teaching("a:new", "a:log"));
+            changes = Changes.of(Map.of("a:new", 200L), Map.of(), teaching("a:new", "a:log"));
 
             assertEquals(AmountEntity.of(200), all().get("a:new"));
             assertEquals(Optional.of("a:log"), learns().get("a:new"));
@@ -339,9 +330,7 @@ class ItemValuesServiceTest {
         /** An item's own value of zero stays untradable. */
         @Test
         void learnsDoesNotReviveAnItemSetToZero() {
-            changes =
-                    new ValueOverridesEntity(
-                            Map.of("a:new", 0L), Map.of(), teaching("a:new", "a:log"));
+            changes = Changes.of(Map.of("a:new", 0L), Map.of(), teaching("a:new", "a:log"));
 
             assertFalse(all().containsKey("a:new"));
         }
@@ -351,7 +340,7 @@ class ItemValuesServiceTest {
         void learnsNothingKeepsTheNormalValue() {
             tags = Map.of("c:t", Set.of("a:log"));
             changes =
-                    new ValueOverridesEntity(
+                    Changes.of(
                             Map.of(),
                             Map.of("c:t", 9L),
                             Map.of("a:log", Optional.empty(), "a:gem", Optional.empty()));
@@ -364,9 +353,7 @@ class ItemValuesServiceTest {
         /** A shipped stand-in that teaches nothing is still worth what it stands for. */
         @Test
         void learnsNothingKeepsTheShippedStandInsValue() {
-            changes =
-                    new ValueOverridesEntity(
-                            Map.of(), Map.of(), Map.of("a:fancy", Optional.empty()));
+            changes = Changes.of(Map.of(), Map.of(), Map.of("a:fancy", Optional.empty()));
 
             assertEquals(AmountEntity.of(500), all().get("a:fancy"));
             assertEquals(Optional.empty(), learns().get("a:fancy"));
@@ -378,7 +365,7 @@ class ItemValuesServiceTest {
             Map<String, Optional<String>> entries =
                     teaching("a:new", "a:other", "a:other", "a:gem");
             entries.put("a:gem", Optional.empty());
-            changes = new ValueOverridesEntity(Map.of(), Map.of(), entries);
+            changes = Changes.of(Map.of(), Map.of(), entries);
 
             assertEquals(Optional.empty(), learns().get("a:new"));
             assertEquals(Optional.empty(), learns().get("a:other"));
@@ -389,7 +376,7 @@ class ItemValuesServiceTest {
         /** A pack's target replaces the shipped one, value and lesson alike. */
         @Test
         void learnsReplacesTheShippedTarget() {
-            changes = new ValueOverridesEntity(Map.of(), Map.of(), teaching("a:fancy", "a:log"));
+            changes = Changes.of(Map.of(), Map.of(), teaching("a:fancy", "a:log"));
 
             assertEquals(Optional.of("a:log"), learns().get("a:fancy"));
             assertEquals(AmountEntity.of(4), all().get("a:fancy"));
@@ -399,8 +386,7 @@ class ItemValuesServiceTest {
         @Test
         void learnsIsBuiltAgainAfterALearnsOnlyChange() {
             all();
-            changes =
-                    new ValueOverridesEntity(Map.of(), Map.of(), Map.of("a:log", Optional.empty()));
+            changes = Changes.of(Map.of(), Map.of(), Map.of("a:log", Optional.empty()));
 
             assertEquals(Optional.empty(), learns().get("a:log"));
         }
@@ -408,7 +394,7 @@ class ItemValuesServiceTest {
         /** A loop between a pack entry and a shipped one is dropped. */
         @Test
         void learnsIgnoresALoopThroughAShippedEntry() {
-            changes = new ValueOverridesEntity(Map.of(), Map.of(), teaching("a:gem", "a:fancy"));
+            changes = Changes.of(Map.of(), Map.of(), teaching("a:gem", "a:fancy"));
 
             assertEquals(Map.of(), learns());
         }
@@ -417,7 +403,7 @@ class ItemValuesServiceTest {
         @Test
         void learnsNothingKeepsAStandInsOwnValue() {
             changes =
-                    new ValueOverridesEntity(
+                    Changes.of(
                             Map.of("a:fancy", 7L), Map.of(), Map.of("a:fancy", Optional.empty()));
 
             assertEquals(AmountEntity.of(7), all().get("a:fancy"));
@@ -427,7 +413,7 @@ class ItemValuesServiceTest {
         /** A shipped stand-in that names itself teaches itself and keeps the copied value. */
         @Test
         void learnsOfAStandInNamingItselfKeepsTheCopiedValue() {
-            changes = new ValueOverridesEntity(Map.of(), Map.of(), teaching("a:fancy", "a:fancy"));
+            changes = Changes.of(Map.of(), Map.of(), teaching("a:fancy", "a:fancy"));
 
             assertEquals(AmountEntity.of(500), all().get("a:fancy"));
             assertEquals(Map.of(), learns());
@@ -437,7 +423,7 @@ class ItemValuesServiceTest {
         @Test
         void learnsOfAnItemNamingThatStandInTeachesIt() {
             changes =
-                    new ValueOverridesEntity(
+                    Changes.of(
                             Map.of(), Map.of(), teaching("a:fancy", "a:fancy", "a:new", "a:fancy"));
 
             assertEquals(Optional.of("a:fancy"), learns().get("a:new"));
@@ -448,9 +434,7 @@ class ItemValuesServiceTest {
         @Test
         void learnsOfAStandInNamingItselfLetsItsTagPriceIt() {
             tags = Map.of("c:t", Set.of("a:fancy"));
-            changes =
-                    new ValueOverridesEntity(
-                            Map.of(), Map.of("c:t", 9L), teaching("a:fancy", "a:fancy"));
+            changes = Changes.of(Map.of(), Map.of("c:t", 9L), teaching("a:fancy", "a:fancy"));
 
             assertEquals(AmountEntity.of(9), all().get("a:fancy"));
         }

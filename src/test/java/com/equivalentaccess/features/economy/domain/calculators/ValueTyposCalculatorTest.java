@@ -2,10 +2,10 @@ package com.equivalentaccess.features.economy.domain.calculators;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.equivalentaccess.features.economy.Changes;
 import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.entities.DataKeyEntity;
 import com.equivalentaccess.features.economy.domain.entities.TableRuleEntity;
-import com.equivalentaccess.features.economy.domain.entities.ValueOverridesEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueRuleEntity;
 import java.util.List;
 import java.util.Map;
@@ -21,7 +21,7 @@ class ValueTyposCalculatorTest {
     private static List<String> problems(
             Map<String, Long> items, Map<String, Long> tags, Map<String, Optional<String>> learns) {
         return ValueTyposCalculator.problems(
-                new ValueOverridesEntity(items, tags, learns),
+                Changes.of(items, tags, learns),
                 Set.of("a:gem")::contains,
                 Set.of("a", "minecraft")::contains,
                 "a:gems"::equals,
@@ -107,7 +107,7 @@ class ValueTyposCalculatorTest {
             assertEquals(
                     List.of("values.json: no data component can be read as a:knd"),
                     ValueTyposCalculator.problems(
-                            new ValueOverridesEntity(
+                            Changes.of(
                                     Map.of(),
                                     Map.of(),
                                     Map.of(),
@@ -125,7 +125,7 @@ class ValueTyposCalculatorTest {
             assertEquals(
                     List.of("values.json: no item is in the tag #a:gmes"),
                     ValueTyposCalculator.problems(
-                            new ValueOverridesEntity(
+                            Changes.of(
                                     Map.of(),
                                     Map.of(),
                                     Map.of(),

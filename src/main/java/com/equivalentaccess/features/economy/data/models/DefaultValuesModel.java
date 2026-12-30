@@ -19,11 +19,11 @@ public final class DefaultValuesModel {
     public static ShippedValuesEntity fromJson(JsonObject root) {
         Map<String, AmountEntity> values = new LinkedHashMap<>();
         Map<String, String> follows = new LinkedHashMap<>();
-        Map<String, String> sellsAs = new LinkedHashMap<>();
+        Map<String, String> learns = new LinkedHashMap<>();
         for (Map.Entry<String, JsonElement> entry : root.getAsJsonObject("values").entrySet()) {
             JsonElement value = entry.getValue();
             if (value.isJsonObject()) {
-                sellsAs.put(entry.getKey(), value.getAsJsonObject().get("learns").getAsString());
+                learns.put(entry.getKey(), value.getAsJsonObject().get("learns").getAsString());
             } else if (value.getAsJsonPrimitive().isString()) {
                 follows.put(entry.getKey(), value.getAsString());
             } else {
@@ -31,6 +31,6 @@ public final class DefaultValuesModel {
                 values.put(entry.getKey(), AmountEntity.of(amount));
             }
         }
-        return new ShippedValuesEntity(values, follows, sellsAs);
+        return new ShippedValuesEntity(values, follows, learns);
     }
 }

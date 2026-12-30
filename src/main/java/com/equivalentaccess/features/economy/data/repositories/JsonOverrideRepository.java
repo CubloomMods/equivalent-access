@@ -5,6 +5,7 @@ import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.core.errors.Failure;
 import com.equivalentaccess.features.economy.data.datasources.ValuesFileDataSource;
 import com.equivalentaccess.features.economy.data.models.ValuesModel;
+import com.equivalentaccess.features.economy.domain.entities.ValueEntryEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueOverridesEntity;
 import com.equivalentaccess.features.economy.domain.repositories.OverrideRepository;
 import com.equivalentaccess.shared.config.caches.ReloadingConfigCache;
@@ -83,7 +84,8 @@ public final class JsonOverrideRepository implements OverrideRepository {
     private void setValue(JsonObject values, String itemId, long amount) {
         JsonElement written = values.get(itemId);
         boolean object = written != null && written.isJsonObject();
-        if (!object && !get().learns().containsKey(itemId) && !get().rules().containsKey(itemId)) {
+        ValueEntryEntity known = known(itemId);
+        if (!object && known.learns().isEmpty() && known.rules().isEmpty()) {
             values.addProperty(itemId, amount);
             return;
         }
@@ -100,10 +102,14 @@ public final class JsonOverrideRepository implements OverrideRepository {
         if (written != null) {
             entry.add("value", written);
         } else {
-            Optional.ofNullable(get().items().get(itemId))
-                    .ifPresent(amount -> entry.addProperty("value", amount));
+            known(itemId).value().ifPresent(amount -> entry.addProperty("value", amount));
         }
         return entry;
+    }
+
+    /** What every layer together says of the item. */
+    private ValueEntryEntity known(String itemId) {
+        return get().items().getOrDefault(itemId, ValueEntryEntity.EMPTY);
     }
 
     /** Reads the file, changes its values and writes it back; a broken file is left alone. */

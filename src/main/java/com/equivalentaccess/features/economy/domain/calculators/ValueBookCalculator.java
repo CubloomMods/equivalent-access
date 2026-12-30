@@ -34,13 +34,22 @@ public final class ValueBookCalculator {
         Map<String, Long> chosen = new HashMap<>();
         Map<String, String> tagOf = new HashMap<>();
         new TreeMap<>(changes.tags())
-                .forEach((tag, value) ->
-                        game.tagged(tag)
-                                .forEach(id -> {
-                                    chosen.put(id, value);
-                                    tagOf.put(id, tag);
-                                }));
-        chosen.putAll(changes.items());
+                .forEach((tag, entry) ->
+                        entry.value()
+                                .ifPresent(value ->
+                                        game.tagged(tag)
+                                                .forEach(id -> {
+                                                    chosen.put(id, value);
+                                                    tagOf.put(id, tag);
+                                                })));
+        Map<String, Long> priced = new HashMap<>();
+        Map<String, Optional<String>> learns = new HashMap<>();
+        changes.items()
+                .forEach((id, entry) -> {
+                    entry.value().ifPresent(value -> priced.put(id, value));
+                    entry.learns().ifPresent(taught -> learns.put(id, taught.item()));
+                });
+        chosen.putAll(priced);
 
         Map<String, AmountEntity> fixed =
                 new HashMap<>(changes.builtInValues() ? shipped.values() : Map.of());
@@ -55,17 +64,16 @@ public final class ValueBookCalculator {
         });
 
         // whose value each item takes; a pack naming another item beats the shipped entry
-        Map<String, String> named = new HashMap<>(shipped.sellsAs());
+        Map<String, String> named = new HashMap<>(shipped.learns());
         Set<String> itself = new HashSet<>();
-        changes.learns()
-                .forEach((item, other) ->
-                        other.ifPresent(o -> {
-                            if (o.equals(item)) {
-                                itself.add(item);
-                            } else {
-                                named.put(item, o);
-                            }
-                        }));
+        learns.forEach((item, other) ->
+                other.ifPresent(o -> {
+                    if (o.equals(item)) {
+                        itself.add(item);
+                    } else {
+                        named.put(item, o);
+                    }
+                }));
         // naming itself only changes what is taught, so the value still comes from the same place
         Map<String, String> teaching = new HashMap<>(named);
         teaching.keySet().removeAll(itself);
@@ -76,11 +84,8 @@ public final class ValueBookCalculator {
                     // naming another item beats a price the tag gives, but not the item's own
                     boolean names =
                             !itself.contains(item)
-                                    && changes.learns()
-                                            .getOrDefault(item, Optional.empty())
-                                            .isPresent();
-                    if (changes.items().containsKey(item) || (chosen.containsKey(item) && !names))
-                        return;
+                                    && learns.getOrDefault(item, Optional.empty()).isPresent();
+                    if (priced.containsKey(item) || (chosen.containsKey(item) && !names)) return;
                     copies.put(item, base);
                 });
 
@@ -95,7 +100,7 @@ public final class ValueBookCalculator {
                     if (copies.containsKey(item)) {
                         origins.put(
                                 item, origin(Enums.ValueOrigin.COPIED, List.of(copies.get(item))));
-                    } else if (changes.items().containsKey(item)) {
+                    } else if (priced.containsKey(item)) {
                         origins.put(item, origin(Enums.ValueOrigin.PACK_ITEM, List.of()));
                     } else if (chosen.containsKey(item)) {
                         origins.put(
@@ -107,24 +112,24 @@ public final class ValueBookCalculator {
                     }
                 });
         return book(
-                values, taught(changes, teaching, ends(teaching)), origins, rules(changes, game));
+                values, taught(learns, teaching, ends(teaching)), origins, rules(changes, game));
     }
 
     /** Each item's own rules, then those of its tags, in the tags' name order. */
     private static Map<String, List<ValueRuleEntity>> rules(
             ValueOverridesEntity changes, GameItemsGateway game) {
         Map<String, List<ValueRuleEntity>> result = new HashMap<>();
-        changes.rules()
-                .forEach((key, listed) -> {
-                    if (!key.startsWith("#")) result.put(key, new ArrayList<>(listed));
+        changes.items()
+                .forEach((id, entry) -> {
+                    if (!entry.rules().isEmpty()) result.put(id, new ArrayList<>(entry.rules()));
                 });
-        new TreeMap<>(changes.rules())
-                .forEach((key, listed) -> {
-                    if (!key.startsWith("#")) return;
-                    game.tagged(key.substring(1))
+        new TreeMap<>(changes.tags())
+                .forEach((tag, entry) -> {
+                    if (entry.rules().isEmpty()) return;
+                    game.tagged(tag)
                             .forEach(item ->
                                     result.computeIfAbsent(item, i -> new ArrayList<>())
-                                            .addAll(listed));
+                                            .addAll(entry.rules()));
                 });
         return result;
     }
@@ -184,14 +189,13 @@ public final class ValueBookCalculator {
 
     /** What each sale teaches: the end it stands for, or nothing when it leads to "never". */
     private static Map<String, Optional<String>> taught(
-            ValueOverridesEntity changes,
+            Map<String, Optional<String>> learns,
             Map<String, String> named,
             Map<String, String> standsFor) {
         Set<String> never = new HashSet<>();
-        changes.learns()
-                .forEach((item, other) -> {
-                    if (other.isEmpty()) never.add(item);
-                });
+        learns.forEach((item, other) -> {
+            if (other.isEmpty()) never.add(item);
+        });
         Map<String, Optional<String>> result = new HashMap<>();
         standsFor.forEach((item, base) -> result.put(item, Optional.of(base)));
         Set<String> all = new HashSet<>(named.keySet());

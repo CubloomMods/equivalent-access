@@ -17,7 +17,6 @@ import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.concurrent.atomic.AtomicLong;
@@ -96,7 +95,7 @@ class JsonOverrideRepositoryTest {
             write("{}");
 
             assertSame(read, repository.get());
-            assertEquals(Map.of("a:b", 3L), read.items());
+            assertEquals(Optional.of(3L), read.items().get("a:b").value());
         }
     }
 
