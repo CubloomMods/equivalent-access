@@ -14,15 +14,24 @@ public final class ClientFeedbackService {
     /** Whether notices are wanted; no until the client says. */
     private BooleanSupplier notices = () -> false;
 
-    /** Plays through {@code sounds} and shows notices while {@code notices} allows. */
-    public void use(Consumer<String> sounds, BooleanSupplier notices) {
+    /** Whether coins may fly; no until the client says. */
+    private BooleanSupplier flyingCoins = () -> false;
+
+    /** Plays through {@code sounds}, and shows notices and flying coins while each allows. */
+    public void use(Consumer<String> sounds, BooleanSupplier notices, BooleanSupplier flyingCoins) {
         this.sounds = sounds;
         this.notices = notices;
+        this.flyingCoins = flyingCoins;
     }
 
     /** Plays a sound of the mod by its name in {@code sounds.json}, as loud as the player set. */
     public void play(String sound) {
         sounds.accept(sound);
+    }
+
+    /** Whether the player wants to see coins fly. */
+    public boolean flyingCoins() {
+        return flyingCoins.getAsBoolean();
     }
 
     /** Whether the player wants notices. */

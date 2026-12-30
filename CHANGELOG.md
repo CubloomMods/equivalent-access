@@ -7,6 +7,7 @@
 - Enchanted books and gear sell for their enchantments.
 - World settings on the Mods screen turn the table, the tablet and the key on or off.
 - World settings scale sale income, generator income and sigil prices.
+- A switch for flying coins, and price tooltips always, with Shift or off.
 - A sale never pays more than the buy price.
 - The mod's defaults are readable in `generated/defaults/`, and `defaults.json` turns them all off.
 - `countedChance` leaves rare drops out of a sigil's price; they come on top.

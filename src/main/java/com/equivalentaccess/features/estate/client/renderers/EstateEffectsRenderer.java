@@ -134,7 +134,7 @@ public final class EstateEffectsRenderer {
         float now = clock.ticks();
         if (collected.isEmpty()) return;
         float progress = MotionCalculator.progress(collectedAt, now, draw.theme().coinTicks());
-        if (progress < 1) draw.coins(collected.get(), progress);
+        if (progress < 1 && feedback.flyingCoins()) draw.coins(collected.get(), progress);
     }
 
     /** Drops what was asked and never told. */

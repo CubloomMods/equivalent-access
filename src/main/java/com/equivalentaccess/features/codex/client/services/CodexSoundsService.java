@@ -1,8 +1,8 @@
 package com.equivalentaccess.features.codex.client.services;
 
-import com.equivalentaccess.features.codex.client.repositories.CodexSettingsRepository;
 import com.equivalentaccess.features.codex.domain.calculators.SoundLevelCalculator;
 import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
+import com.equivalentaccess.shared.settings.repositories.PlayerSettingsRepository;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.resources.ResourceLocation;
@@ -14,10 +14,10 @@ import net.minecraft.sounds.SoundEvent;
  */
 public final class CodexSoundsService {
     /** The player's sound settings. */
-    private final CodexSettingsRepository settings;
+    private final PlayerSettingsRepository settings;
 
     /** Plays sounds as these settings allow. */
-    public CodexSoundsService(CodexSettingsRepository settings) {
+    public CodexSoundsService(PlayerSettingsRepository settings) {
         this.settings = settings;
     }
 

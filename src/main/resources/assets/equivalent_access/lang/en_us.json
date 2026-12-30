@@ -168,6 +168,7 @@
   "equivalent_access.configuration.soundVolume": "Sound volume",
   "equivalent_access.configuration.priceTooltips": "Price tooltips",
   "equivalent_access.configuration.notices": "Notices",
+  "equivalent_access.configuration.flyingCoins": "Flying coins",
   "message.equivalent_access.trade_item_locked": "That is locked against selling.",
   "screen.equivalent_access.holds_unsellable": "Holds things that cannot be sold",
   "screen.equivalent_access.holds_items": "Has things inside, empty it first",

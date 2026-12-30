@@ -320,6 +320,21 @@ public final class Enums {
         KEY
     }
 
+    /** When items outside the Codex show prices. */
+    public enum PriceTooltips {
+        /** Every time. */
+        ALWAYS,
+        /** While Shift is held. */
+        SHIFT,
+        /** Never. */
+        OFF;
+
+        /** Whether the lines show; inside the Codex they always do. */
+        public boolean shows(boolean inCodex, boolean shift) {
+            return inCodex || this == ALWAYS || (this == SHIFT && shift);
+        }
+    }
+
     /** When a recipe of the table or the tablet works. */
     public enum CodexRecipe {
         /** The table's, while the table is on. */

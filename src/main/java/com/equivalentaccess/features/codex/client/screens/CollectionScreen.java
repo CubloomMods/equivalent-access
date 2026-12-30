@@ -8,6 +8,7 @@ import com.equivalentaccess.features.codex.domain.calculators.CatalogViewCalcula
 import com.equivalentaccess.features.codex.domain.calculators.PriceHintCalculator;
 import com.equivalentaccess.features.codex.domain.calculators.ScrollbarCalculator;
 import com.equivalentaccess.features.codex.domain.entities.CodexThemeEntity;
+import com.equivalentaccess.features.codex.domain.services.ClientFeedbackService;
 import com.equivalentaccess.features.codex.domain.states.SaleFlightState;
 import com.equivalentaccess.features.codex.game.dtos.CatalogEntryDto;
 import com.equivalentaccess.features.codex.game.payloads.BuyPayload;
@@ -36,6 +37,9 @@ public final class CollectionScreen implements CodexPanelScreen {
     /** The catalogue and marks the server sent. */
     private final ClientCodexState codex;
 
+    /** Whether the player wants to see coins fly. */
+    private final ClientFeedbackService feedback;
+
     /** What is typed in the search box. */
     private String query = "";
 
@@ -55,9 +59,11 @@ public final class CollectionScreen implements CodexPanelScreen {
     private int flown, flownFromX, flownFromY;
 
     /** The collection tab of this window. */
-    public CollectionScreen(CodexScreen screen, ClientCodexState codex) {
+    public CollectionScreen(
+            CodexScreen screen, ClientCodexState codex, ClientFeedbackService feedback) {
         this.screen = screen;
         this.codex = codex;
+        this.feedback = feedback;
     }
 
     /** Adds the search box. */
@@ -283,7 +289,7 @@ public final class CollectionScreen implements CodexPanelScreen {
             flownFromX = mx;
             flownFromY = my;
         }
-        if (progress >= 1) return;
+        if (progress >= 1 || !feedback.flyingCoins()) return;
         CoinFlightRenderer.draw(
                 g,
                 CoinsFormatter.pieces(

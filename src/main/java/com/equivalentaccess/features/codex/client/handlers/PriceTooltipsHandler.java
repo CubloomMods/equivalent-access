@@ -1,9 +1,9 @@
 package com.equivalentaccess.features.codex.client.handlers;
 
 import com.equivalentaccess.features.codex.client.formatters.SaleHintFormatter;
-import com.equivalentaccess.features.codex.client.repositories.CodexSettingsRepository;
 import com.equivalentaccess.features.codex.client.screens.CodexScreen;
 import com.equivalentaccess.features.codex.game.states.ClientCodexState;
+import com.equivalentaccess.shared.settings.repositories.PlayerSettingsRepository;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
@@ -14,10 +14,10 @@ final class PriceTooltipsHandler {
     private final ClientCodexState codex;
 
     /** Whether the player wants these lines. */
-    private final CodexSettingsRepository settings;
+    private final PlayerSettingsRepository settings;
 
     /** Adds prices from this data. */
-    PriceTooltipsHandler(ClientCodexState codex, CodexSettingsRepository settings) {
+    PriceTooltipsHandler(ClientCodexState codex, PlayerSettingsRepository settings) {
         this.codex = codex;
         this.settings = settings;
     }
@@ -31,7 +31,7 @@ final class PriceTooltipsHandler {
         // without a player the game is indexing tooltips for the creative search, off this thread
         if (event.getEntity() == null) return;
         boolean inCodex = game.screen instanceof CodexScreen;
-        if (!inCodex && !settings.priceTooltips()) return;
+        if (!settings.priceTooltips().shows(inCodex, Screen.hasShiftDown())) return;
         codex.prices()
                 .ifPresent(prices ->
                         event.getToolTip()

@@ -36,6 +36,15 @@ Three percentages sit beside them and scale the pack's numbers, 0 to 1000, defau
 - Shop and Estate purchases need an open Codex.
 - Each shop file adds a tab, see [Shops](shops.md). The other tabs show only when they have content.
 
+Each player sets their own looks and sounds under Config, You:
+
+| Setting | Default |
+| --- | --- |
+| `sounds`, `soundVolume` | on, 60 |
+| `notices` | on |
+| `flyingCoins` | on |
+| `priceTooltips` | `ALWAYS`; `SHIFT` shows them while Shift is held, `OFF` only inside the Codex |
+
 ## Collection
 
 - Click buys one onto the cursor, and shift-click buys a full stack. Items you cannot afford are greyed.
