@@ -4,6 +4,7 @@
 
 ### Added
 
+- `countedChance` leaves rare drops out of a sigil's price; they come on top.
 - `value set hand` prices the held item or one table line; `value data` shows what can be priced.
 - Item values can be split into files under `values/`.
 - `each` rules price lists such as enchantments, and a tag can hold rules.
@@ -15,6 +16,9 @@
 
 ### Changed
 
+- The economy is rebalanced at about ten times the old numbers.
+- Twenty of each generator earn about what mining does; new installs only.
+- Coin vouchers hold ten times as much.
 - One `check` covers everything; `shop check` and `bestiary check` are gone.
 - `value set` and `value remove` keep the rest of an entry.
 - Value commands change the file that holds the entry.
