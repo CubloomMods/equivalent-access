@@ -32,12 +32,16 @@ public final class ReportValuesUseCase {
         List<String> missing = new ArrayList<>();
         int priced = 0;
         int removed = 0;
+        int variants = 0;
         for (String item : params.items().stream().sorted().toList()) {
             ItemValueEntity known = prices.item(item);
             Optional<AmountEntity> value = known.value();
             Optional<ValueOriginEntity> origin = known.origin();
+            boolean byVariant = value.isEmpty() && !known.rules().isEmpty();
             if (value.isPresent()) {
                 priced++;
+            } else if (byVariant) {
+                variants++;
             } else if (origin.isPresent()) {
                 removed++;
             } else {
@@ -48,10 +52,13 @@ public final class ReportValuesUseCase {
                             "\t",
                             item,
                             value.map(AmountTextFormatter::plain).orElse(""),
-                            origin.map(o -> source(o.kind())).orElse("none"),
+                            byVariant
+                                    ? "variants"
+                                    : origin.map(o -> source(o.kind())).orElse("none"),
                             known.teaches().orElse("nothing")));
         }
-        return new ReportValuesResult(priced, removed, missing, reports.save(params.mod(), lines));
+        return new ReportValuesResult(
+                priced, variants, removed, missing, reports.save(params.mod(), lines));
     }
 
     /** The source as the file names it. */

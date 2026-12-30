@@ -18,7 +18,7 @@ All need op level 2.
 | Command | Does |
 | --- | --- |
 | `/equivalentaccess value get [item]` | Shows the value, prices, source and what selling teaches. Without an item, the one in your hand |
-| `/equivalentaccess value report <mod>` | Counts the mod's items and writes them all to `config/equivalent_access/reports/<mod>.tsv` |
+| `/equivalentaccess value report <mod>` | Counts the mod's items, those priced only by variant apart, and writes them all to `config/equivalent_access/reports/<mod>.tsv` |
 | `/equivalentaccess value set <item> <value>` | Gives an item a value, in `values.json` |
 | `/equivalentaccess value remove <item>` | Sets the value to 0, so the item is not traded |
 | `/equivalentaccess value learns <item> <item>` | Makes selling the first teach the second |

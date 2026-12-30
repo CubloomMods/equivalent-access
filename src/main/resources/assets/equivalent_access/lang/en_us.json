@@ -57,7 +57,7 @@
   "message.equivalent_access.value_this_one_unsellable": "  this one cannot be sold",
   "message.equivalent_access.value_teaches": "  selling teaches %s",
   "message.equivalent_access.value_teaches_nothing": "  cannot be bought back",
-  "message.equivalent_access.value_report": "%s: %s with a value, %s without, %s set to 0",
+  "message.equivalent_access.value_report": "%s: %s with a value, %s priced by variant, %s without, %s set to 0",
   "message.equivalent_access.value_report_more": "  and %s more",
   "message.equivalent_access.value_report_file": "Full list: %s",
   "message.equivalent_access.value_report_failed": "The list could not be written. See the server log.",

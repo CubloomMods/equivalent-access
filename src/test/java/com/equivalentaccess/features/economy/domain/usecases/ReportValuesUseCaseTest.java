@@ -4,10 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
+import com.equivalentaccess.features.economy.domain.entities.DataKeyEntity;
 import com.equivalentaccess.features.economy.domain.entities.EconomySettingsEntity;
 import com.equivalentaccess.features.economy.domain.entities.FixedValuesEntity;
 import com.equivalentaccess.features.economy.domain.entities.ItemValueEntity;
+import com.equivalentaccess.features.economy.domain.entities.TableRuleEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueOriginEntity;
+import com.equivalentaccess.features.economy.domain.entities.ValueRuleEntity;
 import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import java.util.ArrayList;
 import java.util.List;
@@ -74,6 +77,49 @@ class ReportValuesUseCaseTest {
                             "a:gem\t5\tbuilt in\ta:gem",
                             "a:rock\t\tremoved\ta:rock"),
                     saved);
+        }
+
+        /** An item priced only by its variants is not missing, also when its value is 0. */
+        @Test
+        void executeCountsItemsPricedByVariantApart() {
+            ValueRuleEntity rule =
+                    new TableRuleEntity(
+                            new DataKeyEntity("a:spell", Optional.empty()),
+                            Map.of("fire", AmountEntity.of(9)));
+            PriceListService variants =
+                    new PriceListService(
+                            new FixedValuesEntity(
+                                    Map.of(
+                                            "a:tome",
+                                            new ItemValueEntity(
+                                                    Optional.empty(),
+                                                    Optional.of("a:tome"),
+                                                    Optional.empty(),
+                                                    List.of(rule)),
+                                            "a:scroll",
+                                            new ItemValueEntity(
+                                                    Optional.empty(),
+                                                    Optional.of("a:scroll"),
+                                                    Optional.of(
+                                                            new ValueOriginEntity(
+                                                                    Enums.ValueOrigin.REMOVED,
+                                                                    List.of())),
+                                                    List.of(rule)))),
+                            () -> new EconomySettingsEntity(100, 75));
+
+            ReportValuesResult result =
+                    new ReportValuesUseCase(
+                                    variants,
+                                    (name, lines) -> {
+                                        saved.addAll(lines);
+                                        return Optional.of(name);
+                                    })
+                            .execute(new ReportValuesParams("a", List.of("a:tome", "a:scroll")));
+
+            assertEquals(2, result.variants());
+            assertEquals(0, result.removed());
+            assertEquals(List.of(), result.missing());
+            assertEquals("a:tome\t\tvariants\ta:tome", saved.get(2));
         }
 
         /** A list that cannot be written is still counted. */

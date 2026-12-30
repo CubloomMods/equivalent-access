@@ -239,6 +239,7 @@ public final class ValueCommand {
                         "value_report",
                         mod,
                         result.priced(),
+                        result.variants(),
                         result.missing().size(),
                         result.removed()));
         result.missing().stream()
@@ -251,7 +252,7 @@ public final class ValueCommand {
                         file -> say(source, line("value_report_file", file)),
                         () -> source.sendFailure(line("value_report_failed")));
         // a script must not read a list that was not written as success
-        return result.file().isPresent() ? result.priced() : 0;
+        return result.file().isPresent() ? result.priced() + result.variants() : 0;
     }
 
     /** {@code learns <item>}, then another item or {@code nothing}. */
