@@ -18,7 +18,8 @@ public record TableRuleEntity(DataKeyEntity key, Map<String, AmountEntity> price
     /** The listed price in place of the value. */
     @Override
     public Optional<AmountEntity> apply(
-            Optional<AmountEntity> value, String read, String namespace) {
-        return ValueRuleEntity.listed(prices, read, namespace).or(() -> value);
+            Optional<AmountEntity> value, DataReadEntity read, String namespace) {
+        if (!(read instanceof TextReadEntity one)) return value;
+        return ValueRuleEntity.listed(prices, one.text(), namespace).or(() -> value);
     }
 }

@@ -2,6 +2,7 @@ package com.equivalentaccess.features.economy.domain.services;
 
 import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.entities.DataKeyEntity;
+import com.equivalentaccess.features.economy.domain.entities.DataReadEntity;
 import com.equivalentaccess.features.economy.domain.entities.EconomySettingsEntity;
 import com.equivalentaccess.features.economy.domain.entities.ItemValueEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueOriginEntity;
@@ -68,13 +69,16 @@ public final class PriceListService {
     }
 
     /** True when a stack with this data can be traded. */
-    public boolean hasValue(String itemId, Map<DataKeyEntity, String> data) {
+    public boolean hasValue(String itemId, Map<DataKeyEntity, DataReadEntity> data) {
         return item(itemId).worth(itemId, data).isPresent();
     }
 
     /** What selling one stack's item with this data pays, exactly and less for wear. */
     public AmountEntity sellValue(
-            String itemId, Map<DataKeyEntity, String> data, int remaining, int maxDurability) {
+            String itemId,
+            Map<DataKeyEntity, DataReadEntity> data,
+            int remaining,
+            int maxDurability) {
         return sold(
                 item(itemId).worth(itemId, data).orElse(AmountEntity.ZERO),
                 remaining,

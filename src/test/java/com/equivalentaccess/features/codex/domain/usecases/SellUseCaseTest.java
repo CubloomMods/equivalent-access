@@ -13,6 +13,7 @@ import com.equivalentaccess.features.economy.domain.entities.EconomySettingsEnti
 import com.equivalentaccess.features.economy.domain.entities.FixedValuesEntity;
 import com.equivalentaccess.features.economy.domain.entities.ItemValueEntity;
 import com.equivalentaccess.features.economy.domain.entities.TableRuleEntity;
+import com.equivalentaccess.features.economy.domain.entities.TextReadEntity;
 import com.equivalentaccess.features.economy.domain.repositories.AccountRepository;
 import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import java.util.HashMap;
@@ -396,7 +397,8 @@ class SellUseCaseTest {
                                                                                     AmountEntity.of(
                                                                                             100))))))),
                                     () -> new EconomySettingsEntity(100, 75)));
-            TradeStackEntity fire = plain("a:tome", 1).withData(Map.of(spell, "a:fire"));
+            TradeStackEntity fire =
+                    plain("a:tome", 1).withData(Map.of(spell, new TextReadEntity("a:fire")));
 
             assertTrue(variants.execute(new SellParams(fire, false, account)).failure().isEmpty());
             assertTrue(

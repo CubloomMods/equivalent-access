@@ -10,6 +10,7 @@ import com.equivalentaccess.features.economy.domain.entities.EconomySettingsEnti
 import com.equivalentaccess.features.economy.domain.entities.FixedValuesEntity;
 import com.equivalentaccess.features.economy.domain.entities.ItemValueEntity;
 import com.equivalentaccess.features.economy.domain.entities.TableRuleEntity;
+import com.equivalentaccess.features.economy.domain.entities.TextReadEntity;
 import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import java.util.HashMap;
 import java.util.List;
@@ -190,7 +191,7 @@ class AppraiserCalculatorTest {
     /** One stack of tomes holding a spell. */
     private static TradeStackEntity tome(int count, String spell) {
         return new TradeStackEntity("a:tome", count, 0, 0, false, List.of())
-                .withData(Map.of(SPELL, spell));
+                .withData(Map.of(SPELL, new TextReadEntity(spell)));
     }
 
     /** Cases for variants. */

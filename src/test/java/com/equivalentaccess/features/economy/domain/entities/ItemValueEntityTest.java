@@ -34,7 +34,7 @@ class ItemValueEntityTest {
 
     /** What a stack reading this is worth. */
     private static Optional<AmountEntity> worth(
-            Optional<AmountEntity> base, Map<DataKeyEntity, String> data) {
+            Optional<AmountEntity> base, Map<DataKeyEntity, DataReadEntity> data) {
         return new ItemValueEntity(base, Optional.of("a:tome"), Optional.empty(), RULES)
                 .worth("a:tome", data);
     }
@@ -48,7 +48,13 @@ class ItemValueEntityTest {
         void worthAppliesEachRuleInOrder() {
             assertEquals(
                     Optional.of(AmountEntity.of(150)),
-                    worth(Optional.empty(), Map.of(KIND, "a:fire", LEVEL, "1")));
+                    worth(
+                            Optional.empty(),
+                            Map.of(
+                                    KIND,
+                                    new TextReadEntity("a:fire"),
+                                    LEVEL,
+                                    new TextReadEntity("1"))));
         }
 
         /** A short name is the item's mod's; another mod's is written in full. */
@@ -56,10 +62,12 @@ class ItemValueEntityTest {
         void worthReadsShortNamesAsTheItemsMod() {
             assertEquals(
                     Optional.of(AmountEntity.of(50)),
-                    worth(Optional.empty(), Map.of(KIND, "other:ice")));
+                    worth(Optional.empty(), Map.of(KIND, new TextReadEntity("other:ice"))));
             assertEquals(
                     Optional.of(AmountEntity.of(7)),
-                    worth(Optional.of(AmountEntity.of(7)), Map.of(KIND, "other:fire")));
+                    worth(
+                            Optional.of(AmountEntity.of(7)),
+                            Map.of(KIND, new TextReadEntity("other:fire"))));
         }
 
         /** Data that is missing or not listed leaves the item's own value, or none. */
@@ -67,9 +75,11 @@ class ItemValueEntityTest {
         void worthOfUnlistedDataKeepsTheItemsValue() {
             assertEquals(
                     Optional.of(AmountEntity.of(7)),
-                    worth(Optional.of(AmountEntity.of(7)), Map.of(LEVEL, "9")));
+                    worth(Optional.of(AmountEntity.of(7)), Map.of(LEVEL, new TextReadEntity("9"))));
             assertEquals(Optional.empty(), worth(Optional.empty(), Map.of()));
-            assertEquals(Optional.empty(), worth(Optional.empty(), Map.of(LEVEL, "2")));
+            assertEquals(
+                    Optional.empty(),
+                    worth(Optional.empty(), Map.of(LEVEL, new TextReadEntity("2"))));
         }
 
         /** A price of 0 cannot be traded. */
@@ -77,7 +87,9 @@ class ItemValueEntityTest {
         void worthOfZeroIsNone() {
             assertEquals(
                     Optional.empty(),
-                    worth(Optional.of(AmountEntity.of(7)), Map.of(KIND, "a:dud")));
+                    worth(
+                            Optional.of(AmountEntity.of(7)),
+                            Map.of(KIND, new TextReadEntity("a:dud"))));
         }
     }
 }

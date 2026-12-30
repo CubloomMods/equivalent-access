@@ -2,6 +2,7 @@ package com.equivalentaccess.features.codex.domain.entities;
 
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.economy.domain.entities.DataKeyEntity;
+import com.equivalentaccess.features.economy.domain.entities.DataReadEntity;
 import java.util.List;
 import java.util.Map;
 
@@ -29,7 +30,7 @@ public record TradeStackEntity(
         boolean conjured,
         boolean locked,
         Enums.Holding holding,
-        Map<DataKeyEntity, String> data) {
+        Map<DataKeyEntity, DataReadEntity> data) {
     /** Keeps its own copy of the contents, without what is conjured: nobody paid for it. */
     public TradeStackEntity {
         contents = contents.stream().filter(inside -> !inside.conjured()).toList();
@@ -95,7 +96,7 @@ public record TradeStackEntity(
     }
 
     /** The same stack reading this data. */
-    public TradeStackEntity withData(Map<DataKeyEntity, String> read) {
+    public TradeStackEntity withData(Map<DataKeyEntity, DataReadEntity> read) {
         return new TradeStackEntity(
                 itemId,
                 count,

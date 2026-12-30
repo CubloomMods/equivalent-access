@@ -18,8 +18,9 @@ public record ScaleRuleEntity(DataKeyEntity key, Map<String, AmountEntity> facto
     /** The value times the listed factor; no value stays none. */
     @Override
     public Optional<AmountEntity> apply(
-            Optional<AmountEntity> value, String read, String namespace) {
-        Optional<AmountEntity> factor = ValueRuleEntity.listed(factors, read, namespace);
+            Optional<AmountEntity> value, DataReadEntity read, String namespace) {
+        if (!(read instanceof TextReadEntity one)) return value;
+        Optional<AmountEntity> factor = ValueRuleEntity.listed(factors, one.text(), namespace);
         return value.map(amount -> factor.map(amount::times).orElse(amount));
     }
 }

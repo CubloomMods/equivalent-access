@@ -1103,6 +1103,15 @@ public final class Constants {
 
     /** The files that price items, and what a missing one is given. */
     public static final class Value {
+        /** The highest level a list entry is priced at. */
+        public static final int MOST_LEVEL = 255;
+
+        /** The most entries read from one stack's list. */
+        public static final int MOST_ENTRIES = 1000;
+
+        /** The decimals kept of a level. */
+        public static final int LEVEL_DECIMALS = 4;
+
         /** The folder of the config folder that value reports are written to. */
         public static final String REPORTS_FOLDER = "reports";
 

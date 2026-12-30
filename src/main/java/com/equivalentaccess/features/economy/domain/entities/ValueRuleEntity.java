@@ -10,9 +10,11 @@ public sealed interface ValueRuleEntity permits TableRuleEntity, ScaleRuleEntity
 
     /**
      * The value after this rule, for a stack that reads {@code read}; unchanged when the rule does
-     * not list it. {@code namespace} is the item's mod, which a short name belongs to.
+     * not list it or reads another shape. {@code namespace} is the item's mod, which a short name
+     * belongs to.
      */
-    Optional<AmountEntity> apply(Optional<AmountEntity> value, String read, String namespace);
+    Optional<AmountEntity> apply(
+            Optional<AmountEntity> value, DataReadEntity read, String namespace);
 
     /** What the table says for the text read, written in full or without the item's mod. */
     static Optional<AmountEntity> listed(

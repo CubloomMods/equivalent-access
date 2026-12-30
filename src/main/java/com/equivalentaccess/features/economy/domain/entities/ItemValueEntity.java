@@ -36,11 +36,11 @@ public record ItemValueEntity(
     }
 
     /** What one stack with this data is worth; empty when it cannot be traded. */
-    public Optional<AmountEntity> worth(String itemId, Map<DataKeyEntity, String> data) {
+    public Optional<AmountEntity> worth(String itemId, Map<DataKeyEntity, DataReadEntity> data) {
         String namespace = itemId.substring(0, Math.max(0, itemId.indexOf(':')));
         Optional<AmountEntity> worth = value;
         for (ValueRuleEntity rule : rules) {
-            Optional<String> read = Optional.ofNullable(data.get(rule.key()));
+            Optional<DataReadEntity> read = Optional.ofNullable(data.get(rule.key()));
             if (read.isPresent()) worth = rule.apply(worth, read.get(), namespace);
         }
         return worth.filter(amount -> !amount.isZero());

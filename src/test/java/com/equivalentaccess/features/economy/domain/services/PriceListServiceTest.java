@@ -6,10 +6,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.entities.DataKeyEntity;
+import com.equivalentaccess.features.economy.domain.entities.DataReadEntity;
 import com.equivalentaccess.features.economy.domain.entities.EconomySettingsEntity;
 import com.equivalentaccess.features.economy.domain.entities.FixedValuesEntity;
 import com.equivalentaccess.features.economy.domain.entities.ItemValueEntity;
 import com.equivalentaccess.features.economy.domain.entities.TableRuleEntity;
+import com.equivalentaccess.features.economy.domain.entities.TextReadEntity;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -167,7 +169,7 @@ class PriceListServiceTest {
         /** A listed variant pays its price, less for wear. */
         @Test
         void sellValueOfAVariantAppliesThePercentageAndTheWear() {
-            Map<DataKeyEntity, String> fire = Map.of(SPELL, "a:fire");
+            Map<DataKeyEntity, DataReadEntity> fire = Map.of(SPELL, new TextReadEntity("a:fire"));
 
             assertTrue(variants.hasValue("a:tome", fire));
             assertEquals(AmountEntity.of(75), variants.sellValue("a:tome", fire, 0, 0));
