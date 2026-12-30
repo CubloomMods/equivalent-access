@@ -32,7 +32,18 @@ public record ValuesModel(
         implements ReportingModel {
     /** The words an entry written as an object may have. */
     private static final Set<String> ENTRY_WORDS =
-            Set.of("value", "learns", "by", "field", "prices", "times", "rules");
+            Set.of(
+                    "value",
+                    "learns",
+                    "by",
+                    "each",
+                    "field",
+                    "prices",
+                    "times",
+                    "per_level",
+                    "name",
+                    "level",
+                    "rules");
 
     /** Keeps its own copies. */
     public ValuesModel {

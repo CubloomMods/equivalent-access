@@ -1103,6 +1103,9 @@ public final class Constants {
 
     /** The files that price items, and what a missing one is given. */
     public static final class Value {
+        /** The most one stack's item can be worth, so that sums never overflow. */
+        public static final long MOST_WORTH = Long.MAX_VALUE / 4;
+
         /** The highest level a list entry is priced at. */
         public static final int MOST_LEVEL = 255;
 

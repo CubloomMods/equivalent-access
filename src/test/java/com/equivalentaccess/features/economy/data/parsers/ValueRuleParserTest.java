@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.entities.DataKeyEntity;
+import com.equivalentaccess.features.economy.domain.entities.ListPriceEntity;
+import com.equivalentaccess.features.economy.domain.entities.ListRuleEntity;
 import com.equivalentaccess.features.economy.domain.entities.ScaleRuleEntity;
 import com.equivalentaccess.features.economy.domain.entities.TableRuleEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueRuleEntity;
@@ -74,6 +76,31 @@ class ValueRuleParserTest {
             assertEquals(List.of(), parse("{'value':3}"));
         }
 
+        /** A list rule reads a price by name, by level and names by price. */
+        @Test
+        void parseReadsAListRule() {
+            ValueRuleEntity rule =
+                    parse(
+                                    "{'each':'a:c','field':'levels','per_level':2,'name':'n',"
+                                            + "'prices':{'x':5,'y':[1,3],'7':['z']}}")
+                            .get(0);
+
+            assertEquals(
+                    new ListRuleEntity(
+                            new DataKeyEntity("a:c", Optional.of("levels"), "n", "level"),
+                            Map.of(
+                                    "x",
+                                    new ListPriceEntity(AmountEntity.of(5), List.of()),
+                                    "y",
+                                    new ListPriceEntity(
+                                            AmountEntity.of(1),
+                                            List.of(AmountEntity.of(1), AmountEntity.of(3))),
+                                    "z",
+                                    new ListPriceEntity(AmountEntity.of(7), List.of())),
+                            Optional.of(AmountEntity.of(2))),
+                    rule);
+        }
+
         /** Each mistake is refused. */
         @Test
         void parseRefusesEachMistake() {
@@ -90,6 +117,13 @@ class ValueRuleParserTest {
                             "{'by':'a:c','prices':{'1':['x'],'2':['x']}}",
                             "{'by':'a:c','times':{'1':-2}}",
                             "{'rules':[]}",
+                            "{'by':'a:c','each':'a:c','prices':{'x':1}}",
+                            "{'each':'a:c','times':{'1':2}}",
+                            "{'each':'a:c'}",
+                            "{'each':'a:c','prices':{'x':[]}}",
+                            "{'each':'a:c','prices':{'x':-1}}",
+                            "{'each':'a:c','prices':{'x':1},'per_level':0}",
+                            "{'by':'a:c','prices':{'x':1},'per_level':2}",
                             "{'rules':[1]}",
                             "{'rules':{}}",
                             "{'rules':[{'by':'a:c','prices':{'x':1},'value':2}]}",

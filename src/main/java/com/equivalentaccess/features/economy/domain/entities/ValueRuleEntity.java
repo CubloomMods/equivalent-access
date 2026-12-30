@@ -4,7 +4,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /** One way the data on a stack changes what it is worth. */
-public sealed interface ValueRuleEntity permits TableRuleEntity, ScaleRuleEntity {
+public sealed interface ValueRuleEntity permits TableRuleEntity, ScaleRuleEntity, ListRuleEntity {
     /** The data the rule reads. */
     DataKeyEntity key();
 
@@ -17,8 +17,7 @@ public sealed interface ValueRuleEntity permits TableRuleEntity, ScaleRuleEntity
             Optional<AmountEntity> value, DataReadEntity read, String namespace);
 
     /** What the table says for the text read, written in full or without the item's mod. */
-    static Optional<AmountEntity> listed(
-            Map<String, AmountEntity> table, String read, String namespace) {
+    static <T> Optional<T> listed(Map<String, T> table, String read, String namespace) {
         String start = namespace + ":";
         return Optional.ofNullable(table.get(read))
                 .or(() ->
