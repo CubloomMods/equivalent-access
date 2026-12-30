@@ -56,7 +56,12 @@ Selling above buying is allowed and logged as a warning, since players can then 
 - Your `economy/values.json` entries replace both, and everything made from them follows.
 - `"builtInValues": false` in `economy/values.json` drops the mod's own values: only yours count, and what recipes make of them.
 
-`economy/values.json` holds only your changes:
+`economy/values.json` holds your changes. A new install starts with rules that price enchantments:
+
+- Each enchantment adds to a book or to gear that wears, and each further level doubles its price.
+- Curses add nothing. Delete the rules and enchantments are worth nothing extra.
+
+A change looks like this:
 
 ```json
 { "values": { "minecraft:diamond": 800, "minecraft:elytra": 0, "#minecraft:logs": 6 } }

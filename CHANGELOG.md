@@ -4,6 +4,7 @@
 
 ### Added
 
+- Enchanted books and gear sell for their enchantments, on new installs.
 - `countedChance` leaves rare drops out of a sigil's price; they come on top.
 - `value set hand` prices the held item or one table line; `value data` shows what can be priced.
 - Item values can be split into files under `values/`.

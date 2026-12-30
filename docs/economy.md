@@ -16,6 +16,12 @@ What the shipped numbers aim for. A change to values, sigils, generators or othe
 - What a villager trade or a farm makes without end stays modest.
 - A bought block never sells for more once broken, without Fortune, and crafting it never makes money.
 
+## Enchantments
+
+- An enchantment adds to what it is on. Level 1 is between 2,000 and 25,000, and each further level doubles it.
+- A librarian's book never sells for more than its emeralds cost in the Codex, at normal prices.
+- Cured villagers and enchanting tables fed by an experience farm do earn well. Both take real play (EA-006).
+
 ## Income targets
 
 Mid game, with hand mining as 100.
