@@ -58,9 +58,9 @@ class DefaultValuesModelTest {
                             .read()
                             .values();
 
-            assertEquals(AmountEntity.of(1), values.get("minecraft:cobblestone"));
-            assertEquals(AmountEntity.of(30), values.get("minecraft:raw_iron"));
-            assertEquals(AmountEntity.of(500), values.get("minecraft:diamond"));
+            assertEquals(AmountEntity.of(3), values.get("minecraft:cobblestone"));
+            assertEquals(AmountEntity.of(400), values.get("minecraft:raw_iron"));
+            assertEquals(AmountEntity.of(8000), values.get("minecraft:diamond"));
             assertTrue(values.values().stream().noneMatch(AmountEntity::isZero));
         }
 
