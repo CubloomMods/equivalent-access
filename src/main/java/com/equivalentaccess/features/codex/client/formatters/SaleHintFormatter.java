@@ -35,7 +35,7 @@ public final class SaleHintFormatter {
             boolean inCodex,
             boolean shift) {
         AppraiserCalculator appraiser = new AppraiserCalculator(prices);
-        TradeStackEntity offered = of(stack, registries);
+        TradeStackEntity offered = of(prices, stack, registries);
         SaleQuoteEntity whole = appraiser.appraise(offered);
         if (offered.worstHolding() == Enums.Holding.HOLDS) {
             return why(inCodex, "screen.equivalent_access.holds_items", ChatFormatting.RED);
@@ -48,13 +48,13 @@ public final class SaleHintFormatter {
         }
         if (!whole.untradable().isEmpty()) {
             String key =
-                    prices.hasValue(offered.itemId())
+                    prices.hasValue(offered.itemId(), offered.data())
                             ? "screen.equivalent_access.holds_unsellable"
                             : "screen.equivalent_access.unsellable";
             return why(inCodex, key, ChatFormatting.RED);
         }
-        SaleQuoteEntity one = appraiser.appraise(of(stack.copyWithCount(1), registries));
-        Optional<String> taught = prices.teaches(offered.itemId());
+        SaleQuoteEntity one = appraiser.appraise(of(prices, stack.copyWithCount(1), registries));
+        Optional<String> taught = prices.teaches(offered.itemId()).filter(prices::canBuy);
         OptionalLong buy =
                 taught.map(item -> OptionalLong.of(prices.buyPrice(item)))
                         .orElseGet(OptionalLong::empty);
@@ -72,8 +72,10 @@ public final class SaleHintFormatter {
     }
 
     /** Whether it is altered only decides about asking, which the server does: prices ignore it. */
-    private static TradeStackEntity of(ItemStack stack, HolderLookup.Provider registries) {
-        return ItemTradeStackMapper.of(stack, registries, item -> DataComponentPatch.EMPTY);
+    private static TradeStackEntity of(
+            PriceListService prices, ItemStack stack, HolderLookup.Provider registries) {
+        return ItemTradeStackMapper.of(
+                stack, registries, item -> DataComponentPatch.EMPTY, prices::keys);
     }
 
     /** The reason line, only shown inside the Codex. */

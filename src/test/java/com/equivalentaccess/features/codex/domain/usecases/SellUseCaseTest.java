@@ -8,10 +8,14 @@ import com.equivalentaccess.core.errors.Failure;
 import com.equivalentaccess.features.codex.domain.entities.TradeStackEntity;
 import com.equivalentaccess.features.economy.domain.entities.AccountEntity;
 import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
+import com.equivalentaccess.features.economy.domain.entities.DataKeyEntity;
 import com.equivalentaccess.features.economy.domain.entities.EconomySettingsEntity;
 import com.equivalentaccess.features.economy.domain.entities.FixedValuesEntity;
+import com.equivalentaccess.features.economy.domain.entities.ItemValueEntity;
+import com.equivalentaccess.features.economy.domain.entities.TableRuleEntity;
 import com.equivalentaccess.features.economy.domain.repositories.AccountRepository;
 import com.equivalentaccess.features.economy.domain.services.PriceListService;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -23,6 +27,23 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link SellUseCase}. */
 class SellUseCaseTest {
+    /** Values for these items, each learned as itself unless said otherwise. */
+    private static FixedValuesEntity priced(
+            Map<String, AmountEntity> values, Map<String, Optional<String>> learns) {
+        Map<String, ItemValueEntity> items = new HashMap<>();
+        values.forEach((id, value) ->
+                items.put(
+                        id,
+                        new ItemValueEntity(
+                                Optional.of(value),
+                                learns.getOrDefault(id, Optional.of(id)),
+                                Optional.empty())));
+        learns.forEach((id, taught) ->
+                items.putIfAbsent(
+                        id, new ItemValueEntity(Optional.empty(), taught, Optional.empty())));
+        return new FixedValuesEntity(items);
+    }
+
     /** The seller's money. */
     private long balance;
 
@@ -90,7 +111,7 @@ class SellUseCaseTest {
     /** Values for a few test items. */
     private final PriceListService prices =
             new PriceListService(
-                    new FixedValuesEntity(
+                    priced(
                             Map.of(
                                     "a:gem",
                                     AmountEntity.of(100),
@@ -351,6 +372,38 @@ class SellUseCaseTest {
 
             assertTrue(sold(plain("a:chip", 1), false).failure().isPresent());
             assertEquals(0, balance);
+        }
+
+        /** A variant of an item without a value is sold by its own price only. */
+        @Test
+        void executeSellsAListedVariantAndRefusesAnother() {
+            DataKeyEntity spell = new DataKeyEntity("a:spell", Optional.empty());
+            SellUseCase variants =
+                    new SellUseCase(
+                            new PriceListService(
+                                    new FixedValuesEntity(
+                                            Map.of(
+                                                    "a:tome",
+                                                    new ItemValueEntity(
+                                                            Optional.empty(),
+                                                            Optional.empty(),
+                                                            Optional.empty(),
+                                                            List.of(
+                                                                    new TableRuleEntity(
+                                                                            spell,
+                                                                            Map.of(
+                                                                                    "fire",
+                                                                                    AmountEntity.of(
+                                                                                            100))))))),
+                                    () -> new EconomySettingsEntity(100, 75)));
+            TradeStackEntity fire = plain("a:tome", 1).withData(Map.of(spell, "a:fire"));
+
+            assertTrue(variants.execute(new SellParams(fire, false, account)).failure().isEmpty());
+            assertTrue(
+                    variants.execute(new SellParams(plain("a:tome", 1), false, account))
+                            .failure()
+                            .isPresent());
+            assertEquals(75, balance);
         }
     }
 }

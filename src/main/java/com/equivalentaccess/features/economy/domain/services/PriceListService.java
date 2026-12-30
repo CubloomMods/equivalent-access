@@ -1,10 +1,14 @@
 package com.equivalentaccess.features.economy.domain.services;
 
 import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
+import com.equivalentaccess.features.economy.domain.entities.DataKeyEntity;
 import com.equivalentaccess.features.economy.domain.entities.EconomySettingsEntity;
+import com.equivalentaccess.features.economy.domain.entities.ItemValueEntity;
 import com.equivalentaccess.features.economy.domain.entities.ValueOriginEntity;
+import com.equivalentaccess.features.economy.domain.entities.ValueRuleEntity;
 import com.equivalentaccess.features.economy.domain.repositories.EconomyRepository;
 import com.equivalentaccess.features.economy.domain.repositories.ValueRepository;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -22,23 +26,24 @@ public final class PriceListService {
         this.economy = economy;
     }
 
-    /** Every item value, for a client that shows prices. */
-    public Map<String, AmountEntity> values() {
-        return values.all();
+    /** What is known about every item; the same map until something changes. */
+    public Map<String, ItemValueEntity> items() {
+        return values.items();
     }
 
-    /** What the sale of each item that is not simply itself teaches, empty for nothing. */
-    public Map<String, Optional<String>> learns() {
-        return values.learns();
+    /** What is known about the item. */
+    public ItemValueEntity item(String itemId) {
+        ItemValueEntity known = values.items().get(itemId);
+        return known == null ? ItemValueEntity.untouched(itemId) : known;
     }
 
     /** The item a sale of this one teaches, or none. */
     public Optional<String> teaches(String itemId) {
-        return values.learns().getOrDefault(itemId, Optional.of(itemId));
+        return item(itemId).teaches();
     }
 
-    /** The item this one is locked as; most items are their own. */
-    public String soldAs(String itemId) {
+    /** The id this one is locked under; most items are their own. */
+    public String lockKey(String itemId) {
         return teaches(itemId).orElse(itemId);
     }
 
@@ -52,19 +57,33 @@ public final class PriceListService {
         return values.origin(itemId);
     }
 
-    /** The source of every value and removal. */
-    public Map<String, ValueOriginEntity> origins() {
-        return values.origins();
-    }
-
     /** The percentages in use. */
     public EconomySettingsEntity settings() {
         return economy.get();
     }
 
+    /** The data a stack of the item is priced by. */
+    public List<DataKeyEntity> keys(String itemId) {
+        return item(itemId).rules().stream().map(ValueRuleEntity::key).toList();
+    }
+
+    /** True when a stack with this data can be traded. */
+    public boolean hasValue(String itemId, Map<DataKeyEntity, String> data) {
+        return item(itemId).worth(itemId, data).isPresent();
+    }
+
+    /** What selling one stack's item with this data pays, exactly and less for wear. */
+    public AmountEntity sellValue(
+            String itemId, Map<DataKeyEntity, String> data, int remaining, int maxDurability) {
+        return sold(
+                item(itemId).worth(itemId, data).orElse(AmountEntity.ZERO),
+                remaining,
+                maxDurability);
+    }
+
     /** True when the item can be traded. */
     public boolean hasValue(String itemId) {
-        return values.all().containsKey(itemId);
+        return item(itemId).value().isPresent();
     }
 
     /** What buying one costs, exactly; a purchase rounds the total of all of them. */
@@ -82,7 +101,12 @@ public final class PriceListService {
      * {@code maxDurability} is 0 for items that do not wear.
      */
     public AmountEntity sellValue(String itemId, int remaining, int maxDurability) {
-        AmountEntity whole = value(itemId).times(economy.get().sellPercent()).dividedBy(100);
+        return sold(value(itemId), remaining, maxDurability);
+    }
+
+    /** What a sale pays for one of this worth with this wear. */
+    private AmountEntity sold(AmountEntity worth, int remaining, int maxDurability) {
+        AmountEntity whole = worth.times(economy.get().sellPercent()).dividedBy(100);
         if (maxDurability <= 0) return whole;
         int left = Math.max(0, Math.min(remaining, maxDurability));
         return whole.times(left).dividedBy(maxDurability);
@@ -95,6 +119,6 @@ public final class PriceListService {
 
     /** An item's value, zero when it has none. */
     private AmountEntity value(String itemId) {
-        return values.all().getOrDefault(itemId, AmountEntity.ZERO);
+        return item(itemId).value().orElse(AmountEntity.ZERO);
     }
 }

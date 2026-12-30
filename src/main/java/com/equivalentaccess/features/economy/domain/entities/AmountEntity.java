@@ -74,6 +74,12 @@ public record AmountEntity(BigInteger numerator, BigInteger denominator)
         return new AmountEntity(numerator.multiply(BigInteger.valueOf(factor)), denominator);
     }
 
+    /** This amount scaled by another, such as one and a half. */
+    public AmountEntity times(AmountEntity factor) {
+        return new AmountEntity(
+                numerator.multiply(factor.numerator), denominator.multiply(factor.denominator));
+    }
+
     /** One of {@code parts} equal shares; {@code parts} is at least 1. */
     public AmountEntity dividedBy(long parts) {
         return new AmountEntity(numerator, denominator.multiply(BigInteger.valueOf(parts)));

@@ -89,6 +89,44 @@ Selling above buying is allowed and logged as a warning, since players can then 
 - An item that names one that teaches nothing teaches nothing too.
 - Tags take only a number.
 
+### Variant prices
+
+One item id can be many things, such as each potion. A rule prices them by the data on the stack.
+
+```json
+{ "values": {
+  "minecraft:potion": {
+    "by": "minecraft:potion_contents", "field": "potion",
+    "prices": { "20": ["swiftness", "healing"], "50": ["strong_healing"] } },
+  "minecraft:ominous_bottle": {
+    "value": 100,
+    "by": "minecraft:ominous_bottle_amplifier",
+    "times": { "1": 2, "4": 10 } } } }
+```
+
+| Word | Meaning |
+| --- | --- |
+| `by` | The data component read, as `/data get entity @s SelectedItem` shows it |
+| `field` | The part inside it, with dots for deeper parts; left out when the component is one value |
+| `prices` | The value of a variant, as `"name": price` or `"price": ["name"]` |
+| `times` | What the value is multiplied by at each level |
+
+- A short name such as `swiftness` belongs to the item's mod, here `minecraft:swiftness`. Write other mods in full.
+- A stack that matches nothing keeps the item's `value`. Without one it cannot be sold.
+- Rules change only the value. Use `learns` to say what a sale teaches: a spell tome needs `"learns": false`.
+- Buying gives the plain item at its `value`.
+- A player who can turn a plain item into a dearer variant earns the difference, so price variants with that in mind.
+
+Several rules go in a list and apply in order:
+
+```json
+"mymod:sword": { "value": 100, "rules": [
+  { "by": "mymod:material", "prices": { "steel": 400 } },
+  { "by": "mymod:quality", "times": { "3": 2 } } ] }
+```
+
+`/equivalentaccess value get` with the item in your hand shows what each rule reads and what that stack is worth.
+
 ## Selling rules
 
 - A potion, a tipped arrow and an enchanted book sell as the glass bottle, the arrow and the book: the player learns that item.

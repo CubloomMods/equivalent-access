@@ -30,7 +30,7 @@ public final class SellUseCase {
     public SellResult execute(SellParams params) {
         TradeStackEntity stack = params.stack();
         SaleQuoteEntity quote = appraiser.appraise(stack);
-        if (!prices.hasValue(stack.itemId())) {
+        if (!prices.hasValue(stack.itemId(), stack.data())) {
             return new SellResult(quote, Failure.of(Enums.FailureReason.NOT_TRADABLE));
         }
         if (!quote.untradable().isEmpty()) {

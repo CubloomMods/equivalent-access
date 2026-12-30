@@ -38,14 +38,16 @@ public final class AppraiserCalculator {
             Set<String> learns,
             Set<String> lockKeys,
             Set<String> untradable) {
-        if (depth > Constants.Trade.DEEPEST_CONTENTS || !prices.hasValue(stack.itemId())) {
+        if (depth > Constants.Trade.DEEPEST_CONTENTS
+                || !prices.hasValue(stack.itemId(), stack.data())) {
             untradable.add(stack.itemId());
             return AmountEntity.ZERO;
         }
         prices.teaches(stack.itemId()).ifPresent(learns::add);
-        lockKeys.add(prices.soldAs(stack.itemId()));
+        lockKeys.add(prices.lockKey(stack.itemId()));
         AmountEntity one =
-                prices.sellValue(stack.itemId(), stack.remaining(), stack.maxDurability());
+                prices.sellValue(
+                        stack.itemId(), stack.data(), stack.remaining(), stack.maxDurability());
         for (TradeStackEntity inside : stack.contents()) {
             one = one.plus(add(inside, depth + 1, learns, lockKeys, untradable));
         }

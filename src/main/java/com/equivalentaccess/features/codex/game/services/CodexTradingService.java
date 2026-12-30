@@ -73,9 +73,10 @@ public final class CodexTradingService {
                 ItemTradeStackMapper.of(
                         stack.copyWithCount(count),
                         player.registryAccess(),
-                        item -> BrandNewService.of(item, player));
+                        item -> BrandNewService.of(item, player),
+                        prices::keys);
         AccountEntity account = accounts.of(player);
-        boolean taught = account.knows(prices.soldAs(offered.itemId()));
+        boolean taught = account.knows(prices.lockKey(offered.itemId()));
         SellResult result = sell.execute(new SellParams(offered, confirmed, account));
         if (result.failure().isEmpty()) {
             stack.shrink(count);
@@ -166,7 +167,7 @@ public final class CodexTradingService {
         if (stack.getMaxStackSize() > 1) {
             accounts.of(player)
                     .toggleLock(
-                            prices.soldAs(
+                            prices.lockKey(
                                     BuiltInRegistries.ITEM.getKey(stack.getItem()).toString()));
             sendMarks(player);
             return;

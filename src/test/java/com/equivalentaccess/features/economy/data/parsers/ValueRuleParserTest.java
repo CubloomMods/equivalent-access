@@ -1,0 +1,103 @@
+package com.equivalentaccess.features.economy.data.parsers;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
+import com.equivalentaccess.features.economy.domain.entities.DataKeyEntity;
+import com.equivalentaccess.features.economy.domain.entities.ScaleRuleEntity;
+import com.equivalentaccess.features.economy.domain.entities.TableRuleEntity;
+import com.equivalentaccess.features.economy.domain.entities.ValueRuleEntity;
+import com.google.gson.JsonParser;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
+/** Tests of {@link ValueRuleParser}. */
+class ValueRuleParserTest {
+    /** The rules of the entry written as this text. */
+    private static List<ValueRuleEntity> parse(String entry) {
+        return ValueRuleParser.parse(JsonParser.parseString(entry).getAsJsonObject());
+    }
+
+    /** Cases for {@code parse()}. */
+    @Nested
+    @DisplayName("Method parse() behaves correctly")
+    class Parse {
+        /** Both ways of writing a table read the same. */
+        @Test
+        void parseReadsPricesByNameAndNamesByPrice() {
+            ValueRuleEntity byName =
+                    parse("{'by':'a:c','field':'f','prices':{'x':5,'y':5}}").get(0);
+            ValueRuleEntity byPrice =
+                    parse("{'by':'a:c','field':'f','prices':{'5':['x','y']}}").get(0);
+
+            assertEquals(byName, byPrice);
+            assertEquals(
+                    new TableRuleEntity(
+                            new DataKeyEntity("a:c", Optional.of("f")),
+                            Map.of("x", AmountEntity.of(5), "y", AmountEntity.of(5))),
+                    byName);
+        }
+
+        /** A list keeps its order, and a factor may have decimals. */
+        @Test
+        void parseReadsAListOfRulesInOrder() {
+            List<ValueRuleEntity> rules =
+                    parse(
+                            "{'rules':[{'by':'a:c','prices':{'x':1}},{'by':'a:d','times':{'2':1.5}}]}");
+
+            assertEquals(2, rules.size());
+            assertEquals(
+                    new ScaleRuleEntity(
+                            new DataKeyEntity("a:d", Optional.empty()),
+                            Map.of("2", AmountEntity.of(3, 2))),
+                    rules.get(1));
+        }
+
+        /** A level may be worth nothing, and any text may name one. */
+        @Test
+        void parseReadsAFactorOfZeroAndATextLevel() {
+            assertEquals(
+                    new ScaleRuleEntity(
+                            new DataKeyEntity("a:c", Optional.empty()),
+                            Map.of("poor", AmountEntity.ZERO)),
+                    parse("{'by':'a:c','times':{'poor':0}}").get(0));
+        }
+
+        /** An entry without a rule's words has no rules. */
+        @Test
+        void parseOfAPlainEntryHasNoRules() {
+            assertEquals(List.of(), parse("{'value':3}"));
+        }
+
+        /** Each mistake is refused. */
+        @Test
+        void parseRefusesEachMistake() {
+            List<String> bad =
+                    List.of(
+                            "{'field':'f'}",
+                            "{'by':'a:c'}",
+                            "{'by':'a:c','prices':{'x':1},'times':{'1':2}}",
+                            "{'by':'a:c','prices':{}}",
+                            "{'by':'','prices':{'x':1}}",
+                            "{'by':'a:c','prices':{'x':-1}}",
+                            "{'by':'a:c','prices':{'x':1.5}}",
+                            "{'by':'a:c','prices':{'dear':['x']}}",
+                            "{'by':'a:c','prices':{'1':['x'],'2':['x']}}",
+                            "{'by':'a:c','times':{'1':-2}}",
+                            "{'rules':[]}",
+                            "{'rules':[1]}",
+                            "{'rules':{}}",
+                            "{'rules':[{'by':'a:c','prices':{'x':1},'value':2}]}",
+                            "{'rules':[{'by':'a:c','prices':{'x':1}}],'by':'a:d'}");
+
+            for (String entry : bad) {
+                assertThrows(RuntimeException.class, () -> parse(entry), entry);
+            }
+        }
+    }
+}

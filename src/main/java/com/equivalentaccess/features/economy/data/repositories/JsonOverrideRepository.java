@@ -77,11 +77,11 @@ public final class JsonOverrideRepository implements OverrideRepository {
                 });
     }
 
-    /** A number, unless something is taught that a number would drop. */
+    /** A number, unless a datapack's lesson or rules would be dropped by one. */
     private void setValue(JsonObject values, String itemId, long amount) {
         JsonElement written = values.get(itemId);
         boolean object = written != null && written.isJsonObject();
-        if (!object && !get().learns().containsKey(itemId)) {
+        if (!object && !get().learns().containsKey(itemId) && !get().rules().containsKey(itemId)) {
             values.addProperty(itemId, amount);
             return;
         }

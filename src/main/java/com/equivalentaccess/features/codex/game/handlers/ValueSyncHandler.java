@@ -1,14 +1,13 @@
 package com.equivalentaccess.features.codex.game.handlers;
 
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.features.codex.game.dtos.ValueLineDto;
+import com.equivalentaccess.features.codex.game.dtos.ItemValueDto;
 import com.equivalentaccess.features.codex.game.payloads.ValuesPayload;
-import com.equivalentaccess.features.economy.domain.entities.AmountEntity;
 import com.equivalentaccess.features.economy.domain.entities.EconomySettingsEntity;
+import com.equivalentaccess.features.economy.domain.entities.ItemValueEntity;
 import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import com.equivalentaccess.features.economy.domain.states.MoneyState;
 import java.util.Map;
-import java.util.Optional;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -23,11 +22,8 @@ public final class ValueSyncHandler {
     /** The values to send. */
     private final PriceListService prices;
 
-    /** The values last sent, to send only on a change. */
-    private Map<String, AmountEntity> sent = Map.of();
-
-    /** What sales teach, as last sent. */
-    private Map<String, Optional<String>> sentLearns = Map.of();
+    /** The items last sent. */
+    private Map<String, ItemValueEntity> sent = Map.of();
 
     /** The percentages last sent. */
     private EconomySettingsEntity sentSettings = new EconomySettingsEntity(1, 0);
@@ -52,17 +48,13 @@ public final class ValueSyncHandler {
                     if (event.getServer().getTickCount() % Constants.Codex.VALUE_CHECK_TICKS != 0) {
                         return;
                     }
-                    Map<String, AmountEntity> values = prices.values();
+                    Map<String, ItemValueEntity> items = prices.items();
                     EconomySettingsEntity settings = prices.settings();
-                    Map<String, Optional<String>> learns = prices.learns();
-                    if (values.equals(sent)
-                            && learns.equals(sentLearns)
-                            && settings.equals(sentSettings)) {
+                    if (items.equals(sent) && settings.equals(sentSettings)) {
                         return;
                     }
                     MoneyState.replace(settings.money());
-                    sentLearns = learns;
-                    sent = values;
+                    sent = items;
                     sentSettings = settings;
                     PacketDistributor.sendToAllPlayers(payload());
                 });
@@ -74,10 +66,9 @@ public final class ValueSyncHandler {
         // the server writes its own messages in these coins too
         MoneyState.replace(settings.money());
         return new ValuesPayload(
-                prices.values().entrySet().stream()
-                        .map(e -> new ValueLineDto(e.getKey(), e.getValue()))
+                prices.items().entrySet().stream()
+                        .map(e -> ItemValueDto.of(e.getKey(), e.getValue()))
                         .toList(),
-                prices.learns(),
                 settings.buyPercent(),
                 settings.sellPercent(),
                 settings.money());

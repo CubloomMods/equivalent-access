@@ -63,6 +63,8 @@ A resource pack changes the sounds `bestiary.buy`, `bestiary.refused`, `bestiary
 
 A sigil's price is what the creature's drops sell for without Looting, less `profitPercent`. It follows your item values until you set `price`.
 
+[Variant prices](money-and-values.md#variant-prices) are not counted: each drop counts at its item's plain `value`. If a creature drops a variant you priced higher, give its sigil a `price` of its own.
+
 Items another mod spawns from its own code still appear whatever `loot` and `keep` say, and the sigil price does not count them.
 
 Gear a summoned creature appears with never drops, except what a fox holds and a strider's saddle, which are a bonus. What it picks up or a player gives it always drops; `loot` and `keep` apply only to what its death makes.
