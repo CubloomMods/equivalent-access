@@ -916,6 +916,9 @@ public final class Constants {
         /** Marks a summoned creature in its saved data, so the mark survives restarts. */
         public static final String SUMMONED_TAG = "equivalent_access_summoned";
 
+        /** The game rule that lets summoned creatures damage blocks. */
+        public static final String DAMAGE_RULE = "summonedCreaturesDamageBlocks";
+
         /** Sigils are bought and used in numbers, so a slot holds many. */
         public static final int MAX_STACK = 64;
 

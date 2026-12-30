@@ -19,6 +19,7 @@ import com.equivalentaccess.features.bestiary.domain.usecases.SummonCreatureUseC
 import com.equivalentaccess.features.bestiary.game.commands.BestiaryCommand;
 import com.equivalentaccess.features.bestiary.game.handlers.KillCounterHandler;
 import com.equivalentaccess.features.bestiary.game.handlers.ReferenceWriterHandler;
+import com.equivalentaccess.features.bestiary.game.handlers.SummonGriefHandler;
 import com.equivalentaccess.features.bestiary.game.handlers.SummonMarkHandler;
 import com.equivalentaccess.features.bestiary.game.handlers.SummonedLootHandler;
 import com.equivalentaccess.features.bestiary.game.handlers.TrophyDropHandler;
@@ -64,10 +65,13 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.EntityMobGriefingEvent;
 import net.neoforged.neoforge.event.entity.living.LivingConversionEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
@@ -231,6 +235,10 @@ public final class BestiarySlice implements TabSlice {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, LivingDropsEvent.class, loot::onDrops);
         NeoForge.EVENT_BUS.addListener(
                 EventPriority.LOWEST, LivingExperienceDropEvent.class, loot::onExperience);
+        SummonGriefHandler grief = new SummonGriefHandler();
+        modBus.addListener(FMLCommonSetupEvent.class, e -> e.enqueueWork(grief::registerRule));
+        NeoForge.EVENT_BUS.addListener(EntityJoinLevelEvent.class, grief::onJoin);
+        NeoForge.EVENT_BUS.addListener(EntityMobGriefingEvent.class, grief::onGrief);
     }
 
     /** Adds the Bestiary tab, shown while the server says the pack has the page. */

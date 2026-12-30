@@ -153,6 +153,8 @@
   "screen.equivalent_access.locked": "Locked, cannot be sold",
   "screen.equivalent_access.no_buy_back": "Cannot be bought back",
   "screen.equivalent_access.help_lock": "Alt-click your item to lock it",
+  "gamerule.summonedCreaturesDamageBlocks": "Summoned creatures damage blocks",
+  "gamerule.summonedCreaturesDamageBlocks.description": "Lets what a sigil summoned break, burn and move blocks",
   "equivalent_access.configuration.title": "Equivalent Access",
   "equivalent_access.configuration.section.equivalent.access.server.toml": "World",
   "equivalent_access.configuration.section.equivalent.access.server.toml.title": "World",
