@@ -365,7 +365,7 @@
   "message.equivalent_access.compass.no_room": "No room for the compass",
   "message.equivalent_access.compass.new": "New %s, %s blocks",
   "message.equivalent_access.compass.same": "%s, %s blocks",
-  "message.equivalent_access.compass.hud": "%s, %s blocks",
+  "message.equivalent_access.compass.hud": "%s blocks",
   "message.equivalent_access.compass.away": "%s blocks away",
   "message.equivalent_access.compass.nothing": "No %s nearby",
   "place.equivalent_access.minecraft.village_plains": "Plains village",

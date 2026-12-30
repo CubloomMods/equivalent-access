@@ -77,10 +77,7 @@ public final class CompassDistanceHandler {
                                             68);
                             g.drawCenteredString(
                                     game.font,
-                                    words(
-                                            "hud",
-                                            stack.getHoverName(),
-                                            String.format(Locale.ROOT, "%,d", blocks)),
+                                    words("hud", String.format(Locale.ROOT, "%,d", blocks)),
                                     g.guiWidth() / 2,
                                     g.guiHeight() - messages - 16,
                                     0xFFFFFFFF);
