@@ -25,7 +25,7 @@ Every task of Equivalent Access, its status and its pull requests. An ID is neve
 | [0019](tasks/0019.md) | Price variants by table and multiplier | Done | #36 |
 | [0020](tasks/0020.md) | Price variants by list | Done | #38 |
 | [0021](tasks/0021.md) | Write values from the held item and in files per mod | Done | #39 |
-| [0022](tasks/0022.md) | Release 0.2.1 | In progress | |
+| [0022](tasks/0022.md) | Release 0.2.1 | Done | #45 |
 | [0023](tasks/0023.md) | Rebalance the economy at ten times the scale | Done | #40 |
 | [0024](tasks/0024.md) | Lay pack files over the mod's defaults | Done | #43 |
 | [0025](tasks/0025.md) | Settings, commands and fixes for players | Done | #44 |
