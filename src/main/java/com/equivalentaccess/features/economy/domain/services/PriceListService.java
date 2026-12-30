@@ -65,7 +65,7 @@ public final class PriceListService {
 
     /** The data a stack of the item is priced by. */
     public List<DataKeyEntity> keys(String itemId) {
-        return item(itemId).rules().stream().map(ValueRuleEntity::key).toList();
+        return item(itemId).rules().stream().map(ValueRuleEntity::key).distinct().toList();
     }
 
     /** True when a stack with this data can be traded. */

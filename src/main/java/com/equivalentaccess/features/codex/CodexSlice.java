@@ -292,7 +292,7 @@ public final class CodexSlice implements TabSlice {
 
     /** Registers what the client and server say to each other. */
     private void registerMessages(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("3");
+        var registrar = event.registrar("4");
         registrar.playToServer(
                 OpenCodexPayload.TYPE,
                 OpenCodexPayload.CODEC,
