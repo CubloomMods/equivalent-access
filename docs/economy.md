@@ -14,6 +14,7 @@ What the shipped numbers aim for. A change to values, sigils, generators or othe
 - Cheap blocks are nearly worthless.
 - Mob drops are ranked by how hard they are to get, after ProjectE's ratios to iron.
 - What a villager trade or a farm makes without end stays modest.
+- A bought block never sells for more once broken, without Fortune, and crafting it never makes money.
 
 ## Income targets
 
@@ -39,7 +40,7 @@ Prices are chosen in hours of play first, then turned into numbers. An hour of m
 
 | Sink | Aim |
 | --- | --- |
-| A generator's first one | Pays itself back in 1 hour for the farm and lumber camp, up to 8 for the trading post |
+| A generator's first one | Pays itself back in half an hour for the farm, 1 hour for the lumber camp, up to 8 for the trading post |
 | Its twentieth | About 3.6 times as long |
 | Every generator, all 20 | About 8 hours of mining to buy; earns as much as mining |
 | First skill | Minutes |
