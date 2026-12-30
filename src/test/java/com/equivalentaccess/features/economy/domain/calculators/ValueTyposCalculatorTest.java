@@ -48,9 +48,9 @@ class ValueTyposCalculatorTest {
         void problemsNamesUnknownItemsInKeysAndTargets() {
             assertEquals(
                     List.of(
-                            "values.json: no item is called a:gme",
-                            "values.json: no item is called a:rok",
-                            "values.json: no item is called diamnd"),
+                            "values: no item is called a:gme",
+                            "values: no item is called a:rok",
+                            "values: no item is called diamnd"),
                     problems(
                             Map.of("diamnd", 1L),
                             Map.of(),
@@ -73,8 +73,8 @@ class ValueTyposCalculatorTest {
         void problemsNamesEmptyTags() {
             assertEquals(
                     List.of(
-                            "values.json: no item is in the tag #a:gmes",
-                            "values.json: no item is in the tag #c:ores"),
+                            "values: no item is in the tag #a:gmes",
+                            "values: no item is in the tag #c:ores"),
                     problems(Map.of(), Map.of("a:gmes", 1L, "c:ores", 1L), Map.of()));
         }
 
@@ -82,7 +82,7 @@ class ValueTyposCalculatorTest {
         @Test
         void problemsNamesAnIdOnceAndSkipsAMissingModsTarget() {
             assertEquals(
-                    List.of("values.json: no item is called a:gme"),
+                    List.of("values: no item is called a:gme"),
                     problems(
                             Map.of("a:gme", 1L),
                             Map.of(),
@@ -93,7 +93,7 @@ class ValueTyposCalculatorTest {
         @Test
         void problemsNamesAnEmptyTagWithoutANamespace() {
             assertEquals(
-                    List.of("values.json: no item is in the tag #logz"),
+                    List.of("values: no item is in the tag #logz"),
                     problems(Map.of(), Map.of("logz", 1L), Map.of()));
         }
 
@@ -105,7 +105,7 @@ class ValueTyposCalculatorTest {
             ValueRuleEntity away = rule("other:kind");
 
             assertEquals(
-                    List.of("values.json: no data component can be read as a:knd"),
+                    List.of("values: no data component can be read as a:knd"),
                     ValueTyposCalculator.problems(
                             Changes.of(
                                     Map.of(),
@@ -123,7 +123,7 @@ class ValueTyposCalculatorTest {
         @Test
         void problemsNamesAnEmptyTagThatOnlyHoldsRules() {
             assertEquals(
-                    List.of("values.json: no item is in the tag #a:gmes"),
+                    List.of("values: no item is in the tag #a:gmes"),
                     ValueTyposCalculator.problems(
                             Changes.of(
                                     Map.of(),

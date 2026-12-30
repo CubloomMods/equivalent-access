@@ -30,7 +30,7 @@ public final class ValueTyposCalculator {
         List<String> problems = new ArrayList<>();
         items.stream()
                 .filter(id -> !itemExists.test(id) && modInstalled.test(namespace(id)))
-                .forEach(id -> problems.add("values.json: no item is called " + id));
+                .forEach(id -> problems.add("values: no item is called " + id));
         new TreeSet<>(changes.tags().keySet())
                 .stream()
                         // "c" tags are shared by mods, so no one mod answers for them
@@ -38,14 +38,14 @@ public final class ValueTyposCalculator {
                                 !tagHasItems.test(tag)
                                         && (namespace(tag).equals("c")
                                                 || modInstalled.test(namespace(tag))))
-                        .forEach(tag -> problems.add("values.json: no item is in the tag #" + tag));
+                        .forEach(tag -> problems.add("values: no item is in the tag #" + tag));
         changes.rules().values().stream()
                 .flatMap(List::stream)
                 .map(rule -> rule.key().component())
                 .distinct()
                 .sorted()
                 .filter(id -> !componentReadable.test(id) && modInstalled.test(namespace(id)))
-                .forEach(id -> problems.add("values.json: no data component can be read as " + id));
+                .forEach(id -> problems.add("values: no data component can be read as " + id));
         return problems;
     }
 

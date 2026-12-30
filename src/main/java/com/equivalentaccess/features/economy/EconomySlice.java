@@ -120,8 +120,9 @@ public final class EconomySlice implements FeatureSlice, KnowledgeTeacherService
     public EconomySlice(ConfigSourcesService sources) {
         this.overrides =
                 new JsonOverrideRepository(
-                        sources.file(
-                                Constants.Value.VALUES_FILE,
+                        sources.fileAndFolder(
+                                Constants.Value.VALUES_NAME,
+                                Constants.Value.VALUES_SECTION,
                                 Constants.Value.SAMPLE_VALUES,
                                 ValuesModel::fromJson),
                         new ValuesFileDataSource(

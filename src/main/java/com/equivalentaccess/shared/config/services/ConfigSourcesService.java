@@ -2,6 +2,7 @@ package com.equivalentaccess.shared.config.services;
 
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.shared.config.datasources.ConfigDataSource;
+import com.equivalentaccess.shared.config.datasources.FileAndFolderDataSource;
 import com.equivalentaccess.shared.config.datasources.LayeredDirectoryDataSource;
 import com.equivalentaccess.shared.config.datasources.LayeredFileDataSource;
 import com.equivalentaccess.shared.config.states.DatapackState;
@@ -42,6 +43,17 @@ public final class ConfigSourcesService {
         return remember(
                 name,
                 new LayeredFileDataSource<>(datapacks, name, root.resolve(name), absent, parser));
+    }
+
+    /**
+     * The file {@code name.json} with the files of the folder {@code name}, each key of the object
+     * {@code section} belonging to one of them.
+     */
+    public <M> FileAndFolderDataSource<M> fileAndFolder(
+            String name, String section, String absent, Function<JsonObject, M> parser) {
+        return remember(
+                name,
+                new FileAndFolderDataSource<>(datapacks, root, name, section, absent, parser));
     }
 
     /** What the datapacks alone hold of this file, lowest first. */
