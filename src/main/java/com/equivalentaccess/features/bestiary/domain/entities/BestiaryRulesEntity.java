@@ -58,8 +58,8 @@ public record BestiaryRulesEntity(
                     Optional.empty(),
                     true,
                     Enums.UnseenDrops.CHANCE,
-                    List.of(prize(50, "Hunter", 500), prize(100, "Slayer", 1_000)),
-                    List.of(prize(10, "Champion", 5_000)),
+                    List.of(prize(50, "Hunter", 5_000), prize(100, "Slayer", 10_000)),
+                    List.of(prize(10, "Champion", 50_000)),
                     Map.of());
 
     /** A built-in milestone: a rank and money paid once, with the sigil's price left alone. */

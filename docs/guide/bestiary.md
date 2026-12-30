@@ -13,8 +13,9 @@ A creature's file wins over `mods` in `bestiary.json`, and that wins over the re
 | `killsToUnlock` | `10` | Kills that unlock a sigil |
 | `bossKillsToUnlock` | `3` | The same for a boss |
 | `profitPercent` | `25` | What farming earns over the sigil price without Looting |
-| `emptyPrice` | `20` | Price when nothing it drops can be sold |
-| `moddedBossMinimum` | `10000` | Least price of an unpriced modded boss |
+| `countedChance` | `0.1` | The least chance for one kill to give a drop for the price to count it; `0` counts every drop |
+| `emptyPrice` | `200` | Price when nothing it drops can be sold |
+| `moddedBossMinimum` | `100000` | Least price of an unpriced modded boss |
 | `loot` | `"full"` | `"none"` stops summoned creatures leaving loot; what they were given or picked up still drops |
 | `notices` | `true` | Whether players are told when a sigil unlocks |
 | `unseenDrops` | `"chance"` | Unseen drops: `"secret"` rarity only, `"chance"` adds the chance, `"shown"` names the item |
@@ -30,6 +31,7 @@ A creature's file wins over `mods` in `bestiary.json`, and that wins over the re
 | `loot` | `"full"` or `"none"` |
 | `keep` | Chance, 0 to 1, that a summoned one keeps a drop, by item id |
 | `profitPercent` | Its own margin |
+| `countedChance` | Its own least chance |
 | `codeDrops` | Items it drops from code, which the price counts |
 | `trophy` | Item only it drops, or `"none"` |
 | `portraitScale` | How large the page draws it |
@@ -44,7 +46,7 @@ A resource pack describes a creature with a language key, shown over its picture
 
 `milestones` and `bossMilestones` list what further kills of a creature earn. A mod's or creature's own `milestones` replaces the list, and `[]` turns them off.
 
-Built in: Hunter at 50 kills pays 5 silver, Slayer at 100 pays 10, and a boss's Champion at 10 pays 50 silver.
+Built in: Hunter at 50 kills pays 50 silver, Slayer at 100 pays 1 gold, and a boss's Champion at 10 pays 5 gold.
 
 | Setting of a milestone | Meaning |
 | --- | --- |
@@ -61,7 +63,9 @@ A resource pack changes the sounds `bestiary.buy`, `bestiary.refused`, `bestiary
 { "price": 500, "keep": { "minecraft:blaze_rod": 0.5 } }
 ```
 
-A sigil's price is what the creature's drops sell for without Looting, less `profitPercent`. It follows your item values until you set `price`.
+A sigil's price is what the creature's usual drops sell for without Looting, less `profitPercent`. It follows your item values until you set `price`.
+
+A drop rarer than `countedChance` is left out of the price and comes on top, unless the creature has no other drop to sell.
 
 [Variant prices](money-and-values.md#variant-prices) are not counted: each drop counts at its item's plain `value`. If a creature drops a variant you priced higher, give its sigil a `price` of its own.
 

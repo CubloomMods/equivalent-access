@@ -43,10 +43,10 @@ public final class Constants {
         public static final double COUNTED_CHANCE = 0.1;
 
         /** What a sigil costs when the creature drops nothing that can be sold. */
-        public static final long EMPTY_PRICE = 20;
+        public static final long EMPTY_PRICE = 200;
 
         /** The least a modded boss's sigil costs while nothing prices its drops. */
-        public static final long MODDED_BOSS_MINIMUM = 10_000;
+        public static final long MODDED_BOSS_MINIMUM = 100_000;
 
         /** The word that takes a trophy away. */
         public static final String NO_TROPHY = "none";
@@ -81,17 +81,18 @@ public final class Constants {
                     "killsToUnlock": 10,
                     "bossKillsToUnlock": 3,
                     "profitPercent": 25,
-                    "emptyPrice": 20,
-                    "moddedBossMinimum": 10000,
+                    "countedChance": 0.1,
+                    "emptyPrice": 200,
+                    "moddedBossMinimum": 100000,
                     "loot": "full",
                     "notices": true,
                     "unseenDrops": "chance",
                     "milestones": [
-                        { "kills": 50, "name": "Hunter", "coins": 500 },
-                        { "kills": 100, "name": "Slayer", "coins": 1000 }
+                        { "kills": 50, "name": "Hunter", "coins": 5000 },
+                        { "kills": 100, "name": "Slayer", "coins": 10000 }
                     ],
                     "bossMilestones": [
-                        { "kills": 10, "name": "Champion", "coins": 5000 }
+                        { "kills": 10, "name": "Champion", "coins": 50000 }
                     ],
                     "mods": {}
                 }

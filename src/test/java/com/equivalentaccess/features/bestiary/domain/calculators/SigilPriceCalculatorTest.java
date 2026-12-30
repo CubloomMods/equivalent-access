@@ -109,9 +109,9 @@ class SigilPriceCalculatorTest {
         /** Nothing to sell costs the flat price, which makes no money. */
         @Test
         void ofChargesTheEmptyPriceForNothingToSell() {
-            assertEquals(20, price("m:x", false, "{}", Map.of()));
-            assertEquals(20, price("m:x", false, "{}", Map.of("m:junk", 3.0)));
-            assertEquals(20, price("m:x", false, "{\"loot\": \"none\"}", Map.of("m:rod", 1.0)));
+            assertEquals(200, price("m:x", false, "{}", Map.of()));
+            assertEquals(200, price("m:x", false, "{}", Map.of("m:junk", 3.0)));
+            assertEquals(200, price("m:x", false, "{\"loot\": \"none\"}", Map.of("m:rod", 1.0)));
         }
 
         /** A drop rarer than the counted chance comes on top of the price. */
@@ -150,9 +150,9 @@ class SigilPriceCalculatorTest {
         /** A modded boss with unpriced drops is never cheap; priced, it follows its drops. */
         @Test
         void ofHoldsAModdedBossToTheMinimumUntilItsDropsArePriced() {
-            assertEquals(10_000, price("m:boss", true, "{}", Map.of("m:junk", 1.0, "m:rod", 1.0)));
+            assertEquals(100_000, price("m:boss", true, "{}", Map.of("m:junk", 1.0, "m:rod", 1.0)));
             assertEquals(80, price("m:boss", true, "{}", Map.of("m:rod", 1.0)));
-            assertEquals(20, price("minecraft:boss", true, "{}", Map.of("m:junk", 1.0)));
+            assertEquals(200, price("minecraft:boss", true, "{}", Map.of("m:junk", 1.0)));
         }
     }
 }
