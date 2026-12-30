@@ -32,7 +32,15 @@ A datapack can ship any file of the config folder that the server reads, at the 
 For `chat_filters.json`, a line is hidden when the datapacks or the player's own config file say so.
 
 - Files of the same name become one, and the config folder wins.
-- Entries with an `id` (compasses also `structure`) merge one by one: the upper entry replaces the lower one.
-- An entry that holds such a list, like a rank with its skills, is merged field by field.
-- Other lists are replaced, and objects merge key by key.
+- Objects merge key by key.
+- Entries of these lists merge field by field, so a change needs only the name and what differs:
+
+| List | An entry is named by |
+| --- | --- |
+| `milestones`, `bossMilestones` | `name` |
+| `tiers` | `at` |
+| Any other list of objects | `id`, or `structure` for compasses |
+
+- Other lists, such as `loot` or `commands`, are replaced as a whole. An empty list `[]` empties any list.
 - `"remove": true` takes out an entry, a key or a whole file.
+- A file that starts with `"remove": true` and says more drops what is below it and keeps only what it says.

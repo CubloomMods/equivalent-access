@@ -42,14 +42,31 @@ class JsonMergeCalculatorTest {
                     merge("{\"a\":1,\"m\":{\"x\":1,\"y\":2}}", "{\"m\":{\"x\":3}}").orElseThrow());
         }
 
-        /** The upper entry of a name takes the place of the whole lower one. */
+        /** A change of one field keeps the rest of the entry. */
         @Test
-        void mergeReplacesAnEntryOfTheSameIdAndAddsNewOnes() {
+        void mergeChangesOneFieldOfAnEntryAndAddsNewOnes() {
             assertEquals(
-                    json("{\"e\":[{\"id\":\"a\",\"p\":2},{\"id\":\"b\"},{\"id\":\"c\"}]}"),
+                    json("{\"e\":[{\"id\":\"a\",\"p\":2,\"n\":9},{\"id\":\"b\"},{\"id\":\"c\"}]}"),
                     merge(
                                     "{\"e\":[{\"id\":\"a\",\"p\":1,\"n\":9},{\"id\":\"b\"}]}",
                                     "{\"e\":[{\"id\":\"c\"},{\"id\":\"a\",\"p\":2}]}")
+                            .orElseThrow());
+        }
+
+        /** A milestone is named by its name and a tier by the count it starts at. */
+        @Test
+        void mergeNamesMilestonesByNameAndTiersByCount() {
+            assertEquals(
+                    json(
+                            "{\"milestones\":[{\"name\":\"H\",\"kills\":30}],"
+                                    + "\"tiers\":[{\"at\":10,\"percent\":50}]}"),
+                    merge(
+                                    "{\"milestones\":[{\"name\":\"H\",\"kills\":50},{\"name\":\"S\"}],"
+                                            + "\"tiers\":[{\"at\":10,\"percent\":25},{\"at\":20}]}",
+                                    "{\"milestones\":[{\"name\":\"H\",\"kills\":30},"
+                                            + "{\"name\":\"S\",\"remove\":true}],"
+                                            + "\"tiers\":[{\"at\":10,\"percent\":50},"
+                                            + "{\"at\":20,\"remove\":true}]}")
                             .orElseThrow());
         }
 
@@ -84,12 +101,18 @@ class JsonMergeCalculatorTest {
                     merge("{\"hide\":[\"a\"]}", "{\"hide\":[\"b\"]}").orElseThrow());
         }
 
-        /** An empty list adds nothing to entries but empties any other list. */
+        /** An empty list is how a whole list is cleared, and a later layer fills it again. */
         @Test
-        void mergeKeepsEntriesUnderAnEmptyList() {
+        void mergeEmptiesAListUnderAnEmptyList() {
             assertEquals(
-                    json("{\"e\":[{\"id\":\"a\"}],\"h\":[]}"),
-                    merge("{\"e\":[{\"id\":\"a\"}],\"h\":[\"x\"]}", "{\"e\":[],\"h\":[]}")
+                    json("{\"e\":[]}"),
+                    merge("{\"e\":[{\"id\":\"a\"}]}", "{\"e\":[]}").orElseThrow());
+            assertEquals(
+                    json("{\"e\":[{\"id\":\"b\"}]}"),
+                    merge(
+                                    "{\"e\":[{\"id\":\"a\"}]}",
+                                    "{\"e\":[]}",
+                                    "{\"e\":[{\"id\":\"b\"},{\"id\":\"z\",\"remove\":true}]}")
                             .orElseThrow());
         }
 
@@ -112,6 +135,29 @@ class JsonMergeCalculatorTest {
             assertEquals(
                     json("{\"b\":2}"),
                     merge("{\"a\":1}", "{\"remove\":true}", "{\"b\":2}").orElseThrow());
+        }
+
+        /** A file can drop what is below it and say what it wants instead. */
+        @Test
+        void mergeStartsOverWithTheRestOfARemovingLayer() {
+            assertEquals(
+                    json("{\"b\":2}"),
+                    merge("{\"a\":1}", "{\"remove\":true,\"b\":2}").orElseThrow());
+        }
+
+        /** A compass is taken out by its structure, and a new boss milestone goes last. */
+        @Test
+        void mergeTakesOutByStructureAndAddsANewNamedEntry() {
+            assertEquals(
+                    json(
+                            "{\"places\":[],"
+                                    + "\"bossMilestones\":[{\"name\":\"C\"},{\"name\":\"D\"}]}"),
+                    merge(
+                                    "{\"places\":[{\"structure\":\"s\"}],"
+                                            + "\"bossMilestones\":[{\"name\":\"C\"}]}",
+                                    "{\"places\":[{\"structure\":\"s\",\"remove\":true}],"
+                                            + "\"bossMilestones\":[{\"name\":\"D\"}]}")
+                            .orElseThrow());
         }
 
         /** Twins of one file are left for the reader to report. */
