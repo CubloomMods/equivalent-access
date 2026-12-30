@@ -1,0 +1,21 @@
+{
+    "enabled": true,
+    "sigils": true,
+    "killsToUnlock": 10,
+    "bossKillsToUnlock": 3,
+    "profitPercent": 25,
+    "countedChance": 0.1,
+    "emptyPrice": 200,
+    "moddedBossMinimum": 100000,
+    "loot": "full",
+    "notices": true,
+    "unseenDrops": "chance",
+    "milestones": [
+        { "kills": 50, "name": "Hunter", "coins": 5000 },
+        { "kills": 100, "name": "Slayer", "coins": 10000 }
+    ],
+    "bossMilestones": [
+        { "kills": 10, "name": "Champion", "coins": 50000 }
+    ],
+    "mods": {}
+}

@@ -15,7 +15,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 
-/** {@code bestiary.json}. A wrong setting keeps its default and is listed in the problems. */
+/**
+ * {@code bestiary/settings.json}. A wrong setting keeps its default and is listed in the problems.
+ */
 public record RulesModel(BestiaryRulesEntity rules, List<String> problems)
         implements ReportingModel {
     /** Keeps its own copy of the problems. */

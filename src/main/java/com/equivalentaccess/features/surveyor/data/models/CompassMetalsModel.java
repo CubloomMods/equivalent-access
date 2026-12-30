@@ -5,7 +5,7 @@ import com.equivalentaccess.features.surveyor.domain.entities.CompassMetalsEntit
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
-/** The {@code metals} of {@code compasses.json}. */
+/** The {@code metals} of {@code compasses/places.json}. */
 public record CompassMetalsModel(int copper, int silver) {
     /** Reads {@code metals}; a share not given is the default, and one out of 1 to 100 is moved. */
     public static CompassMetalsModel fromJson(JsonObject root) {

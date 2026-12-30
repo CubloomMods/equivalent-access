@@ -8,7 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** The whole of {@code knowledge_sets.json}: set id to item ids and tags. */
+/** The whole of {@code rewards/knowledge_sets.json}: set id to item ids and tags. */
 public record KnowledgeSetsModel(Map<String, List<String>> sets) {
     /** Keeps its own copies of what it is given. */
     public KnowledgeSetsModel {

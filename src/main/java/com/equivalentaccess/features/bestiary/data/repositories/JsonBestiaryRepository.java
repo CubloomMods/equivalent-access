@@ -26,7 +26,10 @@ import java.util.Optional;
 import java.util.function.LongSupplier;
 import java.util.stream.Stream;
 
-/** {@code bestiary.json} and the creature files of one config folder, read again after a change. */
+/**
+ * {@code bestiary/settings.json} and the creature files of one config folder, read again after a
+ * change.
+ */
 public final class JsonBestiaryRepository implements BestiaryRepository {
     /** The mod's config folder. */
     private final Path folder;
@@ -78,10 +81,6 @@ public final class JsonBestiaryRepository implements BestiaryRepository {
         try (Stream<Path> files = Files.walk(creatureFolder)) {
             files.filter(f -> Files.isRegularFile(f) && f.toString().endsWith(".json"))
                     .sorted()
-                    .filter(f ->
-                            !creatureFolder
-                                    .relativize(f)
-                                    .equals(Path.of(Constants.Bestiary.REFERENCE_FILE)))
                     .forEach(f -> reports.add(creatureReport(creatureFolder.relativize(f), f)));
         } catch (IOException | UncheckedIOException ex) {
             Constants.Mod.LOG.error("Could not list {}", creatureFolder, ex);
@@ -155,7 +154,9 @@ public final class JsonBestiaryRepository implements BestiaryRepository {
         return folder.relativize(file).toString().replace('\\', '/');
     }
 
-    /** The creature's file, {@code bestiary/<mod>/<creature>.json}; an odd id has none. */
+    /**
+     * The creature's file, {@code bestiary/creatures/<mod>/<creature>.json}; an odd id has none.
+     */
     @Override
     public CreatureOverrideEntity override(String entityId) {
         Path file = file(entityId);

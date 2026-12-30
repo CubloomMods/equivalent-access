@@ -9,6 +9,8 @@ import com.equivalentaccess.features.surveyor.domain.entities.CompassIconsEntity
 import com.equivalentaccess.features.surveyor.domain.entities.CompassMetalsEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.PlaceEntity;
 import com.equivalentaccess.features.surveyor.domain.entities.PlaceFactsEntity;
+import com.equivalentaccess.shared.config.datasources.ExampleFilesDataSource;
+import com.equivalentaccess.shared.config.exceptions.ConfigException;
 import com.google.gson.JsonParser;
 import java.util.List;
 import java.util.Map;
@@ -19,6 +21,13 @@ import org.junit.jupiter.api.Test;
 
 /** Tests of {@link CompassCatalogModel}. */
 class CompassCatalogModelTest {
+    /** The text of the file a new config folder gets under this name. */
+    private static String shipped(String name) throws ConfigException {
+        return ExampleFilesDataSource.shipped(
+                        Constants.Config.SHIPPED_EXAMPLES_ROOT, java.util.List.of(name))
+                .get(name);
+    }
+
     /** The catalog this text defines. */
     private static CompassCatalogEntity read(String json) {
         return CompassCatalogModel.fromJson(JsonParser.parseString(json).getAsJsonObject())
@@ -183,8 +192,8 @@ class CompassCatalogModelTest {
 
         /** The example a fresh install gets must read in full. */
         @Test
-        void fromJsonReadsEveryPlaceOfTheSample() {
-            assertEquals(26, read(Constants.Compass.SAMPLE).places().size());
+        void fromJsonReadsEveryPlaceOfTheSample() throws ConfigException {
+            assertEquals(26, read(shipped("compasses/places.json")).places().size());
         }
     }
 }

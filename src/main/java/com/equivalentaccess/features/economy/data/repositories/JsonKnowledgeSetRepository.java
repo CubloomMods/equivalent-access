@@ -10,7 +10,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.LongSupplier;
 
-/** The sets of {@code knowledge_sets.json}. */
+/** The sets of {@code rewards/knowledge_sets.json}. */
 public final class JsonKnowledgeSetRepository implements KnowledgeSetRepository {
     /** The knowledge set file, read again when it changes. */
     private final ReloadingConfigCache<KnowledgeSetsModel, Map<String, List<String>>> config;

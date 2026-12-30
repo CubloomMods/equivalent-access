@@ -61,7 +61,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /**
  * The estate: a passive base income plus virtual holdings bought with coins, both set in {@code
- * estate.json}. Nothing exists in the world. Deeds give a holding for free.
+ * estate/holdings.json}. Nothing exists in the world. Deeds give a holding for free.
  */
 public final class IncomeSlice implements TabSlice {
     /** Where the deed's item data types are registered. */

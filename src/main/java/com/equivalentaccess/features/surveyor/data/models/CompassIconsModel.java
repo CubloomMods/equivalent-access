@@ -7,7 +7,7 @@ import com.google.gson.JsonObject;
 import java.util.HashMap;
 import java.util.Map;
 
-/** The {@code icons} of {@code compasses.json}. */
+/** The {@code icons} of {@code compasses/places.json}. */
 public record CompassIconsModel(
         Map<String, String> sources,
         Map<String, String> dimensions,

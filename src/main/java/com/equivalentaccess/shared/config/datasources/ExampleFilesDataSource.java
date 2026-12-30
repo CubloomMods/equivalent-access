@@ -21,13 +21,13 @@ public final class ExampleFilesDataSource {
     }
 
     /**
-     * Adds to {@code examples} the files shipped inside the mod under {@code root}.
+     * The files shipped inside the mod under {@code root}, by name.
      *
      * @throws ConfigException when one of them is not in the mod
      */
-    public static Map<String, String> withShipped(
-            Map<String, String> examples, String root, List<String> names) throws ConfigException {
-        Map<String, String> all = new LinkedHashMap<>(examples);
+    public static Map<String, String> shipped(String root, List<String> names)
+            throws ConfigException {
+        Map<String, String> all = new LinkedHashMap<>();
         for (String name : names) {
             try (InputStream in = ExampleFilesDataSource.class.getResourceAsStream(root + name)) {
                 if (in == null) throw new ConfigException("The mod has no example " + name, null);

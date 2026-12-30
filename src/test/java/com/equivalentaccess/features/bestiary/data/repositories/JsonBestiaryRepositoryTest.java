@@ -39,7 +39,8 @@ class JsonBestiaryRepositoryTest {
         void rulesLeavesAMissingFileAndKeepsTheLastGoodRead() throws IOException {
             JsonBestiaryRepository repository = repository();
             assertEquals(10, repository.rules().killsToUnlock());
-            Path file = folder.resolve("bestiary.json");
+            Path file = folder.resolve("bestiary/settings.json");
+            Files.createDirectories(folder.resolve("bestiary"));
             assertFalse(Files.exists(file));
 
             Files.writeString(file, "{\"killsToUnlock\": 4}");
@@ -61,8 +62,8 @@ class JsonBestiaryRepositoryTest {
         /** A new file says nothing, and an edited one is left alone. */
         @Test
         void createWritesAnEmptyFileOnlyOnce() throws IOException {
-            assertEquals("bestiary/m/x.json", repository().create("m:x"));
-            Path file = folder.resolve("bestiary/m/x.json");
+            assertEquals("bestiary/creatures/m/x.json", repository().create("m:x"));
+            Path file = folder.resolve("bestiary/creatures/m/x.json");
             assertEquals("{}", Files.readString(file).strip());
 
             Files.writeString(file, "{\"price\": 5}");
@@ -71,15 +72,15 @@ class JsonBestiaryRepositoryTest {
             assertEquals("{\"price\": 5}", Files.readString(file));
         }
 
-        /** Every file is looked at, the generated reference apart. */
+        /** The shared file and each creature file are looked at. */
         @Test
-        void reportsCoversEveryFileButTheReference() throws IOException {
-            Files.writeString(folder.resolve("bestiary.json"), "{\"oops\": 1}");
-            Files.createDirectories(folder.resolve("bestiary/m"));
-            Files.writeString(folder.resolve("bestiary/reference.json"), "{}");
-            Files.writeString(folder.resolve("bestiary/m/a.json"), "{");
-            Files.writeString(folder.resolve("bestiary/m/b.json"), "{\"trophy\": \"m:t\"}");
-            Files.writeString(folder.resolve("bestiary/loose.json"), "{}");
+        void reportsCoversTheSharedFileAndEveryCreatureFile() throws IOException {
+            Files.createDirectories(folder.resolve("bestiary/creatures/m"));
+            Files.writeString(folder.resolve("bestiary/settings.json"), "{\"oops\": 1}");
+            Files.writeString(folder.resolve("bestiary/creatures/m/a.json"), "{");
+            Files.writeString(
+                    folder.resolve("bestiary/creatures/m/b.json"), "{\"trophy\": \"m:t\"}");
+            Files.writeString(folder.resolve("bestiary/creatures/loose.json"), "{}");
 
             var reports = repository().reports();
 
@@ -106,8 +107,8 @@ class JsonBestiaryRepositoryTest {
         void overrideFollowsTheFileAndKeepsTheLastGoodOne() throws IOException {
             JsonBestiaryRepository repository = repository();
             repository.override("m:x");
-            Path file = folder.resolve("bestiary/m/x.json");
-            Files.createDirectories(folder.resolve("bestiary/m"));
+            Path file = folder.resolve("bestiary/creatures/m/x.json");
+            Files.createDirectories(folder.resolve("bestiary/creatures/m"));
             Files.writeString(file, "{\"price\": 5}");
             now += 2000;
             assertEquals(Optional.of(5L), repository.override("m:x").price());

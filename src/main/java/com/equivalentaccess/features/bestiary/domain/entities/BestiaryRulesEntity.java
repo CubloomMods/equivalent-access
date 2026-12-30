@@ -9,9 +9,9 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * The shared rules of {@code bestiary.json}, and how they combine with the built-in choices and a
- * creature's own file. A creature's file wins over its mod's rules, those over the shared rules,
- * and those over what is built in.
+ * The shared rules of {@code bestiary/settings.json}, and how they combine with the built-in
+ * choices and a creature's own file. A creature's file wins over its mod's rules, those over the
+ * shared rules, and those over what is built in.
  *
  * @param enabled whether the Bestiary page exists
  * @param sigils whether sigils can be had at all, unless a mod or creature says otherwise

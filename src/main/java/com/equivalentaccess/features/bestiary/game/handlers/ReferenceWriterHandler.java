@@ -65,7 +65,7 @@ public final class ReferenceWriterHandler {
     /** Writes what was gathered; a failure is logged. */
     private void write() {
         Path file =
-                ModPathCalculator.config(Constants.Bestiary.CREATURE_FOLDER)
+                ModPathCalculator.config(Constants.Value.GENERATED_FOLDER)
                         .resolve(Constants.Bestiary.REFERENCE_FILE);
         try {
             ReferenceFileDataSource.write(file, creatures, prices);

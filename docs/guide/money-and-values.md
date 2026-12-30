@@ -8,7 +8,7 @@ Every value and price in every file is a plain number. Coins only decide how tha
 
 With the mod's own coins, 100 copper is 1 silver and 100 silver is 1 gold, so `25000` shows as 2 gold 50 silver.
 
-A pack can set its own coins in `economy.json`, one to four, lowest first:
+A pack can set its own coins in `economy/settings.json`, one to four, lowest first:
 
 ```json
 { "money": { "coins": [
@@ -39,7 +39,7 @@ A single coin written as text:
 
 ## Buying and selling
 
-`economy.json` also sets the percentages of an item's value.
+`economy/settings.json` also sets the percentages of an item's value.
 
 | Field | Meaning |
 | --- | --- |
@@ -53,10 +53,10 @@ Selling above buying is allowed and logged as a warning, since players can then 
 - The mod sets the value of what is dug, gathered or looted.
 - A crafted item is worth what its cheapest recipe uses up, shared over how many it makes, and may have a fraction.
 - Crafting, smelting, stonecutting and smithing recipes count, those of mods and datapacks included.
-- Your `values.json` entries replace both, and everything made from them follows.
-- `"builtInValues": false` in `values.json` drops the mod's own values: only yours count, and what recipes make of them.
+- Your `economy/values.json` entries replace both, and everything made from them follows.
+- `"builtInValues": false` in `economy/values.json` drops the mod's own values: only yours count, and what recipes make of them.
 
-`values.json` holds only your changes:
+`economy/values.json` holds only your changes:
 
 ```json
 { "values": { "minecraft:diamond": 800, "minecraft:elytra": 0, "#minecraft:logs": 6 } }
@@ -66,13 +66,13 @@ Selling above buying is allowed and logged as a warning, since players can then 
 - `#` names an item tag, and an item beats its tag.
 - An item can instead have an object with `value`, `learns` or both.
 
-### Files in `values/`
+### Files in `economy/values/`
 
-A large pack can keep its entries in more files, such as `values/ores.json`, each written as `values.json` is.
+A large pack can keep its entries in more files, such as `economy/values/ores.json`, each written as `economy/values.json` is.
 
-- Lowest first: datapacks, then `values/` by file name, then `values.json`.
+- Lowest first: datapacks, then `economy/values/` by file name, then `economy/values.json`.
 - `check` names an item listed in two of your files.
-- A broken file in `values/` is left out, and `check` names it.
+- A broken file in `economy/values/` is left out, and `check` names it.
 
 ### Value and learns
 

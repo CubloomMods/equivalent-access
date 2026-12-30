@@ -17,8 +17,8 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * {@code values.json}: an object {@code values} of item id, or {@code #} and a tag id, to a whole
- * value; an item id may instead have an object of value, lesson and rules.
+ * {@code economy/values.json}: an object {@code values} of item id, or {@code #} and a tag id, to a
+ * whole value; an item id may instead have an object of value, lesson and rules.
  *
  * @param entries by item id, or {@code #} and a tag id
  * @param written the entries as they are written, all layers merged, which a change needs

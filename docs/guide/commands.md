@@ -20,7 +20,7 @@ All need op level 2.
 | Command | Does |
 | --- | --- |
 | `/equivalentaccess value get [item]` | Shows the value, prices, source and what selling teaches. Without an item, the one in your hand |
-| `/equivalentaccess value report <mod>` | Counts the mod's items, those priced only by variant apart, and writes them all to `config/equivalent_access/reports/<mod>.tsv` |
+| `/equivalentaccess value report <mod>` | Counts the mod's items, those priced only by variant apart, and writes them all to `config/equivalent_access/generated/reports/<mod>.tsv` |
 | `/equivalentaccess value set <item> <value>` | Gives an item a value |
 | `/equivalentaccess value set hand <value> [component]` | Prices what you hold: the item, or the one line of its table |
 | `/equivalentaccess value data` | Lists the data of what you hold that can be priced; a click copies the component |
@@ -29,7 +29,7 @@ All need op level 2.
 | `/equivalentaccess value learns <item> nothing` | Makes selling teach nothing |
 | `/equivalentaccess value reset <item>` | Takes the whole entry out of your value files |
 
-- A change goes to the file that has the entry, else to `values.json`.
+- A change goes to the file that has the entry, else to `economy/values.json`.
 - `set`, `remove` and `learns` keep the rest of the entry.
 - The report is a tab-separated table of item, value, source and what selling teaches. It opens in any spreadsheet.
 

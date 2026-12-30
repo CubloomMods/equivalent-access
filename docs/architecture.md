@@ -94,9 +94,11 @@ They are in `bestiary/game/mixins` and listed in `equivalent_access.mixins.json`
 
 ## Config files
 
+The files a new config folder gets lie in `resources/equivalent_access/config/`, in the same layout. What only the mod reads lies in `built_in/`.
+
 Each server file has two layers: the datapacks' `data/<namespace>/equivalent_access/`, then the config folder. `JsonMergeCalculator` puts them together, the config folder winning.
 
-`values.json` may be split into `values/<name>.json`: `FileAndFolderDataSource` reads them as one, lowest first the datapacks, the folder by name, then `values.json`.
+`economy/values.json` may be split into `economy/values/<name>.json`: `FileAndFolderDataSource` reads them as one, lowest first the datapacks, the folder by name, then `economy/values.json`.
 
 A `ReloadingConfigCache` looks at its source at most once a second, and at once after a datapack load. A file that cannot be read is logged and the last good value stays.
 

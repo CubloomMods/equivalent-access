@@ -1,7 +1,6 @@
 package com.equivalentaccess.core.constants;
 
 import java.util.List;
-import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -22,10 +21,10 @@ public final class Constants {
     /** Fixed values and built-in choices of the Bestiary. */
     public static final class Bestiary {
         /** The file of the shared rules. */
-        public static final String RULES_FILE = "bestiary.json";
+        public static final String RULES_FILE = "bestiary/settings.json";
 
         /** The folder of the creature files, one per creature under its mod's folder. */
-        public static final String CREATURE_FOLDER = "bestiary";
+        public static final String CREATURE_FOLDER = "bestiary/creatures";
 
         /** Kills that unlock a sigil. */
         public static final int KILLS = 10;
@@ -72,32 +71,6 @@ public final class Constants {
         /** What the elder guardian alone drops. */
         public static final String ELDER_GUARDIAN_EYE = "equivalent_access:elder_guardian_eye";
 
-        /** What a new pack finds in {@code bestiary.json}: nothing changed. */
-        public static final String SAMPLE_RULES =
-                """
-                {
-                    "enabled": true,
-                    "sigils": true,
-                    "killsToUnlock": 10,
-                    "bossKillsToUnlock": 3,
-                    "profitPercent": 25,
-                    "countedChance": 0.1,
-                    "emptyPrice": 200,
-                    "moddedBossMinimum": 100000,
-                    "loot": "full",
-                    "notices": true,
-                    "unseenDrops": "chance",
-                    "milestones": [
-                        { "kills": 50, "name": "Hunter", "coins": 5000 },
-                        { "kills": 100, "name": "Slayer", "coins": 10000 }
-                    ],
-                    "bossMilestones": [
-                        { "kills": 10, "name": "Champion", "coins": 50000 }
-                    ],
-                    "mods": {}
-                }
-                """;
-
         /** The tab id of the Bestiary. */
         public static final String TAB = "bestiary";
 
@@ -105,7 +78,7 @@ public final class Constants {
         public static final int TAB_ORDER = 5;
 
         /** The file the mod writes every creature's current settings to. */
-        public static final String REFERENCE_FILE = "reference.json";
+        public static final String REFERENCE_FILE = "bestiary_reference.json";
 
         /** Lines of the contents page shown at once. */
         public static final int ROWS = 5;
@@ -168,14 +141,6 @@ public final class Constants {
     public static final class Chat {
         /** The file of the chat filters. */
         public static final String FILE = "chat_filters.json";
-
-        /** The filter file a fresh install gets: nothing is hidden. */
-        public static final String SAMPLE =
-                """
-                {
-                  "hide": []
-                }
-                """;
 
         /** Holds constants only: never made. */
         private Chat() {}
@@ -285,16 +250,6 @@ public final class Constants {
 
         /** The file that turns the ways into the Codex on and off. */
         public static final String ACCESS_FILE = "access.json";
-
-        /** What a new pack finds in {@code access.json}: every way on. */
-        public static final String SAMPLE_ACCESS =
-                """
-                {
-                    "table": true,
-                    "tablet": true,
-                    "key": true
-                }
-                """;
 
         /**
          * Blocks past normal reach that a player may step from the table before the Codex closes.
@@ -421,25 +376,21 @@ public final class Constants {
         /** The most problems the check command writes out. */
         public static final int MOST_PROBLEMS_SHOWN = 20;
 
-        /** Each example a new config folder gets, by file name. */
-        public static final java.util.Map<String, String> EXAMPLES =
-                java.util.Map.of(
-                        Codex.ACCESS_FILE, Codex.SAMPLE_ACCESS,
-                        Value.VALUES_FILE, Value.SAMPLE_VALUES,
-                        Value.ECONOMY_FILE, Value.SAMPLE_ECONOMY,
-                        Knowledge.FILE, Knowledge.SAMPLE,
-                        Bestiary.RULES_FILE, Bestiary.SAMPLE_RULES,
-                        Chat.FILE, Chat.SAMPLE,
-                        Compass.FILE, Compass.SAMPLE);
+        /** Where the files of a new config folder lie inside the mod, in the same layout. */
+        public static final String SHIPPED_EXAMPLES_ROOT = "/equivalent_access/config/";
 
-        /** Where the longer examples lie inside the mod. */
-        public static final String SHIPPED_EXAMPLES_ROOT = "/equivalent_access/examples/";
-
-        /** The examples shipped as files, by their name in the config folder. */
+        /** The files a new config folder gets, by their name in it. */
         public static final java.util.List<String> SHIPPED_EXAMPLES =
                 java.util.List.of(
-                        "estate.json",
-                        "rewards.json",
+                        "access.json",
+                        "chat_filters.json",
+                        "economy/settings.json",
+                        "economy/values.json",
+                        "bestiary/settings.json",
+                        "estate/holdings.json",
+                        "compasses/places.json",
+                        "rewards/rewards.json",
+                        "rewards/knowledge_sets.json",
                         "skills/body.json",
                         "skills/blade.json",
                         "skills/craft.json",
@@ -454,7 +405,7 @@ public final class Constants {
     /** Names, defaults and samples of the income feature. */
     public static final class Income {
         /** The file of the holdings. */
-        public static final String FILE = "estate.json";
+        public static final String FILE = "estate/holdings.json";
 
         /** The icon of a holding that names none. */
         public static final String DEFAULT_ICON = "minecraft:gold_ingot";
@@ -577,19 +528,7 @@ public final class Constants {
     /** Fixed values of knowledge sets. */
     public static final class Knowledge {
         /** The file of the knowledge sets. */
-        public static final String FILE = "knowledge_sets.json";
-
-        /** The knowledge file a fresh install gets. */
-        public static final String SAMPLE =
-                """
-                {
-                  "starter": [
-                    "minecraft:cobblestone", "minecraft:dirt", "minecraft:sand", "minecraft:gravel",
-                    "#minecraft:logs", "#minecraft:planks", "minecraft:stick", "minecraft:torch",
-                    "minecraft:iron_ingot", "minecraft:gold_ingot", "minecraft:coal", "minecraft:redstone"
-                  ]
-                }
-                """;
+        public static final String FILE = "rewards/knowledge_sets.json";
 
         /** The set a scroll teaches when it names none. */
         public static final String DEFAULT_SET = "starter";
@@ -601,130 +540,7 @@ public final class Constants {
     /** Fixed values of the compasses. */
     public static final class Compass {
         /** The file of the places compasses are sold for. */
-        public static final String FILE = "compasses.json";
-
-        /** The compass file a fresh install gets: a compass for each vanilla structure. */
-        public static final String SAMPLE =
-                """
-                {
-                  "searchRings": 100,
-                  "places": [
-                    { "structure": "minecraft:village_plains", "price": 25000,
-                     "danger": 0,
-                     "residents": ["minecraft:villager", "minecraft:iron_golem", "minecraft:cat"],
-                     "loot": ["minecraft:emerald", "minecraft:bread", "minecraft:wheat", "minecraft:iron_ingot", "minecraft:apple"] },
-                    { "structure": "minecraft:village_desert", "price": 25000,
-                     "danger": 0,
-                     "residents": ["minecraft:villager", "minecraft:iron_golem", "minecraft:cat"],
-                     "loot": ["minecraft:emerald", "minecraft:bread", "minecraft:cactus", "minecraft:green_dye"] },
-                    { "structure": "minecraft:village_savanna", "price": 25000,
-                     "danger": 0,
-                     "residents": ["minecraft:villager", "minecraft:iron_golem", "minecraft:cat"],
-                     "loot": ["minecraft:emerald", "minecraft:bread", "minecraft:wheat_seeds", "minecraft:acacia_sapling"] },
-                    { "structure": "minecraft:village_snowy", "price": 25000,
-                     "danger": 0,
-                     "residents": ["minecraft:villager", "minecraft:iron_golem", "minecraft:cat"],
-                     "loot": ["minecraft:emerald", "minecraft:bread", "minecraft:beetroot", "minecraft:snowball", "minecraft:blue_ice"] },
-                    { "structure": "minecraft:village_taiga", "price": 25000,
-                     "danger": 0,
-                     "residents": ["minecraft:villager", "minecraft:iron_golem", "minecraft:cat"],
-                     "loot": ["minecraft:emerald", "minecraft:bread", "minecraft:sweet_berries", "minecraft:spruce_log"] },
-                    { "structure": "minecraft:desert_pyramid", "price": 50000,
-                     "danger": 2,
-                     "loot": ["minecraft:diamond", "minecraft:emerald", "minecraft:golden_apple", "minecraft:bone", "minecraft:tnt"] },
-                    { "structure": "minecraft:jungle_pyramid", "price": 50000,
-                     "danger": 2,
-                     "loot": ["minecraft:diamond", "minecraft:emerald", "minecraft:gold_ingot", "minecraft:bamboo", "minecraft:bone"] },
-                    { "structure": "minecraft:swamp_hut", "price": 25000,
-                     "danger": 2,
-                     "residents": ["minecraft:witch", "minecraft:cat"],
-                     "loot": ["minecraft:redstone", "minecraft:glowstone_dust", "minecraft:glass_bottle"] },
-                    { "structure": "minecraft:igloo", "price": 25000,
-                     "danger": 1,
-                     "residents": ["minecraft:villager", "minecraft:zombie_villager"],
-                     "loot": ["minecraft:golden_apple", "minecraft:emerald", "minecraft:wheat", "minecraft:coal"] },
-                    { "structure": "minecraft:ocean_ruin_cold", "price": 25000,
-                     "danger": 2,
-                     "residents": ["minecraft:drowned"],
-                     "loot": ["minecraft:emerald", "minecraft:fishing_rod", "minecraft:map", "minecraft:coal"] },
-                    { "structure": "minecraft:ocean_ruin_warm", "price": 25000,
-                     "danger": 2,
-                     "residents": ["minecraft:drowned"],
-                     "loot": ["minecraft:sniffer_egg", "minecraft:emerald", "minecraft:fishing_rod", "minecraft:wheat"],
-                     "only": ["minecraft:sniffer_egg"] },
-                    { "structure": "minecraft:trail_ruins", "price": 50000,
-                     "danger": 1,
-                     "loot": ["minecraft:emerald", "minecraft:clay_ball", "minecraft:brick", "minecraft:candle", "minecraft:gold_nugget"] },
-                    { "id": "minecraft:ruined_portal", "price": 25000,
-                     "danger": 1,
-                     "loot": ["minecraft:obsidian", "minecraft:flint_and_steel", "minecraft:golden_apple", "minecraft:gold_ingot", "minecraft:clock"],
-                      "structures": ["minecraft:ruined_portal", "minecraft:ruined_portal_desert", "minecraft:ruined_portal_jungle", "minecraft:ruined_portal_mountain", "minecraft:ruined_portal_nether", "minecraft:ruined_portal_ocean", "minecraft:ruined_portal_swamp"] },
-                    { "structure": "minecraft:monument", "price": 100000,
-                     "danger": 4,
-                     "residents": ["minecraft:guardian", "minecraft:elder_guardian"],
-                     "loot": ["minecraft:sponge", "minecraft:prismarine_shard", "minecraft:prismarine_crystals", "minecraft:gold_block", "minecraft:cod"],
-                     "only": ["minecraft:sponge"] },
-                    { "id": "minecraft:shipwreck", "price": 25000,
-                     "danger": 1,
-                     "residents": ["minecraft:drowned"],
-                     "loot": ["minecraft:emerald", "minecraft:iron_ingot", "minecraft:paper", "minecraft:compass", "minecraft:tnt"],
-                      "structures": ["minecraft:shipwreck", "minecraft:shipwreck_beached"] },
-                    { "structure": "minecraft:buried_treasure", "price": 50000,
-                     "danger": 1,
-                     "residents": ["minecraft:drowned"],
-                     "loot": ["minecraft:heart_of_the_sea", "minecraft:diamond", "minecraft:emerald", "minecraft:iron_ingot", "minecraft:tnt"],
-                     "only": ["minecraft:heart_of_the_sea"] },
-                    { "structure": "minecraft:ancient_city", "price": 200000,
-                     "danger": 5,
-                     "residents": ["minecraft:warden"],
-                     "loot": ["minecraft:echo_shard", "minecraft:enchanted_golden_apple", "minecraft:diamond_leggings", "minecraft:sculk_catalyst", "minecraft:music_disc_otherside"],
-                     "only": ["minecraft:echo_shard"] },
-                    { "structure": "minecraft:stronghold", "price": 100000,
-                     "danger": 3,
-                     "residents": ["minecraft:silverfish"],
-                     "loot": ["minecraft:ender_pearl", "minecraft:book", "minecraft:iron_ingot", "minecraft:apple", "minecraft:diamond"] },
-                    { "structure": "minecraft:trial_chambers", "price": 100000,
-                     "danger": 4,
-                     "residents": ["minecraft:breeze", "minecraft:bogged"],
-                     "loot": ["minecraft:trial_key", "minecraft:heavy_core", "minecraft:emerald", "minecraft:diamond", "minecraft:wind_charge"],
-                     "only": ["minecraft:heavy_core"] },
-                    { "id": "minecraft:mineshaft", "price": 25000,
-                     "danger": 2,
-                     "residents": ["minecraft:cave_spider"],
-                     "loot": ["minecraft:rail", "minecraft:iron_ingot", "minecraft:golden_apple", "minecraft:name_tag", "minecraft:torch"],
-                      "structures": ["minecraft:mineshaft", "minecraft:mineshaft_mesa"] },
-                    { "structure": "minecraft:mansion", "price": 100000,
-                     "danger": 4,
-                     "residents": ["minecraft:evoker", "minecraft:vindicator", "minecraft:allay"],
-                     "loot": ["minecraft:totem_of_undying", "minecraft:diamond_hoe", "minecraft:golden_apple", "minecraft:emerald", "minecraft:bread"],
-                     "only": ["minecraft:totem_of_undying"] },
-                    { "structure": "minecraft:pillager_outpost", "price": 50000,
-                     "danger": 3,
-                     "residents": ["minecraft:pillager", "minecraft:allay", "minecraft:iron_golem"],
-                     "loot": ["minecraft:crossbow", "minecraft:arrow", "minecraft:iron_ingot", "minecraft:goat_horn", "minecraft:dark_oak_log"],
-                     "only": ["minecraft:goat_horn"] },
-                    { "structure": "minecraft:fortress", "price": 100000,
-                     "danger": 4,
-                     "residents": ["minecraft:blaze", "minecraft:wither_skeleton"],
-                     "loot": ["minecraft:blaze_rod", "minecraft:nether_wart", "minecraft:diamond", "minecraft:gold_ingot", "minecraft:saddle"],
-                     "only": ["minecraft:blaze_rod"] },
-                    { "structure": "minecraft:bastion_remnant", "price": 100000,
-                     "danger": 4,
-                     "residents": ["minecraft:piglin", "minecraft:piglin_brute", "minecraft:hoglin"],
-                     "loot": ["minecraft:netherite_upgrade_smithing_template", "minecraft:ancient_debris", "minecraft:gold_block", "minecraft:crossbow", "minecraft:magma_cream"],
-                     "only": ["minecraft:netherite_upgrade_smithing_template"] },
-                    { "structure": "minecraft:nether_fossil", "price": 25000,
-                     "danger": 2,
-                     "residents": ["minecraft:skeleton"],
-                     "loot": ["minecraft:bone_block"] },
-                    { "structure": "minecraft:end_city", "price": 200000,
-                     "danger": 5,
-                     "residents": ["minecraft:shulker"],
-                     "loot": ["minecraft:elytra", "minecraft:shulker_shell", "minecraft:diamond", "minecraft:emerald", "minecraft:gold_ingot"],
-                     "only": ["minecraft:elytra", "minecraft:shulker_shell"] }
-                  ]
-                }
-                """;
+        public static final String FILE = "compasses/places.json";
 
         /** How long the needle spins before the search, in ticks. */
         public static final int SPIN_TICKS = 20;
@@ -974,7 +790,7 @@ public final class Constants {
     /** Fixed values of rewards. */
     public static final class Reward {
         /** The file of the rewards. */
-        public static final String FILE = "rewards.json";
+        public static final String FILE = "rewards/rewards.json";
 
         /** Ticks between checks of statistics, which are cheap. */
         public static final int STATISTICS_TICKS = 40;
@@ -1123,22 +939,22 @@ public final class Constants {
         public static final int LEVEL_DECIMALS = 4;
 
         /** The folder of the config folder that value reports are written to. */
-        public static final String REPORTS_FOLDER = "reports";
+        public static final String REPORTS_FOLDER = "generated/reports";
 
         /** How many items without a value a report names in chat. */
         public static final int MOST_MISSING_SHOWN = 20;
 
         /** The file of item values. */
-        public static final String VALUES_FILE = "values.json";
+        public static final String VALUES_FILE = "economy/values.json";
 
         /** The values file and the folder beside it, without the ending. */
-        public static final String VALUES_NAME = "values";
+        public static final String VALUES_NAME = "economy/values";
 
         /** The object of a values file that lists the entries. */
         public static final String VALUES_SECTION = "values";
 
         /** The file of the economy settings. */
-        public static final String ECONOMY_FILE = "economy.json";
+        public static final String ECONOMY_FILE = "economy/settings.json";
 
         /** What buying costs, as a percentage of the value, when the pack says nothing. */
         public static final int DEFAULT_BUY_PERCENT = 100;
@@ -1149,43 +965,20 @@ public final class Constants {
         /** The highest percentage a pack may set. */
         public static final int LARGEST_PERCENT = 10_000;
 
-        /** The economy settings a pack starts from. */
-        public static final String SAMPLE_ECONOMY =
-                """
-                {
-                    "buyPercent": 100,
-                    "sellPercent": 75
-                }
-                """;
-
         /** The values the mod ships with, inside its jar. */
-        public static final String DEFAULT_VALUES = "/equivalent_access/default_values.json";
+        public static final String DEFAULT_VALUES = "/equivalent_access/built_in/item_values.json";
 
-        /** What a new pack finds in {@code values.json}: no changes. */
-        public static final String SAMPLE_VALUES =
-                """
-                {
-                    "values": {}
-                }
-                """;
+        /** What no values file at all stands for. */
+        public static final String NO_VALUES = "{\"values\": {}}";
+
+        /** The vouchers the mod ships, each tier with its money. */
+        public static final String VOUCHERS = "/equivalent_access/built_in/vouchers.json";
+
+        /** The folder of the config folder that holds what the mod writes. */
+        public static final String GENERATED_FOLDER = "generated";
 
         /** Holds constants only: never made. */
         private Value() {}
-    }
-
-    /** The voucher tiers. */
-    public static final class Voucher {
-        /** Tier name to the money a fresh voucher of that tier holds, lowest first. */
-        public static final List<Map.Entry<String, Long>> TIERS =
-                List.of(
-                        Map.entry("bronze", 1_000L),
-                        Map.entry("silver", 10_000L),
-                        Map.entry("gold", 100_000L),
-                        Map.entry("platinum", 1_000_000L),
-                        Map.entry("diamond", 10_000_000L));
-
-        /** Holds constants only: never made. */
-        private Voucher() {}
     }
 
     /** Holds the groups only: never made. */

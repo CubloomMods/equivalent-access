@@ -8,7 +8,9 @@ import com.equivalentaccess.shared.config.caches.ReloadingConfigCache;
 import com.equivalentaccess.shared.config.datasources.ConfigDataSource;
 import java.util.function.LongSupplier;
 
-/** The settings of {@code economy.json}; a file that is wrong keeps the last good settings. */
+/**
+ * The settings of {@code economy/settings.json}; a file that is wrong keeps the last good settings.
+ */
 public final class JsonEconomyRepository implements EconomyRepository {
     /** The economy file, read again when it changes. */
     private final ReloadingConfigCache<EconomyModel, EconomySettingsEntity> config;

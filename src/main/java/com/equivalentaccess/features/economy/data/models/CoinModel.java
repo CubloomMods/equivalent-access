@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/** The {@code money} object of {@code economy.json}: the coins, lowest first. */
+/** The {@code money} object of {@code economy/settings.json}: the coins, lowest first. */
 public final class CoinModel {
     /** Holds functions only: never made. */
     private CoinModel() {}
@@ -24,7 +24,7 @@ public final class CoinModel {
             return read(root);
         } catch (RuntimeException ex) {
             Constants.Mod.LOG.error(
-                    "economy.json: the money cannot be used, so the mod's coins are: {}",
+                    "economy/settings.json: the money cannot be used, so the mod's coins are: {}",
                     ex.getMessage());
             return MoneyEntity.DEFAULT;
         }

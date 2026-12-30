@@ -7,7 +7,7 @@ import com.equivalentaccess.shared.config.models.ReportingModel;
 import com.google.gson.JsonObject;
 import java.util.List;
 
-/** {@code economy.json}. */
+/** {@code economy/settings.json}. */
 public record EconomyModel(
         int buyPercent, int sellPercent, MoneyEntity money, List<String> problems)
         implements ReportingModel {
@@ -30,7 +30,8 @@ public record EconomyModel(
                         CoinModel.money(root),
                         CoinModel.problems(root));
         if (model.toEntity().sellsAboveBuying()) { // toEntity rejects a wrong number here
-            Constants.Mod.LOG.warn("economy.json sells above buying: trading back and forth earns");
+            Constants.Mod.LOG.warn(
+                    "economy/settings.json sells above buying: trading back and forth earns");
         }
         return model;
     }

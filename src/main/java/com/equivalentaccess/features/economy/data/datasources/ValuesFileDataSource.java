@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
-/** {@code values.json} and the files of {@code values/}, as they are written. */
+/** {@code economy/values.json} and the files of {@code values/}, as they are written. */
 public final class ValuesFileDataSource {
     /** Writes the file indented, for people to read. */
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -59,7 +59,7 @@ public final class ValuesFileDataSource {
         return files;
     }
 
-    /** The file's name as a pack maker knows it, such as {@code values/ores.json}. */
+    /** The file's name as a pack maker knows it, such as {@code economy/values/ores.json}. */
     public String label(Path file) {
         String name = String.valueOf(file.getFileName());
         return file.equals(main) ? name : folder.getFileName() + "/" + name;

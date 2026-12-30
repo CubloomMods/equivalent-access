@@ -84,7 +84,7 @@ public final class QuestProgressGateway {
     private void onTask(ClassLoader loader, Object event) {
         try {
             if (ServerLifecycleHooks.getCurrentServer() == null)
-                return; // a remote client has no rewards.json; the server sends the bar
+                return; // a remote client has no rewards/rewards.json; the server sends the bar
             Object task = event.getClass().getMethod("getTask").invoke(event);
             String code = (String) task.getClass().getMethod("getCodeString").invoke(task);
             List<RewardEntity> named = rewards.current().forTask(code);

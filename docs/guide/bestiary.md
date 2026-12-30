@@ -1,12 +1,12 @@
 # Bestiary
 
-Creatures, their Summoning Sigils and kill milestones, in `bestiary.json`.
+Creatures, their Summoning Sigils and kill milestones, in `bestiary/settings.json`.
 
 Every creature works without setup. What you set wins, and what you leave out is automatic.
 
-A creature's file wins over `mods` in `bestiary.json`, and that wins over the rest of `bestiary.json`.
+A creature's file wins over `mods` in `bestiary/settings.json`, and that wins over the rest of `bestiary/settings.json`.
 
-| Setting of `bestiary.json` | Default | Meaning |
+| Setting of `bestiary/settings.json` | Default | Meaning |
 | --- | --- | --- |
 | `enabled` | `true` | Whether the Bestiary page exists |
 | `sigils` | `true` | Whether sigils can be had |
@@ -36,7 +36,7 @@ A creature's file wins over `mods` in `bestiary.json`, and that wins over the re
 | `trophy` | Item only it drops, or `"none"` |
 | `portraitScale` | How large the page draws it |
 
-The mod writes every creature's current settings to `bestiary/reference.json` when the server starts. While `enabled` is `false` it leaves out the prices and learns no loot.
+The mod writes every creature's current settings to `generated/bestiary_reference.json` when the server starts. While `enabled` is `false` it leaves out the prices and learns no loot.
 
 The server tells each player whether the page exists.
 
@@ -75,6 +75,6 @@ Gear a summoned creature appears with never drops, except what a fox holds and a
 
 A summoned slime is the smallest size and a magma cube the next one, to match the price.
 
-A boss is what the game tags `c:bosses`, plus the warden and the elder guardian. Their trophies are `equivalent_access:wardens_heart` and `equivalent_access:elder_guardian_eye`, valued in `values.json` like any item. A trophy drops only where the creature would drop loot, so not with `doMobLoot` off.
+A boss is what the game tags `c:bosses`, plus the warden and the elder guardian. Their trophies are `equivalent_access:wardens_heart` and `equivalent_access:elder_guardian_eye`, valued in `economy/values.json` like any item. A trophy drops only where the creature would drop loot, so not with `doMobLoot` off.
 
 The ender dragon has no sigil.

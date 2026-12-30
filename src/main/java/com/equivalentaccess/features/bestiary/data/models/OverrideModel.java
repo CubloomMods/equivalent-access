@@ -14,8 +14,8 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * A creature file, or one mod's rules in {@code bestiary.json}. A setting that is unknown or has a
- * wrong value is left out and listed in {@link #problems()}; the rest still count.
+ * A creature file, or one mod's rules in {@code bestiary/settings.json}. A setting that is unknown
+ * or has a wrong value is left out and listed in {@link #problems()}; the rest still count.
  */
 public record OverrideModel(CreatureOverrideEntity override, List<String> problems) {
     /** Keeps its own copy of the problems. */

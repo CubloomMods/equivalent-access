@@ -1,8 +1,8 @@
 # Estate
 
-Holdings that earn coins over time, set in `estate.json`.
+Holdings that earn coins over time, set in `estate/holdings.json`.
 
-`estate.json` holds the whole Estate:
+`estate/holdings.json` holds the whole Estate:
 
 ```json
 { "baseIncome": 0, "capMinutes": 120,

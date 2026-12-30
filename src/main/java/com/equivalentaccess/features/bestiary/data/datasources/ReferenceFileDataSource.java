@@ -38,7 +38,7 @@ public final class ReferenceFileDataSource {
         root.addProperty(
                 "_note",
                 "Written by the mod; editing it does nothing. Copy what you want to change into"
-                        + " bestiary/<mod>/<creature>.json.");
+                        + " bestiary/creatures/<mod>/<creature>.json.");
         new TreeMap<>(creatures)
                 .forEach((id, settings) -> {
                     JsonObject entry = toJson(settings);

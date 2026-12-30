@@ -16,6 +16,8 @@
 
 ### Changed
 
+- Config files are grouped by feature. Move your old folder aside: old paths are not read.
+- Datapack files follow the same new paths.
 - The economy is rebalanced at about ten times the old numbers.
 - Twenty of each generator earn about what mining does; new installs only.
 - Coin vouchers hold ten times as much.

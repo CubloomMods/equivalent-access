@@ -8,21 +8,19 @@ import com.equivalentaccess.shared.config.exceptions.ConfigException;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.util.List;
-import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-/** Tests that the shipped {@code estate.json} loads. */
+/** Tests that the shipped {@code estate/holdings.json} loads. */
 class EstateExampleTest {
     /** The example as a new config folder gets it. */
     private static JsonObject example() throws ConfigException {
         String text =
-                ExampleFilesDataSource.withShipped(
-                                Map.of(),
+                ExampleFilesDataSource.shipped(
                                 Constants.Config.SHIPPED_EXAMPLES_ROOT,
-                                List.of("estate.json"))
-                        .get("estate.json");
+                                List.of("estate/holdings.json"))
+                        .get("estate/holdings.json");
         return JsonParser.parseString(text).getAsJsonObject();
     }
 

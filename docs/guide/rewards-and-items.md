@@ -4,7 +4,7 @@ Once-a-player rewards, the items a pack can give, and hiding chat lines.
 
 ## Rewards
 
-`rewards.json` is `{"facts": {...}, "rewards": [...]}`. A reward runs once a player, when all its conditions hold.
+`rewards/rewards.json` is `{"facts": {...}, "rewards": [...]}`. A reward runs once a player, when all its conditions hold.
 
 | Field | Meaning |
 | --- | --- |
@@ -22,7 +22,7 @@ Once-a-player rewards, the items a pack can give, and hiding chat lines.
 
 ## Knowledge sets
 
-`knowledge_sets.json` holds named lists of items that a Knowledge Scroll or a reward teaches. `#tag` entries are allowed, and items without a value are skipped.
+`rewards/knowledge_sets.json` holds named lists of items that a Knowledge Scroll or a reward teaches. `#tag` entries are allowed, and items without a value are skipped.
 
 ## Items
 
