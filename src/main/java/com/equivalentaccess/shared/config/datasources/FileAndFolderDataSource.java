@@ -143,6 +143,7 @@ public final class FileAndFolderDataSource<M> implements ConfigDataSource<M> {
     public List<String> problems() {
         List<String> problems = new ArrayList<>();
         Map<String, List<String>> listed = new LinkedHashMap<>();
+        boolean mainFails = false;
         try {
             for (Path each : configFiles()) {
                 try {
@@ -156,6 +157,7 @@ public final class FileAndFolderDataSource<M> implements ConfigDataSource<M> {
                     }
                 } catch (ConfigException | RuntimeException ex) {
                     problems.add(each + ": " + ConfigDataSource.reason(ex));
+                    mainFails |= each.equals(file);
                 }
             }
             listed.forEach((key, in) -> {
@@ -167,7 +169,8 @@ public final class FileAndFolderDataSource<M> implements ConfigDataSource<M> {
                                     + ", and the last one wins");
                 }
             });
-            if (read() instanceof ReportingModel reporting) {
+            // a broken main file is already named, and reading would only name it again
+            if (!mainFails && read() instanceof ReportingModel reporting) {
                 reporting.problems().forEach(p -> problems.add(name() + ": " + p));
             }
         } catch (ConfigException ex) {

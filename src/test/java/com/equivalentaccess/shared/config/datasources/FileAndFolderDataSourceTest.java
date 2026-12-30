@@ -73,6 +73,18 @@ class FileAndFolderDataSourceTest {
             assertFalse(source().announces());
         }
 
+        /**
+         * A folder, a file or a datapack file is content; other files of the folder are not read.
+         */
+        @Test
+        void readIgnoresWhatIsNotAJsonFileOfTheFolder() throws ConfigException, IOException {
+            write("v/notes.txt", "{");
+            Files.createDirectories(root.resolve("v/sub.json"));
+
+            assertEquals("{}", source().read());
+            assertTrue(source().announces());
+        }
+
         /** A broken file of the folder is left out, a broken main file is not. */
         @Test
         void readLeavesOutABrokenFolderFileButFailsOnTheMainFile()
@@ -102,6 +114,14 @@ class FileAndFolderDataSourceTest {
             assertEquals(
                     List.of("a is in x.json and v.json, and the last one wins"),
                     source().problems());
+        }
+
+        /** A broken main file is named once. */
+        @Test
+        void problemsNamesABrokenMainFileOnce() throws IOException {
+            write("v.json", "{");
+
+            assertEquals(1, source().problems().size());
         }
 
         /** A broken file is named. */
