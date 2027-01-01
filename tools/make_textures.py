@@ -140,7 +140,7 @@ def look(name, written, materials):
     wood, leather, metal = materials
     inks = {"o": outline, "p": paper, "q": shade, "g": trim, "G": trim, "c": accent,
             "C": mix(accent, outline), "V": mix(trim, shade), "v": trim}
-    items = {"holding_deed": draw(contract, inks), "knowledge_scroll": draw(scroll, inks),
+    items = {"keepsake": draw(contract, inks), "knowledge_scroll": draw(scroll, inks),
              "summon_sigil": draw(sigil, inks)}
     # a voucher keeps its metal; only the mark in its middle follows the look
     for tier, (edge, dark, face) in TIER.items():

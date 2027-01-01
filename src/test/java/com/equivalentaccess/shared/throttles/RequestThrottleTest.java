@@ -29,11 +29,9 @@ class RequestThrottleTest {
             assertTrue(throttle.allows(player, 110));
         }
 
-        /**
-         * A holding bought again a tick after the last is bought, so that fast clicks all count.
-         */
+        /** A story bought again a tick after the last is bought, so that fast clicks all count. */
         @Test
-        void allowsTheNextPurchaseOfAHoldingOneTickLater() {
+        void allowsTheNextPurchaseOfAStoryOneTickLater() {
             RequestThrottle purchases = new RequestThrottle(Constants.Income.ACTION_TICKS);
 
             assertTrue(purchases.allows(player, 100));

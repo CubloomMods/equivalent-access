@@ -66,9 +66,9 @@ class CodexThemeModelTest {
                     read("{\"title\":\"red\",\"text\":\"#12\",\"muted\":[]}"));
         }
 
-        /** The Estate's fades and animations are a resource pack's to set. */
+        /** The Chronicle's fades and animations are a resource pack's to set. */
         @Test
-        void fromJsonReadsTheEstatesLookAndKeepsNumbersInBounds() {
+        void fromJsonReadsTheChroniclesLookAndKeepsNumbersInBounds() {
             CodexThemeEntity theme =
                     read(
                             "{\"fade\":\"#80000000\",\"inkTicks\":0,\"coinTicks\":-3,"

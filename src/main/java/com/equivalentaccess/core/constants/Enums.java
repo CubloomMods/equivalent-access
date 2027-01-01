@@ -18,7 +18,7 @@ public final class Enums {
         REMOVED
     }
 
-    /** How many holdings one purchase asks for. */
+    /** How many stories one purchase asks for. */
     public enum BuyAmount {
         /** The next one. */
         ONE,
@@ -28,7 +28,7 @@ public final class Enums {
         ALL
     }
 
-    /** What clicking a holding on the index does. */
+    /** What clicking a story on the index does. */
     public enum RowClick {
         /** Turns to its page. */
         OPEN,

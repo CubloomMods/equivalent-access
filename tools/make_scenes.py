@@ -1,6 +1,6 @@
-"""Draws the Estate's animated generator scenes (original pixel art). Run: python make_scenes.py
+"""Draws the Chronicle's animated generator scenes (original pixel art). Run: python make_scenes.py
 
-Each holding has a picture at 1, 10 and 20 owned, each one the same place rebuilt and moving faster.
+Each story has a picture at 1, 10 and 20 owned, each one the same place rebuilt and moving faster.
 """
 import math
 import os
@@ -8,7 +8,7 @@ import shutil
 import struct
 import zlib
 
-OUT = os.path.join(os.path.dirname(__file__), "..", "src/main/resources/assets/equivalent_access/textures/gui/sprites/estate")
+OUT = os.path.join(os.path.dirname(__file__), "..", "src/main/resources/assets/equivalent_access/textures/gui/sprites/chronicle")
 W, H, N = 152, 52, 24
 C = dict(sky='#8ec9f0', sky2='#b9e0f7', sun='#ffe15a', cloud='#ffffff', hill='#558a35', grass='#6fae4a', dg='#3f7a2c', soil='#7a5230', soil2='#5a3b22', wheat='#e6c34a', wheat2='#b8922c', water='#2f86c8', water2='#62b0e2', sand='#e3cd8f', wood='#a9743f', trunk='#6b4426', cut='#e0b87a', wall='#c48a4f', red='#a83a2a', red2='#7d2a1f', dark='#33231a', metal='#c9ced3', stone='#b4b8bd', stone2='#8f9499', skin='#f0c9a0', blue='#2f6fb0', hat='#e8892c', glow='#ffd34d', fish='#f08a5a', white='#f4f4f4', leaf='#2f7d3a', leaf2='#3f9a48', green='#2fbf71', emerald='#178a4c', path='#c9a96a', black='#000000', ground='#558a35', rock='#8f9499', rock2='#72777c', cave='#2a221e', cave2='#3b302a', iron='#eef1f4', steel='#4f5a66', ore='#d8a27a', brick='#a83a2a', brick2='#7d2a1f')
 TABLE = [bytes.fromhex(v[1:]) for v in C.values()]

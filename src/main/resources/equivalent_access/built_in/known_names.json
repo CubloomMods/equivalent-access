@@ -8,13 +8,13 @@
     "economy/values/*": { "values": "", "builtInValues": "" },
     "bestiary/settings.json": "",
     "bestiary/creatures/*/*": "",
-    "estate/holdings.json": {
+    "chronicle/stories.json": {
         "baseIncome": "",
         "capMinutes": "",
         "bulkAmount": "",
         "mostPerPurchase": "",
         "listedInHover": "",
-        "holdings": [{
+        "stories": [{
             "id": "", "name": "", "icon": "", "baseCost": "", "incomePerMinute": "",
             "costGrowth": "", "capMinutes": "", "scene": "", "maxOwned": "",
             "tiers": [{ "at": "", "percent": "", "capMinutes": "", "costGrowth": "" }]

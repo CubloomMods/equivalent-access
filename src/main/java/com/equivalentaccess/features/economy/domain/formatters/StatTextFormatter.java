@@ -23,7 +23,7 @@ public final class StatTextFormatter {
             case Constants.Condition.KILLED_STAT -> "Defeat " + NumberFormatter.full(value);
             case Constants.Condition.WALKED_STAT -> "Walk " + NumberFormatter.full(value);
             case "income" -> CoinTextFormatter.mark(value) + "/min";
-            case "holdings" -> NumberFormatter.full(value) + " holdings";
+            case "stories" -> NumberFormatter.full(value) + " stories";
             case "earned" -> CoinTextFormatter.mark(value) + " earned";
             default -> CoinTextFormatter.mark(value);
         };
@@ -46,7 +46,7 @@ public final class StatTextFormatter {
             case Constants.Condition.WALKED_STAT ->
                     "walking " + NumberFormatter.full(value) + " blocks";
             case "income" -> "an income of " + CoinTextFormatter.mark(value) + "/min";
-            case "holdings" -> NumberFormatter.full(value) + " holdings";
+            case "stories" -> NumberFormatter.full(value) + " stories";
             case "earned" -> CoinTextFormatter.mark(value) + " earned in total";
             default -> CoinTextFormatter.mark(value) + " in your account";
         };

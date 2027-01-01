@@ -56,16 +56,16 @@ class UnknownNamesServiceTest {
         /** An old file and a misspelt setting are named. */
         @Test
         void problemsNameAnUnknownFileAndSetting() throws IOException {
-            Path old = write("estate.json", "{}");
-            Path holdings =
+            Path old = write("chronicle.json", "{}");
+            Path stories =
                     write(
-                            "estate/holdings.json",
-                            "{\"holdings\":[{\"id\":\"farm\",\"basecost\":1}]}");
+                            "chronicle/stories.json",
+                            "{\"stories\":[{\"id\":\"farm\",\"basecost\":1}]}");
 
             assertEquals(
                     List.of(
                             old + ": the mod reads no file of this name",
-                            holdings + ": unknown setting 'holdings[1].basecost'"),
+                            stories + ": unknown setting 'stories[1].basecost'"),
                     service().problems());
         }
 
