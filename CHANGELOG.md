@@ -6,6 +6,7 @@
 
 - A Chronicle scene starts from its beginning when its page opens and when one is bought.
 - A moving Chronicle scene no longer shows as stripes when GeckoLib is installed.
+- The first Codex opened after joining has all its tabs, instead of adding them a moment later.
 - The words of the sale question and of the notice over the grid no longer smear on the page.
 - Behind the sale question, items no longer light up or show their price over it.
 

@@ -240,6 +240,7 @@ public final class IncomeSlice implements TabSlice {
                     }
                 });
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, e -> onTick(e.getServer()));
+        NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent.class, this::onJoined);
         NeoForge.EVENT_BUS.addListener(PlayerContainerEvent.Open.class, this::onCodexOpened);
         NeoForge.EVENT_BUS.addListener(
                 PlayerEvent.PlayerLoggedOutEvent.class,
@@ -272,6 +273,13 @@ public final class IncomeSlice implements TabSlice {
             notices.check(player);
             // keeps the tab's count of full stories right on every tab
             if (CodexSessionState.isOpenFor(player)) service.sendState(player);
+        }
+    }
+
+    /** Sends the chronicle on joining, so that the first Codex opens with its tab. */
+    private void onJoined(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            service.sendState(player);
         }
     }
 

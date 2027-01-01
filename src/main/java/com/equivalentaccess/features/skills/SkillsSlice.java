@@ -65,6 +65,7 @@ public final class SkillsSlice implements TabSlice {
     @Override
     public void registerCommon(IEventBus modBus) {
         modBus.addListener(RegisterPayloadHandlersEvent.class, this::registerMessages);
+        NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent.class, this::onJoined);
         NeoForge.EVENT_BUS.addListener(PlayerContainerEvent.Open.class, this::onCodexOpened);
         NeoForge.EVENT_BUS.addListener(
                 PlayerEvent.Clone.class,
@@ -94,6 +95,13 @@ public final class SkillsSlice implements TabSlice {
         SkillsTabHandler page = new SkillsTabHandler();
         page.register(tabs);
         client = Optional.of(page::handle);
+    }
+
+    /** Sends the schools on joining, so that the first Codex opens with its tab. */
+    private void onJoined(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            service.sendState(player);
+        }
     }
 
     /** Tells an opening Codex about the schools, so that it knows whether to offer the tab. */
