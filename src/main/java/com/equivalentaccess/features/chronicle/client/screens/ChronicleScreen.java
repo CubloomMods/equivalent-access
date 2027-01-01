@@ -8,6 +8,7 @@ import com.equivalentaccess.features.chronicle.client.renderers.ChronicleEffects
 import com.equivalentaccess.features.chronicle.client.renderers.IndexPageRenderer;
 import com.equivalentaccess.features.chronicle.client.renderers.StoryPageRenderer;
 import com.equivalentaccess.features.chronicle.client.states.CollectionState;
+import com.equivalentaccess.features.chronicle.client.states.SceneClockState;
 import com.equivalentaccess.features.chronicle.client.widgets.ChronicleButtonsWidget;
 import com.equivalentaccess.features.chronicle.client.widgets.HitButtonWidget;
 import com.equivalentaccess.features.chronicle.domain.calculators.ChronicleViewCalculator;
@@ -20,6 +21,7 @@ import com.equivalentaccess.features.codex.client.screens.CodexHostScreen;
 import com.equivalentaccess.features.codex.client.screens.CodexPanelScreen;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -38,6 +40,9 @@ public final class ChronicleScreen implements CodexPanelScreen {
 
     /** The contents page. */
     private final IndexPageRenderer index = new IndexPageRenderer();
+
+    /** Since when the open page has shown what it shows. */
+    private final SceneClockState clock = new SceneClockState();
 
     /** The animations. */
     private final ChronicleEffectsRenderer effects;
@@ -61,6 +66,7 @@ public final class ChronicleScreen implements CodexPanelScreen {
     @Override
     public void onShow() {
         effects.forget();
+        clock.forget();
         ask();
     }
 
@@ -102,7 +108,9 @@ public final class ChronicleScreen implements CodexPanelScreen {
                                     draw,
                                     row,
                                     current.balance(),
-                                    effects.reveal(row.id(), current.theme()));
+                                    effects.reveal(row.id(), current.theme()),
+                                    // buying one more starts the scene again
+                                    clock.ticks(row.id() + " " + row.owned(), Util.getMillis()));
                             effects.draw(draw, row.id());
                             StoryPageRenderer.hover(draw, row, mx, my);
                             StoryPageRenderer.help(draw, row, mx, my);
@@ -188,6 +196,7 @@ public final class ChronicleScreen implements CodexPanelScreen {
         }
         int at = Math.max(0, Math.min(line, Constants.Income.ROWS_PER_PAGE - 1));
         open = Optional.empty();
+        clock.forget();
         offer();
         buttons.ifPresent(b -> host.ifPresent(current -> current.focus(b.line(at))));
     }

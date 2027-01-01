@@ -4,9 +4,11 @@ import static com.equivalentaccess.core.constants.Constants.Income.PAGE_LEFT;
 import static com.equivalentaccess.core.constants.Constants.Income.PAGE_RIGHT;
 
 import com.equivalentaccess.core.constants.Constants;
+import com.equivalentaccess.features.chronicle.client.calculators.SceneFrameCalculator;
 import com.equivalentaccess.features.chronicle.client.states.CollectionState;
 import com.equivalentaccess.features.chronicle.client.states.PictureState;
 import com.equivalentaccess.features.chronicle.client.states.PointState;
+import com.equivalentaccess.features.chronicle.client.states.SheetState;
 import com.equivalentaccess.features.chronicle.client.widgets.HitButtonWidget;
 import com.equivalentaccess.features.chronicle.domain.calculators.ChronicleViewCalculator;
 import com.equivalentaccess.features.chronicle.domain.entities.SpanEntity;
@@ -263,19 +265,21 @@ public final class ChronicleDrawRenderer {
         g.renderComponentTooltip(host.font(), lines, mouseX, mouseY);
     }
 
-    /** A story's scene, inked in from the left as far as {@code reveal}, of 0 to 1. */
-    void scene(ChronicleRowDto row, int x, int y, float reveal) {
+    /** A story's scene, {@code ticks} into its movement, inked in as far as {@code reveal}. */
+    void scene(ChronicleRowDto row, int x, int y, float reveal, long ticks) {
         PictureState picture = SceneArtRenderer.of(row);
+        SheetState sheet = SceneArtRenderer.sheet(picture.sprite());
+        int frame = SceneFrameCalculator.at(sheet.steps(), ticks);
         int inked = Math.round(Constants.Income.SCENE_WIDTH * reveal);
         if (inked < Constants.Income.SCENE_WIDTH) {
             // without blending the faint colour would be ignored
             RenderSystem.enableBlend();
             tint(host.theme().fadedScene());
-            picture(picture, x, y, Constants.Income.SCENE_WIDTH);
+            picture(picture, sheet, frame, x, y, Constants.Income.SCENE_WIDTH);
             g.setColor(1, 1, 1, 1);
             RenderSystem.disableBlend();
         }
-        picture(picture, x, y, inked);
+        picture(picture, sheet, frame, x, y, inked);
         if (inked > 0 && inked < Constants.Income.SCENE_WIDTH) {
             fill(x + inked, y, 1, Constants.Income.SCENE_HEIGHT, wax());
         }
@@ -291,18 +295,19 @@ public final class ChronicleDrawRenderer {
                 (colour >>> 24) / 255f);
     }
 
-    /** The left part of a scene picture, {@code width} wide. */
-    private void picture(PictureState picture, int x, int y, int width) {
-        g.blitSprite(
-                picture.sprite(),
-                Constants.Income.SCENE_WIDTH,
-                Constants.Income.SCENE_HEIGHT,
-                0,
-                0,
+    /** The left part of one frame of a scene picture, {@code width} wide. */
+    private void picture(
+            PictureState picture, SheetState sheet, int frame, int x, int y, int width) {
+        g.blit(
+                SceneArtRenderer.file(picture.sprite()),
                 host.left() + x,
                 host.top() + y,
+                0,
+                frame * Constants.Income.SCENE_HEIGHT,
                 width,
-                Constants.Income.SCENE_HEIGHT);
+                Constants.Income.SCENE_HEIGHT,
+                Constants.Income.SCENE_WIDTH,
+                sheet.count() * Constants.Income.SCENE_HEIGHT);
     }
 
     /** An item's picture, washed out when it is not yet the player's. */

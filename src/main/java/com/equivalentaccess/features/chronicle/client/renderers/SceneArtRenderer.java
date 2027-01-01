@@ -1,11 +1,18 @@
 package com.equivalentaccess.features.chronicle.client.renderers;
 
 import com.equivalentaccess.core.constants.Constants;
+import com.equivalentaccess.features.chronicle.client.states.FrameState;
 import com.equivalentaccess.features.chronicle.client.states.PictureState;
+import com.equivalentaccess.features.chronicle.client.states.SheetState;
 import com.equivalentaccess.features.chronicle.game.dtos.ChronicleRowDto;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
+import net.minecraft.client.renderer.texture.SpriteContents;
+import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
 import net.minecraft.resources.ResourceLocation;
 
 /** The ink scene of a story: a resource pack's sprite, or the workshop with the item. */
@@ -24,6 +31,29 @@ final class SceneArtRenderer {
                         new PictureState(
                                 sprite(Constants.Income.DEFAULT_SCENE, row.stage()).orElseThrow(),
                                 true));
+    }
+
+    /** The frames in a sprite's file and the order they show in. */
+    static SheetState sheet(ResourceLocation name) {
+        SpriteContents contents =
+                Minecraft.getInstance().getGuiSprites().getSprite(name).contents();
+        Optional<AnimationMetadataSection> animation =
+                contents.metadata().getSection(AnimationMetadataSection.SERIALIZER);
+        if (animation.isEmpty()) return new SheetState(1, List.of());
+        List<FrameState> steps = new ArrayList<>();
+        animation.get().forEachFrame((index, ticks) -> steps.add(new FrameState(index, ticks)));
+        int[] frames = contents.getUniqueFrames().toArray();
+        if (steps.isEmpty()) {
+            for (int index : frames) {
+                steps.add(new FrameState(index, animation.get().getDefaultFrameTime()));
+            }
+        }
+        return new SheetState(Arrays.stream(frames).max().orElse(0) + 1, steps);
+    }
+
+    /** The file a sprite is read from. */
+    static ResourceLocation file(ResourceLocation name) {
+        return name.withPath("textures/gui/sprites/" + name.getPath() + ".png");
     }
 
     /** Whether some resource pack or the mod has the sprite. */

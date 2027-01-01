@@ -489,6 +489,9 @@ public final class Constants {
         /** The numbers owned at which a scene grows, for a story without tiers. */
         public static final List<Integer> SCENE_STEPS = List.of(10, 25, 50);
 
+        /** How long one tick of the game lasts. */
+        public static final int MILLIS_PER_TICK = 50;
+
         /** A scene picture's width. */
         public static final int SCENE_WIDTH = 152;
 

@@ -22,12 +22,16 @@ import net.minecraft.network.chat.Component;
 public final class StoryPageRenderer {
     /** Draws the whole page. */
     public static void render(
-            ChronicleDrawRenderer draw, ChronicleRowDto row, long balance, float reveal) {
+            ChronicleDrawRenderer draw,
+            ChronicleRowDto row,
+            long balance,
+            float reveal,
+            long ticks) {
         draw.text(ChronicleDrawRenderer.words("index"), PAGE_LEFT, 11, draw.wax());
         draw.centred(Component.literal(row.name()), PAGE_MIDDLE + 8, 11, draw.ink());
         draw.right(Component.literal("<  >"), PAGE_RIGHT, 11, draw.ink());
         draw.rule(24);
-        draw.scene(row, PAGE_LEFT, 40, reveal);
+        draw.scene(row, PAGE_LEFT, 40, reveal, ticks);
         draw.text(
                 row.tier() > 0
                         ? ChronicleDrawRenderer.words(
