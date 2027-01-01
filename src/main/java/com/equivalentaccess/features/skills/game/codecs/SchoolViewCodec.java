@@ -4,6 +4,7 @@ import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.skills.domain.entities.NeedEntity;
 import com.equivalentaccess.features.skills.domain.entities.RankViewEntity;
 import com.equivalentaccess.features.skills.domain.entities.SchoolViewEntity;
+import com.equivalentaccess.features.skills.domain.entities.SkillEffectEntity;
 import com.equivalentaccess.features.skills.domain.entities.SkillTextEntity;
 import com.equivalentaccess.features.skills.domain.entities.SkillViewEntity;
 import net.minecraft.network.FriendlyByteBuf;
@@ -80,8 +81,7 @@ public final class SchoolViewCodec {
         buf.writeUtf(s.also());
         buf.writeUtf(s.buttonLabel());
         buf.writeUtf(s.buttonSchool());
-        buf.writeUtf(s.text().description());
-        buf.writeUtf(s.text().chant());
+        writeText(buf, s.text());
     }
 
     /** Reads a skill. */
@@ -98,7 +98,29 @@ public final class SchoolViewCodec {
                 buf.readUtf(),
                 buf.readUtf(),
                 buf.readUtf(),
-                new SkillTextEntity(buf.readUtf(), buf.readUtf()));
+                readText(buf));
+    }
+
+    /** Writes what the pack says. */
+    private static void writeText(FriendlyByteBuf buf, SkillTextEntity t) {
+        buf.writeUtf(t.description());
+        buf.writeUtf(t.chant());
+        buf.writeCollection(
+                t.effects(),
+                (out, effect) -> {
+                    out.writeUtf(effect.iconJson());
+                    out.writeUtf(effect.text());
+                });
+        buf.writeUtf(t.noteIconJson());
+    }
+
+    /** Reads what the pack says. */
+    private static SkillTextEntity readText(FriendlyByteBuf buf) {
+        return new SkillTextEntity(
+                buf.readUtf(),
+                buf.readUtf(),
+                buf.readList(in -> new SkillEffectEntity(in.readUtf(), in.readUtf())),
+                buf.readUtf());
     }
 
     /** Writes one line of a card. */

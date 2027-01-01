@@ -32,6 +32,8 @@ One file per school in `config/equivalent_access/skills/`; the file name is the 
 | `skills[].button` | Optional. Your own button on the card: see below |
 | `skills[].note` | A few words beside the price |
 | `skills[].description`, `chant` | What the skill does and the words spoken to use it: a text or a language key |
+| `skills[].effects` | Short lines shown in place of the description: `{ "icon": "minecraft:water_bucket", "text": "Puts out fire" }`. The text may use Minecraft's `§` colour codes |
+| `skills[].noteIcon` | An item drawn before the note |
 | `seal.description` | A text or language key about the rank, above the rows of the skills it opens |
 
 A skill or seal opens in a panel beside the window. Its buttons step to the next one, the mouse wheel or

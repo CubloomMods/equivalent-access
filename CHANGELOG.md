@@ -13,6 +13,7 @@
 ### Added
 
 - A skill can carry a `description` and a `chant`, and a seal a `description`, each a text or a language key.
+- A skill can carry `effects`, short lines with an icon, and a `noteIcon`.
 - A resource pack can give a Keepsake, a Summoning Sigil and a Knowledge Scroll a picture of its own for each story,
   creature and knowledge set.
 - The sounds of using a sigil, a voucher and a scroll can be replaced in `sounds.json`.
