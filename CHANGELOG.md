@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- Other mods' buttons above the window, such as a quest book's, work from the Codex.
 - An Estate scene starts from its beginning when its page opens and when one is bought.
 - A moving Estate scene no longer shows as stripes when GeckoLib is installed.
 - The first Codex opened after joining has all its tabs, instead of adding them a moment later.

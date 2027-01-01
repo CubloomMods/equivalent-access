@@ -415,6 +415,9 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu>
         panel(currentTab).mouseReleased();
         if (swallowRelease) {
             swallowRelease = false;
+            // a button still gets its release, as other mods' buttons act on it; the slots do not
+            setDragging(false);
+            getChildAt(mx, my).ifPresent(child -> child.mouseReleased(mx, my, button));
             return true;
         }
         return super.mouseReleased(mx, my, button);
