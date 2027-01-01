@@ -1,6 +1,7 @@
 package com.equivalentaccess.features.codex.client.screens;
 
 import com.equivalentaccess.core.constants.Constants;
+import com.equivalentaccess.features.codex.client.calculators.NoticePlaceCalculator;
 import com.equivalentaccess.features.codex.client.formatters.PriceLinesFormatter;
 import com.equivalentaccess.features.codex.client.renderers.CoinFlightRenderer;
 import com.equivalentaccess.features.codex.client.widgets.SearchBoxWidget;
@@ -26,6 +27,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.util.FormattedCharSequence;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -57,6 +59,9 @@ public final class CollectionScreen implements CodexPanelScreen {
 
     /** The flight whose start was noted, and where the mouse was then. */
     private int flown, flownFromX, flownFromY;
+
+    /** The notice whose place was noted, and where the mouse was then. */
+    private int noticed, noticeX, noticeY;
 
     /** The collection tab of this window. */
     public CollectionScreen(
@@ -263,7 +268,6 @@ public final class CollectionScreen implements CodexPanelScreen {
         scrollbar(host, g);
         coins(host, g, progress, mx, my, right - 16, oy + 6);
         if (shown.isEmpty()) emptyMessage(host, g);
-        codex.notice().ifPresent(notice -> notice(host, g, notice));
         if (help) shortcuts(host, g, mx, my);
         OptionalInt hovered = entryAt(mx, my);
         if (hovered.isPresent()) {
@@ -271,6 +275,7 @@ public final class CollectionScreen implements CodexPanelScreen {
             codex.newItems().seen(entry.itemId());
             if (screen.getMenu().getCarried().isEmpty()) price(host, g, entry, mx, my);
         }
+        notice(host, g, mx, my);
     }
 
     /** A solid box with a thin edge, for words that float over the page. */
@@ -333,22 +338,42 @@ public final class CollectionScreen implements CodexPanelScreen {
                 false);
     }
 
-    /** A strip over the foot of the grid, with as many lines as the words need. */
-    private static void notice(CodexHostScreen host, GuiGraphics g, Component notice) {
-        int width = Constants.Codex.GRID_COLUMNS * Constants.Codex.CELL;
-        List<FormattedCharSequence> lines = host.font().split(notice, width - 12);
-        int x = host.left() + Constants.Codex.GRID_X;
-        int y = host.top() + Constants.Codex.NOTICE_Y;
+    /** A small tag by where the mouse was when the trade was refused, above everything else. */
+    private void notice(CodexHostScreen host, GuiGraphics g, int mx, int my) {
+        // behind an open question there is no mouse to note
+        if (noticed != codex.notices() && mx != Constants.Codex.NO_MOUSE) {
+            noticed = codex.notices();
+            noticeX = mx;
+            noticeY = my;
+        }
+        if (codex.notice().isEmpty() || noticed != codex.notices()) return;
+        Component notice = codex.notice().get();
+        boolean locked =
+                notice.getContents() instanceof TranslatableContents words
+                        && words.getKey().equals(Constants.Codex.LOCKED_NOTICE_KEY);
+        List<FormattedCharSequence> lines =
+                host.font().split(notice, Constants.Codex.NOTICE_TEXT_WIDTH);
+        int icon = locked ? 10 : 0;
+        int text = lines.stream().mapToInt(host.font()::width).max().orElse(0);
+        int width = text + icon + 10;
+        int height = lines.size() * 10 + 6;
+        int x =
+                NoticePlaceCalculator.left(
+                        noticeX, width, g.guiWidth(), Constants.Codex.NOTICE_EDGE);
+        int y =
+                NoticePlaceCalculator.top(
+                        noticeY, height, Constants.Codex.NOTICE_GAP, Constants.Codex.NOTICE_EDGE);
         g.pose().pushPose();
-        g.pose().translate(0, 0, 300);
-        int bottom = y + lines.size() * 10 + 8;
-        strip(g, x, y, x + width, bottom, host.theme().selection(), host.theme().bad());
+        // above the price tooltip, which opens at the mouse too
+        g.pose().translate(0, 0, 500);
+        strip(g, x, y, x + width, y + height, host.theme().selection(), host.theme().bad());
+        if (locked) g.blitSprite(ModIdFormatter.id("codex/lock"), x + 5, y + 3, 6, 8);
         for (int i = 0; i < lines.size(); i++) {
             g.drawString(
                     host.font(),
                     lines.get(i),
-                    x + (width - host.font().width(lines.get(i))) / 2,
-                    y + 5 + i * 10,
+                    x + 5 + icon,
+                    y + 4 + i * 10,
                     host.theme().bad(),
                     false);
         }

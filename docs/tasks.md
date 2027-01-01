@@ -32,3 +32,4 @@ Every task of Equivalent Access, its status and its pull requests. An ID is neve
 | [0026](tasks/0026.md) | Call holdings stories | In review | [#48](https://github.com/CubloomMods/equivalent-access/pull/48) |
 | [0027](tasks/0027.md) | Open skills in a panel beside the window | In review | [#48](https://github.com/CubloomMods/equivalent-access/pull/48) |
 | [0028](tasks/0028.md) | Warn before an item is lost | In review | [#48](https://github.com/CubloomMods/equivalent-access/pull/48) |
+| [0029](tasks/0029.md) | Smaller trade warnings | In review | [#48](https://github.com/CubloomMods/equivalent-access/pull/48) |

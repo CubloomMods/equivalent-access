@@ -221,10 +221,20 @@ public final class Constants {
         /** A mouse position over nothing, for what lies behind an open question. */
         public static final int NO_MOUSE = -10_000;
 
-        /** Top of the line that says why a trade failed, inside the window. */
-        public static final int NOTICE_Y = 110;
+        /** The widest words of the tag that says why a trade failed. */
+        public static final int NOTICE_TEXT_WIDTH = 140;
 
-        /** Client ticks that line stays. */
+        /** The space between that tag and the mouse. */
+        public static final int NOTICE_GAP = 6;
+
+        /** The least space between that tag and the screen's edge. */
+        public static final int NOTICE_EDGE = 2;
+
+        /** The words of a sale refused by a lock, which get a padlock. */
+        public static final String LOCKED_NOTICE_KEY =
+                "message.equivalent_access.trade_item_locked";
+
+        /** Client ticks that tag stays. */
         public static final int NOTICE_TICKS = 80;
 
         /** Left edge of the scrollbar inside the window. */

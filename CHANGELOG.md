@@ -22,6 +22,7 @@
 
 ### Changed
 
+- Why a trade failed shows as a small tag by the mouse, not a strip over the grid.
 - Selling something that cannot be bought back asks first, and its tooltip warns in red.
 - A skill or seal opens in a panel beside the window, so that the ring stays whole.
 - Arrow keys move the panel to the next skill or seal.
