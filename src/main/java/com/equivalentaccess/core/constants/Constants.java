@@ -218,6 +218,9 @@ public final class Constants {
         /** Top edge of the sell slot. */
         public static final int SELL_Y = 19;
 
+        /** A mouse position over nothing, for what lies behind an open question. */
+        public static final int NO_MOUSE = -10_000;
+
         /** Top of the line that says why a trade failed, inside the window. */
         public static final int NOTICE_Y = 110;
 

@@ -246,11 +246,14 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu>
     /** Draws the window, then over it the panel and the question or the tooltip. */
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
-        super.render(g, mx, my, pt);
+        Optional<ConfirmSalePayload> asked = codex.question(menu.containerId);
+        // behind a question nothing lights up or names itself
+        int overX = asked.isPresent() ? Constants.Codex.NO_MOUSE : mx;
+        int overY = asked.isPresent() ? Constants.Codex.NO_MOUSE : my;
+        super.render(g, overX, overY, pt);
         padlocks(g);
         balanceSpot = Optional.empty();
-        panel(currentTab).render(this, g, mx, my, pt);
-        Optional<ConfirmSalePayload> asked = codex.question(menu.containerId);
+        panel(currentTab).render(this, g, overX, overY, pt);
         if (asked.isPresent()) {
             question.render(this, g, asked.get(), mx, my);
         } else {

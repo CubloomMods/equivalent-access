@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed
+
+- The words of the sale question and of the notice over the grid no longer smear on the page.
+- Behind the sale question, items no longer light up or show their price over it.
+
 ### Added
 
 - A resource pack can give a Keepsake, a Summoning Sigil and a Knowledge Scroll a picture of its own for each story,

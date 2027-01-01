@@ -344,8 +344,13 @@ public final class CollectionScreen implements CodexPanelScreen {
         int bottom = y + lines.size() * 10 + 8;
         strip(g, x, y, x + width, bottom, host.theme().selection(), host.theme().bad());
         for (int i = 0; i < lines.size(); i++) {
-            g.drawCenteredString(
-                    host.font(), lines.get(i), x + width / 2, y + 5 + i * 10, host.theme().bad());
+            g.drawString(
+                    host.font(),
+                    lines.get(i),
+                    x + (width - host.font().width(lines.get(i))) / 2,
+                    y + 5 + i * 10,
+                    host.theme().bad(),
+                    false);
         }
         g.pose().popPose();
     }

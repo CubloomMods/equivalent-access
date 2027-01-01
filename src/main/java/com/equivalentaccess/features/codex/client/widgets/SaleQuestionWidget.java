@@ -42,12 +42,14 @@ public final class SaleQuestionWidget {
         g.pose().translate(0, 0, 400);
         g.blitSprite(ModIdFormatter.id("codex/panel"), left, top, WIDTH, height);
         for (int i = 0; i < lines.size(); i++) {
-            g.drawCenteredString(
+            // no shadow: dark words on the page smear under one
+            g.drawString(
                     host.font(),
                     lines.get(i),
-                    left + WIDTH / 2,
+                    left + (WIDTH - host.font().width(lines.get(i))) / 2,
                     top + 9 + i * 11,
-                    i == 0 ? host.theme().title() : host.theme().text());
+                    i == 0 ? host.theme().title() : host.theme().text(),
+                    false);
         }
         button(host, g, "screen.equivalent_access.keep", keepLeft(), mx, my);
         String sell = sale.unchecked() ? "sell_anyway" : "sell_it";
