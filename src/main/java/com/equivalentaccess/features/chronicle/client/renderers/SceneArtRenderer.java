@@ -11,7 +11,9 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
+import net.minecraft.client.renderer.texture.SimpleTexture;
 import net.minecraft.client.renderer.texture.SpriteContents;
+import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
 import net.minecraft.resources.ResourceLocation;
 
@@ -51,9 +53,17 @@ final class SceneArtRenderer {
         return new SheetState(Arrays.stream(frames).max().orElse(0) + 1, steps);
     }
 
-    /** The file a sprite is read from. */
+    /**
+     * The file a sprite is read from, held as a plain texture with every frame. A mod that animates
+     * textures, such as GeckoLib, would otherwise load only one frame of a moving scene.
+     */
     static ResourceLocation file(ResourceLocation name) {
-        return name.withPath("textures/gui/sprites/" + name.getPath() + ".png");
+        ResourceLocation file = name.withPath("textures/gui/sprites/" + name.getPath() + ".png");
+        TextureManager textures = Minecraft.getInstance().getTextureManager();
+        if (textures.getTexture(file, null) == null) {
+            textures.register(file, new SimpleTexture(file));
+        }
+        return file;
     }
 
     /** Whether some resource pack or the mod has the sprite. */

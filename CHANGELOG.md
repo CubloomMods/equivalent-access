@@ -5,6 +5,7 @@
 ### Fixed
 
 - A Chronicle scene starts from its beginning when its page opens and when one is bought.
+- A moving Chronicle scene no longer shows as stripes when GeckoLib is installed.
 - The words of the sale question and of the notice over the grid no longer smear on the page.
 - Behind the sale question, items no longer light up or show their price over it.
 
