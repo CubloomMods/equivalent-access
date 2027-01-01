@@ -96,7 +96,8 @@ public final class CodexTradingService {
                             count,
                             result.quote().total(),
                             lines(offered),
-                            offered.worstHolding() == Enums.Holding.UNKNOWN));
+                            offered.worstHolding() == Enums.Holding.UNKNOWN,
+                            offered.holdsAny(id -> !prices.buysBack(id))));
         } else {
             refuse(player, result.failure().get().reason(), result.quote().untradable());
         }

@@ -21,6 +21,7 @@
 
 ### Changed
 
+- Selling something that cannot be bought back asks first, and its tooltip warns in red.
 - A skill or seal opens in a panel beside the window, so that the ring stays whole. The panel has arrows to the
   next one by keyboard, and a seal lists the skills it opens, each opened by clicking it.
 - Buying a skill or seal takes a second press. Short of coins, the price turns red and the button says how many

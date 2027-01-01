@@ -188,6 +188,8 @@
   "screen.equivalent_access.sell_anyway": "Sell anyway",
   "screen.equivalent_access.confirm_filled": "It holds things. Sell all?",
   "screen.equivalent_access.confirm_altered": "This is not like new. Sell it?",
+  "screen.equivalent_access.confirm_no_buy_back": "You can't buy this back.",
+  "screen.equivalent_access.confirm_sell": "Sell it?",
   "screen.equivalent_access.times": "%s x %s",
   "screen.equivalent_access.and_more": "and %s more",
   "screen.equivalent_access.you_get": "You get %s",

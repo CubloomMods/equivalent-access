@@ -141,6 +141,19 @@ class PriceListServiceTest {
         }
     }
 
+    /** Cases for {@code buysBack()}. */
+    @Nested
+    @DisplayName("Method buysBack() behaves correctly")
+    class BuysBack {
+        /** What a sale teaches must itself be something that can be bought. */
+        @Test
+        void buysBackNeedsSomethingTaughtThatCanBeBought() {
+            assertTrue(taught.buysBack("a:gem"));
+            assertFalse(taught.buysBack("a:rock"));
+            assertFalse(taught.buysBack("a:none"));
+        }
+    }
+
     /** A tome priced only by what it holds. */
     private final PriceListService variants =
             new PriceListService(

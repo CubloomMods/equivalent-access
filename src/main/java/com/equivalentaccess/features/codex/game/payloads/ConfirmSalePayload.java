@@ -18,6 +18,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
  * @param total what it would pay
  * @param contents what is inside, all of which is sold too
  * @param unchecked it cannot be told what else is inside, and whatever is will be destroyed
+ * @param noBuyBack the item, or something inside it, cannot be bought back once sold
  */
 public record ConfirmSalePayload(
         int containerId,
@@ -26,7 +27,8 @@ public record ConfirmSalePayload(
         int count,
         long total,
         List<ContentLineDto> contents,
-        boolean unchecked)
+        boolean unchecked,
+        boolean noBuyBack)
         implements CustomPacketPayload {
     /** Keeps its own copy. */
     public ConfirmSalePayload {
@@ -54,6 +56,7 @@ public record ConfirmSalePayload(
         buffer.writeVarLong(sale.total());
         CONTENTS.encode(buffer, sale.contents());
         buffer.writeBoolean(sale.unchecked());
+        buffer.writeBoolean(sale.noBuyBack());
     }
 
     /** Reads the question, in the order it was written. */
@@ -65,6 +68,7 @@ public record ConfirmSalePayload(
                 buffer.readVarInt(),
                 buffer.readVarLong(),
                 CONTENTS.decode(buffer),
+                buffer.readBoolean(),
                 buffer.readBoolean());
     }
 

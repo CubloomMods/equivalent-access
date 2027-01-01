@@ -53,6 +53,11 @@ public final class PriceListService {
         return hasValue(itemId) && teaches(itemId).isPresent();
     }
 
+    /** True when a player who sold the item can buy back what the sale taught. */
+    public boolean buysBack(String itemId) {
+        return teaches(itemId).filter(this::canBuy).isPresent();
+    }
+
     /** Where the item's value comes from; empty for one that has none and was not removed. */
     public Optional<ValueOriginEntity> origin(String itemId) {
         return values.origin(itemId);

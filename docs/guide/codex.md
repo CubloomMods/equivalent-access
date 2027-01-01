@@ -50,6 +50,7 @@ Each player sets their own looks and sounds under Config, You:
 - Click buys one onto the cursor, and shift-click buys a full stack. Items you cannot afford are greyed.
 - Shift-click an inventory item, or put it on the sell slot, to sell it. Right-click on the sell slot sells one.
 - Selling one item learns it.
+- Selling something that cannot be bought back asks first, and its tooltip says so in red.
 - Every item shows what it sells for, in any inventory; the collection shows what one costs. Shift adds the other prices.
 - The **?** beside the title explains locking.
 - Search by name, or by mod with `@modid`.

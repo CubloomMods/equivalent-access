@@ -13,7 +13,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
-/** The question drawn over the Codex before a sale that loses something. */
+/** The question drawn over the Codex before a sale that loses something for good. */
 public final class SaleQuestionWidget {
     /** The dialog's width in pixels. */
     private static final int WIDTH = 172;
@@ -101,15 +101,17 @@ public final class SaleQuestionWidget {
     /** What the sale would lose, one line per reason. */
     private static List<Component> lines(ConfirmSalePayload sale) {
         List<Component> lines = new ArrayList<>();
+        if (sale.noBuyBack()) {
+            lines.add(Component.translatable("screen.equivalent_access.confirm_no_buy_back"));
+        }
         if (sale.unchecked()) {
             lines.add(Component.translatable("screen.equivalent_access.confirm_unchecked"));
             lines.add(Component.translatable("screen.equivalent_access.confirm_destroyed"));
+        } else if (!sale.contents().isEmpty()) {
+            lines.add(Component.translatable("screen.equivalent_access.confirm_filled"));
         } else {
-            lines.add(
-                    Component.translatable(
-                            sale.contents().isEmpty()
-                                    ? "screen.equivalent_access.confirm_altered"
-                                    : "screen.equivalent_access.confirm_filled"));
+            String key = sale.noBuyBack() ? "confirm_sell" : "confirm_altered";
+            lines.add(Component.translatable("screen.equivalent_access." + key));
         }
         lines.add(item(sale.itemId(), sale.count()));
         sale.contents().stream()
