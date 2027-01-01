@@ -32,7 +32,7 @@ public final class SkillCardCalculator {
         if (target.equals("#" + index)) {
             boolean blocked = index > 0 && !school.ranks().get(index - 1).open();
             return Optional.of(
-                    seal(rank, target, balance, blocked ? wayIn(school, index - 1) : NONE));
+                    seal(school, rank, target, balance, blocked ? wayIn(school, index - 1) : NONE));
         }
         return rank.skills().stream()
                 .filter(s -> s.id().equals(target))
@@ -46,7 +46,7 @@ public final class SkillCardCalculator {
                                     || schools.stream()
                                             .anyMatch(o -> o.id().equals(s.buttonSchool()));
                     OptionalInt closed = rank.open() ? NONE : wayIn(school, index);
-                    return skill(rank, s, balance, closed, other, offered);
+                    return skill(school, rank, s, balance, closed, other, offered);
                 });
     }
 
@@ -59,7 +59,11 @@ public final class SkillCardCalculator {
 
     /** The card of a rank's seal. */
     private static SkillCardEntity seal(
-            RankViewEntity rank, String target, long balance, OptionalInt closedBelow) {
+            SchoolViewEntity school,
+            RankViewEntity rank,
+            String target,
+            long balance,
+            OptionalInt closedBelow) {
 
         Enums.CardButton button;
         if (rank.open()) {
@@ -87,7 +91,10 @@ public final class SkillCardCalculator {
                 "",
                 "",
                 new SkillTextEntity(rank.description(), ""),
-                rank.skills());
+                rank.skills(),
+                school.name(),
+                rank.name(),
+                school.color());
     }
 
     /** The card of a skill. */
@@ -96,6 +103,7 @@ public final class SkillCardCalculator {
     }
 
     private static SkillCardEntity skill(
+            SchoolViewEntity school,
             RankViewEntity rank,
             SkillViewEntity s,
             long balance,
@@ -136,6 +144,9 @@ public final class SkillCardCalculator {
                 offered ? s.buttonLabel() : "",
                 offered ? s.buttonSchool() : "",
                 s.text(),
-                List.of());
+                List.of(),
+                school.name(),
+                rank.name(),
+                school.color());
     }
 }

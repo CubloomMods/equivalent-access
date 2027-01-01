@@ -36,7 +36,7 @@ One file per school in `config/equivalent_access/skills/`; the file name is the 
 | `skills[].noteIcon` | An item drawn before the note |
 | `seal.description` | A text or language key about the rank, above the rows of the skills it opens |
 
-A skill or seal opens in a panel beside the window. Its buttons step to the next one, the mouse wheel or
+A skill or seal opens in a panel beside the window. Left and Right step to the next one, the mouse wheel or
 Page Up and Page Down scroll a long text, and buying takes a second press.
 
 The panel shows one line for each requirement: an icon, a name and `have / need`.

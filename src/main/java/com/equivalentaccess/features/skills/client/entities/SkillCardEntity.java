@@ -15,6 +15,7 @@ import java.util.List;
  * @param extraSchool the school that button opens, empty when it runs commands
  * @param text what the pack says about it
  * @param unlocks the skills a seal opens, empty for a skill
+ * @param color the school's colour
  * @param seal whether it is a rank's seal, titled by the rank's name
  */
 public record SkillCardEntity(
@@ -31,7 +32,10 @@ public record SkillCardEntity(
         String extra,
         String extraSchool,
         SkillTextEntity text,
-        List<SkillViewEntity> unlocks) {
+        List<SkillViewEntity> unlocks,
+        String schoolName,
+        String rankName,
+        int color) {
     /** Keeps its own copy of the lines. */
     public SkillCardEntity {
         lines = List.copyOf(lines);

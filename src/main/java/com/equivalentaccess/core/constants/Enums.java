@@ -58,10 +58,6 @@ public final class Enums {
         SEAL,
         /** A skill of the rank shown. */
         SKILL,
-        /** The panel's arrow to the place before the open one. */
-        STEP_BACK,
-        /** The panel's arrow to the place after the open one. */
-        STEP_ON,
         /** A skill in the list of what a seal opens. */
         UNLOCK,
         /** A rank on the side rail. */

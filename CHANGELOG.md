@@ -21,10 +21,12 @@
 ### Changed
 
 - A skill or seal opens in a panel beside the window, so that the ring stays whole. The panel has arrows to the
-  next one, and a seal lists the skills it opens, each opened by clicking it.
+  next one by keyboard, and a seal lists the skills it opens, each opened by clicking it.
 - Buying a skill or seal takes a second press. Coins short are shown as a requirement, and a locked button says
   what is missing.
-- A requirement's name is wrapped instead of cut.
+- A requirement's name is wrapped instead of cut, and is marked with a check or a cross unless it has an icon.
+- The panel has a header with the picture and the school's colour, badges for the price and the note, and the
+  chant in a box.
 - Holdings are now stories, the Estate tab is the Chronicle and the Holding Deed is the Keepsake.
 - Breaking: nothing from earlier versions is read.
   - The item `holding_deed` is now `keepsake`, and its component `holding` is now `story`.

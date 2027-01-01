@@ -9,6 +9,7 @@ import com.equivalentaccess.features.economy.domain.parsers.KilledStatParser;
 import com.equivalentaccess.features.economy.domain.parsers.MinedStatParser;
 import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter;
 import com.equivalentaccess.features.skills.client.calculators.NeedCalculator;
+import com.equivalentaccess.features.skills.client.calculators.PanelScrollCalculator;
 import com.equivalentaccess.features.skills.client.calculators.SkillsLayoutCalculator;
 import com.equivalentaccess.features.skills.client.entities.SearchResultEntity;
 import com.equivalentaccess.features.skills.client.entities.SkillCardEntity;
@@ -17,6 +18,7 @@ import com.equivalentaccess.features.skills.client.states.SkillsPageState;
 import com.equivalentaccess.features.skills.domain.entities.NeedEntity;
 import com.equivalentaccess.features.skills.domain.entities.RankViewEntity;
 import com.equivalentaccess.features.skills.domain.entities.SchoolViewEntity;
+import com.equivalentaccess.features.skills.domain.entities.SkillEffectEntity;
 import com.equivalentaccess.features.skills.domain.entities.SkillViewEntity;
 import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import com.equivalentaccess.shared.text.formatters.NumberFormatter;
@@ -30,7 +32,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
@@ -171,7 +172,7 @@ public final class SkillsRenderer {
                 case HOME -> home(host, g, target);
                 case SEARCH -> magnifier(host, g, target);
                 case SCHOOL, BUTTON, RESULT, OTHER_SCHOOL, EXTRA, CLOSE -> {}
-                case STEP_BACK, STEP_ON, UNLOCK -> {}
+                case UNLOCK -> {}
             }
         }
     }
@@ -255,12 +256,12 @@ public final class SkillsRenderer {
                 .ifPresent(t -> frame(host, g, t, host.theme().good()));
     }
 
-    /** The panel beside the window: what is open, what is said of it, its needs and buttons. */
+    /** The panel beside the window: its header, badges, text, needs and button. */
     public void panel(
             CodexHostScreen host,
             GuiGraphics g,
             SkillCardEntity card,
-            String school,
+            String other,
             SkillsPageState state) {
         CodexThemeEntity theme = host.theme();
         int x = SkillsLayoutCalculator.PANEL_X;
@@ -268,36 +269,14 @@ public final class SkillsRenderer {
         g.pose().pushPose();
         g.pose().translate(0, 0, 300);
         sprite(host, g, "window", x, 0, Constants.Skills.PANEL_WIDTH, 216);
-        Component title =
-                card.seal() ? words("rank_title", card.title()) : Component.literal(card.title());
-        text(host, g, fit(host, title.getString(), 112), x + 6, 8, theme.title());
-        text(host, g, Component.literal("\u00d7"), x + 122, 8, theme.muted());
-        MutableComponent sub =
-                card.button() == Enums.CardButton.OWNED || card.button() == Enums.CardButton.EARN
-                        ? Component.empty()
-                        : (card.price() == 0
-                                        ? words("free")
-                                        : CoinLabelsFormatter.component(card.price()))
-                                .copy();
-        if (card.seal() && card.button() == Enums.CardButton.OWNED) {
-            sub = words("open_rank").copy();
-        }
-        if (!card.note().isEmpty()) {
-            if (!sub.getString().isEmpty()) sub.append(" \u00b7 ");
-            sub.append(card.note());
-        }
-        text(host, g, sub, x + 6, 19, theme.balance());
-        int top = 32;
-        if (!card.other().isEmpty()) {
-            text(host, g, fit(host, "+ " + school, 124), x + 6, 30, theme.text());
-            top = 43;
-        }
+        header(host, g, card, other);
+        badges(host, g, card);
         int below = card.extra().isEmpty() ? foot : foot - 17;
         int needs = below - 4 - needsHeight(host, card);
         if (card.seal()) {
             unlocks(host, g, card, state);
         } else {
-            about(host, g, card, state, top, needs - 4);
+            body(host, g, card, state, needs - 5);
         }
         if (!card.lines().isEmpty()) {
             fill(host, g, x + 6, needs - 3, 124, 1, theme.line());
@@ -310,68 +289,177 @@ public final class SkillsRenderer {
         g.pose().popPose();
     }
 
-    /** What is said of the open skill or seal, as many lines as fit between the two heights. */
-    private void about(
+    /** The picture in a frame, the name, where it belongs and the school's colour under them. */
+    private void header(CodexHostScreen host, GuiGraphics g, SkillCardEntity card, String other) {
+        CodexThemeEntity theme = host.theme();
+        int x = SkillsLayoutCalculator.PANEL_X;
+        sprite(host, g, "node_owned", x + 6, 7, 26, 26);
+        String picture =
+                card.iconJson().equals(Constants.Skills.SEAL_ICON)
+                        ? stackJson(theme.icon("seal", Constants.Skills.SEAL_ICON))
+                        : card.iconJson();
+        scaledIcon(host, g, picture, x + 9, 10, 20);
+        Component title = fit(host, card.title(), 80).copy().withStyle(ChatFormatting.BOLD);
+        text(host, g, title, x + 36, 11, theme.title());
+        text(host, g, Component.literal("\u00d7"), x + 122, 8, theme.muted());
+        String where = card.seal() ? card.schoolName() : card.rankName();
+        if (card.seal() && card.button() == Enums.CardButton.OWNED) {
+            where = words("open_rank").getString();
+        }
+        if (!card.other().isEmpty()) where = "+ " + other;
+        text(host, g, fit(host, where, 86), x + 36, 23, theme.muted());
+        fill(host, g, x + 6, 36, 124, 2, card.color());
+        fill(host, g, x + 6, 38, 124, 1, theme.line());
+    }
+
+    /** The price while it is still to pay, and the note with its picture. */
+    private void badges(CodexHostScreen host, GuiGraphics g, SkillCardEntity card) {
+        int x = SkillsLayoutCalculator.PANEL_X + 6;
+        int end = x + 124;
+        boolean paid =
+                card.button() == Enums.CardButton.OWNED || card.button() == Enums.CardButton.EARN;
+        if (!paid) {
+            Component price =
+                    card.price() == 0 ? words("free") : CoinLabelsFormatter.component(card.price());
+            int width = host.font().width(price) + 10;
+            sprite(host, g, "node_open", x, 43, width, 15);
+            text(host, g, price, x + 5, 47, host.theme().balance());
+            x += width + 4;
+        }
+        if (card.note().isEmpty()) return;
+        String picture = card.text().noteIconJson();
+        int words = host.font().width(card.note());
+        boolean pictured = !picture.isEmpty() && x + words + 22 <= end;
+        int width = Math.min(end - x, words + (pictured ? 22 : 10));
+        sprite(host, g, "node_open", x, 43, width, 15);
+        if (pictured) scaledIcon(host, g, picture, x + 3, 45, 11);
+        int from = x + (pictured ? 17 : 5);
+        text(
+                host,
+                g,
+                fit(host, card.note(), width - (from - x) - 4),
+                from,
+                47,
+                host.theme().text());
+    }
+
+    /**
+     * One row of the panel's text.
+     *
+     * @param icon the stack drawn before it, empty for none
+     * @param indent how far from the panel's edge its words start
+     * @param boxed whether it lies in the chant's box
+     */
+    private record Row(
+            FormattedCharSequence words,
+            int color,
+            int indent,
+            int height,
+            String icon,
+            boolean boxed) {}
+
+    /** A gap, inside the box or outside it. */
+    private static Row gap(int height, boolean boxed) {
+        return new Row(FormattedCharSequence.EMPTY, 0, 0, height, "", boxed);
+    }
+
+    /** The effect lines, or the description when there are none, and the chant in its box. */
+    private static List<Row> written(CodexHostScreen host, SkillCardEntity card) {
+        CodexThemeEntity theme = host.theme();
+        List<Row> rows = new ArrayList<>();
+        for (SkillEffectEntity effect : card.text().effects()) {
+            String icon = effect.iconJson();
+            for (var words : host.font().split(written(effect.text()), 108)) {
+                rows.add(new Row(words, theme.text(), 22, 9, icon, false));
+                icon = "";
+            }
+            rows.add(gap(4, false));
+        }
+        if (card.text().effects().isEmpty() && !card.text().description().isEmpty()) {
+            for (var words : host.font().split(written(card.text().description()), 120)) {
+                rows.add(new Row(words, theme.text(), 6, 9, "", false));
+            }
+            rows.add(gap(4, false));
+        }
+        if (card.text().chant().isEmpty()) return rows;
+        Component chant =
+                Component.literal("\"")
+                        .append(written(card.text().chant()))
+                        .append("\"")
+                        .withStyle(ChatFormatting.ITALIC);
+        rows.add(gap(3, true));
+        for (var words : host.font().split(chant, 112)) {
+            rows.add(new Row(words, theme.muted(), 12, 9, "", true));
+        }
+        rows.add(gap(3, true));
+        return rows;
+    }
+
+    /** The rows that fit between the badges and {@code bottom}, from where they are scrolled. */
+    private void body(
             CodexHostScreen host,
             GuiGraphics g,
             SkillCardEntity card,
             SkillsPageState state,
-            int top,
             int bottom) {
         CodexThemeEntity theme = host.theme();
         int x = SkillsLayoutCalculator.PANEL_X;
-        List<FormattedCharSequence> lines = new ArrayList<>();
-        List<Integer> colors = new ArrayList<>();
-        wrap(host, written(card.text().description()), theme.text(), lines, colors);
-        int rule = -1;
-        if (!card.text().chant().isEmpty()) {
-            if (!lines.isEmpty()) {
-                rule = lines.size();
-                lines.add(FormattedCharSequence.EMPTY);
-                colors.add(theme.line());
+        List<Row> rows = written(host, card);
+        int top = SkillsLayoutCalculator.BODY_TOP;
+        int last =
+                PanelScrollCalculator.lastFitting(
+                        rows.stream().map(Row::height).toList(), bottom - top);
+        int first = state.textScroll(rows.size(), last);
+        int end = first;
+        int boxTop = -1;
+        int boxBottom = -1;
+        for (int y = top; end < rows.size() && y + rows.get(end).height() <= bottom; end++) {
+            if (rows.get(end).boxed()) {
+                if (boxTop < 0) boxTop = y;
+                boxBottom = y + rows.get(end).height();
             }
-            Component chant =
-                    Component.literal("\"")
-                            .append(written(card.text().chant()))
-                            .append("\"")
-                            .withStyle(ChatFormatting.ITALIC);
-            wrap(host, chant, theme.title(), lines, colors);
+            y += rows.get(end).height();
         }
-        int shown = Math.max(0, (bottom - top) / 9);
-        int first = state.textScroll(lines.size(), shown);
-        for (int i = first; i < Math.min(lines.size(), first + shown); i++) {
-            if (i == rule) {
-                fill(host, g, x + 30, top + 9 * (i - first) + 4, 76, 1, colors.get(i));
-                continue;
-            }
+        if (boxTop >= 0) {
+            g.blitSprite(
+                    ModIdFormatter.id("codex/paper"),
+                    host.left() + x + 6,
+                    host.top() + boxTop,
+                    124,
+                    boxBottom - boxTop);
+            fill(host, g, x + 6, boxTop, 2, boxBottom - boxTop, card.color());
+        }
+        int y = top;
+        for (int i = first; i < end; i++) {
+            Row row = rows.get(i);
+            if (!row.icon().isEmpty()) scaledIcon(host, g, row.icon(), x + 6, y - 2, 12);
             g.drawString(
                     host.font(),
-                    lines.get(i),
-                    host.left() + x + 6,
-                    host.top() + top + 9 * (i - first),
-                    colors.get(i),
+                    row.words(),
+                    host.left() + x + row.indent(),
+                    host.top() + y,
+                    row.color(),
                     false);
+            y += row.height();
         }
         if (first > 0) {
-            text(host, g, Component.literal("\u25b2"), x + 127, top, theme.muted());
+            text(host, g, Component.literal("\u25b2"), x + 127, top - 2, theme.muted());
         }
-        if (first + shown < lines.size()) {
-            text(host, g, Component.literal("\u25bc"), x + 127, bottom - 8, theme.muted());
+        if (end < rows.size()) {
+            text(host, g, Component.literal("\u25bc"), x + 127, bottom - 7, theme.muted());
         }
     }
 
-    /** Adds a text to the panel's lines, cut to its width. */
-    private static void wrap(
-            CodexHostScreen host,
-            Component words,
-            int color,
-            List<FormattedCharSequence> lines,
-            List<Integer> colors) {
-        if (words.getString().isEmpty()) return;
-        for (FormattedCharSequence line : host.font().split(words, 120)) {
-            lines.add(line);
-            colors.add(color);
-        }
+    /** An item drawn {@code size} pixels wide and high. */
+    private void scaledIcon(
+            CodexHostScreen host, GuiGraphics g, String json, int x, int y, int size) {
+        g.pose().pushPose();
+        g.pose().translate(host.left() + x, host.top() + y, 0);
+        g.pose().scale(size / 16f, size / 16f, 1);
+        Optional.ofNullable(host.minecraft().level)
+                .flatMap(level -> stacks.resolve(level.registryAccess(), json))
+                .ifPresent((ItemStack stack) -> g.renderItem(stack, 0, 0));
+        g.pose().popPose();
     }
 
     /** A pack's text: translated when it is a language key, else as written. */
@@ -385,7 +473,7 @@ public final class SkillsRenderer {
     public int listTop(CodexHostScreen host, SkillCardEntity card) {
         String words = card.text().description();
         int lines = words.isEmpty() ? 0 : host.font().split(written(words), 120).size();
-        return 32 + 9 * lines + (lines == 0 ? 0 : 4);
+        return SkillsLayoutCalculator.BODY_TOP + 9 * lines + (lines == 0 ? 0 : 4);
     }
 
     /** How many rows of a seal's list fit above its requirements. */
@@ -401,7 +489,7 @@ public final class SkillsRenderer {
         int x = SkillsLayoutCalculator.PANEL_X + 6;
         String words = card.text().description();
         if (!words.isEmpty()) {
-            int y = 32;
+            int y = SkillsLayoutCalculator.BODY_TOP;
             for (FormattedCharSequence line : host.font().split(written(words), 120)) {
                 g.drawString(
                         host.font(), line, host.left() + x, host.top() + y, theme.text(), false);
@@ -453,12 +541,12 @@ public final class SkillsRenderer {
                 name = name.substring(name.lastIndexOf(' ') + 1).toLowerCase(Locale.ROOT);
             }
             Component one = words("need_one", name);
-            if (host.font().width(one) <= 93) return one;
+            if (host.font().width(one) <= 118) return one;
         }
         return words("missing", unmet.size());
     }
 
-    /** The pack's button, the panel's arrows and its button. */
+    /** The pack's button and the panel's. */
     private void buttons(
             CodexHostScreen host, GuiGraphics g, SkillCardEntity card, boolean confirming) {
         CodexThemeEntity theme = host.theme();
@@ -468,18 +556,14 @@ public final class SkillsRenderer {
             sprite(host, g, "button", x + 6, foot - 17, 124, 14);
             centred(host, g, fit(host, card.extra(), 118), x + 68, foot - 14, theme.tabText());
         }
-        sprite(host, g, "button", x + 4, foot, 14, 14);
-        centred(host, g, Component.literal("<"), x + 11, foot + 3, theme.tabText());
-        sprite(host, g, "button", x + 19, foot, 14, 14);
-        centred(host, g, Component.literal(">"), x + 26, foot + 3, theme.tabText());
         boolean press =
                 card.button() == Enums.CardButton.BUY || card.button() == Enums.CardButton.GO_SEAL;
-        sprite(host, g, press ? "button" : "button_off", x + 35, foot, 97, 14);
+        sprite(host, g, press ? "button" : "button_off", x + 6, foot, 124, 14);
         centred(
                 host,
                 g,
-                fit(host, label(host, card, confirming).getString(), 93),
-                x + 83,
+                fit(host, label(host, card, confirming).getString(), 118),
+                x + 68,
                 foot + 3,
                 press ? theme.tabText() : theme.muted());
     }
@@ -502,7 +586,7 @@ public final class SkillsRenderer {
         int right = SkillsLayoutCalculator.PANEL_X + 130;
         int left = SkillsLayoutCalculator.PANEL_X + 6;
         return card.lines().stream()
-                .mapToInt(need -> 9 * needLines(host, need, right - left - 11))
+                .mapToInt(need -> 9 * needLines(host, need, right - left - 10))
                 .sum();
     }
 
@@ -521,12 +605,17 @@ public final class SkillsRenderer {
     private int need(
             CodexHostScreen host, GuiGraphics g, NeedEntity need, int left, int right, int y) {
         int color = need.met() ? host.theme().good() : host.theme().bad();
-        smallIcon(host, g, NeedCalculator.icon(need, host.theme()), left, y);
-        int room = right - left - 11;
+        if (need.icon().isEmpty()) {
+            String mark = need.met() ? "\u2714" : "\u2718";
+            text(host, g, Component.literal(mark), left, y, color);
+        } else {
+            smallIcon(host, g, NeedCalculator.icon(need, host.theme()), left, y);
+        }
+        int room = right - left - 10;
         int line = y;
         for (FormattedCharSequence part : host.font().split(Component.literal(name(need)), room)) {
             g.drawString(
-                    host.font(), part, host.left() + left + 11, host.top() + line, color, false);
+                    host.font(), part, host.left() + left + 10, host.top() + line, color, false);
             line += 9;
         }
         int next = y + 9 * needLines(host, need, room);

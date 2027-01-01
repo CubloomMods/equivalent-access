@@ -231,7 +231,7 @@ public final class SkillsScreen implements CodexPanelScreen {
         return focused()
                 .map(t ->
                         switch (t.kind()) {
-                            case SEAL, SKILL, BUTTON, STEP_BACK, STEP_ON -> true;
+                            case SEAL, SKILL, BUTTON -> true;
                             default -> false;
                         })
                 .orElse(true);
@@ -319,7 +319,6 @@ public final class SkillsScreen implements CodexPanelScreen {
                                     t -> focus(host, t), () -> state.focus(Optional.empty()));
             case CLOSE -> state.focus(Optional.empty());
             case BACK, RANK, PREVIOUS, NEXT, HOME, SEARCH, OTHER_SCHOOL, EXTRA -> {}
-            case STEP_BACK, STEP_ON -> {}
         }
         return true;
     }
@@ -455,8 +454,6 @@ public final class SkillsScreen implements CodexPanelScreen {
                             });
             case BACK -> state.back();
             case CLOSE -> state.closeCard();
-            case STEP_BACK -> turnStop(-1);
-            case STEP_ON -> turnStop(1);
             case UNLOCK -> state.toggle(target.key());
             case SEAL, SKILL -> state.toggle(target.key());
             case RANK -> state.show(Integer.parseInt(target.key()));
@@ -553,8 +550,6 @@ public final class SkillsScreen implements CodexPanelScreen {
             case BACK, HOME -> Optional.of(SkillsRenderer.words("back"));
             case SEARCH -> Optional.of(SkillsRenderer.words("search"));
             case CLOSE -> Optional.of(SkillsRenderer.words("close"));
-            case STEP_BACK -> Optional.of(SkillsRenderer.words("previous"));
-            case STEP_ON -> Optional.of(SkillsRenderer.words("next"));
             case OTHER_SCHOOL ->
                     all.stream()
                             .filter(s -> s.id().equals(target.key()))

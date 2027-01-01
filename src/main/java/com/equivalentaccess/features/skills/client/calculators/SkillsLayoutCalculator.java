@@ -26,6 +26,9 @@ public final class SkillsLayoutCalculator {
     /** How far the schools lie from the middle of the wheel. */
     public static final int WHEEL_RADIUS = 66;
 
+    /** Where the panel's text starts, under its header and badges. */
+    public static final int BODY_TOP = 62;
+
     /** How tall one row of what a seal opens is. */
     public static final int ROW = 12;
 
@@ -188,10 +191,6 @@ public final class SkillsLayoutCalculator {
             List<SchoolViewEntity> schools, SchoolViewEntity school, SkillsPageState state) {
         List<SkillTargetEntity> out = new ArrayList<>();
         out.add(button());
-        if (stops(school, state.rank(school)).size() > 1) {
-            out.add(step(Enums.SkillTarget.STEP_BACK, 4));
-            out.add(step(Enums.SkillTarget.STEP_ON, 19));
-        }
         out.add(close());
         String open = state.card().orElse("");
         if (open.startsWith("#"))
@@ -206,10 +205,10 @@ public final class SkillsLayoutCalculator {
                                 new SkillTargetEntity(
                                         Enums.SkillTarget.OTHER_SCHOOL,
                                         s.also(),
-                                        PANEL_X + 6,
-                                        29,
-                                        124,
-                                        11));
+                                        PANEL_X + 36,
+                                        22,
+                                        86,
+                                        10));
                     }
                     // the same rule as the card: no button to a school the pack does not have
                     boolean reachable =
@@ -268,14 +267,9 @@ public final class SkillsLayoutCalculator {
         return x >= PANEL_X && x < PANEL_X + Constants.Skills.PANEL_WIDTH && y >= 0 && y < HEIGHT;
     }
 
-    /** One of the panel's arrows. */
-    private static SkillTargetEntity step(Enums.SkillTarget kind, int x) {
-        return new SkillTargetEntity(kind, "", PANEL_X + x, BUTTON_Y, 14, 14);
-    }
-
     /** The button at the foot of the panel. */
     private static SkillTargetEntity button() {
-        return new SkillTargetEntity(Enums.SkillTarget.BUTTON, "", PANEL_X + 35, BUTTON_Y, 97, 14);
+        return new SkillTargetEntity(Enums.SkillTarget.BUTTON, "", PANEL_X + 6, BUTTON_Y, 124, 14);
     }
 
     /** A tab a rank, side by side, sharing the same width however many there are. */

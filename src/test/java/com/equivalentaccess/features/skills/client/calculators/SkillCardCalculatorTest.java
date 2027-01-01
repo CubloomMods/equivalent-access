@@ -112,6 +112,20 @@ class SkillCardCalculatorTest {
         }
 
         @Test
+        void cardNamesTheSchoolAndRankOfWhatIsOpen() {
+            SchoolViewEntity school =
+                    school("a", rank(true, false, skill("x", Enums.SkillState.LOCKED, 1)));
+            for (String target : List.of("x", "#0")) {
+                SkillCardEntity card =
+                        SkillCardCalculator.card(List.of(school), school, 0, target, 5)
+                                .orElseThrow();
+                assertEquals(school.name(), card.schoolName());
+                assertEquals("r", card.rankName());
+                assertEquals(school.color(), card.color());
+            }
+        }
+
+        @Test
         void cardShowsTheCoinsShortAsARequirement() {
             SchoolViewEntity school =
                     school("a", rank(false, true, skill("x", Enums.SkillState.OPEN, 10)));
