@@ -68,7 +68,7 @@
             "id": "", "name": "", "color": "",
             "seal": {
                 "price": { "fact": "", "target": "", "perMissing": "" },
-                "commands": "",
+                "commands": "", "description": "",
                 "requires": [{
                     "stat": "", "min": "", "fact": "", "below": "", "label": "", "short": "",
                     "known": "", "count": "", "of": "", "lacks": "", "value": "", "icon": ""
@@ -81,6 +81,8 @@
             "skills": [{
                 "id": "", "name": "", "icon": "", "note": "", "after": "", "commands": "",
                 "reapply": "", "also": "",
+                "description": "", "chant": "", "noteIcon": "",
+                "effects": [{ "icon": "", "text": "" }],
                 "price": { "fact": "", "target": "", "perMissing": "" },
                 "button": { "label": "", "school": "", "commands": "" },
                 "requires": [{

@@ -16,6 +16,7 @@
 - A skill can carry a `description` and a `chant`, each a text or a language key.
 - A seal can carry a `description`, a text or a language key.
 - A skill can carry `effects`, short lines with an icon, and a `noteIcon`.
+- Each skill of the six default schools shows short effect lines with icons.
 - A resource pack can picture each story's Keepsake, creature's Summoning Sigil and knowledge set's Knowledge Scroll.
 - The sounds of using a sigil, a voucher and a scroll can be replaced in `sounds.json`.
 
