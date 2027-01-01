@@ -145,7 +145,6 @@
   "screen.equivalent_access.search": "Search",
   "screen.equivalent_access.sell": "Sell",
   "screen.equivalent_access.collection_empty": "Sell an item to learn it.",
-  "screen.equivalent_access.no_match": "Nothing by that name.",
   "screen.equivalent_access.price_sells_for": "Sells for %s",
   "screen.equivalent_access.price_buy": "Buy %s",
   "screen.equivalent_access.price_each": "Each %s",

@@ -24,7 +24,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalInt;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
@@ -44,6 +43,9 @@ public final class CollectionScreen implements CodexPanelScreen {
 
     /** What is typed in the search box. */
     private String query = "";
+
+    /** The search box, which also says how an empty grid fills. */
+    private SearchBoxWidget search;
 
     /** The row of items at the top. */
     private int firstRow;
@@ -75,7 +77,7 @@ public final class CollectionScreen implements CodexPanelScreen {
     @Override
     public void init(CodexHostScreen host) {
         // the window draws the parchment behind it
-        EditBox search =
+        search =
                 host.add(
                         new SearchBoxWidget(
                                 host.font(),
@@ -267,7 +269,7 @@ public final class CollectionScreen implements CodexPanelScreen {
         grid(host, g, mx, my);
         scrollbar(host, g);
         coins(host, g, progress, mx, my, right - 16, oy + 6);
-        if (shown.isEmpty()) emptyMessage(host, g);
+        searchLook(host);
         if (help) shortcuts(host, g, mx, my);
         OptionalInt hovered = entryAt(mx, my);
         if (hovered.isPresent()) {
@@ -322,20 +324,19 @@ public final class CollectionScreen implements CodexPanelScreen {
                 host.font(), Component.translatable("screen.equivalent_access.help_lock"), mx, my);
     }
 
-    /** Says why the grid is empty. */
-    private void emptyMessage(CodexHostScreen host, GuiGraphics g) {
-        Component message =
-                Component.translatable(
-                        codex.catalog().isEmpty()
-                                ? "screen.equivalent_access.collection_empty"
-                                : "screen.equivalent_access.no_match");
-        g.drawString(
-                host.font(),
-                message,
-                host.left() + (host.width() - host.font().width(message)) / 2,
-                host.top() + Constants.Codex.GRID_Y + 40,
-                host.theme().selectedTabText(),
-                false);
+    /**
+     * The words go in the search box, never on the grid: with nothing learned it says how to fill
+     * the grid, and a search that finds nothing turns its words to the warning colour.
+     */
+    private void searchLook(CodexHostScreen host) {
+        String words =
+                codex.catalog().isEmpty()
+                        ? "screen.equivalent_access.collection_empty"
+                        : "screen.equivalent_access.search";
+        boolean nothing = shown.isEmpty() && !codex.catalog().isEmpty();
+        search.show(
+                Component.translatable(words),
+                nothing ? host.theme().bad() : host.theme().selectedTabText());
     }
 
     /** A small tag by where the mouse was when the trade was refused, above everything else. */

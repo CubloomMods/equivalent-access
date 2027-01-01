@@ -22,6 +22,7 @@
 
 ### Changed
 
+- Nothing is written over the Codex grid; an empty Codex says how to fill it in the search box.
 - Why a trade failed shows as a small tag by the mouse, not a strip over the grid.
 - The words for a failed trade are shorter, such as "Locked" and "Too expensive".
 - Selling something that cannot be bought back asks first, and its tooltip warns in red.
