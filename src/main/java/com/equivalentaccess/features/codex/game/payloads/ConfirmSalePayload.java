@@ -4,6 +4,8 @@ import com.equivalentaccess.features.codex.game.dtos.ContentLineDto;
 import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.List;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -13,7 +15,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
  *
  * @param containerId the open menu
  * @param question which question this is, to be sent back with the answer
- * @param itemId what would be sold
+ * @param name what would be sold, as its stack is named
  * @param count how many of it
  * @param total what it would pay
  * @param contents what is inside, all of which is sold too
@@ -23,7 +25,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 public record ConfirmSalePayload(
         int containerId,
         int question,
-        String itemId,
+        Component name,
         int count,
         long total,
         List<ContentLineDto> contents,
@@ -51,7 +53,7 @@ public record ConfirmSalePayload(
     private static void write(RegistryFriendlyByteBuf buffer, ConfirmSalePayload sale) {
         buffer.writeVarInt(sale.containerId());
         buffer.writeVarInt(sale.question());
-        buffer.writeUtf(sale.itemId());
+        ComponentSerialization.TRUSTED_STREAM_CODEC.encode(buffer, sale.name());
         buffer.writeVarInt(sale.count());
         buffer.writeVarLong(sale.total());
         CONTENTS.encode(buffer, sale.contents());
@@ -64,7 +66,7 @@ public record ConfirmSalePayload(
         return new ConfirmSalePayload(
                 buffer.readVarInt(),
                 buffer.readVarInt(),
-                buffer.readUtf(),
+                ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buffer),
                 buffer.readVarInt(),
                 buffer.readVarLong(),
                 CONTENTS.decode(buffer),
