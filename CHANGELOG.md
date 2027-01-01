@@ -13,29 +13,30 @@
 ### Added
 
 - A value rule's `field` can name a place in a list, such as `materials.0`.
-- A skill can carry a `description` and a `chant`, and a seal a `description`, each a text or a language key.
+- A skill can carry a `description` and a `chant`, each a text or a language key.
+- A seal can carry a `description`, a text or a language key.
 - A skill can carry `effects`, short lines with an icon, and a `noteIcon`.
-- A resource pack can give a Keepsake, a Summoning Sigil and a Knowledge Scroll a picture of its own for each story,
-  creature and knowledge set.
+- A resource pack can picture each story's Keepsake, creature's Summoning Sigil and knowledge set's Knowledge Scroll.
 - The sounds of using a sigil, a voucher and a scroll can be replaced in `sounds.json`.
 
 ### Changed
 
 - Selling something that cannot be bought back asks first, and its tooltip warns in red.
-- A skill or seal opens in a panel beside the window, so that the ring stays whole. The panel has arrows to the
-  next one by keyboard, and a seal lists the skills it opens, each opened by clicking it.
-- Buying a skill or seal takes a second press. Short of coins, the price turns red and the button says how many
-  are missing; a locked button says what is.
-- A missing requirement is a tile with its icon, numbers and a bar; met ones are small chips. Its `icon` may be a
-  whole item stack.
-- The panel has a header with the picture and the school's colour, badges for the price and the note, and the
-  chant in a box.
+- A skill or seal opens in a panel beside the window, so that the ring stays whole.
+- Arrow keys move the panel to the next skill or seal.
+- A seal's panel lists the skills it opens; click one to open it.
+- Buying a skill or seal takes a second press.
+- Short of coins, the price turns red and the button says how many are missing.
+- A locked buy button says what is missing.
+- A missing requirement is a tile with icon, numbers and bar; met ones are small chips.
+- A requirement's `icon` may be a whole item stack.
+- The panel header shows the picture, school colour, price and note badges, and a boxed chant.
 - Holdings are now stories, the Estate tab is the Chronicle and the Holding Deed is the Keepsake.
 - Breaking: nothing from earlier versions is read.
-  - The item `holding_deed` is now `keepsake`, and its component `holding` is now `story`.
-  - The file `estate/holdings.json` is now `chronicle/stories.json`, and its list `holdings` is now `stories`.
-  - The statistic `holdings` is now `stories`, and the saved data `holdings_owned` is now `stories_owned`.
-  - Translation keys, sounds and scene pictures named `estate` or `holding` are renamed to match.
+- Breaking: the item `holding_deed` is now `keepsake`, and its component `holding` is now `story`.
+- Breaking: `estate/holdings.json` is now `chronicle/stories.json`, and its list `holdings` is `stories`.
+- Breaking: statistic `holdings` is now `stories`, and saved `holdings_owned` is `stories_owned`.
+- Breaking: translation keys, sounds and scene pictures named `estate` or `holding` are renamed.
 
 ## 0.2.1 - 2026-12-30
 
