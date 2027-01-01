@@ -29,9 +29,9 @@ Every task of Equivalent Access, its status and its pull requests. An ID is neve
 | [0023](tasks/0023.md) | Rebalance the economy at ten times the scale | Done | #40 |
 | [0024](tasks/0024.md) | Lay pack files over the mod's defaults | Done | #43 |
 | [0025](tasks/0025.md) | Settings, commands and fixes for players | Done | #44 |
-| [0026](tasks/0026.md) | Call holdings stories | In review | [#48](https://github.com/CubloomMods/equivalent-access/pull/48) |
-| [0027](tasks/0027.md) | Open skills in a panel beside the window | In review | [#48](https://github.com/CubloomMods/equivalent-access/pull/48) |
-| [0028](tasks/0028.md) | Warn before an item is lost | In review | [#48](https://github.com/CubloomMods/equivalent-access/pull/48) |
-| [0029](tasks/0029.md) | Smaller trade warnings | In review | [#48](https://github.com/CubloomMods/equivalent-access/pull/48) |
-| [0030](tasks/0030.md) | Start the mod from flavour files | In progress | |
-| [0031](tasks/0031.md) | A grid that works like a chest | In review | [#48](https://github.com/CubloomMods/equivalent-access/pull/48) |
+| [0026](tasks/0026.md) | Call holdings stories | Done | [#48](https://github.com/CubloomMods/equivalent-access/pull/48) |
+| [0027](tasks/0027.md) | Open skills in a panel beside the window | Done | [#48](https://github.com/CubloomMods/equivalent-access/pull/48) |
+| [0028](tasks/0028.md) | Warn before an item is lost | Done | [#48](https://github.com/CubloomMods/equivalent-access/pull/48) |
+| [0029](tasks/0029.md) | Smaller trade warnings | Done | [#48](https://github.com/CubloomMods/equivalent-access/pull/48) |
+| [0030](tasks/0030.md) | Start the mod from flavour files | Done | [#48](https://github.com/CubloomMods/equivalent-access/pull/48) |
+| [0031](tasks/0031.md) | A grid that works like a chest | Done | [#48](https://github.com/CubloomMods/equivalent-access/pull/48) |
