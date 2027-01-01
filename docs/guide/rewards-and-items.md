@@ -9,7 +9,7 @@ Once-a-player rewards, the items a pack can give, and hiding chat lines.
 | Field | Meaning |
 | --- | --- |
 | `id` | What a reward already given is remembered by. |
-| `stat` | `coins` (default), `income`, `holdings` or `earned`, checked every 2 seconds. |
+| `stat` | `coins` (default), `income`, `stories` or `earned`, checked every 2 seconds. |
 | `coins` | The number `stat` must reach. |
 | `requires` | Conditions as in a shop file, checked every 5 seconds, see [Requirements](shops.md#requirements-facts-and-requires). |
 | `knowledge` | Optional. A knowledge set to teach. |
@@ -29,7 +29,7 @@ Once-a-player rewards, the items a pack can give, and hiding chat lines.
 Give these with `/give` or as quest rewards.
 
 - `equivalent_access:coin_voucher_<bronze|silver|gold|platinum|diamond>[equivalent_access:coins=5000]`
-- `equivalent_access:holding_deed[equivalent_access:holding="workshop"]`
+- `equivalent_access:keepsake[equivalent_access:story="workshop"]`
 - `equivalent_access:knowledge_scroll[equivalent_access:set="starter"]`
 - `equivalent_access:summon_sigil[equivalent_access:summon="mod:entity"]` (any creature with a sigil; right-click a block to summon it there, one sigil per summon, stacks to 64)
 

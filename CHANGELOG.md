@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Holdings are now stories, the Estate tab is the Chronicle and the Holding Deed is the Keepsake.
+- Breaking: nothing from earlier versions is read.
+  - The item `holding_deed` is now `keepsake`, and its component `holding` is now `story`.
+  - The file `estate/holdings.json` is now `chronicle/stories.json`, and its list `holdings` is now `stories`.
+  - The statistic `holdings` is now `stories`, and the saved data `holdings_owned` is now `stories_owned`.
+  - Translation keys, sounds and scene pictures named `estate` or `holding` are renamed to match.
+
 ## 0.2.1 - 2026-12-30
 
 ### Added

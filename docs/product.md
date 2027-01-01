@@ -10,7 +10,7 @@ Equivalent Access is an economy mod for Minecraft 1.21.1 (NeoForge), made for mo
 - Lets players sell items for coins, and buy back what they have learned.
 - Sets values for vanilla items, and prices crafted items from their recipes.
 - Lets players farm creatures with sigils bought from a Bestiary.
-- Sells skills, holdings that earn over time, and compasses to places.
+- Sells skills, stories that earn over time, and compasses to places.
 - Lets a pack add shops and once-a-player rewards.
 - Keeps every balance, price and purchase on the server.
 - Lets players send coins to each other with a command.

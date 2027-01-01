@@ -27,13 +27,13 @@ Three percentages sit beside them:
 | Setting | Default | Range | What it does |
 | --- | --- | --- | --- |
 | `sellPercent` | 75 | 0 to 100 | What selling pays, in percent of the buy price |
-| `generatorIncome` | 100 | 0 to 1000 | Scales what holdings earn, not the base income. Also applies to income waiting to be collected |
+| `generatorIncome` | 100 | 0 to 1000 | Scales what stories earn, not the base income. Also applies to income waiting to be collected |
 | `sigilPrice` | 100 | 0 to 1000 | Scales what sigils cost, never below 1. Selling pays does not change it |
 
 - The settings are in `config/equivalent_access-server.toml`, for every world; a copy in `<world>/serverconfig/` wins for that world.
 - In singleplayer the Mods screen edits them, without cheats. In a world opened to LAN or on a server, edit the file.
 - The server refuses a way that is off, and an open Codex closes when its way is turned off.
-- Shop and Estate purchases need an open Codex.
+- Shop and Chronicle purchases need an open Codex.
 - Each shop file adds a tab, see [Shops](shops.md). The other tabs show only when they have content.
 
 Each player sets their own looks and sounds under Config, You:
@@ -41,7 +41,7 @@ Each player sets their own looks and sounds under Config, You:
 | Setting | Default |
 | --- | --- |
 | `sounds`, `soundVolume` | on, 60 |
-| `notices` | on; for a sigil unlocked, a milestone reached and a holding filled |
+| `notices` | on; for a sigil unlocked, a milestone reached and a story filled |
 | `flyingCoins` | on |
 | `priceTooltips` | `ALWAYS`; `SHIFT` shows them while Shift is held, `OFF` only inside the Codex |
 

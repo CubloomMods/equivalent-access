@@ -19,7 +19,7 @@ com/equivalentaccess/
 | --- | --- | --- |
 | `economy` | What things are worth, balances, coins and requirements (base) | |
 | `codex` | The Codex window, selling, buying and shops (base) | `economy` |
-| `estate` | Holdings and passive income | `economy`, `codex` |
+| `chronicle` | Stories and passive income | `economy`, `codex` |
 | `bestiary` | Creatures and their Summoning Sigils | `economy`, `codex` |
 | `surveyor` | Compasses to places | `economy`, `codex` |
 | `rewards` | Once-per-player rewards and FTB Quests progress | `economy` |
@@ -39,12 +39,12 @@ Every feature has the same layers and no parts. Its slice sits at its root.
 Inside a layer, a folder is the plural of the type its files end with, such as `domain/calculators/` (JAVA-007).
 
 ```text
-estate/
-  domain/entities/HoldingEntity.java
-  domain/usecases/BuyHoldingUseCase.java
-  data/repositories/JsonEstateRepository.java
-  game/repositories/PlayerEstateRepository.java
-  client/screens/EstateScreen.java
+chronicle/
+  domain/entities/StoryEntity.java
+  domain/usecases/BuyStoryUseCase.java
+  data/repositories/JsonChronicleRepository.java
+  game/repositories/PlayerChronicleRepository.java
+  client/screens/ChronicleScreen.java
   IncomeSlice.java
 ```
 
@@ -80,7 +80,7 @@ They are in `bestiary/game/mixins` and listed in `equivalent_access.mixins.json`
 
 | From | To | Through |
 | --- | --- | --- |
-| `estate` | `economy` | `StatGateway`: income, holdings and earned; `AccountsService` |
+| `chronicle` | `economy` | `StatGateway`: income, stories and earned; `AccountsService` |
 | `codex` | `economy` | `PriceListService`, `AccountsService`, and requirements for shops |
 | `rewards` | `economy` | `PlayerStatsService`, `PlayerFactGateway` and `KnowledgeTeacherService` |
 | `surveyor` | `economy` | `AccountsService` |
@@ -89,7 +89,7 @@ They are in `bestiary/game/mixins` and listed in `equivalent_access.mixins.json`
 | `bestiary` | `economy` | `PriceListService` and `AccountsService`, for sigils and milestone coins |
 | `skills` | `economy` | `AccountsService`, player facts and requirements |
 | `skills` | `codex` | `HubTabsRegistry` and `CodexHostScreen`, for its tab |
-| `estate`, `bestiary` | `codex` | `HubTabsRegistry` and `CodexHostScreen`, for their tabs |
+| `chronicle`, `bestiary` | `codex` | `HubTabsRegistry` and `CodexHostScreen`, for their tabs |
 | `bestiary` | `codex` | `CatalogViewCalculator` and `ScrollbarCalculator` for its list, and `ClientFeedbackService` for sounds |
 
 ## Config files
@@ -128,5 +128,5 @@ The client gets the item values when it joins and when they change, to show pric
 ## Notes worth knowing
 
 - Income is set per minute but paid once a second; a carry counter keeps the fraction.
-- A capped holding's income is not paid on ticks: it is worked out from the game time when read, and saved before the number owned changes.
+- A capped story's income is not paid on ticks: it is worked out from the game time when read, and saved before the number owned changes.
 - FTB Quests parses ids typed in commands as signed 64-bit numbers, so pack tooling must generate ids below 2^63.
