@@ -4,8 +4,8 @@
 
 ### Fixed
 
-- A Chronicle scene starts from its beginning when its page opens and when one is bought.
-- A moving Chronicle scene no longer shows as stripes when GeckoLib is installed.
+- An Estate scene starts from its beginning when its page opens and when one is bought.
+- A moving Estate scene no longer shows as stripes when GeckoLib is installed.
 - The first Codex opened after joining has all its tabs, instead of adding them a moment later.
 - The words of the sale question and of the notice over the grid no longer smear on the page.
 - Behind the sale question, items no longer light up or show their price over it.
@@ -17,7 +17,7 @@
 - A seal can carry a `description`, a text or a language key.
 - A skill can carry `effects`, short lines with an icon, and a `noteIcon`.
 - Each skill of the six default schools shows short effect lines with icons.
-- A resource pack can picture each story's Keepsake, creature's Summoning Sigil and knowledge set's Knowledge Scroll.
+- A resource pack can picture each holding's Holding Deed, creature's Summoning Sigil and knowledge set's Knowledge Scroll.
 - The sounds of using a sigil, a voucher and a scroll can be replaced in `sounds.json`.
 
 ### Changed
@@ -36,7 +36,7 @@
 - A missing requirement is a tile with icon, numbers and bar; met ones are small chips.
 - A requirement's `icon` may be a whole item stack.
 - The panel header shows the picture, school colour, price and note badges, and a boxed chant.
-- Holdings are now stories, the Estate tab is the Chronicle and the Holding Deed is the Keepsake.
+- Ids, files and commands now say chronicle, story and keepsake; players still see Estate.
 - Breaking: nothing from earlier versions is read.
 - Breaking: the item `holding_deed` is now `keepsake`, and its component `holding` is now `story`.
 - Breaking: `estate/holdings.json` is now `chronicle/stories.json`, and its list `holdings` is `stories`.

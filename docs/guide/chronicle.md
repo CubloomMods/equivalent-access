@@ -2,6 +2,8 @@
 
 Stories that earn coins over time, set in `chronicle/stories.json`.
 
+Players see them as the Estate and its holdings, and the keepsake item as the Holding Deed. A resource pack can rename all three.
+
 `chronicle/stories.json` holds the whole Chronicle:
 
 ```json
