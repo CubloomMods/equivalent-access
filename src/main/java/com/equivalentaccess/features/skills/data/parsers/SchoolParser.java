@@ -133,7 +133,7 @@ public final class SchoolParser {
                         text(o, "description").orElse(""),
                         text(o, "chant").orElse(""),
                         effects(id, o, problems),
-                        noteIcon(o)));
+                        optionalIcon(o, "noteIcon")));
     }
 
     /** The pack's button, left out with a problem when it has no words or nothing to do. */
@@ -205,7 +205,8 @@ public final class SchoolParser {
         JsonArray written = array(o, "requires");
         List<SkillRequirementEntity> out = new ArrayList<>();
         for (int i = 0; i < rules.size(); i++) {
-            String icon = text(written.get(i).getAsJsonObject(), "icon").orElse("");
+            JsonObject line = written.get(i).getAsJsonObject();
+            String icon = optionalIcon(line, "icon");
             out.add(new SkillRequirementEntity(rules.get(i), icon));
         }
         return List.copyOf(out);
@@ -219,10 +220,11 @@ public final class SchoolParser {
                 .toList();
     }
 
-    /** The stack drawn before the note, empty when none is written. */
-    private static String noteIcon(JsonObject o) {
-        boolean stack = o.has("noteIcon") && o.get("noteIcon").isJsonObject();
-        return stack || text(o, "noteIcon").isPresent() ? icon(o, "noteIcon", "") : "";
+    /** The stack written under {@code key}, as JSON or an item id; empty when none is. */
+    private static String optionalIcon(JsonObject o, String key) {
+        if (o.has(key) && o.get(key).isJsonObject()) return o.get(key).toString();
+        if (key.equals("icon")) return text(o, key).orElse("");
+        return text(o, key).isPresent() ? icon(o, key, "") : "";
     }
 
     /** The short lines about a skill; one without words is left out with a problem. */

@@ -8,6 +8,7 @@ import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.skills.data.models.SchoolModel;
 import com.equivalentaccess.features.skills.domain.entities.SkillEffectEntity;
 import com.equivalentaccess.features.skills.domain.entities.SkillEntity;
+import com.equivalentaccess.features.skills.domain.entities.SkillRequirementEntity;
 import com.equivalentaccess.features.skills.domain.entities.SkillTextEntity;
 import com.google.gson.JsonParser;
 import java.util.List;
@@ -119,6 +120,25 @@ class SchoolParserTest {
             assertEquals(
                     "{\"id\":\"minecraft:snowball\",\"count\":2}",
                     model.entity().skill("stack").orElseThrow().text().noteIconJson());
+        }
+
+        @Test
+        void parseReadsTheIconOfARequirementAsAnIdOrAStack() {
+            SchoolModel model =
+                    parse(
+                            """
+                            {"ranks": [{"id": "a", "skills": [{"id": "s", "requires": [
+                              {"stat": "walked", "min": 1, "icon": "minecraft:snowball"},
+                              {"stat": "killed", "min": 1,
+                               "icon": {"id": "minecraft:stick", "count": 2}},
+                              {"stat": "walked", "min": 2}
+                            ]}]}]}
+                            """);
+            assertEquals(
+                    List.of("minecraft:snowball", "{\"id\":\"minecraft:stick\",\"count\":2}", ""),
+                    model.entity().skill("s").orElseThrow().requires().stream()
+                            .map(SkillRequirementEntity::icon)
+                            .toList());
         }
 
         @Test

@@ -75,15 +75,13 @@ public final class SkillCardCalculator {
         } else {
             button = closedBelow.isPresent() ? Enums.CardButton.GO_SEAL : Enums.CardButton.LOCKED;
         }
-        List<NeedEntity> lines = new ArrayList<>(rank.needs());
-        if (button == Enums.CardButton.NEED) lines.add(coins(balance, rank.price()));
         return new SkillCardEntity(
                 target,
                 rank.name(),
                 Constants.Skills.SEAL_ICON,
                 "",
                 true,
-                lines,
+                rank.needs(),
                 rank.price(),
                 button,
                 closedBelow.isPresent() ? Integer.toString(closedBelow.getAsInt()) : "",
@@ -98,10 +96,6 @@ public final class SkillCardCalculator {
     }
 
     /** The card of a skill. */
-    private static NeedEntity coins(long balance, long price) {
-        return new NeedEntity("coins", "", "", balance, price, false);
-    }
-
     private static SkillCardEntity skill(
             SchoolViewEntity school,
             RankViewEntity rank,
@@ -124,7 +118,6 @@ public final class SkillCardCalculator {
                     case OPEN ->
                             balance >= s.price() ? Enums.CardButton.BUY : Enums.CardButton.NEED;
                 };
-        if (button == Enums.CardButton.NEED) lines.add(coins(balance, s.price()));
         String jump = "";
         if (button == Enums.CardButton.LOCKED && closedSeal.isPresent()) {
             button = Enums.CardButton.GO_SEAL;

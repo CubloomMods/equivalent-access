@@ -8,9 +8,11 @@ import com.equivalentaccess.features.codex.domain.entities.CodexThemeEntity;
 import com.equivalentaccess.features.economy.domain.parsers.KilledStatParser;
 import com.equivalentaccess.features.economy.domain.parsers.MinedStatParser;
 import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter;
+import com.equivalentaccess.features.skills.client.calculators.ChipFlowCalculator;
 import com.equivalentaccess.features.skills.client.calculators.NeedCalculator;
 import com.equivalentaccess.features.skills.client.calculators.PanelScrollCalculator;
 import com.equivalentaccess.features.skills.client.calculators.SkillsLayoutCalculator;
+import com.equivalentaccess.features.skills.client.entities.ChipSpotEntity;
 import com.equivalentaccess.features.skills.client.entities.SearchResultEntity;
 import com.equivalentaccess.features.skills.client.entities.SkillCardEntity;
 import com.equivalentaccess.features.skills.client.entities.SkillTargetEntity;
@@ -263,7 +265,6 @@ public final class SkillsRenderer {
             SkillCardEntity card,
             String other,
             SkillsPageState state) {
-        CodexThemeEntity theme = host.theme();
         int x = SkillsLayoutCalculator.PANEL_X;
         int foot = SkillsLayoutCalculator.BUTTON_Y;
         g.pose().pushPose();
@@ -278,13 +279,7 @@ public final class SkillsRenderer {
         } else {
             body(host, g, card, state, needs - 5);
         }
-        if (!card.lines().isEmpty()) {
-            fill(host, g, x + 6, needs - 3, 124, 1, theme.line());
-        }
-        int line = needs;
-        for (NeedEntity need : card.lines()) {
-            line = need(host, g, need, x + 6, x + 130, line);
-        }
+        needs(host, g, card, needs);
         buttons(host, g, card, state.confirming(card.target()));
         g.pose().popPose();
     }
@@ -323,7 +318,11 @@ public final class SkillsRenderer {
                     card.price() == 0 ? words("free") : CoinLabelsFormatter.component(card.price());
             int width = host.font().width(price) + 10;
             sprite(host, g, "node_open", x, 43, width, 15);
-            text(host, g, price, x + 5, 47, host.theme().balance());
+            int color =
+                    card.button() == Enums.CardButton.NEED
+                            ? host.theme().bad()
+                            : host.theme().balance();
+            text(host, g, price, x + 5, 47, color);
             x += width + 4;
         }
         if (card.note().isEmpty()) return;
@@ -524,7 +523,10 @@ public final class SkillsRenderer {
             case OWNED -> words("owned");
             case EARN -> words("earn");
             case GO_SEAL -> words("go_seal");
-            case NEED -> words("need_coins");
+            case NEED ->
+                    words(
+                            "need_coins",
+                            CoinLabelsFormatter.component(card.price() - host.balance()));
             case LOCKED -> missing(host, card.lines());
         };
     }
@@ -562,7 +564,7 @@ public final class SkillsRenderer {
         centred(
                 host,
                 g,
-                fit(host, label(host, card, confirming).getString(), 118),
+                label(host, card, confirming),
                 x + 68,
                 foot + 3,
                 press ? theme.tabText() : theme.muted());
@@ -581,47 +583,99 @@ public final class SkillsRenderer {
         g.pose().popPose();
     }
 
+    /** The words before a met requirement's chip ends: its icon, its name and a check. */
+    private static int chipWidth(CodexHostScreen host, NeedEntity need) {
+        return Math.min(124, host.font().width(name(need)) + 25);
+    }
+
+    /** The name of an unmet requirement, wrapped beside its numbers. */
+    private static List<FormattedCharSequence> tileName(CodexHostScreen host, NeedEntity need) {
+        int numbers = need.need() > 1 ? host.font().width(value(need)) + 4 : 0;
+        return host.font().split(Component.literal(name(need)), Math.max(40, 101 - numbers));
+    }
+
+    /** The height of an unmet requirement's tile, with a bar when there is something to count. */
+    private static int tileHeight(CodexHostScreen host, NeedEntity need) {
+        return 9 * Math.max(1, tileName(host, need).size()) + (need.need() > 1 ? 8 : 4);
+    }
+
+    /** Where the chips of the met requirements lie. */
+    private static List<ChipSpotEntity> chips(CodexHostScreen host, List<NeedEntity> met) {
+        return ChipFlowCalculator.spots(
+                met.stream().map(need -> chipWidth(host, need)).toList(), 124, 2);
+    }
+
     /** The height the panel's requirements take. */
     private int needsHeight(CodexHostScreen host, SkillCardEntity card) {
-        int right = SkillsLayoutCalculator.PANEL_X + 130;
-        int left = SkillsLayoutCalculator.PANEL_X + 6;
-        return card.lines().stream()
-                .mapToInt(need -> 9 * needLines(host, need, right - left - 10))
-                .sum();
+        List<NeedEntity> unmet = card.lines().stream().filter(need -> !need.met()).toList();
+        List<ChipSpotEntity> spots =
+                chips(host, card.lines().stream().filter(NeedEntity::met).toList());
+        int height =
+                unmet.stream().mapToInt(need -> tileHeight(host, need) + 1).sum()
+                        + (spots.isEmpty() ? 0 : 14 * (spots.get(spots.size() - 1).row() + 1));
+        return unmet.isEmpty() ? height : height + 10;
     }
 
-    /** The lines one requirement takes: its wrapped name, and one more if its numbers need it. */
-    private static int needLines(CodexHostScreen host, NeedEntity need, int room) {
-        var name = host.font().split(Component.literal(name(need)), room);
-        int last = name.isEmpty() ? 0 : host.font().width(name.get(name.size() - 1));
-        boolean beside = last + 4 + host.font().width(value(need)) <= room;
-        return Math.max(1, name.size()) + (beside ? 0 : 1);
-    }
-
-    /**
-     * One requirement: its icon, its whole name and "have / need", which takes a line of its own
-     * when there is no room beside the name. Returns where the next one starts.
-     */
-    private int need(
-            CodexHostScreen host, GuiGraphics g, NeedEntity need, int left, int right, int y) {
-        int color = need.met() ? host.theme().good() : host.theme().bad();
-        if (need.icon().isEmpty()) {
-            String mark = need.met() ? "\u2714" : "\u2718";
-            text(host, g, Component.literal(mark), left, y, color);
-        } else {
-            smallIcon(host, g, NeedCalculator.icon(need, host.theme()), left, y);
+    /** A tile for each requirement still missing, then a small chip for each one met. */
+    private void needs(CodexHostScreen host, GuiGraphics g, SkillCardEntity card, int top) {
+        CodexThemeEntity theme = host.theme();
+        int x = SkillsLayoutCalculator.PANEL_X + 6;
+        List<NeedEntity> unmet = card.lines().stream().filter(need -> !need.met()).toList();
+        List<NeedEntity> met = card.lines().stream().filter(NeedEntity::met).toList();
+        int y = top;
+        if (!unmet.isEmpty()) {
+            text(host, g, words("still_needed"), x, y, theme.muted());
+            y += 10;
         }
-        int room = right - left - 10;
-        int line = y;
-        for (FormattedCharSequence part : host.font().split(Component.literal(name(need)), room)) {
+        for (NeedEntity need : unmet) {
+            tile(host, g, need, card.color(), y);
+            y += tileHeight(host, need) + 1;
+        }
+        List<ChipSpotEntity> spots = chips(host, met);
+        for (int i = 0; i < met.size(); i++) {
+            int left = x + spots.get(i).x();
+            int line = y + 14 * spots.get(i).row();
+            int width = chipWidth(host, met.get(i));
+            sprite(host, g, "node_open", left, line, width, 13);
+            needIcon(host, g, met.get(i), left + 3, line + 2);
+            text(host, g, fit(host, name(met.get(i)), 99), left + 14, line + 3, theme.good());
+            text(host, g, Component.literal("\u2714"), left + width - 9, line + 3, theme.good());
+        }
+    }
+
+    /** One missing requirement: its icon, name and numbers, and how far along it is. */
+    private void tile(CodexHostScreen host, GuiGraphics g, NeedEntity need, int color, int y) {
+        CodexThemeEntity theme = host.theme();
+        int x = SkillsLayoutCalculator.PANEL_X + 6;
+        sprite(host, g, "node_open", x, y, 124, tileHeight(host, need));
+        needIcon(host, g, need, x + 3, y + 3);
+        int line = y + 3;
+        for (FormattedCharSequence part : tileName(host, need)) {
             g.drawString(
-                    host.font(), part, host.left() + left + 10, host.top() + line, color, false);
+                    host.font(),
+                    part,
+                    host.left() + x + 18,
+                    host.top() + line,
+                    theme.text(),
+                    false);
             line += 9;
         }
-        int next = y + 9 * needLines(host, need, room);
+        if (need.need() <= 1) return;
         Component value = value(need);
-        text(host, g, value, right - host.font().width(value), next - 9, color);
-        return next;
+        text(host, g, value, x + 121 - host.font().width(value), y + 3, theme.bad());
+        int bar = y + tileHeight(host, need) - 5;
+        fill(host, g, x + 18, bar, 102, 2, theme.line());
+        int done = (int) (102 * NeedCalculator.have(need) / need.need());
+        fill(host, g, x + 18, bar, done, 2, color);
+    }
+
+    /** A requirement's small picture; a lock for a rank that is closed. */
+    private void needIcon(CodexHostScreen host, GuiGraphics g, NeedEntity need, int x, int y) {
+        if (need.subject().equals("rank")) {
+            sprite(host, g, "lock", x + 1, y, 6, 8);
+        } else {
+            smallIcon(host, g, NeedCalculator.icon(need, host.theme()), x, y);
+        }
     }
 
     /** "24 / 9,000", with coins written as coins. */

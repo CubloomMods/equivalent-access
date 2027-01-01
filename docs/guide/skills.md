@@ -39,7 +39,8 @@ One file per school in `config/equivalent_access/skills/`; the file name is the 
 A skill or seal opens in a panel beside the window. Left and Right step to the next one, the mouse wheel or
 Page Up and Page Down scroll a long text, and buying takes a second press.
 
-The panel shows one line for each requirement: an icon, a name and `have / need`.
+The panel shows each missing requirement with its icon, name, `have / need` and a bar, and each met one as a
+small chip.
 
 | Requirement | Counts |
 |---|---|
@@ -51,8 +52,8 @@ The panel shows one line for each requirement: an icon, a name and `have / need`
 
 - These count the player's whole history in the world, and shops and rewards can use them too.
 - A block that is placed and mined again counts again.
-- Any requirement of a skill or seal may set `"icon"`, an item id, for its line.
-- A name that does not fit its line is cut off: keep `label` short.
+- Any requirement of a skill or seal may set `"icon"`, an item id or a whole item stack.
+- A long name wraps: keep `label` short.
 
 A button of your own, above **Buy**, opens a school or runs commands:
 

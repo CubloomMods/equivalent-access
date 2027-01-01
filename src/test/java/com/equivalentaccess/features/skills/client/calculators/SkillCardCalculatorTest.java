@@ -126,14 +126,13 @@ class SkillCardCalculatorTest {
         }
 
         @Test
-        void cardShowsTheCoinsShortAsARequirement() {
+        void cardKeepsCoinsShortOutOfTheRequirements() {
             SchoolViewEntity school =
                     school("a", rank(false, true, skill("x", Enums.SkillState.OPEN, 10)));
-            assertEquals(
-                    List.of(new NeedEntity("coins", "", "", 9, 10, false)),
-                    SkillCardCalculator.card(List.of(school), school, 0, "x", 9)
-                            .orElseThrow()
-                            .lines());
+            SkillCardEntity card =
+                    SkillCardCalculator.card(List.of(school), school, 0, "x", 9).orElseThrow();
+            assertEquals(Enums.CardButton.NEED, card.button());
+            assertEquals(List.of(), card.lines());
         }
 
         @Test
