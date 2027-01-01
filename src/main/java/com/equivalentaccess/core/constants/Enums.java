@@ -58,6 +58,12 @@ public final class Enums {
         SEAL,
         /** A skill of the rank shown. */
         SKILL,
+        /** The panel's arrow to the place before the open one. */
+        STEP_BACK,
+        /** The panel's arrow to the place after the open one. */
+        STEP_ON,
+        /** A skill in the list of what a seal opens. */
+        UNLOCK,
         /** A rank on the side rail. */
         RANK,
         /** The arrow to the school before this one. */
@@ -103,7 +109,9 @@ public final class Enums {
         /** A seal that opens by itself and is not sold. */
         EARN,
         /** Leads to the first closed seal on the way. */
-        GO_SEAL
+        GO_SEAL,
+        /** Only coins are missing. */
+        NEED
     }
 
     /** The unit a wait is told in. */

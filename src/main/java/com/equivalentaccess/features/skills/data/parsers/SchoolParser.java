@@ -14,6 +14,7 @@ import com.equivalentaccess.features.skills.domain.entities.SealEntity;
 import com.equivalentaccess.features.skills.domain.entities.SkillButtonEntity;
 import com.equivalentaccess.features.skills.domain.entities.SkillEntity;
 import com.equivalentaccess.features.skills.domain.entities.SkillRequirementEntity;
+import com.equivalentaccess.features.skills.domain.entities.SkillTextEntity;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -106,7 +107,8 @@ public final class SchoolParser {
                 price(rank, o, facts),
                 requirements(rank, o, facts),
                 strings(o, "commands"),
-                conditions(rank, o, "verify", facts));
+                conditions(rank, o, "verify", facts),
+                text(o, "description").orElse(""));
     }
 
     /** One skill; it needs an id. */
@@ -125,7 +127,9 @@ public final class SchoolParser {
                 conditions(id, o, "verify", facts),
                 o.has("reapply") && o.get("reapply").getAsBoolean(),
                 text(o, "also"),
-                button(id, o, problems));
+                button(id, o, problems),
+                new SkillTextEntity(
+                        text(o, "description").orElse(""), text(o, "chant").orElse("")));
     }
 
     /** The pack's button, left out with a problem when it has no words or nothing to do. */
@@ -180,7 +184,8 @@ public final class SchoolParser {
                 s.verify(),
                 s.reapply(),
                 s.also(),
-                s.button());
+                s.button(),
+                s.text());
     }
 
     /** The price, free when none is written. */

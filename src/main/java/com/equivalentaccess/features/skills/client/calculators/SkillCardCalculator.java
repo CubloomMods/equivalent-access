@@ -6,6 +6,7 @@ import com.equivalentaccess.features.skills.client.entities.SkillCardEntity;
 import com.equivalentaccess.features.skills.domain.entities.NeedEntity;
 import com.equivalentaccess.features.skills.domain.entities.RankViewEntity;
 import com.equivalentaccess.features.skills.domain.entities.SchoolViewEntity;
+import com.equivalentaccess.features.skills.domain.entities.SkillTextEntity;
 import com.equivalentaccess.features.skills.domain.entities.SkillViewEntity;
 import java.util.ArrayList;
 import java.util.List;
@@ -65,27 +66,35 @@ public final class SkillCardCalculator {
             button = Enums.CardButton.OWNED;
         } else if (rank.earned()) {
             button = Enums.CardButton.EARN;
-        } else if (rank.buyable(balance)) {
-            button = Enums.CardButton.BUY;
+        } else if (rank.ready()) {
+            button = rank.buyable(balance) ? Enums.CardButton.BUY : Enums.CardButton.NEED;
         } else {
             button = closedBelow.isPresent() ? Enums.CardButton.GO_SEAL : Enums.CardButton.LOCKED;
         }
+        List<NeedEntity> lines = new ArrayList<>(rank.needs());
+        if (button == Enums.CardButton.NEED) lines.add(coins(balance, rank.price()));
         return new SkillCardEntity(
                 target,
                 rank.name(),
                 Constants.Skills.SEAL_ICON,
                 "",
                 true,
-                rank.needs(),
+                lines,
                 rank.price(),
                 button,
                 closedBelow.isPresent() ? Integer.toString(closedBelow.getAsInt()) : "",
                 "",
                 "",
-                "");
+                "",
+                new SkillTextEntity(rank.description(), ""),
+                rank.skills());
     }
 
     /** The card of a skill. */
+    private static NeedEntity coins(long balance, long price) {
+        return new NeedEntity("coins", "", "", balance, price, false);
+    }
+
     private static SkillCardEntity skill(
             RankViewEntity rank,
             SkillViewEntity s,
@@ -105,8 +114,9 @@ public final class SkillCardCalculator {
                     case OWNED -> Enums.CardButton.OWNED;
                     case LOCKED -> Enums.CardButton.LOCKED;
                     case OPEN ->
-                            balance >= s.price() ? Enums.CardButton.BUY : Enums.CardButton.LOCKED;
+                            balance >= s.price() ? Enums.CardButton.BUY : Enums.CardButton.NEED;
                 };
+        if (button == Enums.CardButton.NEED) lines.add(coins(balance, s.price()));
         String jump = "";
         if (button == Enums.CardButton.LOCKED && closedSeal.isPresent()) {
             button = Enums.CardButton.GO_SEAL;
@@ -124,6 +134,8 @@ public final class SkillCardCalculator {
                 jump,
                 other.map(SchoolViewEntity::id).orElse(""),
                 offered ? s.buttonLabel() : "",
-                offered ? s.buttonSchool() : "");
+                offered ? s.buttonSchool() : "",
+                s.text(),
+                List.of());
     }
 }

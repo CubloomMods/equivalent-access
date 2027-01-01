@@ -12,12 +12,18 @@
 
 ### Added
 
+- A skill can carry a `description` and a `chant`, and a seal a `description`, each a text or a language key.
 - A resource pack can give a Keepsake, a Summoning Sigil and a Knowledge Scroll a picture of its own for each story,
   creature and knowledge set.
 - The sounds of using a sigil, a voucher and a scroll can be replaced in `sounds.json`.
 
 ### Changed
 
+- A skill or seal opens in a panel beside the window, so that the ring stays whole. The panel has arrows to the
+  next one, and a seal lists the skills it opens, each opened by clicking it.
+- Buying a skill or seal takes a second press. Coins short are shown as a requirement, and a locked button says
+  what is missing.
+- A requirement's name is wrapped instead of cut.
 - Holdings are now stories, the Estate tab is the Chronicle and the Holding Deed is the Keepsake.
 - Breaking: nothing from earlier versions is read.
   - The item `holding_deed` is now `keepsake`, and its component `holding` is now `story`.

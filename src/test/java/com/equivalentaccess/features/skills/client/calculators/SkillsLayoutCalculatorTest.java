@@ -73,7 +73,7 @@ class SkillsLayoutCalculatorTest {
         }
 
         @Test
-        void targetsKeepTheRingWhereItIsWhenACardOpens() {
+        void targetsKeepTheWholeRingAndArrowsWhenAPanelOpens() {
             SchoolViewEntity water =
                     school("a", rank(false, true, skill("x", Enums.SkillState.OPEN, 1)));
             SkillsPageState state = new SkillsPageState();
@@ -85,7 +85,7 @@ class SkillsLayoutCalculatorTest {
                     SkillsLayoutCalculator.targets(List.of(water, school("b")), state);
             assertEquals(of(closed, Enums.SkillTarget.SKILL), of(open, Enums.SkillTarget.SKILL));
             assertEquals(1, of(open, Enums.SkillTarget.BUTTON).size());
-            assertEquals(0, of(open, Enums.SkillTarget.NEXT).size());
+            assertEquals(1, of(open, Enums.SkillTarget.NEXT).size());
         }
     }
 
@@ -114,7 +114,7 @@ class SkillsLayoutCalculatorTest {
     @DisplayName("Method drawn() behaves correctly")
     class Drawn {
         @Test
-        void drawnKeepsTheRingUnderATallCardAndHidesButtonsToNowhere() {
+        void targetsHideButtonsToNowhere() {
             SkillViewEntity lost =
                     new SkillViewEntity(
                             "x",
@@ -132,7 +132,6 @@ class SkillsLayoutCalculatorTest {
             SkillsPageState state = new SkillsPageState();
             state.open(water);
             state.toggle("x");
-            state.cardLines(10);
             assertEquals(
                     1,
                     of(SkillsLayoutCalculator.drawn(List.of(water), state), Enums.SkillTarget.SKILL)
@@ -269,70 +268,59 @@ class SkillsLayoutCalculatorTest {
     }
 
     @Nested
-    @DisplayName("Method aboveCard() behaves correctly")
-    class AboveCard {
-        /** The page over the sheet counts; the sheet and what is outside the window do not. */
+    @DisplayName("Method onPage() and onPanel() behave correctly")
+    class Areas {
         @Test
-        void aboveCardIsTrueOnlyOnThePageOverTheSheet() {
-            int card = SkillsLayoutCalculator.cardY(6);
-            assertTrue(SkillsLayoutCalculator.aboveCard(10, card - 1, 6));
-            assertFalse(SkillsLayoutCalculator.aboveCard(10, card, 6));
-            assertFalse(SkillsLayoutCalculator.aboveCard(10, -1, 6));
-            assertFalse(SkillsLayoutCalculator.aboveCard(-1, 10, 6));
-            assertFalse(SkillsLayoutCalculator.aboveCard(180, 10, 6));
+        void onPageIsTrueOnlyInsideThePage() {
+            assertTrue(SkillsLayoutCalculator.onPage(10, 10));
+            assertFalse(SkillsLayoutCalculator.onPage(180, 10));
+            assertFalse(SkillsLayoutCalculator.onPage(-1, 10));
         }
 
-        /** The cross is there only with a sheet, inside it. */
         @Test
-        void aboveCardLeavesTheCrossInsideTheSheet() {
-            SchoolViewEntity water =
-                    school("a", rank(false, true, skill("x", Enums.SkillState.LOCKED, 1)));
-            SkillsPageState state = new SkillsPageState();
-            state.open(water);
-            assertEquals(
-                    0,
-                    of(
-                                    SkillsLayoutCalculator.targets(List.of(water), state),
-                                    Enums.SkillTarget.CLOSE)
-                            .size());
-
-            state.toggle("x");
-            state.cardLines(6);
-            SkillTargetEntity cross =
-                    of(
-                                    SkillsLayoutCalculator.targets(List.of(water), state),
-                                    Enums.SkillTarget.CLOSE)
-                            .get(0);
-            assertFalse(SkillsLayoutCalculator.aboveCard(cross.centreX(), cross.centreY(), 6));
+        void onPanelIsTrueOnlyInsideThePanelBesideThePage() {
+            assertTrue(SkillsLayoutCalculator.onPanel(SkillsLayoutCalculator.PANEL_X, 10));
+            assertFalse(SkillsLayoutCalculator.onPanel(179, 10));
+            assertFalse(SkillsLayoutCalculator.onPanel(320, 10));
         }
     }
 
     @Nested
-    @DisplayName("Method cardY() behaves correctly")
-    class CardY {
+    @DisplayName("Method stops() behaves correctly")
+    class Stops {
         @Test
-        void cardYGrowsUpwardsPastFourLines() {
-            assertEquals(128, SkillsLayoutCalculator.cardY(0));
-            assertEquals(128, SkillsLayoutCalculator.cardY(4));
-            assertEquals(110, SkillsLayoutCalculator.cardY(6));
-            assertEquals(29, SkillsLayoutCalculator.cardY(30));
-        }
-
-        @Test
-        void cardYLeavesNothingUnderATallCardToPointAt() {
+        void stopsHoldTheSealFirstAndThenTheSkills() {
             SchoolViewEntity water =
-                    school("a", rank(false, true, skill("x", Enums.SkillState.OPEN, 1)));
+                    school("a", rank(true, true, skill("x", Enums.SkillState.OPEN, 1)));
+            assertEquals(List.of("#0", "x"), SkillsLayoutCalculator.stops(water, 0));
+        }
+    }
+
+    @Nested
+    @DisplayName("Method targets() of an open seal behaves correctly")
+    class Unlocks {
+        @Test
+        void targetsHoldTheRowsThatFitFromWhereTheListIsScrolled() {
+            SchoolViewEntity water =
+                    school(
+                            "a",
+                            rank(
+                                    true,
+                                    true,
+                                    skill("x", Enums.SkillState.OPEN, 1),
+                                    skill("y", Enums.SkillState.OPEN, 1),
+                                    skill("z", Enums.SkillState.OPEN, 1)));
             SkillsPageState state = new SkillsPageState();
             state.open(water);
-            state.toggle("x");
-            state.cardLines(10);
-            int card = SkillsLayoutCalculator.cardY(10);
-            assertTrue(
-                    SkillsLayoutCalculator.targets(List.of(water), state).stream()
-                            .allMatch(t ->
-                                    t.kind() == Enums.SkillTarget.BUTTON
-                                            || t.kind() == Enums.SkillTarget.CLOSE
-                                            || t.y() + t.height() <= card));
+            state.toggle("#0");
+            state.list(32, 2);
+            state.scrollText(5);
+            List<SkillTargetEntity> rows =
+                    of(
+                            SkillsLayoutCalculator.targets(List.of(water), state),
+                            Enums.SkillTarget.UNLOCK);
+            assertEquals(List.of("y", "z"), rows.stream().map(SkillTargetEntity::key).toList());
+            assertEquals(32, rows.get(0).y());
         }
     }
 

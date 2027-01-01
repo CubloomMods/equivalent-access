@@ -96,4 +96,27 @@ class SkillsPageStateTest {
             assertEquals(Optional.empty(), state.card());
         }
     }
+
+    @Nested
+    @DisplayName("Method confirm() behaves correctly")
+    class Confirm {
+        @Test
+        void confirmIsForgottenWhenAnotherPlaceOpens() {
+            SkillsPageState state = new SkillsPageState();
+            state.toggle("x");
+            state.confirm("x");
+            assertTrue(state.confirming("x"));
+            state.toggle("y");
+            assertFalse(state.confirming("x"));
+        }
+
+        @Test
+        void confirmIsForgottenWhenThePanelCloses() {
+            SkillsPageState state = new SkillsPageState();
+            state.toggle("x");
+            state.confirm("x");
+            state.closeCard();
+            assertFalse(state.confirming("x"));
+        }
+    }
 }

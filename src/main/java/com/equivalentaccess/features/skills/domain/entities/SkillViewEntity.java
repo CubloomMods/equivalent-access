@@ -22,10 +22,39 @@ public record SkillViewEntity(
         boolean ready,
         String also,
         String buttonLabel,
-        String buttonSchool) {
+        String buttonSchool,
+        SkillTextEntity text) {
     /** Keeps its own copies of the lists. */
     public SkillViewEntity {
         needs = List.copyOf(needs);
+    }
+
+    /** A skill with nothing written about it. */
+    public SkillViewEntity(
+            String id,
+            String name,
+            String iconJson,
+            String note,
+            Enums.SkillState state,
+            long price,
+            List<NeedEntity> needs,
+            boolean ready,
+            String also,
+            String buttonLabel,
+            String buttonSchool) {
+        this(
+                id,
+                name,
+                iconJson,
+                note,
+                state,
+                price,
+                needs,
+                ready,
+                also,
+                buttonLabel,
+                buttonSchool,
+                SkillTextEntity.NONE);
     }
 
     /** Whether the skill can be bought with this many coins. */

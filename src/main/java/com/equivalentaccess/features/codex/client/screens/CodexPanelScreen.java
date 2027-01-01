@@ -12,6 +12,14 @@ public interface CodexPanelScreen {
     /** Draws everything except the widgets added via the host (those are drawn by the window). */
     void render(CodexHostScreen host, GuiGraphics g, int mouseX, int mouseY, float partialTick);
 
+    /**
+     * The room this panel wants beside the window, on its right, 0 for none. The window then moves
+     * left so that both are centred, and the panel draws and clicks there itself.
+     */
+    default int sideWidth(CodexHostScreen host) {
+        return 0;
+    }
+
     /** Called each time the tab becomes the shown one. */
     default void onShow() {}
 

@@ -35,7 +35,8 @@ public final class SchoolViewMapper {
                 r.needs(),
                 r.ready(),
                 r.skills().stream().map(SchoolViewMapper::skill).toList(),
-                r.rank().seal().map(SealEntity::earnedOnly).orElse(false));
+                r.rank().seal().map(SealEntity::earnedOnly).orElse(false),
+                r.rank().seal().map(SealEntity::description).orElse(""));
     }
 
     /** One skill as it is shown. */
@@ -52,6 +53,7 @@ public final class SchoolViewMapper {
                 s.ready(),
                 skill.also().orElse(""),
                 skill.button().map(b -> b.label()).orElse(""),
-                skill.button().map(b -> b.school()).orElse(""));
+                skill.button().map(b -> b.school()).orElse(""),
+                skill.text());
     }
 }

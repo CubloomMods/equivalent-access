@@ -330,6 +330,12 @@ public final class Constants {
         /** The longest a search may be. */
         public static final int LONGEST_QUERY = 32;
 
+        /** How wide the panel beside the window is. */
+        public static final int PANEL_WIDTH = 136;
+
+        /** The room between the window and the panel. */
+        public static final int PANEL_GAP = 4;
+
         /** The id of the Skills tab. */
         public static final String TAB = "skills";
 

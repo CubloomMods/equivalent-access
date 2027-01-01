@@ -56,7 +56,7 @@ class SkillCardCalculatorTest {
                             .orElseThrow()
                             .button());
             assertEquals(
-                    Enums.CardButton.LOCKED,
+                    Enums.CardButton.NEED,
                     SkillCardCalculator.card(List.of(school), school, 0, "x", 9)
                             .orElseThrow()
                             .button());
@@ -90,13 +90,46 @@ class SkillCardCalculatorTest {
         }
 
         @Test
+        void cardOfASealNamesTheSkillsItOpensAndCarriesItsText() {
+            SchoolViewEntity school =
+                    school(
+                            "a",
+                            new RankViewEntity(
+                                    "r",
+                                    0,
+                                    true,
+                                    false,
+                                    5,
+                                    List.of(),
+                                    true,
+                                    List.of(skill("x", Enums.SkillState.LOCKED, 1)),
+                                    false,
+                                    "first steps"));
+            SkillCardEntity card =
+                    SkillCardCalculator.card(List.of(school), school, 0, "#0", 5).orElseThrow();
+            assertEquals(List.of(skill("x", Enums.SkillState.LOCKED, 1)), card.unlocks());
+            assertEquals("first steps", card.text().description());
+        }
+
+        @Test
+        void cardShowsTheCoinsShortAsARequirement() {
+            SchoolViewEntity school =
+                    school("a", rank(false, true, skill("x", Enums.SkillState.OPEN, 10)));
+            assertEquals(
+                    List.of(new NeedEntity("coins", "", "", 9, 10, false)),
+                    SkillCardCalculator.card(List.of(school), school, 0, "x", 9)
+                            .orElseThrow()
+                            .lines());
+        }
+
+        @Test
         void cardOfASealFollowsTheCoinsThePlayerHasNow() {
             SchoolViewEntity school =
                     school(
                             "a",
                             new RankViewEntity("r", 0, true, false, 5, List.of(), true, List.of()));
             assertEquals(
-                    Enums.CardButton.LOCKED,
+                    Enums.CardButton.NEED,
                     SkillCardCalculator.card(List.of(school), school, 0, "#0", 4)
                             .orElseThrow()
                             .button());
@@ -120,7 +153,7 @@ class SkillCardCalculatorTest {
                             rank(true, false),
                             rank(true, true, skill("x", Enums.SkillState.OPEN, 10)));
             assertEquals(
-                    Enums.CardButton.LOCKED,
+                    Enums.CardButton.NEED,
                     SkillCardCalculator.card(List.of(school), school, 1, "x", 9)
                             .orElseThrow()
                             .button());
