@@ -535,10 +535,22 @@ public final class Constants {
         private Income() {}
     }
 
+    /** Fixed values of coin vouchers. */
+    public static final class Voucher {
+        /** The sound of banking a voucher, in {@code sounds.json}. */
+        public static final String USE_SOUND = "voucher.use";
+
+        /** Holds constants only: never made. */
+        private Voucher() {}
+    }
+
     /** Fixed values of knowledge sets. */
     public static final class Knowledge {
         /** The file of the knowledge sets. */
         public static final String FILE = "rewards/knowledge_sets.json";
+
+        /** The sound of reading a scroll, in {@code sounds.json}. */
+        public static final String USE_SOUND = "scroll.use";
 
         /** The set a scroll teaches when it names none. */
         public static final String DEFAULT_SET = "starter";
@@ -920,6 +932,9 @@ public final class Constants {
 
         /** The game rule that lets summoned creatures damage blocks. */
         public static final String DAMAGE_RULE = "summonedCreaturesDamageBlocks";
+
+        /** The sound of a sigil summoning, in {@code sounds.json}. */
+        public static final String USE_SOUND = "sigil.use";
 
         /** Sigils are bought and used in numbers, so a slot holds many. */
         public static final int MAX_STACK = 64;

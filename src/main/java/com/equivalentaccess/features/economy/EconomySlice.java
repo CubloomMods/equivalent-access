@@ -47,6 +47,7 @@ import com.equivalentaccess.shared.config.exceptions.ConfigException;
 import com.equivalentaccess.shared.config.services.ConfigSourcesService;
 import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
 import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
+import com.equivalentaccess.shared.platform.handlers.PackModelsHandler;
 import com.equivalentaccess.shared.settings.repositories.WorldSettingsRepository;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -276,6 +277,18 @@ public final class EconomySlice implements FeatureSlice, KnowledgeTeacherService
     }
 
     /** Adds the values, the accounts, the vouchers and the scrolls. */
+    @Override
+    public void registerClient(IEventBus modBus) {
+        PackModelsHandler.register(
+                modBus,
+                scroll,
+                stack ->
+                        Optional.of(
+                                stack.getOrDefault(
+                                        KnowledgeItemsRegistry.SET.get(),
+                                        Constants.Knowledge.DEFAULT_SET)));
+    }
+
     @Override
     public void registerCommon(IEventBus modBus) {
         registerValues();

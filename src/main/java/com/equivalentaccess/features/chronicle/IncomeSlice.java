@@ -34,6 +34,7 @@ import com.equivalentaccess.features.economy.game.services.AccountsService;
 import com.equivalentaccess.shared.config.services.ConfigSourcesService;
 import com.equivalentaccess.shared.platform.codecs.CountCodec;
 import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
+import com.equivalentaccess.shared.platform.handlers.PackModelsHandler;
 import com.equivalentaccess.shared.settings.repositories.WorldSettingsRepository;
 import com.equivalentaccess.shared.throttles.RequestThrottle;
 import com.mojang.serialization.Codec;
@@ -216,6 +217,12 @@ public final class IncomeSlice implements TabSlice {
     }
 
     /** Adds the registrations, listeners and messages both sides need. */
+    @Override
+    public void registerClient(IEventBus modBus) {
+        PackModelsHandler.register(
+                modBus, keepsake, stack -> Optional.ofNullable(stack.get(KEEPSAKE_STORY.get())));
+    }
+
     @Override
     public void registerCommon(IEventBus modBus) {
         COMPONENTS.register(modBus);

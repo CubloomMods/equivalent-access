@@ -7,13 +7,14 @@ import com.equivalentaccess.features.economy.domain.usecases.LearnKnowledgeSetUs
 import com.equivalentaccess.features.economy.game.gateways.PlayerLearnerGateway;
 import com.equivalentaccess.features.economy.game.registries.KnowledgeItemsRegistry;
 import com.equivalentaccess.features.economy.game.services.AccountsService;
+import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import com.equivalentaccess.shared.text.formatters.NameFormatter;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -89,7 +90,8 @@ public final class KnowledgeScrollItem extends Item {
         level.playSound(
                 null,
                 sp.blockPosition(),
-                SoundEvents.ENCHANTMENT_TABLE_USE,
+                SoundEvent.createVariableRangeEvent(
+                        ModIdFormatter.id(Constants.Knowledge.USE_SOUND)),
                 SoundSource.PLAYERS,
                 0.8f,
                 1.0f);

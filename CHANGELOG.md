@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Added
+
+- A resource pack can give a Keepsake, a Summoning Sigil and a Knowledge Scroll a picture of its own for each story,
+  creature and knowledge set.
+- The sounds of using a sigil, a voucher and a scroll can be replaced in `sounds.json`.
+
 ### Changed
 
 - Holdings are now stories, the Estate tab is the Chronicle and the Holding Deed is the Keepsake.

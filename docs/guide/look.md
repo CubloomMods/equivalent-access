@@ -14,7 +14,25 @@ A resource pack replaces any of these, with no change to the mod:
 | `equivalent_access/textures/item/*.png` and `textures/block/codex_table_*.png` | Item icons and the Codex Table; each look brings its own |
 | `equivalent_access/textures/gui/sprites/chronicle/*.png` | The Chronicle's scenes, see [Chronicle](chronicle.md) |
 | `equivalent_access/lang/*.json` | All wording |
-| `equivalent_access/sounds.json` | The coin and page-turn sounds |
+| `equivalent_access/models/item/keepsake/<story>.json` | The Keepsake of one story, see below |
+| `equivalent_access/models/item/summon_sigil/<mod>/<creature>.json` | The sigil of one creature |
+| `equivalent_access/models/item/knowledge_scroll/<set>.json` | The scroll of one knowledge set |
+| `equivalent_access/sounds.json` | Every sound the mod plays, also of using a sigil, a voucher or a scroll |
+
+## A picture for each story, creature or set
+
+Add an item model named after the id, and the picture it shows. Without one, the item keeps its shared picture.
+
+`assets/equivalent_access/models/item/keepsake/roxy_lessons.json`:
+
+```json
+{ "parent": "minecraft:item/generated", "textures": { "layer0": "equivalent_access:item/keepsake/roxy_lessons" } }
+```
+
+The picture goes in `assets/equivalent_access/textures/item/keepsake/roxy_lessons.png`. A creature's id is a folder and a
+file: `minecraft:zombie` is `summon_sigil/minecraft/zombie.json`.
+
+## Colours and animations
 
 The Chronicle reads these from `codex_theme.json` too:
 
