@@ -371,6 +371,16 @@ public final class Enums {
         GOLD
     }
 
+    /** What a click on the grid does with a held item. */
+    public enum GridClick {
+        /** The held item is offered for sale. */
+        SELL,
+        /** One more of the held item is bought. */
+        BUY,
+        /** The click is ignored. */
+        NOTHING
+    }
+
     /** Holds constants only: never made. */
     private Enums() {}
 }

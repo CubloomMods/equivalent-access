@@ -2,6 +2,7 @@ package com.equivalentaccess.features.codex.game.menus;
 
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.codex.CodexSlice;
+import com.equivalentaccess.features.codex.domain.states.CursorOriginState;
 import com.equivalentaccess.features.codex.game.services.CodexTradingService;
 import com.equivalentaccess.features.codex.game.states.CodexSessionState;
 import com.equivalentaccess.features.codex.game.states.PendingSaleState;
@@ -19,7 +20,7 @@ import net.minecraft.world.item.ItemStack;
 /**
  * The menu of the Codex: the player's inventory and a sell slot. The sell slot never holds
  * anything: putting something there, or shift-clicking it in the inventory, offers it for sale
- * where it is.
+ * where it is. It also remembers whether what the mouse holds was bought here.
  */
 public final class CodexMenu extends AbstractContainerMenu implements CodexSessionState {
     /** Selling and buying; empty on the client. */
@@ -36,6 +37,9 @@ public final class CodexMenu extends AbstractContainerMenu implements CodexSessi
 
     /** Whether this tab shows the item slots. */
     private boolean slotsShown = true;
+
+    /** Where what the mouse holds came from. */
+    private final CursorOriginState origin = new CursorOriginState();
 
     /** Numbers the questions, so that an old answer is ignored. */
     private int questions;
@@ -116,6 +120,11 @@ public final class CodexMenu extends AbstractContainerMenu implements CodexSessi
         return ++questions;
     }
 
+    /** Where what the mouse holds came from. */
+    public CursorOriginState origin() {
+        return origin;
+    }
+
     /** The sale that waits for a yes. */
     public Optional<PendingSaleState> pending() {
         return pending;
@@ -132,7 +141,10 @@ public final class CodexMenu extends AbstractContainerMenu implements CodexSessi
         // a number key or the swap key moves a slot that was not the one clicked
         if (type == ClickType.SWAP && button == kept) return;
         if (slotId != Constants.Codex.SELL_SLOT) {
+            ItemStack held = getCarried().copy();
             super.clicked(slotId, button, type, player);
+            origin.clicked(
+                    getCarried().isEmpty(), ItemStack.isSameItemSameComponents(held, getCarried()));
             return;
         }
         if (type == ClickType.PICKUP && player instanceof ServerPlayer seller) {

@@ -13,6 +13,7 @@ import com.equivalentaccess.features.codex.domain.services.ClientFeedbackService
 import com.equivalentaccess.features.codex.domain.states.SaleFlightState;
 import com.equivalentaccess.features.codex.game.dtos.CatalogEntryDto;
 import com.equivalentaccess.features.codex.game.payloads.BuyPayload;
+import com.equivalentaccess.features.codex.game.payloads.GridClickPayload;
 import com.equivalentaccess.features.codex.game.payloads.ToggleFavouritePayload;
 import com.equivalentaccess.features.codex.game.services.IconsService;
 import com.equivalentaccess.features.codex.game.states.ClientCodexState;
@@ -30,7 +31,7 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.util.FormattedCharSequence;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** The collection: every learned item, searchable, bought with a click. */
+/** The collection: every learned item, searchable, bought with a click and sold by a drop. */
 public final class CollectionScreen implements CodexPanelScreen {
     /** The window the panel is in. */
     private final CodexScreen screen;
@@ -124,18 +125,31 @@ public final class CollectionScreen implements CodexPanelScreen {
         return IconsService.of(itemId).map(s -> s.getHoverName().getString()).orElse(itemId);
     }
 
-    /** Buys what was clicked, one to the cursor or with shift a stack, or takes the scrollbar. */
+    /**
+     * Buys what was clicked, one to the cursor or with shift a stack, takes the scrollbar, or with
+     * something held offers the click to the server, which sells what came from the inventory.
+     */
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         dragging = false;
-        if (button != 0) return false;
-        if (onScrollbar(mx, my)) {
+        if (button != 0 && button != 1) return false;
+        if (button == 0 && onScrollbar(mx, my)) {
             dragging = true;
             mouseDragged(mx, my);
             return true;
         }
         OptionalInt index = entryAt(mx, my);
-        if (index.isEmpty()) return false;
+        if (!screen.getMenu().getCarried().isEmpty() && onGrid(mx, my) && !Screen.hasAltDown()) {
+            screen.play(Constants.Codex.CLICK_SOUND);
+            PacketDistributor.sendToServer(
+                    new GridClickPayload(
+                            screen.getMenu().containerId,
+                            index.isPresent() ? shown.get(index.getAsInt()).itemId() : "",
+                            button == 1,
+                            Screen.hasShiftDown()));
+            return true;
+        }
+        if (button != 0 || index.isEmpty()) return false;
         screen.play(Constants.Codex.CLICK_SOUND);
         if (Screen.hasAltDown()) {
             PacketDistributor.sendToServer(
@@ -149,6 +163,16 @@ public final class CollectionScreen implements CodexPanelScreen {
                         shown.get(index.getAsInt()).itemId(),
                         Screen.hasShiftDown()));
         return true;
+    }
+
+    /** Whether the point is on one of the grid's cells, filled or free. */
+    private boolean onGrid(double mx, double my) {
+        double x = mx - screen.left() - Constants.Codex.GRID_X;
+        double y = my - screen.top() - Constants.Codex.GRID_Y;
+        return x >= 0
+                && x < Constants.Codex.GRID_COLUMNS * Constants.Codex.CELL
+                && y >= 0
+                && y < trackHeight();
     }
 
     /** Lets go of the scrollbar. */

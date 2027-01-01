@@ -3,6 +3,7 @@ package com.equivalentaccess.features.codex.game.services;
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.codex.CodexSlice;
+import com.equivalentaccess.features.codex.domain.calculators.GridClickCalculator;
 import com.equivalentaccess.features.codex.domain.calculators.RoomCalculator;
 import com.equivalentaccess.features.codex.domain.entities.TradeStackEntity;
 import com.equivalentaccess.features.codex.domain.usecases.BuyParams;
@@ -140,10 +141,29 @@ public final class CodexTradingService {
             player.getInventory().add(one.copyWithCount(result.count()));
         } else if (carried.isEmpty()) {
             menu.setCarried(one.copyWithCount(result.count()));
+            menu.origin().purchased();
         } else {
             carried.grow(result.count());
+            menu.origin().purchased();
         }
         menu.broadcastChanges();
+    }
+
+    /**
+     * The grid was clicked with something held: what came from the inventory is sold, all of it or
+     * {@code one}; what was bought buys one more on its own cell, {@code itemId}, and else stays.
+     */
+    public void gridClick(
+            ServerPlayer player, CodexMenu menu, String itemId, boolean one, boolean wholeStack) {
+        ItemStack carried = menu.getCarried();
+        if (carried.isEmpty()) return;
+        boolean own = BuiltInRegistries.ITEM.getKey(carried.getItem()).toString().equals(itemId);
+        switch (GridClickCalculator.of(menu.origin().bought(), own)) {
+            case SELL ->
+                    sell(player, menu, Constants.Codex.CURSOR, one ? 1 : carried.getCount(), false);
+            case BUY -> buy(player, menu, itemId, wholeStack);
+            case NOTHING -> {}
+        }
     }
 
     /** Flips the favourite mark of an item that exists. */
