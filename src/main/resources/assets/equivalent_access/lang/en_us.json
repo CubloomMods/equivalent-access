@@ -277,8 +277,6 @@
   "skills.equivalent_access.open_rank": "Open",
   "skills.equivalent_access.need_one": "Need %s",
   "skills.equivalent_access.missing": "%s missing",
-  "skills.equivalent_access.confirm": "Confirm",
-  "skills.equivalent_access.state.confirm": "confirm",
   "skills.equivalent_access.need_coins": "Need %s",
   "skills.equivalent_access.still_needed": "Still needed",
   "skills.equivalent_access.state.need": "not enough coins",

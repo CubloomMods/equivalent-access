@@ -37,7 +37,7 @@ One file per school in `config/equivalent_access/skills/`; the file name is the 
 | `seal.description` | A text or language key about the rank, above the rows of the skills it opens |
 
 A skill or seal opens in a panel beside the window. Left and Right step to the next one, the mouse wheel or
-Page Up and Page Down scroll a long text, and buying takes a second press.
+Page Up and Page Down scroll a long text.
 
 The panel shows each missing requirement with its icon, name, `have / need` and a bar, and each met one as a
 small chip.

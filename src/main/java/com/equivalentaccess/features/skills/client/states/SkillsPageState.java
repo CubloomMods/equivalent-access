@@ -40,9 +40,6 @@ public final class SkillsPageState {
         listRows = rows;
     }
 
-    /** The skill or seal whose purchase waits for a second press, empty when none. */
-    private String confirming = "";
-
     /** The first line shown of what the panel says. */
     private int textScroll;
 
@@ -51,16 +48,6 @@ public final class SkillsPageState {
 
     /** When the news goes away, in milliseconds. */
     private long bannerEnds;
-
-    /** Whether the purchase of this skill or seal waits for a second press. */
-    public boolean confirming(String target) {
-        return confirming.equals(target);
-    }
-
-    /** Asks for a second press before this purchase; empty takes the question back. */
-    public void confirm(String target) {
-        confirming = target;
-    }
 
     /**
      * The first line shown of the panel's text, of {@code count} lines of which {@code shown} fit.
@@ -75,10 +62,9 @@ public final class SkillsPageState {
         textScroll = Math.max(0, textScroll + rows);
     }
 
-    /** Opens another skill or seal, or none, from the top and with nothing waiting. */
+    /** Opens another skill or seal, or none, from the top from the start. */
     private void turnTo(Optional<String> next) {
         card = next;
-        confirming = "";
         textScroll = 0;
     }
 

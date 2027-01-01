@@ -398,12 +398,7 @@ public final class SkillsScreen implements CodexPanelScreen {
                                     c.title(),
                                     CoinLabelsFormatter.component(c.price()),
                                     SkillsRenderer.words(
-                                            state.confirming(c.target())
-                                                    ? "state.confirm"
-                                                    : "state."
-                                                            + c.button()
-                                                                    .name()
-                                                                    .toLowerCase(Locale.ROOT))))
+                                            "state." + c.button().name().toLowerCase(Locale.ROOT))))
                     .orElse(Component.empty());
         }
         Component name = name(all, shown, target).orElse(Component.empty());
@@ -472,7 +467,10 @@ public final class SkillsScreen implements CodexPanelScreen {
                         card(host, school)
                                 .ifPresent(c -> {
                                     switch (c.button()) {
-                                        case BUY -> buy(school.id(), c.target());
+                                        case BUY ->
+                                                PacketDistributor.sendToServer(
+                                                        new SkillsBuyPayload(
+                                                                school.id(), c.target()));
                                         case GO_SEAL -> {
                                             state.show(Integer.parseInt(c.jump()));
                                             state.toggle("#" + c.jump());
@@ -480,16 +478,6 @@ public final class SkillsScreen implements CodexPanelScreen {
                                         case LOCKED, OWNED, EARN, NEED -> {}
                                     }
                                 }));
-    }
-
-    /** Buys on the second press, so that one stray click spends nothing. */
-    private void buy(String school, String target) {
-        if (!state.confirming(target)) {
-            state.confirm(target);
-            return;
-        }
-        state.confirm("");
-        PacketDistributor.sendToServer(new SkillsBuyPayload(school, target));
     }
 
     /** Does what the pack's button says: opens its school, or has the server run it. */

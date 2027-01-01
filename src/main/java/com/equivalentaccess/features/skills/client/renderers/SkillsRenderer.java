@@ -280,7 +280,7 @@ public final class SkillsRenderer {
             body(host, g, card, state, needs - 5);
         }
         needs(host, g, card, needs);
-        buttons(host, g, card, state.confirming(card.target()));
+        buttons(host, g, card);
         g.pose().popPose();
     }
 
@@ -307,17 +307,18 @@ public final class SkillsRenderer {
         fill(host, g, x + 6, 38, 124, 1, theme.line());
     }
 
-    /** The price while it is still to pay, and the note with its picture. */
+    /**
+     * The price while it is still to pay, and the note with its picture: beside the price, or on
+     * lines of its own under it when it is too long for that, so that it is never cut.
+     */
     private void badges(CodexHostScreen host, GuiGraphics g, SkillCardEntity card) {
         int x = SkillsLayoutCalculator.PANEL_X + 6;
         int end = x + 124;
-        boolean paid =
-                card.button() == Enums.CardButton.OWNED || card.button() == Enums.CardButton.EARN;
-        if (!paid) {
-            Component price =
-                    card.price() == 0 ? words("free") : CoinLabelsFormatter.component(card.price());
+        int y = 43;
+        if (priced(card)) {
+            Component price = price(card);
             int width = host.font().width(price) + 10;
-            sprite(host, g, "node_open", x, 43, width, 15);
+            sprite(host, g, "node_open", x, y, width, 15);
             int color =
                     card.button() == Enums.CardButton.NEED
                             ? host.theme().bad()
@@ -328,18 +329,48 @@ public final class SkillsRenderer {
         if (card.note().isEmpty()) return;
         String picture = card.text().noteIconJson();
         int words = host.font().width(card.note());
+        boolean beside = x + words + 10 <= end;
+        if (!beside && priced(card)) y = 60;
+        if (!beside) x = SkillsLayoutCalculator.PANEL_X + 6;
         boolean pictured = !picture.isEmpty() && x + words + 22 <= end;
-        int width = Math.min(end - x, words + (pictured ? 22 : 10));
-        sprite(host, g, "node_open", x, 43, width, 15);
-        if (pictured) scaledIcon(host, g, picture, x + 3, 45, 11);
-        int from = x + (pictured ? 17 : 5);
-        text(
-                host,
-                g,
-                fit(host, card.note(), width - (from - x) - 4),
-                from,
-                47,
-                host.theme().text());
+        if (!beside) pictured = !picture.isEmpty();
+        int indent = pictured ? 17 : 5;
+        List<FormattedCharSequence> lines =
+                host.font().split(Component.literal(card.note()), end - x - indent - 5);
+        int width = beside ? Math.min(end - x, words + indent + 5) : end - x;
+        sprite(host, g, "node_open", x, y, width, 6 + 9 * lines.size());
+        if (pictured) scaledIcon(host, g, picture, x + 3, y + 2, 11);
+        for (int i = 0; i < lines.size(); i++) {
+            g.drawString(
+                    host.font(),
+                    lines.get(i),
+                    host.left() + x + indent,
+                    host.top() + y + 4 + 9 * i,
+                    host.theme().text(),
+                    false);
+        }
+    }
+
+    /** Whether the price is still to pay, and so shown. */
+    private static boolean priced(SkillCardEntity card) {
+        return card.button() != Enums.CardButton.OWNED && card.button() != Enums.CardButton.EARN;
+    }
+
+    /** The price as the panel says it. */
+    private Component price(SkillCardEntity card) {
+        return card.price() == 0 ? words("free") : CoinLabelsFormatter.component(card.price());
+    }
+
+    /** Where the panel's text starts: lower when the note took lines of its own. */
+    private int bodyTop(CodexHostScreen host, SkillCardEntity card) {
+        int top = SkillsLayoutCalculator.BODY_TOP;
+        if (card.note().isEmpty()) return top;
+        int x = 6 + (priced(card) ? host.font().width(price(card)) + 14 : 0);
+        if (x + host.font().width(card.note()) + 10 <= 130) return top;
+        int indent = card.text().noteIconJson().isEmpty() ? 5 : 17;
+        int lines = host.font().split(Component.literal(card.note()), 124 - indent - 5).size();
+        // under the price the whole row is added, and without one only what is over one line
+        return top + (priced(card) ? 8 + 9 * lines : 9 * (lines - 1));
     }
 
     /**
@@ -404,7 +435,7 @@ public final class SkillsRenderer {
         CodexThemeEntity theme = host.theme();
         int x = SkillsLayoutCalculator.PANEL_X;
         List<Row> rows = written(host, card);
-        int top = SkillsLayoutCalculator.BODY_TOP;
+        int top = bodyTop(host, card);
         int last =
                 PanelScrollCalculator.lastFitting(
                         rows.stream().map(Row::height).toList(), bottom - top);
@@ -472,7 +503,7 @@ public final class SkillsRenderer {
     public int listTop(CodexHostScreen host, SkillCardEntity card) {
         String words = card.text().description();
         int lines = words.isEmpty() ? 0 : host.font().split(written(words), 120).size();
-        return SkillsLayoutCalculator.BODY_TOP + 9 * lines + (lines == 0 ? 0 : 4);
+        return bodyTop(host, card) + 9 * lines + (lines == 0 ? 0 : 4);
     }
 
     /** How many rows of a seal's list fit above its requirements. */
@@ -488,7 +519,7 @@ public final class SkillsRenderer {
         int x = SkillsLayoutCalculator.PANEL_X + 6;
         String words = card.text().description();
         if (!words.isEmpty()) {
-            int y = SkillsLayoutCalculator.BODY_TOP;
+            int y = bodyTop(host, card);
             for (FormattedCharSequence line : host.font().split(written(words), 120)) {
                 g.drawString(
                         host.font(), line, host.left() + x, host.top() + y, theme.text(), false);
@@ -517,9 +548,9 @@ public final class SkillsRenderer {
     }
 
     /** The button's words: when something is missing, what, if one thing and its name fits. */
-    private Component label(CodexHostScreen host, SkillCardEntity card, boolean confirming) {
+    private Component label(CodexHostScreen host, SkillCardEntity card) {
         return switch (card.button()) {
-            case BUY -> words(confirming ? "confirm" : "buy");
+            case BUY -> words("buy");
             case OWNED -> words("owned");
             case EARN -> words("earn");
             case GO_SEAL -> words("go_seal");
@@ -549,8 +580,7 @@ public final class SkillsRenderer {
     }
 
     /** The pack's button and the panel's. */
-    private void buttons(
-            CodexHostScreen host, GuiGraphics g, SkillCardEntity card, boolean confirming) {
+    private void buttons(CodexHostScreen host, GuiGraphics g, SkillCardEntity card) {
         CodexThemeEntity theme = host.theme();
         int x = SkillsLayoutCalculator.PANEL_X;
         int foot = SkillsLayoutCalculator.BUTTON_Y;
@@ -564,7 +594,7 @@ public final class SkillsRenderer {
         centred(
                 host,
                 g,
-                label(host, card, confirming),
+                label(host, card),
                 x + 68,
                 foot + 3,
                 press ? theme.tabText() : theme.muted());

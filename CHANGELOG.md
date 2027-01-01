@@ -22,6 +22,7 @@
 
 ### Changed
 
+- A long note in the skill panel wraps under the price instead of being cut.
 - Clicking the grid with an item from your inventory sells it; a just-bought one stays.
 - Nothing is written over the Codex grid; an empty Codex says how to fill it in the search box.
 - Why a trade failed shows as a small tag by the mouse, not a strip over the grid.
@@ -30,7 +31,6 @@
 - A skill or seal opens in a panel beside the window, so that the ring stays whole.
 - Arrow keys move the panel to the next skill or seal.
 - A seal's panel lists the skills it opens; click one to open it.
-- Buying a skill or seal takes a second press.
 - Short of coins, the price turns red and the button says how many are missing.
 - A locked buy button says what is missing.
 - A missing requirement is a tile with icon, numbers and bar; met ones are small chips.
