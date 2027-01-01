@@ -117,7 +117,7 @@ One item id can be many things, such as each potion. A rule prices them by the d
 | Word | Meaning |
 | --- | --- |
 | `by` | The data component read, as `/data get entity @s SelectedItem` shows it |
-| `field` | The part inside it, with dots for deeper parts; left out when the component is one value |
+| `field` | The part inside it, with dots for deeper parts; left out when the component is one value; a number reads that place of a list, as in `materials.0` for the first |
 | `prices` | The value of a variant, as `"name": price` or `"price": ["name"]` |
 | `times` | What the value is multiplied by at each level |
 

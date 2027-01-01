@@ -77,6 +77,43 @@ class ComponentDataParserTest {
             assertEquals(Optional.empty(), read("{'a':3}", "a.b"));
         }
 
+        /** A number in the path reads the entry at that position of a list. */
+        @Test
+        void readOfAPositionIsThatEntry() {
+            String parts = "{'m':['a:iron','a:wood']}";
+
+            assertEquals(Optional.of(new TextReadEntity("a:iron")), read(parts, "m.0"));
+            assertEquals(Optional.of(new TextReadEntity("a:wood")), read(parts, "m.1"));
+            assertEquals(Optional.of(new TextReadEntity("b")), read("[{'a':'b'}]", "0.a"));
+        }
+
+        /** A position past the end, below the start or not a number reads nothing. */
+        @Test
+        void readOfNoSuchPositionIsEmpty() {
+            String parts = "{'m':['a:iron']}";
+
+            assertEquals(Optional.empty(), read(parts, "m.1"));
+            assertEquals(Optional.empty(), read(parts, "m.-1"));
+            assertEquals(Optional.empty(), read(parts, "m.first"));
+            assertEquals(Optional.empty(), read(parts, "m.99999999999"));
+        }
+
+        /** A position goes with a star before or after it, and may hold a list itself. */
+        @Test
+        void readOfAPositionWithStarsAndLists() {
+            String parts = "{'m':[['a:x','a:y'],['a:z']]}";
+
+            assertEquals("a:x 1, a:y 1", described(parts, "m.0"));
+            assertEquals("a:x 1, a:z 1", described(parts, "m.*.0"));
+            assertEquals("a:z 1", described(parts, "m.1.*"));
+        }
+
+        /** In an object a number is an ordinary name. */
+        @Test
+        void readOfANumberInAnObjectIsThatName() {
+            assertEquals(Optional.of(new TextReadEntity("x")), read("{'m':{'0':'x'}}", "m.0"));
+        }
+
         /** An object naming itself with a number is skipped, not read as a map. */
         @Test
         void readSkipsAnObjectNamedByANumber() {

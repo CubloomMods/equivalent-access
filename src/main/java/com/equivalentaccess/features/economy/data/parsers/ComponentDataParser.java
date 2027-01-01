@@ -7,6 +7,7 @@ import com.equivalentaccess.features.economy.domain.entities.DataReadEntity;
 import com.equivalentaccess.features.economy.domain.entities.ListReadEntity;
 import com.equivalentaccess.features.economy.domain.entities.ReadEntryEntity;
 import com.equivalentaccess.features.economy.domain.entities.TextReadEntity;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
@@ -16,12 +17,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /** What a value rule reads out of a data component written as JSON. */
 public final class ComponentDataParser {
     /** The step of a path that goes through every entry. */
     private static final String EVERY = "*";
+
+    /** A step that names a position in a list, short enough to be a number. */
+    private static final Pattern POSITION = Pattern.compile("[0-9]{1,9}");
 
     /** Holds functions only: never made. */
     private ComponentDataParser() {}
@@ -78,9 +83,17 @@ public final class ComponentDataParser {
             }
             return Stream.empty();
         }
+        if (element.isJsonArray()) return at(element.getAsJsonArray(), step);
         return element.isJsonObject()
                 ? Stream.ofNullable(element.getAsJsonObject().get(step))
                 : Stream.empty();
+    }
+
+    /** The entry at the position a step names, counted from 0; nothing for any other step. */
+    private static Stream<JsonElement> at(JsonArray list, String step) {
+        if (!POSITION.matcher(step).matches()) return Stream.empty();
+        int position = Integer.parseInt(step);
+        return position < list.size() ? Stream.of(list.get(position)) : Stream.empty();
     }
 
     /** Adds the entries the element holds, up to the most a stack is read for. */
