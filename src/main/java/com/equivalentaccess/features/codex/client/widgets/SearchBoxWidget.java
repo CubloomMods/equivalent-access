@@ -19,10 +19,10 @@ public final class SearchBoxWidget extends EditBox {
     private final Font font;
 
     /** What shows while nothing is typed. */
-    private final Component empty;
+    private Component empty;
 
     /** The colour of typed text. */
-    private final int color;
+    private int color;
 
     /** The colour of the placeholder. */
     private final int emptyColor;
@@ -43,6 +43,12 @@ public final class SearchBoxWidget extends EditBox {
         this.color = color;
         this.emptyColor = emptyColor;
         setBordered(false);
+    }
+
+    /** Says {@code words} while it holds none, and draws typed words in {@code typed}. */
+    public void show(Component words, int typed) {
+        empty = words;
+        color = typed;
     }
 
     /** Draws the text so that the cursor is always inside the box. */

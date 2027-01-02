@@ -218,10 +218,23 @@ public final class Constants {
         /** Top edge of the sell slot. */
         public static final int SELL_Y = 19;
 
-        /** Top of the line that says why a trade failed, inside the window. */
-        public static final int NOTICE_Y = 110;
+        /** A mouse position over nothing, for what lies behind an open question. */
+        public static final int NO_MOUSE = -10_000;
 
-        /** Client ticks that line stays. */
+        /** The widest words of the tag that says why a trade failed. */
+        public static final int NOTICE_TEXT_WIDTH = 140;
+
+        /** The space between that tag and the mouse. */
+        public static final int NOTICE_GAP = 6;
+
+        /** The least space between that tag and the screen's edge. */
+        public static final int NOTICE_EDGE = 2;
+
+        /** The words of a sale refused by a lock, which get a padlock. */
+        public static final String LOCKED_NOTICE_KEY =
+                "message.equivalent_access.trade_item_locked";
+
+        /** Client ticks that tag stays. */
         public static final int NOTICE_TICKS = 80;
 
         /** Left edge of the scrollbar inside the window. */
@@ -327,6 +340,12 @@ public final class Constants {
         /** The longest a search may be. */
         public static final int LONGEST_QUERY = 32;
 
+        /** How wide the panel beside the window is. */
+        public static final int PANEL_WIDTH = 136;
+
+        /** The room between the window and the panel. */
+        public static final int PANEL_GAP = 4;
+
         /** The id of the Skills tab. */
         public static final String TAB = "skills";
 
@@ -382,7 +401,7 @@ public final class Constants {
                         "chat_filters.json",
                         "economy/values.json",
                         "bestiary/settings.json",
-                        "estate/holdings.json",
+                        "chronicle/stories.json",
                         "compasses/places.json",
                         "rewards/rewards.json",
                         "rewards/knowledge_sets.json",
@@ -411,22 +430,22 @@ public final class Constants {
 
     /** Names, defaults and samples of the income feature. */
     public static final class Income {
-        /** The file of the holdings. */
-        public static final String FILE = "estate/holdings.json";
+        /** The file of the stories. */
+        public static final String FILE = "chronicle/stories.json";
 
-        /** The icon of a holding that names none. */
+        /** The icon of a story that names none. */
         public static final String DEFAULT_ICON = "minecraft:gold_ingot";
 
         /** No price or income goes past this, so that sums of them cannot wrap around. */
         public static final long MOST_AMOUNT = Long.MAX_VALUE / 4;
 
-        /** How much more each further holding costs when the file does not say. */
+        /** How much more each further story costs when the file does not say. */
         public static final double DEFAULT_COST_GROWTH = 1.15;
 
         /** Passive income is paid once a second. */
         public static final int TICKS_PER_PAYOUT = 20;
 
-        /** How long a holding fills before it stops, unless the pack says otherwise. */
+        /** How long a story fills before it stops, unless the pack says otherwise. */
         public static final int DEFAULT_CAP_MINUTES = 120;
 
         /** How many the middle seal buys, unless the pack says otherwise. */
@@ -438,34 +457,34 @@ public final class Constants {
         /** The most a pack may let one purchase buy, as every price is worked out. */
         public static final int LARGEST_PURCHASE = 10_000;
 
-        /** The holdings named in the hover over "Collect all", unless the pack says otherwise. */
+        /** The stories named in the hover over "Collect all", unless the pack says otherwise. */
         public static final int DEFAULT_LISTED = 8;
 
-        /** The most holdings that hover may name, so that it fits a screen. */
+        /** The most stories that hover may name, so that it fits a screen. */
         public static final int LARGEST_LISTED = 20;
 
         /** Game ticks in a minute. */
         public static final long TICKS_PER_MINUTE = 20L * 60L;
 
-        /** The tab id of the Estate. */
-        public static final String ESTATE_TAB = "estate";
+        /** The tab id of the Chronicle. */
+        public static final String CHRONICLE_TAB = "chronicle";
 
-        /** Where the Estate tab goes in the tab row. */
-        public static final int ESTATE_TAB_ORDER = 10;
+        /** Where the Chronicle tab goes in the tab row. */
+        public static final int CHRONICLE_TAB_ORDER = 10;
 
-        /** The height of one holding on the index, the gap under its card included. */
+        /** The height of one story on the index, the gap under its card included. */
         public static final int ROW_HEIGHT = 25;
 
-        /** The left edge of a holding's card on the index. */
+        /** The left edge of a story's card on the index. */
         public static final int CARD_LEFT = 10;
 
         /** How wide that card is. */
         public static final int CARD_WIDTH = 160;
 
-        /** Where a holding's name starts on its card. */
+        /** Where a story's name starts on its card. */
         public static final int NAME_LEFT = 35;
 
-        /** Holding rows on one page. */
+        /** Story rows on one page. */
         public static final int ROWS_PER_PAGE = 5;
 
         /** Pixels from the top of the window to the first row. */
@@ -480,11 +499,14 @@ public final class Constants {
         /** The longest wait still told in hours. */
         public static final long LONGEST_IN_HOURS = 48;
 
-        /** The scene of a holding that names none, or one no resource pack has. */
+        /** The scene of a story that names none, or one no resource pack has. */
         public static final String DEFAULT_SCENE = "equivalent_access:workshop";
 
-        /** The numbers owned at which a scene grows, for a holding without tiers. */
+        /** The numbers owned at which a scene grows, for a story without tiers. */
         public static final List<Integer> SCENE_STEPS = List.of(10, 25, 50);
+
+        /** How long one tick of the game lasts. */
+        public static final int MILLIS_PER_TICK = 50;
 
         /** A scene picture's width. */
         public static final int SCENE_WIDTH = 152;
@@ -493,15 +515,15 @@ public final class Constants {
         public static final int SCENE_HEIGHT = 52;
 
         /** The sound of a seal coming down, in {@code sounds.json}. */
-        public static final String STAMP_SOUND = "estate.stamp";
+        public static final String STAMP_SOUND = "chronicle.stamp";
 
         /** The sound of collecting, in {@code sounds.json}. */
         public static final String COLLECT_SOUND = "coins";
 
-        /** The sound of a holding filling up, in {@code sounds.json}. */
-        public static final String FULL_SOUND = "estate.full";
+        /** The sound of a story filling up, in {@code sounds.json}. */
+        public static final String FULL_SOUND = "chronicle.full";
 
-        /** The fewest ticks between two answers to a client asking how its estate stands. */
+        /** The fewest ticks between two answers to a client asking how its chronicle stands. */
         public static final int REQUEST_TICKS = 10;
 
         /**
@@ -510,10 +532,10 @@ public final class Constants {
          */
         public static final int ACTION_TICKS = 1;
 
-        /** The sound of signing a Holding Deed, in {@code sounds.json}. */
-        public static final String DEED_SOUND = "estate.deed";
+        /** The sound of signing a Keepsake, in {@code sounds.json}. */
+        public static final String KEEPSAKE_SOUND = "chronicle.keepsake";
 
-        /** The left edge of what the Estate writes on its paper, from the window's own. */
+        /** The left edge of what the Chronicle writes on its paper, from the window's own. */
         public static final int PAGE_LEFT = 14;
 
         /** The right edge of it. */
@@ -522,7 +544,7 @@ public final class Constants {
         /** The middle of the window. */
         public static final int PAGE_MIDDLE = 90;
 
-        /** The top of the Buy button at the foot of a holding's page. */
+        /** The top of the Buy button at the foot of a story's page. */
         public static final int BUY_Y = 188;
 
         /** How wide that button is. */
@@ -535,10 +557,22 @@ public final class Constants {
         private Income() {}
     }
 
+    /** Fixed values of coin vouchers. */
+    public static final class Voucher {
+        /** The sound of banking a voucher, in {@code sounds.json}. */
+        public static final String USE_SOUND = "voucher.use";
+
+        /** Holds constants only: never made. */
+        private Voucher() {}
+    }
+
     /** Fixed values of knowledge sets. */
     public static final class Knowledge {
         /** The file of the knowledge sets. */
         public static final String FILE = "rewards/knowledge_sets.json";
+
+        /** The sound of reading a scroll, in {@code sounds.json}. */
+        public static final String USE_SOUND = "scroll.use";
 
         /** The set a scroll teaches when it names none. */
         public static final String DEFAULT_SET = "starter";
@@ -920,6 +954,9 @@ public final class Constants {
 
         /** The game rule that lets summoned creatures damage blocks. */
         public static final String DAMAGE_RULE = "summonedCreaturesDamageBlocks";
+
+        /** The sound of a sigil summoning, in {@code sounds.json}. */
+        public static final String USE_SOUND = "sigil.use";
 
         /** Sigils are bought and used in numbers, so a slot holds many. */
         public static final int MAX_STACK = 64;

@@ -13,7 +13,7 @@ public final class NeedCalculator {
 
     /** The statistics the mod has a name for. */
     private static final Set<String> NAMED =
-            Set.of("coins", "earned", "income", "holdings", "killed", "walked");
+            Set.of("coins", "earned", "income", "stories", "killed", "walked");
 
     /** Holds functions only: never made. */
     private NeedCalculator() {}
@@ -62,7 +62,7 @@ public final class NeedCalculator {
             case "coins" -> "minecraft:gold_ingot";
             case "earned" -> "minecraft:chest";
             case "income" -> "minecraft:clock";
-            case "holdings" -> "equivalent_access:holding_deed";
+            case "stories" -> "equivalent_access:keepsake";
             case "killed" -> "minecraft:iron_sword";
             case "walked" -> "minecraft:leather_boots";
             case "rank" -> "minecraft:writable_book";

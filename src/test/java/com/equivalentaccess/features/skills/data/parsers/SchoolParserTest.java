@@ -6,7 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.skills.data.models.SchoolModel;
+import com.equivalentaccess.features.skills.domain.entities.SkillEffectEntity;
 import com.equivalentaccess.features.skills.domain.entities.SkillEntity;
+import com.equivalentaccess.features.skills.domain.entities.SkillRequirementEntity;
+import com.equivalentaccess.features.skills.domain.entities.SkillTextEntity;
 import com.google.gson.JsonParser;
 import java.util.List;
 import java.util.Optional;
@@ -67,6 +70,75 @@ class SchoolParserTest {
             assertEquals(
                     Constants.Skills.MAX_SKILLS, model.entity().ranks().get(0).skills().size());
             assertEquals(2, model.problems().size());
+        }
+
+        @Test
+        void parseReadsTheEffectsAndNoteIconOfASkill() {
+            SchoolModel model =
+                    parse(
+                            """
+                            {"ranks": [{"id": "a", "skills": [{"id": "s",
+                              "noteIcon": "minecraft:lapis_lazuli",
+                              "effects": [{"icon": "minecraft:snowball", "text": "Cold"},
+                                          {"text": "Plain"}]}]}]}
+                            """);
+            SkillTextEntity text = model.entity().skill("s").orElseThrow().text();
+            assertEquals(List.of(), model.problems());
+            assertEquals("{\"id\":\"minecraft:lapis_lazuli\",\"count\":1}", text.noteIconJson());
+            assertEquals(
+                    List.of("Cold", "Plain"),
+                    text.effects().stream().map(SkillEffectEntity::text).toList());
+            assertEquals(
+                    "{\"id\":\"minecraft:book\",\"count\":1}", text.effects().get(1).iconJson());
+        }
+
+        @Test
+        void parseLeavesOutAnEffectWithoutATextAndReportsIt() {
+            SchoolModel model =
+                    parse(
+                            """
+                            {"ranks": [{"id": "a", "skills": [{"id": "s",
+                              "effects": [{"icon": "minecraft:snowball"}]}]}]}
+                            """);
+            SkillTextEntity text = model.entity().skill("s").orElseThrow().text();
+            assertEquals(List.of(), text.effects());
+            assertEquals("", text.noteIconJson());
+            assertEquals(1, model.problems().size());
+        }
+
+        @Test
+        void parseTreatsAnEmptyNoteIconAsNoneAndKeepsAWrittenStack() {
+            SchoolModel model =
+                    parse(
+                            """
+                            {"ranks": [{"id": "a", "skills": [
+                              {"id": "none", "noteIcon": ""},
+                              {"id": "stack", "noteIcon": {"id": "minecraft:snowball", "count": 2}}
+                            ]}]}
+                            """);
+            assertEquals("", model.entity().skill("none").orElseThrow().text().noteIconJson());
+            assertEquals(
+                    "{\"id\":\"minecraft:snowball\",\"count\":2}",
+                    model.entity().skill("stack").orElseThrow().text().noteIconJson());
+        }
+
+        @Test
+        void parseReadsTheIconOfARequirementAsAnIdOrAStack() {
+            SchoolModel model =
+                    parse(
+                            """
+                            {"ranks": [{"id": "a", "skills": [{"id": "s", "requires": [
+                              {"stat": "walked", "min": 1, "icon": "minecraft:snowball"},
+                              {"stat": "killed", "min": 1,
+                               "icon": {"id": "minecraft:stick", "count": 2}},
+                              {"stat": "walked", "min": 2}
+                            ]}]}]}
+                            """);
+            assertEquals(
+                    List.of("minecraft:snowball", "{\"id\":\"minecraft:stick\",\"count\":2}", ""),
+                    model.entity().skill("s").orElseThrow().requires().stream()
+                            .map(SkillRequirementEntity::icon)
+                            .toList());
         }
 
         @Test

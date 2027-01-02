@@ -1,13 +1,15 @@
 package com.equivalentaccess.features.economy.game.items;
 
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter;
 import com.equivalentaccess.features.economy.game.registries.VoucherItemsRegistry;
 import com.equivalentaccess.features.economy.game.services.AccountsService;
+import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -59,7 +61,8 @@ public final class CoinVoucherItem extends Item {
             level.playSound(
                     null,
                     sp.blockPosition(),
-                    SoundEvents.AMETHYST_BLOCK_RESONATE,
+                    SoundEvent.createVariableRangeEvent(
+                            ModIdFormatter.id(Constants.Voucher.USE_SOUND)),
                     SoundSource.PLAYERS,
                     0.8f,
                     1.2f);

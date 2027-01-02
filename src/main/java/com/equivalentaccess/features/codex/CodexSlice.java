@@ -30,6 +30,7 @@ import com.equivalentaccess.features.codex.game.payloads.BuyPayload;
 import com.equivalentaccess.features.codex.game.payloads.CatalogPayload;
 import com.equivalentaccess.features.codex.game.payloads.ConfirmAnswerPayload;
 import com.equivalentaccess.features.codex.game.payloads.ConfirmSalePayload;
+import com.equivalentaccess.features.codex.game.payloads.GridClickPayload;
 import com.equivalentaccess.features.codex.game.payloads.MarksPayload;
 import com.equivalentaccess.features.codex.game.payloads.NoticePayload;
 import com.equivalentaccess.features.codex.game.payloads.OpenCodexPayload;
@@ -326,6 +327,23 @@ public final class CodexSlice implements TabSlice {
                                                                 player,
                                                                 menu,
                                                                 p.itemId(),
+                                                                p.wholeStack()))));
+        registrar.playToServer(
+                GridClickPayload.TYPE,
+                GridClickPayload.CODEC,
+                (p, ctx) ->
+                        GameThreadHandler.run(
+                                ctx,
+                                () ->
+                                        inMenu(
+                                                ctx.player(),
+                                                p.containerId(),
+                                                (player, menu) ->
+                                                        trading.gridClick(
+                                                                player,
+                                                                menu,
+                                                                p.itemId(),
+                                                                p.one(),
                                                                 p.wholeStack()))));
         registrar.playToServer(
                 ConfirmAnswerPayload.TYPE,

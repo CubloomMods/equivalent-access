@@ -3,7 +3,6 @@ package com.equivalentaccess.features.codex.client.widgets;
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.features.codex.client.screens.CodexHostScreen;
 import com.equivalentaccess.features.codex.game.payloads.ConfirmSalePayload;
-import com.equivalentaccess.features.codex.game.services.IconsService;
 import com.equivalentaccess.features.economy.game.formatters.CoinLabelsFormatter;
 import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.ArrayList;
@@ -11,9 +10,9 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.util.FormattedCharSequence;
 
-/** The question drawn over the Codex before a sale that loses something. */
+/** The question drawn over the Codex before a sale that loses something for good. */
 public final class SaleQuestionWidget {
     /** The dialog's width in pixels. */
     private static final int WIDTH = 172;
@@ -33,7 +32,11 @@ public final class SaleQuestionWidget {
     /** Draws the question centred in the window. */
     public void render(
             CodexHostScreen host, GuiGraphics g, ConfirmSalePayload sale, int mx, int my) {
-        List<Component> lines = lines(sale);
+        // a long name wraps rather than leaving the box
+        List<FormattedCharSequence> lines =
+                lines(sale).stream()
+                        .flatMap(line -> host.font().split(line, WIDTH - 16).stream())
+                        .toList();
         int height = lines.size() * 11 + BUTTON_HEIGHT + 24;
         left = host.left() + (host.width() - WIDTH) / 2;
         int top = host.top() + (host.height() - height) / 2;
@@ -42,12 +45,14 @@ public final class SaleQuestionWidget {
         g.pose().translate(0, 0, 400);
         g.blitSprite(ModIdFormatter.id("codex/panel"), left, top, WIDTH, height);
         for (int i = 0; i < lines.size(); i++) {
-            g.drawCenteredString(
+            // no shadow: dark words on the page smear under one
+            g.drawString(
                     host.font(),
                     lines.get(i),
-                    left + WIDTH / 2,
+                    left + (WIDTH - host.font().width(lines.get(i))) / 2,
                     top + 9 + i * 11,
-                    i == 0 ? host.theme().title() : host.theme().text());
+                    i == 0 ? host.theme().title() : host.theme().text(),
+                    false);
         }
         button(host, g, "screen.equivalent_access.keep", keepLeft(), mx, my);
         String sell = sale.unchecked() ? "sell_anyway" : "sell_it";
@@ -99,20 +104,22 @@ public final class SaleQuestionWidget {
     /** What the sale would lose, one line per reason. */
     private static List<Component> lines(ConfirmSalePayload sale) {
         List<Component> lines = new ArrayList<>();
+        if (sale.noBuyBack()) {
+            lines.add(Component.translatable("screen.equivalent_access.confirm_no_buy_back"));
+        }
         if (sale.unchecked()) {
             lines.add(Component.translatable("screen.equivalent_access.confirm_unchecked"));
             lines.add(Component.translatable("screen.equivalent_access.confirm_destroyed"));
+        } else if (!sale.contents().isEmpty()) {
+            lines.add(Component.translatable("screen.equivalent_access.confirm_filled"));
         } else {
-            lines.add(
-                    Component.translatable(
-                            sale.contents().isEmpty()
-                                    ? "screen.equivalent_access.confirm_altered"
-                                    : "screen.equivalent_access.confirm_filled"));
+            String key = sale.noBuyBack() ? "confirm_sell" : "confirm_altered";
+            lines.add(Component.translatable("screen.equivalent_access." + key));
         }
-        lines.add(item(sale.itemId(), sale.count()));
+        lines.add(item(sale.name(), sale.count()));
         sale.contents().stream()
                 .limit(Constants.Codex.LISTED_CONTENTS)
-                .forEach(c -> lines.add(item(c.itemId(), c.count())));
+                .forEach(c -> lines.add(item(c.name(), c.count())));
         int more = sale.contents().size() - Constants.Codex.LISTED_CONTENTS;
         if (more > 0) {
             lines.add(Component.translatable("screen.equivalent_access.and_more", more));
@@ -125,11 +132,7 @@ public final class SaleQuestionWidget {
     }
 
     /** An item's name with how many there are. */
-    private static Component item(String itemId, int count) {
-        Component name =
-                IconsService.of(itemId)
-                        .<Component>map(ItemStack::getHoverName)
-                        .orElse(Component.literal(itemId));
+    private static Component item(Component name, int count) {
         return Component.translatable("screen.equivalent_access.times", count, name);
     }
 }

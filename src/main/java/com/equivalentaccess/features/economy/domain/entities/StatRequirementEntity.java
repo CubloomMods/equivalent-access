@@ -14,7 +14,7 @@ public record StatRequirementEntity(String stat, long value) implements Requirem
     public Optional<UnmetRequirementEntity> unmet(FactGateway facts) {
         if (facts.stat(stat).compareTo(BigInteger.valueOf(value)) >= 0) return Optional.empty();
         String sentence =
-                isDeed()
+                isKeepsake()
                         ? "Unlocked by " + facts.describeStat(stat, value)
                         : "Reach " + facts.describeStat(stat, value) + " to unlock";
         return Optional.of(
@@ -22,7 +22,7 @@ public record StatRequirementEntity(String stat, long value) implements Requirem
     }
 
     /** Whether the statistic counts something done, not something held. */
-    private boolean isDeed() {
+    private boolean isKeepsake() {
         return KilledStatParser.entity(stat).isPresent()
                 || MinedStatParser.target(stat).isPresent()
                 || stat.equals(Constants.Condition.KILLED_STAT)

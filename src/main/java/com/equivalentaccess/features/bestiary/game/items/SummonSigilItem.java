@@ -1,11 +1,13 @@
 package com.equivalentaccess.features.bestiary.game.items;
 
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.errors.Failure;
 import com.equivalentaccess.features.bestiary.domain.entities.SummonPlacementEntity;
 import com.equivalentaccess.features.bestiary.domain.usecases.SummonCreatureParams;
 import com.equivalentaccess.features.bestiary.domain.usecases.SummonCreatureUseCase;
 import com.equivalentaccess.features.bestiary.game.gateways.LevelSummonWorldGateway;
 import com.equivalentaccess.features.bestiary.game.registries.SummonItemsRegistry;
+import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
@@ -15,7 +17,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -75,7 +77,13 @@ public final class SummonSigilItem extends Item {
             return InteractionResult.FAIL;
         }
         stack.shrink(1);
-        level.playSound(null, spot, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.0f, 0.6f);
+        level.playSound(
+                null,
+                spot,
+                SoundEvent.createVariableRangeEvent(ModIdFormatter.id(Constants.Summon.USE_SOUND)),
+                SoundSource.PLAYERS,
+                1.0f,
+                0.6f);
         return InteractionResult.CONSUME;
     }
 

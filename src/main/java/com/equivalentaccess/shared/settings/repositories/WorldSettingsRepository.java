@@ -20,7 +20,7 @@ public final class WorldSettingsRepository {
     /** What a sale pays, in percent of the buy price. */
     private final ModConfigSpec.IntValue sellPercent;
 
-    /** What holdings earn, in percent of the pack's numbers. */
+    /** What stories earn, in percent of the pack's numbers. */
     private final ModConfigSpec.IntValue generatorIncome;
 
     /** The same for what a sigil costs. */
@@ -42,7 +42,7 @@ public final class WorldSettingsRepository {
         sellPercent =
                 builder.comment("What selling pays, in percent of the buy price")
                         .defineInRange("sellPercent", Constants.Value.DEFAULT_SELL_PERCENT, 0, 100);
-        generatorIncome = percent(builder, "generatorIncome", "What holdings earn, in percent");
+        generatorIncome = percent(builder, "generatorIncome", "What stories earn, in percent");
         sigilPrice = percent(builder, "sigilPrice", "What sigils cost, in percent");
         spec = builder.build();
     }
@@ -78,7 +78,7 @@ public final class WorldSettingsRepository {
         return read(sellPercent);
     }
 
-    /** What holdings earn, in percent. */
+    /** What stories earn, in percent. */
     public int generatorIncome() {
         return read(generatorIncome);
     }

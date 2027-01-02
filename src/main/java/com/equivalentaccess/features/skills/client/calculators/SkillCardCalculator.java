@@ -6,6 +6,7 @@ import com.equivalentaccess.features.skills.client.entities.SkillCardEntity;
 import com.equivalentaccess.features.skills.domain.entities.NeedEntity;
 import com.equivalentaccess.features.skills.domain.entities.RankViewEntity;
 import com.equivalentaccess.features.skills.domain.entities.SchoolViewEntity;
+import com.equivalentaccess.features.skills.domain.entities.SkillTextEntity;
 import com.equivalentaccess.features.skills.domain.entities.SkillViewEntity;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,7 +32,7 @@ public final class SkillCardCalculator {
         if (target.equals("#" + index)) {
             boolean blocked = index > 0 && !school.ranks().get(index - 1).open();
             return Optional.of(
-                    seal(rank, target, balance, blocked ? wayIn(school, index - 1) : NONE));
+                    seal(school, rank, target, balance, blocked ? wayIn(school, index - 1) : NONE));
         }
         return rank.skills().stream()
                 .filter(s -> s.id().equals(target))
@@ -45,7 +46,7 @@ public final class SkillCardCalculator {
                                     || schools.stream()
                                             .anyMatch(o -> o.id().equals(s.buttonSchool()));
                     OptionalInt closed = rank.open() ? NONE : wayIn(school, index);
-                    return skill(rank, s, balance, closed, other, offered);
+                    return skill(school, rank, s, balance, closed, other, offered);
                 });
     }
 
@@ -58,15 +59,19 @@ public final class SkillCardCalculator {
 
     /** The card of a rank's seal. */
     private static SkillCardEntity seal(
-            RankViewEntity rank, String target, long balance, OptionalInt closedBelow) {
+            SchoolViewEntity school,
+            RankViewEntity rank,
+            String target,
+            long balance,
+            OptionalInt closedBelow) {
 
         Enums.CardButton button;
         if (rank.open()) {
             button = Enums.CardButton.OWNED;
         } else if (rank.earned()) {
             button = Enums.CardButton.EARN;
-        } else if (rank.buyable(balance)) {
-            button = Enums.CardButton.BUY;
+        } else if (rank.ready()) {
+            button = rank.buyable(balance) ? Enums.CardButton.BUY : Enums.CardButton.NEED;
         } else {
             button = closedBelow.isPresent() ? Enums.CardButton.GO_SEAL : Enums.CardButton.LOCKED;
         }
@@ -82,11 +87,17 @@ public final class SkillCardCalculator {
                 closedBelow.isPresent() ? Integer.toString(closedBelow.getAsInt()) : "",
                 "",
                 "",
-                "");
+                "",
+                new SkillTextEntity(rank.description(), ""),
+                rank.skills(),
+                school.name(),
+                rank.name(),
+                school.color());
     }
 
     /** The card of a skill. */
     private static SkillCardEntity skill(
+            SchoolViewEntity school,
             RankViewEntity rank,
             SkillViewEntity s,
             long balance,
@@ -105,7 +116,7 @@ public final class SkillCardCalculator {
                     case OWNED -> Enums.CardButton.OWNED;
                     case LOCKED -> Enums.CardButton.LOCKED;
                     case OPEN ->
-                            balance >= s.price() ? Enums.CardButton.BUY : Enums.CardButton.LOCKED;
+                            balance >= s.price() ? Enums.CardButton.BUY : Enums.CardButton.NEED;
                 };
         String jump = "";
         if (button == Enums.CardButton.LOCKED && closedSeal.isPresent()) {
@@ -124,6 +135,11 @@ public final class SkillCardCalculator {
                 jump,
                 other.map(SchoolViewEntity::id).orElse(""),
                 offered ? s.buttonLabel() : "",
-                offered ? s.buttonSchool() : "");
+                offered ? s.buttonSchool() : "",
+                s.text(),
+                List.of(),
+                school.name(),
+                rank.name(),
+                school.color());
     }
 }

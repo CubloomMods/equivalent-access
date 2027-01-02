@@ -30,9 +30,17 @@ One file per school in `config/equivalent_access/skills/`; the file name is the 
 | `skills[].reapply` | Runs the commands again after a death or a return from the End |
 | `skills[].also` | The id of the skill's second school, named on the card and opened by clicking it |
 | `skills[].button` | Optional. Your own button on the card: see below |
-| `skills[].note` | A few words on the card |
+| `skills[].note` | A few words beside the price |
+| `skills[].description`, `chant` | What the skill does and the words spoken to use it: a text or a language key |
+| `skills[].effects` | Short lines shown in place of the description: `{ "icon": "minecraft:water_bucket", "text": "Puts out fire" }`. The text may use Minecraft's `§` colour codes |
+| `skills[].noteIcon` | An item drawn before the note |
+| `seal.description` | A text or language key about the rank, above the rows of the skills it opens |
 
-The card shows one line for each requirement: an icon, a name and `have / need`.
+A skill or seal opens in a panel beside the window. Left and Right step to the next one, the mouse wheel or
+Page Up and Page Down scroll a long text.
+
+The panel shows each missing requirement with its icon, name, `have / need` and a bar, and each met one as a
+small chip.
 
 | Requirement | Counts |
 |---|---|
@@ -44,10 +52,10 @@ The card shows one line for each requirement: an icon, a name and `have / need`.
 
 - These count the player's whole history in the world, and shops and rewards can use them too.
 - A block that is placed and mined again counts again.
-- Any requirement of a skill or seal may set `"icon"`, an item id, for its line.
-- A name that does not fit its line is cut off: keep `label` short.
+- Any requirement of a skill or seal may set `"icon"`, an item id or a whole item stack.
+- A long name wraps: keep `label` short.
 
-A button of your own, beside **Buy**, opens a school or runs commands:
+A button of your own, above **Buy**, opens a school or runs commands:
 
 ```json
 "button": { "label": "Go to Blade", "school": "blade" }

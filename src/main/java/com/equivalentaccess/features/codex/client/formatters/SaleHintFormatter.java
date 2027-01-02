@@ -63,10 +63,10 @@ public final class SaleHintFormatter {
                         PriceLinesFormatter.of(
                                 PriceHintCalculator.held(
                                         whole.total(), buy, one.total(), stack.getCount(), shift)));
-        if (taught.isEmpty()) {
+        if (!prices.buysBack(offered.itemId())) {
             lines.add(
                     Component.translatable("screen.equivalent_access.no_buy_back")
-                            .withStyle(ChatFormatting.GRAY));
+                            .withStyle(ChatFormatting.RED));
         }
         return lines;
     }

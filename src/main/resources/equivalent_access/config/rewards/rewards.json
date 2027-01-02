@@ -3,7 +3,7 @@
   "rewards": [
     { "id": "first_savings", "coins": 100000, "knowledge": "starter",
       "message": "Your first ten gold: the Codex now knows the basics." },
-    { "id": "first_holding", "stat": "holdings", "coins": 1,
+    { "id": "first_story", "stat": "stories", "coins": 1,
       "message": "Your first holding is earning for you." },
     { "id": "steady_earner", "stat": "earned", "coins": 1000000,
       "message": "Your holdings have paid you a hundred gold." }

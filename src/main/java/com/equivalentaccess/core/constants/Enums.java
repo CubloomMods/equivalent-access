@@ -18,7 +18,7 @@ public final class Enums {
         REMOVED
     }
 
-    /** How many holdings one purchase asks for. */
+    /** How many stories one purchase asks for. */
     public enum BuyAmount {
         /** The next one. */
         ONE,
@@ -28,7 +28,7 @@ public final class Enums {
         ALL
     }
 
-    /** What clicking a holding on the index does. */
+    /** What clicking a story on the index does. */
     public enum RowClick {
         /** Turns to its page. */
         OPEN,
@@ -58,6 +58,8 @@ public final class Enums {
         SEAL,
         /** A skill of the rank shown. */
         SKILL,
+        /** A skill in the list of what a seal opens. */
+        UNLOCK,
         /** A rank on the side rail. */
         RANK,
         /** The arrow to the school before this one. */
@@ -103,7 +105,9 @@ public final class Enums {
         /** A seal that opens by itself and is not sold. */
         EARN,
         /** Leads to the first closed seal on the way. */
-        GO_SEAL
+        GO_SEAL,
+        /** Only coins are missing. */
+        NEED
     }
 
     /** The unit a wait is told in. */
@@ -365,6 +369,16 @@ public final class Enums {
         SILVER,
         /** The whole group is owned. */
         GOLD
+    }
+
+    /** What a click on the grid does with a held item. */
+    public enum GridClick {
+        /** The held item is offered for sale. */
+        SELL,
+        /** One more of the held item is bought. */
+        BUY,
+        /** The click is ignored. */
+        NOTHING
     }
 
     /** Holds constants only: never made. */

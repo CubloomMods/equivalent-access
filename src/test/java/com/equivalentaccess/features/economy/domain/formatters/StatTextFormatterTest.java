@@ -17,7 +17,7 @@ class StatTextFormatterTest {
         @Test
         void briefNamesTheUnitOfEachStatistic() {
             assertEquals("{coins:1000}/min", StatTextFormatter.brief("income", 1_000));
-            assertEquals("3 holdings", StatTextFormatter.brief("holdings", 3));
+            assertEquals("3 stories", StatTextFormatter.brief("stories", 3));
             assertEquals("{coins:5} earned", StatTextFormatter.brief("earned", 5));
             assertEquals("{coins:7}", StatTextFormatter.brief("coins", 7));
         }
@@ -39,13 +39,13 @@ class StatTextFormatterTest {
             assertEquals("an income of {coins:1000}/min", StatTextFormatter.full("income", 1_000));
             assertEquals("{coins:5} earned in total", StatTextFormatter.full("earned", 5));
             assertEquals("{coins:7} in your account", StatTextFormatter.full("coins", 7));
-            assertEquals("3 holdings", StatTextFormatter.full("holdings", 3));
+            assertEquals("3 stories", StatTextFormatter.full("stories", 3));
         }
     }
 
     @Nested
-    @DisplayName("Method full() with a deed behaves correctly")
-    class Deeds {
+    @DisplayName("Method full() with a keepsake behaves correctly")
+    class Keepsakes {
         @Test
         void fullWritesMiningKillingAndWalking() {
             assertEquals(

@@ -1,6 +1,6 @@
 <!-- Text for the CurseForge project page. The picture links work once this is merged into main. -->
 
-An **economy mod** for Minecraft 1.21.1 (NeoForge), made for modpack creators. Players get one window, the **Codex**: they sell items for coins, buy back what they have learned, and spend the rest on skills, holdings, creatures and compasses.
+An **economy mod** for Minecraft 1.21.1 (NeoForge), made for modpack creators. Players get one window, the **Codex**: they sell items for coins, buy back what they have learned, and spend the rest on skills, stories, creatures and compasses.
 
 It depends only on NeoForge. Everything is configured with plain JSON, and every default is an example that a pack can change or remove.
 
@@ -18,9 +18,9 @@ It depends only on NeoForge. Everything is configured with plain JSON, and every
 
 ![The wheel of skill schools](https://raw.githubusercontent.com/CubloomMods/equivalent-access/main/docs/images/skills.png)
 
-**Estate.** Holdings that earn coins over time and store them until you collect.
+**Chronicle.** Stories that earn coins over time and store them until you collect.
 
-![An Estate page for one holding, with its animated scene](https://raw.githubusercontent.com/CubloomMods/equivalent-access/main/docs/images/estate.png)
+![A Chronicle page for one story, with its animated scene](https://raw.githubusercontent.com/CubloomMods/equivalent-access/main/docs/images/chronicle.png)
 
 **Compasses.** Buy a compass to a kind of place and follow its needle.
 

@@ -102,6 +102,7 @@ public final class SurveyorSlice implements TabSlice {
         NeoForge.EVENT_BUS.addListener(keeping::onEntityUseAt);
         NeoForge.EVENT_BUS.addListener(keeping::onBlockUse);
         modBus.addListener(RegisterPayloadHandlersEvent.class, this::registerMessages);
+        NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent.class, this::onJoined);
         NeoForge.EVENT_BUS.addListener(PlayerContainerEvent.Open.class, this::onCodexOpened);
         NeoForge.EVENT_BUS.addListener(
                 PlayerEvent.PlayerLoggedOutEvent.class,
@@ -116,6 +117,13 @@ public final class SurveyorSlice implements TabSlice {
     private CompassDeskService desk() {
         if (desk == null) desk = new CompassDeskService(catalog, accounts, prices, compass.get());
         return desk;
+    }
+
+    /** Sends the compasses on joining, so that the first Codex opens with its tab. */
+    private void onJoined(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            desk().sendState(player);
+        }
     }
 
     /** Tells an opening Codex about the places, so that it knows whether to offer the tab. */

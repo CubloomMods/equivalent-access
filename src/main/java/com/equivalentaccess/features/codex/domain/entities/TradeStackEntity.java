@@ -5,6 +5,7 @@ import com.equivalentaccess.features.economy.domain.entities.DataKeyEntity;
 import com.equivalentaccess.features.economy.domain.entities.DataReadEntity;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 
 /**
  * What a player offers to sell, as far as the price depends on it.
@@ -113,6 +114,12 @@ public record TradeStackEntity(
     /** True when this item, or anything it holds, is locked: selling the holder would sell it. */
     public boolean holdsALock() {
         return locked || contents.stream().anyMatch(TradeStackEntity::holdsALock);
+    }
+
+    /** True when this item, or anything it holds, is of a kind that matches. */
+    public boolean holdsAny(Predicate<String> itemIds) {
+        return itemIds.test(itemId)
+                || contents.stream().anyMatch(inside -> inside.holdsAny(itemIds));
     }
 
     /** The worst of what this item and everything inside it keeps outside their contents. */

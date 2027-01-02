@@ -1,6 +1,6 @@
 # Equivalent Access
 
-An **economy mod** for Minecraft 1.21.1 (NeoForge), made for modpack creators. Players get one window, the **Codex**: they sell items for coins, buy back what they have learned, and spend the rest on skills, holdings, creatures and compasses.
+An **economy mod** for Minecraft 1.21.1 (NeoForge), made for modpack creators. Players get one window, the **Codex**: they sell items for coins, buy back what they have learned, and spend the rest on skills, stories, creatures and compasses.
 
 It depends only on NeoForge. Everything is configured with plain JSON, and every default is an example that a pack can change or remove.
 
@@ -18,9 +18,9 @@ It depends only on NeoForge. Everything is configured with plain JSON, and every
 
 ![The wheel of skill schools](docs/images/skills.png)
 
-**Estate.** Holdings that earn coins over time and store them until you collect.
+**Chronicle.** Stories that earn coins over time and store them until you collect.
 
-![An Estate page for one holding, with its animated scene](docs/images/estate.png)
+![A Chronicle page for one story, with its animated scene](docs/images/chronicle.png)
 
 **Compasses.** Buy a compass to a kind of place and follow its needle.
 
@@ -52,7 +52,7 @@ It depends only on NeoForge. Everything is configured with plain JSON, and every
 | Know where the files are, or ship them in a datapack | [Config files and datapacks](docs/guide/files-and-datapacks.md) |
 | Set coins, item values and selling | [Money and values](docs/guide/money-and-values.md) |
 | Change how the Codex is opened | [The Codex](docs/guide/codex.md) |
-| Set up holdings | [Estate](docs/guide/estate.md) |
+| Set up stories | [Chronicle](docs/guide/chronicle.md) |
 | Write schools of skills | [Skills](docs/guide/skills.md) |
 | List places for compasses | [Compasses](docs/guide/compasses.md) |
 | Change creatures and sigils | [Bestiary](docs/guide/bestiary.md) |

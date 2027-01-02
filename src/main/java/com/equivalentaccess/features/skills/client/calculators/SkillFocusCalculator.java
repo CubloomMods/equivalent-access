@@ -52,6 +52,7 @@ public final class SkillFocusCalculator {
             case PREVIOUS, NEXT -> 2;
             case BUTTON, OTHER_SCHOOL, EXTRA, CLOSE -> 3;
             case SEARCH, HOME -> 4;
+            case UNLOCK -> 5;
             case BACK -> -1;
         };
     }

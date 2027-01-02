@@ -60,10 +60,10 @@ class ProgressEntityTest {
         @Test
         void ofCountsStatistics() {
             var f = facts();
-            f.stats.put("holdings", 3L);
+            f.stats.put("stories", 3L);
             assertEquals(
                     new ProgressEntity(3, 10),
-                    ProgressEntity.of(List.of(new StatRequirementEntity("holdings", 10)), f));
+                    ProgressEntity.of(List.of(new StatRequirementEntity("stories", 10)), f));
             f.stats.put("coins", 5_000_000_000L);
             assertEquals(
                     new ProgressEntity(2_500, 2_500),

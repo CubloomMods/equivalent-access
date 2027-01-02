@@ -3,6 +3,7 @@ package com.equivalentaccess.features.codex.game.services;
 import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.codex.CodexSlice;
+import com.equivalentaccess.features.codex.domain.calculators.GridClickCalculator;
 import com.equivalentaccess.features.codex.domain.calculators.RoomCalculator;
 import com.equivalentaccess.features.codex.domain.entities.TradeStackEntity;
 import com.equivalentaccess.features.codex.domain.usecases.BuyParams;
@@ -30,6 +31,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Stream;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -38,6 +42,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Unit;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.BundleContents;
+import net.minecraft.world.item.component.ChargedProjectiles;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /** The server side of the Codex: sells, buys and tells the client what it can buy. */
@@ -92,11 +99,12 @@ public final class CodexTradingService {
                     new ConfirmSalePayload(
                             menu.containerId,
                             question,
-                            offered.itemId(),
+                            stack.getHoverName(),
                             count,
                             result.quote().total(),
-                            lines(offered),
-                            offered.worstHolding() == Enums.Holding.UNKNOWN));
+                            lines(stack.copyWithCount(count)),
+                            offered.worstHolding() == Enums.Holding.UNKNOWN,
+                            offered.holdsAny(id -> !prices.buysBack(id))));
         } else {
             refuse(player, result.failure().get().reason(), result.quote().untradable());
         }
@@ -139,10 +147,29 @@ public final class CodexTradingService {
             player.getInventory().add(one.copyWithCount(result.count()));
         } else if (carried.isEmpty()) {
             menu.setCarried(one.copyWithCount(result.count()));
+            menu.origin().purchased();
         } else {
             carried.grow(result.count());
+            menu.origin().purchased();
         }
         menu.broadcastChanges();
+    }
+
+    /**
+     * The grid was clicked with something held: what came from the inventory is sold, all of it or
+     * {@code one}; what was bought buys one more on its own cell, {@code itemId}, and else stays.
+     */
+    public void gridClick(
+            ServerPlayer player, CodexMenu menu, String itemId, boolean one, boolean wholeStack) {
+        ItemStack carried = menu.getCarried();
+        if (carried.isEmpty()) return;
+        boolean own = BuiltInRegistries.ITEM.getKey(carried.getItem()).toString().equals(itemId);
+        switch (GridClickCalculator.of(menu.origin().bought(), own)) {
+            case SELL ->
+                    sell(player, menu, Constants.Codex.CURSOR, one ? 1 : carried.getCount(), false);
+            case BUY -> buy(player, menu, itemId, wholeStack);
+            case NOTHING -> {}
+        }
     }
 
     /** Flips the favourite mark of an item that exists. */
@@ -223,21 +250,38 @@ public final class CodexTradingService {
         return room;
     }
 
-    /** What is inside the offered stack, totalled by item. */
-    private static List<ContentLineDto> lines(TradeStackEntity offered) {
-        Map<String, Integer> found = new LinkedHashMap<>();
-        count(found, offered, offered.count());
+    /** What is inside the offered stack, totalled by the name each stack shows. */
+    private static List<ContentLineDto> lines(ItemStack offered) {
+        Map<Component, Integer> found = new LinkedHashMap<>();
+        count(found, offered, offered.getCount(), 0);
         return found.entrySet().stream()
                 .map(e -> new ContentLineDto(e.getKey(), e.getValue()))
                 .toList();
     }
 
-    /** Adds what a holder contains, times how many holders there are. */
-    private static void count(Map<String, Integer> found, TradeStackEntity holder, int times) {
-        for (TradeStackEntity inside : holder.contents()) {
-            found.merge(inside.itemId(), inside.count() * times, Integer::sum);
-            count(found, inside, inside.count() * times);
-        }
+    /**
+     * Adds what a holder contains, times how many holders there are; copies the game made are not.
+     */
+    private static void count(
+            Map<Component, Integer> found, ItemStack holder, int times, int depth) {
+        if (depth > Constants.Trade.DEEPEST_CONTENTS) return;
+        Stream.of(
+                        holder.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
+                                .nonEmptyStream(),
+                        holder.getOrDefault(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY)
+                                .itemCopyStream(),
+                        holder
+                                .getOrDefault(
+                                        DataComponents.CHARGED_PROJECTILES,
+                                        ChargedProjectiles.EMPTY)
+                                .getItems()
+                                .stream())
+                .flatMap(Function.identity())
+                .filter(inside -> !inside.has(DataComponents.INTANGIBLE_PROJECTILE))
+                .forEach(inside -> {
+                    found.merge(inside.getHoverName(), inside.getCount() * times, Integer::sum);
+                    count(found, inside, inside.getCount() * times, depth + 1);
+                });
     }
 
     /** Tells the player why a sale was refused. */

@@ -1,6 +1,7 @@
 package com.equivalentaccess.features.codex.client.screens;
 
 import com.equivalentaccess.core.constants.Constants;
+import com.equivalentaccess.features.codex.client.calculators.NoticePlaceCalculator;
 import com.equivalentaccess.features.codex.client.formatters.PriceLinesFormatter;
 import com.equivalentaccess.features.codex.client.renderers.CoinFlightRenderer;
 import com.equivalentaccess.features.codex.client.widgets.SearchBoxWidget;
@@ -12,6 +13,7 @@ import com.equivalentaccess.features.codex.domain.services.ClientFeedbackService
 import com.equivalentaccess.features.codex.domain.states.SaleFlightState;
 import com.equivalentaccess.features.codex.game.dtos.CatalogEntryDto;
 import com.equivalentaccess.features.codex.game.payloads.BuyPayload;
+import com.equivalentaccess.features.codex.game.payloads.GridClickPayload;
 import com.equivalentaccess.features.codex.game.payloads.ToggleFavouritePayload;
 import com.equivalentaccess.features.codex.game.services.IconsService;
 import com.equivalentaccess.features.codex.game.states.ClientCodexState;
@@ -23,13 +25,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalInt;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.util.FormattedCharSequence;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** The collection: every learned item, searchable, bought with a click. */
+/** The collection: every learned item, searchable, bought with a click and sold by a drop. */
 public final class CollectionScreen implements CodexPanelScreen {
     /** The window the panel is in. */
     private final CodexScreen screen;
@@ -42,6 +44,9 @@ public final class CollectionScreen implements CodexPanelScreen {
 
     /** What is typed in the search box. */
     private String query = "";
+
+    /** The search box, which also says how an empty grid fills. */
+    private SearchBoxWidget search;
 
     /** The row of items at the top. */
     private int firstRow;
@@ -58,6 +63,9 @@ public final class CollectionScreen implements CodexPanelScreen {
     /** The flight whose start was noted, and where the mouse was then. */
     private int flown, flownFromX, flownFromY;
 
+    /** The notice whose place was noted, and where the mouse was then. */
+    private int noticed, noticeX, noticeY;
+
     /** The collection tab of this window. */
     public CollectionScreen(
             CodexScreen screen, ClientCodexState codex, ClientFeedbackService feedback) {
@@ -70,7 +78,7 @@ public final class CollectionScreen implements CodexPanelScreen {
     @Override
     public void init(CodexHostScreen host) {
         // the window draws the parchment behind it
-        EditBox search =
+        search =
                 host.add(
                         new SearchBoxWidget(
                                 host.font(),
@@ -117,18 +125,31 @@ public final class CollectionScreen implements CodexPanelScreen {
         return IconsService.of(itemId).map(s -> s.getHoverName().getString()).orElse(itemId);
     }
 
-    /** Buys what was clicked, one to the cursor or with shift a stack, or takes the scrollbar. */
+    /**
+     * Buys what was clicked, one to the cursor or with shift a stack, takes the scrollbar, or with
+     * something held offers the click to the server, which sells what came from the inventory.
+     */
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         dragging = false;
-        if (button != 0) return false;
-        if (onScrollbar(mx, my)) {
+        if (button != 0 && button != 1) return false;
+        if (button == 0 && onScrollbar(mx, my)) {
             dragging = true;
             mouseDragged(mx, my);
             return true;
         }
         OptionalInt index = entryAt(mx, my);
-        if (index.isEmpty()) return false;
+        if (!screen.getMenu().getCarried().isEmpty() && onGrid(mx, my) && !Screen.hasAltDown()) {
+            screen.play(Constants.Codex.CLICK_SOUND);
+            PacketDistributor.sendToServer(
+                    new GridClickPayload(
+                            screen.getMenu().containerId,
+                            index.isPresent() ? shown.get(index.getAsInt()).itemId() : "",
+                            button == 1,
+                            Screen.hasShiftDown()));
+            return true;
+        }
+        if (button != 0 || index.isEmpty()) return false;
         screen.play(Constants.Codex.CLICK_SOUND);
         if (Screen.hasAltDown()) {
             PacketDistributor.sendToServer(
@@ -142,6 +163,16 @@ public final class CollectionScreen implements CodexPanelScreen {
                         shown.get(index.getAsInt()).itemId(),
                         Screen.hasShiftDown()));
         return true;
+    }
+
+    /** Whether the point is on one of the grid's cells, filled or free. */
+    private boolean onGrid(double mx, double my) {
+        double x = mx - screen.left() - Constants.Codex.GRID_X;
+        double y = my - screen.top() - Constants.Codex.GRID_Y;
+        return x >= 0
+                && x < Constants.Codex.GRID_COLUMNS * Constants.Codex.CELL
+                && y >= 0
+                && y < trackHeight();
     }
 
     /** Lets go of the scrollbar. */
@@ -262,8 +293,7 @@ public final class CollectionScreen implements CodexPanelScreen {
         grid(host, g, mx, my);
         scrollbar(host, g);
         coins(host, g, progress, mx, my, right - 16, oy + 6);
-        if (shown.isEmpty()) emptyMessage(host, g);
-        codex.notice().ifPresent(notice -> notice(host, g, notice));
+        searchLook(host);
         if (help) shortcuts(host, g, mx, my);
         OptionalInt hovered = entryAt(mx, my);
         if (hovered.isPresent()) {
@@ -271,6 +301,7 @@ public final class CollectionScreen implements CodexPanelScreen {
             codex.newItems().seen(entry.itemId());
             if (screen.getMenu().getCarried().isEmpty()) price(host, g, entry, mx, my);
         }
+        notice(host, g, mx, my);
     }
 
     /** A solid box with a thin edge, for words that float over the page. */
@@ -317,35 +348,59 @@ public final class CollectionScreen implements CodexPanelScreen {
                 host.font(), Component.translatable("screen.equivalent_access.help_lock"), mx, my);
     }
 
-    /** Says why the grid is empty. */
-    private void emptyMessage(CodexHostScreen host, GuiGraphics g) {
-        Component message =
-                Component.translatable(
-                        codex.catalog().isEmpty()
-                                ? "screen.equivalent_access.collection_empty"
-                                : "screen.equivalent_access.no_match");
-        g.drawString(
-                host.font(),
-                message,
-                host.left() + (host.width() - host.font().width(message)) / 2,
-                host.top() + Constants.Codex.GRID_Y + 40,
-                host.theme().selectedTabText(),
-                false);
+    /**
+     * The words go in the search box, never on the grid: with nothing learned it says how to fill
+     * the grid, and a search that finds nothing turns its words to the warning colour.
+     */
+    private void searchLook(CodexHostScreen host) {
+        String words =
+                codex.catalog().isEmpty()
+                        ? "screen.equivalent_access.collection_empty"
+                        : "screen.equivalent_access.search";
+        boolean nothing = shown.isEmpty() && !codex.catalog().isEmpty();
+        search.show(
+                Component.translatable(words),
+                nothing ? host.theme().bad() : host.theme().selectedTabText());
     }
 
-    /** A strip over the foot of the grid, with as many lines as the words need. */
-    private static void notice(CodexHostScreen host, GuiGraphics g, Component notice) {
-        int width = Constants.Codex.GRID_COLUMNS * Constants.Codex.CELL;
-        List<FormattedCharSequence> lines = host.font().split(notice, width - 12);
-        int x = host.left() + Constants.Codex.GRID_X;
-        int y = host.top() + Constants.Codex.NOTICE_Y;
+    /** A small tag by where the mouse was when the trade was refused, above everything else. */
+    private void notice(CodexHostScreen host, GuiGraphics g, int mx, int my) {
+        // behind an open question there is no mouse to note
+        if (noticed != codex.notices() && mx != Constants.Codex.NO_MOUSE) {
+            noticed = codex.notices();
+            noticeX = mx;
+            noticeY = my;
+        }
+        if (codex.notice().isEmpty() || noticed != codex.notices()) return;
+        Component notice = codex.notice().get();
+        boolean locked =
+                notice.getContents() instanceof TranslatableContents words
+                        && words.getKey().equals(Constants.Codex.LOCKED_NOTICE_KEY);
+        List<FormattedCharSequence> lines =
+                host.font().split(notice, Constants.Codex.NOTICE_TEXT_WIDTH);
+        int icon = locked ? 10 : 0;
+        int text = lines.stream().mapToInt(host.font()::width).max().orElse(0);
+        int width = text + icon + 10;
+        int height = lines.size() * 10 + 6;
+        int x =
+                NoticePlaceCalculator.left(
+                        noticeX, width, g.guiWidth(), Constants.Codex.NOTICE_EDGE);
+        int y =
+                NoticePlaceCalculator.top(
+                        noticeY, height, Constants.Codex.NOTICE_GAP, Constants.Codex.NOTICE_EDGE);
         g.pose().pushPose();
-        g.pose().translate(0, 0, 300);
-        int bottom = y + lines.size() * 10 + 8;
-        strip(g, x, y, x + width, bottom, host.theme().selection(), host.theme().bad());
+        // above the price tooltip, which opens at the mouse too
+        g.pose().translate(0, 0, 500);
+        strip(g, x, y, x + width, y + height, host.theme().selection(), host.theme().bad());
+        if (locked) g.blitSprite(ModIdFormatter.id("codex/lock"), x + 5, y + 3, 6, 8);
         for (int i = 0; i < lines.size(); i++) {
-            g.drawCenteredString(
-                    host.font(), lines.get(i), x + width / 2, y + 5 + i * 10, host.theme().bad());
+            g.drawString(
+                    host.font(),
+                    lines.get(i),
+                    x + 5 + icon,
+                    y + 4 + i * 10,
+                    host.theme().bad(),
+                    false);
         }
         g.pose().popPose();
     }

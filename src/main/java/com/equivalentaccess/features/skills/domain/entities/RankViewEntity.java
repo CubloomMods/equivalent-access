@@ -17,11 +17,26 @@ public record RankViewEntity(
         List<NeedEntity> needs,
         boolean ready,
         List<SkillViewEntity> skills,
-        boolean earned) {
+        boolean earned,
+        String description) {
     /** Keeps its own copies of the lists. */
     public RankViewEntity {
         needs = List.copyOf(needs);
         skills = List.copyOf(skills);
+    }
+
+    /** A rank with nothing written about it. */
+    public RankViewEntity(
+            String name,
+            int color,
+            boolean sealed,
+            boolean open,
+            long price,
+            List<NeedEntity> needs,
+            boolean ready,
+            List<SkillViewEntity> skills,
+            boolean earned) {
+        this(name, color, sealed, open, price, needs, ready, skills, earned, "");
     }
 
     /** A rank whose seal, if any, is sold. */

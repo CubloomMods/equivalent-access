@@ -52,12 +52,14 @@ import com.equivalentaccess.features.economy.game.services.AccountsService;
 import com.equivalentaccess.shared.config.services.ConfigSourcesService;
 import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
 import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
+import com.equivalentaccess.shared.platform.handlers.PackModelsHandler;
 import com.equivalentaccess.shared.settings.repositories.WorldSettingsRepository;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Supplier;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -96,6 +98,9 @@ public final class BestiarySlice implements TabSlice {
     /** The players' money. */
     private final AccountsService accounts;
 
+    /** The Summoning Sigil. */
+    private final Supplier<? extends Item> sigil;
+
     /** Sounds and notices on the client. */
     private final ClientFeedbackService feedback;
 
@@ -132,12 +137,13 @@ public final class BestiarySlice implements TabSlice {
         this.reference = new ReferenceWriterHandler(offers, () -> repository.rules().enabled());
         this.feed = new JournalFeedService(repository, offers, prices, reference);
         SummonCreatureUseCase summon = new SummonCreatureUseCase(summonRules());
-        SummonItemsRegistry.ITEMS.register(
-                "summon_sigil",
-                () ->
-                        new SummonSigilItem(
-                                new Item.Properties().stacksTo(Constants.Summon.MAX_STACK),
-                                summon));
+        this.sigil =
+                SummonItemsRegistry.ITEMS.register(
+                        "summon_sigil",
+                        () ->
+                                new SummonSigilItem(
+                                        new Item.Properties().stacksTo(Constants.Summon.MAX_STACK),
+                                        summon));
     }
 
     /** Returns "bestiary". */
@@ -167,6 +173,16 @@ public final class BestiarySlice implements TabSlice {
     }
 
     /** Adds the saved data, the messages and the reference file, and counts kills. */
+    @Override
+    public void registerClient(IEventBus modBus) {
+        PackModelsHandler.register(
+                modBus,
+                sigil,
+                stack ->
+                        Optional.ofNullable(stack.get(SummonItemsRegistry.TARGET.get()))
+                                .map(Object::toString));
+    }
+
     @Override
     public void registerCommon(IEventBus modBus) {
         // before the kill counter: both thin and read drops at the lowest priority, so this order

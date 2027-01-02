@@ -36,7 +36,7 @@ A shop may declare **facts**: names for places in the player's saved data (the s
   { "known": "spells", "count": 2, "of": ["mod:a", "mod:b", "mod:c"], "label": "Elementary Water spells", "short": "Know 2 Elem." },
   { "lacks": "spells", "value": "mod:water_ball", "label": "Already learned" } ]
 ```
-- `stat`: one of Equivalent Access's own statistics (coins, income, holdings, earned).
+- `stat`: one of Equivalent Access's own statistics (coins, income, stories, earned).
 - `fact` + `min`: a number at the fact's path. Missing data counts as 0.
 - `known` + `count` + `of`: at least `count` of the listed values are in a list at the fact's path (never more than the list has).
 - `fact` + `below`: a number that must stay under the bound (missing data counts as 0). Together with `min` it makes a window, e.g. "at least 10 and under 40"; `label` is the reason shown outside it.

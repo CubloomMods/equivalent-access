@@ -69,6 +69,9 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu>
     /** Where the page wrote the balance, forgotten every frame. */
     private Optional<BalanceSpotEntity> balanceSpot = Optional.empty();
 
+    /** The room beside the window that the widgets were built for. */
+    private int side;
+
     /** Whether letting go of the button must not reach the container. */
     private boolean swallowRelease;
 
@@ -198,6 +201,8 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu>
     protected void init() {
         super.init();
         topPos += Constants.Codex.TAB_HEIGHT / 2; // centre the window together with its tabs
+        side = panel(currentTab).sideWidth(this);
+        leftPos -= side / 2; // and together with what a tab shows beside it
         // a tab can stop having anything to show while the window is open
         if (tabs.shown().stream().noneMatch(t -> t.id().equals(currentTab))) {
             currentTab = Constants.Codex.COLLECTION_TAB;
@@ -246,11 +251,15 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu>
     /** Draws the window, then over it the panel and the question or the tooltip. */
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
-        super.render(g, mx, my, pt);
+        if (panel(currentTab).sideWidth(this) != side) rebuildWidgets();
+        Optional<ConfirmSalePayload> asked = codex.question(menu.containerId);
+        // behind a question nothing lights up or names itself
+        int overX = asked.isPresent() ? Constants.Codex.NO_MOUSE : mx;
+        int overY = asked.isPresent() ? Constants.Codex.NO_MOUSE : my;
+        super.render(g, overX, overY, pt);
         padlocks(g);
         balanceSpot = Optional.empty();
-        panel(currentTab).render(this, g, mx, my, pt);
-        Optional<ConfirmSalePayload> asked = codex.question(menu.containerId);
+        panel(currentTab).render(this, g, overX, overY, pt);
         if (asked.isPresent()) {
             question.render(this, g, asked.get(), mx, my);
         } else {
@@ -406,6 +415,9 @@ public final class CodexScreen extends AbstractContainerScreen<CodexMenu>
         panel(currentTab).mouseReleased();
         if (swallowRelease) {
             swallowRelease = false;
+            // a button still gets its release, as other mods' buttons act on it; the slots do not
+            setDragging(false);
+            getChildAt(mx, my).ifPresent(child -> child.mouseReleased(mx, my, button));
             return true;
         }
         return super.mouseReleased(mx, my, button);

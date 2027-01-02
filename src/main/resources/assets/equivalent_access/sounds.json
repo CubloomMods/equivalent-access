@@ -1,14 +1,23 @@
 {
-  "estate.full": {
+  "chronicle.full": {
     "sounds": [{ "name": "minecraft:block.note_block.chime", "type": "event" }]
   },
-  "estate.deed": {
+  "chronicle.keepsake": {
     "sounds": [
       { "name": "minecraft:entity.player.levelup", "type": "event", "volume": 0.6, "pitch": 1.4 }
     ]
   },
-  "estate.stamp": {
+  "chronicle.stamp": {
     "sounds": [{ "name": "minecraft:block.wood.place", "type": "event" }]
+  },
+  "sigil.use": {
+    "sounds": [{ "name": "minecraft:block.beacon.activate", "type": "event" }]
+  },
+  "voucher.use": {
+    "sounds": [{ "name": "minecraft:block.amethyst_block.resonate", "type": "event" }]
+  },
+  "scroll.use": {
+    "sounds": [{ "name": "minecraft:block.enchantment_table.use", "type": "event" }]
   },
   "click": {
     "sounds": [{ "name": "minecraft:ui.button.click", "type": "event", "volume": 0.5 }]

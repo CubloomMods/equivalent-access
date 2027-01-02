@@ -12,8 +12,10 @@ import com.equivalentaccess.features.skills.domain.entities.RankEntity;
 import com.equivalentaccess.features.skills.domain.entities.SchoolEntity;
 import com.equivalentaccess.features.skills.domain.entities.SealEntity;
 import com.equivalentaccess.features.skills.domain.entities.SkillButtonEntity;
+import com.equivalentaccess.features.skills.domain.entities.SkillEffectEntity;
 import com.equivalentaccess.features.skills.domain.entities.SkillEntity;
 import com.equivalentaccess.features.skills.domain.entities.SkillRequirementEntity;
+import com.equivalentaccess.features.skills.domain.entities.SkillTextEntity;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -106,7 +108,8 @@ public final class SchoolParser {
                 price(rank, o, facts),
                 requirements(rank, o, facts),
                 strings(o, "commands"),
-                conditions(rank, o, "verify", facts));
+                conditions(rank, o, "verify", facts),
+                text(o, "description").orElse(""));
     }
 
     /** One skill; it needs an id. */
@@ -125,7 +128,12 @@ public final class SchoolParser {
                 conditions(id, o, "verify", facts),
                 o.has("reapply") && o.get("reapply").getAsBoolean(),
                 text(o, "also"),
-                button(id, o, problems));
+                button(id, o, problems),
+                new SkillTextEntity(
+                        text(o, "description").orElse(""),
+                        text(o, "chant").orElse(""),
+                        effects(id, o, problems),
+                        optionalIcon(o, "noteIcon")));
     }
 
     /** The pack's button, left out with a problem when it has no words or nothing to do. */
@@ -180,7 +188,8 @@ public final class SchoolParser {
                 s.verify(),
                 s.reapply(),
                 s.also(),
-                s.button());
+                s.button(),
+                s.text());
     }
 
     /** The price, free when none is written. */
@@ -196,7 +205,8 @@ public final class SchoolParser {
         JsonArray written = array(o, "requires");
         List<SkillRequirementEntity> out = new ArrayList<>();
         for (int i = 0; i < rules.size(); i++) {
-            String icon = text(written.get(i).getAsJsonObject(), "icon").orElse("");
+            JsonObject line = written.get(i).getAsJsonObject();
+            String icon = optionalIcon(line, "icon");
             out.add(new SkillRequirementEntity(rules.get(i), icon));
         }
         return List.copyOf(out);
@@ -210,11 +220,39 @@ public final class SchoolParser {
                 .toList();
     }
 
+    /** The stack written under {@code key}, as JSON or an item id; empty when none is. */
+    private static String optionalIcon(JsonObject o, String key) {
+        if (o.has(key) && o.get(key).isJsonObject()) return o.get(key).toString();
+        if (key.equals("icon")) return text(o, key).orElse("");
+        return text(o, key).isPresent() ? icon(o, key, "") : "";
+    }
+
+    /** The short lines about a skill; one without words is left out with a problem. */
+    private static List<SkillEffectEntity> effects(String id, JsonObject o, List<String> problems) {
+        List<SkillEffectEntity> out = new ArrayList<>();
+        for (JsonElement element : array(o, "effects")) {
+            JsonObject written = element.getAsJsonObject();
+            Optional<String> words = text(written, "text");
+            if (words.isEmpty()) {
+                problems.add("an effect of '" + id + "' needs a text");
+                continue;
+            }
+            String picture = icon(written, "icon", Constants.Skills.DEFAULT_ICON);
+            out.add(new SkillEffectEntity(picture, words.get()));
+        }
+        return out;
+    }
+
     /** An item id or a whole stack, as the JSON of a stack. */
     private static String icon(JsonObject o, String fallback) {
-        if (o.has("icon") && o.get("icon").isJsonObject()) return o.get("icon").toString();
+        return icon(o, "icon", fallback);
+    }
+
+    /** The stack written under {@code key}, as an item id or a whole stack. */
+    private static String icon(JsonObject o, String key, String fallback) {
+        if (o.has(key) && o.get(key).isJsonObject()) return o.get(key).toString();
         JsonObject stack = new JsonObject();
-        stack.addProperty("id", text(o, "icon").orElse(fallback));
+        stack.addProperty("id", text(o, key).orElse(fallback));
         stack.addProperty("count", 1);
         return stack.toString();
     }

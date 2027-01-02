@@ -43,7 +43,8 @@ public final class SellUseCase {
                 || quote.lockKeys().stream().anyMatch(params.account().locked()::contains)) {
             return new SellResult(quote, Failure.of(Enums.FailureReason.ITEM_LOCKED));
         }
-        if (stack.needsConfirmation() && !params.confirmed()) {
+        boolean lost = stack.needsConfirmation() || !prices.buysBack(stack.itemId());
+        if (lost && !params.confirmed()) {
             return new SellResult(quote, Failure.of(Enums.FailureReason.NOT_CONFIRMED));
         }
         if (!params.account().add(quote.total())) {

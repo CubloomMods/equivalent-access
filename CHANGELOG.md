@@ -1,5 +1,50 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Other mods' buttons above the window, such as a quest book's, work from the Codex.
+- An Estate scene starts from its beginning when its page opens and when one is bought.
+- A moving Estate scene no longer shows as stripes when GeckoLib is installed.
+- The first Codex opened after joining has all its tabs, instead of adding them a moment later.
+- The words of the sale question and of the notice over the grid no longer smear on the page.
+- Behind the sale question, items no longer light up or show their price over it.
+
+### Added
+
+- A value rule's `field` can name a place in a list, such as `materials.0`.
+- A skill can carry a `description` and a `chant`, each a text or a language key.
+- A seal can carry a `description`, a text or a language key.
+- A skill can carry `effects`, short lines with an icon, and a `noteIcon`.
+- Each skill of the six default schools shows short effect lines with icons.
+- A resource pack can picture each holding's Holding Deed, creature's Summoning Sigil and knowledge set's Knowledge Scroll.
+- The sounds of using a sigil, a voucher and a scroll can be replaced in `sounds.json`.
+
+### Changed
+
+- The sale question names each item in full, as its tooltip does.
+- A long note in the skill panel wraps under the price instead of being cut.
+- Clicking the grid with an item from your inventory sells it; a just-bought one stays.
+- Nothing is written over the Codex grid; an empty Codex says how to fill it in the search box.
+- Why a trade failed shows as a small tag by the mouse, not a strip over the grid.
+- The words for a failed trade are shorter, such as "Locked" and "Too expensive".
+- Selling something that cannot be bought back asks first, and its tooltip warns in red.
+- A skill or seal opens in a panel beside the window, so that the ring stays whole.
+- Arrow keys move the panel to the next skill or seal.
+- A seal's panel lists the skills it opens; click one to open it.
+- Short of coins, the price turns red and the button says how many are missing.
+- A locked buy button says what is missing.
+- A missing requirement is a tile with icon, numbers and bar; met ones are small chips.
+- A requirement's `icon` may be a whole item stack.
+- The panel header shows the picture, school colour, price and note badges, and a boxed chant.
+- Ids, files and commands now say chronicle, story and keepsake; players still see Estate.
+- Breaking: nothing from earlier versions is read.
+- Breaking: the item `holding_deed` is now `keepsake`, and its component `holding` is now `story`.
+- Breaking: `estate/holdings.json` is now `chronicle/stories.json`, and its list `holdings` is `stories`.
+- Breaking: statistic `holdings` is now `stories`, and saved `holdings_owned` is `stories_owned`.
+- Breaking: translation keys, sounds and scene pictures named `estate` or `holding` are renamed.
+
 ## 0.2.1 - 2026-12-30
 
 ### Added

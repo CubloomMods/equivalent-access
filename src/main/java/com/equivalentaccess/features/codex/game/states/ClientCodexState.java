@@ -53,6 +53,9 @@ public final class ClientCodexState {
     /** Ticks before the message goes. */
     private int noticeTicks;
 
+    /** How many notices have come. */
+    private int notices;
+
     /** The items that can be bought. */
     public List<CatalogEntryDto> catalog() {
         return catalog;
@@ -66,6 +69,11 @@ public final class ClientCodexState {
     /** Why the last trade did not happen, for a few seconds. */
     public Optional<Component> notice() {
         return notice;
+    }
+
+    /** A number that grows with each notice, also one that repeats the last. */
+    public int notices() {
+        return notices;
     }
 
     /** Counts the notice down by one client tick. */
@@ -155,6 +163,7 @@ public final class ClientCodexState {
     /** Shows a message for a while. */
     public void notify(Component message) {
         notice = Optional.of(message);
+        notices++;
         noticeTicks = Constants.Codex.NOTICE_TICKS;
     }
 

@@ -104,4 +104,21 @@ class TradeStackEntityTest {
             assertFalse(holding(Enums.Holding.EMPTY).needsConfirmation());
         }
     }
+
+    /** Cases for {@code holdsAny()}. */
+    @Nested
+    @DisplayName("Method holdsAny() behaves correctly")
+    class HoldsAny {
+        /** The item itself and anything inside it count, at any depth. */
+        @Test
+        void holdsAnyLooksAtTheItemAndEverythingInside() {
+            TradeStackEntity gem = new TradeStackEntity("a:gem", 1, 0, 0, false, List.of());
+            TradeStackEntity bag = new TradeStackEntity("a:bag", 1, 0, 0, false, List.of(gem));
+            TradeStackEntity box = new TradeStackEntity("a:box", 1, 0, 0, false, List.of(bag));
+
+            assertTrue(box.holdsAny("a:box"::equals));
+            assertTrue(box.holdsAny("a:gem"::equals));
+            assertFalse(box.holdsAny("a:rock"::equals));
+        }
+    }
 }

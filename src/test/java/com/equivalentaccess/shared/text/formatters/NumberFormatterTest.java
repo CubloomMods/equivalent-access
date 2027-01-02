@@ -25,7 +25,7 @@ class NumberFormatterTest {
     @Nested
     @DisplayName("Method compactThousands() behaves correctly")
     class CompactThousands {
-        /** The Estate rows are narrower than the shop rows. */
+        /** The Chronicle rows are narrower than the shop rows. */
         @Test
         void compactThousandsShortensFromTenThousand() {
             assertEquals("1,200", NumberFormatter.compactThousands(1_200));

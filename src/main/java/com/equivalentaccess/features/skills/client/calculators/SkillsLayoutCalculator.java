@@ -10,6 +10,7 @@ import com.equivalentaccess.features.skills.domain.entities.SchoolViewEntity;
 import com.equivalentaccess.features.skills.domain.entities.SkillViewEntity;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Where everything that can be pointed at lies, from the window's corner. The page is drawn and
@@ -25,14 +26,26 @@ public final class SkillsLayoutCalculator {
     /** How far the schools lie from the middle of the wheel. */
     public static final int WHEEL_RADIUS = 66;
 
-    /** Where the card's button lies, whatever the card's height. */
-    public static final int BUTTON_Y = 193;
+    /** Where the panel's text starts, under its header and badges. */
+    public static final int BODY_TOP = 62;
+
+    /** How tall one row of what a seal opens is. */
+    public static final int ROW = 12;
+
+    /** Where the panel's buttons lie. */
+    public static final int BUTTON_Y = 197;
+
+    /** Where the panel starts, from the window's left edge. */
+    public static final int PANEL_X = 180 + Constants.Skills.PANEL_GAP;
 
     /** The middle of a ring, across. */
     public static final int RING_X = 90;
 
     /** How wide the page is. */
     private static final int WIDTH = 180;
+
+    /** How tall the page and the panel are. */
+    private static final int HEIGHT = 216;
 
     /** Holds functions only: never made. */
     private SkillsLayoutCalculator() {}
@@ -48,11 +61,6 @@ public final class SkillsLayoutCalculator {
 
     /** Half the side of the tile in the middle of a ring. */
     public static final int HUB = 18;
-
-    /** Where a card of this many requirement lines starts; past four it grows over the ring. */
-    public static int cardY(int lines) {
-        return Math.max(29, 128 - 9 * Math.max(0, lines - 4));
-    }
 
     /** The size of a node, a little smaller on the fullest rings so that none overlap. */
     public static int node(int count) {
@@ -70,11 +78,9 @@ public final class SkillsLayoutCalculator {
             List<SchoolViewEntity> schools, SkillsPageState state) {
         if (state.query().isPresent()) return search(schools, state);
         List<SkillTargetEntity> out = new ArrayList<>(drawn(schools, state));
-        if (state.school(schools).isPresent() && state.card().isPresent()) {
-            // what the card lies over is still drawn, but cannot be pointed at
-            int card = cardY(state.cardLines());
-            out.removeIf(t -> t.y() + t.height() > card);
-            out.addAll(cardTargets(schools, state.school(schools).orElseThrow(), state));
+        Optional<SchoolViewEntity> school = state.school(schools);
+        if (school.isPresent() && state.card().isPresent()) {
+            out.addAll(cardTargets(schools, school.get(), state));
         }
         return out;
     }
@@ -171,14 +177,24 @@ public final class SkillsLayoutCalculator {
         return out;
     }
 
-    /** The button of the open card, and the second school of a skill that has one. */
+    /** What a panel can step through in a rank: its seal, if any, then its skills. */
+    public static List<String> stops(SchoolViewEntity school, int rank) {
+        RankViewEntity shown = school.ranks().get(rank);
+        List<String> out = new ArrayList<>();
+        if (shown.sealed()) out.add("#" + rank);
+        shown.skills().forEach(s -> out.add(s.id()));
+        return out;
+    }
+
+    /** The panel's buttons, and the second school of a skill that has one. */
     private static List<SkillTargetEntity> cardTargets(
             List<SchoolViewEntity> schools, SchoolViewEntity school, SkillsPageState state) {
-        int lines = state.cardLines();
         List<SkillTargetEntity> out = new ArrayList<>();
         out.add(button());
-        out.add(close(lines));
+        out.add(close());
         String open = state.card().orElse("");
+        if (open.startsWith("#"))
+            out.addAll(unlocks(school.ranks().get(state.rank(school)), state));
         school.ranks().stream()
                 .flatMap(r -> r.skills().stream())
                 .filter(s -> s.id().equals(open))
@@ -189,10 +205,10 @@ public final class SkillsLayoutCalculator {
                                 new SkillTargetEntity(
                                         Enums.SkillTarget.OTHER_SCHOOL,
                                         s.also(),
-                                        107,
-                                        cardY(lines) + 15,
-                                        62,
-                                        11));
+                                        PANEL_X + 36,
+                                        22,
+                                        86,
+                                        10));
                     }
                     // the same rule as the card: no button to a school the pack does not have
                     boolean reachable =
@@ -200,7 +216,12 @@ public final class SkillsLayoutCalculator {
                     if (!s.buttonLabel().isEmpty() && reachable) {
                         out.add(
                                 new SkillTargetEntity(
-                                        Enums.SkillTarget.EXTRA, s.id(), 12, BUTTON_Y, 76, 14));
+                                        Enums.SkillTarget.EXTRA,
+                                        s.id(),
+                                        PANEL_X + 6,
+                                        BUTTON_Y - 17,
+                                        124,
+                                        14));
                     }
                 });
         return out;
@@ -211,19 +232,44 @@ public final class SkillsLayoutCalculator {
         return schools.stream().anyMatch(s -> s.id().equals(id));
     }
 
-    /** The cross in the sheet's top corner. */
-    private static SkillTargetEntity close(int lines) {
-        return new SkillTargetEntity(Enums.SkillTarget.CLOSE, "", 157, cardY(lines) + 5, 11, 11);
+    /** The rows of what a seal opens that are scrolled into view. */
+    private static List<SkillTargetEntity> unlocks(RankViewEntity rank, SkillsPageState state) {
+        List<SkillViewEntity> skills = rank.skills();
+        int first = state.textScroll(skills.size(), state.listRows());
+        List<SkillTargetEntity> out = new ArrayList<>();
+        for (int i = first; i < Math.min(skills.size(), first + state.listRows()); i++) {
+            out.add(
+                    new SkillTargetEntity(
+                            Enums.SkillTarget.UNLOCK,
+                            skills.get(i).id(),
+                            PANEL_X + 6,
+                            state.listTop() + ROW * (i - first),
+                            124,
+                            ROW - 1));
+        }
+        return out;
     }
 
-    /** Whether a point of the window lies on the page above the sheet, where a click closes it. */
-    public static boolean aboveCard(double x, double y, int lines) {
-        return x >= 0 && x < WIDTH && y >= 0 && y < cardY(lines);
+    /** The cross in the panel's top corner. */
+    private static SkillTargetEntity close() {
+        return new SkillTargetEntity(Enums.SkillTarget.CLOSE, "", PANEL_X + 119, 6, 11, 11);
     }
 
-    /** The button at the foot of a card. */
+    /**
+     * Whether a point lies on the page itself, where a click beside everything closes the panel.
+     */
+    public static boolean onPage(double x, double y) {
+        return x >= 0 && x < WIDTH && y >= 0 && y < HEIGHT;
+    }
+
+    /** Whether a point lies on the panel beside the page. */
+    public static boolean onPanel(double x, double y) {
+        return x >= PANEL_X && x < PANEL_X + Constants.Skills.PANEL_WIDTH && y >= 0 && y < HEIGHT;
+    }
+
+    /** The button at the foot of the panel. */
     private static SkillTargetEntity button() {
-        return new SkillTargetEntity(Enums.SkillTarget.BUTTON, "", 92, BUTTON_Y, 76, 14);
+        return new SkillTargetEntity(Enums.SkillTarget.BUTTON, "", PANEL_X + 6, BUTTON_Y, 124, 14);
     }
 
     /** A tab a rank, side by side, sharing the same width however many there are. */

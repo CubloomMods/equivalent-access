@@ -151,6 +151,12 @@ class SellUseCaseTest {
     @Nested
     @DisplayName("Method execute() behaves correctly")
     class Execute {
+        /** A stand-in of an item that can be bought sells without a question. */
+        @Test
+        void executeSellsAStandInAtOnce() {
+            assertTrue(sold(plain("a:chip", 1), false).failure().isEmpty());
+        }
+
         /** An ordinary stack is paid and learned without a question. */
         @Test
         void executeSellsAPlainStackAtOnceAndTeachesIt() {
@@ -350,10 +356,19 @@ class SellUseCaseTest {
                     sold(stack, true).failure());
         }
 
-        /** An item that teaches nothing is paid and not learned. */
+        /** What cannot be bought back is kept until a yes. */
+        @Test
+        void executeAsksBeforeSellingWhatCannotBeBoughtBack() {
+            SellResult asked = sold(plain("a:slag", 2), false);
+
+            assertEquals(Failure.of(Enums.FailureReason.NOT_CONFIRMED), asked.failure());
+            assertEquals(0, balance);
+        }
+
+        /** An item that teaches nothing is paid after a yes and not learned. */
         @Test
         void executeSellsAnItemThatTeachesNothing() {
-            SellResult result = sold(plain("a:slag", 2), false);
+            SellResult result = sold(plain("a:slag", 2), true);
 
             assertTrue(result.failure().isEmpty());
             assertEquals(12, balance);
@@ -413,7 +428,7 @@ class SellUseCaseTest {
             TradeStackEntity fire =
                     plain("a:tome", 1).withData(Map.of(spell, new TextReadEntity("a:fire")));
 
-            assertTrue(variants.execute(new SellParams(fire, false, account)).failure().isEmpty());
+            assertTrue(variants.execute(new SellParams(fire, true, account)).failure().isEmpty());
             assertTrue(
                     variants.execute(new SellParams(plain("a:tome", 1), false, account))
                             .failure()

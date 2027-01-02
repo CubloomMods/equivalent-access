@@ -12,10 +12,10 @@ The folder holds only your changes. The mod's defaults stay inside it and lie be
 mod's defaults  <  datapacks  <  config folder
 ```
 
-- To change something, write a file with just that, such as `estate/holdings.json`:
+- To change something, write a file with just that, such as `chronicle/stories.json`:
 
 ```json
-{ "holdings": [ { "id": "farm", "baseCost": 200 } ] }
+{ "stories": [ { "id": "farm", "baseCost": 200 } ] }
 ```
 
 - Read the current defaults in `generated/defaults/`. The mod rewrites that folder, so don't edit it.
@@ -26,7 +26,7 @@ mod's defaults  <  datapacks  <  config folder
 | --- | --- | --- |
 | `economy/settings.json` | Coins | [Money and values](money-and-values.md) |
 | `economy/values.json`, `economy/values/<name>.json` | Your item values | [Money and values](money-and-values.md#item-values) |
-| `estate/holdings.json` | Holdings and base income | [Estate](estate.md) |
+| `chronicle/stories.json` | Stories and base income | [Chronicle](chronicle.md) |
 | `skills/<school>.json` | Schools of skills | [Skills](skills.md) |
 | `compasses/places.json` | Places to sell compasses to | [Compasses](compasses.md) |
 | `bestiary/settings.json`, `bestiary/creatures/<mod>/<creature>.json` | Creatures and sigils | [Bestiary](bestiary.md) |
