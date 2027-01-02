@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.bestiary.data.models.OverrideModel;
 import com.equivalentaccess.features.bestiary.data.models.RulesModel;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.util.List;
 import java.util.Map;
@@ -187,6 +188,50 @@ class BestiaryRulesEntityTest {
             assertTrue(
                     rules.resolve("minecraft:ender_dragon", false, own("{\"sigil\": true}"))
                             .sigil());
+        }
+    }
+
+    /** Cases for {@code resolve()} with a price and a percentage in different places. */
+    @Nested
+    @DisplayName("Class BestiaryRulesEntity behaves correctly")
+    class Pricing {
+        /**
+         * The settings of a creature whose mod says {@code mod} and whose file says {@code own}.
+         */
+        private static CreatureSettingsEntity priced(String mod, String own) {
+            JsonObject rules =
+                    JsonParser.parseString("{\"mods\": {\"m\": " + mod + "}}").getAsJsonObject();
+            return RulesModel.fromJson(rules)
+                    .rules()
+                    .resolve(
+                            "m:x",
+                            false,
+                            OverrideModel.fromJson(JsonParser.parseString(own).getAsJsonObject())
+                                    .override());
+        }
+
+        /** A creature's percentage takes the place of its mod's fixed price. */
+        @Test
+        void resolveWithAPercentOverAModsPriceDropsThePrice() {
+            CreatureSettingsEntity settings = priced("{\"price\": 500}", "{\"pricePercent\": 200}");
+
+            assertEquals(Optional.empty(), settings.price());
+            assertEquals(200, settings.pricePercent());
+        }
+
+        /** A creature's fixed price takes the place of its mod's percentage. */
+        @Test
+        void resolveWithAPriceOverAModsPercentDropsThePercent() {
+            CreatureSettingsEntity settings = priced("{\"pricePercent\": 200}", "{\"price\": 500}");
+
+            assertEquals(Optional.of(500L), settings.price());
+            assertEquals(100, settings.pricePercent());
+        }
+
+        /** A creature that says neither keeps what its mod says. */
+        @Test
+        void resolveWithoutEitherKeepsTheModsPercent() {
+            assertEquals(200, priced("{\"pricePercent\": 200}", "{}").pricePercent());
         }
     }
 }

@@ -91,6 +91,7 @@ public record BestiaryRulesEntity(
                 all.shown().orElse(true),
                 sigil,
                 all.price(),
+                all.pricePercent().orElse(Constants.Config.UNCHANGED_PERCENT),
                 all.kills().orElse(boss ? bossKillsToUnlock : killsToUnlock),
                 boss,
                 said.loot().or(() -> loot).orElse(Enums.LootMode.FULL),
@@ -132,6 +133,7 @@ public record BestiaryRulesEntity(
         return new CreatureOverrideEntity(
                 Optional.empty(),
                 Optional.of(false).filter(off -> !sigils),
+                Optional.empty(),
                 Optional.empty(),
                 Optional.of(killsToUnlock)
                         .filter(k -> k != DEFAULT_KILLS || bossKillsToUnlock != DEFAULT_BOSS_KILLS),
@@ -182,6 +184,7 @@ public record BestiaryRulesEntity(
         return new CreatureOverrideEntity(
                 Optional.empty(),
                 sigil,
+                Optional.empty(),
                 Optional.empty(),
                 Optional.empty(),
                 boss,

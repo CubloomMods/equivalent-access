@@ -60,9 +60,9 @@ public final class SigilPriceCalculator {
                                                         + 1e-6));
         boolean modded = !entityId.startsWith(Constants.Bestiary.VANILLA + ":");
         if (settings.boss() && modded && (unpriced || total <= 0)) {
-            return Math.max(price, rules.moddedBossMinimum());
+            price = Math.max(price, rules.moddedBossMinimum());
         }
-        return price;
+        return scaled(price, settings.pricePercent());
     }
 
     /** A price at the world's percentage, never below 1 for what costs something. */

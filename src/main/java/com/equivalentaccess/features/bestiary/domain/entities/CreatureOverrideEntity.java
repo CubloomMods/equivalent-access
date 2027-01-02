@@ -16,6 +16,7 @@ import java.util.Optional;
  * @param boss whether it counts as a boss
  * @param loot what a summoned one leaves behind
  * @param portraitScale how large the page draws it, 1 being fitted to the frame
+ * @param pricePercent the worked out price in percent, 200 being twice as dear
  * @param profitPercent what farming it earns over the price
  * @param countedChance the least chance for a drop to count towards the price
  * @param keep the chance, 0 to 1, that a summoned one keeps a drop, by item id
@@ -27,6 +28,7 @@ public record CreatureOverrideEntity(
         Optional<Boolean> shown,
         Optional<Boolean> sigil,
         Optional<Long> price,
+        Optional<Integer> pricePercent,
         Optional<Integer> kills,
         Optional<Boolean> boss,
         Optional<Enums.LootMode> loot,
@@ -40,6 +42,7 @@ public record CreatureOverrideEntity(
     /** A layer that says nothing. */
     public static final CreatureOverrideEntity NOTHING =
             new CreatureOverrideEntity(
+                    Optional.empty(),
                     Optional.empty(),
                     Optional.empty(),
                     Optional.empty(),
@@ -65,10 +68,13 @@ public record CreatureOverrideEntity(
     public CreatureOverrideEntity over(CreatureOverrideEntity lower) {
         Map<String, Double> chances = new HashMap<>(lower.keep);
         chances.putAll(keep);
+        // one replaces the other, so that the nearer of the two says how the sigil is priced
+        boolean priced = price.isPresent() || pricePercent.isPresent();
         return new CreatureOverrideEntity(
                 shown.or(() -> lower.shown),
                 sigil.or(() -> lower.sigil),
-                price.or(() -> lower.price),
+                priced ? price : lower.price,
+                priced ? pricePercent : lower.pricePercent,
                 kills.or(() -> lower.kills),
                 boss.or(() -> lower.boss),
                 loot.or(() -> lower.loot),

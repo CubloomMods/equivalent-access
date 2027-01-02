@@ -25,6 +25,7 @@ A creature's file wins over `mods` in `bestiary/settings.json`, and that wins ov
 | `shown` | Whether the Bestiary lists it |
 | `sigil` | Whether it has a sigil |
 | `price` | Fixed sigil price |
+| `pricePercent` | The worked out price in percent: `200` is twice as dear. It follows your item values |
 | `kills` | Kills that unlock it |
 | `boss` | Whether it counts as a boss |
 | `loot` | `"full"` or `"none"` |
@@ -61,6 +62,8 @@ A resource pack changes the sounds `bestiary.buy`, `bestiary.refused`, `bestiary
 ```json
 { "price": 500, "keep": { "minecraft:blaze_rod": 0.5 } }
 ```
+
+A creature takes `price` or `pricePercent`, not both: whichever its file says replaces the one its mod says.
 
 A sigil's price is what the creature's usual drops sell for without Looting, less `profitPercent`. It follows your item values until you set `price`.
 

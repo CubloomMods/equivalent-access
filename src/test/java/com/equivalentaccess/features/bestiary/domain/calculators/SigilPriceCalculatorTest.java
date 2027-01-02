@@ -174,4 +174,34 @@ class SigilPriceCalculatorTest {
             assertEquals(-1, SigilPriceCalculator.scaled(-1, 200));
         }
     }
+
+    /** Cases for {@code of()} with a percentage of the creature's own. */
+    @Nested
+    @DisplayName("Class SigilPriceCalculator behaves correctly")
+    class Percentages {
+        /** Two hundred is twice the worked out price, and fifty is half. */
+        @Test
+        void ofWithAPricePercentScalesTheWorkedOutPrice() {
+            Map<String, Double> rod = Map.of("m:rod", 1.0);
+
+            long usual = price("m:x", false, "{}", rod);
+
+            assertEquals(usual * 2, price("m:x", false, "{\"pricePercent\": 200}", rod));
+            assertEquals(usual / 2, price("m:x", false, "{\"pricePercent\": 50}", rod));
+        }
+
+        /** A fixed price is what it says. */
+        @Test
+        void ofWithAFixedPriceIgnoresThePricePercent() {
+            String both = "{\"price\": 500, \"pricePercent\": 200}";
+
+            assertEquals(500, price("m:x", false, both, Map.of("m:rod", 1.0)));
+        }
+
+        /** The smallest percentage still costs something. */
+        @Test
+        void ofWithATinyPricePercentCostsAtLeastOne() {
+            assertEquals(1, price("m:x", false, "{\"pricePercent\": 1}", Map.of("m:rod", 0.01)));
+        }
+    }
 }

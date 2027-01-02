@@ -77,6 +77,7 @@ public final class ReferenceFileDataSource {
         json.addProperty("kills", settings.kills());
         json.addProperty("boss", settings.boss());
         json.addProperty("loot", settings.loot().name().toLowerCase(Locale.ROOT));
+        json.addProperty("pricePercent", settings.pricePercent());
         json.addProperty("profitPercent", settings.profitPercent());
         json.addProperty("countedChance", settings.countedChance());
         JsonObject keep = new JsonObject();
