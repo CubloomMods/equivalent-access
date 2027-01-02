@@ -14,13 +14,18 @@ Press the Codex key (default apostrophe), or right-click a Codex Table or a Code
 - Their values come from their recipes, like any crafted item.
 
 
-Each way in can be turned off under Mods, Equivalent Access, Config, World:
+Each world holds these settings in its game rules, under "Equivalent Access".
+Set them on the Game Rules screen when creating the world, or change them with `/gamerule`.
+
+Each way in can be turned off:
 
 | Setting | Default | Off means |
 | --- | --- | --- |
 | `codexTable` | on | The table cannot be crafted or used |
 | `codexTablet` | on | The tablet cannot be crafted or used |
 | `codexKey` | on | The key does nothing |
+
+With all three off, the key still works.
 
 Three percentages sit beside them:
 
@@ -30,8 +35,8 @@ Three percentages sit beside them:
 | `generatorIncome` | 100 | 0 to 1000 | Scales what stories earn, not the base income. Also applies to income waiting to be collected |
 | `sigilPrice` | 100 | 0 to 1000 | Scales what sigils cost, never below 1. Selling pays does not change it |
 
-- The settings are in `config/equivalent_access-server.toml`, for every world; a copy in `<world>/serverconfig/` wins for that world.
-- In singleplayer the Mods screen edits them, without cheats. In a world opened to LAN or on a server, edit the file.
+- `config/equivalent_access-common.toml` holds the values a new world starts with. A change to it needs a game restart.
+- The Mods screen edits that file under Config, New worlds. It does not change a world that exists.
 - The server refuses a way that is off, and an open Codex closes when its way is turned off.
 - Shop and Chronicle purchases need an open Codex.
 - Each shop file adds a tab, see [Shops](shops.md). The other tabs show only when they have content.

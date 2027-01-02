@@ -44,6 +44,40 @@ class AccessSettingsEntityTest {
             assertFalse(settings.allows(CodexWay.TABLET));
             assertTrue(settings.allows(CodexWay.KEY));
         }
+
+        /** With all three off the key works, and the table and tablet stay off. */
+        @Test
+        void allowsWithAllOffAllowsOnlyTheKey() {
+            AccessSettingsEntity settings = new AccessSettingsEntity(false, false, false);
+
+            assertTrue(settings.allows(CodexWay.KEY));
+            assertFalse(settings.allows(CodexWay.TABLE));
+            assertFalse(settings.allows(CodexWay.TABLET));
+        }
+
+        /** With the table on, a key that is off stays off. */
+        @Test
+        void allowsWithTheTableOnLeavesTheKeyOff() {
+            AccessSettingsEntity settings = new AccessSettingsEntity(true, false, false);
+
+            assertFalse(settings.allows(CodexWay.KEY));
+        }
+
+        /** With the tablet on, a key that is off stays off. */
+        @Test
+        void allowsWithTheTabletOnLeavesTheKeyOff() {
+            AccessSettingsEntity settings = new AccessSettingsEntity(false, true, false);
+
+            assertFalse(settings.allows(CodexWay.KEY));
+        }
+
+        /** With the table and tablet on, a key that is off stays off. */
+        @Test
+        void allowsWithBothOnLeavesTheKeyOff() {
+            AccessSettingsEntity settings = new AccessSettingsEntity(true, true, false);
+
+            assertFalse(settings.allows(CodexWay.KEY));
+        }
     }
 
     /** Cases for {@code crafts()}. */
@@ -78,6 +112,16 @@ class AccessSettingsEntityTest {
 
                 assertFalse(settings.crafts(CodexRecipe.TABLET_FROM_TABLE));
                 assertFalse(settings.crafts(CodexRecipe.TABLET_ALONE));
+            }
+        }
+
+        /** The key that stays on with all three off brings no recipe with it. */
+        @Test
+        void craftsWithAllOffMakesNothing() {
+            AccessSettingsEntity settings = new AccessSettingsEntity(false, false, false);
+
+            for (CodexRecipe recipe : CodexRecipe.values()) {
+                assertFalse(settings.crafts(recipe), recipe.name());
             }
         }
     }

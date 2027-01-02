@@ -418,6 +418,12 @@ public final class Constants {
         /** The largest percentage a world setting takes. */
         public static final int MOST_PERCENT = 1000;
 
+        /** The largest part of the buy price that a sale pays, in percent. */
+        public static final int MOST_SELL_PERCENT = 100;
+
+        /** The percentage that leaves a pack's numbers as they are. */
+        public static final int UNCHANGED_PERCENT = 100;
+
         /** The file of the config folder that turns every default off. */
         public static final String DEFAULTS_SWITCH_FILE = "defaults.json";
 

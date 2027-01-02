@@ -39,10 +39,10 @@ A single coin written as text:
 
 ## Buying and selling
 
-A value is the buy price. Selling pays a percentage of it: the world's [Selling pays](codex.md) setting, 75 by default.
+A value is the buy price. Selling pays a percentage of it: the world's [`sellPercent`](codex.md) game rule, 75 by default.
 
 - At 100 a sale pays what buying costs, and never more.
-- A pack sets its own default by shipping `config/equivalent_access-server.toml`.
+- A pack sets its own default by shipping `config/equivalent_access-common.toml`.
 - To make things dearer or cheaper, change their values.
 
 ## Item values
