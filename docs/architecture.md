@@ -76,6 +76,8 @@ They are in `bestiary/game/mixins` and listed in `equivalent_access.mixins.json`
 - A NeoForge update that changes a hooked method stops the game at startup, so check both when updating `neo_version`.
 - Another mod that stores carried items its own way and drops them elsewhere is not covered: they count as loot.
 
+`GameRuleCategoryMixin` in `shared/settings/mixins`, listed in `equivalent_access.shared.mixins.json`, adds the "Equivalent Access" section of the Game Rules screen.
+
 ## Across features
 
 | From | To | Through |

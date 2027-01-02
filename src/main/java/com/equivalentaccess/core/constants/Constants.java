@@ -947,6 +947,17 @@ public final class Constants {
         private Shop() {}
     }
 
+    /** Fixed values of the mod's game rules. */
+    public static final class Rules {
+        /** The name of the mod's section of the Game Rules screen, as the enum constant. */
+        public static final String CATEGORY = "EQUIVALENT_ACCESS";
+
+        /** The translation key of that section. */
+        public static final String CATEGORY_KEY = "gamerule.category.equivalent_access";
+
+        private Rules() {}
+    }
+
     /** Fixed values of summoning. */
     public static final class Summon {
         /** Marks a summoned creature in its saved data, so the mark survives restarts. */

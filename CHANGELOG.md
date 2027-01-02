@@ -23,6 +23,7 @@
 
 ### Changed
 
+- The rule `summonedCreaturesDamageBlocks` is under "Equivalent Access" on the Game Rules screen.
 - The sale question names each item in full, as its tooltip does.
 - A long note in the skill panel wraps under the price instead of being cut.
 - Clicking the grid with an item from your inventory sells it; a just-bought one stays.
