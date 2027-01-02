@@ -26,9 +26,10 @@ public final class CreatureFileDataSource {
      */
     public JsonObject read() throws IOException {
         if (!Files.exists(file)) return new JsonObject();
+        String text = Files.readString(file, StandardCharsets.UTF_8);
+        if (text.isBlank()) return new JsonObject();
         try {
-            return JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8))
-                    .getAsJsonObject();
+            return JsonParser.parseString(text).getAsJsonObject();
         } catch (JsonParseException | IllegalStateException ex) {
             throw new IOException(file + " is not a JSON object", ex);
         }

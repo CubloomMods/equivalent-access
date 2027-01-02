@@ -189,12 +189,7 @@ class BestiaryRulesEntityTest {
                     rules.resolve("minecraft:ender_dragon", false, own("{\"sigil\": true}"))
                             .sigil());
         }
-    }
 
-    /** Cases for {@code resolve()} with a price and a percentage in different places. */
-    @Nested
-    @DisplayName("Class BestiaryRulesEntity behaves correctly")
-    class Pricing {
         /**
          * The settings of a creature whose mod says {@code mod} and whose file says {@code own}.
          */

@@ -25,6 +25,42 @@ class OverrideModelTest {
     @Nested
     @DisplayName("Method fromJson() behaves correctly")
     class FromJson {
+        /** A percentage outside its range is refused. */
+        @Test
+        void fromJsonRefusesAPricePercentOutOfRange() {
+            for (String percent : List.of("0", "10001")) {
+                OverrideModel model =
+                        OverrideModel.fromJson(
+                                JsonParser.parseString("{\"pricePercent\": " + percent + "}")
+                                        .getAsJsonObject());
+
+                assertEquals(Optional.empty(), model.override().pricePercent(), percent);
+                assertEquals(1, model.problems().size(), percent);
+            }
+        }
+
+        /** Both ways of pricing in one file are reported. */
+        @Test
+        void fromJsonReportsAPriceAndAPercentTogether() {
+            OverrideModel model =
+                    OverrideModel.fromJson(
+                            JsonParser.parseString("{\"price\": 5, \"pricePercent\": 200}")
+                                    .getAsJsonObject());
+
+            assertEquals(1, model.problems().size());
+        }
+
+        /** A removal that is not true or false is a wrong value, not a crash. */
+        @Test
+        void fromJsonWithAMalformedRemovalReportsIt() {
+            OverrideModel model =
+                    OverrideModel.fromJson(
+                            JsonParser.parseString("{\"price\": {\"remove\": null}}")
+                                    .getAsJsonObject());
+
+            assertEquals(1, model.problems().size());
+        }
+
         /** Every setting is read. */
         @Test
         void fromJsonReadsEverySetting() {

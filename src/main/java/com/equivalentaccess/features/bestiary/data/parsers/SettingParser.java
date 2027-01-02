@@ -61,9 +61,12 @@ public final class SettingParser {
 
     /** Whether the value only takes the setting out of a lower layer, so it says nothing here. */
     private static boolean takesOut(JsonElement value) {
-        return value.isJsonObject()
-                && value.getAsJsonObject().has("remove")
-                && value.getAsJsonObject().get("remove").getAsBoolean();
+        if (!value.isJsonObject()) return false;
+        JsonElement remove = value.getAsJsonObject().get("remove");
+        return remove != null
+                && remove.isJsonPrimitive()
+                && remove.getAsJsonPrimitive().isBoolean()
+                && remove.getAsBoolean();
     }
 
     /** Notes every name nothing asked for, except those starting with an underscore. */

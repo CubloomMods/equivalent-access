@@ -154,31 +154,7 @@ class SigilPriceCalculatorTest {
             assertEquals(80, price("m:boss", true, "{}", Map.of("m:rod", 1.0)));
             assertEquals(200, price("minecraft:boss", true, "{}", Map.of("m:junk", 1.0)));
         }
-    }
 
-    /** Cases for {@code scaled()}. */
-    @Nested
-    @DisplayName("Method scaled() behaves correctly")
-    class Scaled {
-        /** The percentage applies, and a price never becomes free. */
-        @Test
-        void scaledWithAPercentageNeverGoesBelowOne() {
-            assertEquals(200, SigilPriceCalculator.scaled(100, 200));
-            assertEquals(1, SigilPriceCalculator.scaled(100, 0));
-        }
-
-        /** No price stays no price, and a price still being worked out stays so. */
-        @Test
-        void scaledWithoutAPriceKeepsIt() {
-            assertEquals(0, SigilPriceCalculator.scaled(0, 200));
-            assertEquals(-1, SigilPriceCalculator.scaled(-1, 200));
-        }
-    }
-
-    /** Cases for {@code of()} with a percentage of the creature's own. */
-    @Nested
-    @DisplayName("Class SigilPriceCalculator behaves correctly")
-    class Percentages {
         /** Two hundred is twice the worked out price, and fifty is half. */
         @Test
         void ofWithAPricePercentScalesTheWorkedOutPrice() {
@@ -202,6 +178,25 @@ class SigilPriceCalculatorTest {
         @Test
         void ofWithATinyPricePercentCostsAtLeastOne() {
             assertEquals(1, price("m:x", false, "{\"pricePercent\": 1}", Map.of("m:rod", 0.01)));
+        }
+    }
+
+    /** Cases for {@code scaled()}. */
+    @Nested
+    @DisplayName("Method scaled() behaves correctly")
+    class Scaled {
+        /** The percentage applies, and a price never becomes free. */
+        @Test
+        void scaledWithAPercentageNeverGoesBelowOne() {
+            assertEquals(200, SigilPriceCalculator.scaled(100, 200));
+            assertEquals(1, SigilPriceCalculator.scaled(100, 0));
+        }
+
+        /** No price stays no price, and a price still being worked out stays so. */
+        @Test
+        void scaledWithoutAPriceKeepsIt() {
+            assertEquals(0, SigilPriceCalculator.scaled(0, 200));
+            assertEquals(-1, SigilPriceCalculator.scaled(-1, 200));
         }
     }
 }
