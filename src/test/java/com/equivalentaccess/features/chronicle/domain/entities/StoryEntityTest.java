@@ -31,6 +31,14 @@ class StoryEntityTest {
         void costOfNextStaysBelowOverflow() {
             assertEquals(Constants.Income.MOST_AMOUNT, story.costOfNext(10_000));
         }
+
+        /** The slower growth starts with the first buy after the tier, so nothing gets cheaper. */
+        @Test
+        void costOfNextUsesATiersGrowthOnlyFromItsNumberOn() {
+            assertEquals(100 * 512, tiered.costOfNext(9));
+            assertEquals(100 * 512 * 3 / 2, tiered.costOfNext(10));
+            assertEquals(tiered.costOfNext(24), tiered.costOfNext(25));
+        }
     }
 
     /** Cases for {@code costOf()} and {@code quote()}. */
@@ -131,19 +139,6 @@ class StoryEntityTest {
                             Optional.empty());
 
             assertEquals(Constants.Income.MOST_AMOUNT, huge.incomeOf(1_000));
-        }
-    }
-
-    /** Cases for {@code costOfNext()} across tiers. */
-    @Nested
-    @DisplayName("Method costOfNext() behaves correctly across tiers")
-    class TierCostCalls {
-        /** The slower growth starts with the first buy after the tier, so nothing gets cheaper. */
-        @Test
-        void costOfNextUsesATiersGrowthOnlyFromItsNumberOn() {
-            assertEquals(100 * 512, tiered.costOfNext(9));
-            assertEquals(100 * 512 * 3 / 2, tiered.costOfNext(10));
-            assertEquals(tiered.costOfNext(24), tiered.costOfNext(25));
         }
     }
 

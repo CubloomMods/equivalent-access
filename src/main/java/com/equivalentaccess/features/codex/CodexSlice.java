@@ -2,7 +2,6 @@ package com.equivalentaccess.features.codex;
 
 import com.equivalentaccess.app.TabSlice;
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.core.constants.Enums.CodexWay;
 import com.equivalentaccess.features.codex.client.handlers.BuiltInStylesHandler;
 import com.equivalentaccess.features.codex.client.handlers.CodexWindowHandler;
 import com.equivalentaccess.features.codex.client.handlers.ShopTabHandler;
@@ -23,31 +22,25 @@ import com.equivalentaccess.features.codex.domain.usecases.DescribeShopUseCase;
 import com.equivalentaccess.features.codex.domain.usecases.SellUseCase;
 import com.equivalentaccess.features.codex.game.blocks.CodexTableBlock;
 import com.equivalentaccess.features.codex.game.gateways.GameShopInspectorGateway;
+import com.equivalentaccess.features.codex.game.handlers.CodexMessagesHandler;
+import com.equivalentaccess.features.codex.game.handlers.LockKeepingHandler;
 import com.equivalentaccess.features.codex.game.handlers.ValueSyncHandler;
 import com.equivalentaccess.features.codex.game.items.CodexTabletItem;
 import com.equivalentaccess.features.codex.game.menus.CodexMenu;
-import com.equivalentaccess.features.codex.game.payloads.BuyPayload;
 import com.equivalentaccess.features.codex.game.payloads.CatalogPayload;
-import com.equivalentaccess.features.codex.game.payloads.ConfirmAnswerPayload;
 import com.equivalentaccess.features.codex.game.payloads.ConfirmSalePayload;
-import com.equivalentaccess.features.codex.game.payloads.GridClickPayload;
 import com.equivalentaccess.features.codex.game.payloads.MarksPayload;
 import com.equivalentaccess.features.codex.game.payloads.NoticePayload;
-import com.equivalentaccess.features.codex.game.payloads.OpenCodexPayload;
-import com.equivalentaccess.features.codex.game.payloads.ShopBuyPayload;
-import com.equivalentaccess.features.codex.game.payloads.ShopRequestPayload;
 import com.equivalentaccess.features.codex.game.payloads.ShopStatePayload;
 import com.equivalentaccess.features.codex.game.payloads.SoldPayload;
-import com.equivalentaccess.features.codex.game.payloads.ToggleFavouritePayload;
-import com.equivalentaccess.features.codex.game.payloads.ToggleLockPayload;
 import com.equivalentaccess.features.codex.game.payloads.ValuesPayload;
 import com.equivalentaccess.features.codex.game.recipes.CodexShapedRecipe;
 import com.equivalentaccess.features.codex.game.registries.ShopDataRegistry;
+import com.equivalentaccess.features.codex.game.services.CodexOpeningService;
 import com.equivalentaccess.features.codex.game.services.CodexThemesService;
 import com.equivalentaccess.features.codex.game.services.CodexTradingService;
 import com.equivalentaccess.features.codex.game.services.ShopService;
 import com.equivalentaccess.features.codex.game.states.ClientCodexState;
-import com.equivalentaccess.features.codex.game.states.CodexSessionState;
 import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import com.equivalentaccess.features.economy.domain.states.ClientAccountState;
 import com.equivalentaccess.features.economy.domain.states.MoneyState;
@@ -56,34 +49,24 @@ import com.equivalentaccess.features.economy.game.services.PlayerStatsService;
 import com.equivalentaccess.shared.config.services.ConfigSourcesService;
 import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
 import com.equivalentaccess.shared.settings.repositories.WorldSettingsRepository;
-import com.equivalentaccess.shared.throttles.RequestThrottle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.BiConsumer;
-import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Unit;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.SimpleMenuProvider;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.EventPriority;
@@ -174,8 +157,11 @@ public final class CodexSlice implements TabSlice {
     /** Which ways of opening the world's settings allow. */
     private final Supplier<AccessSettingsEntity> access;
 
-    /** Sells, buys and marks for a player. */
-    private final CodexTradingService trading;
+    /** What a player's open Codex asks of the server. */
+    private final CodexMessagesHandler messages;
+
+    /** Opens the Codex. */
+    private final CodexOpeningService opening;
 
     /** Sends item values to clients. */
     private final ValueSyncHandler values;
@@ -197,12 +183,6 @@ public final class CodexSlice implements TabSlice {
 
     /** Parses the stacks entries name. */
     private final ItemStackParser stacks = new ItemStackParser();
-
-    /** Shows shops and sells from them. */
-    private final ShopService shopService;
-
-    /** Keeps a client's shop requests from being answered too often. */
-    private final RequestThrottle shopRequests = new RequestThrottle(Constants.Shop.REQUEST_TICKS);
 
     /** The shop tabs, only on a client. */
     private Optional<ShopTabHandler> shopClient = Optional.empty();
@@ -229,16 +209,18 @@ public final class CodexSlice implements TabSlice {
         this.account = account;
         this.themes = themes;
         this.values = new ValueSyncHandler(prices);
-        this.trading =
+        CodexTradingService trading =
                 new CodexTradingService(
                         accounts, prices, new SellUseCase(prices), new BuyUseCase(prices));
-        this.shopService =
+        ShopService shopService =
                 new ShopService(
                         new DescribeShopUseCase(shops),
                         new BuyShopEntryUseCase(shops),
                         stats,
                         accounts,
                         stacks);
+        this.opening = new CodexOpeningService(access, trading);
+        this.messages = new CodexMessagesHandler(opening, trading, shopService);
     }
 
     /** Returns "codex". */
@@ -262,11 +244,12 @@ public final class CodexSlice implements TabSlice {
         // before the economy's vouchers and scroll, though its slice registers first
         modBus.addListener(
                 EventPriority.HIGH, BuildCreativeModeTabContentsEvent.class, this::showInCreative);
-        NeoForge.EVENT_BUS.addListener(BlockDropsEvent.class, CodexSlice::keepLock);
+        LockKeepingHandler locks = new LockKeepingHandler(LOCKED);
+        NeoForge.EVENT_BUS.addListener(BlockDropsEvent.class, locks::onDrops);
         modBus.addListener(RegisterPayloadHandlersEvent.class, this::registerMessages);
         NeoForge.EVENT_BUS.addListener(
                 PlayerEvent.PlayerLoggedOutEvent.class,
-                e -> shopRequests.forget(e.getEntity().getUUID()));
+                e -> messages.forget(e.getEntity().getUUID()));
         ShopDataRegistry.ATTACHMENTS.register(modBus);
     }
 
@@ -300,93 +283,7 @@ public final class CodexSlice implements TabSlice {
     /** Registers what the client and server say to each other. */
     private void registerMessages(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar("5");
-        registrar.playToServer(
-                OpenCodexPayload.TYPE,
-                OpenCodexPayload.CODEC,
-                (p, ctx) ->
-                        GameThreadHandler.run(
-                                ctx,
-                                () ->
-                                        open(
-                                                ctx.player(),
-                                                CodexWay.KEY,
-                                                holder -> true,
-                                                Constants.Codex.NO_KEPT_SLOT)));
-        registrar.playToServer(
-                BuyPayload.TYPE,
-                BuyPayload.CODEC,
-                (p, ctx) ->
-                        GameThreadHandler.run(
-                                ctx,
-                                () ->
-                                        inMenu(
-                                                ctx.player(),
-                                                p.containerId(),
-                                                (player, menu) ->
-                                                        trading.buy(
-                                                                player,
-                                                                menu,
-                                                                p.itemId(),
-                                                                p.wholeStack()))));
-        registrar.playToServer(
-                GridClickPayload.TYPE,
-                GridClickPayload.CODEC,
-                (p, ctx) ->
-                        GameThreadHandler.run(
-                                ctx,
-                                () ->
-                                        inMenu(
-                                                ctx.player(),
-                                                p.containerId(),
-                                                (player, menu) ->
-                                                        trading.gridClick(
-                                                                player,
-                                                                menu,
-                                                                p.itemId(),
-                                                                p.one(),
-                                                                p.wholeStack()))));
-        registrar.playToServer(
-                ConfirmAnswerPayload.TYPE,
-                ConfirmAnswerPayload.CODEC,
-                (p, ctx) ->
-                        GameThreadHandler.run(
-                                ctx,
-                                () ->
-                                        inMenu(
-                                                ctx.player(),
-                                                p.containerId(),
-                                                (player, menu) ->
-                                                        trading.answer(
-                                                                player,
-                                                                menu,
-                                                                p.question(),
-                                                                p.sell()))));
-        registrar.playToServer(
-                ToggleFavouritePayload.TYPE,
-                ToggleFavouritePayload.CODEC,
-                (p, ctx) ->
-                        GameThreadHandler.run(
-                                ctx,
-                                () ->
-                                        inMenu(
-                                                ctx.player(),
-                                                p.containerId(),
-                                                (player, menu) ->
-                                                        trading.toggleFavourite(
-                                                                player, p.itemId()))));
-        registrar.playToServer(
-                ToggleLockPayload.TYPE,
-                ToggleLockPayload.CODEC,
-                (p, ctx) ->
-                        GameThreadHandler.run(
-                                ctx,
-                                () ->
-                                        inMenu(
-                                                ctx.player(),
-                                                p.containerId(),
-                                                (player, menu) ->
-                                                        trading.toggleLock(
-                                                                player, menu, p.slot()))));
+        messages.register(registrar);
         registrar.playToClient(
                 MarksPayload.TYPE,
                 MarksPayload.CODEC,
@@ -417,64 +314,11 @@ public final class CodexSlice implements TabSlice {
                 ConfirmSalePayload.TYPE,
                 ConfirmSalePayload.CODEC,
                 (p, ctx) -> GameThreadHandler.run(ctx, () -> client.ask(p)));
-        registrar.playToServer(
-                ShopRequestPayload.TYPE,
-                ShopRequestPayload.CODEC,
-                (p, ctx) ->
-                        GameThreadHandler.run(
-                                ctx,
-                                () -> {
-                                    // answering checks every entry, so only an open Codex, not
-                                    // often
-                                    if (ctx.player() instanceof ServerPlayer sp
-                                            && CodexSessionState.isOpenFor(sp)
-                                            && shopRequests.allows(
-                                                    sp.getUUID(), sp.server.getTickCount())) {
-                                        shopService.sendState(sp, p.shopId());
-                                    }
-                                }));
-        registrar.playToServer(
-                ShopBuyPayload.TYPE,
-                ShopBuyPayload.CODEC,
-                (p, ctx) ->
-                        GameThreadHandler.run(
-                                ctx,
-                                () -> {
-                                    if (ctx.player() instanceof ServerPlayer sp
-                                            && CodexSessionState.isOpenFor(sp)) {
-                                        shopService.buy(sp, p.shopId(), p.entryId());
-                                    }
-                                }));
         registrar.playToClient(
                 ShopStatePayload.TYPE,
                 ShopStatePayload.CODEC,
                 (p, ctx) ->
                         GameThreadHandler.run(ctx, () -> shopClient.ifPresent(c -> c.handle(p))));
-    }
-
-    /** Runs {@code work} only while the player has that very Codex menu open. */
-    private static void inMenu(
-            Player player, int containerId, BiConsumer<ServerPlayer, CodexMenu> work) {
-        if (player instanceof ServerPlayer sp
-                && sp.containerMenu instanceof CodexMenu menu
-                && menu.containerId == containerId
-                && menu.stillValid(sp)) {
-            work.accept(sp, menu);
-        }
-    }
-
-    /**
-     * A placed block remembers the lock of its item, but the game's loot tables do not copy it back
-     * onto the drop, so a locked shulker box would come back unlocked.
-     */
-    private static void keepLock(BlockDropsEvent event) {
-        BlockEntity placed = event.getBlockEntity();
-        if (placed == null || !placed.components().has(LOCKED.get())) return;
-        Item own = event.getState().getBlock().asItem();
-        event.getDrops().stream()
-                .map(ItemEntity::getItem)
-                .filter(drop -> drop.is(own))
-                .forEach(drop -> drop.set(LOCKED.get(), Unit.INSTANCE));
     }
 
     /** Puts the table and tablet in the creative tabs. */
@@ -483,62 +327,13 @@ public final class CodexSlice implements TabSlice {
         if (event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)) event.accept(tablet);
     }
 
-    /** Opens by the table at {@code pos}, for as long as the player could still use that table. */
+    /** Right-clicking the table. */
     private void openAtTable(Player player, BlockPos pos) {
-        Level level = player.level();
-        open(
-                player,
-                CodexWay.TABLE,
-                holder ->
-                        holder.level() == level
-                                && level.getBlockState(pos).is(table.get())
-                                && holder.canInteractWithBlock(
-                                        pos, Constants.Codex.TABLE_EXTRA_REACH),
-                Constants.Codex.NO_KEPT_SLOT);
+        opening.atTable(player, pos, table.get());
     }
 
-    /**
-     * Opens by the tablet in {@code hand}, which stays in its slot for as long as the menu is up.
-     */
+    /** Right-clicking with the tablet. */
     private void openWithTablet(Player player, InteractionHand hand) {
-        int slot =
-                hand == InteractionHand.MAIN_HAND
-                        ? player.getInventory().selected
-                        : Inventory.SLOT_OFFHAND;
-        open(
-                player,
-                CodexWay.TABLET,
-                holder -> holder.getInventory().getItem(slot).is(tablet.get()),
-                slot);
-    }
-
-    /**
-     * Opens the Codex if the world leaves {@code way} on; {@code stillThere} says whether what the
-     * player opened it with is still in reach, and {@code kept} which inventory slot to hold still.
-     */
-    private void open(Player player, CodexWay way, Predicate<Player> stillThere, int kept) {
-        if (!(player instanceof ServerPlayer sp) || !sp.isAlive() || sp.isSpectator()) return;
-        if (!access.get().allows(way)) {
-            // the key is silent, so that only using the table or the tablet tells of it
-            if (way != CodexWay.KEY) {
-                sp.displayClientMessage(
-                        Component.translatable("message.equivalent_access.codex_off"), true);
-            }
-            return;
-        }
-        sp.openMenu(
-                new SimpleMenuProvider(
-                        (id, inventory, p) ->
-                                new CodexMenu(
-                                        id,
-                                        inventory,
-                                        Optional.of(trading),
-                                        holder ->
-                                                access.get().allows(way) && stillThere.test(holder),
-                                        kept),
-                        Component.translatable("container.equivalent_access.codex")),
-                data -> data.writeVarInt(kept));
-        trading.sendMarks(sp);
-        trading.sendCatalog(sp);
+        opening.withTablet(player, hand, tablet.get());
     }
 }

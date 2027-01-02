@@ -15,17 +15,15 @@ import com.equivalentaccess.features.chronicle.domain.services.StoryStoresServic
 import com.equivalentaccess.features.chronicle.domain.usecases.BuyStoryUseCase;
 import com.equivalentaccess.features.chronicle.domain.usecases.CollectIncomeUseCase;
 import com.equivalentaccess.features.chronicle.domain.usecases.GrantStoryUseCase;
-import com.equivalentaccess.features.chronicle.domain.usecases.PayIncomeParams;
 import com.equivalentaccess.features.chronicle.domain.usecases.PayIncomeUseCase;
+import com.equivalentaccess.features.chronicle.game.handlers.ChronicleMessagesHandler;
 import com.equivalentaccess.features.chronicle.game.handlers.FullNoticesHandler;
 import com.equivalentaccess.features.chronicle.game.items.KeepsakeItem;
-import com.equivalentaccess.features.chronicle.game.payloads.ChronicleBuyPayload;
-import com.equivalentaccess.features.chronicle.game.payloads.ChronicleCollectPayload;
 import com.equivalentaccess.features.chronicle.game.payloads.ChronicleFullPayload;
-import com.equivalentaccess.features.chronicle.game.payloads.ChronicleRequestPayload;
 import com.equivalentaccess.features.chronicle.game.payloads.ChronicleStatePayload;
 import com.equivalentaccess.features.chronicle.game.repositories.PlayerChronicleRepository;
 import com.equivalentaccess.features.chronicle.game.services.ChronicleService;
+import com.equivalentaccess.features.chronicle.game.services.IncomePayoutService;
 import com.equivalentaccess.features.codex.client.registries.HubTabsRegistry;
 import com.equivalentaccess.features.codex.domain.services.ClientFeedbackService;
 import com.equivalentaccess.features.codex.game.states.CodexSessionState;
@@ -36,7 +34,6 @@ import com.equivalentaccess.shared.platform.codecs.CountCodec;
 import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
 import com.equivalentaccess.shared.platform.handlers.PackModelsHandler;
 import com.equivalentaccess.shared.settings.repositories.WorldSettingsRepository;
-import com.equivalentaccess.shared.throttles.RequestThrottle;
 import com.mojang.serialization.Codec;
 import java.math.BigInteger;
 import java.util.HashMap;
@@ -46,7 +43,6 @@ import java.util.function.Supplier;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
@@ -140,25 +136,17 @@ public final class IncomeSlice implements TabSlice {
     /** What each story holds. */
     private final StoryStoresService stores;
 
-    /** Keeps a client's requests from being answered too often. */
-    private final RequestThrottle requests = new RequestThrottle(Constants.Income.REQUEST_TICKS);
-
-    /**
-     * Keeps purchases and collections, which each answer with the whole chronicle, apart in time.
-     */
-    private final RequestThrottle actions = new RequestThrottle(Constants.Income.ACTION_TICKS);
-
     /** Says when a story fills. */
     private final FullNoticesHandler notices;
 
-    /** Pays what is due. */
-    private final PayIncomeUseCase pay;
+    /** Pays everyone when a payment is due. */
+    private final IncomePayoutService payouts;
+
+    /** What a player's Chronicle tab asks of the server. */
+    private final ChronicleMessagesHandler messages;
 
     /** The player's sounds, on a client. */
     private final ClientFeedbackService feedback;
-
-    /** The players' money. */
-    private final AccountsService accounts;
 
     /** Lists and sells stories. */
     private final ChronicleService service;
@@ -183,8 +171,6 @@ public final class IncomeSlice implements TabSlice {
         this.rate = new IncomeRateService(stories, chronicle);
         this.stores = new StoryStoresService(chronicle);
         this.notices = new FullNoticesHandler(stories, stores);
-        this.pay = new PayIncomeUseCase(rate, stories, stores);
-        this.accounts = accounts;
         this.feedback = feedback;
         this.service =
                 new ChronicleService(
@@ -195,6 +181,10 @@ public final class IncomeSlice implements TabSlice {
                         stores,
                         new CollectIncomeUseCase(stories, stores),
                         accounts);
+        this.payouts =
+                new IncomePayoutService(
+                        new PayIncomeUseCase(rate, stories, stores), accounts, notices, service);
+        this.messages = new ChronicleMessagesHandler(service);
         GrantStoryUseCase grant = new GrantStoryUseCase(stories, stores);
         this.keepsake =
                 items.register(
@@ -239,15 +229,15 @@ public final class IncomeSlice implements TabSlice {
                         event.accept(stack);
                     }
                 });
-        NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, e -> onTick(e.getServer()));
+        NeoForge.EVENT_BUS.addListener(
+                ServerTickEvent.Post.class, e -> payouts.payDue(e.getServer()));
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent.class, this::onJoined);
         NeoForge.EVENT_BUS.addListener(PlayerContainerEvent.Open.class, this::onCodexOpened);
         NeoForge.EVENT_BUS.addListener(
                 PlayerEvent.PlayerLoggedOutEvent.class,
                 e -> {
                     notices.forget(e.getEntity().getUUID());
-                    requests.forget(e.getEntity().getUUID());
-                    actions.forget(e.getEntity().getUUID());
+                    messages.forget(e.getEntity().getUUID());
                 });
     }
 
@@ -257,23 +247,6 @@ public final class IncomeSlice implements TabSlice {
         ChronicleTabHandler chronicleClient = new ChronicleTabHandler(feedback);
         chronicleClient.register(tabs);
         client = Optional.of(chronicleClient);
-    }
-
-    /** Pays everyone when a payment is due. */
-    private void onTick(MinecraftServer server) {
-        int tick = server.getTickCount();
-        if (tick % Constants.Income.TICKS_PER_PAYOUT != 0) return;
-        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            pay.execute(
-                    new PayIncomeParams(
-                            tick,
-                            new PlayerChronicleRepository(player),
-                            accounts.of(player),
-                            gameTime(player)));
-            notices.check(player);
-            // keeps the tab's count of full stories right on every tab
-            if (CodexSessionState.isOpenFor(player)) service.sendState(player);
-        }
     }
 
     /** Sends the chronicle on joining, so that the first Codex opens with its tab. */
@@ -299,49 +272,7 @@ public final class IncomeSlice implements TabSlice {
     /** Registers what the client and server say to each other. */
     private void registerMessages(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar("1");
-        registrar.playToServer(
-                ChronicleRequestPayload.TYPE,
-                ChronicleRequestPayload.CODEC,
-                (p, ctx) ->
-                        GameThreadHandler.run(
-                                ctx,
-                                () -> {
-                                    // answering walks prices, so only an open Codex, not often
-                                    if (ctx.player() instanceof ServerPlayer sp
-                                            && CodexSessionState.isOpenFor(sp)
-                                            && requests.allows(
-                                                    sp.getUUID(), sp.server.getTickCount())) {
-                                        service.sendState(sp);
-                                    }
-                                }));
-        registrar.playToServer(
-                ChronicleBuyPayload.TYPE,
-                ChronicleBuyPayload.CODEC,
-                (p, ctx) ->
-                        GameThreadHandler.run(
-                                ctx,
-                                () -> {
-                                    if (ctx.player() instanceof ServerPlayer sp
-                                            && CodexSessionState.isOpenFor(sp)
-                                            && actions.allows(
-                                                    sp.getUUID(), sp.server.getTickCount())) {
-                                        service.buy(sp, p.storyId(), p.amount());
-                                    }
-                                }));
-        registrar.playToServer(
-                ChronicleCollectPayload.TYPE,
-                ChronicleCollectPayload.CODEC,
-                (p, ctx) ->
-                        GameThreadHandler.run(
-                                ctx,
-                                () -> {
-                                    if (ctx.player() instanceof ServerPlayer sp
-                                            && CodexSessionState.isOpenFor(sp)
-                                            && actions.allows(
-                                                    sp.getUUID(), sp.server.getTickCount())) {
-                                        service.collect(sp, p.storyId());
-                                    }
-                                }));
+        messages.register(registrar);
         registrar.playToClient(
                 ChronicleStatePayload.TYPE,
                 ChronicleStatePayload.CODEC,

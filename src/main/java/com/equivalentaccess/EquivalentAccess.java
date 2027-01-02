@@ -25,6 +25,7 @@ import com.equivalentaccess.shared.config.services.ConfigSourcesService;
 import com.equivalentaccess.shared.config.services.UnknownNamesService;
 import com.equivalentaccess.shared.config.states.LowerLayersState;
 import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
+import com.equivalentaccess.shared.settings.registries.WorldRulesRegistry;
 import com.equivalentaccess.shared.settings.repositories.WorldSettingsRepository;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -49,13 +50,16 @@ import net.neoforged.fml.loading.FMLEnvironment;
 public final class EquivalentAccess {
     /** Called by NeoForge. */
     public EquivalentAccess(IEventBus modBus, ModContainer container) {
-        WorldSettingsRepository world = new WorldSettingsRepository();
+        WorldRulesRegistry rules = new WorldRulesRegistry();
+        WorldSettingsRepository world = new WorldSettingsRepository(rules);
         container.registerConfig(ModConfig.Type.COMMON, world.spec());
         // the rules start at the config's values, which are loaded by the time of this event
         modBus.addListener(
                 FMLCommonSetupEvent.class,
                 event -> {
-                    var unused = event.enqueueWork(world::registerRules);
+                    var unused =
+                            event.enqueueWork(() ->
+                                    rules.register(world.switchStarts(), world.percentStarts()));
                 });
         LowerLayersState datapacks =
                 new LowerLayersState(

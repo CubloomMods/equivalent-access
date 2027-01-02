@@ -120,7 +120,7 @@ public final class JournalFeedService {
     private void refresh(MinecraftServer server) {
         Object rules = repository.rules();
         Object values = prices.items();
-        Object percentages = prices.settings();
+        Object percentages = List.of(prices.settings(), offers.percent());
         if (rules == rulesSent && values == valuesSent && percentages.equals(percentagesSent)) {
             return;
         }

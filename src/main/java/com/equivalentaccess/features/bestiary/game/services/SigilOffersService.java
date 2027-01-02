@@ -29,7 +29,7 @@ public final class SigilOffersService {
     /** What each creature drops, learned once. */
     private final LootSurveysService surveys = new LootSurveysService();
 
-    /** Prices at the default sale percentage, which sigils are priced by. */
+    /** Prices at the sale percentage that sigils are priced by. */
     private final PriceListService standardPrices;
 
     /** The world's sigil price, in percent. */
@@ -97,7 +97,8 @@ public final class SigilOffersService {
         CreatureSettingsEntity settings = settings(entityId);
         Optional<DropSurveyEntity> survey = survey(entityId);
         if (survey.isEmpty()) {
-            return new SigilOfferEntity(scaled(settings.price().orElse(0L)), Map.of(), Map.of());
+            long fixed = settings.sigil() ? settings.price().orElse(0L) : 0;
+            return new SigilOfferEntity(scaled(fixed), Map.of(), Map.of());
         }
         DropSurveyEntity dropped = SigilPriceCalculator.dropped(settings, survey.get());
         long price =
@@ -110,6 +111,11 @@ public final class SigilOffersService {
                                 repository.rules())
                         : 0;
         return new SigilOfferEntity(scaled(price), dropped.shares(), dropped.counts());
+    }
+
+    /** The world's sigil price, in percent, for whoever has to notice a change. */
+    int percent() {
+        return sigilPrice.getAsInt();
     }
 
     /** The price at the world's percentage. */

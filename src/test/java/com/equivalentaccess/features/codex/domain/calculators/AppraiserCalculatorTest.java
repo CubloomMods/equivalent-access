@@ -166,38 +166,7 @@ class AppraiserCalculatorTest {
             assertEquals(Set.of("a:box"), quote.learns());
             assertEquals(Set.of("a:box", "a:rock"), quote.lockKeys());
         }
-    }
 
-    /** A tome without a value of its own, priced by the spell in it. */
-    private static final DataKeyEntity SPELL = new DataKeyEntity("a:spell", Optional.empty());
-
-    /** Prices with that tome, learned as itself. */
-    private static PriceListService tomes(Optional<AmountEntity> base) {
-        return new PriceListService(
-                new FixedValuesEntity(
-                        Map.of(
-                                "a:tome",
-                                new ItemValueEntity(
-                                        base,
-                                        Optional.of("a:tome"),
-                                        Optional.empty(),
-                                        List.of(
-                                                new TableRuleEntity(
-                                                        SPELL,
-                                                        Map.of("fire", AmountEntity.of(100))))))),
-                () -> new EconomySettingsEntity(75));
-    }
-
-    /** One stack of tomes holding a spell. */
-    private static TradeStackEntity tome(int count, String spell) {
-        return new TradeStackEntity("a:tome", count, 0, 0, false, List.of())
-                .withData(Map.of(SPELL, new TextReadEntity(spell)));
-    }
-
-    /** Cases for variants. */
-    @Nested
-    @DisplayName("Method appraise() behaves correctly for variants")
-    class Variants {
         /** A listed variant pays its price for every one of the stack. */
         @Test
         void appraisePaysAVariantsPrice() {
@@ -224,5 +193,31 @@ class AppraiserCalculatorTest {
 
             assertEquals(6, appraiser.appraise(tome(1, "a:ice")).total());
         }
+    }
+
+    /** A tome without a value of its own, priced by the spell in it. */
+    private static final DataKeyEntity SPELL = new DataKeyEntity("a:spell", Optional.empty());
+
+    /** Prices with that tome, learned as itself. */
+    private static PriceListService tomes(Optional<AmountEntity> base) {
+        return new PriceListService(
+                new FixedValuesEntity(
+                        Map.of(
+                                "a:tome",
+                                new ItemValueEntity(
+                                        base,
+                                        Optional.of("a:tome"),
+                                        Optional.empty(),
+                                        List.of(
+                                                new TableRuleEntity(
+                                                        SPELL,
+                                                        Map.of("fire", AmountEntity.of(100))))))),
+                () -> new EconomySettingsEntity(75));
+    }
+
+    /** One stack of tomes holding a spell. */
+    private static TradeStackEntity tome(int count, String spell) {
+        return new TradeStackEntity("a:tome", count, 0, 0, false, List.of())
+                .withData(Map.of(SPELL, new TextReadEntity(spell)));
     }
 }

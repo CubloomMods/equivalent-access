@@ -37,12 +37,7 @@ class CatalogViewCalculatorTest {
         void searchWithoutAMatchIsEmpty() {
             assertTrue(CatalogViewCalculator.search(names, n -> n, n -> n, "dirt").isEmpty());
         }
-    }
 
-    /** Cases for {@code search()}. */
-    @Nested
-    @DisplayName("Method search() behaves correctly with a mod")
-    class SearchByMod {
         /** Ids from three mods. */
         private final List<String> ids =
                 List.of("create:cog", "createaddition:wire", "minecraft:cog");

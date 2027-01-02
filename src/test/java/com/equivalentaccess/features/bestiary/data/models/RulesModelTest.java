@@ -106,12 +106,7 @@ class RulesModelTest {
             assertEquals(3, read.problems().size());
             assertEquals(10, read.rules().killsToUnlock());
         }
-    }
 
-    /** Cases for {@code countedChance}. */
-    @Nested
-    @DisplayName("Method fromJson() behaves correctly for the counted chance")
-    class CountedChance {
         /** The file's chance is read, and a wrong one keeps the default with a problem. */
         @Test
         void fromJsonReadsTheCountedChanceAndRefusesAWrongOne() {

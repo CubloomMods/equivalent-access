@@ -961,6 +961,24 @@ public final class Constants {
         /** The translation key of that section. */
         public static final String CATEGORY_KEY = "gamerule.category.equivalent_access";
 
+        /** The rule and config entry that switches the Codex Table. */
+        public static final String CODEX_TABLE = "codexTable";
+
+        /** The same for the Codex Tablet. */
+        public static final String CODEX_TABLET = "codexTablet";
+
+        /** The same for the Codex key. */
+        public static final String CODEX_KEY = "codexKey";
+
+        /** The rule and config entry of what selling pays. */
+        public static final String SELL_PERCENT = "sellPercent";
+
+        /** The same for what stories earn. */
+        public static final String GENERATOR_INCOME = "generatorIncome";
+
+        /** The same for what sigils cost. */
+        public static final String SIGIL_PRICE = "sigilPrice";
+
         private Rules() {}
     }
 
