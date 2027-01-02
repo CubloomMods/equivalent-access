@@ -125,7 +125,25 @@ public record BestiaryRulesEntity(
             }
             sources.put(name, source);
         });
+        pricedBy(layers, sources);
         return sources;
+    }
+
+    /**
+     * Credits the price and its percentage to the one layer that prices the sigil, as one replaces
+     * the other.
+     */
+    private static void pricedBy(
+            List<CreatureOverrideEntity> layers, Map<String, Enums.SettingSource> sources) {
+        for (int i = 0; i < layers.size(); i++) {
+            CreatureOverrideEntity layer = layers.get(i);
+            if (layer.price().isEmpty() && layer.pricePercent().isEmpty()) continue;
+            Enums.SettingSource here = Enums.SettingSource.values()[i];
+            Enums.SettingSource worked = Enums.SettingSource.AUTOMATIC;
+            sources.put("price", layer.price().isPresent() ? here : worked);
+            sources.put("pricePercent", layer.pricePercent().isPresent() ? here : worked);
+            return;
+        }
     }
 
     /** What the shared rules say that differs from a pack that says nothing. */

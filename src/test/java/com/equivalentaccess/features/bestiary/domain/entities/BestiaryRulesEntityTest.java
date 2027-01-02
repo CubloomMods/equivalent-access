@@ -37,6 +37,26 @@ class BestiaryRulesEntityTest {
     @Nested
     @DisplayName("Method sources() behaves correctly")
     class Sources {
+        /** A mod's fixed price is not credited once the creature's percentage replaces it. */
+        @Test
+        void sourcesWithAPercentOverAModsPriceCreditsNoPrice() {
+            BestiaryRulesEntity rules =
+                    RulesModel.fromJson(
+                                    JsonParser.parseString("{\"mods\": {\"m\": {\"price\": 5}}}")
+                                            .getAsJsonObject())
+                            .rules();
+            CreatureOverrideEntity own =
+                    OverrideModel.fromJson(
+                                    JsonParser.parseString("{\"pricePercent\": 200}")
+                                            .getAsJsonObject())
+                            .override();
+
+            Map<String, Enums.SettingSource> sources = rules.sources("m:x", own);
+
+            assertEquals(Enums.SettingSource.AUTOMATIC, sources.get("price"));
+            assertEquals(Enums.SettingSource.CREATURE, sources.get("pricePercent"));
+        }
+
         /** Each setting names the most specific layer that said it. */
         @Test
         void sourcesNamesTheLayerThatDecided() {
