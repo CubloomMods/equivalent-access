@@ -39,3 +39,4 @@ Every task of Equivalent Access, its status and its pull requests. An ID is neve
 | [0033](tasks/0033.md) | Side buttons work from the Codex | Done | [#48](https://github.com/CubloomMods/equivalent-access/pull/48) |
 | [0034](tasks/0034.md) | Follow the updated shared standards | Done | [#49](https://github.com/CubloomMods/equivalent-access/pull/49) |
 | [0035](tasks/0035.md) | Price sigils at the real sale rate and bring the code up to the standards | In review | [#51](https://github.com/CubloomMods/equivalent-access/pull/51) |
+| [0036](tasks/0036.md) | Feature switches, sigil price commands and easier setup | In progress | |

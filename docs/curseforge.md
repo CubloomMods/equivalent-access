@@ -31,7 +31,7 @@ It depends only on NeoForge. Everything is configured with plain JSON, and every
 - **Shops:** your own tabs of items or commands, with requirements and purchase limits.
 - **Rewards:** commands, knowledge and messages when a player reaches a goal, also as FTB Quests tasks.
 - **Values:** what every item is worth, which is what buying it costs.
-- **World settings:** what selling pays, generator income, sigil prices and the ways into the Codex.
+- **World settings:** what selling pays, Estate income, sigil prices and the ways into the Codex.
 - **Coins:** one to four, with your names and symbols.
 - **Look:** four built-in looks, and resource packs for the rest.
 

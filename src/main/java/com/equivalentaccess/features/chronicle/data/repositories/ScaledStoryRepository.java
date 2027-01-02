@@ -6,13 +6,13 @@ import com.equivalentaccess.shared.settings.calculators.PercentCalculator;
 import java.util.List;
 import java.util.function.IntSupplier;
 
-/** The pack's stories, earning the world's generator income. */
+/** The pack's stories, earning the world's Estate income. */
 public final class ScaledStoryRepository implements StoryRepository {
     /** The stories the pack defines. */
     private final StoryRepository pack;
 
-    /** The world's generator income, in percent. */
-    private final IntSupplier generatorIncome;
+    /** The world's Estate income, in percent. */
+    private final IntSupplier estateIncome;
 
     /** The pack's stories the last answer was made from. */
     private List<StoryEntity> from = List.of();
@@ -23,17 +23,17 @@ public final class ScaledStoryRepository implements StoryRepository {
     /** The last answer, kept because stories are asked for every tick. */
     private List<StoryEntity> scaled = List.of();
 
-    /** Scales what {@code pack} holds by {@code generatorIncome} percent. */
-    public ScaledStoryRepository(StoryRepository pack, IntSupplier generatorIncome) {
+    /** Scales what {@code pack} holds by {@code estateIncome} percent. */
+    public ScaledStoryRepository(StoryRepository pack, IntSupplier estateIncome) {
         this.pack = pack;
-        this.generatorIncome = generatorIncome;
+        this.estateIncome = estateIncome;
     }
 
     /** Every story with its income scaled. */
     @Override
     public List<StoryEntity> all() {
         List<StoryEntity> set = pack.all();
-        int percent = generatorIncome.getAsInt();
+        int percent = estateIncome.getAsInt();
         if (percent == 100) return set;
         if (set != from || percent != with) {
             scaled = set.stream().map(story -> scale(story, percent)).toList();

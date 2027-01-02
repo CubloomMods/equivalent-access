@@ -32,7 +32,7 @@ Three percentages sit beside them:
 | Setting | Default | Range | What it does |
 | --- | --- | --- | --- |
 | `sellPercent` | 75 | 0 to 100 | What selling pays, in percent of the buy price |
-| `generatorIncome` | 100 | 0 to 1000 | Scales what stories earn, not the base income. Also applies to income waiting to be collected |
+| `estateIncome` | 100 | 0 to 1000 | Scales what stories earn, not the base income. Also applies to income waiting to be collected |
 | `sigilPrice` | 100 | 0 to 1000 | Scales what sigils cost, never below 1. Selling pays does not change it |
 
 - `config/equivalent_access-common.toml` holds the values a new world starts with. A change to it needs a game restart.

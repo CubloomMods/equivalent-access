@@ -24,7 +24,7 @@ public final class WorldSettingsRepository {
     private final ModConfigSpec.IntValue sellPercent;
 
     /** What stories earn, in percent of the pack's numbers. */
-    private final ModConfigSpec.IntValue generatorIncome;
+    private final ModConfigSpec.IntValue estateIncome;
 
     /** The same for what a sigil costs. */
     private final ModConfigSpec.IntValue sigilPrice;
@@ -57,10 +57,10 @@ public final class WorldSettingsRepository {
                         "What selling pays, in percent of the buy price",
                         Constants.Value.DEFAULT_SELL_PERCENT,
                         Constants.Config.MOST_SELL_PERCENT);
-        generatorIncome =
+        estateIncome =
                 percent(
                         builder,
-                        Constants.Rules.GENERATOR_INCOME,
+                        Constants.Rules.ESTATE_INCOME,
                         "What stories earn, in percent",
                         Constants.Config.UNCHANGED_PERCENT,
                         Constants.Config.MOST_PERCENT);
@@ -92,8 +92,8 @@ public final class WorldSettingsRepository {
         return Map.of(
                 Constants.Rules.SELL_PERCENT,
                 new PercentRuleEntity(start(sellPercent), Constants.Config.MOST_SELL_PERCENT),
-                Constants.Rules.GENERATOR_INCOME,
-                new PercentRuleEntity(start(generatorIncome), Constants.Config.MOST_PERCENT),
+                Constants.Rules.ESTATE_INCOME,
+                new PercentRuleEntity(start(estateIncome), Constants.Config.MOST_PERCENT),
                 Constants.Rules.SIGIL_PRICE,
                 new PercentRuleEntity(start(sigilPrice), Constants.Config.MOST_PERCENT));
     }
@@ -120,9 +120,8 @@ public final class WorldSettingsRepository {
     }
 
     /** What stories earn, in percent. */
-    public int generatorIncome() {
-        return percent(
-                Constants.Rules.GENERATOR_INCOME, generatorIncome, Constants.Config.MOST_PERCENT);
+    public int estateIncome() {
+        return percent(Constants.Rules.ESTATE_INCOME, estateIncome, Constants.Config.MOST_PERCENT);
     }
 
     /** What sigils cost, in percent. */

@@ -974,7 +974,7 @@ public final class Constants {
         public static final String SELL_PERCENT = "sellPercent";
 
         /** The same for what stories earn. */
-        public static final String GENERATOR_INCOME = "generatorIncome";
+        public static final String ESTATE_INCOME = "estateIncome";
 
         /** The same for what sigils cost. */
         public static final String SIGIL_PRICE = "sigilPrice";

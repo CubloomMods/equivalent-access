@@ -167,7 +167,7 @@ public final class IncomeSlice implements TabSlice {
                 new JsonChronicleRepository(
                         sources.file(Constants.Income.FILE, ChronicleModel::fromJson),
                         () -> System.nanoTime() / 1_000_000);
-        this.stories = new ScaledStoryRepository(chronicle, world::generatorIncome);
+        this.stories = new ScaledStoryRepository(chronicle, world::estateIncome);
         this.rate = new IncomeRateService(stories, chronicle);
         this.stores = new StoryStoresService(chronicle);
         this.notices = new FullNoticesHandler(stories, stores);
