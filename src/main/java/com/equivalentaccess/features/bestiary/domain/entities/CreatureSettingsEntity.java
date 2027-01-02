@@ -17,6 +17,7 @@ public record CreatureSettingsEntity(
         boolean shown,
         boolean sigil,
         Optional<Long> price,
+        int pricePercent,
         int kills,
         boolean boss,
         Enums.LootMode loot,

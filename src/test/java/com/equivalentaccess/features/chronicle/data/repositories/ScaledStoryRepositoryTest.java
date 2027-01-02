@@ -18,7 +18,7 @@ class ScaledStoryRepositoryTest {
         return List.of(new StoryEntity("farm", "Farm", "minecraft:wheat", 10, income, 1.5));
     }
 
-    /** What that story earns at a generator income. */
+    /** What that story earns at a Estate income. */
     private static long income(long income, int percent) {
         List<StoryEntity> set = earning(income);
         return new ScaledStoryRepository(() -> set, () -> percent).all().get(0).incomePerMinute();
@@ -30,7 +30,7 @@ class ScaledStoryRepositoryTest {
     class All {
         /** None, half and double. */
         @Test
-        void allWithAGeneratorIncomeScalesTheIncome() {
+        void allWithAEstateIncomeScalesTheIncome() {
             assertEquals(0, income(40, 0));
             assertEquals(20, income(40, 50));
             assertEquals(80, income(40, 200));

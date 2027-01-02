@@ -27,7 +27,7 @@ public final class SettingParser {
     /** One setting read by the function; empty when missing or wrong. */
     public <T> Optional<T> value(String key, Function<JsonElement, T> read) {
         known.add(key);
-        if (!root.has(key)) return Optional.empty();
+        if (!root.has(key) || takesOut(root.get(key))) return Optional.empty();
         try {
             return Optional.of(read.apply(root.get(key)));
         } catch (RuntimeException ex) {
@@ -57,6 +57,16 @@ public final class SettingParser {
                     if (!fits.test(v)) throw new IllegalArgumentException(key);
                     return v;
                 });
+    }
+
+    /** Whether the value only takes the setting out of a lower layer, so it says nothing here. */
+    private static boolean takesOut(JsonElement value) {
+        if (!value.isJsonObject()) return false;
+        JsonElement remove = value.getAsJsonObject().get("remove");
+        return remove != null
+                && remove.isJsonPrimitive()
+                && remove.getAsJsonPrimitive().isBoolean()
+                && remove.getAsBoolean();
     }
 
     /** Notes every name nothing asked for, except those starting with an underscore. */

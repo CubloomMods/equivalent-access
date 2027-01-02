@@ -27,6 +27,7 @@ import com.equivalentaccess.features.surveyor.game.repositories.PlayerFavouriteP
 import com.equivalentaccess.features.surveyor.game.repositories.PlayerOwnedCompassRepository;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -62,12 +63,17 @@ public final class CompassDeskService {
     /** Marks favourites. */
     private final ToggleFavouriteUseCase mark = new ToggleFavouriteUseCase();
 
+    /** Whether the world has the feature on. */
+    private final BooleanSupplier on;
+
     /** Serves the places of {@code catalog} as {@code item}, paid from {@code accounts}. */
     public CompassDeskService(
             CompassRepository catalog,
             AccountsService accounts,
             PriceListService prices,
-            Item item) {
+            Item item,
+            BooleanSupplier on) {
+        this.on = on;
         this.prices = prices;
         this.catalog = catalog;
         this.accounts = accounts;
@@ -83,7 +89,8 @@ public final class CompassDeskService {
                 player,
                 new CompassStatePayload(
                         CompassRowsCalculator.rows(
-                                listed(player),
+                                // no rows takes the tab away
+                                on.getAsBoolean() ? listed(player) : List.of(),
                                 owned,
                                 inventory,
                                 new PlayerFavouritePlacesRepository(player),
@@ -96,6 +103,7 @@ public final class CompassDeskService {
 
     /** Does what was asked, says why not if it could not, and sends the new state. */
     public void act(ServerPlayer player, String id, Enums.CompassAction action) {
+        if (!on.getAsBoolean()) return;
         CompassCatalogEntity current = catalog.get();
         Optional<PlaceEntity> place =
                 current.places().stream().filter(each -> each.id().equals(id)).findFirst();

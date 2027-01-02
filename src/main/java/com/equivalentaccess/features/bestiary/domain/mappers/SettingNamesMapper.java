@@ -19,6 +19,7 @@ public final class SettingNamesMapper {
         names.put("shown", o -> o.shown().isPresent());
         names.put("sigil", o -> o.sigil().isPresent());
         names.put("price", o -> o.price().isPresent());
+        names.put("pricePercent", o -> o.pricePercent().isPresent());
         names.put("kills", o -> o.kills().isPresent());
         names.put("boss", o -> o.boss().isPresent());
         names.put("loot", o -> o.loot().isPresent());

@@ -11,6 +11,9 @@ public final class Constants {
         /** The word every command starts with. */
         public static final String ROOT = "equivalentaccess";
 
+        /** The short form of the root. */
+        public static final String ALIAS = "eqa";
+
         /** The permission level a command needs: an operator's. */
         public static final int PERMISSION = 2;
 
@@ -22,6 +25,9 @@ public final class Constants {
     public static final class Bestiary {
         /** The file of the shared rules. */
         public static final String RULES_FILE = "bestiary/settings.json";
+
+        /** The largest pricePercent a creature takes. */
+        public static final int MOST_PRICE_PERCENT = 10_000;
 
         /** The folder of the creature files, one per creature under its mod's folder. */
         public static final String CREATURE_FOLDER = "bestiary/creatures";
@@ -429,6 +435,16 @@ public final class Constants {
 
         /** Where the mod writes a readable copy of its defaults. */
         public static final String DEFAULTS_COPY_FOLDER = "generated/defaults";
+
+        /** Where the example files lie in the mod. */
+        public static final String SHIPPED_EXAMPLES_ROOT = "/equivalent_access/examples/";
+
+        /** The example files, by the name they would have in the config folder. */
+        public static final java.util.List<String> SHIPPED_EXAMPLES =
+                java.util.List.of("bestiary/creatures/minecraft/blaze.json", "shops/building.json");
+
+        /** Where the mod writes the examples to copy from; it never reads them there. */
+        public static final String EXAMPLES_COPY_FOLDER = "generated/examples";
 
         /** Holds constants only: never made. */
         private Config() {}
@@ -970,11 +986,23 @@ public final class Constants {
         /** The same for the Codex key. */
         public static final String CODEX_KEY = "codexKey";
 
+        /** The rule and config entry that switches the Estate feature. */
+        public static final String ESTATE = "estateEnabled";
+
+        /** The rule and config entry that switches the Bestiary feature. */
+        public static final String BESTIARY = "bestiaryEnabled";
+
+        /** The rule and config entry that switches the Skills feature. */
+        public static final String SKILLS = "skillsEnabled";
+
+        /** The rule and config entry that switches the Compasses feature. */
+        public static final String COMPASSES = "compassesEnabled";
+
         /** The rule and config entry of what selling pays. */
         public static final String SELL_PERCENT = "sellPercent";
 
         /** The same for what stories earn. */
-        public static final String GENERATOR_INCOME = "generatorIncome";
+        public static final String ESTATE_INCOME = "estateIncome";
 
         /** The same for what sigils cost. */
         public static final String SIGIL_PRICE = "sigilPrice";

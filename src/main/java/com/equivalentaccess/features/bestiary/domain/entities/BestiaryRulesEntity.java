@@ -13,7 +13,6 @@ import java.util.Optional;
  * choices and a creature's own file. A creature's file wins over its mod's rules, those over the
  * shared rules, and those over what is built in.
  *
- * @param enabled whether the Bestiary page exists
  * @param sigils whether sigils can be had at all, unless a mod or creature says otherwise
  * @param loot what summoned creatures leave behind, when the pack says
  * @param notices whether players are told when a sigil unlocks or a milestone is reached
@@ -24,7 +23,6 @@ import java.util.Optional;
  * @param mods rules for every creature of one mod, by namespace
  */
 public record BestiaryRulesEntity(
-        boolean enabled,
         boolean sigils,
         int killsToUnlock,
         int bossKillsToUnlock,
@@ -47,7 +45,6 @@ public record BestiaryRulesEntity(
     /** The rules of a pack that says nothing. */
     public static final BestiaryRulesEntity DEFAULT =
             new BestiaryRulesEntity(
-                    true,
                     true,
                     Constants.Bestiary.KILLS,
                     Constants.Bestiary.BOSS_KILLS,
@@ -94,6 +91,7 @@ public record BestiaryRulesEntity(
                 all.shown().orElse(true),
                 sigil,
                 all.price(),
+                all.pricePercent().orElse(Constants.Config.UNCHANGED_PERCENT),
                 all.kills().orElse(boss ? bossKillsToUnlock : killsToUnlock),
                 boss,
                 said.loot().or(() -> loot).orElse(Enums.LootMode.FULL),
@@ -127,7 +125,25 @@ public record BestiaryRulesEntity(
             }
             sources.put(name, source);
         });
+        pricedBy(layers, sources);
         return sources;
+    }
+
+    /**
+     * Credits the price and its percentage to the one layer that prices the sigil, as one replaces
+     * the other.
+     */
+    private static void pricedBy(
+            List<CreatureOverrideEntity> layers, Map<String, Enums.SettingSource> sources) {
+        for (int i = 0; i < layers.size(); i++) {
+            CreatureOverrideEntity layer = layers.get(i);
+            if (layer.price().isEmpty() && layer.pricePercent().isEmpty()) continue;
+            Enums.SettingSource here = Enums.SettingSource.values()[i];
+            Enums.SettingSource worked = Enums.SettingSource.AUTOMATIC;
+            sources.put("price", layer.price().isPresent() ? here : worked);
+            sources.put("pricePercent", layer.pricePercent().isPresent() ? here : worked);
+            return;
+        }
     }
 
     /** What the shared rules say that differs from a pack that says nothing. */
@@ -135,6 +151,7 @@ public record BestiaryRulesEntity(
         return new CreatureOverrideEntity(
                 Optional.empty(),
                 Optional.of(false).filter(off -> !sigils),
+                Optional.empty(),
                 Optional.empty(),
                 Optional.of(killsToUnlock)
                         .filter(k -> k != DEFAULT_KILLS || bossKillsToUnlock != DEFAULT_BOSS_KILLS),
@@ -185,6 +202,7 @@ public record BestiaryRulesEntity(
         return new CreatureOverrideEntity(
                 Optional.empty(),
                 sigil,
+                Optional.empty(),
                 Optional.empty(),
                 Optional.empty(),
                 boss,

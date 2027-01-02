@@ -4,6 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.equivalentaccess.core.constants.Enums;
 import com.google.gson.JsonParser;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -22,6 +25,42 @@ class OverrideModelTest {
     @Nested
     @DisplayName("Method fromJson() behaves correctly")
     class FromJson {
+        /** A percentage outside its range is refused. */
+        @Test
+        void fromJsonRefusesAPricePercentOutOfRange() {
+            for (String percent : List.of("0", "10001")) {
+                OverrideModel model =
+                        OverrideModel.fromJson(
+                                JsonParser.parseString("{\"pricePercent\": " + percent + "}")
+                                        .getAsJsonObject());
+
+                assertEquals(Optional.empty(), model.override().pricePercent(), percent);
+                assertEquals(1, model.problems().size(), percent);
+            }
+        }
+
+        /** Both ways of pricing in one file are reported. */
+        @Test
+        void fromJsonReportsAPriceAndAPercentTogether() {
+            OverrideModel model =
+                    OverrideModel.fromJson(
+                            JsonParser.parseString("{\"price\": 5, \"pricePercent\": 200}")
+                                    .getAsJsonObject());
+
+            assertEquals(1, model.problems().size());
+        }
+
+        /** A removal that is not true or false is a wrong value, not a crash. */
+        @Test
+        void fromJsonWithAMalformedRemovalReportsIt() {
+            OverrideModel model =
+                    OverrideModel.fromJson(
+                            JsonParser.parseString("{\"price\": {\"remove\": null}}")
+                                    .getAsJsonObject());
+
+            assertEquals(1, model.problems().size());
+        }
+
         /** Every setting is read. */
         @Test
         void fromJsonReadsEverySetting() {
@@ -78,6 +117,26 @@ class OverrideModelTest {
             assertEquals(Optional.empty(), read.override().price());
             assertEquals(Optional.empty(), read.override().sigil());
             assertEquals(Optional.of(4), read.override().kills());
+        }
+    }
+
+    /** The example file of the mod. */
+    @Nested
+    @DisplayName("Class OverrideModel behaves correctly")
+    class Example {
+        /** The creature example is one the mod reads. */
+        @Test
+        void fromJsonOfTheExampleFindsNothingWrong() throws IOException {
+            String text;
+            try (InputStream in =
+                    OverrideModel.class.getResourceAsStream(
+                            "/equivalent_access/examples/bestiary/creatures/minecraft/blaze.json")) {
+                text = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            }
+            assertEquals(
+                    List.of(),
+                    OverrideModel.fromJson(JsonParser.parseString(text).getAsJsonObject())
+                            .problems());
         }
     }
 }

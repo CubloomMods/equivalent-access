@@ -16,14 +16,17 @@ import com.equivalentaccess.features.skills.game.payloads.SkillsStatePayload;
 import com.equivalentaccess.features.skills.game.services.SkillService;
 import com.equivalentaccess.shared.config.services.ConfigSourcesService;
 import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
+import com.equivalentaccess.shared.settings.states.SwitchState;
 import com.equivalentaccess.shared.throttles.RequestThrottle;
 import java.util.Optional;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 /**
@@ -33,6 +36,9 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 public final class SkillsSlice implements TabSlice {
     /** What the player sees and buys. */
     private final SkillService service;
+
+    /** Notices when the world switches the feature. */
+    private final SwitchState switched;
 
     /** Keeps the schools from being asked for too often. */
     private final RequestThrottle requests = new RequestThrottle(Constants.Skills.REQUEST_TICKS);
@@ -45,14 +51,19 @@ public final class SkillsSlice implements TabSlice {
 
     /** Skills paid from {@code accounts}, whose conditions may read {@code stats}. */
     public SkillsSlice(
-            AccountsService accounts, PlayerStatsService stats, ConfigSourcesService sources) {
+            AccountsService accounts,
+            PlayerStatsService stats,
+            ConfigSourcesService sources,
+            BooleanSupplier on) {
+        this.switched = new SwitchState(on);
         this.service =
                 new SkillService(
                         new JsonSchoolRepository(
                                 sources.directory(Constants.Skills.FOLDER, SchoolParser::parse),
                                 () -> System.nanoTime() / 1_000_000),
                         accounts,
-                        stats);
+                        stats,
+                        on);
     }
 
     /** Returns "skills". */
@@ -67,6 +78,12 @@ public final class SkillsSlice implements TabSlice {
         modBus.addListener(RegisterPayloadHandlersEvent.class, this::registerMessages);
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent.class, this::onJoined);
         NeoForge.EVENT_BUS.addListener(PlayerContainerEvent.Open.class, this::onCodexOpened);
+        NeoForge.EVENT_BUS.addListener(
+                ServerTickEvent.Post.class,
+                e -> {
+                    if (!switched.changed()) return;
+                    e.getServer().getPlayerList().getPlayers().forEach(service::sendState);
+                });
         NeoForge.EVENT_BUS.addListener(
                 PlayerEvent.Clone.class,
                 event -> {

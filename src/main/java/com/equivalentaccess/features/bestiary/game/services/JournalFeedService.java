@@ -15,6 +15,7 @@ import com.equivalentaccess.features.bestiary.game.repositories.PlayerKillBookRe
 import com.equivalentaccess.features.codex.game.states.CodexSessionState;
 import com.equivalentaccess.features.economy.domain.services.PriceListService;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -56,12 +57,17 @@ public final class JournalFeedService {
     /** Whether the Bestiary was on at the last look. */
     private boolean enabled = true;
 
+    /** Whether the world has the Bestiary on. */
+    private final BooleanSupplier offered;
+
     /** Sends journals built from these. */
     public JournalFeedService(
             BestiaryRepository repository,
             SigilOffersService offers,
             PriceListService prices,
-            ReferenceWriterHandler reference) {
+            ReferenceWriterHandler reference,
+            BooleanSupplier offered) {
+        this.offered = offered;
         this.repository = repository;
         this.offers = offers;
         this.prices = prices;
@@ -70,14 +76,14 @@ public final class JournalFeedService {
 
     /** Sends everything the player may see. */
     public void whole(ServerPlayer player) {
-        if (!repository.rules().enabled()) return;
+        if (!offered.getAsBoolean()) return;
         JournalEntity journal = read(player, CreatureCatalogService.ids());
         PacketDistributor.sendToPlayer(player, BestiaryStatePayload.of(journal));
     }
 
     /** Sends one line, to a player who has the Codex open and knows the creature. */
     public void line(ServerPlayer player, String entityId) {
-        if (!repository.rules().enabled() || !CodexSessionState.isOpenFor(player)) return;
+        if (!offered.getAsBoolean() || !CodexSessionState.isOpenFor(player)) return;
         read(player, List.of(entityId))
                 .known()
                 .forEach(row -> PacketDistributor.sendToPlayer(player, new RowPayload(row)));
@@ -105,7 +111,7 @@ public final class JournalFeedService {
     /** Learns one creature a tick, those a player waits for first, and watches for changes. */
     public void tick(MinecraftServer server) {
         // nobody is shown a price while the Bestiary is off
-        if (!repository.rules().enabled()) wanted.clear();
+        if (!offered.getAsBoolean()) wanted.clear();
         wanted.next()
                 .ifPresentOrElse(
                         id -> {
@@ -120,11 +126,11 @@ public final class JournalFeedService {
     private void refresh(MinecraftServer server) {
         Object rules = repository.rules();
         Object values = prices.items();
-        Object percentages = List.of(prices.settings(), offers.percent());
+        Object percentages = List.of(prices.settings(), offers.percent(), offered.getAsBoolean());
         if (rules == rulesSent && values == valuesSent && percentages.equals(percentagesSent)) {
             return;
         }
-        boolean on = repository.rules().enabled();
+        boolean on = offered.getAsBoolean();
         // the file has prices only while on, so write it again
         if (on != enabled) reference.restart();
         enabled = on;

@@ -10,6 +10,9 @@ import com.equivalentaccess.features.codex.domain.entities.PerMissingPriceEntity
 import com.equivalentaccess.features.codex.domain.entities.ShopEntity;
 import com.equivalentaccess.features.codex.domain.entities.ShopEntryEntity;
 import com.google.gson.JsonParser;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -136,6 +139,28 @@ class ShopModelTest {
                                                     "\"fact\": \"water\", \"target\"",
                                                     "\"fact\": \"ghost\", \"target\"")));
             assertTrue(error.getMessage().contains("study"));
+        }
+    }
+
+    /** The example file of the mod. */
+    @Nested
+    @DisplayName("Class ShopModel behaves correctly")
+    class Example {
+        /** The shop example is one the mod reads. */
+        @Test
+        void fromJsonOfTheExampleReadsEveryEntry() throws IOException {
+            String text;
+            try (InputStream in =
+                    ShopModel.class.getResourceAsStream(
+                            "/equivalent_access/examples/shops/building.json")) {
+                text = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            }
+            assertEquals(
+                    2,
+                    ShopModel.fromJson(JsonParser.parseString(text).getAsJsonObject())
+                            .toEntity()
+                            .entries()
+                            .size());
         }
     }
 }

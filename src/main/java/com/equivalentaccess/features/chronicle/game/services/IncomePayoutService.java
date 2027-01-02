@@ -8,6 +8,7 @@ import com.equivalentaccess.features.chronicle.game.handlers.FullNoticesHandler;
 import com.equivalentaccess.features.chronicle.game.repositories.PlayerChronicleRepository;
 import com.equivalentaccess.features.codex.game.states.CodexSessionState;
 import com.equivalentaccess.features.economy.game.services.AccountsService;
+import java.util.function.BooleanSupplier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -25,12 +26,17 @@ public final class IncomePayoutService {
     /** Sends the chronicle. */
     private final ChronicleService chronicle;
 
+    /** Whether the world has the feature on. */
+    private final BooleanSupplier on;
+
     /** Pays through {@code pay} into {@code accounts}, and tells the players. */
     public IncomePayoutService(
             PayIncomeUseCase pay,
             AccountsService accounts,
             FullNoticesHandler notices,
-            ChronicleService chronicle) {
+            ChronicleService chronicle,
+            BooleanSupplier on) {
+        this.on = on;
         this.pay = pay;
         this.accounts = accounts;
         this.notices = notices;
@@ -42,13 +48,15 @@ public final class IncomePayoutService {
         int tick = server.getTickCount();
         if (tick % Constants.Income.TICKS_PER_PAYOUT != 0) return;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            pay.execute(
-                    new PayIncomeParams(
-                            tick,
-                            new PlayerChronicleRepository(player),
-                            accounts.of(player),
-                            IncomeSlice.gameTime(player)));
-            notices.check(player);
+            if (on.getAsBoolean()) {
+                pay.execute(
+                        new PayIncomeParams(
+                                tick,
+                                new PlayerChronicleRepository(player),
+                                accounts.of(player),
+                                IncomeSlice.gameTime(player)));
+                notices.check(player);
+            }
             // keeps the tab's count of full stories right on every tab
             if (CodexSessionState.isOpenFor(player)) chronicle.sendState(player);
         }

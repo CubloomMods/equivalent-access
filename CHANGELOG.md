@@ -28,6 +28,13 @@
 - The rule `summonedCreaturesDamageBlocks` is under "Equivalent Access" on the Game Rules screen.
 - The world settings are game rules, set at world creation or with `/gamerule`.
 - With the table, tablet and key all off, the key still works.
+- "Generator income" is now "Estate income", and its rule `estateIncome`.
+- Game rules switch Estate, Bestiary, Skills and Compasses on or off.
+- A creature or mod can set `pricePercent`, which scales its sigil's worked out price.
+- `bestiary price`, `percent` and `reset` set a creature's sigil price by command.
+- `/eqa` is short for `/equivalentaccess`.
+- `generated/examples/` holds a creature file and a shop file to copy.
+- Breaking: the Bestiary's `enabled` setting is replaced by the `bestiaryEnabled` game rule.
 - The Mods screen's "World" page is "New worlds" and sets what new worlds start with.
 - Breaking: world settings are not kept; packs rename `equivalent_access-server.toml` to `-common.toml`.
 - With `sellPercent` over 75, sigils cost more, so that farming earns only the set margin.

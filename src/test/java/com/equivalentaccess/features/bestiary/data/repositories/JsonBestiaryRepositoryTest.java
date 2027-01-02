@@ -2,6 +2,7 @@ package com.equivalentaccess.features.bestiary.data.repositories;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.equivalentaccess.features.bestiary.domain.entities.CreatureOverrideEntity;
@@ -129,6 +130,66 @@ class JsonBestiaryRepositoryTest {
             Files.writeString(folder.resolve("secret.json"), "{\"price\": 5}");
 
             assertTrue(repository().override("m:../../secret").price().isEmpty());
+        }
+    }
+
+    /** Cases for {@code price()}. */
+    @Nested
+    @DisplayName("Method price() behaves correctly")
+    class Price {
+        /** A price replaces the percentage, and other settings stay. */
+        @Test
+        void priceWritesThePriceAndKeepsTheRest() throws IOException {
+            JsonBestiaryRepository repository = repository();
+            repository.create("m:x");
+            Path file = folder.resolve("bestiary/creatures/m/x.json");
+            Files.writeString(file, "{\"kills\": 3, \"pricePercent\": 200}");
+
+            repository.price("m:x", Optional.of(500L), Optional.empty());
+
+            CreatureOverrideEntity override = repository.override("m:x");
+            assertEquals(Optional.of(500L), override.price());
+            assertEquals(Optional.empty(), override.pricePercent());
+            assertEquals(Optional.of(3), override.kills());
+        }
+
+        /** A percentage takes the fixed price out, and reading the file finds nothing wrong. */
+        @Test
+        void priceWithAPercentRemovesThePrice() throws IOException {
+            JsonBestiaryRepository repository = repository();
+            repository.price("m:x", Optional.of(500L), Optional.empty());
+
+            repository.price("m:x", Optional.empty(), Optional.of(150));
+
+            assertEquals(Optional.empty(), repository.override("m:x").price());
+            assertEquals(Optional.of(150), repository.override("m:x").pricePercent());
+            assertTrue(repository.reports().stream().allMatch(r -> r.problems().isEmpty()));
+        }
+
+        /** With neither, the file says nothing of the price. */
+        @Test
+        void priceWithNeitherClearsBoth() throws IOException {
+            JsonBestiaryRepository repository = repository();
+            repository.price("m:x", Optional.empty(), Optional.of(150));
+
+            repository.price("m:x", Optional.empty(), Optional.empty());
+
+            assertEquals(
+                    "{}", Files.readString(folder.resolve("bestiary/creatures/m/x.json")).strip());
+        }
+
+        /** A file that cannot be read is left as it is. */
+        @Test
+        void priceWithABrokenFileThrowsAndKeepsIt() throws IOException {
+            JsonBestiaryRepository repository = repository();
+            repository.create("m:x");
+            Path file = folder.resolve("bestiary/creatures/m/x.json");
+            Files.writeString(file, "{");
+
+            assertThrows(
+                    IOException.class,
+                    () -> repository.price("m:x", Optional.of(5L), Optional.empty()));
+            assertEquals("{", Files.readString(file));
         }
     }
 }

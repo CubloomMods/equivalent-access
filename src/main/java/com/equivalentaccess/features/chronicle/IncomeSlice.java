@@ -34,6 +34,7 @@ import com.equivalentaccess.shared.platform.codecs.CountCodec;
 import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
 import com.equivalentaccess.shared.platform.handlers.PackModelsHandler;
 import com.equivalentaccess.shared.settings.repositories.WorldSettingsRepository;
+import com.equivalentaccess.shared.settings.states.SwitchState;
 import com.mojang.serialization.Codec;
 import java.math.BigInteger;
 import java.util.HashMap;
@@ -151,6 +152,9 @@ public final class IncomeSlice implements TabSlice {
     /** Lists and sells stories. */
     private final ChronicleService service;
 
+    /** Notices when the world switches the feature. */
+    private final SwitchState switched;
+
     /** The Keepsake. */
     private final DeferredHolder<Item, KeepsakeItem> keepsake;
 
@@ -167,13 +171,15 @@ public final class IncomeSlice implements TabSlice {
                 new JsonChronicleRepository(
                         sources.file(Constants.Income.FILE, ChronicleModel::fromJson),
                         () -> System.nanoTime() / 1_000_000);
-        this.stories = new ScaledStoryRepository(chronicle, world::generatorIncome);
+        this.switched = new SwitchState(world::estateEnabled);
+        this.stories = new ScaledStoryRepository(chronicle, world::estateIncome);
         this.rate = new IncomeRateService(stories, chronicle);
         this.stores = new StoryStoresService(chronicle);
         this.notices = new FullNoticesHandler(stories, stores);
         this.feedback = feedback;
         this.service =
                 new ChronicleService(
+                        world::estateEnabled,
                         stories,
                         rate,
                         new BuyStoryUseCase(stories, stores, chronicle),
@@ -183,13 +189,22 @@ public final class IncomeSlice implements TabSlice {
                         accounts);
         this.payouts =
                 new IncomePayoutService(
-                        new PayIncomeUseCase(rate, stories, stores), accounts, notices, service);
-        this.messages = new ChronicleMessagesHandler(service);
+                        new PayIncomeUseCase(rate, stories, stores),
+                        accounts,
+                        notices,
+                        service,
+                        world::estateEnabled);
+        this.messages = new ChronicleMessagesHandler(service, world::estateEnabled);
         GrantStoryUseCase grant = new GrantStoryUseCase(stories, stores);
         this.keepsake =
                 items.register(
                         "keepsake",
-                        () -> new KeepsakeItem(new Item.Properties().stacksTo(16), stories, grant));
+                        () ->
+                                new KeepsakeItem(
+                                        new Item.Properties().stacksTo(16),
+                                        stories,
+                                        grant,
+                                        world::estateEnabled));
     }
 
     /** The statistics this feature offers to requirements: income, stories and earned. */
@@ -233,6 +248,12 @@ public final class IncomeSlice implements TabSlice {
                 ServerTickEvent.Post.class, e -> payouts.payDue(e.getServer()));
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent.class, this::onJoined);
         NeoForge.EVENT_BUS.addListener(PlayerContainerEvent.Open.class, this::onCodexOpened);
+        NeoForge.EVENT_BUS.addListener(
+                ServerTickEvent.Post.class,
+                e -> {
+                    if (!switched.changed()) return;
+                    e.getServer().getPlayerList().getPlayers().forEach(service::sendState);
+                });
         NeoForge.EVENT_BUS.addListener(
                 PlayerEvent.PlayerLoggedOutEvent.class,
                 e -> {

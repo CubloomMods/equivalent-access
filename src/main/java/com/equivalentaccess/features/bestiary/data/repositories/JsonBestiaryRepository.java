@@ -1,6 +1,7 @@
 package com.equivalentaccess.features.bestiary.data.repositories;
 
 import com.equivalentaccess.core.constants.Constants;
+import com.equivalentaccess.features.bestiary.data.datasources.CreatureFileDataSource;
 import com.equivalentaccess.features.bestiary.data.models.OverrideModel;
 import com.equivalentaccess.features.bestiary.data.models.RulesModel;
 import com.equivalentaccess.features.bestiary.domain.entities.BestiaryRulesEntity;
@@ -157,6 +158,33 @@ public final class JsonBestiaryRepository implements BestiaryRepository {
     /**
      * The creature's file, {@code bestiary/creatures/<mod>/<creature>.json}; an odd id has none.
      */
+    @Override
+    public void price(String entityId, Optional<Long> price, Optional<Integer> percent)
+            throws IOException {
+        create(entityId);
+        CreatureFileDataSource source = new CreatureFileDataSource(file(entityId));
+        JsonObject content = source.read();
+        content.remove("price");
+        content.remove("pricePercent");
+        if (price.isPresent()) {
+            content.addProperty("price", price.get());
+            content.add("pricePercent", removal());
+        } else if (percent.isPresent()) {
+            content.addProperty("pricePercent", percent.get());
+            content.add("price", removal());
+        }
+        source.write(content);
+        // read anew at once, not when the cache next looks
+        creatures.remove(entityId);
+    }
+
+    /** What takes a setting of a lower layer out. */
+    private static JsonObject removal() {
+        JsonObject removal = new JsonObject();
+        removal.addProperty("remove", true);
+        return removal;
+    }
+
     @Override
     public CreatureOverrideEntity override(String entityId) {
         Path file = file(entityId);

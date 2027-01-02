@@ -8,7 +8,6 @@ A creature's file wins over `mods` in `bestiary/settings.json`, and that wins ov
 
 | Setting of `bestiary/settings.json` | Default | Meaning |
 | --- | --- | --- |
-| `enabled` | `true` | Whether the Bestiary page exists |
 | `sigils` | `true` | Whether sigils can be had |
 | `killsToUnlock` | `10` | Kills that unlock a sigil |
 | `bossKillsToUnlock` | `3` | The same for a boss |
@@ -26,6 +25,7 @@ A creature's file wins over `mods` in `bestiary/settings.json`, and that wins ov
 | `shown` | Whether the Bestiary lists it |
 | `sigil` | Whether it has a sigil |
 | `price` | Fixed sigil price |
+| `pricePercent` | The worked out price in percent: `200` is twice as dear. It follows your item values |
 | `kills` | Kills that unlock it |
 | `boss` | Whether it counts as a boss |
 | `loot` | `"full"` or `"none"` |
@@ -36,7 +36,7 @@ A creature's file wins over `mods` in `bestiary/settings.json`, and that wins ov
 | `trophy` | Item only it drops, or `"none"` |
 | `portraitScale` | How large the page draws it |
 
-The mod writes every creature's current settings to `generated/bestiary_reference.json` when the server starts. While `enabled` is `false` it leaves out the prices and learns no loot.
+The mod writes every creature's current settings to `generated/bestiary_reference.json` when the server starts. While the [`bestiaryEnabled`](codex.md#feature-switches) game rule is off it leaves out the prices and learns no loot.
 
 The server tells each player whether the page exists.
 
@@ -62,6 +62,8 @@ A resource pack changes the sounds `bestiary.buy`, `bestiary.refused`, `bestiary
 ```json
 { "price": 500, "keep": { "minecraft:blaze_rod": 0.5 } }
 ```
+
+A creature takes `price` or `pricePercent`, not both: whichever its file says replaces the one its mod says.
 
 A sigil's price is what the creature's usual drops sell for without Looting, less `profitPercent`. It follows your item values until you set `price`.
 

@@ -45,7 +45,6 @@ public record RulesModel(BestiaryRulesEntity rules, List<String> problems)
         }
         BestiaryRulesEntity rules =
                 new BestiaryRulesEntity(
-                        read(root, "enabled", RulesModel::flag, d.enabled(), problems),
                         read(root, "sigils", RulesModel::flag, d.sigils(), problems),
                         (int) whole(root, "killsToUnlock", 1, d.killsToUnlock(), problems),
                         (int) whole(root, "bossKillsToUnlock", 1, d.bossKillsToUnlock(), problems),
@@ -81,7 +80,6 @@ public record RulesModel(BestiaryRulesEntity rules, List<String> problems)
                         mods);
         List<String> known =
                 List.of(
-                        "enabled",
                         "sigils",
                         "killsToUnlock",
                         "bossKillsToUnlock",

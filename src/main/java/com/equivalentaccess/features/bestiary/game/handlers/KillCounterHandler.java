@@ -17,6 +17,7 @@ import com.equivalentaccess.features.bestiary.game.services.SigilOffersService;
 import com.equivalentaccess.features.economy.game.services.AccountsService;
 import java.util.List;
 import java.util.function.BiConsumer;
+import java.util.function.BooleanSupplier;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -46,12 +47,17 @@ public final class KillCounterHandler {
     /** Gives the milestones a kill reached. */
     private final ClaimMilestonesUseCase claim = new ClaimMilestonesUseCase();
 
+    /** Whether the world has the Bestiary on. */
+    private final BooleanSupplier offered;
+
     /** Counts kills into these. */
     public KillCounterHandler(
             BestiaryRepository repository,
             SigilOffersService offers,
             AccountsService accounts,
-            BiConsumer<ServerPlayer, String> changed) {
+            BiConsumer<ServerPlayer, String> changed,
+            BooleanSupplier offered) {
+        this.offered = offered;
         this.changed = changed;
         this.accounts = accounts;
         this.repository = repository;
@@ -102,7 +108,7 @@ public final class KillCounterHandler {
     /** Tells the player of an unlocked sigil, unless the pack turned notices off. */
     private void tell(ServerPlayer player, String id, ProgressEntity progress, boolean summoned) {
         BestiaryRulesEntity rules = repository.rules();
-        if (!rules.enabled() || !rules.notices()) return;
+        if (!offered.getAsBoolean() || !rules.notices()) return;
         CreatureSettingsEntity settings = offers.settings(id);
         if (settings.shown() && progress.unlockedNow(settings, summoned)) {
             PacketDistributor.sendToPlayer(player, new UnlockedPayload(id));
@@ -112,7 +118,7 @@ public final class KillCounterHandler {
     /** Gives what the kill earned among the milestones; the notices can be off, the rewards not. */
     private void reward(ServerPlayer player, String id, ProgressEntity progress, boolean summoned) {
         BestiaryRulesEntity rules = repository.rules();
-        if (!rules.enabled()) return;
+        if (!offered.getAsBoolean()) return;
         List<MilestoneEntity> given =
                 claim.execute(
                         new ClaimMilestonesParams(
