@@ -10,6 +10,8 @@
 - The first Codex opened after joining has all its tabs, instead of adding them a moment later.
 - The words of the sale question and of the notice over the grid no longer smear on the page.
 - Behind the sale question, items no longer light up or show their price over it.
+- An open Bestiary shows new sigil prices when `sigilPrice` changes.
+- A creature without a sigil shows no fixed price when its drops cannot be read.
 
 ### Added
 
@@ -28,6 +30,7 @@
 - With the table, tablet and key all off, the key still works.
 - The Mods screen's "World" page is "New worlds" and sets what new worlds start with.
 - Breaking: world settings are not kept; packs rename `equivalent_access-server.toml` to `-common.toml`.
+- With `sellPercent` over 75, sigils cost more, so that farming earns only the set margin.
 - The sale question names each item in full, as its tooltip does.
 - A long note in the skill panel wraps under the price instead of being cut.
 - Clicking the grid with an item from your inventory sells it; a just-bought one stays.

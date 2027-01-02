@@ -15,7 +15,6 @@ import com.equivalentaccess.features.economy.data.repositories.JsonKnowledgeSetR
 import com.equivalentaccess.features.economy.data.repositories.JsonOverrideRepository;
 import com.equivalentaccess.features.economy.domain.calculators.SteepTablesCalculator;
 import com.equivalentaccess.features.economy.domain.calculators.ValueTyposCalculator;
-import com.equivalentaccess.features.economy.domain.entities.EconomySettingsEntity;
 import com.equivalentaccess.features.economy.domain.entities.ShippedValuesEntity;
 import com.equivalentaccess.features.economy.domain.repositories.KnowledgeSetRepository;
 import com.equivalentaccess.features.economy.domain.services.ItemValuesService;
@@ -164,13 +163,7 @@ public final class EconomySlice implements FeatureSlice, KnowledgeTeacherService
                         () -> System.nanoTime() / 1_000_000,
                         world::sellPercent);
         this.prices = new PriceListService(values, economy);
-        this.standardPrices =
-                new PriceListService(
-                        values,
-                        () ->
-                                new EconomySettingsEntity(
-                                        Constants.Value.DEFAULT_SELL_PERCENT,
-                                        economy.get().money()));
+        this.standardPrices = new PriceListService(values, () -> economy.get().forSigilPrices());
         this.command =
                 new ValueCommand(
                         overrides,

@@ -65,6 +65,8 @@ A resource pack changes the sounds `bestiary.buy`, `bestiary.refused`, `bestiary
 
 A sigil's price is what the creature's usual drops sell for without Looting, less `profitPercent`. It follows your item values until you set `price`.
 
+"What they sell for" is at the world's [`sellPercent`](codex.md), and never less than at 75. So farming at 100 earns the same margin as at 75, and a lower `sellPercent` does not make sigils cheaper.
+
 A drop rarer than `countedChance` is left out of the price and comes on top, unless the creature has no other drop to sell.
 
 [Variant prices](money-and-values.md#variant-prices) are not counted: each drop counts at its item's plain `value`. If a creature drops a variant you priced higher, give its sigil a `price` of its own.
