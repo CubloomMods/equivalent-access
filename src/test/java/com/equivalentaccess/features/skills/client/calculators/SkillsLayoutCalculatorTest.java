@@ -87,11 +87,7 @@ class SkillsLayoutCalculatorTest {
             assertEquals(1, of(open, Enums.SkillTarget.BUTTON).size());
             assertEquals(1, of(open, Enums.SkillTarget.NEXT).size());
         }
-    }
 
-    @Nested
-    @DisplayName("Method targets() with a search behaves correctly")
-    class Search {
         @Test
         void targetsOfASearchHoldTheResultsThatFitAndWhatClosesIt() {
             SkillViewEntity[] many = new SkillViewEntity[8];
@@ -108,44 +104,7 @@ class SkillsLayoutCalculatorTest {
             assertEquals("a/ball 2", targets.get(0).key());
             assertEquals(1, of(targets, Enums.SkillTarget.SEARCH).size());
         }
-    }
 
-    @Nested
-    @DisplayName("Method drawn() behaves correctly")
-    class Drawn {
-        @Test
-        void targetsHideButtonsToNowhere() {
-            SkillViewEntity lost =
-                    new SkillViewEntity(
-                            "x",
-                            "x",
-                            "{}",
-                            "",
-                            Enums.SkillState.OPEN,
-                            1,
-                            List.of(),
-                            false,
-                            "gone",
-                            "Go",
-                            "gone");
-            SchoolViewEntity water = school("a", rank(false, true, lost));
-            SkillsPageState state = new SkillsPageState();
-            state.open(water);
-            state.toggle("x");
-            assertEquals(
-                    1,
-                    of(SkillsLayoutCalculator.drawn(List.of(water), state), Enums.SkillTarget.SKILL)
-                            .size());
-            List<SkillTargetEntity> pointable =
-                    SkillsLayoutCalculator.targets(List.of(water), state);
-            assertEquals(0, of(pointable, Enums.SkillTarget.EXTRA).size());
-            assertEquals(0, of(pointable, Enums.SkillTarget.OTHER_SCHOOL).size());
-        }
-    }
-
-    @Nested
-    @DisplayName("Method targets() of a full ring behaves correctly")
-    class FullRing {
         /** Whether two places share a pixel. */
         private boolean overlap(SkillTargetEntity a, SkillTargetEntity b) {
             return a.x() < b.x() + b.width()
@@ -185,11 +144,7 @@ class SkillsLayoutCalculatorTest {
                 }
             }
         }
-    }
 
-    @Nested
-    @DisplayName("Method targets() of the wheel behaves correctly")
-    class Wheel {
         @Test
         void targetsOfAFullWheelNeverLieOverEachOtherAndStayInTheWindow() {
             List<SchoolViewEntity> schools =
@@ -211,11 +166,7 @@ class SkillsLayoutCalculatorTest {
                 }
             }
         }
-    }
 
-    @Nested
-    @DisplayName("Method targets() of the rank tabs behaves correctly")
-    class Tabs {
         /** The tabs of a school of this many ranks. */
         private List<SkillTargetEntity> tabs(int ranks) {
             RankViewEntity[] all = new RankViewEntity[ranks];
@@ -238,11 +189,7 @@ class SkillsLayoutCalculatorTest {
                 assertTrue(last.x() + last.width() > 164);
             }
         }
-    }
 
-    @Nested
-    @DisplayName("Method targets() of the school arrows behaves correctly")
-    class Arrows {
         /** A ring's places of this kind, the first of this many schools shown. */
         private List<SkillTargetEntity> places(int count, Enums.SkillTarget kind) {
             List<SchoolViewEntity> schools =
@@ -265,40 +212,7 @@ class SkillsLayoutCalculatorTest {
             assertEquals("s2", places(3, Enums.SkillTarget.PREVIOUS).get(0).key());
             assertEquals("s1", places(3, Enums.SkillTarget.NEXT).get(0).key());
         }
-    }
 
-    @Nested
-    @DisplayName("Method onPage() and onPanel() behave correctly")
-    class Areas {
-        @Test
-        void onPageIsTrueOnlyInsideThePage() {
-            assertTrue(SkillsLayoutCalculator.onPage(10, 10));
-            assertFalse(SkillsLayoutCalculator.onPage(180, 10));
-            assertFalse(SkillsLayoutCalculator.onPage(-1, 10));
-        }
-
-        @Test
-        void onPanelIsTrueOnlyInsideThePanelBesideThePage() {
-            assertTrue(SkillsLayoutCalculator.onPanel(SkillsLayoutCalculator.PANEL_X, 10));
-            assertFalse(SkillsLayoutCalculator.onPanel(179, 10));
-            assertFalse(SkillsLayoutCalculator.onPanel(320, 10));
-        }
-    }
-
-    @Nested
-    @DisplayName("Method stops() behaves correctly")
-    class Stops {
-        @Test
-        void stopsHoldTheSealFirstAndThenTheSkills() {
-            SchoolViewEntity water =
-                    school("a", rank(true, true, skill("x", Enums.SkillState.OPEN, 1)));
-            assertEquals(List.of("#0", "x"), SkillsLayoutCalculator.stops(water, 0));
-        }
-    }
-
-    @Nested
-    @DisplayName("Method targets() of an open seal behaves correctly")
-    class Unlocks {
         @Test
         void targetsHoldTheRowsThatFitFromWhereTheListIsScrolled() {
             SchoolViewEntity water =
@@ -321,6 +235,74 @@ class SkillsLayoutCalculatorTest {
                             Enums.SkillTarget.UNLOCK);
             assertEquals(List.of("y", "z"), rows.stream().map(SkillTargetEntity::key).toList());
             assertEquals(32, rows.get(0).y());
+        }
+    }
+
+    @Nested
+    @DisplayName("Method drawn() behaves correctly")
+    class Drawn {
+        @Test
+        void targetsHideButtonsToNowhere() {
+            SkillViewEntity lost =
+                    new SkillViewEntity(
+                            "x",
+                            "x",
+                            "{}",
+                            "",
+                            Enums.SkillState.OPEN,
+                            1,
+                            List.of(),
+                            false,
+                            "gone",
+                            "Go",
+                            "gone");
+            SchoolViewEntity water = school("a", rank(false, true, lost));
+            SkillsPageState state = new SkillsPageState();
+            state.open(water);
+            state.toggle("x");
+            assertEquals(
+                    1,
+                    of(SkillsLayoutCalculator.drawn(List.of(water), state), Enums.SkillTarget.SKILL)
+                            .size());
+            List<SkillTargetEntity> pointable =
+                    SkillsLayoutCalculator.targets(List.of(water), state);
+            assertEquals(0, of(pointable, Enums.SkillTarget.EXTRA).size());
+            assertEquals(0, of(pointable, Enums.SkillTarget.OTHER_SCHOOL).size());
+        }
+    }
+
+    /** Cases for {@code onPage()}. */
+    @Nested
+    @DisplayName("Method onPage() behaves correctly")
+    class OnPage {
+        @Test
+        void onPageIsTrueOnlyInsideThePage() {
+            assertTrue(SkillsLayoutCalculator.onPage(10, 10));
+            assertFalse(SkillsLayoutCalculator.onPage(180, 10));
+            assertFalse(SkillsLayoutCalculator.onPage(-1, 10));
+        }
+    }
+
+    /** Cases for {@code onPanel()}. */
+    @Nested
+    @DisplayName("Method onPanel() behaves correctly")
+    class OnPanel {
+        @Test
+        void onPanelIsTrueOnlyInsideThePanelBesideThePage() {
+            assertTrue(SkillsLayoutCalculator.onPanel(SkillsLayoutCalculator.PANEL_X, 10));
+            assertFalse(SkillsLayoutCalculator.onPanel(179, 10));
+            assertFalse(SkillsLayoutCalculator.onPanel(320, 10));
+        }
+    }
+
+    @Nested
+    @DisplayName("Method stops() behaves correctly")
+    class Stops {
+        @Test
+        void stopsHoldTheSealFirstAndThenTheSkills() {
+            SchoolViewEntity water =
+                    school("a", rank(true, true, skill("x", Enums.SkillState.OPEN, 1)));
+            assertEquals(List.of("#0", "x"), SkillsLayoutCalculator.stops(water, 0));
         }
     }
 

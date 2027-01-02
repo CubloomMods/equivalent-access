@@ -55,6 +55,14 @@ class PriceListServiceTest {
             assertTrue(prices.hasValue("a:gem"));
             assertFalse(prices.hasValue("a:rock"));
         }
+
+        /** Without the data the tome has no value, and it cannot be bought by id. */
+        @Test
+        void hasValueWithoutTheDataIsFalse() {
+            assertFalse(variants.hasValue("a:tome", Map.of()));
+            assertFalse(variants.canBuy("a:tome"));
+            assertEquals(List.of(SPELL), variants.keys("a:tome"));
+        }
     }
 
     /** Cases for {@code buyPrice()}. */
@@ -175,10 +183,10 @@ class PriceListServiceTest {
     /** The data the tome is priced by. */
     private static final DataKeyEntity SPELL = new DataKeyEntity("a:spell", Optional.empty());
 
-    /** Cases for variants. */
+    /** Cases for {@code sellValue()}. */
     @Nested
-    @DisplayName("Method sellValue() behaves correctly with data")
-    class VariantValue {
+    @DisplayName("Method sellValue() behaves correctly")
+    class SellValue {
         /** A listed variant pays its price, less for wear. */
         @Test
         void sellValueOfAVariantAppliesThePercentageAndTheWear() {
@@ -187,14 +195,6 @@ class PriceListServiceTest {
             assertTrue(variants.hasValue("a:tome", fire));
             assertEquals(AmountEntity.of(75), variants.sellValue("a:tome", fire, 0, 0));
             assertEquals(AmountEntity.of(75, 2), variants.sellValue("a:tome", fire, 1, 2));
-        }
-
-        /** Without the data the tome has no value, and it cannot be bought by id. */
-        @Test
-        void hasValueWithoutTheDataIsFalse() {
-            assertFalse(variants.hasValue("a:tome", Map.of()));
-            assertFalse(variants.canBuy("a:tome"));
-            assertEquals(List.of(SPELL), variants.keys("a:tome"));
         }
     }
 }

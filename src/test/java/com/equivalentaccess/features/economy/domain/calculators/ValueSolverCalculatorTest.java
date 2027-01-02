@@ -169,6 +169,37 @@ class ValueSolverCalculatorTest {
 
             assertTrue(values.get("a:x").compareTo(AmountEntity.of(1)) < 0);
         }
+
+        /** A copy beats the item's own value and recipes, and feeds what is made from it. */
+        @Test
+        void solveGivesACopyItsBasesValueAndPricesWhatUsesIt() {
+            Map<String, AmountEntity> values =
+                    ValueSolverCalculator.solve(
+                            Map.of("a:base", AmountEntity.of(3), "a:copy", AmountEntity.of(50)),
+                            Set.of(),
+                            Map.of("a:copy", "a:base"),
+                            List.of(
+                                    new RecipeEntity("a:copy", 1, List.of(List.of("a:base"))),
+                                    new RecipeEntity("a:made", 1, List.of(List.of("a:copy")))),
+                            id -> Optional.empty());
+
+            assertEquals(AmountEntity.of(3), values.get("a:copy"));
+            assertEquals(AmountEntity.of(3), values.get("a:made"));
+        }
+
+        /** A copy of an item without a value has none either. */
+        @Test
+        void solveLeavesACopyOfAnUnpricedItemUnpriced() {
+            Map<String, AmountEntity> values =
+                    ValueSolverCalculator.solve(
+                            Map.of("a:copy", AmountEntity.of(50)),
+                            Set.of(),
+                            Map.of("a:copy", "a:none"),
+                            List.of(),
+                            id -> Optional.empty());
+
+            assertFalse(values.containsKey("a:copy"));
+        }
     }
 
     /** Cases for {@code madeFrom()}. */
@@ -203,42 +234,6 @@ class ValueSolverCalculatorTest {
                             Map.of("a:x", AmountEntity.of(2)),
                             List.of(),
                             id -> Optional.empty()));
-        }
-    }
-
-    /** Cases for {@code solve()} with stand-ins. */
-    @Nested
-    @DisplayName("Method solve() behaves correctly with copies")
-    class Copies {
-        /** A copy beats the item's own value and recipes, and feeds what is made from it. */
-        @Test
-        void solveGivesACopyItsBasesValueAndPricesWhatUsesIt() {
-            Map<String, AmountEntity> values =
-                    ValueSolverCalculator.solve(
-                            Map.of("a:base", AmountEntity.of(3), "a:copy", AmountEntity.of(50)),
-                            Set.of(),
-                            Map.of("a:copy", "a:base"),
-                            List.of(
-                                    new RecipeEntity("a:copy", 1, List.of(List.of("a:base"))),
-                                    new RecipeEntity("a:made", 1, List.of(List.of("a:copy")))),
-                            id -> Optional.empty());
-
-            assertEquals(AmountEntity.of(3), values.get("a:copy"));
-            assertEquals(AmountEntity.of(3), values.get("a:made"));
-        }
-
-        /** A copy of an item without a value has none either. */
-        @Test
-        void solveLeavesACopyOfAnUnpricedItemUnpriced() {
-            Map<String, AmountEntity> values =
-                    ValueSolverCalculator.solve(
-                            Map.of("a:copy", AmountEntity.of(50)),
-                            Set.of(),
-                            Map.of("a:copy", "a:none"),
-                            List.of(),
-                            id -> Optional.empty());
-
-            assertFalse(values.containsKey("a:copy"));
         }
     }
 }
