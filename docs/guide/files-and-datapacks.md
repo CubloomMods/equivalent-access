@@ -34,7 +34,7 @@ mod's defaults  <  datapacks  <  config folder
 | `rewards/rewards.json`, `rewards/knowledge_sets.json` | Rewards and what they teach | [Rewards and items](rewards-and-items.md) |
 | `chat_filters.json` | Hidden chat lines | [Chat filter](rewards-and-items.md#chat-filter) |
 
-The `generated/` folder holds what the mod writes: the defaults, value reports and `bestiary_reference.json`.
+The `generated/` folder holds what the mod writes: the defaults, examples to copy, value reports and `bestiary_reference.json`.
 
 ## Datapacks
 

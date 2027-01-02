@@ -4,6 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.equivalentaccess.core.constants.Enums;
 import com.google.gson.JsonParser;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -78,6 +81,26 @@ class OverrideModelTest {
             assertEquals(Optional.empty(), read.override().price());
             assertEquals(Optional.empty(), read.override().sigil());
             assertEquals(Optional.of(4), read.override().kills());
+        }
+    }
+
+    /** The example file of the mod. */
+    @Nested
+    @DisplayName("Class OverrideModel behaves correctly")
+    class Example {
+        /** The creature example is one the mod reads. */
+        @Test
+        void fromJsonOfTheExampleFindsNothingWrong() throws IOException {
+            String text;
+            try (InputStream in =
+                    OverrideModel.class.getResourceAsStream(
+                            "/equivalent_access/examples/bestiary/creatures/minecraft/blaze.json")) {
+                text = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            }
+            assertEquals(
+                    List.of(),
+                    OverrideModel.fromJson(JsonParser.parseString(text).getAsJsonObject())
+                            .problems());
         }
     }
 }

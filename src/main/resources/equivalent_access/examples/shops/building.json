@@ -1,0 +1,24 @@
+{
+    "id": "building",
+    "title": "Building",
+    "icon": "minecraft:bricks",
+    "order": 20,
+    "categories": [{ "id": "stone", "name": "Stone", "icon": "minecraft:stone" }],
+    "entries": [
+        {
+            "id": "bricks",
+            "category": "stone",
+            "name": "Bricks",
+            "price": 500,
+            "stack": { "id": "minecraft:bricks", "count": 64 }
+        },
+        {
+            "id": "lantern",
+            "category": "stone",
+            "name": "Lantern",
+            "price": 300,
+            "limit": 10,
+            "stack": { "id": "minecraft:lantern", "count": 1 }
+        }
+    ]
+}

@@ -25,6 +25,7 @@ import com.equivalentaccess.shared.config.services.ConfigSourcesService;
 import com.equivalentaccess.shared.config.services.UnknownNamesService;
 import com.equivalentaccess.shared.config.states.LowerLayersState;
 import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
+import com.equivalentaccess.shared.platform.commands.RootAliasCommand;
 import com.equivalentaccess.shared.settings.registries.WorldRulesRegistry;
 import com.equivalentaccess.shared.settings.repositories.WorldSettingsRepository;
 import com.google.gson.JsonObject;
@@ -36,12 +37,15 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Stream;
 import net.minecraft.commands.CommandSourceStack;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
  * Mod entry point. Builds the shared services and composes the features; holds no feature logic.
@@ -84,6 +88,11 @@ public final class EquivalentAccess {
                                                         s -> s::problems))
                                 .toList())
                 .register();
+        // last, so that every command already sits under the root it points at
+        NeoForge.EVENT_BUS.addListener(
+                EventPriority.LOWEST,
+                RegisterCommandsEvent.class,
+                event -> RootAliasCommand.register(event.getDispatcher()));
         boolean client = FMLEnvironment.dist.isClient();
         HubTabsRegistry tabs = new HubTabsRegistry();
         for (FeatureSlice slice : slices) {
@@ -106,7 +115,12 @@ public final class EquivalentAccess {
                     DefaultFilesDataSource.shipped(
                             Constants.Config.SHIPPED_DEFAULTS_ROOT,
                             Constants.Config.SHIPPED_DEFAULTS);
-            copy(shipped);
+            copy(shipped, Constants.Config.DEFAULTS_COPY_FOLDER);
+            copy(
+                    DefaultFilesDataSource.shipped(
+                            Constants.Config.SHIPPED_EXAMPLES_ROOT,
+                            Constants.Config.SHIPPED_EXAMPLES),
+                    Constants.Config.EXAMPLES_COPY_FOLDER);
             Map<String, JsonObject> parsed = new LinkedHashMap<>();
             shipped.forEach((name, text) ->
                     parsed.put(name, JsonParser.parseString(text).getAsJsonObject()));
@@ -117,14 +131,12 @@ public final class EquivalentAccess {
         }
     }
 
-    /** Writes the readable copy, which the mod itself does not read. */
-    private static void copy(Map<String, String> shipped) {
+    /** Writes a readable copy into {@code folder}, which the mod itself does not read. */
+    private static void copy(Map<String, String> files, String folder) {
         try {
-            new DefaultFilesDataSource(
-                            ModPathCalculator.config(Constants.Config.DEFAULTS_COPY_FOLDER))
-                    .write(shipped);
+            new DefaultFilesDataSource(ModPathCalculator.config(folder)).write(files);
         } catch (ConfigException ex) {
-            Constants.Mod.LOG.error("Could not write the copy of the defaults", ex);
+            Constants.Mod.LOG.error("Could not write the files of {}", folder, ex);
         }
     }
 

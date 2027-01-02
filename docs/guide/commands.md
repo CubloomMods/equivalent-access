@@ -2,6 +2,8 @@
 
 Commands for players, and for reading and setting values and checking files.
 
+`/eqa` is short for `/equivalentaccess` in every command below.
+
 All need op level 2, except `value get`, `balance` and `pay`.
 
 ## Money

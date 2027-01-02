@@ -11,6 +11,9 @@ public final class Constants {
         /** The word every command starts with. */
         public static final String ROOT = "equivalentaccess";
 
+        /** The short form of the root. */
+        public static final String ALIAS = "eqa";
+
         /** The permission level a command needs: an operator's. */
         public static final int PERMISSION = 2;
 
@@ -432,6 +435,16 @@ public final class Constants {
 
         /** Where the mod writes a readable copy of its defaults. */
         public static final String DEFAULTS_COPY_FOLDER = "generated/defaults";
+
+        /** Where the example files lie in the mod. */
+        public static final String SHIPPED_EXAMPLES_ROOT = "/equivalent_access/examples/";
+
+        /** The example files, by the name they would have in the config folder. */
+        public static final java.util.List<String> SHIPPED_EXAMPLES =
+                java.util.List.of("bestiary/creatures/minecraft/blaze.json", "shops/building.json");
+
+        /** Where the mod writes the examples to copy from; it never reads them there. */
+        public static final String EXAMPLES_COPY_FOLDER = "generated/examples";
 
         /** Holds constants only: never made. */
         private Config() {}
