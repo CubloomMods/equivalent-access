@@ -13,16 +13,14 @@ import com.equivalentaccess.features.surveyor.data.repositories.JsonCompassRepos
 import com.equivalentaccess.features.surveyor.domain.repositories.CompassRepository;
 import com.equivalentaccess.features.surveyor.domain.states.RunningSearchState;
 import com.equivalentaccess.features.surveyor.game.handlers.CompassKeepingHandler;
+import com.equivalentaccess.features.surveyor.game.handlers.CompassMessagesHandler;
 import com.equivalentaccess.features.surveyor.game.items.CompassItem;
-import com.equivalentaccess.features.surveyor.game.payloads.CompassActionPayload;
-import com.equivalentaccess.features.surveyor.game.payloads.CompassRequestPayload;
 import com.equivalentaccess.features.surveyor.game.payloads.CompassStatePayload;
 import com.equivalentaccess.features.surveyor.game.registries.CompassDataRegistry;
 import com.equivalentaccess.features.surveyor.game.registries.CompassItemsRegistry;
 import com.equivalentaccess.features.surveyor.game.services.CompassDeskService;
 import com.equivalentaccess.shared.config.services.ConfigSourcesService;
 import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
-import com.equivalentaccess.shared.throttles.RequestThrottle;
 import java.util.Optional;
 import java.util.function.Consumer;
 import net.minecraft.server.level.ServerPlayer;
@@ -55,14 +53,11 @@ public final class SurveyorSlice implements TabSlice {
     /** The players' money. */
     private final AccountsService accounts;
 
-    /** Keeps the list from being asked for too often. */
-    private final RequestThrottle requests = new RequestThrottle(Constants.Compass.REQUEST_TICKS);
-
-    /** Keeps purchases, takes and returns apart in time. */
-    private final RequestThrottle actions = new RequestThrottle(Constants.Compass.ACTION_TICKS);
-
     /** Answers about compasses, made once the item is registered. */
     private CompassDeskService desk;
+
+    /** What a player's Compasses tab asks of the server. */
+    private final CompassMessagesHandler messages = new CompassMessagesHandler(this::desk);
 
     /** What items are worth. */
     private final PriceListService prices;
@@ -107,8 +102,7 @@ public final class SurveyorSlice implements TabSlice {
         NeoForge.EVENT_BUS.addListener(
                 PlayerEvent.PlayerLoggedOutEvent.class,
                 event -> {
-                    requests.forget(event.getEntity().getUUID());
-                    actions.forget(event.getEntity().getUUID());
+                    messages.forget(event.getEntity().getUUID());
                     searches.forget(event.getEntity().getUUID());
                 });
     }
@@ -137,36 +131,7 @@ public final class SurveyorSlice implements TabSlice {
     /** Registers what the client and server say to each other. */
     private void registerMessages(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar("1");
-        registrar.playToServer(
-                CompassRequestPayload.TYPE,
-                CompassRequestPayload.CODEC,
-                (payload, context) ->
-                        GameThreadHandler.run(
-                                context,
-                                () -> {
-                                    if (context.player() instanceof ServerPlayer player
-                                            && CodexSessionState.isOpenFor(player)
-                                            && requests.allows(
-                                                    player.getUUID(),
-                                                    player.server.getTickCount())) {
-                                        desk().sendState(player);
-                                    }
-                                }));
-        registrar.playToServer(
-                CompassActionPayload.TYPE,
-                CompassActionPayload.CODEC,
-                (payload, context) ->
-                        GameThreadHandler.run(
-                                context,
-                                () -> {
-                                    if (context.player() instanceof ServerPlayer player
-                                            && CodexSessionState.isOpenFor(player)
-                                            && actions.allows(
-                                                    player.getUUID(),
-                                                    player.server.getTickCount())) {
-                                        desk().act(player, payload.place(), payload.action());
-                                    }
-                                }));
+        messages.register(registrar);
         registrar.playToClient(
                 CompassStatePayload.TYPE,
                 CompassStatePayload.CODEC,
