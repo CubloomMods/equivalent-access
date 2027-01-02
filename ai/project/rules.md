@@ -53,3 +53,7 @@ Everything a player sees as content is an example that a pack can replace or rem
 - `generated/defaults/` holds a readable copy, which the mod rewrites and never reads.
 - `"remove": true` takes out a default, and `defaults.json` in the config folder takes out all of them.
 - A file with no layer means that its content is empty, and a feature with no content is not shown.
+
+**EA-009 — Modpacks can change it (MUST).**
+- What a modpack would change is configurable by config, datapack or resource pack.
+- Its default looks and works well without any pack.

@@ -36,3 +36,4 @@ Every task of Equivalent Access, its status and its pull requests. An ID is neve
 | [0031](tasks/0031.md) | A grid that works like a chest | Done | [#48](https://github.com/CubloomMods/equivalent-access/pull/48) |
 | [0032](tasks/0032.md) | Call holdings stories | Done | [#48](https://github.com/CubloomMods/equivalent-access/pull/48) |
 | [0033](tasks/0033.md) | Side buttons work from the Codex | Done | [#48](https://github.com/CubloomMods/equivalent-access/pull/48) |
+| [0034](tasks/0034.md) | Follow the updated shared standards | Done | [#49](https://github.com/CubloomMods/equivalent-access/pull/49) |
