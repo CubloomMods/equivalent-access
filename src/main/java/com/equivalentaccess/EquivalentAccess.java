@@ -39,6 +39,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
 
 /**
@@ -49,7 +50,13 @@ public final class EquivalentAccess {
     /** Called by NeoForge. */
     public EquivalentAccess(IEventBus modBus, ModContainer container) {
         WorldSettingsRepository world = new WorldSettingsRepository();
-        container.registerConfig(ModConfig.Type.SERVER, world.spec());
+        container.registerConfig(ModConfig.Type.COMMON, world.spec());
+        // the rules start at the config's values, which are loaded by the time of this event
+        modBus.addListener(
+                FMLCommonSetupEvent.class,
+                event -> {
+                    var unused = event.enqueueWork(world::registerRules);
+                });
         LowerLayersState datapacks =
                 new LowerLayersState(
                         defaults(),

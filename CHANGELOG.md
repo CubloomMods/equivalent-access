@@ -23,6 +23,11 @@
 
 ### Changed
 
+- The rule `summonedCreaturesDamageBlocks` is under "Equivalent Access" on the Game Rules screen.
+- The world settings are game rules, set at world creation or with `/gamerule`.
+- With the table, tablet and key all off, the key still works.
+- The Mods screen's "World" page is "New worlds" and sets what new worlds start with.
+- Breaking: world settings are not kept; packs rename `equivalent_access-server.toml` to `-common.toml`.
 - The sale question names each item in full, as its tooltip does.
 - A long note in the skill panel wraps under the price instead of being cut.
 - Clicking the grid with an item from your inventory sells it; a just-bought one stays.

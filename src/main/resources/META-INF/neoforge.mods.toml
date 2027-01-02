@@ -25,3 +25,6 @@ side = "BOTH"
 
 [[mixins]]
 config = "equivalent_access.mixins.json"
+
+[[mixins]]
+config = "equivalent_access.shared.mixins.json"

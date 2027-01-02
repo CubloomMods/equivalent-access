@@ -1,0 +1,8 @@
+{
+    "required": true,
+    "minVersion": "0.8",
+    "package": "com.equivalentaccess.shared.settings.mixins",
+    "compatibilityLevel": "JAVA_21",
+    "mixins": ["GameRuleCategoryMixin"],
+    "injectors": { "defaultRequire": 1 }
+}

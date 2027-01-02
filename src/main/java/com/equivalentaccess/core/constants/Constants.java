@@ -418,6 +418,12 @@ public final class Constants {
         /** The largest percentage a world setting takes. */
         public static final int MOST_PERCENT = 1000;
 
+        /** The largest part of the buy price that a sale pays, in percent. */
+        public static final int MOST_SELL_PERCENT = 100;
+
+        /** The percentage that leaves a pack's numbers as they are. */
+        public static final int UNCHANGED_PERCENT = 100;
+
         /** The file of the config folder that turns every default off. */
         public static final String DEFAULTS_SWITCH_FILE = "defaults.json";
 
@@ -945,6 +951,17 @@ public final class Constants {
 
         /** Holds constants only: never made. */
         private Shop() {}
+    }
+
+    /** Fixed values of the mod's game rules. */
+    public static final class Rules {
+        /** The name of the mod's section of the Game Rules screen, as the enum constant. */
+        public static final String CATEGORY = "EQUIVALENT_ACCESS";
+
+        /** The translation key of that section. */
+        public static final String CATEGORY_KEY = "gamerule.category.equivalent_access";
+
+        private Rules() {}
     }
 
     /** Fixed values of summoning. */

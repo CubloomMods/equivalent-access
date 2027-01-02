@@ -1,6 +1,7 @@
 package com.equivalentaccess.features.bestiary.game.handlers;
 
 import com.equivalentaccess.core.constants.Constants;
+import com.equivalentaccess.shared.settings.registries.GameRuleCategoryRegistry;
 import java.util.Optional;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -22,7 +23,7 @@ public final class SummonGriefHandler {
                 Optional.of(
                         GameRules.register(
                                 Constants.Summon.DAMAGE_RULE,
-                                GameRules.Category.MOBS,
+                                GameRuleCategoryRegistry.category(),
                                 GameRules.BooleanValue.create(false)));
     }
 
