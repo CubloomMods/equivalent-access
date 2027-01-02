@@ -121,6 +121,7 @@ The key sends `OpenCodexPayload`, or a player right-clicks the table or the tabl
 The other tabs are panels that features add through `HubTabsRegistry`. They hide the menu's slots.
 
 A player's game has no datapacks, so the server tells it what it needs: whether the Bestiary is on, and the datapacks' chat filters.
+A feature that a game rule switches watches it with `SwitchState`, and sends every player its state again when it moves.
 
 The Bestiary tab gets its whole journal when it is shown and only changed lines after that.
 Drops are learned in the background, so a line can arrive before its price.

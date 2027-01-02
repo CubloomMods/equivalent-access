@@ -47,6 +47,7 @@ import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
 import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
 import com.equivalentaccess.shared.platform.handlers.PackModelsHandler;
 import com.equivalentaccess.shared.settings.repositories.WorldSettingsRepository;
+import com.equivalentaccess.shared.settings.states.SwitchState;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
@@ -103,6 +104,9 @@ public final class BestiarySlice implements TabSlice {
     /** Whether the world has the Bestiary on. */
     private final BooleanSupplier offered;
 
+    /** Notices when the world switches the feature. */
+    private final SwitchState switched;
+
     /** Writes the list of every creature's settings. */
     private final ReferenceWriterHandler reference;
 
@@ -126,6 +130,7 @@ public final class BestiarySlice implements TabSlice {
         this.feedback = feedback;
         this.accounts = accounts;
         this.offered = world::bestiaryEnabled;
+        this.switched = new SwitchState(offered);
         this.offers = new SigilOffersService(repository, prices, standardPrices, world::sigilPrice);
         this.reference = new ReferenceWriterHandler(offers, world::bestiaryEnabled);
         this.feed =
@@ -215,6 +220,12 @@ public final class BestiarySlice implements TabSlice {
                 e -> messages.forget(e.getEntity().getUUID()));
         NeoForge.EVENT_BUS.addListener(ServerStartedEvent.class, e -> reference.restart());
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, e -> feed.tick(e.getServer()));
+        NeoForge.EVENT_BUS.addListener(
+                ServerTickEvent.Post.class,
+                e -> {
+                    if (!switched.changed()) return;
+                    e.getServer().getPlayerList().getPlayers().forEach(this::sayWhetherOffered);
+                });
         NeoForge.EVENT_BUS.addListener(
                 ServerStoppedEvent.class,
                 e -> {

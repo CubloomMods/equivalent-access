@@ -21,6 +21,7 @@ import com.equivalentaccess.features.surveyor.game.registries.CompassItemsRegist
 import com.equivalentaccess.features.surveyor.game.services.CompassDeskService;
 import com.equivalentaccess.shared.config.services.ConfigSourcesService;
 import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
+import com.equivalentaccess.shared.settings.states.SwitchState;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -30,6 +31,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -63,6 +65,9 @@ public final class SurveyorSlice implements TabSlice {
     /** Whether the world has the feature on. */
     private final BooleanSupplier on;
 
+    /** Notices when the world switches the feature. */
+    private final SwitchState switched;
+
     /** What items are worth. */
     private final PriceListService prices;
 
@@ -73,6 +78,7 @@ public final class SurveyorSlice implements TabSlice {
             ConfigSourcesService sources,
             BooleanSupplier on) {
         this.on = on;
+        this.switched = new SwitchState(on);
         this.catalog =
                 new JsonCompassRepository(
                         sources.file(Constants.Compass.FILE, CompassCatalogModel::fromJson),
@@ -107,6 +113,15 @@ public final class SurveyorSlice implements TabSlice {
         modBus.addListener(RegisterPayloadHandlersEvent.class, this::registerMessages);
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent.class, this::onJoined);
         NeoForge.EVENT_BUS.addListener(PlayerContainerEvent.Open.class, this::onCodexOpened);
+        NeoForge.EVENT_BUS.addListener(
+                ServerTickEvent.Post.class,
+                e -> {
+                    if (!switched.changed()) return;
+                    e.getServer()
+                            .getPlayerList()
+                            .getPlayers()
+                            .forEach(player -> desk().sendState(player));
+                });
         NeoForge.EVENT_BUS.addListener(
                 PlayerEvent.PlayerLoggedOutEvent.class,
                 event -> {
