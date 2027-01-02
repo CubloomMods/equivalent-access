@@ -163,8 +163,8 @@ public final class EquivalentAccess {
                 income,
                 new RewardSlice(stats, economy, sources),
                 bestiary,
-                new SurveyorSlice(accounts, economy.prices(), sources),
-                new SkillsSlice(accounts, stats, sources),
+                new SurveyorSlice(accounts, economy.prices(), sources, world::compassesEnabled),
+                new SkillsSlice(accounts, stats, sources, world::skillsEnabled),
                 new ChatSlice(sources));
     }
 }

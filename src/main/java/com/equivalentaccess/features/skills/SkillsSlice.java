@@ -18,6 +18,7 @@ import com.equivalentaccess.shared.config.services.ConfigSourcesService;
 import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
 import com.equivalentaccess.shared.throttles.RequestThrottle;
 import java.util.Optional;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
@@ -45,14 +46,18 @@ public final class SkillsSlice implements TabSlice {
 
     /** Skills paid from {@code accounts}, whose conditions may read {@code stats}. */
     public SkillsSlice(
-            AccountsService accounts, PlayerStatsService stats, ConfigSourcesService sources) {
+            AccountsService accounts,
+            PlayerStatsService stats,
+            ConfigSourcesService sources,
+            BooleanSupplier on) {
         this.service =
                 new SkillService(
                         new JsonSchoolRepository(
                                 sources.directory(Constants.Skills.FOLDER, SchoolParser::parse),
                                 () -> System.nanoTime() / 1_000_000),
                         accounts,
-                        stats);
+                        stats,
+                        on);
     }
 
     /** Returns "skills". */

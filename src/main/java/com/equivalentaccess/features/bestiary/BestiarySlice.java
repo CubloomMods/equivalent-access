@@ -49,6 +49,7 @@ import com.equivalentaccess.shared.platform.handlers.PackModelsHandler;
 import com.equivalentaccess.shared.settings.repositories.WorldSettingsRepository;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerPlayer;
@@ -99,6 +100,9 @@ public final class BestiarySlice implements TabSlice {
     /** Settings, drops and prices of creatures. */
     private final SigilOffersService offers;
 
+    /** Whether the world has the Bestiary on. */
+    private final BooleanSupplier offered;
+
     /** Writes the list of every creature's settings. */
     private final ReferenceWriterHandler reference;
 
@@ -121,13 +125,16 @@ public final class BestiarySlice implements TabSlice {
                         ModPathCalculator.config(""), sources, () -> System.nanoTime() / 1_000_000);
         this.feedback = feedback;
         this.accounts = accounts;
+        this.offered = world::bestiaryEnabled;
         this.offers = new SigilOffersService(repository, prices, standardPrices, world::sigilPrice);
-        this.reference = new ReferenceWriterHandler(offers, () -> repository.rules().enabled());
-        this.feed = new JournalFeedService(repository, offers, prices, reference);
+        this.reference = new ReferenceWriterHandler(offers, world::bestiaryEnabled);
+        this.feed =
+                new JournalFeedService(
+                        repository, offers, prices, reference, world::bestiaryEnabled);
         this.messages =
                 new BestiaryMessagesHandler(
                         feed,
-                        new SigilSaleService(repository, offers, accounts),
+                        new SigilSaleService(offers, accounts, world::bestiaryEnabled),
                         new CreaturePinService());
         this.summonRules = new OfferedSummonRulesRepository(offers);
         SummonCreatureUseCase summon = new SummonCreatureUseCase(summonRules);
@@ -193,7 +200,8 @@ public final class BestiarySlice implements TabSlice {
                 });
         TrophyDropHandler trophy = new TrophyDropHandler(id -> offers.settings(id).trophy());
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, LivingDropsEvent.class, trophy::onDrops);
-        KillCounterHandler kills = new KillCounterHandler(repository, offers, accounts, feed::line);
+        KillCounterHandler kills =
+                new KillCounterHandler(repository, offers, accounts, feed::line, offered);
         NeoForge.EVENT_BUS.addListener(
                 EventPriority.LOWEST, LivingDeathEvent.class, kills::onDeath);
         NeoForge.EVENT_BUS.addListener(
@@ -269,8 +277,7 @@ public final class BestiarySlice implements TabSlice {
 
     /** Tells a player's game whether to show the Bestiary. */
     private void sayWhetherOffered(ServerPlayer player) {
-        PacketDistributor.sendToPlayer(
-                player, new BestiaryOfferedPayload(repository.rules().enabled()));
+        PacketDistributor.sendToPlayer(player, new BestiaryOfferedPayload(offered.getAsBoolean()));
     }
 
     /** Registers what the client and server say to each other. */

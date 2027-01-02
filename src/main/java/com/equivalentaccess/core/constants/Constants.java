@@ -970,6 +970,18 @@ public final class Constants {
         /** The same for the Codex key. */
         public static final String CODEX_KEY = "codexKey";
 
+        /** The rule and config entry that switches the Estate feature. */
+        public static final String ESTATE = "estateEnabled";
+
+        /** The rule and config entry that switches the Bestiary feature. */
+        public static final String BESTIARY = "bestiaryEnabled";
+
+        /** The rule and config entry that switches the Skills feature. */
+        public static final String SKILLS = "skillsEnabled";
+
+        /** The rule and config entry that switches the Compasses feature. */
+        public static final String COMPASSES = "compassesEnabled";
+
         /** The rule and config entry of what selling pays. */
         public static final String SELL_PERCENT = "sellPercent";
 

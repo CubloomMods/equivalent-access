@@ -12,6 +12,7 @@ import com.equivalentaccess.features.chronicle.game.repositories.PlayerChronicle
 import com.equivalentaccess.shared.platform.formatters.ModIdFormatter;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.BooleanSupplier;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -33,9 +34,17 @@ public final class KeepsakeItem extends Item {
     /** Grants what a keepsake names. */
     private final GrantStoryUseCase grant;
 
+    /** Whether the world has the feature on. */
+    private final BooleanSupplier on;
+
     /** A keepsake that names stories from {@code stories} and grants through {@code grant}. */
-    public KeepsakeItem(Properties properties, StoryRepository stories, GrantStoryUseCase grant) {
+    public KeepsakeItem(
+            Properties properties,
+            StoryRepository stories,
+            GrantStoryUseCase grant,
+            BooleanSupplier on) {
         super(properties);
+        this.on = on;
         this.stories = stories;
         this.grant = grant;
     }
@@ -52,6 +61,11 @@ public final class KeepsakeItem extends Item {
         ItemStack stack = player.getItemInHand(hand);
         if (level.isClientSide()) return InteractionResultHolder.sidedSuccess(stack, true);
         if (!(player instanceof ServerPlayer sp)) return InteractionResultHolder.fail(stack);
+        if (!on.getAsBoolean()) {
+            sp.displayClientMessage(
+                    Component.translatable("message.equivalent_access.feature_off"), true);
+            return InteractionResultHolder.fail(stack);
+        }
 
         Optional<Failure> refused =
                 grant.execute(

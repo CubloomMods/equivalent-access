@@ -28,6 +28,7 @@ import java.util.Map;
 import java.util.OptionalDouble;
 import java.util.UUID;
 import java.util.function.BiPredicate;
+import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -50,9 +51,16 @@ public final class SkillService {
     /** The health of players on their way back from the End. */
     private final Map<UUID, Float> kept = new HashMap<>();
 
+    /** Whether the world has the feature on. */
+    private final BooleanSupplier on;
+
     /** Sells from {@code schools}, paid from {@code accounts}. */
     public SkillService(
-            SchoolRepository schools, AccountsService accounts, PlayerStatsService stats) {
+            SchoolRepository schools,
+            AccountsService accounts,
+            PlayerStatsService stats,
+            BooleanSupplier on) {
+        this.on = on;
         this.schools = schools;
         this.buy = new BuySkillUseCase(schools);
         this.accounts = accounts;
@@ -70,17 +78,20 @@ public final class SkillService {
                                 paths -> new PlayerFactGateway(player, paths, stats));
         BiPredicate<String, String> bought = bought(player);
         List<SchoolViewEntity> views =
-                schools.all().stream()
-                        .map(school ->
-                                SchoolViewMapper.view(
-                                        SkillTreeCalculator.stand(
-                                                school, factsOf.apply(school), bought)))
-                        .toList();
+                // no schools takes the tab away
+                (on.getAsBoolean() ? schools.all() : List.<SchoolEntity>of())
+                        .stream()
+                                .map(school ->
+                                        SchoolViewMapper.view(
+                                                SkillTreeCalculator.stand(
+                                                        school, factsOf.apply(school), bought)))
+                                .toList();
         PacketDistributor.sendToPlayer(player, new SkillsStatePayload(views));
     }
 
     /** Buys, tells the player the outcome and sends the new state. */
     public void buy(ServerPlayer player, String schoolId, String target) {
+        if (!on.getAsBoolean()) return;
         BuySkillResult result =
                 buy.execute(
                         new BuySkillParams(

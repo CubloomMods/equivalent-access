@@ -1,5 +1,4 @@
 {
-    "enabled": true,
     "sigils": true,
     "killsToUnlock": 10,
     "bossKillsToUnlock": 3,

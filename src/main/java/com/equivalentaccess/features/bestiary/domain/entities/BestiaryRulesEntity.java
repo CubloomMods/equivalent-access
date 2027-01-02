@@ -13,7 +13,6 @@ import java.util.Optional;
  * choices and a creature's own file. A creature's file wins over its mod's rules, those over the
  * shared rules, and those over what is built in.
  *
- * @param enabled whether the Bestiary page exists
  * @param sigils whether sigils can be had at all, unless a mod or creature says otherwise
  * @param loot what summoned creatures leave behind, when the pack says
  * @param notices whether players are told when a sigil unlocks or a milestone is reached
@@ -24,7 +23,6 @@ import java.util.Optional;
  * @param mods rules for every creature of one mod, by namespace
  */
 public record BestiaryRulesEntity(
-        boolean enabled,
         boolean sigils,
         int killsToUnlock,
         int bossKillsToUnlock,
@@ -47,7 +45,6 @@ public record BestiaryRulesEntity(
     /** The rules of a pack that says nothing. */
     public static final BestiaryRulesEntity DEFAULT =
             new BestiaryRulesEntity(
-                    true,
                     true,
                     Constants.Bestiary.KILLS,
                     Constants.Bestiary.BOSS_KILLS,

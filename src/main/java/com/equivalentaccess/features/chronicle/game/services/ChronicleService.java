@@ -24,6 +24,7 @@ import com.equivalentaccess.features.economy.game.services.AccountsService;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.BooleanSupplier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -51,8 +52,12 @@ public final class ChronicleService {
     /** The players' money. */
     private final AccountsService accounts;
 
+    /** Whether the world has the feature on. */
+    private final BooleanSupplier on;
+
     /** Reads stories and rates, buys through {@code buy}. */
     public ChronicleService(
+            BooleanSupplier on,
             StoryRepository stories,
             IncomeRateService rate,
             BuyStoryUseCase buy,
@@ -60,6 +65,7 @@ public final class ChronicleService {
             StoryStoresService stores,
             CollectIncomeUseCase collect,
             AccountsService accounts) {
+        this.on = on;
         this.stories = stories;
         this.rate = rate;
         this.buy = buy;
@@ -76,7 +82,8 @@ public final class ChronicleService {
         long now = IncomeSlice.gameTime(player);
         long balance = accounts.of(player).balance();
         long waiting = 0;
-        for (StoryEntity g : stories.all()) {
+        // no rows takes the tab away
+        for (StoryEntity g : on.getAsBoolean() ? stories.all() : List.<StoryEntity>of()) {
             ChronicleRowDto row = row(chronicle, g, balance, now);
             waiting = Math.min(waiting + row.stored(), Constants.Income.MOST_AMOUNT);
             rows.add(row);

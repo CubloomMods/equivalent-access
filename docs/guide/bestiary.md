@@ -8,7 +8,6 @@ A creature's file wins over `mods` in `bestiary/settings.json`, and that wins ov
 
 | Setting of `bestiary/settings.json` | Default | Meaning |
 | --- | --- | --- |
-| `enabled` | `true` | Whether the Bestiary page exists |
 | `sigils` | `true` | Whether sigils can be had |
 | `killsToUnlock` | `10` | Kills that unlock a sigil |
 | `bossKillsToUnlock` | `3` | The same for a boss |
@@ -36,7 +35,7 @@ A creature's file wins over `mods` in `bestiary/settings.json`, and that wins ov
 | `trophy` | Item only it drops, or `"none"` |
 | `portraitScale` | How large the page draws it |
 
-The mod writes every creature's current settings to `generated/bestiary_reference.json` when the server starts. While `enabled` is `false` it leaves out the prices and learns no loot.
+The mod writes every creature's current settings to `generated/bestiary_reference.json` when the server starts. While the [`bestiaryEnabled`](codex.md#feature-switches) game rule is off it leaves out the prices and learns no loot.
 
 The server tells each player whether the page exists.
 

@@ -22,6 +22,7 @@ import com.equivalentaccess.features.surveyor.game.services.CompassDeskService;
 import com.equivalentaccess.shared.config.services.ConfigSourcesService;
 import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
 import java.util.Optional;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
@@ -59,12 +60,19 @@ public final class SurveyorSlice implements TabSlice {
     /** What a player's Compasses tab asks of the server. */
     private final CompassMessagesHandler messages = new CompassMessagesHandler(this::desk);
 
+    /** Whether the world has the feature on. */
+    private final BooleanSupplier on;
+
     /** What items are worth. */
     private final PriceListService prices;
 
     /** Compasses paid from {@code accounts}. */
     public SurveyorSlice(
-            AccountsService accounts, PriceListService prices, ConfigSourcesService sources) {
+            AccountsService accounts,
+            PriceListService prices,
+            ConfigSourcesService sources,
+            BooleanSupplier on) {
+        this.on = on;
         this.catalog =
                 new JsonCompassRepository(
                         sources.file(Constants.Compass.FILE, CompassCatalogModel::fromJson),
@@ -109,7 +117,8 @@ public final class SurveyorSlice implements TabSlice {
 
     /** The service, made on first use. */
     private CompassDeskService desk() {
-        if (desk == null) desk = new CompassDeskService(catalog, accounts, prices, compass.get());
+        if (desk == null)
+            desk = new CompassDeskService(catalog, accounts, prices, compass.get(), on);
         return desk;
     }
 

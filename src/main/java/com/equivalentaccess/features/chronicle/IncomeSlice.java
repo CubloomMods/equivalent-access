@@ -174,6 +174,7 @@ public final class IncomeSlice implements TabSlice {
         this.feedback = feedback;
         this.service =
                 new ChronicleService(
+                        world::estateEnabled,
                         stories,
                         rate,
                         new BuyStoryUseCase(stories, stores, chronicle),
@@ -183,13 +184,22 @@ public final class IncomeSlice implements TabSlice {
                         accounts);
         this.payouts =
                 new IncomePayoutService(
-                        new PayIncomeUseCase(rate, stories, stores), accounts, notices, service);
-        this.messages = new ChronicleMessagesHandler(service);
+                        new PayIncomeUseCase(rate, stories, stores),
+                        accounts,
+                        notices,
+                        service,
+                        world::estateEnabled);
+        this.messages = new ChronicleMessagesHandler(service, world::estateEnabled);
         GrantStoryUseCase grant = new GrantStoryUseCase(stories, stores);
         this.keepsake =
                 items.register(
                         "keepsake",
-                        () -> new KeepsakeItem(new Item.Properties().stacksTo(16), stories, grant));
+                        () ->
+                                new KeepsakeItem(
+                                        new Item.Properties().stacksTo(16),
+                                        stories,
+                                        grant,
+                                        world::estateEnabled));
     }
 
     /** The statistics this feature offers to requirements: income, stories and earned. */

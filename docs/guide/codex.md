@@ -41,6 +41,19 @@ Three percentages sit beside them:
 - Shop and Chronicle purchases need an open Codex.
 - Each shop file adds a tab, see [Shops](shops.md). The other tabs show only when they have content.
 
+## Feature switches
+
+Each part of the Codex has its own game rule, on by default. A switched-off part keeps what players own.
+
+| Rule | Off means |
+| --- | --- |
+| `estateEnabled` | No tab and no income, base income too. Holdings stay, and stores that fill over time keep filling up to their cap |
+| `bestiaryEnabled` | No tab, sigil sales or milestone rewards. Kills still count |
+| `skillsEnabled` | No tab or buying. Bought skills keep working |
+| `compassesEnabled` | No tab or buying. Compasses already held keep working |
+
+## Your own settings
+
 Each player sets their own looks and sounds under Config, You:
 
 | Setting | Default |
