@@ -2,21 +2,17 @@ package com.equivalentaccess.features.bestiary;
 
 import com.equivalentaccess.app.TabSlice;
 import com.equivalentaccess.core.constants.Constants;
-import com.equivalentaccess.core.errors.Failure;
 import com.equivalentaccess.features.bestiary.client.gateways.BestiaryFacesGateway;
 import com.equivalentaccess.features.bestiary.client.handlers.BestiaryTabHandler;
 import com.equivalentaccess.features.bestiary.data.repositories.JsonBestiaryRepository;
 import com.equivalentaccess.features.bestiary.domain.entities.ConfigReportEntity;
-import com.equivalentaccess.features.bestiary.domain.entities.CreatureSettingsEntity;
-import com.equivalentaccess.features.bestiary.domain.entities.LootRuleEntity;
 import com.equivalentaccess.features.bestiary.domain.repositories.BestiaryRepository;
 import com.equivalentaccess.features.bestiary.domain.repositories.SummonRulesRepository;
-import com.equivalentaccess.features.bestiary.domain.usecases.BuySigilParams;
-import com.equivalentaccess.features.bestiary.domain.usecases.BuySigilUseCase;
 import com.equivalentaccess.features.bestiary.domain.usecases.CheckBestiaryParams;
 import com.equivalentaccess.features.bestiary.domain.usecases.CheckBestiaryUseCase;
 import com.equivalentaccess.features.bestiary.domain.usecases.SummonCreatureUseCase;
 import com.equivalentaccess.features.bestiary.game.commands.BestiaryCommand;
+import com.equivalentaccess.features.bestiary.game.handlers.BestiaryMessagesHandler;
 import com.equivalentaccess.features.bestiary.game.handlers.KillCounterHandler;
 import com.equivalentaccess.features.bestiary.game.handlers.ReferenceWriterHandler;
 import com.equivalentaccess.features.bestiary.game.handlers.SummonGriefHandler;
@@ -24,25 +20,22 @@ import com.equivalentaccess.features.bestiary.game.handlers.SummonMarkHandler;
 import com.equivalentaccess.features.bestiary.game.handlers.SummonedLootHandler;
 import com.equivalentaccess.features.bestiary.game.handlers.TrophyDropHandler;
 import com.equivalentaccess.features.bestiary.game.items.SummonSigilItem;
-import com.equivalentaccess.features.bestiary.game.payloads.BestiaryBuyPayload;
 import com.equivalentaccess.features.bestiary.game.payloads.BestiaryOfferedPayload;
-import com.equivalentaccess.features.bestiary.game.payloads.BestiaryRequestPayload;
 import com.equivalentaccess.features.bestiary.game.payloads.BestiaryStatePayload;
 import com.equivalentaccess.features.bestiary.game.payloads.FavouritePayload;
 import com.equivalentaccess.features.bestiary.game.payloads.MilestonePayload;
-import com.equivalentaccess.features.bestiary.game.payloads.OpenCreaturePayload;
 import com.equivalentaccess.features.bestiary.game.payloads.PurchasePayload;
 import com.equivalentaccess.features.bestiary.game.payloads.RowPayload;
-import com.equivalentaccess.features.bestiary.game.payloads.ToggleCreatureFavouritePayload;
 import com.equivalentaccess.features.bestiary.game.payloads.UnlockedPayload;
 import com.equivalentaccess.features.bestiary.game.registries.BestiaryDataRegistry;
 import com.equivalentaccess.features.bestiary.game.registries.BestiaryItemsRegistry;
 import com.equivalentaccess.features.bestiary.game.registries.SummonItemsRegistry;
-import com.equivalentaccess.features.bestiary.game.repositories.PlayerKillBookRepository;
+import com.equivalentaccess.features.bestiary.game.repositories.OfferedSummonRulesRepository;
 import com.equivalentaccess.features.bestiary.game.services.CreatureCatalogService;
+import com.equivalentaccess.features.bestiary.game.services.CreaturePinService;
 import com.equivalentaccess.features.bestiary.game.services.JournalFeedService;
 import com.equivalentaccess.features.bestiary.game.services.SigilOffersService;
-import com.equivalentaccess.features.bestiary.game.services.SigilService;
+import com.equivalentaccess.features.bestiary.game.services.SigilSaleService;
 import com.equivalentaccess.features.codex.client.registries.HubTabsRegistry;
 import com.equivalentaccess.features.codex.domain.services.ClientFeedbackService;
 import com.equivalentaccess.features.codex.game.services.IconsService;
@@ -54,14 +47,10 @@ import com.equivalentaccess.shared.platform.calculators.ModPathCalculator;
 import com.equivalentaccess.shared.platform.handlers.GameThreadHandler;
 import com.equivalentaccess.shared.platform.handlers.PackModelsHandler;
 import com.equivalentaccess.shared.settings.repositories.WorldSettingsRepository;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.function.Supplier;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
@@ -80,10 +69,10 @@ import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
 import net.neoforged.neoforge.event.entity.living.MobSplitEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
@@ -92,8 +81,11 @@ public final class BestiarySlice implements TabSlice {
     /** The pack's rules and creature files. */
     private final BestiaryRepository repository;
 
-    /** Checks and charges a purchase. */
-    private final BuySigilUseCase buy = new BuySigilUseCase();
+    /** What a player's Bestiary asks of the server. */
+    private final BestiaryMessagesHandler messages;
+
+    /** What sigils may do. */
+    private final SummonRulesRepository summonRules;
 
     /** The players' money. */
     private final AccountsService accounts;
@@ -112,10 +104,6 @@ public final class BestiarySlice implements TabSlice {
 
     /** Sends open journals what changed. */
     private final JournalFeedService feed;
-
-    // the tick each player was last answered, one entry a player
-    /** The tick each player was last answered, one entry a player. */
-    private final Map<UUID, Integer> answered = new HashMap<>();
 
     /** The page, only on a client that has it. */
     private Optional<BestiaryTabHandler> client = Optional.empty();
@@ -136,7 +124,13 @@ public final class BestiarySlice implements TabSlice {
         this.offers = new SigilOffersService(repository, prices, standardPrices, world::sigilPrice);
         this.reference = new ReferenceWriterHandler(offers, () -> repository.rules().enabled());
         this.feed = new JournalFeedService(repository, offers, prices, reference);
-        SummonCreatureUseCase summon = new SummonCreatureUseCase(summonRules());
+        this.messages =
+                new BestiaryMessagesHandler(
+                        feed,
+                        new SigilSaleService(repository, offers, accounts),
+                        new CreaturePinService());
+        this.summonRules = new OfferedSummonRulesRepository(offers);
+        SummonCreatureUseCase summon = new SummonCreatureUseCase(summonRules);
         this.sigil =
                 SummonItemsRegistry.ITEMS.register(
                         "summon_sigil",
@@ -208,6 +202,9 @@ public final class BestiarySlice implements TabSlice {
         BestiaryCommand command = new BestiaryCommand(repository, offers);
         NeoForge.EVENT_BUS.addListener(
                 RegisterCommandsEvent.class, e -> command.register(e.getDispatcher()));
+        NeoForge.EVENT_BUS.addListener(
+                PlayerEvent.PlayerLoggedOutEvent.class,
+                e -> messages.forget(e.getEntity().getUUID()));
         NeoForge.EVENT_BUS.addListener(ServerStartedEvent.class, e -> reference.restart());
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, e -> feed.tick(e.getServer()));
         NeoForge.EVENT_BUS.addListener(
@@ -216,7 +213,6 @@ public final class BestiarySlice implements TabSlice {
                     reference.cancel();
                     feed.stop();
                     offers.reload();
-                    answered.clear();
                 });
         NeoForge.EVENT_BUS.addListener(
                 OnDatapackSyncEvent.class,
@@ -243,7 +239,7 @@ public final class BestiarySlice implements TabSlice {
     private void registerSummons(IEventBus modBus) {
         SummonItemsRegistry.COMPONENTS.register(modBus);
         SummonItemsRegistry.ITEMS.register(modBus);
-        SummonedLootHandler loot = new SummonedLootHandler(summonRules());
+        SummonedLootHandler loot = new SummonedLootHandler(summonRules);
         NeoForge.EVENT_BUS.addListener(
                 EventPriority.LOWEST, MobSplitEvent.class, SummonMarkHandler::onSplit);
         NeoForge.EVENT_BUS.addListener(
@@ -280,55 +276,7 @@ public final class BestiarySlice implements TabSlice {
     /** Registers what the client and server say to each other. */
     private void registerMessages(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar("1");
-        registrar.playToServer(
-                BestiaryRequestPayload.TYPE,
-                BestiaryRequestPayload.CODEC,
-                (p, ctx) ->
-                        GameThreadHandler.run(
-                                ctx,
-                                () -> {
-                                    if (ctx.player() instanceof ServerPlayer player
-                                            && CodexSessionState.isOpenFor(player)
-                                            && mayAsk(player)) {
-                                        feed.whole(player);
-                                    }
-                                }));
-        registrar.playToServer(
-                BestiaryBuyPayload.TYPE,
-                BestiaryBuyPayload.CODEC,
-                (p, ctx) ->
-                        GameThreadHandler.run(
-                                ctx,
-                                () -> {
-                                    if (ctx.player() instanceof ServerPlayer player
-                                            && CodexSessionState.isOpenFor(player)) {
-                                        buySigils(player, p.entityId(), p.count());
-                                    }
-                                }));
-        registrar.playToServer(
-                OpenCreaturePayload.TYPE,
-                OpenCreaturePayload.CODEC,
-                (p, ctx) ->
-                        GameThreadHandler.run(
-                                ctx,
-                                () -> {
-                                    if (ctx.player() instanceof ServerPlayer player
-                                            && CodexSessionState.isOpenFor(player)) {
-                                        feed.opened(player, p.entityId());
-                                    }
-                                }));
-        registrar.playToServer(
-                ToggleCreatureFavouritePayload.TYPE,
-                ToggleCreatureFavouritePayload.CODEC,
-                (p, ctx) ->
-                        GameThreadHandler.run(
-                                ctx,
-                                () -> {
-                                    if (ctx.player() instanceof ServerPlayer player
-                                            && CodexSessionState.isOpenFor(player)) {
-                                        pin(player, p.entityId());
-                                    }
-                                }));
+        messages.register(registrar);
         registrar.playToClient(
                 BestiaryOfferedPayload.TYPE,
                 BestiaryOfferedPayload.CODEC,
@@ -357,67 +305,5 @@ public final class BestiarySlice implements TabSlice {
                 BestiaryStatePayload.TYPE,
                 BestiaryStatePayload.CODEC,
                 (p, ctx) -> GameThreadHandler.run(ctx, () -> client.ifPresent(c -> c.handle(p))));
-    }
-
-    /** Each answer looks at every creature, so a player is answered only so often. */
-    private boolean mayAsk(ServerPlayer player) {
-        int now = player.server.getTickCount();
-        Integer last = answered.get(player.getUUID());
-        if (last != null && now - last < Constants.Bestiary.REQUEST_TICKS) return false;
-        answered.put(player.getUUID(), now);
-        return true;
-    }
-
-    /** What sigils may do, by these settings. */
-    private SummonRulesRepository summonRules() {
-        return new SummonRulesRepository() {
-            /** Whether the creature has a sigil. */
-            @Override
-            public boolean allows(String entityId) {
-                return CreatureCatalogService.has(entityId) && offers.settings(entityId).sigil();
-            }
-
-            /** The creature's loot settings. */
-            @Override
-            public LootRuleEntity loot(String entityId) {
-                CreatureSettingsEntity settings = offers.settings(entityId);
-                return new LootRuleEntity(settings.loot(), settings.keep());
-            }
-        };
-    }
-
-    /** Only a creature the player has met can be pinned, so the list cannot be flooded. */
-    private void pin(ServerPlayer player, String entityId) {
-        PlayerKillBookRepository book = new PlayerKillBookRepository(player);
-        if (!CreatureCatalogService.has(entityId) || !book.of(entityId).revealed()) return;
-        book.toggleFavourite(entityId);
-        PacketDistributor.sendToPlayer(
-                player, new FavouritePayload(entityId, book.favourite(entityId)));
-    }
-
-    /** Sells sigils if the server's own rules allow it, and says how it went. */
-    private void buySigils(ServerPlayer player, String entityId, int count) {
-        ResourceLocation target = ResourceLocation.tryParse(entityId);
-        if (!repository.rules().enabled()
-                || target == null
-                || !CreatureCatalogService.has(entityId)) {
-            return;
-        }
-        Optional<Failure> failure =
-                buy.execute(
-                        new BuySigilParams(
-                                offers.settings(entityId),
-                                new PlayerKillBookRepository(player).of(entityId),
-                                offers.offer(entityId).price(),
-                                count,
-                                accounts.of(player),
-                                many ->
-                                        ItemHandlerHelper.giveItemToPlayer(
-                                                player, SigilService.of(target, many))));
-        PacketDistributor.sendToPlayer(
-                player,
-                new PurchasePayload(
-                        failure.isEmpty() ? count : 0,
-                        failure.map(f -> f.reason().name()).orElse("")));
     }
 }
