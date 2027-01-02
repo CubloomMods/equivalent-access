@@ -23,6 +23,7 @@
   "coin.equivalent_access.name.silver": "silver",
   "coin.equivalent_access.name.gold": "gold",
   "shop.equivalent_access.page": "Page %s / %s",
+  "command.equivalent_access.bestiary_priced": "A sigil of %s now costs %s",
   "command.equivalent_access.bestiary_file": "Could not make the file; see the log.",
   "key.categories.equivalent_access": "Equivalent Access",
   "block.equivalent_access.codex_table": "Codex Table",

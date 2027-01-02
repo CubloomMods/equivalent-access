@@ -1,5 +1,6 @@
 package com.equivalentaccess.features.bestiary.data.models;
 
+import com.equivalentaccess.core.constants.Constants;
 import com.equivalentaccess.core.constants.Enums;
 import com.equivalentaccess.features.bestiary.data.parsers.SettingParser;
 import com.equivalentaccess.features.bestiary.domain.entities.CreatureOverrideEntity;
@@ -30,7 +31,12 @@ public record OverrideModel(CreatureOverrideEntity override, List<String> proble
         Optional<Boolean> sigil = in.flag("sigil");
         Optional<Long> price = in.number("price", v -> v >= 1 && whole(v)).map(Double::longValue);
         Optional<Integer> pricePercent =
-                in.number("pricePercent", v -> v >= 1 && v <= 10_000 && whole(v))
+                in.number(
+                                "pricePercent",
+                                v ->
+                                        v >= 1
+                                                && v <= Constants.Bestiary.MOST_PRICE_PERCENT
+                                                && whole(v))
                         .map(Double::intValue);
         if (price.isPresent() && pricePercent.isPresent()) {
             in.problems.add("price and pricePercent are both set; price is used");

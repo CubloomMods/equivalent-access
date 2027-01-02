@@ -11,10 +11,12 @@ import com.equivalentaccess.shared.platform.commands.RootCommand;
 import com.google.gson.Gson;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.arguments.LongArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import java.io.IOException;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.ToIntBiFunction;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -48,7 +50,100 @@ public final class BestiaryCommand {
                                 Commands.literal("bestiary")
                                         .requires(RootCommand::isOperator)
                                         .then(onCreature("edit", this::edit))
-                                        .then(onCreature("info", this::info))));
+                                        .then(onCreature("info", this::info))
+                                        .then(onCreature("reset", this::reset))
+                                        .then(
+                                                onNumber(
+                                                        "price",
+                                                        "coins",
+                                                        Long.MAX_VALUE,
+                                                        (source, creature, coins) ->
+                                                                price(
+                                                                        source,
+                                                                        creature,
+                                                                        Optional.of(coins),
+                                                                        Optional.empty())))
+                                        .then(
+                                                onNumber(
+                                                        "percent",
+                                                        "percent",
+                                                        Constants.Bestiary.MOST_PRICE_PERCENT,
+                                                        (source, creature, percent) ->
+                                                                price(
+                                                                        source,
+                                                                        creature,
+                                                                        Optional.empty(),
+                                                                        Optional.of(
+                                                                                Math.toIntExact(
+                                                                                        percent)))))));
+    }
+
+    /** What a command does with a creature and a number. */
+    @FunctionalInterface
+    private interface NumberRun {
+        /** Runs the command; returns what the game counts as success. */
+        int run(CommandSourceStack source, String creature, long number);
+    }
+
+    /** A literal that takes a creature and a whole number from 1 to {@code most}. */
+    private static LiteralArgumentBuilder<CommandSourceStack> onNumber(
+            String name, String argument, long most, NumberRun run) {
+        ArgumentType<ResourceLocation> id = ResourceLocationArgument.id();
+        return Commands.literal(name)
+                .then(
+                        Commands.argument("creature", id)
+                                .suggests((c, b) ->
+                                        SharedSuggestionProvider.suggest(
+                                                CreatureCatalogService.ids(), b))
+                                .then(
+                                        Commands.argument(
+                                                        argument, LongArgumentType.longArg(1, most))
+                                                .executes(c -> {
+                                                    String creature =
+                                                            ResourceLocationArgument.getId(
+                                                                            c, "creature")
+                                                                    .toString();
+                                                    if (missing(c.getSource(), creature)) return 0;
+                                                    return run.run(
+                                                            c.getSource(),
+                                                            creature,
+                                                            LongArgumentType.getLong(c, argument));
+                                                })));
+    }
+
+    /** Says so, and returns true, when the game has no such creature. */
+    private static boolean missing(CommandSourceStack source, String creature) {
+        if (CreatureCatalogService.has(creature)) return false;
+        source.sendFailure(Component.literal("No creature is called " + creature));
+        return true;
+    }
+
+    /** Takes the price out of the creature's file, so that the layers below say it again. */
+    private int reset(CommandSourceStack source, String creature) {
+        return price(source, creature, Optional.empty(), Optional.empty());
+    }
+
+    /** Writes how the creature is priced and says what its sigil costs now. */
+    private int price(
+            CommandSourceStack source,
+            String creature,
+            Optional<Long> price,
+            Optional<Integer> percent) {
+        try {
+            repository.price(creature, price, percent);
+        } catch (IOException ex) {
+            Constants.Mod.LOG.error("Could not write the price of {}", creature, ex);
+            source.sendFailure(Component.translatable("command.equivalent_access.bestiary_file"));
+            return 0;
+        }
+        long now = offers.offer(creature).price();
+        Component shown = now > 0 ? CoinLabelsFormatter.readable(now) : Component.literal("none");
+        source.sendSuccess(
+                () ->
+                        Component.translatable(
+                                "command.equivalent_access.bestiary_priced", creature, shown),
+                true);
+        return 1;
     }
 
     /** A subcommand that takes a creature id and refuses an unknown one. */
@@ -65,14 +160,7 @@ public final class BestiaryCommand {
                                     String creature =
                                             ResourceLocationArgument.getId(c, "creature")
                                                     .toString();
-                                    if (!CreatureCatalogService.has(creature)) {
-                                        c.getSource()
-                                                .sendFailure(
-                                                        Component.literal(
-                                                                "No creature is called "
-                                                                        + creature));
-                                        return 0;
-                                    }
+                                    if (missing(c.getSource(), creature)) return 0;
                                     return run.applyAsInt(c.getSource(), creature);
                                 }));
     }

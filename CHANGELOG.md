@@ -31,6 +31,7 @@
 - "Generator income" is now "Estate income", and its rule `estateIncome`.
 - Game rules switch Estate, Bestiary, Skills and Compasses on or off.
 - A creature or mod can set `pricePercent`, which scales its sigil's worked out price.
+- `bestiary price`, `percent` and `reset` set a creature's sigil price by command.
 - Breaking: the Bestiary's `enabled` setting is replaced by the `bestiaryEnabled` game rule.
 - The Mods screen's "World" page is "New worlds" and sets what new worlds start with.
 - Breaking: world settings are not kept; packs rename `equivalent_access-server.toml` to `-common.toml`.

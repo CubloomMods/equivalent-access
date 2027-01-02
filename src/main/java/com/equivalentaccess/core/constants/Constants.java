@@ -23,6 +23,9 @@ public final class Constants {
         /** The file of the shared rules. */
         public static final String RULES_FILE = "bestiary/settings.json";
 
+        /** The largest pricePercent a creature takes. */
+        public static final int MOST_PRICE_PERCENT = 10_000;
+
         /** The folder of the creature files, one per creature under its mod's folder. */
         public static final String CREATURE_FOLDER = "bestiary/creatures";
 

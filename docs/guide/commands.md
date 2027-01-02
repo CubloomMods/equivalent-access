@@ -60,3 +60,7 @@ Amounts are plain values, as in `value set`. Players must be online.
 - `/equivalentaccess learn <set> [players]` teaches a knowledge set.
 - `/equivalentaccess bestiary edit <creature>` creates the creature's file.
 - `/equivalentaccess bestiary info <creature>` shows its settings and where each comes from.
+- `/equivalentaccess bestiary price <creature> <coins>` fixes its sigil's price, in plain values as `value set` takes them.
+- `/equivalentaccess bestiary percent <creature> <number>` sets its `pricePercent`: `200` is twice the worked out price.
+- `/equivalentaccess bestiary reset <creature>` takes both out of its file.
+- `price` and `percent` replace each other, a datapack's too. The world's `sigilPrice` rule still applies on top.
